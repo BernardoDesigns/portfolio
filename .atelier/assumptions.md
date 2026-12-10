@@ -1,8 +1,39 @@
 # Assumptions
 
-Session C1, cms lane, feat/content-model. Motion: none, this PR has no screen.
+Session C2 slice 2, cms lane, feat/link-safety. Motion: none, this PR has no screen. C1's entries follow below it.
 
 ## Needs my decision
+
+## B1
+- Choice: media `src` (Image, Gallery, BeforeAfter, cover, ogImage, Video poster) stays stricter than the shared rule: a site path, or a URL that passes the shared rule and is `https:`. `http:` and `mailto:` fail there.
+- Why: the shared rule allows `http:` and `mailto:`, but an image over `http:` is mixed content on the live site and a `mailto:` image means nothing. Keeps C1's A8.
+- Kind: unspecified
+- Where: lib/content/schema.ts (mediaSrc)
+- Verdict:
+
+## For the record (C2 slice 2)
+
+## B2
+- Choice: URLs are read with the platform `URL` parser, so schemes are compared the way a browser reads them (`JavaScript:`, ` javascript:` and `java\tscript:` all fail). A site path must resolve to this site's own origin, so `//host`, `/\host` and `/<tab>/host` are refused, since a browser treats each as another host.
+- Why: a string prefix check misses those spellings.
+- Kind: unspecified
+- Where: lib/content/schema.ts (protocolOf, isSitePath)
+- Verdict:
+
+## B3
+- Choice: any rich text mark with `attrs.href` goes through the rule, not only `link`; an `href` of `null` or no href passes. An empty `href: ""` fails; if the editor ever writes `""` for an unset link, that draft won't save until this is relaxed.
+- Why: Tiptap writes `null` for unset link attrs, and a link with no href can't run anything.
+- Kind: unspecified
+- Where: lib/content/schema.ts (richTextMark)
+- Verdict:
+
+## B4
+- Choice: the Video `videoId`/`vimeoUrl` cross-check is skipped when `vimeoUrl` already fails its own check (bad scheme or not Vimeo), so a bad link gives one message, not two.
+- Kind: unspecified
+- Where: lib/content/schema.ts (checkAcrossBlocks)
+- Verdict:
+
+## C1 (feat/content-model)
 
 ## A1
 - Choice: `blurDataURL` from the plan's image ref is left out of the schema; strict objects reject it.
@@ -33,7 +64,7 @@ Session C1, cms lane, feat/content-model. Motion: none, this PR has no screen.
 - Verdict:
 
 ## A6
-- Choice: Rich text checks node types (and heading level 2 to 4) recursively; text content, attrs other than heading level, marks and extra keys aren't checked. So `{ "type": "text" }` with no text, a `javascript:` link mark, or an extra key on a node all pass.
+- Choice: Rich text checks node types (and heading level 2 to 4) recursively; text content, attrs other than heading level, marks and extra keys aren't checked. So `{ "type": "text" }` with no text, or an extra key on a node, pass. (A `javascript:` link mark passed too until C2 slice 2, which checks every mark's `href`.)
 - Why: your scope said "top-level shape and node types only". Moved here after the Critic's finding 6, since Tiptap would refuse some of these on load.
 - Kind: unspecified
 - Where: lib/content/schema.ts (richTextNode)

@@ -1,48 +1,38 @@
-# SPEC: Content model for case studies (feat/content-model)
+# SPEC: Safe URLs only (C2 slice 2, feat/link-safety)
 
 ## Goal
 
-Case studies become typed, validated JSON that the public site and the editor can both build on: a Zod schema for the envelope and the ten launch blocks, a migrate-on-read entry point, and a build-time repo that reads, validates and lists them. This PR has no screen.
+Every URL in the content model passes one shared rule in `lib/content/schema.ts`: `http:`, `https:` and `mailto:` only. `javascript:`, `data:`, any other scheme and a bare string fail, in draft and publish validation alike, with the existing message format (file, block index, type, id, field). This closes the hole C1 logged as A6 (a `javascript:` link mark passed). This PR has no screen.
 
 Core task: none, visual-only
 Proof: `npm test` passes locally and as the `test` check in CI.
 
-Note: "visual-only" is the gate's only wording for a build with nothing to walk. This PR is plumbing, not visuals; the owner approved the wording with this note. Visual gates, walks and stills are not applicable to this session.
-
-Source of truth: `docs/cms/02-build-plan.md` sections 2 and 5, with the overrides in `docs/cms/README.md` (Columns and Embed deferred, grid-only galleries).
-
-Test data (kept here because no screen shows data, so Data to cover is the gate's literal): the five states are test cases. valid published is the two samples in `content/case-studies/`, covering every launch block. valid draft is one draft in `e2e/fixtures/drafts/` with an empty alt. hidden, invalid block (bad block, duplicate id, HTML rich text, base64 src) and unknown version (`schemaVersion` 99 and missing) are test fixtures. Fixture source: the content model in section 2; no real case study content exists yet. The Vimeo sample uses https://vimeo.com/201476928, with poster and aspect filled by hand until the oEmbed route lands in C7.
+Note: "visual-only" is the gate's only wording for a build with nothing to walk. This PR is plumbing, as C1's was. Visual gates, walks and stills don't apply.
 
 ## User and core tension
 
-The owner, writing case studies later through `/edit`, and the site lane, rendering them. The tension: the schema has to be strict enough that a published file can never render broken, and loose enough that a half-written draft still saves.
+The owner, pasting links into case studies through `/edit` later, and every visitor who clicks one. The tension: the rule has to stop a script link from ever reaching a published page, without refusing the relative site paths (`/samples/x.png`) that media already uses.
 
 Promises:
 
-- Rich text is Tiptap JSON, never HTML.
-- The content JSON is ours, not Puck's: nothing under lib/content imports Puck.
-- Content references media by URL and never embeds it (no base64 in JSON).
+- No `javascript:` or `data:` URL ever validates, in any URL field, in either mode.
+- One rule, one place: every URL field goes through the shared check in `schema.ts`.
+- Media stays referenced by URL, never embedded (C1's promise, unchanged).
 
 ## Acceptance criteria
 
-- [ ] 1. Both samples in `content/case-studies/` pass the publish schema, and together they use all 10 launch blocks: SectionHeading, RichText, Image, Gallery, Video, BeforeAfter, Quote, Metrics, Divider, Spacer.
-- [ ] 2. The draft fixture in `e2e/fixtures/drafts/` passes the draft schema and fails the publish schema only on its empty alt.
-- [ ] 3. An invalid block fails with a message naming the file, the block's index, type and id, and the field, for example `fintech.json content[3] Gallery g-1: images[0].alt is required`.
-- [ ] 4. RichText accepts only `type: "doc"` with known node types (paragraph, heading levels 2 to 4, bulletList, orderedList, listItem, blockquote, text, hardBreak). A raw HTML string fails.
-- [ ] 5. `migrate()` returns v1 input unchanged. An unknown or missing `schemaVersion` throws with the version in the message.
-- [ ] 6. The public list leaves out `hidden: true` case studies and is sorted by `order`.
-- [ ] 7. Two blocks with the same `id` fail validation. A file whose `slug` does not match its filename fails.
-- [ ] 8. `npm test` runs in CI as the `test` check, and `checks ok` passes on the PR.
-- [ ] 9. A hidden case study gets no `/work/[slug]` page (static params skip it), but `getBySlug` still returns it for the editor.
-- [ ] 10. `docs/content-map.md` lists home, `/work`, `/work/[slug]` and `/contact`, and who writes each piece of copy (the owner unless it says otherwise).
+- [ ] 1. `schema.ts` exports one URL rule that allows only `http:`, `https:` and `mailto:`, parsed the way a browser parses (so `JavaScript:` and `java\tscript:` are caught).
+- [ ] 2. Rich text link marks (`marks[].attrs.href`), Video `vimeoUrl`, and image and poster `src` all use it. A `src` may still be a site path starting with `/` (but not `//` or `/\`).
+- [ ] 3. For each of those fields, in draft and in publish mode: a good URL passes; `javascript:`, `data:` and a bare string fail, with a message that names the field in the existing format.
+- [ ] 4. Both samples and the draft fixture still validate as before.
+- [ ] 5. typecheck, lint, test and build pass locally and in CI.
 
 ## States to cover
 
-- valid published
-- valid draft
-- hidden
-- invalid block
-- unknown version
+- valid URL
+- javascript: URL
+- data: URL
+- bare string
 
 ## Data to cover
 
@@ -54,16 +44,15 @@ none, no motion
 
 ## Visual baseline
 
-none, first build
+none, no screen
 
 ## Out of scope and protected paths
 
 Out of scope:
 
-- Columns and Embed blocks, masonry and carousel galleries (deferred past launch)
-- Rendering blocks, `/work` pages and any component (site lane)
-- Drafts in Blob, publish, auth, `proxy.ts`, the Vimeo oEmbed route (later sessions)
-- The eslint 10 peer warnings (site lane)
+- Rendering links (site lane, slice 1 and 3)
+- `rel`/`target` on links, link attrs other than `href`
+- Any other C1 assumption (A5 drafts, the rest of A6)
 
 Protected paths:
 
@@ -72,8 +61,6 @@ Protected paths:
 - `payments/`
 - `lib/shared/`
 
-In scope outside the cms lane, on the owner's yes: `public/samples/` (placeholder images), `docs/content-map.md`, and `.github/workflows/checks.yml` (regenerated by the CI installer to add the `test` check, as the owner's scope asks).
-
 ## Definition of done
 
 Quality gates, by ID and name (see `quality.md`):
@@ -81,16 +68,16 @@ Quality gates, by ID and name (see `quality.md`):
 - G1 System fidelity | exception: no components or screens in this PR
 - G2 Types
 - G3 Lint/format
-- G4 Tests | exception: Vitest unit tests only, Playwright e2e starts with the editor
+- G4 Tests | exception: Vitest unit tests only, no screen to walk
 - G5 Accessibility | exception: no screens to audit in this PR
 - G6 Visual | exception: no screens to render in this PR
 - G7 Lane
 - G8 Readability
-- G9 PR hygiene | exception: package-lock.json and content/case-studies/*.json stay out of the count (generated lockfile, samples are fixtures by role), stop line 500 for the rest
-- G10 Taste | exception: no screens to score, Critic reviews code only
-- G11 Motion | exception: no motion in a content model
+- G9 PR hygiene
+- G10 Taste | exception: no screens to score, code only
+- G11 Motion | exception: no motion in a validation rule
 
-G9: about 450 source lines (320 x 1.4). Stop and ask past 500.
+G9: about 85 source lines (45 x 1.88). Stop and ask past 350.
 
 Build-session artefacts the PR gate checks:
 
@@ -102,4 +89,4 @@ Build-session artefacts the PR gate checks:
 
 ## Open questions
 
-- None open. Answers recorded: Vimeo sample https://vimeo.com/201476928; launch pages are home, `/work`, `/work/[slug]` and `/contact`, with no about page.
+- None open.
