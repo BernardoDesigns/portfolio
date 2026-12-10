@@ -40,7 +40,7 @@ Tokens and theme
 
 Type
 
-- [ ] 9. Anton, Archivo and JetBrains Mono load through `next/font`. The built site requests no font from another host.
+- [ ] 9. Anton, Archivo and JetBrains Mono are committed woff2 files, only the weights in criterion 10 and the Latin subset, loaded through `next/font/local` and used by both the site and Storybook. Each family's OFL license file is committed beside its font files. Neither the built site nor Storybook requests a font from another host.
 - [ ] 10. Only these files load: Anton 400, Archivo 400 and 600 at regular width, JetBrains Mono 400 and 700. No italic file loads.
 - [ ] 11. The type scale tokens carry the direction's limits. Anton: the mast at 13.5vw between 64px and 230px, headings at 36px or larger, line heights 0.82, 0.9 and 1. Archivo: 16px to 22px, and 22px to 32px for the home sentence. JetBrains Mono: 12px to 16px.
 
@@ -132,6 +132,8 @@ Quality gates, by ID and name (see `quality.md`):
 - G11 Motion
 
 G9: about 357 source lines (190 x 1.88). Stop and ask past 400.
+
+Font binaries and license text stay out of the size count: the Size rule already leaves out `OFL*` files, and woff2 files are binary and add no lines.
 
 The factor 1.88 is this project's motion-lab median, on the owner's say-so, in place of 1.4. If the counted lines pass 400, the Builder stops and proposes this split: PR 1 Storybook on the real stack with the two colors, the fonts, the Theme global and the first Tokens page; PR 2 the before-first-paint script, the remaining tokens, the grain and the rest of the Tokens page.
 

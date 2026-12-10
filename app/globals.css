@@ -4,6 +4,8 @@
    Source of truth: docs/direction.md. The only two color values live here. */
 
 @theme {
+  /* Reset Tailwind's palette: these two are the only colors. */
+  --color-*: initial;
   --color-poured: #d8d7d1;
   --color-ink: #111110;
 
@@ -94,6 +96,11 @@ html {
   );
   background-size: calc(100% / var(--seam-count)) 100%;
   background-repeat: repeat-x;
+}
+
+/* The slab: a 6px Ink rule above a heading, a section title or the footer. */
+.slab {
+  border-top: var(--rule-slab) solid var(--fg);
 }
 
 /* One global focus rule for every interactive element. */

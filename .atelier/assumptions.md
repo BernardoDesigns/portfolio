@@ -64,7 +64,7 @@
 - Verdict:
 
 ## A10
-- Choice: In Storybook the fonts load from Google's host (fonts.gstatic.com), which is how the nextjs-vite framework handles `next/font/google`. In the render harness that host is blocked, so shots show a fallback serif and mono, not Anton, Archivo and JetBrains Mono.
+- Choice: (Pass 3, replaces the earlier text.) Fonts are committed Latin-subset woff2 files in `app/fonts/`, loaded through `next/font/local` by both the site and Storybook, so no request leaves for another host and the shots show the real faces. All three came from Google Fonts' official Latin subsets (fonts.gstatic.com, fetched once): Anton 12 KB, Archivo 35 KB, JetBrains Mono 31 KB. The motion-lab copies were not used, because they are 57 KB and 92 KB, so not Latin-only. Archivo and JetBrains Mono are one variable file each (Google serves the same file for every weight), declared for weight 400 to 600 and 400 to 700. So the weights 500 and 650 or 500 to 700 exist inside the file but are never declared as other files. Archivo's width axis stays at its default, regular width. OFL texts: Anton and JetBrains Mono from motion-lab, Archivo from the upstream Omnibus-Type/Archivo repo. They are named `OFL-<Family>.txt` so the Size rule's `OFL*` glob leaves them out. motion-lab's `-OFL.txt` names would not match it. `app/fonts.ts` became `app/fonts/index.ts`.
 - Why: framework behavior, noted in the docs. Criterion 9 is about the built site and holds. Pass 2: not fixed. Showing the real faces in Storybook with no third-party host needs the font files inside the repo or a new dependency (for example `@fontsource/*` packages or committed woff2 files, loaded through `next/font/local` or a `NEXT_FONT_GOOGLE_MOCKED_RESPONSES` module pointing at them). Both add binary files or dependencies the SPEC does not list, so this waits on the owner.
 - Kind: unspecified
 - Where: .storybook/preview.tsx
@@ -96,6 +96,20 @@
 - Why: no raw hex in components, and the page needs to fit 375px with no sideways scroll.
 - Kind: unspecified
 - Where: stories/Tokens.stories.tsx
+- Verdict:
+
+## A21
+- Choice: Tailwind's palette is cleared with `--color-*: initial;` in `@theme`. A test compiles `app/globals.css` in process with `@tailwindcss/node` (a transitive dependency of the two Tailwind plugins, not listed in package.json) and asserts `bg-white`, `text-black` and `border-red-500` produce nothing and the built CSS holds only the two hexes. It runs in about 100 ms with no build step. The source scan lives in `tests/site/literal-colors.ts` and has its own cases.
+- Why: criterion 1 and 22.
+- Kind: unspecified
+- Where: app/globals.css, tests/site/tokens.test.ts, tests/site/literal-colors.ts
+- Verdict:
+
+## A22
+- Choice: The Tokens page titles are Anton 36px capitals with a 6px `.slab` rule above (new `.slab` class in the token file), captions stay mono. A "Rules" section shows the slab and divider.
+- Why: the direction's heading rule and Never line.
+- Kind: unspecified
+- Where: stories/Tokens.stories.tsx, app/globals.css
 - Verdict:
 
 ## A15

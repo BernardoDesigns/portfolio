@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { themeScript } from "../../app/theme-script";
+import { findLiteralColors } from "./literal-colors";
 
 const root = path.resolve(__dirname, "../..");
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
@@ -15,11 +16,6 @@ function filesUnder(dir: string): string[] {
   });
 }
 
-const NAMED =
-  "red blue green yellow orange purple pink brown black white gray grey cyan magenta lime teal navy maroon olive silver aqua fuchsia gold indigo violet tan salmon coral crimson khaki ivory beige azure lavender plum orchid turquoise";
-const named = new RegExp(`(?:^|[\\s:'"\`(])(?:${NAMED.split(" ").join("|")})(?=$|[\\s;,'"\`)])`, "i");
-const colorFn = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i;
-const hex = /(?<![%&\w])#[0-9a-f]{3,8}\b/i;
 
 describe("tokens and theme", () => {
   it("defines the two colors in @theme and no other color value", () => {
@@ -37,21 +33,38 @@ describe("tokens and theme", () => {
       ...["app", "components", ".storybook", "stories"].flatMap(filesUnder),
       ...dirs.flatMap(filesUnder).filter((file) => /\.stories\.[a-z]+$/.test(file)),
     ].filter((file, i, all) => /\.(css|tsx?)$/.test(file) && all.indexOf(file) === i);
-    const found: string[] = [];
-    for (const file of files) {
-      // Visible label text between tags (a swatch caption) is not styling.
-      const source = file.endsWith(".css") ? read(file) : read(file).replace(/>([^<>{}]*)</g, "><");
-      const lines = source.replace(/\/\*[\s\S]*?\*\//g, "").split("\n");
-      lines.forEach((line, i) => {
-        if (/^\s*--color-(poured|ink):/.test(line) && file === "app/globals.css") return;
-        const code = line.replace(/\/\/.*$/, "").replace(/color-mix\([^)]*\)/g, "");
-        const isColorLine = /(color|background|border|outline|fill|stroke|shadow|bg-|text-|--)/i.test(code);
-        if (hex.test(code) || colorFn.test(code) || (isColorLine && named.test(code.replace(/var\([^)]*\)/g, "")))) {
-          found.push(`${file}:${i + 1}: ${line.trim()}`);
-        }
-      });
-    }
+    const found = files.flatMap((file) =>
+      findLiteralColors(read(file), file.endsWith(".css"), file === "app/globals.css" ? /^\s*--color-(poured|ink):/ : undefined).map(
+        (hit) => `${file}:${hit}`,
+      ),
+    );
     expect(found).toEqual([]);
+  });
+
+  it("the color scan fails on literal colors and passes a hex in caption text", () => {
+    const hits = (src: string) => findLiteralColors(src, false).length;
+    expect(hits(`<p className="bg-white">x</p>`)).toBe(1);
+    expect(hits(`<p className="text-black">x</p>`)).toBe(1);
+    expect(hits(`<p className="border-red-500">x</p>`)).toBe(1);
+    expect(hits(`<p className="bg-[red]">x</p>`)).toBe(1);
+    expect(hits(`<p className="bg-[#fff]">x</p>`)).toBe(1);
+    expect(hits(`<p style={{ color: "red" }}>x</p>`)).toBe(1);
+    expect(hits(`<svg fill="rgb(1,2,3)" />`)).toBe(1);
+    expect(hits(`<p className="bg-ground text-fg bg-transparent border-current">x</p>`)).toBe(0);
+    expect(hits(`<p className="text-fg">Poured grey #D8D7D1</p>`)).toBe(0);
+    expect(findLiteralColors(`a { border: 1px solid red; }`, true)).toHaveLength(1);
+    expect(findLiteralColors(`a { color: color-mix(in srgb, var(--fg) 9%, transparent); }`, true)).toHaveLength(0);
+  });
+
+  it("builds no color beyond the two tokens, so default palette utilities do not compile", async () => {
+    const { compile } = await import("@tailwindcss/node");
+    const compiler = await compile(css, { base: path.join(root, "app"), onDependency: () => {} });
+    const built = compiler.build(["bg-white", "text-black", "border-red-500", "bg-[red]", "bg-ground", "text-fg", "bg-poured", "bg-ink"]);
+    expect(built).toMatch(/\.bg-ground/);
+    expect(built).toMatch(/\.bg-ink/);
+    expect(built).not.toMatch(/\.bg-white|\.text-black|\.border-red-500|--color-red|--color-white|--color-black/);
+    expect(new Set(built.match(/#[0-9a-f]{3,8}\b/gi)?.map((h) => h.toLowerCase()))).toEqual(new Set(["#d8d7d1", "#111110"]));
+    expect(built).not.toMatch(/\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(/);
   });
 
   it("follows the OS only with no data-theme, and obeys either override", () => {
@@ -113,13 +126,32 @@ describe("atelier.motion.json", () => {
 
 describe("type", () => {
   it("loads only the allowed font files, no italic", () => {
-    const fonts = read("app/fonts.ts");
-    expect(fonts).toMatch(/Anton\(\{\s*weight: "400"/);
-    expect(fonts).toMatch(/Archivo\(\{\s*weight: \["400", "600"\]/);
-    expect(fonts).toMatch(/JetBrains_Mono\(\{\s*weight: \["400", "700"\]/);
+    const fonts = read("app/fonts/index.ts");
+    expect(fonts).toMatch(/from "next\/font\/local"/);
+    expect(fonts).not.toMatch(/next\/font\/google/);
+    expect(fonts).toMatch(/src: "\.\/Anton-Latin\.woff2",\s*weight: "400"/);
+    expect(fonts).toMatch(/src: "\.\/Archivo-Latin\.woff2",\s*weight: "400 600"/);
+    expect(fonts).toMatch(/src: "\.\/JetBrainsMono-Latin\.woff2",\s*weight: "400 700"/);
     expect(fonts).not.toMatch(/italic/);
-    expect(fonts).not.toMatch(/axes/);
     expect(fonts.match(/style: "normal"/g)).toHaveLength(3);
+  });
+
+  it("commits one woff2 and one OFL license per family, and no other font file", () => {
+    const files = readdirSync(path.join(root, "app/fonts")).sort();
+    expect(files).toEqual([
+      "Anton-Latin.woff2",
+      "Archivo-Latin.woff2",
+      "JetBrainsMono-Latin.woff2",
+      "OFL-Anton.txt",
+      "OFL-Archivo.txt",
+      "OFL-JetBrainsMono.txt",
+      "index.ts",
+    ]);
+  });
+
+  it("requests no font from another host in the site or Storybook sources", () => {
+    const sources = ["app", ".storybook", "stories", "components"].flatMap(filesUnder).filter((f) => /\.(css|tsx?)$/.test(f));
+    expect(sources.filter((f) => /fonts\.(googleapis|gstatic)|next\/font\/google/.test(read(f)))).toEqual([]);
   });
 });
 
