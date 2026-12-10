@@ -131,11 +131,14 @@ export function fsPublishedStore(dir: string, mediaDir = path.join(dir, "../../p
         }
         for (const [file, bytes] of files) await writeAtomic(file, bytes);
         await writeAtomic(path.join(dir, `${slug}.json`), body);
-        return { sha: gitBlobSha(Buffer.from(body)) };
+        const sha = gitBlobSha(Buffer.from(body));
+        return { sha, commit: sha };
       });
       queue = run.catch(() => {});
       return run;
     },
+    // Nothing builds locally: the files are already what the site reads.
+    build: async () => "live",
     async read(slug) {
       const bytes = await readIfThere(path.join(dir, `${checkSlug(slug)}.json`));
       if (!bytes) return null;

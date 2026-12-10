@@ -10,7 +10,7 @@ vi.mock("next/cache", () => ({ io: async () => {}, cacheLife: () => {} }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => (cookie.value ? { value: cookie.value } : undefined) }),
 }));
-const { saveDraft, discardDraft, publishDraft } = await import("../actions");
+const { saveDraft, discardDraft, publishDraft, buildStatus } = await import("../actions");
 const { issueSession } = await import("../../auth/tokens");
 const { getStores } = await import("../../stores");
 
@@ -114,7 +114,8 @@ describe("publishDraft (GitHub faked by the fs store)", () => {
     await getStores().media.put(slug, COVER, Buffer.from("cover bytes"));
     const saved = (await saveDraft(slug, titled("Published title", `/media/${slug}/${COVER}`), null, false, await baseSha())) as { etag: string };
     const result = await publishDraft(slug, saved.etag);
-    expect(result).toEqual({ ok: true, sha: await baseSha() });
+    expect(result).toEqual({ ok: true, sha: await baseSha(), commit: expect.stringMatching(/^[0-9a-f]{40}$/) });
+    expect(await buildStatus((result as { commit: string }).commit)).toBe("live"); // the fs fake has nothing to build
     const file = await readPublished();
     expect(file.root.props.title).toBe("Published title");
     expect(file).not.toHaveProperty("baseSha");
@@ -122,13 +123,13 @@ describe("publishDraft (GitHub faked by the fs store)", () => {
     expect(await getStores().drafts.load(slug)).toBeNull();
   });
 
-  it("a draft that can't be deleted after the commit doesn't turn a done publish into an error", async () => {
+  it("a draft that can't be deleted after the commit doesn't turn a done publish into an error, but says so", async () => {
     const saved = (await saveDraft(slug, titled("Published anyway"), null, false, await baseSha())) as { etag: string };
     const dir = process.env.STORE_FS_DRAFTS_DIR!;
     const logged = vi.spyOn(console, "error").mockImplementation(() => {});
     await fs.chmod(dir, 0o555); // the delete fails; the commit doesn't touch this folder
     try {
-      expect(await publishDraft(slug, saved.etag)).toMatchObject({ ok: true });
+      expect(await publishDraft(slug, saved.etag)).toMatchObject({ ok: true, draftLeft: true });
     } finally {
       await fs.chmod(dir, 0o755);
     }
@@ -136,6 +137,9 @@ describe("publishDraft (GitHub faked by the fs store)", () => {
     expect(logged).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(/^publish sample-field-notes: the draft wasn't deleted: /));
     // The stray draft still has the old baseSha: publishing it again asks first.
     expect(await publishDraft(slug, saved.etag)).toEqual({ ok: false, changed: true });
+    // The tab saves it over, unchanged, with the new sha (restamp): then it publishes without asking.
+    const restamped = (await saveDraft(slug, titled("Published anyway"), saved.etag, false, await baseSha())) as { etag: string };
+    expect(await publishDraft(slug, restamped.etag)).toMatchObject({ ok: true });
   });
 
   it("lists what fails, naming the block, and publishes nothing", async () => {
@@ -190,6 +194,7 @@ describe("publishDraft (GitHub faked by the fs store)", () => {
     const saved = (await saveDraft(slug, data, null, false, await baseSha())) as { etag: string };
     cookie.value = undefined;
     await expect(publishDraft(slug, saved.etag)).rejects.toThrow("Unauthorized");
+    await expect(buildStatus("c".repeat(40))).rejects.toThrow("Unauthorized");
     expect((await readPublished()).root.props.title).toBe(study.root.props.title);
   });
 });

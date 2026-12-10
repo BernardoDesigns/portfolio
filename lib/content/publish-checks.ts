@@ -32,8 +32,11 @@ export async function checkForPublish(draft: DraftDoc): Promise<PublishCheck> {
   const problems = answers.flatMap((answer, i) => (answer.ok ? [] : [`${videos[i].where}: vimeoUrl: ${answer.error}`]));
   // Only this study's own uploads get copied, so any other /media/ path would go live pointing at nothing public.
   const ours = new Set(mediaIn(doc.slug, doc).map((name) => `/media/${doc.slug}/${name}`));
-  for (const [, src] of JSON.stringify(doc).matchAll(/"(\/media\/[^"]*)"/g)) {
-    if (!ours.has(src)) problems.push(`${src} isn't an image uploaded to this case study. Upload it here again.`);
+  const parts = [["root", doc.root] as const, ...lists.flatMap(([at, list]) => list.map((b, i) => [`${at}[${i}] ${b.type} ${b.props.id}`, b] as const))];
+  for (const [where, part] of parts) {
+    for (const [, src] of JSON.stringify(part).matchAll(/"(\/media\/[^"]*)"/g)) {
+      if (!ours.has(src)) problems.push(`${where}: ${src} isn't an image uploaded to this case study. Upload it here again.`);
+    }
   }
   return problems.length ? { ok: false, problems: [...new Set(problems)] } : { ok: true, doc };
 }
