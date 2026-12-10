@@ -49,18 +49,32 @@ test("upload a cover (re-encoded, saved, private until published), then fill a V
   await canvas.getByText("Sample video. Poster and aspect").click();
   const link = panel(page.getByLabel("Vimeo link"));
   await expect(panel(page.getByText("Found: “Sample video (faked)”"))).toBeVisible({ timeout: 15_000 });
-  await link.fill("201476928");
+  // Selecting the block changed nothing: the hand-set poster is still there.
+  await expect(canvas.locator('figure img[src="/samples/notes-video-poster.png"]')).toBeVisible();
+  // Another video's bare id (the fake knows two):
+  const poster = canvas.locator('figure img[src="https://i.vimeocdn.com/video/76979871_800x600"]');
+  await link.fill("76979871");
   await link.press("Enter");
-  await expect(canvas.locator('figure img[src="https://i.vimeocdn.com/video/sample_640x360"]')).toHaveAttribute("width", "640");
-  await expect(link).toHaveValue("https://vimeo.com/201476928");
+  await expect(poster).toHaveAttribute("width", "800");
+  await expect(link).toHaveValue("https://vimeo.com/76979871");
+  await expect(panel(page.getByText("Found: “Second sample (faked)”"))).toBeVisible();
   // The filled block passes the draft schema: it saves.
   await page.keyboard.press("ControlOrMeta+S");
   await expect(page.locator("#save-status")).toHaveText(/^Saved at \d/, { timeout: 15_000 });
-  // A video that isn't public (the fake knows only the sample) says so, and leaves the block as it was.
+  // A video that isn't public (the fake doesn't know it) says so, and leaves the block as it was.
   await link.fill("https://vimeo.com/1");
   await link.press("Enter");
   await expect(panel(page.getByText(/^Couldn't use that link: No public Vimeo video has that link/))).toBeVisible();
-  await expect(canvas.locator('figure img[src="https://i.vimeocdn.com/video/sample_640x360"]')).toBeVisible();
+  await expect(poster).toBeVisible();
+  // The refused link stays in the field only: the block is unchanged, so it still saves, and a reload shows the old link.
+  await expect(link).toHaveValue("https://vimeo.com/1");
+  await page.keyboard.press("ControlOrMeta+S");
+  await expect(page.locator("#save-status")).toHaveText(/^Saved at \d/, { timeout: 15_000 });
+  await page.reload();
+  await canvas.getByText("Sample video. Poster and aspect").click();
+  await expect(link).toHaveValue("https://vimeo.com/76979871");
+  await expect(panel(page.getByText("Found: “Second sample (faked)”"))).toBeVisible({ timeout: 15_000 });
+  await expect(poster).toBeVisible();
 
   // Signed out, the draft's image isn't there: nothing unpublished is public.
   const stranger = await browser.newContext({ baseURL: "http://localhost:3200" });

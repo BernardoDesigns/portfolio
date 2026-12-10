@@ -14,7 +14,8 @@ export function parseVimeo(input: string): { id: string; hash: string } | null {
   const url = URL.canParse(text) ? new URL(text) : URL.canParse(`https://${text}`) ? new URL(`https://${text}`) : null;
   if (!url || !/^https?:$/.test(url.protocol) || !/^(www\.|player\.)?vimeo\.com$/.test(url.hostname)) return null;
   const parts = url.pathname.split("/").filter(Boolean);
-  const at = parts.findLastIndex((part) => /^\d+$/.test(part));
+  // The first all-digit segment: an unlisted hash after it can be all digits too.
+  const at = parts.findIndex((part) => /^\d+$/.test(part));
   if (at < 0) return null;
   const hash = /^[0-9a-f]+$/.test(parts[at + 1] ?? "") ? parts[at + 1] : (url.searchParams.get("h") ?? "");
   return { id: parts[at], hash: /^[0-9a-f]*$/.test(hash) ? hash : "" };
@@ -23,15 +24,18 @@ export function parseVimeo(input: string): { id: string; hash: string } | null {
 type OEmbed = { video_id: number; title: string; thumbnail_url: string; thumbnail_width: number; thumbnail_height: number };
 
 /**
- * Vimeo's public oEmbed (no token), cached: a video's answer for a day, a refusal for a minute (so a video made
- * public shows up soon). Only the editor's route calls this; public pages read the stored props and never Vimeo.
+ * Vimeo's public oEmbed (no token), cached: a video's answer revalidates daily, a refusal every minute (so a video made
+ * public shows up soon, on the second try after a minute: stale-while-revalidate). The default cache is in memory per
+ * server instance, so on Vercel this is best effort; the editor also keeps one lookup per link per session. Only the editor's route calls this; public pages read the stored props and never Vimeo.
  */
 async function oembed(id: string, hash: string): Promise<VimeoAnswer> {
   "use cache";
   const page = `https://vimeo.com/${id}${hash ? `/${hash}` : ""}`;
   // width=1280 asks for a poster-sized thumbnail (the default is 295px wide).
-  const response = await fetch(`https://vimeo.com/api/oembed.json?url=${encodeURIComponent(page)}&width=1280`).catch(() => null);
-  if (!response?.ok) {
+  const url = `https://vimeo.com/api/oembed.json?url=${encodeURIComponent(page)}&width=1280`;
+  const response = await fetch(url, { signal: AbortSignal.timeout(8000) }).catch(() => null);
+  const o = response?.ok ? ((await response.json().catch(() => null)) as OEmbed | null) : null;
+  if (!o) {
     cacheLife("minutes");
     const status = response?.status ?? 502;
     if (status === 404) return { ok: false, status, error: "No public Vimeo video has that link. Check it, or make the video public." };
@@ -39,17 +43,21 @@ async function oembed(id: string, hash: string): Promise<VimeoAnswer> {
     return { ok: false, status: 502, error: "Vimeo didn't answer. Try again in a minute." };
   }
   cacheLife("days");
-  const o = (await response.json()) as OEmbed;
   // Size from the thumbnail, a frame of the video: oEmbed's own width and height are the embed box, which can differ.
   const [width, height] = [o.thumbnail_width, o.thumbnail_height];
   return { ok: true, video: { id: String(o.video_id), hash, title: o.title, width, height, thumbnail: o.thumbnail_url } };
 }
 
-/** For the gate e2e only (VIMEO_OEMBED_FAKE=1): the sample video answers, anything else is "not found". Never on Vercel. */
+/** For the gate e2e only (VIMEO_OEMBED_FAKE=1): two fixture videos answer, anything else is "not found". Never on Vercel. */
+const FAKES: Record<string, [title: string, width: number, height: number]> = {
+  "201476928": ["Sample video (faked)", 640, 360],
+  "76979871": ["Second sample (faked)", 800, 600],
+};
 function fake(id: string, hash: string): VimeoAnswer {
-  if (id !== "201476928") return { ok: false, status: 404, error: "No public Vimeo video has that link. Check it, or make the video public." };
-  const video = { id, hash, title: "Sample video (faked)", width: 640, height: 360, thumbnail: "https://i.vimeocdn.com/video/sample_640x360" };
-  return { ok: true, video };
+  const known = FAKES[id];
+  if (!known) return { ok: false, status: 404, error: "No public Vimeo video has that link. Check it, or make the video public." };
+  const [title, width, height] = known;
+  return { ok: true, video: { id, hash, title, width, height, thumbnail: `https://i.vimeocdn.com/video/${id}_${width}x${height}` } };
 }
 
 const faked = (env = process.env) => env.VIMEO_OEMBED_FAKE === "1" && env.VERCEL_ENV !== "preview" && env.VERCEL_ENV !== "production";

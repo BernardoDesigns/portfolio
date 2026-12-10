@@ -14,6 +14,7 @@ const EMPTY: ImageRef = { src: "", alt: "", width: 1, height: 1 };
 
 /** The case study being edited: uploads are stored under its slug. */
 export const MediaSlug = createContext("");
+const SIGNED_OUT = "You've been signed out. Sign in again in another tab, then try again here.";
 
 async function upload(slug: string, file: File): Promise<{ src: string; width: number; height: number } | string> {
   if (file.size > MAX_UPLOAD_BYTES) return tooBigMessage(file.size);
@@ -23,7 +24,7 @@ async function upload(slug: string, file: File): Promise<{ src: string; width: n
   const response = await fetch("/api/edit/media", { method: "POST", body }).catch(() => null);
   const answer = await response?.json().catch(() => null);
   if (response?.ok && answer?.src) return answer;
-  if (response?.status === 401) return "You've been signed out. Sign in again in another tab, then try again here.";
+  if (response?.status === 401) return SIGNED_OUT;
   if (answer?.error) return answer.error;
   // Vercel refuses a request body over 4.5 MB before the route runs, with its own non-JSON answer.
   if (response?.status === 413) return "That file is too big for the server to take. Try a smaller export.";
@@ -124,8 +125,11 @@ function lookup(link: string): Promise<Found> {
   const known = lookups.get(link);
   if (known) return known;
   const found: Promise<Found> = fetch(`/api/edit/vimeo?link=${encodeURIComponent(link)}`)
-    .then((response) => response.json())
-    .catch(() => ({ error: "The lookup didn't go through. Check you're signed in, then try again." }));
+    .then(async (response) => {
+      if (response.status === 401) return { error: SIGNED_OUT };
+      return (await response.json().catch(() => null)) ?? { error: "Vimeo didn't answer. Try again in a minute." };
+    })
+    .catch(() => ({ error: "The lookup didn't go through. Check your connection, then try again." }));
   lookups.set(link, found);
   // A refusal isn't kept: the next try asks again (the server caches it for a minute).
   void found.then((answer) => "error" in answer && lookups.delete(link));
@@ -134,28 +138,39 @@ function lookup(link: string): Promise<Found> {
 
 const canonical = ({ id, hash }: { id: string; hash: string }) => `https://vimeo.com/${id}${hash ? `/${hash}` : ""}`;
 
-/** The Vimeo link, kept as typed until Enter or leaving the field, so it isn't looked up on every keystroke. */
+/**
+ * The Vimeo link, kept as typed until Enter or leaving the field (no lookup per keystroke). A link is looked up before
+ * it's stored: a found one is stored in full (a bare id fails the schema), a refused one stays only in the field, so
+ * the block is left as it was. A stored link is only ever read, so selecting a block never changes it.
+ */
 function VideoLink({ value = "", onChange }: { value?: string; onChange: (next: string) => void }) {
   const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
-  const [found, setFound] = useState<{ link: string; text: string }>();
-  // Looked up once per link; the answer goes through the newest onChange, whatever render it was looked up in.
+  const [note, setNote] = useState<{ link: string; text: string }>();
+  const say = (link: string, r: Found) =>
+    setNote({ link, text: "error" in r ? `Couldn't use that link: ${r.error}` : `Found: “${r.title}”` });
   const latest = useRef(onChange);
+  const commits = useRef(0);
   useEffect(() => void (latest.current = onChange));
   useEffect(() => {
     let live = true;
-    void (value && lookup(value).then((r) => {
-      if (!live) return;
-      setFound({ link: value, text: "error" in r ? `Couldn't use that link: ${r.error}` : `Found: “${r.title}”` });
-      // Puck keeps the field's own value as typed, so the field stores the full link itself (a bare id fails the schema).
-      if (!("error" in r) && canonical(r) !== value) latest.current(canonical(r));
-    }));
+    void (value && lookup(value).then((r) => live && say(value, r)));
     return () => void (live = false);
   }, [value]);
-  const commit = () => {
-    if (draft !== null && draft.trim() !== value) onChange(draft.trim());
+  async function commit() {
+    const link = draft?.trim();
+    if (link === undefined || link === value) return setDraft(null);
+    const mine = ++commits.current; // only the newest commit lands
+    setNote({ link, text: "Looking it up…" });
+    const r: Found = link ? await lookup(link) : { error: "Paste the video's Vimeo link." };
+    if (mine !== commits.current) return;
+    if ("error" in r) return say(link, r);
+    say(canonical(r), r);
     setDraft(null);
-  };
+    latest.current(canonical(r));
+  }
+  const shown = (draft ?? value).trim();
+  const status = note?.link === shown ? note.text : draft !== null ? "Press Enter to look it up." : "Looking it up…";
   return (
     <div>
       <label htmlFor={id}>Vimeo link</label>{" "}
@@ -164,10 +179,10 @@ function VideoLink({ value = "", onChange }: { value?: string; onChange: (next: 
         type="text"
         value={draft ?? value}
         onChange={(e) => setDraft(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => e.key === "Enter" && commit()}
+        onBlur={() => void commit()}
+        onKeyDown={(e) => e.key === "Enter" && void commit()}
       />
-      <p role="status">{!value ? "Paste the video's Vimeo link." : found?.link === value ? found.text : "Looking it up…"}</p>
+      <p role="status">{shown ? status : "Paste the video's Vimeo link."}</p>
     </div>
   );
 }

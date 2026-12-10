@@ -44,6 +44,7 @@ describe("parseVimeo", () => {
     ["https://vimeo.com/channels/staffpicks/201476928", { id: "201476928", hash: "" }],
     ["https://vimeo.com/201476928/ab12cd", { id: "201476928", hash: "ab12cd" }],
     ["https://player.vimeo.com/video/201476928?h=ab12cd", { id: "201476928", hash: "ab12cd" }],
+    ["https://vimeo.com/201476928/1234567890", { id: "201476928", hash: "1234567890" }],
   ])("reads %s", (input, expected) => expect(parseVimeo(input)).toEqual(expected));
 
   it.each(["", "hello", "https://youtube.com/watch?v=201476928", "https://vimeo.com/about", "javascript:alert(201476928)", "https://evil.com/vimeo.com/1"])(
@@ -61,7 +62,7 @@ describe("GET /api/edit/vimeo", () => {
     });
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("https://vimeo.com/api/oembed.json?url=https%3A%2F%2Fvimeo.com%2F201476928&width=1280");
-    expect(init).toBeUndefined();
+    expect(Object.keys(init ?? {})).toEqual(["signal"]); // no headers, no token
   });
 
   it("says plainly when the video is private or missing", async () => {
@@ -71,9 +72,12 @@ describe("GET /api/edit/vimeo", () => {
     expect(await ask("201476928")).toEqual({ status: 403, body: { error: expect.stringMatching(/privacy settings/) } });
   });
 
-  it("says so when Vimeo doesn't answer", async () => {
+  it("says so when Vimeo doesn't answer, or answers something that isn't oEmbed", async () => {
     fetchMock.mockRejectedValueOnce(new Error("offline"));
     expect(await ask("201476928")).toEqual({ status: 502, body: { error: "Vimeo didn't answer. Try again in a minute." } });
+    fetchMock.mockResolvedValueOnce(new Response("<html>maintenance</html>", { status: 200 }));
+    expect(await ask("201476928")).toEqual({ status: 502, body: { error: "Vimeo didn't answer. Try again in a minute." } });
+    expect(fetchMock.mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal);
   });
 
   it("refuses a link that isn't Vimeo without calling anyone", async () => {
@@ -104,7 +108,7 @@ describe("public pages never call Vimeo", () => {
     const files = ["app", "components", "lib"].flatMap((dir) =>
       fs.readdirSync(path.join(root, dir), { recursive: true, encoding: "utf8" }).map((f) => path.join(dir, f)),
     );
-    const importers = files.filter((f) => /\.tsx?$/.test(f) && !f.includes("__tests__") && /media\/vimeo["']/.test(fs.readFileSync(path.join(root, f), "utf8")));
+    const importers = files.filter((f) => /\.tsx?$/.test(f) && !f.includes("__tests__") && /(media\/|\.\/)vimeo["']/.test(fs.readFileSync(path.join(root, f), "utf8")));
     expect(importers).toEqual(["app/api/edit/vimeo/route.ts"]);
   });
 });
