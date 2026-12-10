@@ -36,7 +36,7 @@ The spec gate allows three promises and the owner named four. C1's third promise
 - [ ] 7. Rich text is rendered on the server with `@tiptap/static-renderer` from Tiptap JSON: paragraph, heading levels 2 to 4, bulletList, orderedList, listItem, blockquote, hardBreak and text, with the marks bold, italic, link and code. A test renders a doc using every one of these and checks the HTML.
 - [ ] 8. A block whose type is not in the config yet (Image, Gallery, Video, BeforeAfter, Quote, Metrics, Divider, Spacer) renders nothing and does not fail the build or the page.
 - [ ] 9. `generateStaticParams` returns `listPublicSlugs()`, and `npm run build` lists `/work/sample-field-notes` and `/work/sample-clinic-scheduling` as prerendered.
-- [ ] 10. The page calls `notFound()` when `getPublicCaseStudy(slug)` returns nothing, and a request for `/work/no-such-case-study` on the built app (`next start`) answers with HTTP status 404.
+- [ ] 10. The page calls `notFound()` when `getPublicCaseStudy(slug)` returns nothing. `proxy.ts` matches `/work/:slug` only, and for a slug that is not public (unknown or hidden) it answers before any rendering starts, so a request for `/work/no-such-case-study` on the built app (`next start`) gets HTTP status 404, while `/work/sample-field-notes` still gets 200. `dynamicParams = false` is not used: the Next 16 docs say it is not available with Cache Components, and that a check inside the page runs after the shell is sent and keeps status 200. `proxy.ts` does this one job; the password gate extends it in C4.
 - [ ] 11. The rendered markup of `/work/[slug]` has no `class` or `style` attribute on any element the blocks or the header produce.
 - [ ] 12. `components/blocks/` holds one component per block in the config (`SectionHeading`, `RichText`), each a server component with no `"use client"`.
 - [ ] 13. `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass, and `checks ok` passes on the PR.
@@ -65,9 +65,9 @@ none, first build
 Out of scope:
 
 - The other eight launch blocks (slice 3) and the Video facade, the `/work` list, the no-editor-JS build proof and the frozen walk (slice 4)
-- URL rules for links in rich text (slice 2)
+- URL rules for links in rich text (slice 2, merged to main as PR #6 and merged into this branch)
 - Any styling, tokens, fonts or layout (site lane, from S5)
-- The editor, `/edit`, drafts, Draft Mode, publish, auth and `proxy.ts`
+- The editor, `/edit`, drafts, Draft Mode, publish, auth and the password gate in `proxy.ts` (C4)
 - `app/page.tsx`, `app/layout.tsx` and `app/globals.css` (site lane)
 - SEO beyond the page title (JSON-LD, OG images, sitemap)
 
