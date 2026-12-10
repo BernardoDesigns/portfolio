@@ -5,7 +5,7 @@ import { TEST_PASSWORD } from "./playwright.config";
 // Not the slug editor.e2e.ts edits: the two files run side by side against one drafts folder.
 const SLUG = "sample-field-notes";
 
-test("upload a cover: re-encoded, shown on the canvas, saved, and private until published", async ({ page, browser }) => {
+test("upload a cover (re-encoded, saved, private until published), then fill a Video from its Vimeo link", async ({ page, browser }) => {
   await page.goto("/edit/sign-in");
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -43,6 +43,80 @@ test("upload a cover: re-encoded, shown on the canvas, saved, and private until 
   await expect(page.locator("#save-status")).toHaveText(/^Saved at \d/, { timeout: 15_000 });
   await page.reload();
   await expect(page.frameLocator("iframe").locator(`header img[src="${src}"]`)).toBeVisible({ timeout: 20_000 });
+
+  // Vimeo: the Video block's link shows the video's title; a pasted id fills the link, aspect and poster.
+  const canvas = page.frameLocator("iframe");
+  await canvas.getByText("Sample video. Poster and aspect").click();
+  const link = panel(page.getByLabel("Vimeo link"));
+  await expect(panel(page.getByText("Found: “Sample video (faked)”"))).toBeVisible({ timeout: 15_000 });
+  // Selecting the block changed nothing: the hand-set poster is still there.
+  await expect(canvas.locator('figure img[src="/samples/notes-video-poster.png"]')).toBeVisible();
+  // Another video's bare id (the fake knows two):
+  const poster = canvas.locator('figure img[src="https://i.vimeocdn.com/video/76979871_800x600"]');
+  await link.fill("76979871");
+  await link.press("Enter");
+  await expect(poster).toHaveAttribute("width", "800");
+  await expect(link).toHaveValue("https://vimeo.com/76979871");
+  await expect(panel(page.getByText("Found: “Second sample (faked)”"))).toBeVisible();
+  // The filled block passes the draft schema: it saves.
+  await page.keyboard.press("ControlOrMeta+S");
+  await expect(page.locator("#save-status")).toHaveText(/^Saved at \d/, { timeout: 15_000 });
+  // A video that isn't public (the fake doesn't know it) says so, and leaves the block as it was.
+  await link.fill("https://vimeo.com/1");
+  await link.press("Enter");
+  await expect(panel(page.getByText(/^Couldn't use that link: No public Vimeo video has that link/))).toBeVisible();
+  await expect(poster).toBeVisible();
+  // The refused link stays in the field only: the block is unchanged, so it still saves, and a reload shows the old link.
+  await expect(link).toHaveValue("https://vimeo.com/1");
+  await page.keyboard.press("ControlOrMeta+S");
+  await expect(page.locator("#save-status")).toHaveText(/^Saved at \d/, { timeout: 15_000 });
+  await page.reload();
+  await canvas.getByText("Sample video. Poster and aspect").click();
+  await expect(link).toHaveValue("https://vimeo.com/76979871");
+  await expect(panel(page.getByText("Found: “Second sample (faked)”"))).toBeVisible({ timeout: 15_000 });
+  await expect(poster).toBeVisible();
+
+  // A lookup still out when the person moves to another block lands nowhere: not on that block, not on this one.
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/api/edit/vimeo**", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await link.fill("201476928");
+  const asked = page.waitForRequest("**/api/edit/vimeo**");
+  await canvas.locator("header h1").click(); // blur commits, and the Video block is no longer selected
+  await asked;
+  release();
+  await page.waitForResponse("**/api/edit/vimeo**");
+  await page.unroute("**/api/edit/vimeo**");
+  // Nothing was written anywhere: the draft has no changes since the reload.
+  await page.waitForTimeout(500);
+  await expect(page.locator("#save-status")).toHaveText(/^No changes yet/);
+  await canvas.getByText("Sample video. Poster and aspect").click();
+  await expect(link).toHaveValue("https://vimeo.com/76979871");
+  await expect(poster).toBeVisible();
+
+  // Backing out of a link while its lookup is out: the abandoned link never lands.
+  let releaseAgain!: () => void;
+  const heldAgain = new Promise<void>((resolve) => (releaseAgain = resolve));
+  await page.route("**/api/edit/vimeo**", async (route) => {
+    await heldAgain;
+    await route.continue();
+  });
+  const askedAgain = page.waitForRequest("**/api/edit/vimeo**");
+  await link.fill("https://vimeo.com/201476928/abc123"); // not looked up yet this session, so it goes out
+  await link.press("Enter");
+  await askedAgain;
+  await link.fill("https://vimeo.com/76979871");
+  await link.press("Enter");
+  releaseAgain();
+  await page.waitForResponse("**/api/edit/vimeo**");
+  await page.unroute("**/api/edit/vimeo**");
+  await page.waitForTimeout(500);
+  await expect(link).toHaveValue("https://vimeo.com/76979871");
+  await expect(poster).toBeVisible();
+  await expect(page.locator("#save-status")).toHaveText(/^No changes yet/);
 
   // Signed out, the draft's image isn't there: nothing unpublished is public.
   const stranger = await browser.newContext({ baseURL: "http://localhost:3200" });

@@ -31,6 +31,8 @@ export default defineConfig({
       STORE: "fs",
       STORE_FS_DRAFTS_DIR: path.join(os.tmpdir(), `gate-e2e-drafts-${process.pid}`),
       STORE_FS_MEDIA_DIR: path.join(os.tmpdir(), `gate-e2e-media-${process.pid}`),
+      // No network in CI: Vimeo's oEmbed answers from a fixture (videos 201476928 and 76979871, nothing else).
+      VIMEO_OEMBED_FAKE: "1",
     },
     reuseExistingServer: false,
     timeout: 240_000,
