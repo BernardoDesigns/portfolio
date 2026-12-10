@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "slug": "sample-clinic-scheduling",
+  "updatedAt": "2026-12-09T18:00:00Z",
+  "root": {
+    "props": {
+      "title": "Sample: Rethinking clinic scheduling",
+      "client": "Sample Clinic Group",
+      "role": "Lead Product Designer",
+      "year": 2025,
+      "summary": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              { "type": "text", "text": "Placeholder case study. It exists so every launch block has real data to render and test against." }
+            ]
+          }
+        ]
+      },
+      "cover": { "src": "/samples/clinic-cover.png", "alt": "Soft blue gradient standing in for a cover image", "width": 1600, "height": 1000 },
+      "tags": ["Health", "Scheduling"],
+      "order": 1,
+      "hidden": false,
+      "seo": { "title": "", "description": "", "ogImage": null }
+    }
+  },
+  "content": [
+    {
+      "type": "SectionHeading",
+      "props": { "id": "sh-problem", "eyebrow": "The problem", "title": "Front desks were booking by memory", "anchor": "problem" }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-problem",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                { "type": "text", "text": "Sample copy. Staff juggled three calendars and a paper list, so " },
+                { "type": "text", "text": "double bookings", "marks": [{ "type": "bold" }] },
+                { "type": "text", "text": " were part of every week." }
+              ]
+            },
+            {
+              "type": "heading",
+              "attrs": { "level": 3 },
+              "content": [{ "type": "text", "text": "What we heard" }]
+            },
+            {
+              "type": "bulletList",
+              "content": [
+                { "type": "listItem", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Nobody trusted the shared calendar" }] }] },
+                { "type": "listItem", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Rescheduling took four phone calls" }] }] }
+              ]
+            },
+            {
+              "type": "blockquote",
+              "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Placeholder pull quote inside rich text." }] }]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-detail",
+        "image": { "src": "/samples/clinic-detail.png", "alt": "Warm beige gradient standing in for a booking screen", "width": 1600, "height": 900, "focalPoint": { "x": 0.5, "y": 0.4 } },
+        "caption": "Placeholder for the new booking screen.",
+        "size": "wide"
+      }
+    },
+    {
+      "type": "Gallery",
+      "props": {
+        "id": "gal-flow",
+        "layout": "grid",
+        "columns": 3,
+        "images": [
+          { "src": "/samples/clinic-flow-1.png", "alt": "Placeholder for step one of the flow", "width": 1200, "height": 800 },
+          { "src": "/samples/clinic-flow-2.png", "alt": "Placeholder for step two of the flow", "width": 1200, "height": 800 },
+          { "src": "/samples/clinic-flow-3.png", "alt": "Placeholder for step three of the flow", "width": 1200, "height": 800 }
+        ]
+      }
+    },
+    {
+      "type": "Divider",
+      "props": { "id": "div-1", "size": "md" }
+    },
+    {
+      "type": "Quote",
+      "props": { "id": "q-desk", "text": "Placeholder quote: I stopped keeping the paper list.", "attribution": "Sample person", "role": "Front desk lead" }
+    },
+    {
+      "type": "Metrics",
+      "props": {
+        "id": "met-results",
+        "items": [
+          { "value": "0", "label": "Sample: double bookings in the pilot month" },
+          { "value": "2 min", "label": "Sample: average time to reschedule" }
+        ]
+      }
+    }
+  ],
+  "zones": {}
+}
