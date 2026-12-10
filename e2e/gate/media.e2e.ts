@@ -76,6 +76,27 @@ test("upload a cover (re-encoded, saved, private until published), then fill a V
   await expect(panel(page.getByText("Found: “Second sample (faked)”"))).toBeVisible({ timeout: 15_000 });
   await expect(poster).toBeVisible();
 
+  // A lookup still out when the person moves to another block lands nowhere: not on that block, not on this one.
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/api/edit/vimeo**", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await link.fill("201476928");
+  const asked = page.waitForRequest("**/api/edit/vimeo**");
+  await canvas.locator("header h1").click(); // blur commits, and the Video block is no longer selected
+  await asked;
+  release();
+  await page.waitForResponse("**/api/edit/vimeo**");
+  await page.unroute("**/api/edit/vimeo**");
+  // Nothing was written anywhere: the draft has no changes since the reload.
+  await page.waitForTimeout(500);
+  await expect(page.locator("#save-status")).toHaveText(/^No changes yet/);
+  await canvas.getByText("Sample video. Poster and aspect").click();
+  await expect(link).toHaveValue("https://vimeo.com/76979871");
+  await expect(poster).toBeVisible();
+
   // Signed out, the draft's image isn't there: nothing unpublished is public.
   const stranger = await browser.newContext({ baseURL: "http://localhost:3200" });
   expect((await stranger.request.get(src)).status()).toBe(401);

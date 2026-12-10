@@ -20,13 +20,13 @@ Vimeo account: Standard plan (owner to confirm the exact name). Videos are publi
      - 404: "No public Vimeo video has that link. Check it, or make the video public."
      - 403: "That video's privacy settings don't let it be embedded here."
      - anything else, no answer within 8 s, or an answer that isn't oEmbed JSON: 502, "Vimeo didn't answer. Try again in a minute."
-   - The id is the first all-digit path segment, since an unlisted hash after it can be all digits too.
+   - The id is the first all-digit path segment, since an unlisted hash after it can be all digits too. For showcase and album links, whose own number comes first, it's the segment after `video`.
    - **Video field in the editor:**
      - `vimeoUrl` becomes a "Vimeo link" field. It's kept as typed until Enter or leaving the field, so there's no lookup per keystroke ("Press Enter to look it up.").
      - A committed link is looked up first ("Looking it up…"), then:
        - found: the field stores the full `https://vimeo.com/<id>[/<hash>]` link (a bare id would fail the schema), and `resolveData` fills `videoId`, `hash`, `aspect` (4 decimals) and `poster` (the thumbnail, with its size).
        - refused: the refusal shows under the field, and the typed link stays in the field only. The block is left as it was, so the draft still saves.
-     - Only the newest commit lands.
+     - Only the newest commit lands, and none once the field is gone. Puck's `onChange` writes to whichever block is selected when it's called, so a lookup still out after another block is selected is dropped. Text typed after a commit stays in the field.
      - A stored link is only read (to show "Found: “…”"), never rewritten. Selecting or loading a block changes nothing, so a poster set by hand stays until a different video is committed. Committing the link that's already there changes nothing either.
      - Signed out, the field says the same sentence as an upload: "You've been signed out. Sign in again in another tab, then try again here."
 4. **Cache, and never from public pages.**
@@ -43,7 +43,7 @@ Vimeo account: Standard plan (owner to confirm the exact name). Videos are publi
   - The link forms read, and non-Vimeo links (YouTube, `vimeo.com/about`, `javascript:`, a lookalike host) are refused.
   - The route answers from the real oEmbed shape (no token, `width=1280`, size from the thumbnail).
   - Private 403 and missing 404 get their words; no answer gets 502; a non-Vimeo link makes no call; signed out gets 401.
-  - The fake answers only the sample, offline, and is ignored with `VERCEL_ENV=production`.
+  - The fake answers only its two videos, offline, and is ignored with `VERCEL_ENV=production`.
   - Only the editor's route imports the module.
 - `e2e/gate/media.e2e.ts` (after the cover upload):
   - Selects the Video block, sees "Found: “Sample video (faked)”", and the hand-set poster is still there.
@@ -56,4 +56,4 @@ Copying the poster into the media store (it could follow C7a's publish path late
 
 ## Size
 
-C7b: 179 counted lines after the Critic fixes, 154 before (185 counting `.env.example`), measured against C7a's branch. Tests, this spec, e2e and the playwright config are left out. C7a + C7b: 526, the reason for the split.
+C7b: 187 counted lines after two rounds of Critic fixes, 154 before (193 counting `.env.example`), measured against C7a's branch. Tests, this spec, e2e and the playwright config are left out. C7a + C7b: 534, the reason for the split.

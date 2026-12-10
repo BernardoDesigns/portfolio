@@ -131,8 +131,9 @@ function lookup(link: string): Promise<Found> {
     })
     .catch(() => ({ error: "The lookup didn't go through. Check your connection, then try again." }));
   lookups.set(link, found);
-  // A refusal isn't kept: the next try asks again (the server caches it for a minute).
-  void found.then((answer) => "error" in answer && lookups.delete(link));
+  // A refusal isn't kept: the next try asks again (the server caches it for a minute). A video is also kept under its
+  // full link, which is what resolveData asks for after a bare id was typed.
+  void found.then((answer) => ("error" in answer ? lookups.delete(link) : lookups.set(canonical(answer), found)));
   return found;
 }
 
@@ -152,6 +153,10 @@ function VideoLink({ value = "", onChange }: { value?: string; onChange: (next: 
   const latest = useRef(onChange);
   const commits = useRef(0);
   useEffect(() => void (latest.current = onChange));
+  // Puck's onChange writes to whichever block is selected when it's called. A lookup still out when this field goes
+  // (another block selected) is dropped, so it can't land on that block.
+  useEffect(() => () => void commits.current++, []);
+  const show = (link: string) => void lookup(link).then((r) => say(link, r));
   useEffect(() => {
     let live = true;
     void (value && lookup(value).then((r) => live && say(value, r)));
@@ -159,14 +164,15 @@ function VideoLink({ value = "", onChange }: { value?: string; onChange: (next: 
   }, [value]);
   async function commit() {
     const link = draft?.trim();
-    if (link === undefined || link === value) return setDraft(null);
+    if (link === undefined) return;
+    if (link === value) return void (setDraft(null), value && show(value));
     const mine = ++commits.current; // only the newest commit lands
     setNote({ link, text: "Looking it up…" });
     const r: Found = link ? await lookup(link) : { error: "Paste the video's Vimeo link." };
     if (mine !== commits.current) return;
     if ("error" in r) return say(link, r);
     say(canonical(r), r);
-    setDraft(null);
+    setDraft((typed) => (typed?.trim() === link ? null : typed)); // text typed since stays
     latest.current(canonical(r));
   }
   const shown = (draft ?? value).trim();

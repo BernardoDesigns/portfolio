@@ -45,9 +45,10 @@ describe("parseVimeo", () => {
     ["https://vimeo.com/201476928/ab12cd", { id: "201476928", hash: "ab12cd" }],
     ["https://player.vimeo.com/video/201476928?h=ab12cd", { id: "201476928", hash: "ab12cd" }],
     ["https://vimeo.com/201476928/1234567890", { id: "201476928", hash: "1234567890" }],
+    ["https://vimeo.com/showcase/9876543/video/201476928", { id: "201476928", hash: "" }],
   ])("reads %s", (input, expected) => expect(parseVimeo(input)).toEqual(expected));
 
-  it.each(["", "hello", "https://youtube.com/watch?v=201476928", "https://vimeo.com/about", "javascript:alert(201476928)", "https://evil.com/vimeo.com/1"])(
+  it.each(["", "hello", "https://youtube.com/watch?v=201476928", "https://vimeo.com/about", "javascript:alert(201476928)", "https://evil.com/vimeo.com/1", "https://vimeo.com/showcase/9876543"])(
     "refuses %s",
     (input) => expect(parseVimeo(input)).toBeNull(),
   );
