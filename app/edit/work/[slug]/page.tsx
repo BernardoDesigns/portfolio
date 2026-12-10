@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { loadForEditing } from "@/lib/edit/load";
 import { Editor } from "@/lib/puck/editor";
+import { toEditorData } from "@/lib/puck/editor-data";
 
 /** Bare chrome until site styles it (S9/S10). Proxy gates this route; loadForEditing checks again. */
 export default function EditCaseStudy({ params }: PageProps<"/edit/work/[slug]">) {
@@ -13,13 +14,12 @@ export default function EditCaseStudy({ params }: PageProps<"/edit/work/[slug]">
 
 async function Loaded({ params }: Pick<PageProps<"/edit/work/[slug]">, "params">) {
   const { slug } = await params;
-  const { doc, source, unreadableDraft } = await loadForEditing(slug);
+  const { doc, source, unreadableDraft, etag } = await loadForEditing(slug);
   return (
     <>
-      <p>Not saved yet. Reloading or leaving this page loses your changes. Opened from the {source === "draft" ? "draft" : "published page"}.</p>
-      {unreadableDraft ? <p>The draft couldn&apos;t be read, so this is the published page.</p> : null}
+      {unreadableDraft ? <p>The draft couldn&apos;t be read, so this is the published page. Saving will ask before replacing it.</p> : null}
       {/* Walks set WALK=1: the walker can't type into an iframe. */}
-      <Editor doc={doc} iframe={process.env.WALK !== "1"} />
+      <Editor slug={slug} data={toEditorData(doc)} etag={etag} source={source} iframe={process.env.WALK !== "1"} />
     </>
   );
 }

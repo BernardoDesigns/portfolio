@@ -2,36 +2,74 @@
 
 import { Puck, type Data } from "@puckeditor/core";
 import "@puckeditor/core/no-external.css";
-import { useEffect, type ReactNode } from "react";
-import type { CaseStudy } from "../content/schema";
+import { useEffect, useState, type ReactNode } from "react";
+import { saveDraft } from "../edit/actions";
+import { createAutosave, type Status } from "../edit/autosave";
+import type { EditorData } from "./editor-data";
 import { puckConfig } from "./config";
+
+const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+/** Cmd/Ctrl-S. Keys typed in Puck's iframe don't reach the page, so the iframe override listens there too. */
+let onKey: (e: KeyboardEvent) => void = () => {};
+const forwardKey = (e: KeyboardEvent) => onKey(e);
 
 /**
  * The fonts are next/font CSS variables set by a class on <html>. Puck copies the host's stylesheets into its iframe
  * but not that class, so without this the canvas falls back to system fonts.
  */
-function FontClasses({ children, document: frame }: { children: ReactNode; document?: Document }) {
+function Frame({ children, document: frame }: { children: ReactNode; document?: Document }) {
   useEffect(() => {
     frame?.documentElement.classList.add(...document.documentElement.classList);
+    frame?.addEventListener("keydown", forwardKey);
+    return () => frame?.removeEventListener("keydown", forwardKey);
   }, [frame]);
   return <>{children}</>;
 }
 
-/** No Publish button until C6 can save: a button that does nothing would tell a lie. */
+/** Saving is automatic, so Puck's Publish button would be a second, different save. Publishing comes in C8. */
 const NoActions = () => <></>;
 
-/**
- * Edits in memory only. Nothing is saved until C6. The iframe is off for walks, since the walker can't reach into
- * frames, and on otherwise so the page's own styles can't leak into the canvas.
- */
-export function Editor({ doc, iframe }: { doc: CaseStudy; iframe: boolean }) {
-  const { root, content, zones } = doc;
+type Props = { slug: string; data: EditorData; etag: string | null; source: "draft" | "published"; iframe: boolean };
+
+/** The iframe is off for walks (WALK=1), since the walker can't reach into frames. */
+export function Editor({ slug, data, etag, source, iframe }: Props) {
+  const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [autosave] = useState(() => createAutosave(data, etag, (d, e, force) => saveDraft(slug, d, e, force), setStatus));
+
+  useEffect(() => {
+    onKey = (e) => {
+      if (!((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s")) return;
+      e.preventDefault();
+      void autosave.save();
+    };
+    window.addEventListener("keydown", forwardKey);
+    return () => window.removeEventListener("keydown", forwardKey);
+  }, [autosave]);
+
+  const line =
+    status.kind === "saving" ? "Saving…"
+    : status.kind === "saved" ? `Saved at ${time(status.at)}.`
+    : status.kind === "error" ? `Couldn't save: ${status.message}`
+    : status.kind === "conflict" ? "Another tab saved this draft first. Nothing was overwritten."
+    : `No changes yet. Opened from the ${source === "draft" ? "draft" : "published page"}.`;
+
   return (
-    <Puck
-      config={puckConfig}
-      data={{ root, content, zones } as Data}
-      iframe={{ enabled: iframe }}
-      overrides={{ iframe: FontClasses, headerActions: NoActions }}
-    />
+    <>
+      <p role="status" id="save-status">{line}</p>
+      {status.kind === "conflict" ? (
+        <p>
+          <button type="button" onClick={() => location.reload()}>Load the newer draft</button>{" "}
+          <button type="button" onClick={() => void autosave.save(true)}>Keep mine</button>
+        </p>
+      ) : null}
+      <Puck
+        config={puckConfig}
+        data={data as Data}
+        onChange={autosave.change}
+        iframe={{ enabled: iframe }}
+        overrides={{ iframe: Frame, headerActions: NoActions }}
+      />
+    </>
   );
 }
