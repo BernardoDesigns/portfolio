@@ -31,6 +31,7 @@
     { "state": "ba-longest-string", "url": "/iframe.html?id=blocks-beforeafter--longest-string&viewMode=story" },
     { "state": "ba-mismatched-shapes", "url": "/iframe.html?id=blocks-beforeafter--mismatched-shapes&viewMode=story" },
     { "state": "quote-with-element-values", "url": "/iframe.html?id=blocks-quote--element-values&viewMode=story" },
+    { "state": "quote-missing-optional-fields", "url": "/iframe.html?id=blocks-quote--missing-optional-fields&viewMode=story" },
     { "state": "quote-attribution-only", "url": "/iframe.html?id=blocks-quote--attribution-only&viewMode=story" },
     { "state": "quote-role-only", "url": "/iframe.html?id=blocks-quote--role-only&viewMode=story" },
     { "state": "work-list-separator", "url": "/iframe.html?id=work-list--default&viewMode=story" },
