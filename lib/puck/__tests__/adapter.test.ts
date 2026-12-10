@@ -45,7 +45,7 @@ describe("the Puck adapter", () => {
     expect(importers).toEqual(["lib/puck/adapter.ts"]);
   });
 
-  it("has no client components in components/blocks", () => {
+  it("has one client component in components/blocks: Video, which needs a click and the motion query", () => {
     const files = sourceFiles(path.join(ROOT, "components/blocks"));
     expect(files.map((file) => path.basename(file)).sort()).toEqual([
       "BeforeAfter.tsx",
@@ -57,8 +57,10 @@ describe("the Puck adapter", () => {
       "RichText.tsx",
       "SectionHeading.tsx",
       "Spacer.tsx",
+      "Video.tsx",
     ]);
-    for (const file of files) expect(fs.readFileSync(file, "utf8")).not.toMatch(/["']use client["']/);
+    const clients = files.filter((file) => /^["']use client["']/.test(fs.readFileSync(file, "utf8")));
+    expect(clients.map((file) => path.basename(file))).toEqual(["Video.tsx"]);
   });
 });
 
@@ -88,10 +90,11 @@ describe("a rendered case study", () => {
     expect(html.indexOf("The capture flow in motion")).toBeLessThan(html.indexOf("<h2>Outcome</h2>"));
   });
 
-  it("renders nothing for a block that is not in the config yet (Video, until slice 4)", () => {
+  it("renders the Video block as its facade, after the heading that introduces it", () => {
     const notes = page("sample-field-notes");
-    expect(notes).not.toContain("Sample video.");
-    expect(notes).not.toContain("notes-video-poster.png");
+    expect(notes).toContain('<img src="/samples/notes-video-poster.png" alt="" width="1280" height="720"');
+    expect(notes).toContain('<button type="button">Play video</button><figcaption>Sample video.');
+    expect(notes.indexOf("The capture flow in motion")).toBeLessThan(notes.indexOf("Play video"));
   });
 
   it("renders every other block type in JSON order", () => {

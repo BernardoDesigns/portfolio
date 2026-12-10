@@ -7,6 +7,7 @@ import { Quote } from "../../components/blocks/Quote";
 import { RichText } from "../../components/blocks/RichText";
 import { SectionHeading } from "../../components/blocks/SectionHeading";
 import { Spacer } from "../../components/blocks/Spacer";
+import { Video } from "../../components/blocks/Video";
 import type { BlockProps, BlockType, CaseStudy } from "../content/schema";
 import type { Config } from "./adapter";
 import { renderRichText } from "./rich-text";
@@ -20,13 +21,14 @@ const stub = { type: "custom", render: () => <></> } as const;
 const select = (values: string[]) => ({ type: "select", options: values.map((value) => ({ label: value, value })) }) as const;
 const sizes = select(["sm", "md", "lg"]);
 
-/** Every launch block but Video, which arrives in slice 4 and renders nothing until then. */
+/** Every launch block. */
 export const puckConfig: Config<{
   components: {
     SectionHeading: Props<"SectionHeading">;
     RichText: Props<"RichText">;
     Image: Props<"Image">;
     Gallery: Props<"Gallery">;
+    Video: Props<"Video">;
     BeforeAfter: Props<"BeforeAfter">;
     Quote: Props<"Quote">;
     Metrics: Props<"Metrics">;
@@ -52,6 +54,21 @@ export const puckConfig: Config<{
     Gallery: {
       fields: { layout: stub, columns: { type: "number", min: 2, max: 4 }, images: stub },
       render: Gallery,
+    },
+    Video: {
+      fields: {
+        vimeoUrl: { type: "text" },
+        videoId: { type: "text" },
+        hash: { type: "text" },
+        mode: select(["player", "loop"]),
+        poster: stub,
+        aspect: { type: "number" },
+        caption: { type: "text" },
+      },
+      // A client component: pass only the content props. Puck's own `puck` prop holds functions, which can't cross to the client.
+      render: ({ videoId, hash, mode, poster, caption }) => (
+        <Video videoId={videoId} hash={hash} mode={mode} poster={poster} caption={caption} />
+      ),
     },
     BeforeAfter: {
       fields: { before: stub, after: stub, labels: stub, startPosition: { type: "number", min: 0, max: 100 } },
