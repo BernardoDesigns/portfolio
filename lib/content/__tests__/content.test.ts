@@ -155,6 +155,44 @@ describe("invalid block", () => {
   });
 });
 
+describe("drafts are forgiving about unfilled media and links", () => {
+  /** The field notes sample with every media slot, video field and link emptied to "". */
+  function emptied() {
+    const doc = readJson(path.join(SAMPLES_DIR, "sample-field-notes.json"));
+    doc.root.props.cover.src = "";
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- a raw fixture edited by hand
+    const blocks = doc.content as { type: string; props: Record<string, any> }[];
+    const video = blocks.find((b) => b.type === "Video")!.props;
+    Object.assign(video, { vimeoUrl: "", videoId: "" });
+    video.poster.src = "";
+    const ba = blocks.find((b) => b.type === "BeforeAfter")!.props;
+    ba.before.src = "";
+    doc.root.props.summary.content[0].content[0].marks = [{ type: "link", attrs: { href: "" } }];
+    return doc;
+  }
+
+  it("saves as a draft", () => {
+    expect(problems(emptied(), "draft")).toBe("");
+  });
+
+  it("still fails to publish, naming each empty field", () => {
+    const message = problems(emptied(), "publish");
+    for (const field of ["cover.src", "vimeoUrl", "videoId", "poster.src", "before.src", "href"]) expect(message).toContain(field);
+  });
+
+  it("only forgives empty: a bad value still fails the draft", () => {
+    const doc = emptied();
+    doc.root.props.cover.src = "data:image/png;base64,AAAA";
+    doc.root.props.summary.content[0].content[0].marks = [{ type: "link", attrs: { href: "javascript:alert(1)" } }];
+    const draft = problems(doc, "draft");
+    expect(draft).toContain("cover.src");
+    expect(draft).toContain("href");
+    // Same words at both bars: the draft wrapper passes the rule's own message through.
+    const publish = problems(doc, "publish");
+    for (const line of draft.split("\n").filter((l) => /cover\.src|href/.test(l))) expect(publish).toContain(line);
+  });
+});
+
 describe("migrate on read (unknown version)", () => {
   it("is a no-op at v1", () => {
     const doc = clinic();

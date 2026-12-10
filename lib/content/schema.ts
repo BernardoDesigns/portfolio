@@ -40,6 +40,16 @@ const vimeoLink = safeUrl.refine((url) => protocolOf(url) !== "mailto:" && VIMEO
   error: "must be a vimeo.com link",
 });
 
+/** Drafts are forgiving: a media slot or link not filled in yet ("") saves. Publish holds the rule. */
+// Not a union: that would bury the rule's own message ("must be a vimeo.com link") under "Invalid input".
+const orEmpty = (mode: ValidationMode, schema: z.ZodType<string>) =>
+  mode === "publish"
+    ? schema
+    : z.string().superRefine((value, ctx) => {
+        if (value === "") return;
+        for (const issue of schema.safeParse(value).error?.issues ?? []) ctx.addIssue({ code: "custom", message: issue.message });
+      });
+
 const required = (mode: ValidationMode) =>
   mode === "publish" ? z.string().trim().min(1, { error: "is required" }) : z.string();
 
@@ -51,7 +61,7 @@ const pixels = z.number().int().positive();
 
 const imageRef = (mode: ValidationMode) =>
   z.strictObject({
-    src: mediaSrc,
+    src: orEmpty(mode, mediaSrc),
     alt: required(mode),
     width: pixels,
     height: pixels,
@@ -59,10 +69,11 @@ const imageRef = (mode: ValidationMode) =>
   });
 
 /** A Tiptap mark. Any href a mark carries (a link's, in practice) goes through the URL rule, so a link can never carry a script. */
-const richTextMark = z.looseObject({
-  type: z.string(),
-  attrs: z.looseObject({ href: safeUrl.nullish() }).optional(),
-});
+const richTextMark = (mode: ValidationMode) =>
+  z.looseObject({
+    type: z.string(),
+    attrs: z.looseObject({ href: orEmpty(mode, safeUrl).nullish() }).optional(),
+  });
 
 // Rich text is Tiptap JSON. Node types, heading levels and link hrefs are checked; other attrs aren't.
 const RICH_TEXT_NODES = [
@@ -83,23 +94,22 @@ interface RichTextNode {
   [key: string]: unknown;
 }
 
-const richTextNode: z.ZodType<RichTextNode> = z.lazy(() =>
-  z
-    .looseObject({
-      type: z.enum(RICH_TEXT_NODES),
-      attrs: z.record(z.string(), z.unknown()).optional(),
-      content: z.array(richTextNode).optional(),
-      marks: z.array(richTextMark).optional(),
-    })
-    .refine((node) => node.type !== "heading" || [2, 3, 4].includes(node.attrs?.level as number), {
-      error: "heading level must be 2, 3 or 4",
-    }),
-);
-
-const richTextDoc = z.strictObject({
-  type: z.literal("doc"),
-  content: z.array(richTextNode),
-});
+function richTextDoc(mode: ValidationMode) {
+  const mark = richTextMark(mode);
+  const node: z.ZodType<RichTextNode> = z.lazy(() =>
+    z
+      .looseObject({
+        type: z.enum(RICH_TEXT_NODES),
+        attrs: z.record(z.string(), z.unknown()).optional(),
+        content: z.array(node).optional(),
+        marks: z.array(mark).optional(),
+      })
+      .refine((n) => n.type !== "heading" || [2, 3, 4].includes(n.attrs?.level as number), {
+        error: "heading level must be 2, 3 or 4",
+      }),
+  );
+  return z.strictObject({ type: z.literal("doc"), content: z.array(node) });
+}
 
 const size = z.enum(["sm", "md", "lg"]);
 const blockId = z.string().min(1, { error: "is required" });
@@ -115,7 +125,7 @@ const block = (mode: ValidationMode) => {
       title: required(mode),
       anchor: optionalPattern(SLUG, "must be lowercase words joined by hyphens"),
     }),
-    def("RichText", { doc: richTextDoc }),
+    def("RichText", { doc: richTextDoc(mode) }),
     def("Image", {
       image,
       caption: z.string().optional(),
@@ -127,11 +137,11 @@ const block = (mode: ValidationMode) => {
       images: mode === "publish" ? z.array(image).min(1, { error: "needs at least one image" }) : z.array(image),
     }),
     def("Video", {
-      vimeoUrl: vimeoLink,
-      videoId: z.string().regex(/^\d+$/, { error: "must be the numeric Vimeo id" }),
+      vimeoUrl: orEmpty(mode, vimeoLink),
+      videoId: orEmpty(mode, z.string().regex(/^\d+$/, { error: "must be the numeric Vimeo id" })),
       hash: optionalPattern(/^[0-9a-f]+$/, "must be the unlisted hash from the link"),
       mode: z.enum(["player", "loop"]),
-      poster: z.strictObject({ src: mediaSrc, width: pixels, height: pixels }),
+      poster: z.strictObject({ src: orEmpty(mode, mediaSrc), width: pixels, height: pixels }),
       aspect: z.number().positive(),
       caption: z.string().optional(),
     }),
@@ -167,7 +177,7 @@ const caseStudy = (mode: ValidationMode) => {
           client: z.string(),
           role: z.string(),
           year: z.number().int().min(1990).max(2100),
-          summary: richTextDoc,
+          summary: richTextDoc(mode),
           cover: imageRef(mode),
           tags: z.array(z.string()),
           order: z.number().int(),

@@ -1,3 +1,5 @@
+import os from "node:os";
+import path from "node:path";
 import { defineConfig } from "@playwright/test";
 
 /**
@@ -25,6 +27,9 @@ export default defineConfig({
       EDIT_SESSION_SECRET: "e2e-only-secret-not-used-anywhere-else",
       EDIT_PASSWORD_HASH: "",
       VERCEL_ENV: "",
+      // A fresh drafts folder per run, outside the repo, so runs start from published and never leave files behind.
+      STORE: "fs",
+      STORE_FS_DRAFTS_DIR: path.join(os.tmpdir(), `gate-e2e-drafts-${process.pid}`),
     },
     reuseExistingServer: false,
     timeout: 240_000,
