@@ -58,6 +58,7 @@ describe("the Puck adapter", () => {
       "SectionHeading.tsx",
       "Spacer.tsx",
       "Video.tsx",
+      "loop-playback.ts",
     ]);
     const clients = files.filter((file) => /^["']use client["']/.test(fs.readFileSync(file, "utf8")));
     expect(clients.map((file) => path.basename(file))).toEqual(["Video.tsx"]);

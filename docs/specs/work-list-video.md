@@ -19,9 +19,15 @@ cms lane, last C2 slice. Light ceremony: Vitest tests and a build check as proof
 
 Slice 3 said no client components. Video is the one exception: a facade needs a click handler, and the reduced-motion check needs the browser. It still has no `class` or `style`.
 
-## Open
+## Follow-up: loop behaviour (decided Dec 10, cms lane)
 
-- **Loop pause control (WCAG 2.2.2).** A loop that plays for more than 5 seconds needs a pause. `background=1` removes Vimeo's controls. Undecided whether the toggle is cms (same island) or site lane. No sample uses `loop` yet.
+`components/blocks/loop-playback.ts` decides when a loop plays. It has no DOM, so it's tested in plain Node. `Video.tsx` wires it to the browser.
+
+- **When it plays:** only while at least half of it is in view (IntersectionObserver at 0.5), and only after the person's first scroll, wheel, touch, pointer-down or key. So a loop already in view on load waits for that first input. It pauses on leaving view and plays again on the way back. Nothing calls `play()` before an intersection.
+- **Toggle:** a bare `button` with `aria-pressed`, reading "Pause video" while playing and "Play video" otherwise. Paused by the person stays paused on scroll back in. A Play press counts as input and plays even under half in view, until the video leaves view.
+- **Player:** the poster stays until the first `play()`, which mounts the background iframe (it starts by itself). After that, pause and play go through Vimeo's postMessage API. If a pause arrives while the player is still loading, it's sent once the iframe loads.
+- **Reduced motion:** poster only, no toggle. The loop isn't even created, so nothing can call `play()`. Server and first client render also show the poster alone.
+- **Not covered:** a real Vimeo pause. The walk harness blocks Vimeo, so pause and play by postMessage need a check in a real browser.
 
 ## Size
 
