@@ -1,1 +1,116 @@
 @import "tailwindcss";
+
+/* The one token file. The site layout and Storybook's preview both import it.
+   Source of truth: docs/direction.md. The only two color values live here. */
+
+@theme {
+  --color-poured: #d8d7d1;
+  --color-ink: #111110;
+
+  --seam-count: 12;
+  --rule-slab: 6px;
+  --rule-outline: 2px;
+  --rule-divider: 1px;
+
+  --duration-pour: 320ms;
+  --ease-pour: cubic-bezier(0.7, 0, 0.2, 1);
+
+  --type-mast-vw: 13.5vw;
+  --type-mast-min: 64px;
+  --type-mast-max: 230px;
+  --type-heading-min: 36px;
+  --leading-mast: 0.82;
+  --leading-statement: 0.9;
+  --leading-row: 1;
+  --type-sentence-min: 22px;
+  --type-sentence-max: 32px;
+  --type-body-min: 16px;
+  --type-body-max: 22px;
+  --type-mono-min: 12px;
+  --type-mono-max: 16px;
+
+  --grain-tile-size: 320px;
+  --grain-light-opacity: 0.14;
+  --grain-dark-opacity: 0.1;
+}
+
+/* Light is the default. The two colors trade places for dark. */
+:root {
+  --ground: var(--color-poured);
+  --fg: var(--color-ink);
+  --color-seam: color-mix(in srgb, var(--fg) 9%, transparent);
+  --grain-blend: multiply;
+  --grain-opacity: var(--grain-light-opacity);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --ground: var(--color-ink);
+    --fg: var(--color-poured);
+    --grain-blend: screen;
+    --grain-opacity: var(--grain-dark-opacity);
+    color-scheme: dark;
+  }
+}
+
+[data-theme="dark"] {
+  --ground: var(--color-ink);
+  --fg: var(--color-poured);
+  --grain-blend: screen;
+  --grain-opacity: var(--grain-dark-opacity);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --ground: var(--color-poured);
+  --fg: var(--color-ink);
+  --grain-blend: multiply;
+  --grain-opacity: var(--grain-light-opacity);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-fg: var(--fg);
+  --font-display: var(--font-anton);
+  --font-sans: var(--font-archivo);
+  --font-mono: var(--font-jetbrains);
+}
+
+html {
+  background-color: var(--ground);
+  color: var(--fg);
+}
+
+/* 12 equal columns, one seam on each column's left edge, top to bottom. */
+.seam {
+  background-image: linear-gradient(
+    to right,
+    var(--color-seam) var(--rule-divider),
+    transparent var(--rule-divider)
+  );
+  background-size: calc(100% / var(--seam-count)) 100%;
+  background-repeat: repeat-x;
+}
+
+/* One global focus rule for every interactive element. */
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: var(--rule-outline) solid var(--fg);
+  outline-offset: var(--rule-outline);
+}
+
+/* Grain: one fixed viewport layer, above the ground and below all type and
+   images. The tile only masks a layer filled from the foreground token. */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--fg);
+  mix-blend-mode: var(--grain-blend);
+  opacity: var(--grain-opacity);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -0.3'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-size: var(--grain-tile-size) var(--grain-tile-size);
+  mask-repeat: repeat;
+}

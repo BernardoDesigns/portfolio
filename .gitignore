@@ -12,6 +12,7 @@ jspm_packages/
 # Next.js
 /.next/
 /out/
+/storybook-static/
 next-env.d.ts
 
 # Vercel
