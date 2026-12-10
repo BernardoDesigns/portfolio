@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { getStores, missingRemoteEnv, storeMode } from "../index";
+import { getDraftStores, getPublishedStore, getStores, missingPublishedEnv, missingRemoteEnv, storeMode } from "../index";
 
 const ROOT = path.resolve(__dirname, "../../..");
 
@@ -28,6 +28,20 @@ describe("picking the stores", () => {
     expect(() => getStores({ STORE: "remote", GITHUB_TOKEN: "t" })).toThrow(
       "STORE=remote needs GITHUB_REPO_OWNER, GITHUB_REPO_NAME, BLOB_STORE_ID or BLOB_READ_WRITE_TOKEN (see .env.example)",
     );
+  });
+
+  it("reads published content with GitHub alone: no Blob credentials, as on Production", async () => {
+    const production = { VERCEL_ENV: "production", GITHUB_REPO_OWNER: "o", GITHUB_REPO_NAME: "r", GITHUB_TOKEN: "t" };
+    expect(missingPublishedEnv(production)).toEqual([]);
+    expect(() => getPublishedStore(production)).not.toThrow();
+    // Drafts there are refused up front, and the words say where they live.
+    expect(() => getDraftStores(production)).toThrow(
+      "STORE=remote needs BLOB_STORE_ID or BLOB_READ_WRITE_TOKEN (see .env.example). Drafts live on Preview deployments, not Production.",
+    );
+    expect(() => getPublishedStore({ STORE: "remote", BLOB_STORE_ID: "s" })).toThrow("GITHUB_REPO_OWNER, GITHUB_REPO_NAME, GITHUB_TOKEN");
+    // Missing GitHub on Production is about GitHub: no word about drafts.
+    expect(() => getPublishedStore({ VERCEL_ENV: "production" })).toThrow(/\(see \.env\.example\)\.$/);
+    expect(() => getDraftStores({ STORE: "remote", BLOB_STORE_ID: "s" })).not.toThrow();
   });
 
   it("in fs mode, reads the repo's own published content", async () => {

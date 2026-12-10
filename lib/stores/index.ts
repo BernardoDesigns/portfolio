@@ -20,33 +20,53 @@ export function storeMode(env: Env = process.env): StoreMode {
   return env.VERCEL_ENV === "preview" || env.VERCEL_ENV === "production" ? "remote" : "fs";
 }
 
-/** Every variable remote mode lacks, by name. Blob takes either OIDC (BLOB_STORE_ID, on Vercel) or a read-write token. */
-export function missingRemoteEnv(env: Env = process.env): string[] {
-  const missing = ["GITHUB_REPO_OWNER", "GITHUB_REPO_NAME", "GITHUB_TOKEN"].filter((name) => !env[name]);
-  if (!env.BLOB_STORE_ID && !env.BLOB_READ_WRITE_TOKEN) missing.push("BLOB_STORE_ID or BLOB_READ_WRITE_TOKEN");
-  return missing;
+/** What remote published reads lack, by name: GitHub only, so Production needs no Blob credentials. */
+export const missingPublishedEnv = (env: Env = process.env) =>
+  ["GITHUB_REPO_OWNER", "GITHUB_REPO_NAME", "GITHUB_TOKEN"].filter((name) => !env[name]);
+
+/** What remote drafts and media lack. Blob takes either OIDC (BLOB_STORE_ID, on Vercel) or a read-write token. */
+export const missingDraftEnv = (env: Env = process.env) =>
+  env.BLOB_STORE_ID || env.BLOB_READ_WRITE_TOKEN ? [] : ["BLOB_STORE_ID or BLOB_READ_WRITE_TOKEN"];
+
+export const missingRemoteEnv = (env: Env = process.env) => [...missingPublishedEnv(env), ...missingDraftEnv(env)];
+
+function assertEnv(missing: string[], env: Env) {
+  if (!missing.length) return;
+  // Blob is connected to Preview and Development only: on Production there are no drafts to edit.
+  const blobless = missingDraftEnv(env).some((name) => missing.includes(name));
+  const where = blobless && env.VERCEL_ENV === "production" ? " Drafts live on Preview deployments, not Production." : "";
+  throw new Error(`STORE=remote needs ${missing.join(", ")} (see .env.example).${where}`);
 }
 
-type Stores = { drafts: DraftStore; published: PublishedStore; media: MediaStore };
+type DraftStores = { drafts: DraftStore; media: MediaStore };
+type Stores = DraftStores & { published: PublishedStore };
 
-export function getStores(env: Env = process.env, root: string = process.cwd()): Stores {
+/** Drafts and uploaded media: the private Blob store, or local folders. */
+export function getDraftStores(env: Env = process.env, root: string = process.cwd()): DraftStores {
   if (storeMode(env) === "fs") {
     return {
       drafts: fsDraftStore(env.STORE_FS_DRAFTS_DIR || path.join(root, ".data/drafts")),
-      published: fsPublishedStore(path.join(root, "content/case-studies")),
       media: fsMediaStore(env.STORE_FS_MEDIA_DIR || path.join(root, ".data/media")),
     };
   }
-  const missing = missingRemoteEnv(env);
-  if (missing.length) throw new Error(`STORE=remote needs ${missing.join(", ")} (see .env.example)`);
-  return {
-    drafts: blobDraftStore(),
-    media: blobMediaStore(),
-    published: githubPublishedStore({
-      owner: env.GITHUB_REPO_OWNER!,
-      repo: env.GITHUB_REPO_NAME!,
-      branch: env.GITHUB_CONTENT_BRANCH || "main",
-      token: env.GITHUB_TOKEN!,
-    }),
-  };
+  assertEnv(missingDraftEnv(env), env);
+  return { drafts: blobDraftStore(), media: blobMediaStore() };
+}
+
+/** Published case studies: GitHub's content branch, or the repo's own folder. Never touches Blob. */
+export function getPublishedStore(env: Env = process.env, root: string = process.cwd()): PublishedStore {
+  if (storeMode(env) === "fs") return fsPublishedStore(path.join(root, "content/case-studies"));
+  assertEnv(missingPublishedEnv(env), env);
+  return githubPublishedStore({
+    owner: env.GITHUB_REPO_OWNER!,
+    repo: env.GITHUB_REPO_NAME!,
+    branch: env.GITHUB_CONTENT_BRANCH || "main",
+    token: env.GITHUB_TOKEN!,
+  });
+}
+
+/** Both, for the editor. Remote checks every variable first, so one error names all that are missing. */
+export function getStores(env: Env = process.env, root: string = process.cwd()): Stores {
+  if (storeMode(env) === "remote") assertEnv(missingRemoteEnv(env), env);
+  return { ...getDraftStores(env, root), published: getPublishedStore(env, root) };
 }

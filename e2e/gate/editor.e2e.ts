@@ -27,6 +27,8 @@ test("type → autosave → reload → a second tab conflicts → preview shows 
   await signIn(page);
   await page.getByRole("link", { name: SLUG }).click();
   await expect(page.locator("#save-status")).toHaveText("No changes yet. Opened from the published page.");
+  await expect(page.locator("#publish-status")).toHaveText("Published");
+  await expect(page.getByRole("button", { name: "Publish", exact: true })).toHaveCount(0);
 
   // The next/font classes reach the iframe's <html>, so the canvas has the site's fonts.
   await expect(heading(page, PUBLISHED)).toBeVisible({ timeout: 20_000 });
@@ -50,6 +52,11 @@ test("type → autosave → reload → a second tab conflicts → preview shows 
   // The status already reads "Saved at": wait for this save's own answer from the server instead.
   await Promise.all([page.waitForResponse((r) => r.request().method() === "POST" && r.url().endsWith(`/edit/work/${SLUG}`)), page.keyboard.press("ControlOrMeta+S")]);
   await saved(page);
+  await expect(page.locator("#publish-status")).toHaveText("Unpublished changes");
+
+  // Publish (C8a: the checks only) runs on the stored draft, which passes.
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await expect(page.locator("#publish-check")).toContainText("Ready to publish: every check passed.", { timeout: 15_000 });
 
   await page.reload();
   await expect(page.locator("#save-status")).toHaveText("No changes yet. Opened from the draft.");
@@ -98,6 +105,7 @@ test("type → autosave → reload → a second tab conflicts → preview shows 
   await expect(page.locator("#save-status")).toHaveText("No changes yet. Opened from the published page.", { timeout: 15_000 });
   await expect(heading(page, PUBLISHED)).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("button", { name: "Discard draft" })).toHaveCount(0);
+  await expect(page.locator("#publish-status")).toHaveText("Published");
   await page.waitForTimeout(3000); // past the autosave delay: a stale editor would have saved by now
   await page.reload();
   await expect(page.locator("#save-status")).toHaveText("No changes yet. Opened from the published page.");

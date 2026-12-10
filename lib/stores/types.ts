@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
-import { ContentError, parseCaseStudy, type CaseStudy } from "../content/schema";
+import { ContentError, parseCaseStudy, type CaseStudy, type DraftDoc } from "../content/schema";
 
 /** A draft as stored: the doc, and the etag a later save or delete can pass as ifMatch. */
 export interface Draft {
-  doc: CaseStudy;
+  doc: DraftDoc;
   etag: string;
 }
 
@@ -79,9 +79,9 @@ export const slugsIn = (names: string[]) =>
   names.filter((name) => name.endsWith(".json")).map((name) => name.slice(0, -".json".length)).filter(isSlug).sort();
 
 /** Parses a draft at the draft bar and checks it belongs to this slug. */
-export function parseDraft(slug: string, raw: unknown, source: string): CaseStudy {
+export function parseDraft(slug: string, raw: unknown, source: string): DraftDoc {
   checkSlug(slug);
-  const doc = parseCaseStudy(raw, { mode: "draft", source });
+  const doc: DraftDoc = parseCaseStudy(raw, { mode: "draft", source });
   if (doc.slug !== slug) throw new ContentError(`${source} slug: must be "${slug}" (got "${doc.slug}")`);
   return doc;
 }

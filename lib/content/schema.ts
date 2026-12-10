@@ -68,11 +68,15 @@ const imageRef = (mode: ValidationMode) =>
     focalPoint: z.strictObject({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).optional(),
   });
 
+/** At the publish bar an empty link says so, rather than reading as a bad URL. */
+const href = (mode: ValidationMode) =>
+  mode === "publish" ? z.string().min(1, { error: "is an empty link", abort: true }).pipe(safeUrl) : orEmpty(mode, safeUrl);
+
 /** A Tiptap mark. Any href a mark carries (a link's, in practice) goes through the URL rule, so a link can never carry a script. */
 const richTextMark = (mode: ValidationMode) =>
   z.looseObject({
     type: z.string(),
-    attrs: z.looseObject({ href: orEmpty(mode, safeUrl).nullish() }).optional(),
+    attrs: z.looseObject({ href: href(mode).nullish() }).optional(),
   });
 
 // Rich text is Tiptap JSON. Node types, heading levels and link hrefs are checked; other attrs aren't.
@@ -191,6 +195,8 @@ const caseStudy = (mode: ValidationMode) => {
       }),
       content: blocks,
       zones: z.record(z.string(), blocks),
+      // Drafts only: the published file's git sha when the draft began (absent if never published). Publish strips it.
+      baseSha: (mode === "draft" ? z.string().regex(/^[0-9a-f]{40}$/, { error: "must be a git sha" }) : z.never()).optional(),
     })
     // Runs even when other parts of the doc failed, so one save reports every problem.
     .superRefine((doc, ctx) => checkAcrossBlocks(doc, ctx), { when: () => true });
@@ -227,7 +233,10 @@ function checkAcrossBlocks(doc: unknown, ctx: z.RefinementCtx) {
 export const caseStudySchema = caseStudy("publish");
 export const caseStudyDraftSchema = caseStudy("draft");
 
-export type CaseStudy = z.infer<typeof caseStudySchema>;
+/** A published case study: never a baseSha, so a draft can't be passed where a published doc is meant. */
+export type CaseStudy = Omit<z.infer<typeof caseStudySchema>, "baseSha">;
+/** A draft: a case study that may also carry the baseSha it started from (the publish schema refuses one). */
+export type DraftDoc = CaseStudy & { baseSha?: string };
 
 /** The props of one block type, as the schema defines them: `BlockProps<"Image">`. */
 export type BlockType = CaseStudy["content"][number]["type"];
