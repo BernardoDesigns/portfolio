@@ -32,7 +32,7 @@ One line per entry:
 One line per entry:
 - LINK | by: DESIGNER OR STUDIO | why: THE ONE THING I ADMIRE | moment: WHERE ON THE PAGE IT HAPPENS
 -->
-- https://benyamron.com | by: Ben Yamron | why: the contribution strip is real and current (Bernardo wants ours live from GitHub, not decorative), with a hover label per day, and is a live, keyboard-steppable record of shipping (arrow keys walk days, "scroll back to today") | moment: bottom edge of the landing
+- https://benyamron.com | by: Ben Yamron | why: the contribution strip is real and current (Bernardo wants ours live from GitHub, not decorative), with a hover label per day: real days say "13 contributions on October 31st", empty days rotate through funny lines a designer might be doing instead ("Somewhere without wifi", "Cooking on my work account", "Choosing between two greys"). Ours gets its own lines in Bernardo's voice. It is also a live, keyboard-steppable record of shipping (arrow keys walk days, "scroll back to today") | moment: bottom edge of the landing
 - https://github.com/BernardoDesigns/motion-lab | by: Bernardo (own rehearsal) | why: "Understand it / Sketch it / Build it / Ship it" stacks up line by line as you scroll | moment: scrub-story section, pinned
 - https://github.com/BernardoDesigns/motion-lab | by: Bernardo (own rehearsal) | why: four slabs you drag sideways, numbered and captioned in mono | moment: drag-carousel section
 
