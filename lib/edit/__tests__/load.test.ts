@@ -1,0 +1,84 @@
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fsDraftStore, fsPublishedStore } from "../../stores/fs";
+
+const root = path.resolve(import.meta.dirname, "../../..");
+const fixture = JSON.parse(await fs.readFile(path.join(root, "e2e/fixtures/drafts/sample-draft.json"), "utf8"));
+const published = JSON.parse(await fs.readFile(path.join(root, "content/case-studies/sample-field-notes.json"), "utf8"));
+
+const cookie = vi.hoisted(() => ({ value: undefined as string | undefined }));
+vi.mock("next/cache", () => ({ io: async () => {} }));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: () => (cookie.value ? { value: cookie.value } : undefined) }),
+}));
+// The real ones throw a framework error the router catches; these throw something a test can read.
+vi.mock("next/navigation", () => ({
+  redirect: (to: string) => {
+    throw new Error(`redirect ${to}`);
+  },
+  notFound: () => {
+    throw new Error("404");
+  },
+}));
+const { listForEditing, loadForEditing } = await import("../load");
+const { issueSession } = await import("../../auth/tokens");
+
+let stores: Parameters<typeof loadForEditing>[1];
+
+beforeEach(async () => {
+  vi.stubEnv("EDIT_SESSION_SECRET", "k".repeat(32));
+  cookie.value = issueSession();
+  const drafts = await fs.mkdtemp(path.join(os.tmpdir(), "edit-load-"));
+  stores = { drafts: fsDraftStore(drafts), published: fsPublishedStore(path.join(root, "content/case-studies")) };
+});
+
+describe("loadForEditing", () => {
+  it("opens the published page when there's no draft", async () => {
+    const { doc, source } = await loadForEditing("sample-field-notes", stores);
+    expect(source).toBe("published");
+    expect(doc.root.props.title).toBe(published.root.props.title);
+  });
+
+  it("opens the draft over the published page", async () => {
+    const draft = { ...published, root: { props: { ...published.root.props, title: "Draft title" } } };
+    await stores!.drafts.save("sample-field-notes", draft);
+    const { doc, source } = await loadForEditing("sample-field-notes", stores);
+    expect(source).toBe("draft");
+    expect(doc.root.props.title).toBe("Draft title");
+  });
+
+  it("opens a draft that was never published", async () => {
+    await stores!.drafts.save("sample-draft", fixture);
+    expect((await loadForEditing("sample-draft", stores)).source).toBe("draft");
+  });
+
+  it.each(["no-such-study", "../content/case-studies/sample-field-notes", "Bad Slug"])("404s on %s", async (slug) => {
+    await expect(loadForEditing(slug, stores)).rejects.toThrow("404");
+  });
+
+  it.each([undefined, "1999999999.forged"])("sends a signed-out visitor (%s) to sign-in before reading anything", async (value) => {
+    cookie.value = value;
+    const read = vi.spyOn(stores!.published, "read");
+    await expect(loadForEditing("sample-field-notes", stores)).rejects.toThrow("redirect /edit/sign-in");
+    expect(read).not.toHaveBeenCalled();
+  });
+});
+
+describe("listForEditing", () => {
+  it("lists published and draft-only case studies once each, marking drafts", async () => {
+    await stores!.drafts.save("sample-draft", fixture);
+    await stores!.drafts.save("sample-field-notes", published);
+    expect(await listForEditing(stores)).toEqual([
+      { slug: "sample-clinic-scheduling", draft: false },
+      { slug: "sample-draft", draft: true },
+      { slug: "sample-field-notes", draft: true },
+    ]);
+  });
+
+  it("sends a signed-out visitor to sign-in", async () => {
+    cookie.value = undefined;
+    await expect(listForEditing(stores)).rejects.toThrow("redirect /edit/sign-in");
+  });
+});

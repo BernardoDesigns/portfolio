@@ -21,6 +21,11 @@ type Props<T extends BlockType> = Omit<BlockProps<T>, "id">;
 const stub = { type: "custom", render: () => <></> } as const;
 const select = (values: string[]) => ({ type: "select", options: values.map((value) => ({ label: value, value })) }) as const;
 const sizes = select(["sm", "md", "lg"]);
+/**
+ * Typed on the canvas. Only for fields a block prints as is: the editor hands the render an element, not a string, so
+ * a field the block trims or tests (Quote's attribution and role) stays in the side panel.
+ */
+const inline = { type: "text", contentEditable: true } as const;
 
 /** Every launch block. */
 export const puckConfig: Config<{
@@ -40,7 +45,7 @@ export const puckConfig: Config<{
 }> = {
   components: {
     SectionHeading: {
-      fields: { eyebrow: { type: "text" }, title: { type: "text" }, anchor: { type: "text" } },
+      fields: { eyebrow: inline, title: inline, anchor: { type: "text" } },
       render: SectionHeading,
     },
     RichText: { fields: { doc: stub }, render: RichText },
@@ -76,7 +81,7 @@ export const puckConfig: Config<{
       render: BeforeAfter,
     },
     Quote: {
-      fields: { text: { type: "textarea" }, attribution: { type: "text" }, role: { type: "text" } },
+      fields: { text: { type: "textarea", contentEditable: true }, attribution: { type: "text" }, role: { type: "text" } },
       render: Quote,
     },
     Metrics: { fields: { items: stub }, render: Metrics },
@@ -84,7 +89,20 @@ export const puckConfig: Config<{
     Spacer: { fields: { size: sizes }, render: Spacer },
   },
   root: {
-    render: ({ children, title, client, role, year, summary, cover }) => (
+    // The summary is Tiptap JSON and Puck's richtext field speaks HTML, so it waits for the save slice with RichText.
+    fields: {
+      title: inline,
+      client: inline,
+      role: inline,
+      year: { type: "number", min: 1990, max: 2100 },
+      summary: stub,
+      cover: stub,
+      tags: stub,
+      order: stub,
+      hidden: stub,
+      seo: stub,
+    },
+    render:({ children, title, client, role, year, summary, cover }) => (
       <article>
         <CaseStudyHeader title={title} client={client} role={role} year={year} summary={renderRichText(summary)} cover={cover} />
         {children}
