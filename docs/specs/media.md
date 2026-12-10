@@ -8,8 +8,11 @@ C7 is split in two stacked PRs to stay under the size cap. This one is images (i
 
 1. **Upload route.** `POST /api/edit/media` (session re-checked first, like every `/api/edit*` route) takes form fields `slug` and `file`.
    - **The input:**
-     - Refused over **8 MB**, with the size in words: "That file is 8.5 MB. Images can be up to 8 MB."
+     - Refused over **8 MB**, with the size in words: "That file is 8.5 MB. Images can be up to 8 MB." MB is decimal (8,000,000 bytes), as Finder and Explorer show sizes. One rule in `lib/media/limits.ts`, shared by the editor and the route.
+     - A body whose `Content-Length` is over the cap is refused before it's read.
      - Its type is read from the file's own bytes (sharp), not its name or the browser's claim. Only JPEG, PNG, WebP and AVIF pass. Anything else (GIF, SVG, not an image) gets "That isn't an image this site takes. Use a JPEG, PNG, WebP or AVIF."
+     - An animated WebP or PNG is refused (415): the site shows stills, and a silent first frame would surprise.
+     - Over **100 megapixels** is refused (413) from the header, before decoding. A file whose header reads but whose pixels don't (an export cut short) gets 422, "That image couldn't be read all the way through. Try exporting it again."
    - **Re-encoding with sharp:**
      - turned upright from EXIF
      - long edge capped at **2560px**, never enlarged
@@ -18,11 +21,12 @@ C7 is split in two stacked PRs to stay under the size cap. This one is images (i
      - **The rule:** a PNG input that re-encodes losslessly (PNG, compression 9) to **≤ 1 MB** at the capped size stays PNG.
      - Why that rule: flat images (UI screenshots, diagrams) compress losslessly to small files, and WebP's lossy ringing shows on their hard edges. Photos saved as PNG don't compress losslessly anywhere near 1 MB, so they go to WebP.
      - One measurable test, no colour counting.
-   - **Stored** at `media/<slug>/<hash>.<ext>`. The hash is sha256 of the **output** (first 24 hex), so the same image uploaded twice is one file. The private Blob store holds it in remote mode; `.data/media/` (or `STORE_FS_MEDIA_DIR`) holds it under `STORE=fs`.
+   - **Stored** at `media/<slug>/<hash>.<ext>`. The hash is sha256 of the **output** (first 24 hex), so the same image uploaded twice is one file (Blob writes with `allowOverwrite`, which rewrites the same bytes). The private Blob store holds it in remote mode; `.data/media/` (or `STORE_FS_MEDIA_DIR`) holds it under `STORE=fs`.
    - **Answer:** `{ src, width, height }`, where width and height are the output's.
 2. **Editor fields.** Image's `image`, Gallery's `images` and the header `cover` get an upload control in the side panel (`lib/puck/media-fields.tsx`, bare HTML).
-   - Uploading fills `src`, `width` and `height` and says "Uploaded, W × H."
-   - `alt` stays a required text field, with a plain hint: "Say what the image shows, for someone who can't see it. Needed to publish."
+   - Uploading fills `src`, `width` and `height` and says "Uploaded, W × H." The result lands on the value as it is when the upload finishes, so alt typed meanwhile stays. Only the newest pick lands.
+   - A signed-out upload says "You've been signed out. Sign in again in another tab, then try again here."
+   - `alt` stays a required text field (`aria-required`), with a plain hint tied to it: "Say what the image shows, for someone who can't see it. Needed to publish."
    - Gallery lists its images, each with "Remove image N", plus "Add an image".
    - Only the client editor imports the controls, so `/work` bundles stay free of editor code (the postbuild check confirms it).
 5. **Published media without Blob credentials: copy into the repo at publish.**
@@ -74,4 +78,4 @@ Publishing and the copy to `public/` (C8). Vimeo (C7b). Pickers for BeforeAfter,
 
 ## Size
 
-Estimated together with C7b at about 360 counted lines × 1.0, over the stop, so it was split. C7a: 284 counted lines (288 counting `.env.example` and the `AGENTS.md` line). Tests, this spec, e2e, the lockfile and `vitest.config.mts` (test config) are left out.
+Estimated together with C7b at about 360 counted lines × 1.0, over the stop, so it was split. C7a: 322 counted lines after the Critic fixes, 284 before (326 counting `.env.example` and the `AGENTS.md` line). Tests, this spec, e2e, the lockfile and `vitest.config.mts` (test config) are left out.

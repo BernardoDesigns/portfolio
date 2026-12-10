@@ -58,9 +58,18 @@ describe("POST /api/edit/media", () => {
   });
 
   it("refuses over 8 MB, saying the size plainly", async () => {
-    const response = await upload(new Blob([Buffer.alloc(MAX_UPLOAD_BYTES + 512 * 1024)]));
+    const response = await upload(new Blob([Buffer.alloc(MAX_UPLOAD_BYTES + 500_000)]));
     expect(response.status).toBe(413);
     expect(await response.json()).toEqual({ error: "That file is 8.5 MB. Images can be up to 8 MB." });
+  });
+
+  it("refuses a body declared over the cap without reading it", async () => {
+    const formData = vi.fn();
+    const request = { headers: new Headers({ "content-length": "50000000" }), formData } as unknown as Request;
+    const response = await POST(request);
+    expect(response.status).toBe(413);
+    expect(await response.json()).toEqual({ error: "That file is 50.0 MB. Images can be up to 8 MB." });
+    expect(formData).not.toHaveBeenCalled();
   });
 
   it("refuses a bad slug or a missing file", async () => {
@@ -97,6 +106,7 @@ describe("GET /media/<slug>/<name> (a draft's image)", () => {
   it("404s an unknown or malformed name without touching the disk outside the folder", async () => {
     expect((await serve("sample-field-notes", `${"0".repeat(24)}.webp`)).status).toBe(404);
     expect((await serve("sample-field-notes", "../../etc/passwd")).status).toBe(404);
-    expect((await serve("..", "x.webp")).status).toBe(404);
+    // A good name under a bad slug: the slug check alone refuses it.
+    expect((await serve("..", `${"0".repeat(24)}.webp`)).status).toBe(404);
   });
 });

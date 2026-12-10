@@ -41,12 +41,9 @@ async function withPrecondition<T>(slug: string, conditional: boolean, write: ()
 export function blobMediaStore(): MediaStore {
   return {
     async put(slug, name, bytes) {
-      try {
-        await put(`media/${mediaKey(slug, name)}`, bytes, { access: "private", contentType: mediaType(name), addRandomSuffix: false });
-      } catch (error) {
-        // The name is a hash of the bytes: one that's there already holds this same image.
-        if (!(error instanceof BlobError && /already exists/i.test(error.message))) throw error;
-      }
+      // The name is a hash of the bytes: overwriting one that's there writes the same image again, so it's safe.
+      const options = { access: "private", contentType: mediaType(name), addRandomSuffix: false, allowOverwrite: true } as const;
+      await put(`media/${mediaKey(slug, name)}`, bytes, options);
     },
     async get(slug, name) {
       const found = await get(`media/${mediaKey(slug, name)}`, { access: "private" });

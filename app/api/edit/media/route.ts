@@ -9,6 +9,9 @@ import { getStores, isSlug } from "@/lib/stores";
 export async function POST(request: Request) {
   const unauthorized = await editorResponse();
   if (unauthorized) return unauthorized;
+  // Refused by its declared length before the body is read: the form fields add well under 64 KB to the file.
+  const length = Number(request.headers.get("content-length"));
+  if (length > MAX_UPLOAD_BYTES + 65_536) return Response.json({ error: tooBig(length).message }, { status: 413 });
   const form = await request.formData().catch(() => null);
   const slug = form?.get("slug");
   const file = form?.get("file");

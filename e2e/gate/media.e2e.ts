@@ -16,8 +16,21 @@ test("upload a cover: re-encoded, shown on the canvas, saved, and private until 
   const buffer = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: "#7a9e7e" } }).jpeg().toBuffer();
   // Puck renders the side panel twice (one copy hidden for small screens): use the visible one.
   const panel = (locator: ReturnType<typeof page.getByText>) => locator.filter({ visible: true });
+  // The upload is held until alt text is typed: what's typed meanwhile survives the upload landing.
+  let typed!: () => void;
+  const altTyped = new Promise<void>((resolve) => (typed = resolve));
+  await page.route("**/api/edit/media", async (route) => {
+    await altTyped;
+    await route.continue();
+  });
   await panel(page.getByLabel("Cover", { exact: true })).setInputFiles({ name: "cover.jpg", mimeType: "image/jpeg", buffer });
+  await expect(panel(page.getByText("Uploading…"))).toBeVisible();
+  const alt = panel(page.getByLabel("Alt text")).first();
+  await alt.fill("A sage-green field, typed while uploading");
+  typed();
   await expect(panel(page.getByText("Uploaded, 2560 × 1707."))).toBeVisible({ timeout: 15_000 });
+  await expect(alt).toHaveValue("A sage-green field, typed while uploading");
+  await page.unroute("**/api/edit/media");
 
   // The canvas shows it through the signed-in-only draft route, so the image really loads.
   const cover = page.frameLocator("iframe").locator(`header img[src^="/media/${SLUG}/"]`);

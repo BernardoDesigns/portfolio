@@ -53,7 +53,36 @@ describe("processImage", () => {
 
   it("drops metadata such as EXIF", async () => {
     const input = await noise(64, 64).jpeg().withExif({ IFD0: { Copyright: "secret place" } }).toBuffer();
+    expect((await sharp(input).metadata()).exif?.toString("latin1")).toContain("secret place");
     expect((await sharp((await processImage(input)).bytes).metadata()).exif).toBeUndefined();
+  });
+
+  it("turns a sideways photo upright, and records the upright size", async () => {
+    // Stored 300 × 200 with EXIF orientation 6: a camera held on its side. Upright, it's 200 × 300.
+    const input = await noise(300, 200).jpeg().withMetadata({ orientation: 6 }).toBuffer();
+    const out = await processImage(input);
+    expect([out.width, out.height]).toEqual([200, 300]);
+    const meta = await sharp(out.bytes).metadata();
+    expect([meta.width, meta.height, meta.orientation ?? 1]).toEqual([200, 300, 1]);
+  });
+
+  it("refuses an animated image, and one over 100 megapixels, in words", async () => {
+    // Two frames that differ (black, then white): identical ones get merged into a still.
+    const frames = Buffer.concat([Buffer.alloc(8 * 8 * 4, 0), Buffer.alloc(8 * 8 * 4, 255)]);
+    const animated = await sharp(frames, { raw: { width: 8, height: 16, channels: 4, pageHeight: 8 } }).webp({ loop: 0 }).toBuffer();
+    expect((await sharp(animated).metadata()).pages).toBe(2);
+    expect(await processImage(animated).catch((e: unknown) => e)).toMatchObject({ status: 415, message: expect.stringMatching(/animated/) });
+    const huge = await sharp({ create: { width: 12_000, height: 9_000, channels: 3, background: "#000" } }).png().toBuffer();
+    expect(await processImage(huge).catch((e: unknown) => e)).toMatchObject({
+      status: 413,
+      message: "That image is 12000 × 9000 pixels. Images can be up to 100 megapixels.",
+    });
+  });
+
+  it("refuses an export cut short, in words", async () => {
+    const whole = await noise(400, 400).png().toBuffer();
+    const error = await processImage(whole.subarray(0, whole.length / 2)).catch((e: unknown) => e);
+    expect(error).toMatchObject({ status: 422, message: expect.stringMatching(/couldn't be read all the way through/) });
   });
 
   it("refuses a GIF, an SVG and a file that isn't an image, in words", async () => {
@@ -65,8 +94,9 @@ describe("processImage", () => {
     }
   });
 
-  it("refuses over 8 MB before decoding, saying how big it is", async () => {
-    const error = await processImage(Buffer.alloc(MAX_UPLOAD_BYTES + 1)).catch((e: unknown) => e);
-    expect(error).toMatchObject({ status: 413, message: "That file is 8.0 MB. Images can be up to 8 MB." });
+  it("refuses over 8 MB (decimal, as Finder shows it) before decoding, saying how big it is", async () => {
+    expect(MAX_UPLOAD_BYTES).toBe(8_000_000);
+    const error = await processImage(Buffer.alloc(8_100_000)).catch((e: unknown) => e);
+    expect(error).toMatchObject({ status: 413, message: "That file is 8.1 MB. Images can be up to 8 MB." });
   });
 });
