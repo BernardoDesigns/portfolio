@@ -2,10 +2,12 @@
 
 ## Next
 
-S4, the theme switch and the first real use of the 320ms curve: Bernardo starts it in the site window.
+S5, styling `components/blocks/` and the first page built from the S4 pieces: Bernardo starts it in the site window.
 
 ## Owed
 
+- Film slab-fill and moon-slide on their first real page (home or /work).
+- The page that first mounts the theme switch owes pulling its pill flush with the right edge of the content width: the pill sits 5px inside its 44px hit area.
 - The grain ticket owes the real tile: the stand-in noise stays until Bernardo sends the sketchbook scan.
 
 ## Decisions
@@ -17,7 +19,13 @@ S4, the theme switch and the first real use of the 320ms curve: Bernardo starts 
 - 2026-12-10: Site owns `tests/site/`, which checks only site-lane files. Everything else under `tests/` and `e2e/` stays cms.
 - 2026-12-10: The size factor for estimates is 1.0, from S3 (190 estimated, 183 actual), in place of the motion-lab 1.88. Later sessions use 1.0 until five PRs give a median.
 - 2026-12-10: Storybook stories may use fixture data. The "no sample data" Never applies to the public site only.
+- 2026-12-10: The `dark` class in the Storybook preview stays as a documented harness shim. The render harness cannot check `data-theme`, and nothing in `app/`, `components/` or `stories/` may read the class.
+- 2026-12-10: The social row ships three links (GitHub, LinkedIn, email) from `app/(site)/site-config.ts` and renders any number. The X glyph is drawn and stays out of the config until Bernardo says it comes back.
+- 2026-12-10: The direction's Ink line gained the button's 1px outline and the button's and icon link's fill under pointer.
+- 2026-12-10: Index row numbers and titles are `clamp(36px, 6vw, 96px)`, from round 1.
+- 2026-12-10: A transition the harness cannot film on Storybook is marked not filmable in its SPEC and gets an Owed line here naming where it will be filmed.
 
 ## Splits
 
 - S3 was not split: one PR at about 183 counted lines against an estimate of 357, with a hard stop at 400.
+- S4 was not split: one PR at about 257 counted lines against an estimate of 261, with a hard stop at 400.
