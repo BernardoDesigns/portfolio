@@ -20,6 +20,10 @@ One line per entry:
 - LINK | by: DESIGNER OR STUDIO | why: THE ONE THING I ADMIRE
 -->
 - https://benyamron.com | by: Ben Yamron | why: the landing is one sentence, four social icons and a real GitHub contribution strip, nothing else
+- https://mobbin.com/screens/275489ba-59ec-4aef-bdd3-1d0974c0c3f4 | by: Framer | why: (editor chrome) a quiet right-hand properties panel that stays out of the canvas's way
+- https://mobbin.com/screens/bcee2624-60b6-49c2-b905-bf1bbafcb1d0 | by: Replit | why: (editor chrome) a "Save 13 edits" bar that counts unsaved changes in plain words
+- https://mobbin.com/screens/8b3ae633-ddcf-4dde-822e-22396d9c04ac | by: Lovable | why: (editor chrome) the selected section wears its name as a label, with a small action bar beside it
+- https://mobbin.com/screens/b51ced9f-370a-4219-96df-4b79214a3d82 | by: Outseta | why: (editor chrome) a block grid palette and a calm "Changes saved" status
 - https://github.com/BernardoDesigns/motion-lab | by: Bernardo (own rehearsal) | why: Anton block caps on the 12-line seam grid, ink ground with paper-colored type, the slab rule over each section title
 
 ## Behavior (scroll, hover, pointer, transitions)
@@ -28,7 +32,7 @@ One line per entry:
 One line per entry:
 - LINK | by: DESIGNER OR STUDIO | why: THE ONE THING I ADMIRE | moment: WHERE ON THE PAGE IT HAPPENS
 -->
-- https://benyamron.com | by: Ben Yamron | why: the contribution strip is a live, keyboard-steppable record of shipping (arrow keys walk days, "scroll back to today") | moment: bottom edge of the landing
+- https://benyamron.com | by: Ben Yamron | why: the contribution strip is real and current (Bernardo wants ours live from GitHub, not decorative), with a hover label per day, and is a live, keyboard-steppable record of shipping (arrow keys walk days, "scroll back to today") | moment: bottom edge of the landing
 - https://github.com/BernardoDesigns/motion-lab | by: Bernardo (own rehearsal) | why: "Understand it / Sketch it / Build it / Ship it" stacks up line by line as you scroll | moment: scrub-story section, pinned
 - https://github.com/BernardoDesigns/motion-lab | by: Bernardo (own rehearsal) | why: four slabs you drag sideways, numbered and captioned in mono | moment: drag-carousel section
 
