@@ -1,4 +1,5 @@
 import { BeforeAfter } from "../../components/blocks/BeforeAfter";
+import { CaseStudyHeader } from "../../components/blocks/CaseStudyHeader";
 import { Divider } from "../../components/blocks/Divider";
 import { Gallery } from "../../components/blocks/Gallery";
 import { Image } from "../../components/blocks/Image";
@@ -85,20 +86,7 @@ export const puckConfig: Config<{
   root: {
     render: ({ children, title, client, role, year, summary, cover }) => (
       <article>
-        <header>
-          <h1>{title}</h1>
-          <dl>
-            <dt>Client</dt>
-            <dd>{client}</dd>
-            <dt>Role</dt>
-            <dd>{role}</dd>
-            <dt>Year</dt>
-            <dd>{year}</dd>
-          </dl>
-          {renderRichText(summary)}
-          {/* eslint-disable-next-line @next/next/no-img-element -- next/image adds a style attribute, and this page is bare HTML */}
-          <img src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} />
-        </header>
+        <CaseStudyHeader title={title} client={client} role={role} year={year} summary={renderRichText(summary)} cover={cover} />
         {children}
       </article>
     ),

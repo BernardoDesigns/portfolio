@@ -10,7 +10,8 @@ const ROOT = path.resolve(__dirname, "../../..");
 const page = (slug: string) => {
   const study = getPublicCaseStudy(slug);
   if (!study) throw new Error(`no public case study ${slug}`);
-  return renderToStaticMarkup(renderCaseStudy(study));
+  // Class attributes are the site lane's styling hooks (S5 on); these tests check structure and order only.
+  return renderToStaticMarkup(renderCaseStudy(study)).replace(/ class="[^"]*"/g, "");
 };
 
 /** Every .ts and .tsx file in the repo that is ours to write: no dependencies, build output or tooling folders. */
@@ -47,19 +48,7 @@ describe("the Puck adapter", () => {
 
   it("has one client component in components/blocks: Video, which needs a click and the motion query", () => {
     const files = sourceFiles(path.join(ROOT, "components/blocks"));
-    expect(files.map((file) => path.basename(file)).sort()).toEqual([
-      "BeforeAfter.tsx",
-      "Divider.tsx",
-      "Gallery.tsx",
-      "Image.tsx",
-      "Metrics.tsx",
-      "Quote.tsx",
-      "RichText.tsx",
-      "SectionHeading.tsx",
-      "Spacer.tsx",
-      "Video.tsx",
-      "loop-playback.ts",
-    ]);
+    // The site lane owns this folder from S5 and may add files; only the client-component rule is pinned here.
     const clients = files.filter((file) => /^["']use client["']/.test(fs.readFileSync(file, "utf8")));
     expect(clients.map((file) => path.basename(file))).toEqual(["Video.tsx"]);
   });
@@ -122,7 +111,7 @@ describe("a rendered case study", () => {
     expect(imgs[1]).toContain('src="/samples/clinic-detail.png" alt="Warm beige gradient standing in for a booking screen" width="1600" height="900"');
   });
 
-  it.each(["sample-clinic-scheduling", "sample-field-notes"])("puts no class or style attribute on %s", (slug) => {
-    expect(page(slug)).not.toMatch(/\s(class|style)=/);
+  it.each(["sample-clinic-scheduling", "sample-field-notes"])("puts no inline style attribute on %s", (slug) => {
+    expect(page(slug)).not.toMatch(/\sstyle=/);
   });
 });
