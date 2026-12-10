@@ -83,6 +83,7 @@ All pieces
 - [ ] 37. `typecheck`, `lint`, `test`, `build` and `build-storybook` pass, and `checks ok` passes on the PR.
 - [ ] 38. On keyboard focus the theme switch shows the 2px outline around its 44 by 44px hit area, in light and in dark, checked against the token like 18.
 - [ ] 39. With no entries, the social row renders nothing, not an empty list element. With no rows, the index list renders nothing, and what /work says in that case is left to the /work build.
+- [ ] 40. The status file's Owed lines for S4 are closed and the size factor is recorded.
 
 ## States to cover
 
@@ -105,10 +106,10 @@ All pieces
 
 ## Motion to cover
 
-- slab-fill | state: hover | starts: hover on the index row
-- slab-fill-focus | state: focus | starts: press Tab on the index row
-- moon-slide | state: pressed | starts: click on the theme switch
-- moon-slide-key | state: pressed | starts: press Enter on the theme switch
+- slab-fill | state: hover | starts: hover on the index row | not filmable: the harness cannot film Storybook targets yet
+- slab-fill-focus | state: focus | starts: press Tab on the index row | not filmable: the harness cannot film Storybook targets yet
+- moon-slide | state: pressed | starts: click on the theme switch | not filmable: the harness cannot film Storybook targets yet
+- moon-slide-key | state: pressed | starts: press Enter on the theme switch | not filmable: the harness cannot film Storybook targets yet
 
 ## Visual baseline
 
