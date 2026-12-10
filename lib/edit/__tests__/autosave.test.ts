@@ -124,4 +124,30 @@ describe("autosave", () => {
     expect(send).not.toHaveBeenCalled();
     expect(a.etag()).toBe("e0");
   });
+
+  it("stop() waits for a save already out, so etag() then names the stored draft", async () => {
+    let finish: (r: SaveResult) => void = () => {};
+    send.mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
+    const a = make("e0");
+    a.change({ v: 1 });
+    void a.save();
+    let stopped = false;
+    const done = a.stop().then(() => (stopped = true));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(stopped).toBe(false);
+    finish({ ok: true, etag: "e1", savedAt: "2026-12-10T12:00:00Z" });
+    await done;
+    expect(a.etag()).toBe("e1");
+  });
+
+  it("start() after stop() saves the changes made meanwhile", async () => {
+    const a = make("e0");
+    await a.stop();
+    a.change({ v: 1 });
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(send).not.toHaveBeenCalled();
+    a.start();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(send).toHaveBeenCalledExactlyOnceWith({ v: 1 }, "e0", false);
+  });
 });

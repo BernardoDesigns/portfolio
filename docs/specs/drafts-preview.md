@@ -21,9 +21,9 @@ cms lane. Stacked on C6a (`docs/specs/drafts.md`). Light ceremony: unit tests, o
    - A plain "Draft preview." line carries an "Exit preview" link (`/api/preview/exit`, open to anyone, reads nothing private). It goes back to the public page, or to `/work` for a study that isn't public.
    - Prerenders see Draft Mode off, so the published pages stay static.
 6. **Discard draft.** Shown only when a draft exists (an unreadable one included: Discard is its way out). It asks once, inline and in plain words: "Delete the draft? You'll be back at the published version, or at the list if this was never published. This can't be undone."
-   - "Delete draft" stops autosave first, so no pending save can bring the draft back, then runs `discardDraft`. That re-checks the session and deletes the draft only if it's still the one this tab last saw (`ifMatch`).
+   - "Delete draft" stops autosave first, so no pending save can bring the draft back, and waits for a save already on its way, so the delete doesn't conflict with this tab's own save. It reads "Deleting the draft…" meanwhile. Then it runs `discardDraft`. That re-checks the session and deletes the draft only if it's still the one this tab last saw (`ifMatch`).
    - On success the browser does a full load of the published editor (or the list), so no stale editor state survives.
-   - A newer draft from another tab isn't deleted: the line says so and offers "Load the newer draft". A failed request says so in words and turns autosave back on.
+   - A newer draft from another tab isn't deleted: the line says so and offers "Load the newer draft". A failed request says so in words. Either way nothing was deleted, so autosave turns back on.
 
 ## Tests
 

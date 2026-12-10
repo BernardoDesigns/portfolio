@@ -98,7 +98,7 @@ test("type → autosave → reload → a second tab conflicts → preview shows 
   await expect(page.locator("#save-status")).toHaveText("No changes yet. Opened from the published page.", { timeout: 15_000 });
   await expect(heading(page, PUBLISHED)).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole("button", { name: "Discard draft" })).toHaveCount(0);
-  await page.waitForTimeout(3000); // past the autosave delay: a stale editor would have saved by now
+  await page.waitForTimeout(3000); // past the autosave delay: the draft is still gone (the mechanism is unit-tested)
   await page.reload();
   await expect(page.locator("#save-status")).toHaveText("No changes yet. Opened from the published page.");
 });
