@@ -1,0 +1,53 @@
+import type { ReactNode } from "react";
+
+// Hand-drawn glyphs on a 24px grid: 1.5px stroke, no fill, colored by currentColor,
+// hidden from screen readers.
+const glyph = (paths: ReactNode) =>
+  function Glyph() {
+    return (
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        {paths}
+      </svg>
+    );
+  };
+
+export const LinkedInGlyph = glyph(
+  <>
+    <rect x="3.5" y="3.5" width="17" height="17" rx="2" />
+    <path d="M8 10.5V16M8 7.75v.01M12 16v-5.5M12 13c0-1.5 1-2.5 2.5-2.5S17 11.5 17 13v3" />
+  </>,
+);
+
+export const GitHubGlyph = glyph(
+  // Drawn on a smaller head, then scaled about its middle so it fills the grid like
+  // the others. The stroke stays 1.5px.
+  <path
+    transform="translate(12 13) scale(1.15) translate(-12 -13)"
+    vectorEffect="non-scaling-stroke"
+    d="M12 5.5C10.5 5.5 9.4 5.7 8.2 6.3C7 5.5 6 5.5 5.6 5.6C5.1 6.6 5.1 7.6 5.4 8.5C4.7 9.3 4.3 10.3 4.3 11.5C4.3 15.5 6.9 16.5 9.5 16.8C9 17.3 8.8 17.9 8.8 18.8V21M12 5.5C13.5 5.5 14.6 5.7 15.8 6.3C17 5.5 18 5.5 18.4 5.6C18.9 6.6 18.9 7.6 18.6 8.5C19.3 9.3 19.7 10.3 19.7 11.5C19.7 15.5 17.1 16.5 14.5 16.8C15 17.3 15.2 17.9 15.2 18.8V21M9.5 19.3C7 20.1 6.3 18.5 5.5 17.8"
+  />,
+);
+
+export const XGlyph = glyph(
+  <>
+    <path d="M4 4h4l12 16h-4Z" />
+    <path d="M4.5 20l6.8-7.3M19.5 4l-6.8 7.3" />
+  </>,
+);
+
+export const EmailGlyph = glyph(
+  <>
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <path d="M3.5 7l8.5 6 8.5-6" />
+  </>,
+);

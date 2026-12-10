@@ -87,6 +87,8 @@ function TokensPage({ theme, grain }: { theme: string; grain: string }) {
         </h2>
         <p className={`${label} mt-4`}>Slab, 6px</p>
         <div className="slab" />
+        <p className={`${label} mt-4`}>Outline, 2px</p>
+        <div className="border-t-[length:var(--rule-outline)] border-fg" />
         <p className={`${label} mt-4`}>Divider, 1px</p>
         <div className="border-t-[length:var(--rule-divider)] border-fg" />
       </section>

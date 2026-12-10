@@ -7,7 +7,7 @@ A concrete elevation poured at poster scale, where block capitals carry the load
 ## Palette
 
 - #D8D7D1 Poured grey | only on: the page ground, the theme switch's track fill, the editor chrome's panel and bar grounds, and type and icons that sit on an Ink fill (places given for the light theme).
-- #111110 Ink | only on: all other type, the social icons, the error icon, the theme switch's 1px pill outline and its moon, the 6px slab rules, the slab fill under pointer or keyboard focus, the case study header wall, the activity facade's day label, the editor chrome's 1px panel dividers, its selected-section label and its save bar, the 2px focus and selection outlines, the activity windows at 22, 48, 74 or 100 percent opacity, the 1px outline at 25 percent opacity on every activity window, and the 13 formwork seams at 9 percent opacity (places given for the light theme).
+- #111110 Ink | only on: all other type, the social icons, the error icon, the theme switch's 1px pill outline and its moon, the button's 1px outline, the 6px slab rules, the slab fill under pointer or keyboard focus, the button's and icon link's fill under pointer, the case study header wall, the activity facade's day label, the editor chrome's 1px panel dividers, its selected-section label and its save bar, the 2px focus and selection outlines, the activity windows at 22, 48, 74 or 100 percent opacity, the 1px outline at 25 percent opacity on every activity window, and the 13 formwork seams at 9 percent opacity (places given for the light theme).
 
 ## Type
 

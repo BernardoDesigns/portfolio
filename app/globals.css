@@ -30,6 +30,8 @@
   --type-body-max: 22px;
   --type-mono-min: 12px;
   --type-mono-max: 16px;
+  /* The index row's number and title, from docs/directions-round-1.html. */
+  --type-index: clamp(36px, 6vw, 96px);
 
   --grain-tile-size: 320px;
   --grain-light-opacity: 0.14;
@@ -43,6 +45,7 @@
   --color-seam: color-mix(in srgb, var(--fg) 9%, transparent);
   --grain-blend: multiply;
   --grain-opacity: var(--grain-light-opacity);
+  --moon-shift: 0;
   color-scheme: light;
 }
 
@@ -52,6 +55,7 @@
     --fg: var(--color-poured);
     --grain-blend: screen;
     --grain-opacity: var(--grain-dark-opacity);
+    --moon-shift: 1;
     color-scheme: dark;
   }
 }
@@ -61,6 +65,7 @@
   --fg: var(--color-poured);
   --grain-blend: screen;
   --grain-opacity: var(--grain-dark-opacity);
+  --moon-shift: 1;
   color-scheme: dark;
 }
 
@@ -69,6 +74,7 @@
   --fg: var(--color-ink);
   --grain-blend: multiply;
   --grain-opacity: var(--grain-light-opacity);
+  --moon-shift: 0;
   color-scheme: light;
 }
 
@@ -107,6 +113,185 @@ html {
 :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: var(--rule-outline) solid var(--fg);
   outline-offset: var(--rule-outline);
+}
+
+/* Selected text trades the two colors. */
+::selection {
+  background: var(--fg);
+  color: var(--ground);
+}
+
+/* Slab heading: Anton capitals under a slab, size set only through the prop. */
+.slab-heading {
+  padding-top: 0.5rem;
+  font-family: var(--font-display);
+  font-size: var(--slab-heading-size, var(--type-heading-min));
+  line-height: var(--leading-mast);
+  text-transform: uppercase;
+}
+
+/* Index row: one link that fills its row. The fill is a layer behind the type
+   that rises from the bottom edge, so the 2px focus outline stays outside it. */
+.index-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: var(--rule-slab) solid var(--fg);
+}
+
+/* In a list every row is a subgrid of the list, so all the numbers share one
+   column and every title starts on the same left edge. */
+.index-list > li,
+.index-list .index-row {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.index-list > li {
+  display: grid;
+}
+
+/* The type color is mixed from --row-t, which is the only thing that transitions.
+   A theme change swaps --fg and --ground at once, so it does not fade the type. */
+@property --row-t {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.index-row {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 1.5rem;
+  align-items: baseline;
+  /* The bottom margin keeps the 2px focus ring clear of the next row's slab. */
+  margin-bottom: calc(var(--rule-outline) * 3);
+  padding: 0.25rem 0 0.5rem;
+  color: color-mix(in srgb, var(--ground) calc(var(--row-t) * 100%), var(--fg));
+  font-size: var(--type-index);
+  line-height: var(--leading-row);
+  transition: --row-t var(--duration-pour) var(--ease-pour);
+}
+
+.index-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--fg);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform var(--duration-pour) var(--ease-pour);
+}
+
+.index-row:is(:hover, :focus-visible) {
+  --row-t: 1;
+}
+
+.index-row:is(:hover, :focus-visible)::before {
+  transform: scaleY(1);
+}
+
+.index-num,
+.index-title {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+}
+
+.index-year {
+  grid-column: 2;
+  margin-top: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: clamp(var(--type-mono-min), 1.5vw, var(--type-mono-max));
+}
+
+@media (min-width: 768px) {
+  .index-row,
+  .index-list {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .index-year {
+    grid-column: auto;
+    margin-top: 0;
+  }
+}
+
+/* Button and icon link: hover trades the two colors with no transition. */
+.btn,
+.icon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.btn {
+  gap: 0.5rem;
+  padding: 0 1rem;
+  border: var(--rule-divider) solid var(--fg);
+  font-family: var(--font-mono);
+  font-size: var(--type-mono-max);
+}
+
+.icon-link {
+  width: 44px;
+}
+
+.btn:hover,
+.icon-link:hover {
+  background: var(--fg);
+  color: var(--ground);
+}
+
+/* Theme switch: a 44 by 44px hit area around the 34 by 19px pill. The moon's end
+   and fill read --moon-shift from the theme blocks above, so the right end is
+   there at first paint, with a saved choice and with none. */
+.theme-switch {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.theme-track {
+  fill: var(--ground);
+  stroke: var(--fg);
+}
+
+.moon-light,
+.moon-dark {
+  transition:
+    transform var(--duration-pour) var(--ease-pour),
+    opacity var(--duration-pour) var(--ease-pour);
+}
+
+.moon-light {
+  transform: translateX(calc(var(--moon-shift) * 15px));
+  opacity: calc(1 - var(--moon-shift));
+}
+
+.moon-dark {
+  transform: translateX(calc((var(--moon-shift) - 1) * 15px));
+  opacity: var(--moon-shift);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .index-row,
+  .index-row::before,
+  .moon-light,
+  .moon-dark {
+    transition: none;
+  }
 }
 
 /* Grain: one fixed viewport layer, above the ground and below all type and

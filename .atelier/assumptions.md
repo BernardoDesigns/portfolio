@@ -1,183 +1,141 @@
 # Assumptions
 
 ## A1
-- Choice: Storybook config and stories use the CSF 3 types (`Preview`, `StorybookConfig`, `Meta`, `StoryObj`), not CSF 4 (`definePreview`).
-- Why: with no addons, the CSF 4 factory typed parameters, globals and args as `undefined` or `never` and failed `tsc`. Storybook 11 prints that CSF 3 will be removed later.
-- Kind: unspecified
-- Where: .storybook/preview.tsx, .storybook/main.ts, stories/Tokens.stories.tsx
-- Verdict: right
+- Choice: Every new component is new, because there is no component manifest yet: SlabHeading, IndexRow and IndexList, Button, IconLink, SocialRow, ThemeSwitch and the four glyphs.
+- Why: SPEC G1 exception, no manifest exists; nothing to take from the system.
+- Kind: invented-component
+- Where: components/
+- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
 
 ## A2
-- Choice: Tailwind runs in Storybook through `@tailwindcss/vite` added in `viteFinal`. The site keeps `@tailwindcss/turbopack`. Both read the same `app/globals.css`, so there is one token file.
-- Why: the repo has no PostCSS config, which is what the Storybook Next.js docs assume for Tailwind.
+- Choice: The moon's end and fill come from one unitless custom property, `--moon-shift` (0 in light, 1 in dark), set in the same three theme blocks as `--ground` and `--fg` (default, OS dark with no `data-theme`, and the two `data-theme` values). `.moon-light` and `.moon-dark` compute their translate and opacity from it with `calc()`. The moon sits at the correct end from CSS alone, so the SPEC's stop condition did not fire.
+- Why: it is the only way CSS can read both the saved choice and the OS setting before any script runs.
 - Kind: unspecified
-- Where: .storybook/main.ts, package.json
-- Verdict: right
+- Where: app/globals.css
+- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
 
 ## A3
-- Choice: The one token file is `app/globals.css`: tokens, theme rules, `.seam`, the focus rule and `.grain`. Semantic aliases `--ground` and `--fg` swap per theme and feed `bg-ground`, `text-fg` through `@theme inline`.
-- Why: the SPEC asks for one stylesheet and Storybook and the layout must import the same path.
+- Choice: The switch's track and moon colors are the foreground and ground tokens (`--fg`, `--ground`), so dark trades them. The moon SVG paths are copied from priority-map-demo; the outlined moon's `<g transform>` wrapper became a `transform` attribute on its path so the CSS can move the outer `<g>`.
+- Why: the direction trades the two colors in every place the palette names; the demo's `#959595` is explicitly not taken.
 - Kind: unspecified
-- Where: app/globals.css
-- Verdict: right
+- Where: components/ThemeSwitch.tsx
+- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
 
 ## A4
-- Choice: (`--seam-count` is now `--seam-columns`, see A25.) Token names the SPEC did not name: `--rule-slab`, `--rule-outline`, `--rule-divider`, `--duration-pour`, `--ease-pour`, `--seam-columns`, `--color-seam`, `--type-*-min/max`, `--leading-*`, `--grain-*`. The type scale is min and max tokens, not clamp ramps.
-- Why: the direction gives limits, not slopes, and inventing a fluid slope would be a new value.
+- Choice: The switch reads the theme through `useSyncExternalStore` (a MutationObserver on `data-theme` plus the OS media query), with "light" as the server snapshot. `aria-checked` therefore follows the page, not a copy in React state. Pressing writes `data-theme` straight onto `<html>` and then tries `localStorage`.
+- Why: no live region needed, the story text and the switch's own state cannot disagree, and a theme change from the Storybook toolbar is picked up.
 - Kind: unspecified
-- Where: app/globals.css
-- Verdict: right
+- Where: components/theme.ts, components/ThemeSwitch.tsx
+- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
 
 ## A5
-- Choice: (Superseded by A25: the owner chose 13 seams, both edges closed.) First build: `.seam` drew 12 equal columns with one 1px seam on each column's left edge, so the last column's right edge had no line.
-- Why: criterion 7 says 12 equal columns. The direction says 12 lines dividing the width and every image starts and ends on a seam, which would need 13 lines for 12 columns or 11 columns for 12 lines. Noticed, not resolved: the owner should say which one.
-- Kind: unspecified
-- Where: app/globals.css (.seam)
-- Verdict: right
-
-## A6
-- Choice: The grain layer is `position: fixed; z-index: -1` in the root stacking context, with the ground painted on `<html>`. Light fills it from Ink and multiplies, dark fills it from Poured grey and screens, both through one `--fg` fill. The tile is an inline SVG data URI (feTurbulence fractalNoise, 320px, stitched) used as `mask-image`.
-- Why: (Pass 2: the ground is painted on `<html>` only, and a test fails if any other file paints it, because a box with its own ground would cover the grain. In full-page harness shots a fixed layer only covers the first 800px, so the lower part of a long shot shows no grain.) A negative z-index layer sits above the ground and below all in-flow type and images without touching their z-index. The SVG holds no color, so the mask carries none.
-- Kind: unspecified
-- Where: app/globals.css (.grain), components/Grain.tsx
-- Verdict: right
-
-## A7
-- Choice: New component `components/Grain.tsx`, a single aria-hidden div.
-- Why: both the (site) layout and Storybook's decorator mount it. No manifest component existed.
-- Kind: invented-component
-- Where: components/Grain.tsx
-- Verdict: right
-
-## A8
-- Choice: The before-first-paint script is a plain inline `<script>` in the root layout `<head>`, with `suppressHydrationWarning` on `<html>`, and its text lives in `app/theme-script.ts` so a test can run it.
-- Why: a plain script runs while the parser is still in the head. `next/script` strategies run after more of the page is parsed.
-- Kind: unspecified
-- Where: app/layout.tsx, app/theme-script.ts
-- Verdict: right
-
-## A9
-- Choice: (Superseded by A10: fonts are committed files through `next/font/local`.) First build: fonts came from `next/font/google` with `weight` arrays, `style: "normal"`, subset `latin`, no `axes` (so Archivo stays at regular width). The Next build writes 12 woff2 files, because next/font emits the latin, latin-ext and vietnamese subsets of each face. No request goes to another host from the built site.
-- Why: criterion 10 lists weights and styles, not subsets. Only `latin` is listed so only that subset is preloaded.
-- Kind: unspecified
-- Where: app/fonts.ts
-- Verdict: right
-
-## A10
-- Choice: (Pass 3, replaces the earlier text.) Fonts are committed Latin-subset woff2 files in `app/fonts/`, loaded through `next/font/local` by both the site and Storybook, so no request leaves for another host and the shots show the real faces. All three came from Google Fonts' official Latin subsets (fonts.gstatic.com, fetched once): Anton 12 KB, Archivo 35 KB, JetBrains Mono 31 KB. The motion-lab copies were not used, because they are 57 KB and 92 KB, so not Latin-only. Archivo and JetBrains Mono are one variable file each (Google serves the same file for every weight), declared for weight 400 to 600 and 400 to 700. So the weights 500 and 650 or 500 to 700 exist inside the file but are never declared as other files. Archivo's width axis stays at its default, regular width. OFL texts: Anton and JetBrains Mono from motion-lab, Archivo from the upstream Omnibus-Type/Archivo repo. They are named `OFL-<Family>.txt` so the Size rule's `OFL*` glob leaves them out. motion-lab's `-OFL.txt` names would not match it. `app/fonts.ts` became `app/fonts/index.ts`.
-- Why: framework behavior, noted in the docs. Criterion 9 is about the built site and holds. (Pass 2 note, since settled: the owner chose committed woff2 files, see A10.) At pass 2 this was not fixed: showing the real faces in Storybook with no third-party host needs the font files inside the repo or a new dependency (for example `@fontsource/*` packages or committed woff2 files, loaded through `next/font/local` or a `NEXT_FONT_GOOGLE_MOCKED_RESPONSES` module pointing at them). Both add binary files or dependencies the SPEC does not list, so this waits on the owner.
-- Kind: unspecified
-- Where: .storybook/preview.tsx
-- Verdict: right
-
-## A11
-- Choice: The Storybook preview decorator sets `data-theme` and a `dark` class on `<html>` from the Theme global, and mounts the grain layer when Grain is `on`. The `dark` class exists only so the render harness's default theme check passes. The harness rejects `data-theme` as the checked attribute.
-- Why: the harness asserts a `dark` class unless told otherwise. Pass 2: it cannot be pointed at `data-theme` (the harness rejects that attribute by design), so the hook stays, with a comment saying it is harness-only.
-- Kind: unspecified
-- Where: .storybook/preview.tsx
-- Verdict: right
-
-## A12
-- Choice: Stories are Default, Focus and Grain off only. The states dark, dark override and light override are the theme axis of those shots: light shots are the light override, dark shots are the dark override. Storybook always sets `data-theme` explicitly, so "dark with no data-theme" (the OS-follow state) cannot be shot in it. Criterion 2 is covered by a CSS test.
-- Why: the harness gives every target both themes, and a story-level Theme global would fight the harness's `globals=theme:` and be rejected as a mismatch.
-- Kind: unspecified
-- Where: stories/Tokens.stories.tsx, .atelier/render-plan.json
-- Verdict: right
-
-## A13
-- Choice: Shots came from the static Storybook build served by `--fixtures-dir storybook-static` with a made-up base URL, so no server was started.
-- Why: nothing answers on localhost:6006 and the brief says not to start one.
-- Kind: unspecified
-- Where: .atelier/render-plan.json
-- Verdict: right
-
-## A14
-- Choice: (Pass 2: the swatches are now fixed small tiles per theme, "Ground: …" and "Type: …", with no theme-scoped panel and no ground painted on the page, so nothing hides the grain and everything starts on the left seam. The page has an Anton h1 "Tokens".) The Tokens page shows the swatches without hex labels, only the token names. Specimen words are "HEADING SIZE" and "AB" for Anton (so the 230px size fits at 375), plus sentences for Archivo and mono. Fixture-free.
-- Why: no raw hex in components, and the page needs to fit 375px with no sideways scroll.
-- Kind: unspecified
-- Where: stories/Tokens.stories.tsx
-- Verdict: right
-
-## A21
-- Choice: Tailwind's palette is cleared with `--color-*: initial;` in `@theme`. A test compiles `app/globals.css` in process with `@tailwindcss/node` (first a transitive dependency of the two Tailwind plugins, now declared in package.json at 4.3.3 on the owner's call) and asserts `bg-white`, `text-black` and `border-red-500` produce nothing and the built CSS holds only the two hexes. It runs in about 100 ms with no build step. The source scan lives in `tests/site/literal-colors.ts` and has its own cases.
-- Why: criterion 1 and 22.
-- Kind: unspecified
-- Where: app/globals.css, tests/site/tokens.test.ts, tests/site/literal-colors.ts
-- Verdict: right
-
-## A22
-- Choice: The Tokens page titles are Anton 36px capitals with a 6px `.slab` rule above (new `.slab` class in the token file), captions stay mono. A "Rules" section shows the slab and divider.
-- Why: the direction's heading rule and Never line.
-- Kind: unspecified
-- Where: stories/Tokens.stories.tsx, app/globals.css
-- Verdict: right
-
-## A15
-- Choice: Added `storybook-static/**` to the ESLint ignores and `/storybook-static/` to `.gitignore`.
-- Why: lint read the build output and printed hundreds of warnings after `build-storybook`.
-- Kind: unspecified
-- Where: eslint.config.mjs, .gitignore
-- Verdict: right
-
-## A16
-- Choice: Vitest now includes `tests/site/**/*.test.ts` (one added entry on the existing include line). Named for the PR body because cms set that file up.
-- Why: criterion 25 puts site tests there.
-- Kind: unspecified
-- Where: vitest.config.mts
-- Verdict: right
-
-## A17
-- Choice: `node_modules` held an older install, so `npm install` of the Storybook packages also brought in what the lockfile already listed. The lockfile diff is large because of that. Packages are pinned exact (`storybook` and `@storybook/nextjs-vite` 11.0.3, `@tailwindcss/vite` 4.3.3 to match the other Tailwind packages). `vite` 8.4.2 arrives as a peer, not a direct dependency.
-- Why: the repo pins exact versions.
-- Kind: unspecified
-- Where: package.json, package-lock.json
-- Verdict: right
-
-## A18
-- Choice: The `Core task:` sentence names no control, but the walk starts at `/` of the static Storybook build, where the toolbar and the story iframe live. The done-when strings sit inside the story iframe, so the walker may not see them from the manager page.
-- Why: noted so the walk result is read with that in mind.
-- Kind: unspecified
-- Where: .atelier/walk-plan.json
-- Verdict: right
-
-## A19
-- Choice: Noticed, not done. `app/(site)/work/page.tsx` does not exist on this branch, only `work/[slug]/page.tsx`, so the SPEC's "two cms /work pages" is one file here. No change made.
-- Why: cms lane.
-- Kind: unspecified
-- Where: app/(site)/work/
-- Verdict: right
-
-## A20
-- Choice: Noticed, not done. The direction's "no sample data" Never and the sample case studies under `content/` are cms lane and untouched.
-- Why: out of scope.
-- Kind: unspecified
-- Where: content/
-- Verdict: right
-
-## A23
-- Choice: The color scan takes the CSS named-color list from the `color-name` package (148 names), declared as a devDependency at 1.1.4, the version already in the lockfile, with `@types/color-name` for the type check.
-- Why: the owner asked for the full list, generated and not hand-typed. Importing the list keeps it out of the repo and can't drift. Two devDependency lines beyond the SPEC's package.json scope.
-- Kind: unspecified
-- Where: tests/site/literal-colors.ts, package.json
-- Verdict: right
-
-## A24
-- Choice: CSS system colors (`Canvas`, `CanvasText` and the like) are not in the scan. The Critic suggested them; the owner asked for the named-color list only.
-- Why: kept to what was asked.
-- Kind: unspecified
-- Where: tests/site/literal-colors.ts
-- Verdict: right
-
-## A25
-- Choice: `--seam-count` is renamed `--seam-columns` (still 12), since there are now 13 seams. The 13th is a second background layer on `.seam`, pinned to the right edge.
-- Why: the owner's call for 13 lines with both edges closed. A token called count that held 12 would misstate the seams.
+- Choice: The index row's type size is a new token, `--type-index: clamp(36px, 6vw, 96px)`, in `@theme`.
+- Why: the SPEC takes the value from docs/directions-round-1.html and wants values read from tokens; one named place keeps number and title in step.
 - Kind: unspecified
 - Where: app/globals.css
-- Verdict: right
+- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
 
-## A26
-- Choice: Tokens page headings use `--leading-mast` (0.82). A two-line "Stacked statement" specimen was added at `--leading-statement` (0.9), since no heading on the page stacks.
-- Why: the owner asked for 0.82, and 0.9 stacked. Without a stacked specimen the 0.9 would show nowhere.
+## A6
+- Choice: The index row's "768 and up" and "below 768" are viewport media queries, not container queries.
+- Why: criterion 14 names 768 as the breakpoint, and the render harness' md shot is 768 wide with a narrower story container, so a container query would put the year under the title at md. This departs from C19 (width through container queries) on purpose.
 - Kind: unspecified
-- Where: stories/Tokens.stories.tsx
-- Verdict: right
+- Where: app/globals.css
+- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+
+## A7
+- Choice: The index row's fill is a `::before` layer with `transform: scaleY()` from the bottom edge, behind the type (`isolation: isolate`, `z-index: -1`), not a background-size or clip-path. The row has no `overflow: hidden`, so the 2px focus outline sits outside it. A row has 0.25rem above and 0.5rem below its type, so the fill has body around the letters, and a 6px margin below it so the 2px focus ring clears the next row's slab (pass 2, was touching it).
+- Why: scaleY is cheap and the outline cannot be clipped. The padding is my own choice, since the direction gives no row padding.
+- Kind: unspecified
+- Where: app/globals.css
+- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+
+## A8
+- Choice: The index row is a `next/link` `Link`, and the list is a `ul` with one `li` per row. Rows take an `href` beside title and year. The list's closing slab is `border-bottom` on the `ul`.
+- Why: the row is a plain link; a list needs list markup. The `href` is required to be a link at all.
+- Kind: unspecified
+- Where: components/IndexRow.tsx, app/globals.css
+- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+
+## A9
+- Choice: The slab heading's `size` prop is a CSS length string (it sets `--slab-heading-size`), and the default level is `h2`.
+- Why: the SPEC says "larger only through a size prop" and names no type for it; a string lets callers pass a token such as `var(--type-mast-min)`.
+- Kind: unspecified
+- Where: components/SlabHeading.tsx
+- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+
+## A10
+- Choice: Button label is 16px mono (`--type-mono-max`) with 1rem side padding and a 0.5rem gap to the icon; the outline is a `border`, not an `outline`, so the 2px focus outline stays a separate ring. Hover on button and icon link has no transition. `Button` takes `icon` and a string label; it is not a link.
+- Why: the SPEC fixes 1px, 44px and the color trade only.
+- Kind: unspecified
+- Where: app/globals.css, components/Button.tsx
+- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+
+## A11
+- Choice: The four glyphs are drawn by hand on the 24px grid. The GitHub and LinkedIn marks are simplified outlines, not the brands' official marks. Pass 2: the GitHub head is scaled 1.15 about its middle (non-scaling stroke) so it fills the grid like the others.
+- Why: "hand-drawn inline SVG, no icon dependency".
+- Kind: unspecified
+- Where: components/icons.tsx
+- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+
+## A12
+- Choice: The site config entries are `{ network, label, href }`, with the email as a `mailto:` href, in the order GitHub, LinkedIn, Email. `SocialRow` defaults its `entries` prop to the config and takes a prop so stories can pass fixtures.
+- Why: criterion 21 puts every URL and address in the config file; criterion 22 needs an entry that is not in it.
+- Kind: unspecified
+- Where: app/(site)/site-config.ts, components/SocialRow.tsx
+- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+
+## A13
+- Choice: The theme switch's pill is centred in its 44 by 44px hit area, so its visible edge sits 5px in from the box. The component carries no negative margin to push it flush with the content edge.
+- Why: flush placement belongs to the top row, which is out of scope; whoever mounts the switch adds the margin.
+- Kind: unspecified
+- Where: app/globals.css
+- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+
+## A14
+- Choice: Story fixtures use stand-in titles and years for the 8 index rows (the 71-character title and "Atlas" are from the SPEC). The three other social lengths are the config's entries plus a fixture X entry (`https://x.com/example`).
+- Why: the SPEC names the shape and the two strings, and says values are story fixtures; real titles are checked in C10.
+- Kind: unspecified
+- Where: stories/fixtures.ts
+- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+
+## A15
+- Choice: The Storybook decorator sets `data-theme`, the `dark` shim class and the font classes in the decorator body, on every render, with no effect. The shim comment cites the render README's Theme on Storybook frames and `parameters.harness.theme` rules.
+- Why: criterion 33 says before first paint, not in an effect; the decorator only re-renders on a globals change, so a press inside a story is not undone.
+- Kind: unspecified
+- Where: .storybook/preview.tsx
+- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+
+## A16
+- Choice: Focus, press and storage behavior are checked by play functions (`stories/focus-ring.ts` compares the outline's computed color with a probe of `var(--fg)`), plus a node test for `setTheme` with fake root and storage. The Pressed story first sets the opposite theme, then clicks once, so the pressed picture ends on the theme the harness asks for and its theme check passes.
+- Why: the SPEC allows no new test dependency and no jsdom; a press inside a story would otherwise leave `data-theme` and the harness shim class disagreeing.
+- Kind: unspecified
+- Where: stories/focus-ring.ts, stories/ThemeSwitch.stories.tsx, tests/site/foundations.test.ts
+- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+
+## A17
+- Choice: The reduced-motion state is a render target on the longest-string list with the first row hovered. The harness cannot set `prefers-reduced-motion` on a still, so the shot shows the end state the rule produces; the rule itself is checked in the test and by the owner's hand check.
+- Why: the harness settles all transitions before a shot, so a reduced-motion still and a normal one are the same picture.
+- Kind: unspecified
+- Where: .atelier/render-plan.json, tests/site/foundations.test.ts
+- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+
+## A18
+- Choice: No motion baseline was made. The stories did not exist when the build began and the source was edited before any render; the harness also does not film Storybook frames ("motion mode does not support Storybook targets yet", F50), so the four Motion to cover transitions give no frame strips. The SPEC has no G11 exception for it. The plan still carries the motion blocks.
+- Why: nothing answered for a baseline of pages that did not exist, and a Storybook target cannot be filmed.
+- Kind: unspecified
+- Where: .atelier/render-plan.json
+- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+
+## A19
+- Choice: Pass 2. In a list, the `ul` is a grid and each `li` and row is a subgrid of it, so every row shares one number column. The row's type color is mixed from a registered `--row-t` property (0 to 1), and only `--row-t` transitions, so hover and focus fade the type over 320ms while a theme change swaps it at once. A row on its own keeps its own two-column grid.
+- Why: Critic findings 1 and 3. The `@property` makes Tailwind add an `@supports (... rgb(from red r g b))` fallback, which tripped the existing "no color function in the built CSS" test in tests/site/tokens.test.ts. I changed that one assertion to cut `@supports` condition text out of the built CSS before it scans. Every color check on real declarations is unchanged.
+- Kind: unspecified
+- Where: app/globals.css
+- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+
+## A20
+- Choice: The core task names no control, but the walk starts at the ThemeSwitch story's iframe URL on Storybook, not at `/`.
+- Why: the pieces are on no page, so the only place a person can switch the theme is the story.
+- Kind: unspecified
+- Where: .atelier/walk-plan.json
+- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)

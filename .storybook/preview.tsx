@@ -1,5 +1,4 @@
 import type { Preview } from "@storybook/nextjs-vite";
-import { useEffect } from "react";
 import "../app/globals.css";
 import { fontVariables } from "../app/fonts";
 import { Grain } from "../components/Grain";
@@ -34,14 +33,16 @@ const preview: Preview = {
   },
   decorators: [
     (Story, { globals }) => {
-      useEffect(() => {
-        const root = document.documentElement;
-        root.setAttribute("data-theme", globals.theme);
-        // Harness-only: the render harness rejects data-theme as the attribute it
-        // checks, so it checks this class. Nothing in the token file reads it.
-        root.classList.toggle("dark", globals.theme === "dark");
-        root.classList.add(...fontVariables.split(" "));
-      }, [globals.theme]);
+      // Set while the decorator renders, so the theme and the font classes are on
+      // <html> before the story's first paint. An effect would run after it.
+      const root = document.documentElement;
+      root.setAttribute("data-theme", globals.theme);
+      // Harness shim, not the site's theme code: the render README (Theme on
+      // Storybook frames, parameters.harness.theme) rejects data-theme as the
+      // attribute it checks, so it checks this class. Nothing in app/, components/
+      // or stories/ reads it, and a test keeps it that way.
+      root.classList.toggle("dark", globals.theme === "dark");
+      root.classList.add(...fontVariables.split(" "));
       return (
         <>
           {globals.grain === "on" ? <Grain /> : null}
