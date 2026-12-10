@@ -37,3 +37,15 @@ S5 part 2, styling Video and BeforeAfter: Bernardo starts it in the site window.
 - S3 was not split: one PR at about 183 counted lines against an estimate of 357, with a hard stop at 400.
 - S4 was not split: one PR at about 257 counted lines against an estimate of 261, with a hard stop at 400.
 - S5 part 1 was not split: one PR at about 57 counted lines against an estimate of 88, with a stop line at 350.
+
+## cms
+
+### Next
+
+C10 import. It waits on Bernardo's case study list, due Dec 11.
+
+### Carries
+
+- Walks and tests use samples that real publishes never touch. Two hand-check publishes broke CI on Dec 10: one rewrote the clinic sample, the other the field notes sample.
+- /media/ problem lines name their block: done in C9.
+- Links to site paths: still open.
