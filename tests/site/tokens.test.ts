@@ -115,10 +115,10 @@ describe("tokens and theme", () => {
     expect(seam).toMatch(/background-repeat: repeat-x, no-repeat;/);
   });
 
-  it("sets Anton headings on the Tokens page at 0.82, and 0.9 where lines stack", () => {
+  it("sets slab headings on the Tokens page at 0.9, and the mast at 0.82", () => {
     const story = read("stories/Tokens.stories.tsx");
-    expect(story).toMatch(/titleSize = \{[^}]*lineHeight: "var\(--leading-mast\)"/);
-    expect(story).toMatch(/lineHeight: "var\(--leading-statement\)"/);
+    expect(story).toMatch(/titleSize = \{[^}]*lineHeight: "var\(--leading-statement\)"/);
+    expect(story).toMatch(/fontSize: "var\(--type-mast-max\)", lineHeight: "var\(--leading-mast\)"/);
     expect(story).not.toMatch(/--leading-row/);
   });
 
@@ -211,7 +211,9 @@ describe("grain", () => {
     const files = ["app", "components", "stories"].flatMap(filesUnder).filter((f) => /\.(css|tsx?)$/.test(f));
     const painters = files.filter((f) => /\bbg-ground\b|background(-color)?:\s*var\(--ground\)/.test(read(f)));
     expect(painters).toEqual(["app/globals.css"]);
-    expect(css.match(/background(-color)?:\s*var\(--ground\)/g)).toHaveLength(1);
+    // Selected text is not a box: a ::selection rule may trade the two colors, as the header wall's does.
+    const boxes = css.replace(/[^{}]*::selection\s*{[^}]*}/g, "");
+    expect(boxes.match(/background(-color)?:\s*var\(--ground\)/g)).toHaveLength(1);
   });
 
   it("is mounted by the (site) layout and by nothing outside it", () => {
