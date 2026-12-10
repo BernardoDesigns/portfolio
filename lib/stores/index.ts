@@ -66,11 +66,12 @@ export function getPublishedStore(env: Env = process.env, root: string = process
   const app = { appId: env.GITHUB_APP_ID!, installationId: env.GITHUB_APP_INSTALLATION_ID!, privateKey: env.GITHUB_APP_PRIVATE_KEY!, repo: env.GITHUB_REPO_NAME! };
   // One token source per App and installation, so reads reuse a token across requests on this instance.
   const id = `${app.appId}/${app.installationId}/${app.repo}`;
-  if (!tokenSources.has(id)) tokenSources.set(id, installationTokens(app));
-  return githubPublishedStore({ owner: env.GITHUB_REPO_OWNER!, repo: app.repo, branch: env.GITHUB_CONTENT_BRANCH || "main", token: tokenSources.get(id)! });
+  if (!tokenSources.has(id)) tokenSources.set(id, [installationTokens(app), installationTokens(app, fetch, { statuses: "read" })]);
+  const [token, statusToken] = tokenSources.get(id)!;
+  return githubPublishedStore({ owner: env.GITHUB_REPO_OWNER!, repo: app.repo, branch: env.GITHUB_CONTENT_BRANCH || "main", token, statusToken });
 }
 
-const tokenSources = new Map<string, TokenSource>();
+const tokenSources = new Map<string, [TokenSource, TokenSource]>();
 
 /** Both, for the editor. Remote checks every variable first, so one error names all that are missing. */
 export function getStores(env: Env = process.env, root: string = process.cwd()): Stores {

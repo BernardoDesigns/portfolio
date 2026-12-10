@@ -2,9 +2,10 @@
 
 import { Puck, type Data } from "@puckeditor/core";
 import "@puckeditor/core/no-external.css";
-import { useEffect, useState, type ReactNode } from "react";
-import { discardDraft, publishDraft, saveDraft, type PublishResult } from "../edit/actions";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { buildStatus, discardDraft, publishDraft, saveDraft, type PublishResult } from "../edit/actions";
 import { createAutosave, NO_ANSWER, type Status } from "../edit/autosave";
+import { pollBuild, type BuildLine } from "../edit/build-poll";
 import type { EditorData } from "./editor-data";
 import { editorConfig } from "./config";
 import { MediaSlug, withMediaFields } from "./media-fields";
@@ -43,10 +44,12 @@ type Props = {
   /** A draft exists, readable or not: Discard is the way out of an unreadable one. */
   hasDraft: boolean;
   iframe: boolean;
+  /** The public page on the production domain, linked once a publish is live. */
+  liveUrl: string;
 };
 
 /** The iframe is off for walks (WALK=1), since the walker can't reach into frames. */
-export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe }: Props) {
+export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe, liveUrl }: Props) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [discard, setDiscard] = useState<"idle" | "confirm" | "conflict" | "error">("idle");
   const [publish, setPublish] = useState<PublishResult | { ok: false; unsaved: true } | { ok: false; error: true } | "publishing" | null>(null);
@@ -54,16 +57,24 @@ export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe }: 
     // The sha each save records: the loaded one, then each publish's new one.
     let sha = baseSha;
     const autosave = createAutosave(data, etag, (d, e, force) => saveDraft(slug, d, e, force, sha), setStatus);
-    /** After a publish: the draft is gone, and the next one begins from the new published file. */
-    const rebase = (next: string) => {
+    /**
+     * After a publish: the next save records the new published file. A deleted draft is forgotten, so it starts anew;
+     * one left behind is saved over at once (start() sees it unsaved), so its old baseSha can't make the next publish
+     * conflict with this one.
+     */
+    const rebase = (next: string, draftLeft: boolean) => {
       sha = next;
-      autosave.forget();
+      if (draftLeft) autosave.restamp();
+      else autosave.forget();
     };
     return { autosave, rebase };
   });
   // Published from this tab: the loaded draft is gone, and only a new save makes another.
   const [draftGone, setDraftGone] = useState(false);
   const drafted = (hasDraft && !draftGone) || autosave.etag() !== null;
+  const [build, setBuild] = useState<BuildLine>("building");
+  const stopBuild = useRef(() => {});
+  useEffect(() => () => stopBuild.current(), []);
 
   /**
    * Publishes what's stored, so whatever is on screen is saved first: a save already running is waited out, then the
@@ -72,6 +83,7 @@ export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe }: 
    */
   async function runPublish(overwrite = false) {
     setPublish("publishing");
+    stopBuild.current();
     // Puck's rich text hands over its last keystrokes up to 200ms late, as with Cmd/Ctrl-S.
     await new Promise((resolve) => setTimeout(resolve, 250));
     await autosave.save();
@@ -81,9 +93,13 @@ export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe }: 
     try {
       const result = await publishDraft(slug, autosave.etag(), overwrite).catch(() => ({ ok: false, error: true }) as const);
       if (result.ok) {
-        // The draft is gone: an edit made meanwhile saves as a new draft from the new published version.
-        rebase(result.sha);
-        setDraftGone(true);
+        // The draft is gone: an edit made meanwhile saves as a new draft from the new published version. One that
+        // couldn't be deleted is saved over instead, with the new baseSha.
+        rebase(result.sha, !!result.draftLeft);
+        setDraftGone(!result.draftLeft);
+        stopBuild.current();
+        setBuild("building");
+        stopBuild.current = pollBuild(() => buildStatus(result.commit), setBuild);
         return setPublish(result);
       }
       // An edit made while publishing: the answer is about the draft before it, so say that instead.
@@ -93,9 +109,9 @@ export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe }: 
     }
   }
 
-  /** An edit makes a finished answer stale, so it goes. */
+  /** An edit makes a finished check stale, so it goes. A publish stays: its build is still worth following. */
   function change(next: unknown) {
-    setPublish((shown) => (shown === "publishing" ? shown : null));
+    setPublish((shown) => (shown === "publishing" || shown?.ok ? shown : null));
     autosave.change(next);
   }
 
@@ -144,8 +160,16 @@ export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe }: 
         <div role="status" id="publish-check">
           {publish === "publishing" ? "Publishing…"
           : publish === null ? null
-          // C9 follows the build to Live.
-          : publish.ok ? "Published. Building…"
+          : publish.ok ? (
+            <>
+              {publish.draftLeft ? "Published, but the draft couldn't be deleted, so it still counts as unpublished changes. " : "Published. "}
+              {build === "building" ? "Building…"
+              : build === "live" ? <>Live. <a href={liveUrl} target="_blank" rel="noreferrer">Open the live page</a></>
+              : build === "failed" ? "The build failed or was canceled, so the site still shows the previous version. The commit is in GitHub; Vercel says why."
+              : build === "slow" ? "Still building. Check back later."
+              : "The build can't be checked from here. Vercel shows how it went."}
+            </>
+          )
           : "problems" in publish ? (
             <>
               Can&apos;t publish yet. Fix these first:

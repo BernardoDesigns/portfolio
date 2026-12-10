@@ -74,8 +74,8 @@ describe("checkForPublish", () => {
     (doc.content[at] as Extract<CaseStudy["content"][number], { type: "Image" }>).props.image.src = `/media/${doc.slug}/photo.jpg`;
     const result = await checkForPublish(doc);
     expect(result.ok ? [] : result.problems).toEqual([
-      `/media/other-study/${"b".repeat(24)}.webp isn't an image uploaded to this case study. Upload it here again.`,
-      `/media/${doc.slug}/photo.jpg isn't an image uploaded to this case study. Upload it here again.`,
+      `root: /media/other-study/${"b".repeat(24)}.webp isn't an image uploaded to this case study. Upload it here again.`,
+      `content[${at}] Image img-detail: /media/${doc.slug}/photo.jpg isn't an image uploaded to this case study. Upload it here again.`,
     ]);
   });
 

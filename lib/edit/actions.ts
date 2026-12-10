@@ -4,7 +4,17 @@ import { requireEditor } from "../auth/gate";
 import { checkForPublish, mediaIn } from "../content/publish-checks";
 import { ContentError } from "../content/schema";
 import { fromEditorData } from "../puck/editor-data";
-import { DraftConflictError, getDraftStores, getStores, isSlug, MissingMediaError, PublishConflictError, type SaveOptions } from "../stores";
+import {
+  DraftConflictError,
+  getDraftStores,
+  getPublishedStore,
+  getStores,
+  isSlug,
+  MissingMediaError,
+  PublishConflictError,
+  type BuildState,
+  type SaveOptions,
+} from "../stores";
 
 export type SaveResult = { ok: true; etag: string; savedAt: string } | { ok: false; conflict: true } | { ok: false; error: string };
 
@@ -30,9 +40,12 @@ export async function saveDraft(slug: string, data: unknown, etag: string | null
 
 const UNREADABLE = "The stored draft can't be read, so there's nothing to publish. Edit to save over it (Keep mine), or discard it.";
 
-/** sha: the published file's new sha, the next draft's baseSha. changed: the published file moved since the draft began. */
+/**
+ * sha: the published file's new sha, the next draft's baseSha. commit: what buildStatus follows. draftLeft: the draft
+ * couldn't be deleted. changed: the published file moved since the draft began.
+ */
 export type PublishResult =
-  | { ok: true; sha: string }
+  | { ok: true; sha: string; commit: string; draftLeft?: true }
   | { ok: false; problems: string[] }
   | { ok: false; conflict: true }
   | { ok: false; changed: true };
@@ -56,25 +69,36 @@ export async function publishDraft(slug: string, etag: string | null, overwrite 
   const check = await checkForPublish(draft.doc);
   if (!check.ok) return check;
   try {
-    const { sha } = await published.commit({
+    const { sha, commit } = await published.commit({
       slug,
       doc: check.doc,
       expect: overwrite ? "any" : (draft.doc.baseSha ?? null),
       media: mediaIn(slug, check.doc),
       readMedia: (name) => media.get(slug, name),
     });
-    // Published either way, so a failed delete doesn't turn this into an error. A draft another tab saved meanwhile
-    // stays (ifMatch), and a draft left behind by an outage still has the old baseSha: its publish asks before overwriting.
-    await drafts.delete(slug, { ifMatch: draft.etag }).catch((error: unknown) => {
-      // The message only (Blob's own words, no token): the stray draft will ask before it overwrites anything.
-      if (!(error instanceof DraftConflictError)) console.error(`publish ${slug}: the draft wasn't deleted: ${(error as Error).message}`);
-    });
-    return { ok: true, sha };
+    // Published either way, so a failed delete doesn't turn this into an error, but the tab says so. A draft another
+    // tab saved meanwhile stays (ifMatch) and is that tab's to publish.
+    const left = await drafts.delete(slug, { ifMatch: draft.etag }).then(
+      () => false,
+      (error: unknown) => {
+        if (error instanceof DraftConflictError) return false;
+        // The message only (Blob's own words, no token).
+        console.error(`publish ${slug}: the draft wasn't deleted: ${(error as Error).message}`);
+        return true;
+      },
+    );
+    return { ok: true, sha, commit, ...(left ? { draftLeft: true as const } : {}) };
   } catch (error) {
     if (error instanceof PublishConflictError) return { ok: false, changed: true };
     if (error instanceof MissingMediaError) return { ok: false, problems: [error.message] };
     throw error;
   }
+}
+
+/** How the production build of a publish commit is going. The editor asks every 5 s after a publish. */
+export async function buildStatus(commit: string): Promise<BuildState> {
+  await requireEditor();
+  return getPublishedStore().build(commit);
 }
 
 export type DiscardResult = { ok: true; to: string } | { ok: false; conflict: true };

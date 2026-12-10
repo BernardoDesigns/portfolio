@@ -45,6 +45,16 @@ describe("autosave", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
+  it("restamp(): a draft a publish couldn't delete is saved again, unchanged, on the etag it has, once start() runs", async () => {
+    const a = make("e0");
+    a.stop();
+    a.restamp();
+    a.start();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(send).toHaveBeenCalledExactlyOnceWith({ v: 0 }, "e0", false);
+    expect(a.unsaved()).toBe(false);
+  });
+
   it("after a conflict, stops saving until keep-mine forces it", async () => {
     send.mockResolvedValueOnce({ ok: false, conflict: true });
     const a = make("old");

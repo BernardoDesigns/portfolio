@@ -16,6 +16,8 @@ export interface GitHubConfig {
   branch: string;
   /** Installation tokens from the GitHub App (lib/stores/github-app). */
   token: TokenSource;
+  /** Commit-statuses-read tokens, for build(): never a Contents one. Without it, build() refuses. */
+  statusToken?: TokenSource;
 }
 
 const DIR = "content/case-studies";
@@ -80,12 +82,24 @@ export function githubPublishedStore(config: GitHubConfig, fetcher: typeof fetch
         const made = await gh<{ sha: string }>("git/commits", { method: "POST", body: { message: `publish: ${slug}`, tree: tree!.sha, parents: [head] } });
         try {
           await gh(`git/refs/heads/${config.branch}`, { method: "PATCH", body: { sha: made!.sha, force: false } });
-          return { sha: gitBlobSha(Buffer.from(body)) };
+          return { sha: gitBlobSha(Buffer.from(body)), commit: made!.sha };
         } catch (error) {
           // 422 (or 409): not a fast-forward, main moved. Anything else, or out of tries, is a real failure.
           if (!(error instanceof GitHubError && [409, 422].includes(error.status)) || attempt === ATTEMPTS) throw error;
         }
       }
+    },
+    /**
+     * Vercel's GitHub integration posts a "Vercel" commit status for each deployment: pending while it builds, then
+     * success or failure. A push to the content branch deploys to Production. No status yet: not started, so building.
+     */
+    async build(commit) {
+      if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error("not a commit sha");
+      if (!config.statusToken) throw new Error("build() needs a statusToken");
+      const status = await calls(config, config.statusToken, fetcher)<{ statuses: { context: string; state: string }[] }>(`commits/${commit}/status`);
+      // Exactly "Vercel": with a second project linked, Vercel names them "Vercel – <project>" and this never says Live.
+      const state = status?.statuses.find((s) => s.context === "Vercel")?.state;
+      return state === "success" ? "live" : state === "failure" || state === "error" ? "failed" : "building";
     },
   };
 }

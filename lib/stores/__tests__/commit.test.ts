@@ -132,7 +132,8 @@ describe("GitHub commit", () => {
 
   it("makes one commit with the JSON and only the media main lacks, under one fresh token", async () => {
     const before = repo.head;
-    const { sha } = await store.commit(commitOf());
+    const { sha, commit } = await store.commit(commitOf());
+    expect(commit).toBe(repo.head);
     expect(repo.message()).toBe(`publish: ${SLUG}`);
     expect(repo.files().size).toBe(3);
     expect(JSON.parse(repo.file(FILE)!.toString()).root.props.title).toBe("Published by the test");
@@ -228,6 +229,36 @@ describe("GitHub commit", () => {
   });
 });
 
+describe("GitHub build status", () => {
+  const COMMIT = "c".repeat(40);
+  const answering = (statuses: { context: string; state: string }[], seen: string[] = []) =>
+    githubPublishedStore(
+      { owner: "o", repo: "r", branch: "main", token: async () => "contents", statusToken: async () => "statuses" },
+      (async (input: string, init: RequestInit) => {
+        seen.push(`${input} ${(init.headers as Record<string, string>).Authorization}`);
+        return Response.json({ statuses });
+      }) as unknown as typeof fetch,
+    );
+
+  it("reads Vercel's commit status with a statuses token: pending or none is building, success live, failure or error failed", async () => {
+    const seen: string[] = [];
+    expect(await answering([{ context: "Vercel", state: "pending" }], seen).build(COMMIT)).toBe("building");
+    expect(seen).toEqual([`https://api.github.com/repos/o/r/commits/${COMMIT}/status Bearer statuses`]);
+    expect(await answering([]).build(COMMIT)).toBe("building");
+    expect(await answering([{ context: "ci", state: "failure" }, { context: "Vercel", state: "success" }]).build(COMMIT)).toBe("live");
+    expect(await answering([{ context: "Vercel", state: "failure" }]).build(COMMIT)).toBe("failed");
+    expect(await answering([{ context: "Vercel", state: "error" }]).build(COMMIT)).toBe("failed");
+    // Another project's status isn't this one's.
+    expect(await answering([{ context: "Vercel – storybook", state: "success" }]).build(COMMIT)).toBe("building");
+  });
+
+  it("refuses anything but a commit sha, before any call", async () => {
+    const seen: string[] = [];
+    await expect(answering([], seen).build("../contents/x")).rejects.toThrow("not a commit sha");
+    expect(seen).toEqual([]);
+  });
+});
+
 describe("fs commit (dev and e2e)", () => {
   let dir: string;
   let media: string;
@@ -308,6 +339,12 @@ describe("GitHub App installation tokens", () => {
     const tokens = installationTokens(config, fetcher);
     expect([await tokens(), await tokens(), await tokens(true), await tokens()]).toEqual(["ghs_1", "ghs_1", "ghs_2", "ghs_1"]);
     expect(requests.map((r) => (r.body as { permissions: unknown }).permissions)).toEqual([{ contents: "read" }, { contents: "write" }]);
+  });
+
+  it("asks a build-status source for commit statuses alone, no Contents", async () => {
+    const { requests, fetcher } = github();
+    await installationTokens(config, fetcher, { statuses: "read" })();
+    expect(requests[0].body).toEqual({ repositories: ["portfolio"], permissions: { statuses: "read" } });
   });
 
   it("takes the key with its newlines escaped, the way an env var may hold it", async () => {

@@ -58,13 +58,15 @@ describe("the Puck adapter", () => {
 describe("a rendered case study", () => {
   it("shows the header, then every block in JSON order (eyebrow and anchor present)", () => {
     const html = page("sample-clinic-scheduling");
+    // The header's words come from the file, which a publish rewrites (the hand checks do), so they're read, not pinned.
+    const { title, client, role, year, summary } = getPublicCaseStudy("sample-clinic-scheduling")!.root.props;
 
     expect(html.match(/<h1[ >]/g)).toHaveLength(1);
-    expect(html).toContain("<h1>Sample: Rethinking clinic scheduling</h1>");
-    expect(html).toContain("<dd>Sample Clinic Group</dd>");
-    expect(html).toContain("<dd>Lead Product Designer</dd>");
-    expect(html).toContain("<dd>2025</dd>");
-    expect(html).toContain("Placeholder case study. It exists so every launch block");
+    expect(html).toContain(`<h1>${title}</h1>`);
+    expect(html).toContain(`<dd>${client}</dd>`);
+    expect(html).toContain(`<dd>${role}</dd>`);
+    expect(html).toContain(`<dd>${year}</dd>`);
+    expect(html).toContain(JSON.stringify(summary).match(/"text":"([^"]+)"/)![1]);
     expect(html).toContain('<img src="/samples/clinic-cover.png" alt="Soft blue gradient standing in for a cover image"');
     expect(html).toContain('<div id="problem"><p>The problem</p><h2>Front desks were booking by memory</h2></div>');
 

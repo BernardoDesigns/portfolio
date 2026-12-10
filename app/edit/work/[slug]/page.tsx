@@ -27,6 +27,8 @@ async function Loaded({ params }: Pick<PageProps<"/edit/work/[slug]">, "params">
         source={source}
         hasDraft={source === "draft" || unreadableDraft}
         iframe={process.env.WALK !== "1"}
+        // Vercel sets the production domain on every deployment, previews too. Locally, this server's own page.
+        liveUrl={`${process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : ""}/work/${slug}`}
       />
     </>
   );

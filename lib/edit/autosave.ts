@@ -100,6 +100,10 @@ export function createAutosave(initial: unknown, etag: string | null, send: Save
     forget() {
       etag = null;
     },
+    /** The stored draft must be saved again, unchanged: its baseSha moved (a publish that couldn't delete it). */
+    restamp() {
+      saved = "";
+    },
     /** Changes on screen that the stored draft doesn't have yet (a save in flight counts). */
     unsaved: () => busy || JSON.stringify(latest) !== saved,
     /** No more saves, e.g. before the draft is deleted. */
