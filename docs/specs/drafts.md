@@ -9,9 +9,10 @@ C6 is split in two stacked PRs to stay under the size cap. This one is items 1 t
 1. **Save.** The editor saves the draft through `DraftStore` (Blob on Vercel, fs locally) with the etag from load. The first save of a study with no draft is `ifAbsent`, so two tabs starting the same draft can't both win.
    - Autosave runs 2s after the last change. Cmd/Ctrl-S saves now, including from inside Puck's iframe.
    - One save runs at a time. A change made during a save gets its own save after it, and nothing is sent when nothing changed.
-   - The "Not saved yet" line becomes a plain status line, in words: "No changes yet. Opened from the draft/published page.", "Saving…", "Saved at hh:mm." or "Couldn't save: <why>". A network failure keeps the changes and says to try again.
+   - The "Not saved yet" line becomes a plain status line, in words: "No changes yet. Opened from the draft/published page.", "Not saved yet." (said once per batch of edits, and again when edits landed during a save), "Saving…", "Saved at hh:mm." or "Couldn't save: <why>".
+   - A rejected save can't tell a dropped network from an ended session (production hides the message), so the words name both and keep the changes in the tab. A failed save doesn't retry on a timer; the next edit or Cmd/Ctrl-S tries again.
    - Puck's Publish button stays hidden: saving is automatic, and publishing is C8.
-2. **Conflict.** A save whose etag no longer matches doesn't overwrite. The line says "Another tab saved this draft first. Nothing was overwritten.", with two buttons: "Load the newer draft" (reloads) and "Keep mine" (saves with no precondition). Autosave pauses until one is picked. There's no dialog styling.
+2. **Conflict.** A save whose etag no longer matches doesn't overwrite. The line says "The stored draft changed since this page opened, maybe in another tab. Nothing was overwritten." (it also covers an unreadable draft that was opened as published), with two buttons: "Load the newer draft" (reloads) and "Keep mine" (saves with no precondition). Autosave pauses until one is picked. If "Keep mine" fails, the error shows and both buttons stay. There's no dialog styling.
 3. **Forgiving drafts.** At the draft bar an empty `""` passes for:
    - image `src`, the Video poster `src`, `vimeoUrl` and `videoId`
    - a rich text link's `href`

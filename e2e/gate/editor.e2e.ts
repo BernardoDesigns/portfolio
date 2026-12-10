@@ -35,9 +35,9 @@ test("type → autosave → reload keeps it → a second tab saves first → no 
   for (const name of fonts) await expect(page.frameLocator("iframe").locator("html")).toHaveClass(new RegExp(`\\b${name}\\b`));
 
   // Type, wait: autosave about 2s after the last key.
-  // Right after the last key nothing has saved yet; then it saves by itself, no key pressed.
+  // Right after the last key the line says it isn't saved yet; then it saves by itself, no key pressed.
   await retype(page, PUBLISHED, "Saved by autosave");
-  await expect(page.locator("#save-status")).toHaveText(/^No changes yet/);
+  await expect(page.locator("#save-status")).toHaveText("Not saved yet.");
   await saved(page);
 
   await page.reload();
@@ -53,7 +53,7 @@ test("type → autosave → reload keeps it → a second tab saves first → no 
 
   await retype(page, "Saved by autosave", "Saved by this tab");
   await page.keyboard.press("ControlOrMeta+S");
-  await expect(page.locator("#save-status")).toHaveText("Another tab saved this draft first. Nothing was overwritten.");
+  await expect(page.locator("#save-status")).toHaveText(/^The stored draft changed since this page opened.*Nothing was overwritten\.$/);
   await page.getByRole("button", { name: "Load the newer draft" }).click();
   await expect(heading(page, "Saved by the other tab")).toBeVisible({ timeout: 20_000 });
 

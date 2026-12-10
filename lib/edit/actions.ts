@@ -14,9 +14,9 @@ export type SaveResult = { ok: true; etag: string; savedAt: string } | { ok: fal
 export async function saveDraft(slug: string, data: unknown, etag: string | null, force = false): Promise<SaveResult> {
   await requireEditor();
   if (!isSlug(slug)) return { ok: false, error: "That isn't a case study." };
-  const doc = fromEditorData(slug, data) as { updatedAt: string };
   const options: SaveOptions = force ? {} : etag ? { ifMatch: etag } : { ifAbsent: true };
   try {
+    const doc = fromEditorData(slug, data) as { updatedAt: string };
     const saved = await getStores().drafts.save(slug, doc, options);
     return { ok: true, etag: saved.etag, savedAt: doc.updatedAt };
   } catch (error) {

@@ -1,48 +1,98 @@
 import type { SaveResult } from "./actions";
 
-export type Status = { kind: "idle" | "saving" | "conflict" } | { kind: "saved"; at: string } | { kind: "error"; message: string };
+export type Status =
+  | { kind: "idle" | "dirty" | "saving" | "conflict" }
+  | { kind: "saved"; at: string }
+  | { kind: "error"; message: string; conflict: boolean };
 type Save = (data: unknown, etag: string | null, force: boolean) => Promise<SaveResult>;
 
 /**
- * Saves `delay` ms after the last change, or now on request. One save at a time; changes made during a save get
- * their own after it. After a conflict nothing saves until the person picks: reload, or save(true) to keep theirs.
+ * A rejected action is a network failure or an ended session (requireEditor throws, and production hides the
+ * message), so the words cover both and keep the way out in reach: the changes stay in this tab.
+ */
+export const NO_ANSWER =
+  "the server didn't answer, or you were signed out. Your changes are still here: check you're signed in (in another tab), then save again.";
+
+/**
+ * Saves `delay` ms after the last change, or now on request. One save at a time; a change made during a save gets its
+ * own save after it. A failed save waits for the next change or Cmd/Ctrl-S: retrying on a timer only repeats it.
+ * After a conflict nothing saves until the person picks: reload, or save(true) to keep theirs.
  */
 export function createAutosave(initial: unknown, etag: string | null, send: Save, onStatus: (s: Status) => void, delay = 2000) {
   let latest = initial;
   let saved = JSON.stringify(initial);
+  let savedAt: string | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let busy = false;
   let conflict = false;
+  let dirty = false;
+  let stopped = false;
+
+  const schedule = () => {
+    clearTimeout(timer);
+    if (!conflict && !stopped) timer = setTimeout(save, delay);
+  };
+  const settle = () => onStatus(savedAt ? { kind: "saved", at: savedAt } : { kind: "idle" });
 
   async function save(force = false): Promise<void> {
     clearTimeout(timer);
     const body = JSON.stringify(latest);
-    if (busy || (conflict && !force) || (!force && body === saved)) return;
+    if (stopped || busy || (conflict && !force)) return;
+    if (!force && body === saved) {
+      // Changed and changed back: nothing to save after all.
+      if (dirty) {
+        dirty = false;
+        settle();
+      }
+      return;
+    }
     busy = true;
+    dirty = false;
     onStatus({ kind: "saving" });
+    let failed = false;
     try {
       const result = await send(latest, etag, force);
       if (result.ok) {
-        [etag, saved, conflict] = [result.etag, body, false];
-        onStatus({ kind: "saved", at: result.savedAt });
+        [etag, saved, savedAt, conflict] = [result.etag, body, result.savedAt, false];
       } else if ("conflict" in result) {
         conflict = true;
         onStatus({ kind: "conflict" });
-      } else onStatus({ kind: "error", message: result.error });
+      } else {
+        failed = true;
+        onStatus({ kind: "error", message: result.error, conflict });
+      }
     } catch {
-      onStatus({ kind: "error", message: "the server didn't answer. Your changes are still here; try again." });
+      failed = true;
+      onStatus({ kind: "error", message: NO_ANSWER, conflict });
     } finally {
       busy = false;
     }
-    if (!conflict && JSON.stringify(latest) !== saved) timer = setTimeout(save, delay);
+    if (failed || conflict) return;
+    // Changed while saving: say so rather than "Saved", and save that too.
+    if (JSON.stringify(latest) === saved) return settle();
+    dirty = true;
+    onStatus({ kind: "dirty" });
+    schedule();
   }
 
   return {
     change(next: unknown) {
       latest = next;
-      clearTimeout(timer);
-      if (!conflict) timer = setTimeout(save, delay);
+      if (conflict || stopped) return;
+      // Said once, not per keystroke: role="status" announces every change of text.
+      if (!dirty && !busy && JSON.stringify(next) !== saved) {
+        dirty = true;
+        onStatus({ kind: "dirty" });
+      }
+      schedule();
     },
     save,
+    /** The etag of the draft as this tab last saw it. */
+    etag: () => etag,
+    /** No more saves, e.g. before the draft is deleted. */
+    stop() {
+      stopped = true;
+      clearTimeout(timer);
+    },
   };
 }
