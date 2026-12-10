@@ -27,6 +27,7 @@ export function createAutosave(initial: unknown, etag: string | null, send: Save
   let conflict = false;
   let dirty = false;
   let stopped = false;
+  let idle: Promise<void> = Promise.resolve();
 
   const schedule = () => {
     clearTimeout(timer);
@@ -55,6 +56,8 @@ export function createAutosave(initial: unknown, etag: string | null, send: Save
     }
     busy = true;
     dirty = false;
+    let release = () => {};
+    idle = new Promise((resolve) => (release = resolve));
     onStatus({ kind: "saving" });
     let failed = false;
     try {
@@ -73,6 +76,7 @@ export function createAutosave(initial: unknown, etag: string | null, send: Save
       onStatus({ kind: "error", message: NO_ANSWER, conflict });
     } finally {
       busy = false;
+      release();
     }
     if (failed || conflict) return;
     // Changed while saving: say so rather than "Saved", and save that too.
@@ -106,10 +110,14 @@ export function createAutosave(initial: unknown, etag: string | null, send: Save
     },
     /** Changes on screen that the stored draft doesn't have yet (a save in flight counts). */
     unsaved: () => busy || JSON.stringify(latest) !== saved,
-    /** No more saves, e.g. before the draft is deleted. */
-    stop() {
+    /**
+     * No more saves, e.g. before the draft is deleted. Resolves once a save already out has landed, so etag() then
+     * names the draft as stored, not the one before that save.
+     */
+    stop(): Promise<void> {
       stopped = true;
       clearTimeout(timer);
+      return idle;
     },
     /** Saves again after stop(), e.g. when the delete didn't happen. */
     start() {

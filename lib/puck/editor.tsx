@@ -51,7 +51,7 @@ type Props = {
 /** The iframe is off for walks (WALK=1), since the walker can't reach into frames. */
 export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe, liveUrl }: Props) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
-  const [discard, setDiscard] = useState<"idle" | "confirm" | "conflict" | "error">("idle");
+  const [discard, setDiscard] = useState<"idle" | "confirm" | "deleting" | "conflict" | "error">("idle");
   const [publish, setPublish] = useState<PublishResult | { ok: false; unsaved: true } | { ok: false; error: true } | "publishing" | null>(null);
   const [{ autosave, rebase }] = useState(() => {
     // The sha each save records: the loaded one, then each publish's new one.
@@ -89,7 +89,7 @@ export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe, li
     await autosave.save();
     await autosave.save();
     if (autosave.unsaved()) return setPublish({ ok: false, unsaved: true });
-    autosave.stop();
+    await autosave.stop();
     try {
       const result = await publishDraft(slug, autosave.etag(), overwrite).catch(() => ({ ok: false, error: true }) as const);
       if (result.ok) {
@@ -117,15 +117,18 @@ export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe, li
 
   /** No save may land after the delete, so autosave stops first; a full load then drops this editor's state. */
   async function runDiscard() {
-    autosave.stop();
+    setDiscard("deleting");
+    // Wait out a save already on its way, so the delete names the draft as stored and doesn't conflict with this tab.
+    await autosave.stop();
     try {
       const result = await discardDraft(slug, autosave.etag());
       if (result.ok) return location.assign(result.to);
       setDiscard("conflict");
     } catch {
-      autosave.start();
       setDiscard("error");
     }
+    // Nothing was deleted, so this tab keeps saving: its next save meets the newer draft and offers the choice.
+    autosave.start();
   }
 
   useEffect(() => {
@@ -208,6 +211,8 @@ export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe, li
             <button type="button" onClick={() => void runDiscard()}>Delete draft</button>{" "}
             <button type="button" onClick={() => setDiscard("idle")}>Cancel</button>
           </>
+        ) : discard === "deleting" ? (
+          <>Deleting the draft…</>
         ) : discard === "conflict" ? (
           <>
             The draft changed since this page opened, maybe in another tab, so nothing was deleted.{" "}
