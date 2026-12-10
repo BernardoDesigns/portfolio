@@ -11,9 +11,9 @@ A concrete elevation poured at poster scale, where block capitals carry the load
 
 ## Type
 
-- Anton | job: the name on home as the mast, page headings, section titles, index row numbers and titles, and the case study title | limits: capitals only, 36px or larger, the mast on two stacked lines at 13.5 percent of the viewport width, no smaller than 64px and no larger than 230px, line height 0.82 (0.9 when lines stack as a statement, 1 on index rows), flush left on a formwork seam, never a sentence, a hash, a date, a city or an email address, and never in the editor chrome.
+- Anton | job: the name on home as the mast, page headings, section titles, index row numbers and titles, metric values, and the case study title | limits: capitals only, 36px or larger, the mast on two stacked lines at 13.5 percent of the viewport width, no smaller than 64px and no larger than 230px, line height 0.82 (0.9 when lines stack as a statement, 1 on index rows), flush left on a formwork seam, never a sentence, a hash, a date, a city or an email address, and never in the editor chrome.
 - Archivo at regular width | job: the home sentence and running sentences, meaning case study paragraphs, the /work intro and the /contact note | limits: 22px to 32px for the home sentence and 16px to 22px everywhere else, weight 400 with 600 for emphasis, sentence case, flush left on a formwork seam, never a heading, a title or a label.
-- JetBrains Mono | job: code, hashes, dates, the index row's year, the client, role, year and tag fields, captions, navigation and footer labels, the email address, the activity facade's caption and day labels, error messages, and every word of the editor chrome | limits: 12px to 16px, weight 400 or 700, flush left, never a paragraph of case study text.
+- JetBrains Mono | job: code, hashes, dates, the index row's year, the client, role, year and tag fields, a fourth-level heading, captions, navigation and footer labels, the email address, the activity facade's caption and day labels, error messages, and every word of the editor chrome | limits: 12px to 16px, weight 400 or 700, flush left, never a paragraph of case study text.
 
 ## Light and motion
 
@@ -47,7 +47,7 @@ A concrete elevation poured at poster scale, where block capitals carry the load
 - Never: an index row, a page heading, a section title or the footer without a slab rule above it.
 - Never: an activity window that is not a real day from GitHub, so no placeholder pattern, no random fill and no sample data on the public site.
 - Never: motion that starts on its own, because everything that moves is moved by a scroll, a pointer, a key or a navigation.
-- Never: an image whose left and right edges do not both sit on a formwork seam.
+- Never: an image whose left and right edges do not both sit on a formwork seam, except the inner edges of gallery images, which sit half a gap off the seam that runs through the gap.
 
 ## References
 

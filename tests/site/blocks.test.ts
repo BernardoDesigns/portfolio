@@ -1,0 +1,234 @@
+import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { createElement, type ComponentType } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import CaseStudyLayout from "../../app/(site)/work/[slug]/layout";
+import { SlabHeading } from "../../components/SlabHeading";
+import { CaseStudyHeader } from "../../components/blocks/CaseStudyHeader";
+import { Divider } from "../../components/blocks/Divider";
+import { Gallery } from "../../components/blocks/Gallery";
+import { Image } from "../../components/blocks/Image";
+import { Metrics } from "../../components/blocks/Metrics";
+import { Quote } from "../../components/blocks/Quote";
+import { RichText } from "../../components/blocks/RichText";
+import { SectionHeading } from "../../components/blocks/SectionHeading";
+import { Spacer } from "../../components/blocks/Spacer";
+import { findLiteralColors } from "./literal-colors";
+
+const root = path.resolve(__dirname, "../..");
+const read = (file: string) => readFileSync(path.join(root, file), "utf8");
+const css = read("app/globals.css");
+// Everything this build added to the stylesheet starts at this marker.
+const section = css.slice(css.indexOf("/* ==== Case study blocks"));
+const squash = (value: string) => value.replace(/\s+/g, " ");
+// Every rule whose selector is exactly this one, joined, with the whitespace squashed.
+const rule = (selector: string) =>
+  squash(
+    (section.match(new RegExp(`^${selector.replace(/[.[\]()+*|]/g, "\\$&")}\\s*{[^}]*}`, "gm")) ?? []).join("\n"),
+  );
+
+const img = { src: "/samples/a.png", alt: "Alt", width: 1200, height: 800 };
+const render = (node: ReturnType<typeof createElement>) => renderToStaticMarkup(node);
+const doc = { type: "doc" as const, content: [{ type: "paragraph" as const, content: [{ type: "text" as const, text: "Hello" }] }] };
+
+// One of each block and the header, with every optional field filled.
+const blocks: [string, ReturnType<typeof createElement>][] = [
+  ["SectionHeading", createElement(SectionHeading, { eyebrow: "E", title: "T", anchor: "t" })],
+  ["RichText", createElement(RichText, { doc })],
+  ["Image", createElement(Image, { id: "i", image: img, caption: "C", size: "wide" })],
+  ["Gallery", createElement(Gallery, { id: "g", layout: "grid", columns: 3, images: [img, img, img] })],
+  ["Quote", createElement(Quote, { id: "q", text: "A\nB", attribution: "X", role: "Y" })],
+  ["Metrics", createElement(Metrics, { id: "m", items: [{ value: "3x", label: "L" }] })],
+  ["Divider", createElement(Divider, { id: "d", size: "md" })],
+  ["Spacer", createElement(Spacer, { id: "s", size: "lg" })],
+  ["Header", createElement(CaseStudyHeader, { title: "T", client: "C", role: "R", year: 2025, summary: "S", cover: img })],
+];
+
+describe("page frame", () => {
+  it("renders one main with the seams around the children, and /work keeps its own single main", () => {
+    expect(render(createElement(CaseStudyLayout, null, "x"))).toBe('<main class="seam case-study">x</main>');
+    expect(read("app/(site)/work/page.tsx").match(/<main[ >]/g)).toHaveLength(1);
+  });
+
+  it("pads the sides clamp(16px, 4vw, 48px), caps at 1440px with the padding, centers, and sets the block gap", () => {
+    const frame = rule(".case-study");
+    expect(frame).toMatch(/--block-gap: clamp\(40px, 5vw, 72px\);/);
+    expect(frame).toMatch(/max-width: 1440px; margin-inline: auto; padding-inline: clamp\(16px, 4vw, 48px\);/);
+    expect(frame).toMatch(/background-origin: content-box; background-clip: content-box;/);
+    expect(rule(".case-study article")).toMatch(/display: flex; flex-direction: column; gap: var\(--block-gap\);/);
+    // The frame is the only rule with side margins: no block sets its own.
+    expect(section.match(/margin-(?:left|right|inline)/g)).toHaveLength(1);
+  });
+});
+
+describe("image and gallery", () => {
+  it("picks a class from the size, and the class spans whole seam columns from the first seam", () => {
+    for (const size of ["inline", "wide", "full"] as const) {
+      expect(render(createElement(Image, { id: "i", image: img, size }))).toContain(`class="block-image block-image-${size}"`);
+    }
+    expect(rule(".block-image-inline")).toMatch(/max-width: var\(--reading-width\);/);
+    expect(rule(".block-image-wide")).toMatch(/max-width: calc\(100% \* var\(--wide-cols\) \/ 12\);/);
+    expect(section).toMatch(/@media \(min-width: 600px\) {\s*\.case-study {\s*--reading-cols: 8;\s*--wide-cols: 10;/);
+    expect(section).toMatch(/@media \(min-width: 1024px\) {\s*\.case-study {\s*--reading-cols: 7;/);
+    expect(rule(".case-study")).toMatch(/--reading-cols: 12; --wide-cols: 12;/);
+  });
+
+  it("scales images to their column with no crop, filter, blend, tint or opacity", () => {
+    expect(rule(".block-image img,\n.gallery img")).toMatch(/width: 100%; height: auto;/);
+    expect(section).not.toMatch(/object-fit|object-position|filter|blend|opacity|mask|aspect-ratio/);
+    const html = render(createElement(Image, { id: "i", image: img, size: "full" }));
+    expect(html).toContain('width="1200" height="800" loading="lazy" decoding="async"');
+  });
+
+  it("lays a gallery out in 2, 3 or 4 columns by class, and in 2 below 600px", () => {
+    for (const columns of [2, 3, 4] as const) {
+      expect(render(createElement(Gallery, { id: "g", layout: "grid", columns, images: [img] }))).toContain(`class="gallery gallery-${columns}"`);
+    }
+    expect(rule(".gallery")).toMatch(/--gallery-gap: clamp\(12px, 1\.5vw, 24px\); --gallery-cols: 2;/);
+    expect(rule(".gallery")).toMatch(/grid-template-columns: repeat\(var\(--gallery-cols\), minmax\(0, 1fr\)\); row-gap: var\(--gallery-gap\); align-items: start;/);
+    expect(section).toMatch(/@media \(min-width: 600px\) {\s*\.gallery\.gallery-3 {\s*--gallery-cols: 3;\s*}\s*\.gallery\.gallery-4 {\s*--gallery-cols: 4;/);
+  });
+
+  it("takes half the gap off every inner edge, so each gap is centered on a seam and the row ends stay on seams", () => {
+    expect(rule(".gallery li")).toMatch(/padding-inline: calc\(var\(--gallery-gap\) \/ 2\);/);
+    expect(rule(".gallery li:nth-child(2n + 1)")).toMatch(/padding-left: 0;/);
+    expect(rule(".gallery li:nth-child(2n)")).toMatch(/padding-right: 0;/);
+    // From 600px, 3 and 4 columns take the first and last cell of each row of their own count.
+    expect(section).toMatch(/\.gallery\.gallery-3 li:nth-child\(3n \+ 1\),\s*\.gallery\.gallery-4 li:nth-child\(4n \+ 1\) {\s*padding-left: 0;/);
+    expect(section).toMatch(/\.gallery\.gallery-3 li:nth-child\(3n\),\s*\.gallery\.gallery-4 li:nth-child\(4n\) {\s*padding-right: 0;/);
+  });
+});
+
+describe("quote, metrics, divider, spacer", () => {
+  it("keeps typed line breaks, and adds no quotation marks or other glyphs", () => {
+    expect(render(createElement(Quote, { id: "q", text: "A\nB" }))).toContain("<p>A\nB</p>");
+    expect(rule(".quote blockquote p")).toMatch(/white-space: pre-line;/);
+    const contents = section.match(/content:\s*[^;]+;/g)?.map((c) => c.replace(/\s+/g, " "));
+    expect(new Set(contents)).toEqual(new Set(['content: "";', "content: counter(item);"]));
+    expect(section).not.toMatch(/quotes:/);
+  });
+
+  it("sets 4 metrics a row from 600px and 2 below, value in Anton at the index size over a mono label", () => {
+    expect(rule(".metrics")).toMatch(/repeat\(2, minmax\(0, 1fr\)\)/);
+    expect(section).toMatch(/@media \(min-width: 600px\) {\s*\.metrics {\s*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
+    expect(rule(".metrics dd")).toMatch(/order: -1; font-family: var\(--font-display\); font-size: var\(--type-index\); line-height: var\(--leading-row\);/);
+    expect(rule(".metrics dt")).toMatch(/font-family: var\(--font-mono\); font-size: var\(--mono-size\);/);
+  });
+
+  it("sets Divider and Spacer sizes by class, the divider room in place of the block gap", () => {
+    expect(render(createElement(Divider, { id: "d", size: "sm" }))).toBe('<hr class="divider divider-sm"/>');
+    expect(render(createElement(Spacer, { id: "s", size: "lg" }))).toBe('<div aria-hidden="true" class="spacer spacer-lg"></div>');
+    expect(rule(".divider")).toMatch(/border-top: var\(--rule-slab\) solid var\(--fg\);/);
+    for (const [size, px] of [["sm", 24], ["md", 48], ["lg", 96]] as const) {
+      expect(rule(`.divider-${size}`)).toMatch(new RegExp(`margin-block: calc\\(${px}px - var\\(--block-gap\\)\\);`));
+      expect(rule(`.spacer-${size}`)).toMatch(new RegExp(`height: ${px}px;`));
+    }
+  });
+});
+
+describe("reading text and headings", () => {
+  it("sets running text at clamp(16px, 0.5vw + 14px, 22px), flush left, in Archivo 400", () => {
+    expect(css).toMatch(/--type-reading: clamp\(16px, 0\.5vw \+ 14px, 22px\);/);
+    expect(css).toMatch(/--type-quote: clamp\(18px, 0\.5vw \+ 16px, 22px\);/);
+    expect(rule(":is(.rich-text, .case-header) :is(p, li)")).toMatch(/font-family: var\(--font-sans\); font-size: var\(--type-reading\); font-weight: 400;/);
+    expect(rule(".quote blockquote p,\n:is(.rich-text, .case-header) > blockquote p")).toMatch(/font-size: var\(--type-quote\); font-weight: 600;/);
+  });
+
+  it("keeps the reading column to 12, 8 and 7 seam columns", () => {
+    expect(rule(".rich-text > *,\n.case-header > :is(p, ul, ol, blockquote, h2, h3, h4)")).toMatch(/max-width: var\(--reading-width\);/);
+    expect(rule(".case-study")).toMatch(/--reading-width: calc\(100% \* var\(--reading-cols\) \/ 12\);/);
+    // Text is never wider than 30 type sizes, which is about 75 characters of Archivo. Images keep the seams.
+    expect(rule(".rich-text > :is(p, ul, ol, blockquote),\n.case-header > :is(p, ul, ol, blockquote)")).toMatch(
+      /max-width: min\(var\(--reading-width\), calc\(var\(--type-reading\) \* 30\)\);/,
+    );
+    expect(rule(".quote blockquote p,\n:is(.rich-text, .case-header) > blockquote p")).toMatch(/max-width: calc\(var\(--type-quote\) \* 30\);/);
+  });
+
+  it("sets strong and em to 600 with no italic, links underlined 1px and 2px on hover, code never under 16px", () => {
+    const text = ":is(.rich-text, .case-header)";
+    expect(rule(`${text} strong,\n${text} em`)).toMatch(/font-style: normal; font-weight: 600;/);
+    expect(rule(`${text} a`)).toMatch(/color: var\(--fg\); text-decoration: underline; text-decoration-thickness: 1px;/);
+    expect(rule(`${text} a:hover`)).toMatch(/text-decoration-thickness: 2px;/);
+    expect(rule(`${text} code`)).toMatch(/font-family: var\(--font-mono\); font-size: max\(0\.9em, var\(--type-body-min\)\);/);
+  });
+
+  it("sets h2 as a section title, h3 as Anton at 36px under a slab, h4 as mono 700 with no slab", () => {
+    const text = ":is(.rich-text, .case-header)";
+    expect(rule(`${text} :is(h2, h3)`)).toMatch(/border-top: var\(--rule-slab\) solid var\(--fg\); font-family: var\(--font-display\);/);
+    expect(rule(`${text} h2`)).toMatch(/font-size: var\(--type-section\);/);
+    expect(rule(`${text} h3`)).toMatch(/font-size: var\(--type-heading-min\);/);
+    expect(rule(`${text} h4`)).toMatch(/font-family: var\(--font-mono\); font-size: var\(--type-mono-max\); font-weight: 700;/);
+    expect(rule(`${text} h4`)).not.toMatch(/border/);
+  });
+
+  it("draws the section title through SlabHeading, with the eyebrow before it and nothing when it is absent", () => {
+    expect(render(createElement(SectionHeading, { eyebrow: "E", title: "T", anchor: "t" }))).toBe(
+      '<div id="t" class="section-heading"><p>E</p><h2 class="slab slab-heading slab-heading-section">T</h2></div>',
+    );
+    expect(render(createElement(SectionHeading, { title: "T" }))).toBe(
+      '<div class="section-heading"><h2 class="slab slab-heading slab-heading-section">T</h2></div>',
+    );
+  });
+
+  it("leaves SlabHeading's default render as it was, and the section size is a class", () => {
+    const heading = (props: Record<string, unknown>) => render(createElement(SlabHeading as ComponentType<Record<string, unknown>>, props, "T"));
+    expect(heading({})).toBe('<h2 class="slab slab-heading">T</h2>');
+    expect(heading({ as: "h1", size: "var(--type-mast-min)" })).toBe('<h1 class="slab slab-heading" style="--slab-heading-size:var(--type-mast-min)">T</h1>');
+    expect(heading({ variant: "section" })).toBe('<h2 class="slab slab-heading slab-heading-section">T</h2>');
+    expect(css).toMatch(/--type-section: clamp\(36px, 5vw, 64px\);/);
+    expect(rule(".slab-heading-section")).toMatch(/--slab-heading-size: var\(--type-section\);/);
+  });
+
+  it("sets the header wall in the index row's size and the details in 3 columns from 600px", () => {
+    expect(rule(".case-header h1")).toMatch(/background: var\(--fg\); color: var\(--ground\); font-family: var\(--font-display\); font-size: var\(--type-index\); line-height: var\(--leading-row\);/);
+    expect(section).toMatch(/@media \(min-width: 600px\) {\s*\.case-header dl {\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
+    expect(rule(".case-header dt")).toMatch(/font-weight: 400;/);
+    expect(rule(".case-header dd")).toMatch(/font-weight: 700;/);
+  });
+});
+
+describe("both themes, markup and direction", () => {
+  it("takes every color from --fg, --ground or the seam token, and no literal color", () => {
+    expect(findLiteralColors(section, true)).toEqual([]);
+    const colored = section.match(/(?:color|background|border[\w-]*|outline|fill|stroke)\s*:[^;]+;/g) ?? [];
+    const tokens = new Set(colored.flatMap((decl) => [...decl.matchAll(/var\(--([\w-]+)\)/g)].map((m) => m[1])));
+    expect([...tokens].filter((t) => !["fg", "ground", "color-seam", "rule-slab"].includes(t))).toEqual([]);
+  });
+
+  it("renders no style attribute in a block, the header or the layout", () => {
+    for (const [name, node] of blocks) expect(render(node), name).not.toMatch(/ style=/);
+    expect(render(createElement(CaseStudyLayout, null, "x"))).not.toMatch(/ style=/);
+    const files = readdirSync(path.join(root, "components/blocks")).filter((f) => f.endsWith(".tsx") && !/^(Video|BeforeAfter)\./.test(f));
+    for (const file of files) expect(read(`components/blocks/${file}`), file).not.toMatch(/\bstyle=/);
+    expect(read("app/(site)/work/[slug]/layout.tsx")).not.toMatch(/\bstyle=/);
+  });
+
+  it("declares no transition or animation for any of these rules", () => {
+    expect(section).not.toMatch(/transition|animation|@keyframes/);
+  });
+
+  it("adds the two type jobs and the gallery clause to the direction", () => {
+    const direction = read("docs/direction.md");
+    expect(direction).toMatch(/Anton \| job: [^|]*metric values/);
+    expect(direction).toMatch(/JetBrains Mono \| job: [^|]*a fourth-level heading/);
+    expect(direction).toContain("except the inner edges of gallery images, which sit half a gap off the seam that runs through the gap");
+  });
+});
+
+describe("stories", () => {
+  it("has a story for each block and the header, and one case study in the layout's own frame", () => {
+    for (const file of ["SectionHeading", "RichText", "Image", "Gallery", "Quote", "Metrics", "DividerSpacer", "CaseStudyHeader"]) {
+      expect(read(`stories/${file}.stories.tsx`)).toContain("caseStudyFrame");
+    }
+    const frame = 'className="seam case-study"';
+    for (const file of ["stories/frame.tsx", "stories/CaseStudy.stories.tsx", "app/(site)/work/[slug]/layout.tsx"]) expect(read(file)).toContain(frame);
+    expect(read("stories/SlabHeading.stories.tsx")).toContain('variant: "section"');
+  });
+
+  it("measures the reading line and the seams in the browser", () => {
+    const story = read("stories/CaseStudy.stories.tsx");
+    expect(story).toContain("expectReadingLines(canvasElement)");
+    expect(story).toContain("expectImagesOnSeams(");
+  });
+});

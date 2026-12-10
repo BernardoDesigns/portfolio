@@ -15,6 +15,9 @@ export const Default: Story = {};
 
 export const PageHeading: Story = { args: { as: "h1", size: "var(--type-mast-min)", children: "Work" } };
 
+// The opt-in section size: clamp(36px, 5vw, 64px), picked by a class and not by a style attribute.
+export const SectionVariant: Story = { args: { variant: "section", children: "Front desks were booking by memory" } };
+
 // Selected text: the foreground color as ground, the ground color as type.
 export const Selection: Story = {
   play: async ({ canvas }) => {

@@ -2,7 +2,7 @@
 
 ## Next
 
-S5, styling `components/blocks/` and the first page built from the S4 pieces: Bernardo starts it in the site window.
+S5 part 2: Video and BeforeAfter styling, then the lift into the header wall. Part 1 (the header and eight blocks) is built on `build/blocks-1`, waiting for the critique and wrap.
 
 ## Owed
 
@@ -24,6 +24,9 @@ S5, styling `components/blocks/` and the first page built from the S4 pieces: Be
 - 2026-12-10: The direction's Ink line gained the button's 1px outline and the button's and icon link's fill under pointer.
 - 2026-12-10: Index row numbers and titles are `clamp(36px, 6vw, 96px)`, from round 1.
 - 2026-12-10: A transition the harness cannot film on Storybook is marked not filmable in its SPEC and gets an Owed line here naming where it will be filmed.
+
+- 2026-12-10: Case study text never runs wider than 30 type sizes (about 75 characters), because the 7-column reading column held 85 at 1280. Images keep the seams.
+- 2026-12-10: Gallery gaps are centered on seams, so cells in a row are unequal by half a gap.
 
 ## Splits
 

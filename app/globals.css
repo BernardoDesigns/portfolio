@@ -32,6 +32,10 @@
   --type-mono-max: 16px;
   /* The index row's number and title, from docs/directions-round-1.html. */
   --type-index: clamp(36px, 6vw, 96px);
+  /* Case study blocks: a section title, running text and a quote's text. */
+  --type-section: clamp(36px, 5vw, 64px);
+  --type-reading: clamp(16px, 0.5vw + 14px, 22px);
+  --type-quote: clamp(18px, 0.5vw + 16px, 22px);
 
   --grain-tile-size: 320px;
   --grain-light-opacity: 0.14;
@@ -307,4 +311,386 @@ html {
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -0.3'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23n)'/%3E%3C/svg%3E");
   mask-size: var(--grain-tile-size) var(--grain-tile-size);
   mask-repeat: repeat;
+}
+
+/* ==== Case study blocks ====
+   One frame, one stack. Every color here is --fg, --ground or the seam token.
+   Nothing in this section moves. */
+
+/* The frame: side padding, at most 1440px with it, centered. The seams are drawn
+   over the content box only, so the 12 columns start and end inside the padding. */
+.case-study {
+  --block-gap: clamp(40px, 5vw, 72px);
+  --mono-size: clamp(var(--type-mono-min), 1.5vw, var(--type-mono-max));
+  --reading-cols: 12;
+  --wide-cols: 12;
+  --reading-width: calc(100% * var(--reading-cols) / 12);
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 48px);
+  background-origin: content-box;
+  background-clip: content-box;
+}
+
+@media (min-width: 600px) {
+  .case-study {
+    --reading-cols: 8;
+    --wide-cols: 10;
+  }
+}
+
+@media (min-width: 1024px) {
+  .case-study {
+    --reading-cols: 7;
+  }
+}
+
+/* The stack: one gap between the header and the blocks. */
+.case-study article {
+  display: flex;
+  flex-direction: column;
+  gap: var(--block-gap);
+  padding-bottom: calc(var(--block-gap) * 2);
+}
+
+/* Header: the wall is the title, in the index row's size, so the later lift has nothing to resize. */
+.case-header {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.case-header h1 {
+  padding: 0.25rem 0 0.5rem;
+  background: var(--fg);
+  color: var(--ground);
+  font-family: var(--font-display);
+  font-size: var(--type-index);
+  line-height: var(--leading-row);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.case-header dl {
+  font-family: var(--font-mono);
+  font-size: var(--mono-size);
+}
+
+.case-header dt {
+  font-weight: 400;
+}
+
+.case-header dd {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.case-header > img {
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 600px) {
+  .case-header dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    grid-auto-flow: column;
+  }
+}
+
+/* Reading text: RichText and the header summary. The column holds at most 80 characters a line. */
+.rich-text:empty {
+  display: none;
+}
+
+.rich-text > *,
+.case-header > :is(p, ul, ol, blockquote, h2, h3, h4) {
+  max-width: var(--reading-width);
+}
+
+/* Text never runs wider than 30 type sizes: Archivo sets about 0.4em a character, so that is about 75
+   characters, and the 80-character line wins where it and the seam columns disagree. Images keep the seams. */
+.rich-text > :is(p, ul, ol, blockquote),
+.case-header > :is(p, ul, ol, blockquote) {
+  max-width: min(var(--reading-width), calc(var(--type-reading) * 30));
+}
+
+.rich-text > * + * {
+  margin-top: 1.25rem;
+}
+
+.rich-text > * + :is(h2, h3, h4) {
+  margin-top: 2.5rem;
+}
+
+.rich-text > :is(h2, h3, h4) + * {
+  margin-top: 1rem;
+}
+
+:is(.rich-text, .case-header) :is(p, li) {
+  font-family: var(--font-sans);
+  font-size: var(--type-reading);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+:is(.rich-text, .case-header) li + li {
+  margin-top: 0.5rem;
+}
+
+:is(.rich-text, .case-header) strong,
+:is(.rich-text, .case-header) em {
+  font-style: normal;
+  font-weight: 600;
+}
+
+:is(.rich-text, .case-header) a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+:is(.rich-text, .case-header) a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:is(.rich-text, .case-header) code {
+  font-family: var(--font-mono);
+  font-size: max(0.9em, var(--type-body-min));
+}
+
+/* Lists: the marker starts on the seam, the text is indented 1.5em. */
+:is(.rich-text, .case-header) li {
+  position: relative;
+  padding-left: 1.5em;
+}
+
+:is(.rich-text, .case-header) ul > li::before {
+  content: "";
+  position: absolute;
+  top: 0.5em;
+  left: 0;
+  width: 0.5em;
+  height: 0.5em;
+  background: var(--fg);
+}
+
+:is(.rich-text, .case-header) ol {
+  counter-reset: item;
+}
+
+:is(.rich-text, .case-header) ol > li {
+  counter-increment: item;
+}
+
+:is(.rich-text, .case-header) ol > li::before {
+  content: counter(item);
+  position: absolute;
+  left: 0;
+  font-family: var(--font-mono);
+  font-size: max(0.9em, var(--type-body-min));
+}
+
+/* Headings inside text: h2 is a section title, h3 a smaller slab, h4 a mono label. */
+:is(.rich-text, .case-header) :is(h2, h3) {
+  padding-top: 0.5rem;
+  border-top: var(--rule-slab) solid var(--fg);
+  font-family: var(--font-display);
+  line-height: var(--leading-mast);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+:is(.rich-text, .case-header) h2 {
+  font-size: var(--type-section);
+}
+
+:is(.rich-text, .case-header) h3 {
+  font-size: var(--type-heading-min);
+}
+
+:is(.rich-text, .case-header) h4 {
+  font-family: var(--font-mono);
+  font-size: var(--type-mono-max);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* A quote's text, in the Quote block and in a RichText blockquote. */
+.quote blockquote p,
+:is(.rich-text, .case-header) > blockquote p {
+  max-width: calc(var(--type-quote) * 30);
+  font-size: var(--type-quote);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.quote blockquote p {
+  font-family: var(--font-sans);
+  white-space: pre-line;
+}
+
+.quote figcaption,
+.block-image figcaption {
+  margin-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--mono-size);
+}
+
+@media (min-width: 600px) {
+  .quote {
+    padding-left: calc(100% / 12);
+    max-width: calc(100% * 9 / 12);
+  }
+
+  :is(.rich-text, .case-header) > blockquote {
+    padding-left: calc(100% / 12);
+  }
+}
+
+@media (min-width: 1024px) {
+  .quote {
+    max-width: calc(100% * 8 / 12);
+  }
+}
+
+/* Section heading: the eyebrow sits above the slab, the title is a slab heading. */
+.section-heading p {
+  margin-bottom: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--mono-size);
+}
+
+.slab-heading-section {
+  --slab-heading-size: var(--type-section);
+  overflow-wrap: anywhere;
+}
+
+/* Image: each size spans whole seam columns and starts on the first seam. */
+.block-image img,
+.gallery img {
+  width: 100%;
+  height: auto;
+}
+
+.block-image-inline {
+  max-width: var(--reading-width);
+}
+
+.block-image-wide {
+  max-width: calc(100% * var(--wide-cols) / 12);
+}
+
+/* Gallery: a gap between cells that is centered on the seam it crosses. Cells take half
+   the gap off each inner edge, so the outer edges of a row stay on seams. */
+.gallery {
+  --gallery-gap: clamp(12px, 1.5vw, 24px);
+  --gallery-cols: 2;
+  display: grid;
+  grid-template-columns: repeat(var(--gallery-cols), minmax(0, 1fr));
+  row-gap: var(--gallery-gap);
+  align-items: start;
+}
+
+.gallery li {
+  padding-inline: calc(var(--gallery-gap) / 2);
+}
+
+.gallery li:nth-child(2n + 1) {
+  padding-left: 0;
+}
+
+.gallery li:nth-child(2n) {
+  padding-right: 0;
+}
+
+@media (min-width: 600px) {
+  .gallery.gallery-3 {
+    --gallery-cols: 3;
+  }
+
+  .gallery.gallery-4 {
+    --gallery-cols: 4;
+  }
+
+  .gallery:is(.gallery-3, .gallery-4) li {
+    padding-inline: calc(var(--gallery-gap) / 2);
+  }
+
+  .gallery.gallery-3 li:nth-child(3n + 1),
+  .gallery.gallery-4 li:nth-child(4n + 1) {
+    padding-left: 0;
+  }
+
+  .gallery.gallery-3 li:nth-child(3n),
+  .gallery.gallery-4 li:nth-child(4n) {
+    padding-right: 0;
+  }
+}
+
+/* Metrics: 2 a row, 4 from 600px, each on whole seam columns. The value shows above its label. */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 2rem;
+}
+
+.metrics > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.metrics dd {
+  order: -1;
+  font-family: var(--font-display);
+  font-size: var(--type-index);
+  line-height: var(--leading-row);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.metrics dt {
+  margin-top: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--mono-size);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 600px) {
+  .metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Divider: a 6px rule whose room above and below replaces the block gap. Spacer: an empty box. */
+.divider {
+  height: 0;
+  border: 0;
+  border-top: var(--rule-slab) solid var(--fg);
+}
+
+.divider-sm {
+  margin-block: calc(24px - var(--block-gap));
+}
+
+.divider-md {
+  margin-block: calc(48px - var(--block-gap));
+}
+
+.divider-lg {
+  margin-block: calc(96px - var(--block-gap));
+}
+
+.spacer-sm {
+  height: 24px;
+}
+
+.spacer-md {
+  height: 48px;
+}
+
+.spacer-lg {
+  height: 96px;
 }

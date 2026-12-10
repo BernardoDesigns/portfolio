@@ -9,10 +9,10 @@ type Props = {
   cover: { src: string; alt: string; width: number; height: number };
 };
 
-/** The case study's header: title, client/role/year, summary and cover. Bare until the site lane styles it. */
+/** The case study's header: the title wall, client/role/year, summary and cover. */
 export function CaseStudyHeader({ title, client, role, year, summary, cover }: Props) {
   return (
-    <header>
+    <header className="case-header">
       <h1>{title}</h1>
       <dl>
         <dt>Client</dt>

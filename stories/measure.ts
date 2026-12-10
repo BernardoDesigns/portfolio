@@ -1,0 +1,77 @@
+import { expect } from "storybook/test";
+
+const READING = ".rich-text :is(p, li), .case-header :is(p, li), .quote blockquote p";
+const TOLERANCE = 1;
+
+/** The most characters on any one line of the element's text, found by asking the browser where each character sits. */
+function longestLine(el: Element): number {
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let longest = 0;
+  let count = 0;
+  let bottom = -Infinity;
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const value = node.textContent ?? "";
+    for (let i = 0; i < value.length; i++) {
+      const range = document.createRange();
+      range.setStart(node, i);
+      range.setEnd(node, i + 1);
+      const rect = range.getClientRects()[0];
+      if (!rect || rect.width === 0) continue;
+      if (rect.top >= bottom) {
+        count = 0;
+        bottom = rect.bottom;
+      } else bottom = Math.max(bottom, rect.bottom);
+      longest = Math.max(longest, ++count);
+    }
+  }
+  return longest;
+}
+
+/** Blocks load lazily, so a full-page shot would show blanks below the fold. Stories load every image first. */
+export async function loadAllImages(root: ParentNode) {
+  const images = [...root.querySelectorAll("img")];
+  for (const img of images) img.loading = "eager";
+  await Promise.all(images.map((img) => img.decode().catch(() => undefined)));
+}
+
+/** Criterion 6: reading text is at least 16px and no line holds more than 80 characters. */
+export function expectReadingLines(root: ParentNode) {
+  const texts = [...root.querySelectorAll(READING)];
+  expect(texts.length).toBeGreaterThan(0);
+  for (const el of texts) {
+    expect(parseFloat(getComputedStyle(el).fontSize)).toBeGreaterThanOrEqual(16);
+    expect(longestLine(el)).toBeLessThanOrEqual(80);
+  }
+}
+
+/** Criterion 17: both edges of every image sit on a seam, or half a gap off one inside a gallery. */
+export function expectImagesOnSeams(main: HTMLElement) {
+  const box = getComputedStyle(main);
+  const left = main.getBoundingClientRect().left + parseFloat(box.paddingLeft);
+  const width = main.getBoundingClientRect().width - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
+  const offSeam = (x: number) => {
+    const off = (x - left) % (width / 12);
+    return Math.min(off, width / 12 - off);
+  };
+  const near = (value: number, target: number) => Math.abs(value - target) <= TOLERANCE;
+
+  const loose = [...main.querySelectorAll(".block-image img, .case-header > img")];
+  expect(loose.length + main.querySelectorAll(".gallery img").length).toBeGreaterThan(0);
+  for (const img of loose) {
+    const { left: l, right: r } = img.getBoundingClientRect();
+    expect(offSeam(l)).toBeLessThanOrEqual(TOLERANCE);
+    expect(offSeam(r)).toBeLessThanOrEqual(TOLERANCE);
+  }
+
+  for (const gallery of main.querySelectorAll(".gallery")) {
+    const half = parseFloat(getComputedStyle(gallery).rowGap) / 2;
+    const cells = [...gallery.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
+    for (const { left: l, right: r } of cells) {
+      for (const x of [l, r]) expect(near(offSeam(x), 0) || near(offSeam(x), half)).toBe(true);
+    }
+    // Two cells side by side are one gap apart, centered on the seam between them.
+    cells.slice(1).forEach((cell, i) => {
+      if (near(cell.top, cells[i].top)) expect(near(cell.left - cells[i].right, half * 2)).toBe(true);
+    });
+  }
+}
