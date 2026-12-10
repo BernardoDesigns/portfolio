@@ -9,12 +9,36 @@ export type ValidationMode = "draft" | "publish";
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** Media is referenced by URL, never embedded: an https URL or a path on this site. */
+/** The only schemes a URL in content may use. */
+export const SAFE_URL_PROTOCOLS = ["http:", "https:", "mailto:"] as const;
+
+/** The scheme of an absolute URL, parsed the way a browser does ("JavaScript:" and "java\tscript:" both read as "javascript:"), or undefined for a bare string. */
+function protocolOf(value: string): string | undefined {
+  return URL.canParse(value) ? new URL(value).protocol : undefined;
+}
+
+export function isSafeUrl(value: string): boolean {
+  return (SAFE_URL_PROTOCOLS as readonly string[]).includes(protocolOf(value) ?? "");
+}
+
+/** The one URL rule. Every URL field in the content model goes through it, so javascript:, data: and anything else fail. */
+export const safeUrl = z.string().refine(isSafeUrl, { error: "must be an http, https or mailto URL", abort: true });
+
+/** A path on this site. Resolved the way a browser would, so "//host", "/\host" and "/\t/host" (other sites) aren't. */
+const SITE = "https://site.invalid";
+const isSitePath = (src: string) => src.startsWith("/") && URL.canParse(src, SITE) && new URL(src, SITE).origin === SITE;
+
+/** Media is referenced by URL, never embedded: a site path, or a URL that passes the shared rule and is https. */
 const mediaSrc = z
   .string()
-  .refine((src) => src.startsWith("https://") || (src.startsWith("/") && !src.startsWith("//")), {
+  .refine((src) => isSitePath(src) || (isSafeUrl(src) && protocolOf(src) === "https:"), {
     error: "must be an https URL or a site path, never embedded data",
   });
+
+const VIMEO_HOST = /^(www\.|player\.)?vimeo\.com$/;
+const vimeoLink = safeUrl.refine((url) => protocolOf(url) !== "mailto:" && VIMEO_HOST.test(new URL(url).hostname), {
+  error: "must be a vimeo.com link",
+});
 
 const required = (mode: ValidationMode) =>
   mode === "publish" ? z.string().trim().min(1, { error: "is required" }) : z.string();
@@ -34,7 +58,13 @@ const imageRef = (mode: ValidationMode) =>
     focalPoint: z.strictObject({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).optional(),
   });
 
-// Rich text is Tiptap JSON. Only the node types are checked, not attrs or marks.
+/** A Tiptap mark. Any href a mark carries (a link's, in practice) goes through the URL rule, so a link can never carry a script. */
+const richTextMark = z.looseObject({
+  type: z.string(),
+  attrs: z.looseObject({ href: safeUrl.nullish() }).optional(),
+});
+
+// Rich text is Tiptap JSON. Node types, heading levels and link hrefs are checked; other attrs aren't.
 const RICH_TEXT_NODES = [
   "paragraph",
   "heading",
@@ -59,6 +89,7 @@ const richTextNode: z.ZodType<RichTextNode> = z.lazy(() =>
       type: z.enum(RICH_TEXT_NODES),
       attrs: z.record(z.string(), z.unknown()).optional(),
       content: z.array(richTextNode).optional(),
+      marks: z.array(richTextMark).optional(),
     })
     .refine((node) => node.type !== "heading" || [2, 3, 4].includes(node.attrs?.level as number), {
       error: "heading level must be 2, 3 or 4",
@@ -96,7 +127,7 @@ const block = (mode: ValidationMode) => {
       images: mode === "publish" ? z.array(image).min(1, { error: "needs at least one image" }) : z.array(image),
     }),
     def("Video", {
-      vimeoUrl: z.url({ hostname: /^(www\.|player\.)?vimeo\.com$/, error: "must be a vimeo.com link" }),
+      vimeoUrl: vimeoLink,
       videoId: z.string().regex(/^\d+$/, { error: "must be the numeric Vimeo id" }),
       hash: optionalPattern(/^[0-9a-f]+$/, "must be the unlisted hash from the link"),
       mode: z.enum(["player", "loop"]),
@@ -176,7 +207,7 @@ function checkAcrossBlocks(doc: unknown, ctx: z.RefinementCtx) {
         seen.add(props.id);
       }
       const { vimeoUrl, videoId } = props ?? {};
-      if (b?.type === "Video" && typeof vimeoUrl === "string" && typeof videoId === "string" && !vimeoUrl.includes(`/${videoId}`)) {
+      if (b?.type === "Video" && typeof vimeoUrl === "string" && vimeoLink.safeParse(vimeoUrl).success && typeof videoId === "string" && !vimeoUrl.includes(`/${videoId}`)) {
         ctx.addIssue({ code: "custom", path: [...at, i, "props", "videoId"], message: "must match the id in vimeoUrl" });
       }
     });
