@@ -1,10 +1,10 @@
 "use server";
 
 import { requireEditor } from "../auth/gate";
-import { checkForPublish } from "../content/publish-checks";
+import { checkForPublish, mediaIn } from "../content/publish-checks";
 import { ContentError } from "../content/schema";
 import { fromEditorData } from "../puck/editor-data";
-import { DraftConflictError, getDraftStores, getStores, isSlug, type SaveOptions } from "../stores";
+import { DraftConflictError, getDraftStores, getStores, isSlug, MissingMediaError, PublishConflictError, type SaveOptions } from "../stores";
 
 export type SaveResult = { ok: true; etag: string; savedAt: string } | { ok: false; conflict: true } | { ok: false; error: string };
 
@@ -30,24 +30,51 @@ export async function saveDraft(slug: string, data: unknown, etag: string | null
 
 const UNREADABLE = "The stored draft can't be read, so there's nothing to publish. Edit to save over it (Keep mine), or discard it.";
 
-export type CheckResult = { ok: true } | { ok: false; problems: string[] } | { ok: false; conflict: true };
+/** sha: the published file's new sha, the next draft's baseSha. changed: the published file moved since the draft began. */
+export type PublishResult =
+  | { ok: true; sha: string }
+  | { ok: false; problems: string[] }
+  | { ok: false; conflict: true }
+  | { ok: false; changed: true };
 
 /**
- * Runs the publish checks on the stored draft this tab last saved (etag). A draft that has moved on, or is gone, is
- * a conflict: the tab would be checking something other than what's on screen. C8b commits when this passes.
+ * Publishes the stored draft this tab last saved (etag): checks it, commits it with its media, then deletes it.
+ * A draft that has moved on, or is gone, is a conflict: the tab would publish something other than what's on screen.
  * One that can't be read is a problem, not a conflict: reloading would only open the published page again.
+ * overwrite skips the baseSha check, after "The published version changed since you started".
  */
-export async function checkPublish(slug: string, etag: string | null): Promise<CheckResult> {
+export async function publishDraft(slug: string, etag: string | null, overwrite = false): Promise<PublishResult> {
   await requireEditor();
   if (!isSlug(slug)) return { ok: false, problems: ["That isn't a case study."] };
-  const draft = await getDraftStores().drafts.load(slug).catch((error: unknown) => {
+  const { drafts, media, published } = getStores();
+  const draft = await drafts.load(slug).catch((error: unknown) => {
     if (error instanceof ContentError || error instanceof SyntaxError) return "unreadable" as const;
     throw error;
   });
   if (draft === "unreadable") return { ok: false, problems: [UNREADABLE] };
   if (!draft || draft.etag !== etag) return { ok: false, conflict: true };
   const check = await checkForPublish(draft.doc);
-  return check.ok ? { ok: true } : check;
+  if (!check.ok) return check;
+  try {
+    const { sha } = await published.commit({
+      slug,
+      doc: check.doc,
+      expect: overwrite ? "any" : (draft.doc.baseSha ?? null),
+      media: mediaIn(slug, check.doc),
+      readMedia: (name) => media.get(slug, name),
+    });
+    // Published either way, so a failed delete doesn't turn this into an error. A draft another tab saved meanwhile
+    // stays (ifMatch), and a draft left behind by an outage still has the old baseSha: its publish asks before overwriting.
+    await drafts.delete(slug, { ifMatch: draft.etag }).catch((error: unknown) => {
+      // The message only (Blob's own words, no token): the stray draft will ask before it overwrites anything.
+      if (!(error instanceof DraftConflictError)) console.error(`publish ${slug}: the draft wasn't deleted: ${(error as Error).message}`);
+    });
+    return { ok: true, sha };
+  } catch (error) {
+    if (error instanceof PublishConflictError) return { ok: false, changed: true };
+    if (error instanceof MissingMediaError) return { ok: false, problems: [error.message] };
+    throw error;
+  }
 }
 
 export type DiscardResult = { ok: true; to: string } | { ok: false; conflict: true };

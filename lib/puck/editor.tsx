@@ -3,7 +3,7 @@
 import { Puck, type Data } from "@puckeditor/core";
 import "@puckeditor/core/no-external.css";
 import { useEffect, useState, type ReactNode } from "react";
-import { checkPublish, discardDraft, saveDraft, type CheckResult } from "../edit/actions";
+import { discardDraft, publishDraft, saveDraft, type PublishResult } from "../edit/actions";
 import { createAutosave, NO_ANSWER, type Status } from "../edit/autosave";
 import type { EditorData } from "./editor-data";
 import { editorConfig } from "./config";
@@ -49,17 +49,29 @@ type Props = {
 export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe }: Props) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [discard, setDiscard] = useState<"idle" | "confirm" | "conflict" | "error">("idle");
-  const [publish, setPublish] = useState<CheckResult | { ok: false; unsaved: true } | { ok: false; error: true } | "checking" | null>(null);
-  const [autosave] = useState(() => createAutosave(data, etag, (d, e, force) => saveDraft(slug, d, e, force, baseSha), setStatus));
-  const drafted = hasDraft || autosave.etag() !== null;
+  const [publish, setPublish] = useState<PublishResult | { ok: false; unsaved: true } | { ok: false; error: true } | "publishing" | null>(null);
+  const [{ autosave, rebase }] = useState(() => {
+    // The sha each save records: the loaded one, then each publish's new one.
+    let sha = baseSha;
+    const autosave = createAutosave(data, etag, (d, e, force) => saveDraft(slug, d, e, force, sha), setStatus);
+    /** After a publish: the draft is gone, and the next one begins from the new published file. */
+    const rebase = (next: string) => {
+      sha = next;
+      autosave.forget();
+    };
+    return { autosave, rebase };
+  });
+  // Published from this tab: the loaded draft is gone, and only a new save makes another.
+  const [draftGone, setDraftGone] = useState(false);
+  const drafted = (hasDraft && !draftGone) || autosave.etag() !== null;
 
   /**
-   * Checks what's stored, so whatever is on screen is saved first: a save already running is waited out, then the
-   * rest saved. Autosave pauses during the check, so its timer can't move the etag and make this tab conflict with
-   * itself. C8b commits when the checks pass.
+   * Publishes what's stored, so whatever is on screen is saved first: a save already running is waited out, then the
+   * rest saved. Autosave pauses meanwhile, so its timer can't move the etag and make this tab conflict with itself.
+   * overwrite: after "The published version changed since you started".
    */
-  async function runPublish() {
-    setPublish("checking");
+  async function runPublish(overwrite = false) {
+    setPublish("publishing");
     // Puck's rich text hands over its last keystrokes up to 200ms late, as with Cmd/Ctrl-S.
     await new Promise((resolve) => setTimeout(resolve, 250));
     await autosave.save();
@@ -67,17 +79,23 @@ export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe }: 
     if (autosave.unsaved()) return setPublish({ ok: false, unsaved: true });
     autosave.stop();
     try {
-      const result = await checkPublish(slug, autosave.etag()).catch(() => ({ ok: false, error: true }) as const);
-      // An edit made while checking: the answer is about the draft before it, so say that instead.
+      const result = await publishDraft(slug, autosave.etag(), overwrite).catch(() => ({ ok: false, error: true }) as const);
+      if (result.ok) {
+        // The draft is gone: an edit made meanwhile saves as a new draft from the new published version.
+        rebase(result.sha);
+        setDraftGone(true);
+        return setPublish(result);
+      }
+      // An edit made while publishing: the answer is about the draft before it, so say that instead.
       setPublish(autosave.unsaved() ? { ok: false, unsaved: true } : result);
     } finally {
       autosave.start();
     }
   }
 
-  /** An edit makes a finished check stale, so its answer goes. */
+  /** An edit makes a finished answer stale, so it goes. */
   function change(next: unknown) {
-    setPublish((shown) => (shown === "checking" ? shown : null));
+    setPublish((shown) => (shown === "publishing" ? shown : null));
     autosave.change(next);
   }
 
@@ -119,30 +137,38 @@ export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe }: 
     <>
       <p id="publish-status">{drafted ? "Unpublished changes" : "Published"}</p>
       <p role="status" id="save-status">{line}</p>
-      {drafted ? (
-        <div>
-          <button type="button" disabled={publish === "checking"} onClick={() => void runPublish()}>Publish</button>
-          <div role="status" id="publish-check">
-          {publish === "checking" ? "Checking…"
+      <div>
+        {drafted ? (
+          <button type="button" disabled={publish === "publishing"} onClick={() => void runPublish()}>Publish</button>
+        ) : null}
+        <div role="status" id="publish-check">
+          {publish === "publishing" ? "Publishing…"
           : publish === null ? null
-          : publish.ok ? "Ready to publish: every check passed. Committing arrives with C8b."
+          // C9 follows the build to Live.
+          : publish.ok ? "Published. Building…"
           : "problems" in publish ? (
             <>
               Can&apos;t publish yet. Fix these first:
               <ul>{publish.problems.map((problem) => <li key={problem}>{problem}</li>)}</ul>
             </>
           )
+          : "changed" in publish ? (
+            <>
+              The published version changed since you started.{" "}
+              <button type="button" onClick={() => void runPublish(true)}>Overwrite</button>{" "}
+              <button type="button" onClick={() => setDiscard("confirm")}>Reload</button>
+            </>
+          )
           : "conflict" in publish ? (
             <>
-              The draft changed since this page opened, maybe in another tab, so nothing was checked.{" "}
+              The draft changed since this page opened, maybe in another tab, so nothing was published.{" "}
               <button type="button" onClick={() => location.reload()}>Load the newer draft</button>
             </>
           )
-          : "unsaved" in publish ? "The latest changes aren't saved yet, so nothing was checked. Save, then publish again."
-          : `Couldn't check: ${NO_ANSWER}`}
-          </div>
+          : "unsaved" in publish ? "The latest changes aren't saved yet, so nothing was published. Save, then publish again."
+          : `Couldn't publish: ${NO_ANSWER}`}
         </div>
-      ) : null}
+      </div>
       {choosing ? (
         <p>
           <button type="button" onClick={() => location.reload()}>Load the newer draft</button>{" "}
@@ -165,7 +191,7 @@ export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe }: 
           </>
         ) : discard === "error" ? (
           <>Couldn&apos;t delete the draft: {NO_ANSWER}</>
-        ) : hasDraft || autosave.etag() ? (
+        ) : drafted ? (
           <button type="button" onClick={() => setDiscard("confirm")}>Discard draft</button>
         ) : null}
       </p>
