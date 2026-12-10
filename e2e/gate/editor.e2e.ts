@@ -23,7 +23,7 @@ async function retype(page: Page, from: string, to: string) {
 const heading = (page: Page, text: string) => page.frameLocator("iframe").locator("h2", { hasText: text });
 const saved = (page: Page) => expect(page.locator("#save-status")).toHaveText(/^Saved at \d/, { timeout: 15_000 });
 
-test("type → autosave → reload keeps it → a second tab conflicts → preview shows the draft, signed out doesn't", async ({ page, browser, context }) => {
+test("type → autosave → reload → a second tab conflicts → preview shows the draft, signed out doesn't → discard",async ({ page, browser, context }) => {
   await signIn(page);
   await page.getByRole("link", { name: SLUG }).click();
   await expect(page.locator("#save-status")).toHaveText("No changes yet. Opened from the published page.");
@@ -89,4 +89,16 @@ test("type → autosave → reload keeps it → a second tab conflicts → previ
   await expect(outside.getByText("Saved by the other tab")).toHaveCount(0);
   await expect(outside.getByText("Draft preview.")).toHaveCount(0);
   await stranger.close();
+
+  // Discard: asked once, then a fresh editor on the published page. An edit right before it must not bring it back.
+  await other.close();
+  await retype(page, "Saved by the other tab", "Typed just before discarding");
+  await page.getByRole("button", { name: "Discard draft" }).click();
+  await page.getByRole("button", { name: "Delete draft" }).click();
+  await expect(page.locator("#save-status")).toHaveText("No changes yet. Opened from the published page.", { timeout: 15_000 });
+  await expect(heading(page, PUBLISHED)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: "Discard draft" })).toHaveCount(0);
+  await page.waitForTimeout(3000); // past the autosave delay: a stale editor would have saved by now
+  await page.reload();
+  await expect(page.locator("#save-status")).toHaveText("No changes yet. Opened from the published page.");
 });

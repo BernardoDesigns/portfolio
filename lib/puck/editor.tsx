@@ -4,7 +4,7 @@ import { Puck, type Data } from "@puckeditor/core";
 import "@puckeditor/core/no-external.css";
 import { useEffect, useState, type ReactNode } from "react";
 import { discardDraft, saveDraft } from "../edit/actions";
-import { createAutosave, type Status } from "../edit/autosave";
+import { createAutosave, NO_ANSWER, type Status } from "../edit/autosave";
 import type { EditorData } from "./editor-data";
 import { editorConfig } from "./config";
 
@@ -30,13 +30,34 @@ function Frame({ children, document: frame }: { children: ReactNode; document?: 
 /** Saving is automatic, so Puck's Publish button would be a second, different save. Publishing comes in C8. */
 const NoActions = () => <></>;
 
-type Props = { slug: string; data: EditorData; etag: string | null; source: "draft" | "published"; iframe: boolean };
+type Props = {
+  slug: string;
+  data: EditorData;
+  etag: string | null;
+  source: "draft" | "published";
+  /** A draft exists, readable or not: Discard is the way out of an unreadable one. */
+  hasDraft: boolean;
+  iframe: boolean;
+};
 
 /** The iframe is off for walks (WALK=1), since the walker can't reach into frames. */
-export function Editor({ slug, data, etag, source, iframe }: Props) {
+export function Editor({ slug, data, etag, source, hasDraft, iframe }: Props) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
-  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [discard, setDiscard] = useState<"idle" | "confirm" | "conflict" | "error">("idle");
   const [autosave] = useState(() => createAutosave(data, etag, (d, e, force) => saveDraft(slug, d, e, force), setStatus));
+
+  /** No save may land after the delete, so autosave stops first; a full load then drops this editor's state. */
+  async function runDiscard() {
+    autosave.stop();
+    try {
+      const result = await discardDraft(slug, autosave.etag());
+      if (result.ok) return location.assign(result.to);
+      setDiscard("conflict");
+    } catch {
+      autosave.start();
+      setDiscard("error");
+    }
+  }
 
   useEffect(() => {
     onKey = (e) => {
@@ -70,15 +91,23 @@ export function Editor({ slug, data, etag, source, iframe }: Props) {
       ) : null}
       <p>
         <a href={`/api/edit/preview?slug=${slug}`} target="_blank" rel="noreferrer">Preview</a> (shows the last save){" "}
-        {confirmDiscard ? (
+        {discard === "confirm" ? (
           <>
-            Delete the draft and reopen the published version? This can&apos;t be undone.{" "}
-            <button type="button" onClick={() => void discardDraft(slug)}>Delete draft</button>{" "}
-            <button type="button" onClick={() => setConfirmDiscard(false)}>Cancel</button>
+            Delete the draft? You&apos;ll be back at the published version, or at the list if this was never published.
+            This can&apos;t be undone.{" "}
+            <button type="button" onClick={() => void runDiscard()}>Delete draft</button>{" "}
+            <button type="button" onClick={() => setDiscard("idle")}>Cancel</button>
           </>
-        ) : (
-          <button type="button" onClick={() => setConfirmDiscard(true)}>Discard draft</button>
-        )}
+        ) : discard === "conflict" ? (
+          <>
+            The draft changed since this page opened, maybe in another tab, so nothing was deleted.{" "}
+            <button type="button" onClick={() => location.reload()}>Load the newer draft</button>
+          </>
+        ) : discard === "error" ? (
+          <>Couldn&apos;t delete the draft: {NO_ANSWER}</>
+        ) : hasDraft || autosave.etag() ? (
+          <button type="button" onClick={() => setDiscard("confirm")}>Discard draft</button>
+        ) : null}
       </p>
       <Puck
         config={editorConfig}

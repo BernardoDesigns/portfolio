@@ -1,6 +1,5 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { requireEditor } from "../auth/gate";
 import { ContentError } from "../content/schema";
 import { fromEditorData } from "../puck/editor-data";
@@ -27,11 +26,22 @@ export async function saveDraft(slug: string, data: unknown, etag: string | null
   }
 }
 
-/** Deletes the draft and goes back to the published page, or to the list when the study was never published. */
-export async function discardDraft(slug: string): Promise<void> {
+export type DiscardResult = { ok: true; to: string } | { ok: false; conflict: true };
+
+/**
+ * Deletes the draft this tab last saw (etag), and says where to go: the published page, or the list when the study
+ * was never published. The client navigates with a full load, so no stale editor survives to save the draft back.
+ * A newer draft from another tab isn't deleted. etag null (an unreadable draft, or none) deletes whatever is there.
+ */
+export async function discardDraft(slug: string, etag: string | null): Promise<DiscardResult> {
   await requireEditor();
-  if (!isSlug(slug)) return;
+  if (!isSlug(slug)) return { ok: true, to: "/edit" };
   const { drafts, published } = getStores();
-  await drafts.delete(slug);
-  redirect((await published.read(slug)) ? `/edit/work/${slug}` : "/edit");
+  try {
+    await drafts.delete(slug, etag ? { ifMatch: etag } : {});
+  } catch (error) {
+    if (error instanceof DraftConflictError) return { ok: false, conflict: true };
+    throw error;
+  }
+  return { ok: true, to: (await published.read(slug)) ? `/edit/work/${slug}` : "/edit" };
 }

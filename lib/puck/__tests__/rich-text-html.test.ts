@@ -43,6 +43,17 @@ describe("rich text JSON <-> Puck's HTML", () => {
     expect(fromHtml(toHtml(doc))).toEqual(doc);
   });
 
+  it("keeps only the href of a link typed or pasted in Puck", () => {
+    const doc = fromHtml('<p><a href="https://example.com" target="_blank" rel="noopener nofollow" class="x" title="t">c</a></p>');
+    expect(doc.content![0].content![0].marks).toEqual([{ type: "link", attrs: { href: "https://example.com" } }]);
+  });
+
+  it("drops a javascript: link, keeping its text", () => {
+    const doc = fromHtml('<p><a href="javascript:alert(1)">c</a></p>');
+    expect(JSON.stringify(doc)).not.toContain("javascript");
+    expect(JSON.stringify(doc)).toContain('"text":"c"');
+  });
+
   it("turns HTML the schema doesn't allow into nodes it does, keeping the text", () => {
     const doc = fromHtml("<h1>Top</h1><h5>Deep</h5><pre><code>x</code></pre><p><s>struck</s></p>");
     expect(parseCaseStudyDoc(doc)).toBe(true);

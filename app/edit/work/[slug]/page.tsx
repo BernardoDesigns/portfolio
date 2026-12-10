@@ -19,7 +19,14 @@ async function Loaded({ params }: Pick<PageProps<"/edit/work/[slug]">, "params">
     <>
       {unreadableDraft ? <p>The draft couldn&apos;t be read, so this is the published page. Saving will ask before replacing it.</p> : null}
       {/* Walks set WALK=1: the walker can't type into an iframe. */}
-      <Editor slug={slug} data={toEditorData(doc)} etag={etag} source={source} iframe={process.env.WALK !== "1"} />
+      <Editor
+        slug={slug}
+        data={toEditorData(doc)}
+        etag={etag}
+        source={source}
+        hasDraft={source === "draft" || unreadableDraft}
+        iframe={process.env.WALK !== "1"}
+      />
     </>
   );
 }

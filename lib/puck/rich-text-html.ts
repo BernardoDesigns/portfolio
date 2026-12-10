@@ -29,18 +29,22 @@ const extensions = [
   Bold,
   Italic,
   Code,
-  // No target or rel: those would be new attrs that the stored JSON never had.
+  // No target or rel in the HTML Puck shows: the stored link has only an href.
   Link.configure({ openOnClick: false, HTMLAttributes: { target: null, rel: null } }),
 ];
 
 export const toHtml = (doc: RichTextDoc): string => generateHTML(doc, extensions);
 
 /** Tiptap fills every attr it knows, with null or a default. Drop those so a round trip gives back the stored JSON. */
-const DEFAULTS: Record<string, unknown> = { start: 1, type: null, target: null, rel: null, class: null, title: null };
+const DEFAULTS: Record<string, unknown> = { start: 1, type: null };
+const isDefault = ([key, value]: [string, unknown]) => key in DEFAULTS && DEFAULTS[key] === value;
+
 function prune(node: Record<string, unknown>): Record<string, unknown> {
   const out = { ...node };
-  if (out.attrs) {
-    const attrs = Object.fromEntries(Object.entries(out.attrs as object).filter(([k, v]) => !(k in DEFAULTS && DEFAULTS[k] === v)));
+  // A link keeps its href and nothing else: target, rel, class or title typed or pasted in Puck are dropped.
+  if (out.type === "link") out.attrs = { href: (out.attrs as { href?: unknown } | undefined)?.href };
+  else if (out.attrs) {
+    const attrs = Object.fromEntries(Object.entries(out.attrs as object).filter((entry) => !isDefault(entry)));
     if (Object.keys(attrs).length) out.attrs = attrs;
     else delete out.attrs;
   }

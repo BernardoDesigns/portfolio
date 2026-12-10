@@ -33,7 +33,14 @@ const inline = { type: "text", contentEditable: true } as const;
 const richtext = {
   type: "richtext" as const,
   contentEditable: true,
-  options: { codeBlock: false, horizontalRule: false, strike: false, underline: false, textAlign: false, heading: { levels: [2, 3, 4] as (2 | 3 | 4)[] } } as const,
+  options: {
+    codeBlock: false,
+    horizontalRule: false,
+    strike: false,
+    underline: false,
+    textAlign: false,
+    heading: { levels: [2, 3, 4] as (2 | 3 | 4)[] },
+  } as const,
 };
 
 /** Every launch block. */

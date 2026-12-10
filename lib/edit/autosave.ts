@@ -94,5 +94,10 @@ export function createAutosave(initial: unknown, etag: string | null, send: Save
       stopped = true;
       clearTimeout(timer);
     },
+    /** Saves again after stop(), e.g. when the delete didn't happen. */
+    start() {
+      stopped = false;
+      if (JSON.stringify(latest) !== saved) schedule();
+    },
   };
 }
