@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "slug": "sample-clinic-scheduling",
-  "updatedAt": "2026-12-10T21:11:15.673Z",
+  "updatedAt": "2026-12-10T21:15:21.987Z",
   "root": {
     "props": {
       "title": "RETHINKING CLINIC SCHEDULING",
       "client": "Sample Clinic Group",
-      "role": "Lead Product Designer",
+      "role": "The Product Designer",
       "year": 2025,
       "summary": {
         "type": "doc",
