@@ -43,7 +43,7 @@
 - Verdict:
 
 ## A7
-- Choice: The index row's fill is a `::before` layer with `transform: scaleY()` from the bottom edge, behind the type (`isolation: isolate`, `z-index: -1`), not a background-size or clip-path. The row has no `overflow: hidden`, so the 2px focus outline sits outside it. A row has 0.25rem above and 0.5rem below its type, so the fill has body around the letters.
+- Choice: The index row's fill is a `::before` layer with `transform: scaleY()` from the bottom edge, behind the type (`isolation: isolate`, `z-index: -1`), not a background-size or clip-path. The row has no `overflow: hidden`, so the 2px focus outline sits outside it. A row has 0.25rem above and 0.5rem below its type, so the fill has body around the letters, and a 6px margin below it so the 2px focus ring clears the next row's slab (pass 2, was touching it).
 - Why: scaleY is cheap and the outline cannot be clipped. The padding is my own choice, since the direction gives no row padding.
 - Kind: unspecified
 - Where: app/globals.css
@@ -71,7 +71,7 @@
 - Verdict:
 
 ## A11
-- Choice: The four glyphs are drawn by hand on the 24px grid. The GitHub and LinkedIn marks are simplified outlines, not the brands' official marks.
+- Choice: The four glyphs are drawn by hand on the 24px grid. The GitHub and LinkedIn marks are simplified outlines, not the brands' official marks. Pass 2: the GitHub head is scaled 1.15 about its middle (non-scaling stroke) so it fills the grid like the others.
 - Why: "hand-drawn inline SVG, no icon dependency".
 - Kind: unspecified
 - Where: components/icons.tsx
@@ -127,6 +127,13 @@
 - Verdict:
 
 ## A19
+- Choice: Pass 2. In a list, the `ul` is a grid and each `li` and row is a subgrid of it, so every row shares one number column. The row's type color is mixed from a registered `--row-t` property (0 to 1), and only `--row-t` transitions, so hover and focus fade the type over 320ms while a theme change swaps it at once. A row on its own keeps its own two-column grid.
+- Why: Critic findings 1 and 3. The `@property` makes Tailwind add an `@supports (... rgb(from red r g b))` fallback, which tripped the existing "no color function in the built CSS" test in tests/site/tokens.test.ts. I changed that one assertion to cut `@supports` condition text out of the built CSS before it scans. Every color check on real declarations is unchanged.
+- Kind: unspecified
+- Where: app/globals.css
+- Verdict:
+
+## A20
 - Choice: The core task names no control, but the walk starts at the ThemeSwitch story's iframe URL on Storybook, not at `/`.
 - Why: the pieces are on no page, so the only place a person can switch the theme is the story.
 - Kind: unspecified

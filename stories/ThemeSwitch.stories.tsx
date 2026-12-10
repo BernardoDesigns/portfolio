@@ -9,7 +9,7 @@ function Demo() {
   return (
     <div>
       <ThemeSwitch />
-      <p className="font-mono text-[length:var(--type-mono-min)]">Theme: {theme}</p>
+      <p className="mt-2 font-mono text-[length:var(--type-mono-min)]">Theme: {theme}</p>
     </div>
   );
 }

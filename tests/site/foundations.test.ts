@@ -77,8 +77,15 @@ describe("index row", () => {
   it("fills from the bottom edge on hover and focus in the token duration and curve, none when reduced", () => {
     expect(block(".index-row::before")).toMatch(/transform: scaleY\(0\);[\s\S]*transform-origin: bottom;[\s\S]*var\(--duration-pour\) var\(--ease-pour\)/);
     expect(css).toMatch(/\.index-row:is\(:hover, :focus-visible\)::before\s*{\s*transform: scaleY\(1\);/);
-    expect(css).toMatch(/\.index-row:is\(:hover, :focus-visible\)\s*{\s*color: var\(--ground\);/);
+    expect(css).toMatch(/\.index-row:is\(:hover, :focus-visible\)\s*{\s*--row-t: 1;/);
+    expect(block(".index-row")).toMatch(/color: color-mix\(in srgb, var\(--ground\) calc\(var\(--row-t\) \* 100%\), var\(--fg\)\);[\s\S]*transition: --row-t var\(--duration-pour\) var\(--ease-pour\);/);
+    expect(block(".index-row")).not.toMatch(/transition: color/);
     expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*{[^}]*\.index-row::before[^}]*transition: none;/);
+  });
+
+  it("shares one number column across the list, so every title starts on one edge", () => {
+    expect(css).toMatch(/\.index-list\s*{\s*display: grid;/);
+    expect(css).toMatch(/\.index-list > li,\s*\.index-list \.index-row\s*{[^}]*grid-template-columns: subgrid;/);
   });
 
   it("is a plain link: no View Transition and no lift", () => {
@@ -117,6 +124,7 @@ describe("icon controls", () => {
   it("draws four glyphs with a 1.5px stroke, no fill, currentColor, hidden from screen readers", () => {
     const icons = read("components/icons.tsx");
     expect(icons).toMatch(/viewBox="0 0 24 24"[\s\S]*fill="none"[\s\S]*stroke="currentColor"[\s\S]*strokeWidth="1\.5"[\s\S]*aria-hidden="true"/);
+    expect(icons).not.toMatch(/\d\.\d*0\b/);
     for (const name of ["LinkedInGlyph", "GitHubGlyph", "XGlyph", "EmailGlyph"]) expect(icons).toContain(`export const ${name}`);
   });
 });

@@ -133,10 +133,33 @@ html {
 /* Index row: one link that fills its row. The fill is a layer behind the type
    that rises from the bottom edge, so the 2px focus outline stays outside it. */
 .index-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 1.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
   border-bottom: var(--rule-slab) solid var(--fg);
+}
+
+/* In a list every row is a subgrid of the list, so all the numbers share one
+   column and every title starts on the same left edge. */
+.index-list > li,
+.index-list .index-row {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.index-list > li {
+  display: grid;
+}
+
+/* The type color is mixed from --row-t, which is the only thing that transitions.
+   A theme change swaps --fg and --ground at once, so it does not fade the type. */
+@property --row-t {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
 }
 
 .index-row {
@@ -146,11 +169,13 @@ html {
   grid-template-columns: auto 1fr;
   column-gap: 1.5rem;
   align-items: baseline;
+  /* The bottom margin keeps the 2px focus ring clear of the next row's slab. */
+  margin-bottom: calc(var(--rule-outline) * 3);
   padding: 0.25rem 0 0.5rem;
-  color: var(--fg);
+  color: color-mix(in srgb, var(--ground) calc(var(--row-t) * 100%), var(--fg));
   font-size: var(--type-index);
   line-height: var(--leading-row);
-  transition: color var(--duration-pour) var(--ease-pour);
+  transition: --row-t var(--duration-pour) var(--ease-pour);
 }
 
 .index-row::before {
@@ -165,7 +190,7 @@ html {
 }
 
 .index-row:is(:hover, :focus-visible) {
-  color: var(--ground);
+  --row-t: 1;
 }
 
 .index-row:is(:hover, :focus-visible)::before {
@@ -186,7 +211,8 @@ html {
 }
 
 @media (min-width: 768px) {
-  .index-row {
+  .index-row,
+  .index-list {
     grid-template-columns: auto 1fr auto;
   }
 
