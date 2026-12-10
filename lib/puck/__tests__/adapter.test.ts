@@ -47,7 +47,17 @@ describe("the Puck adapter", () => {
 
   it("has no client components in components/blocks", () => {
     const files = sourceFiles(path.join(ROOT, "components/blocks"));
-    expect(files.map((file) => path.basename(file)).sort()).toEqual(["RichText.tsx", "SectionHeading.tsx"]);
+    expect(files.map((file) => path.basename(file)).sort()).toEqual([
+      "BeforeAfter.tsx",
+      "Divider.tsx",
+      "Gallery.tsx",
+      "Image.tsx",
+      "Metrics.tsx",
+      "Quote.tsx",
+      "RichText.tsx",
+      "SectionHeading.tsx",
+      "Spacer.tsx",
+    ]);
     for (const file of files) expect(fs.readFileSync(file, "utf8")).not.toMatch(/["']use client["']/);
   });
 });
@@ -78,16 +88,34 @@ describe("a rendered case study", () => {
     expect(html.indexOf("The capture flow in motion")).toBeLessThan(html.indexOf("<h2>Outcome</h2>"));
   });
 
-  it("renders nothing for a block that is not in the config yet", () => {
-    const clinic = page("sample-clinic-scheduling");
-    expect(clinic).not.toContain("Placeholder for the new booking screen.");
-    expect(clinic).not.toContain("clinic-flow-1.png");
-    expect(clinic).not.toContain("Placeholder quote:");
-    expect(clinic).not.toContain("double bookings in the pilot month");
-
+  it("renders nothing for a block that is not in the config yet (Video, until slice 4)", () => {
     const notes = page("sample-field-notes");
     expect(notes).not.toContain("Sample video.");
-    expect(notes).not.toContain("notes-before.png");
+    expect(notes).not.toContain("notes-video-poster.png");
+  });
+
+  it("renders every other block type in JSON order", () => {
+    const clinic = page("sample-clinic-scheduling");
+    const clinicOrder = ["Placeholder pull quote", "clinic-detail.png", "clinic-flow-1.png", "<hr/>", "Placeholder quote:", "<dl><div><dt>Sample: double"];
+    const notes = page("sample-field-notes");
+    const notesOrder = ["The capture flow in motion", '<div aria-hidden="true"></div>', "notes-before.png", "notes-after.png", "<h2>Outcome</h2>"];
+
+    for (const [html, order] of [[clinic, clinicOrder], [notes, notesOrder]] as const) {
+      const at = order.map((s) => html.indexOf(s));
+      expect(at).not.toContain(-1);
+      expect(at).toEqual([...at].sort((a, b) => a - b));
+    }
+  });
+
+  it("loads the cover eagerly and every block image lazily", () => {
+    const html = page("sample-clinic-scheduling");
+    const imgs = html.match(/<img [^>]*>/g) ?? [];
+    expect(imgs).toHaveLength(5);
+    expect(imgs[0]).toContain("clinic-cover.png");
+    expect(imgs[0]).not.toContain("loading=");
+    for (const img of imgs.slice(1)) expect(img).toContain('loading="lazy"');
+    // The content's own size, not a default: clinic-detail is the only 1600 x 900 image in the sample.
+    expect(imgs[1]).toContain('src="/samples/clinic-detail.png" alt="Warm beige gradient standing in for a booking screen" width="1600" height="900"');
   });
 
   it.each(["sample-clinic-scheduling", "sample-field-notes"])("puts no class or style attribute on %s", (slug) => {

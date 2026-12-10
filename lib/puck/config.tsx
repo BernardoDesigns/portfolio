@@ -1,16 +1,37 @@
+import { BeforeAfter } from "../../components/blocks/BeforeAfter";
+import { Divider } from "../../components/blocks/Divider";
+import { Gallery } from "../../components/blocks/Gallery";
+import { Image } from "../../components/blocks/Image";
+import { Metrics } from "../../components/blocks/Metrics";
+import { Quote } from "../../components/blocks/Quote";
 import { RichText } from "../../components/blocks/RichText";
 import { SectionHeading } from "../../components/blocks/SectionHeading";
-import type { CaseStudy } from "../content/schema";
+import { Spacer } from "../../components/blocks/Spacer";
+import type { BlockProps, BlockType, CaseStudy } from "../content/schema";
 import type { Config } from "./adapter";
-import { renderRichText, type RichTextDoc } from "./rich-text";
+import { renderRichText } from "./rich-text";
 
 type RootProps = CaseStudy["root"]["props"];
+/** A block's props without the id, which Puck adds itself. */
+type Props<T extends BlockType> = Omit<BlockProps<T>, "id">;
 
-/** The launch blocks that exist so far. The other eight arrive in later slices and render nothing until then. */
+/** Tiptap JSON, image refs and lists of them need real editors. The editor slice replaces these stubs. */
+const stub = { type: "custom", render: () => <></> } as const;
+const select = (values: string[]) => ({ type: "select", options: values.map((value) => ({ label: value, value })) }) as const;
+const sizes = select(["sm", "md", "lg"]);
+
+/** Every launch block but Video, which arrives in slice 4 and renders nothing until then. */
 export const puckConfig: Config<{
   components: {
-    SectionHeading: { eyebrow?: string; title: string; anchor?: string };
-    RichText: { doc: RichTextDoc };
+    SectionHeading: Props<"SectionHeading">;
+    RichText: Props<"RichText">;
+    Image: Props<"Image">;
+    Gallery: Props<"Gallery">;
+    BeforeAfter: Props<"BeforeAfter">;
+    Quote: Props<"Quote">;
+    Metrics: Props<"Metrics">;
+    Divider: Props<"Divider">;
+    Spacer: Props<"Spacer">;
   };
   root: RootProps;
 }> = {
@@ -19,11 +40,30 @@ export const puckConfig: Config<{
       fields: { eyebrow: { type: "text" }, title: { type: "text" }, anchor: { type: "text" } },
       render: SectionHeading,
     },
-    RichText: {
-      // Tiptap JSON is not a text or textarea field. The editor slice replaces this stub with the Tiptap editor.
-      fields: { doc: { type: "custom", render: () => <></> } },
-      render: RichText,
+    RichText: { fields: { doc: stub }, render: RichText },
+    Image: {
+      fields: {
+        image: stub,
+        caption: { type: "text" },
+        size: select(["inline", "wide", "full"]),
+      },
+      render: Image,
     },
+    Gallery: {
+      fields: { layout: stub, columns: { type: "number", min: 2, max: 4 }, images: stub },
+      render: Gallery,
+    },
+    BeforeAfter: {
+      fields: { before: stub, after: stub, labels: stub, startPosition: { type: "number", min: 0, max: 100 } },
+      render: BeforeAfter,
+    },
+    Quote: {
+      fields: { text: { type: "textarea" }, attribution: { type: "text" }, role: { type: "text" } },
+      render: Quote,
+    },
+    Metrics: { fields: { items: stub }, render: Metrics },
+    Divider: { fields: { size: sizes }, render: Divider },
+    Spacer: { fields: { size: sizes }, render: Spacer },
   },
   root: {
     render: ({ children, title, client, role, year, summary, cover }) => (
