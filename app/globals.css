@@ -345,6 +345,13 @@ html {
   }
 }
 
+/* The draft preview line (cms renders it before the article in Draft Mode) keeps its own room:
+   Anton at line height 0.9 paints above the wall's box, and without the gap it covered "Exit preview". */
+.case-study > [role="status"] {
+  position: relative;
+  margin-bottom: var(--block-gap);
+}
+
 /* The stack: one gap between the header and the blocks. */
 .case-study article {
   display: flex;
