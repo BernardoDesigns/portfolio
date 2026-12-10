@@ -29,7 +29,7 @@ Publishing (C8), the editor and autosave wiring, image uploads, the media store.
 
 ## Size
 
-Estimate about 300 counted lines × 1.0. Tests, the spec and e2e don't count. Hard stop 350. Actual: 345 lines of code, plus a 35-line `.env.example` that's almost all comments and is counted as docs (380 if it's counted as code). The Critic's precondition, race and 404 fixes account for the overrun.
+Estimate about 300 counted lines × 1.0. Tests, the spec and e2e don't count. Hard stop 350. Actual: 347 lines of code (proxy fix included), plus a 35-line `.env.example` that's almost all comments and is counted as docs (382 if it's counted as code). The Critic's precondition, race and 404 fixes account for the overrun.
 
 ## Not yet proven
 
