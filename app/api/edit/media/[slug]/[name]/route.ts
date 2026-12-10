@@ -1,5 +1,5 @@
 import { editorResponse } from "@/lib/auth/gate";
-import { getStores, isMediaName, isSlug, mediaType } from "@/lib/stores";
+import { getDraftStores, isMediaName, isSlug, mediaType } from "@/lib/stores";
 
 /**
  * A draft's image, for the editor and the draft preview: /media/<slug>/<name> lands here (next.config.ts) only while
@@ -9,7 +9,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/edit
   const unauthorized = await editorResponse();
   if (unauthorized) return unauthorized;
   const { slug, name } = await params;
-  const bytes = isSlug(slug) && isMediaName(name) ? await getStores().media.get(slug, name) : null;
+  const bytes = isSlug(slug) && isMediaName(name) ? await getDraftStores().media.get(slug, name) : null;
   if (!bytes) return new Response("Not found", { status: 404 });
   // The name is a hash of the bytes, so the file never changes; private keeps it out of shared caches.
   return new Response(new Uint8Array(bytes), {

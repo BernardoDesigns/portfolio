@@ -105,6 +105,24 @@ describe("autosave", () => {
     expect(statuses.at(-1)).toMatchObject({ kind: "saved" });
   });
 
+  it("save() during a save waits for it instead of returning at once, and unsaved() covers the save in flight", async () => {
+    let finish: (r: SaveResult) => void = () => {};
+    send.mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
+    const a = make();
+    a.change({ v: 1 });
+    void a.save();
+    expect(a.unsaved()).toBe(true);
+    let waited = false;
+    const second = a.save().then(() => (waited = true));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(waited).toBe(false);
+    finish({ ok: true, etag: "e1", savedAt: "2026-12-10T12:00:00Z" });
+    await second;
+    expect(a.unsaved()).toBe(false);
+    expect(a.etag()).toBe("e1");
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
   it("says unsaved once, and goes back when the change is undone", async () => {
     const a = make();
     a.change({ v: 1 });

@@ -3,7 +3,7 @@
 import { Puck, type Data } from "@puckeditor/core";
 import "@puckeditor/core/no-external.css";
 import { useEffect, useState, type ReactNode } from "react";
-import { discardDraft, saveDraft } from "../edit/actions";
+import { checkPublish, discardDraft, saveDraft, type CheckResult } from "../edit/actions";
 import { createAutosave, NO_ANSWER, type Status } from "../edit/autosave";
 import type { EditorData } from "./editor-data";
 import { editorConfig } from "./config";
@@ -30,13 +30,15 @@ function Frame({ children, document: frame }: { children: ReactNode; document?: 
   return <>{children}</>;
 }
 
-/** Saving is automatic, so Puck's Publish button would be a second, different save. Publishing comes in C8. */
+/** Saving is automatic, so Puck's Publish button would be a second, different save. Ours is above the canvas. */
 const NoActions = () => <></>;
 
 type Props = {
   slug: string;
   data: EditorData;
   etag: string | null;
+  /** The published sha the draft began from, saved with it for publish's conflict check. */
+  baseSha: string | null;
   source: "draft" | "published";
   /** A draft exists, readable or not: Discard is the way out of an unreadable one. */
   hasDraft: boolean;
@@ -44,10 +46,40 @@ type Props = {
 };
 
 /** The iframe is off for walks (WALK=1), since the walker can't reach into frames. */
-export function Editor({ slug, data, etag, source, hasDraft, iframe }: Props) {
+export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe }: Props) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [discard, setDiscard] = useState<"idle" | "confirm" | "conflict" | "error">("idle");
-  const [autosave] = useState(() => createAutosave(data, etag, (d, e, force) => saveDraft(slug, d, e, force), setStatus));
+  const [publish, setPublish] = useState<CheckResult | { ok: false; unsaved: true } | { ok: false; error: true } | "checking" | null>(null);
+  const [autosave] = useState(() => createAutosave(data, etag, (d, e, force) => saveDraft(slug, d, e, force, baseSha), setStatus));
+  const drafted = hasDraft || autosave.etag() !== null;
+
+  /**
+   * Checks what's stored, so whatever is on screen is saved first: a save already running is waited out, then the
+   * rest saved. Autosave pauses during the check, so its timer can't move the etag and make this tab conflict with
+   * itself. C8b commits when the checks pass.
+   */
+  async function runPublish() {
+    setPublish("checking");
+    // Puck's rich text hands over its last keystrokes up to 200ms late, as with Cmd/Ctrl-S.
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    await autosave.save();
+    await autosave.save();
+    if (autosave.unsaved()) return setPublish({ ok: false, unsaved: true });
+    autosave.stop();
+    try {
+      const result = await checkPublish(slug, autosave.etag()).catch(() => ({ ok: false, error: true }) as const);
+      // An edit made while checking: the answer is about the draft before it, so say that instead.
+      setPublish(autosave.unsaved() ? { ok: false, unsaved: true } : result);
+    } finally {
+      autosave.start();
+    }
+  }
+
+  /** An edit makes a finished check stale, so its answer goes. */
+  function change(next: unknown) {
+    setPublish((shown) => (shown === "checking" ? shown : null));
+    autosave.change(next);
+  }
 
   /** No save may land after the delete, so autosave stops first; a full load then drops this editor's state. */
   async function runDiscard() {
@@ -85,7 +117,32 @@ export function Editor({ slug, data, etag, source, hasDraft, iframe }: Props) {
 
   return (
     <>
+      <p id="publish-status">{drafted ? "Unpublished changes" : "Published"}</p>
       <p role="status" id="save-status">{line}</p>
+      {drafted ? (
+        <div>
+          <button type="button" disabled={publish === "checking"} onClick={() => void runPublish()}>Publish</button>
+          <div role="status" id="publish-check">
+          {publish === "checking" ? "Checking…"
+          : publish === null ? null
+          : publish.ok ? "Ready to publish: every check passed. Committing arrives with C8b."
+          : "problems" in publish ? (
+            <>
+              Can&apos;t publish yet. Fix these first:
+              <ul>{publish.problems.map((problem) => <li key={problem}>{problem}</li>)}</ul>
+            </>
+          )
+          : "conflict" in publish ? (
+            <>
+              The draft changed since this page opened, maybe in another tab, so nothing was checked.{" "}
+              <button type="button" onClick={() => location.reload()}>Load the newer draft</button>
+            </>
+          )
+          : "unsaved" in publish ? "The latest changes aren't saved yet, so nothing was checked. Save, then publish again."
+          : `Couldn't check: ${NO_ANSWER}`}
+          </div>
+        </div>
+      ) : null}
       {choosing ? (
         <p>
           <button type="button" onClick={() => location.reload()}>Load the newer draft</button>{" "}
@@ -116,7 +173,7 @@ export function Editor({ slug, data, etag, source, hasDraft, iframe }: Props) {
         <Puck
           config={config}
           data={data as Data}
-          onChange={autosave.change}
+          onChange={change}
           iframe={{ enabled: iframe }}
           overrides={{ iframe: Frame, headerActions: NoActions }}
         />

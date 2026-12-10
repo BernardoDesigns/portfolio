@@ -6,11 +6,11 @@ import { getPublicCaseStudy } from "../../content/repo";
 import { toEditorData } from "../../puck/editor-data";
 
 const cookie = vi.hoisted(() => ({ value: undefined as string | undefined }));
-vi.mock("next/cache", () => ({ io: async () => {} }));
+vi.mock("next/cache", () => ({ io: async () => {}, cacheLife: () => {} }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => (cookie.value ? { value: cookie.value } : undefined) }),
 }));
-const { saveDraft, discardDraft } = await import("../actions");
+const { saveDraft, discardDraft, checkPublish } = await import("../actions");
 const { issueSession } = await import("../../auth/tokens");
 const { getStores } = await import("../../stores");
 
@@ -74,6 +74,52 @@ describe("saveDraft", () => {
   it("refuses a bad slug without touching the store", async () => {
     expect(await saveDraft("../etc", data, null)).toMatchObject({ ok: false, error: expect.any(String) });
     expect(await getStores().drafts.list()).toEqual([]);
+  });
+
+  it("keeps the baseSha it's given with the draft, and stores none for a study never published", async () => {
+    const sha = (await getStores().published.read(slug))!.sha;
+    await saveDraft(slug, data, null, false, sha);
+    expect((await getStores().drafts.load(slug))!.doc.baseSha).toBe(sha);
+    await saveDraft("never-published", data, null);
+    expect((await getStores().drafts.load("never-published"))!.doc).not.toHaveProperty("baseSha");
+  });
+
+  it("refuses a baseSha that isn't a git sha", async () => {
+    expect(await saveDraft(slug, data, null, false, "main")).toMatchObject({ ok: false, error: expect.stringContaining("baseSha") });
+  });
+});
+
+describe("checkPublish", () => {
+  beforeEach(() => {
+    vi.stubEnv("VIMEO_OEMBED_FAKE", "1");
+    vi.stubEnv("VERCEL_ENV", "");
+  });
+
+  it("passes the stored draft when every check does", async () => {
+    const saved = (await saveDraft(slug, data, null)) as { etag: string };
+    expect(await checkPublish(slug, saved.etag)).toEqual({ ok: true });
+  });
+
+  it("lists what fails, naming the block", async () => {
+    const saved = (await saveDraft(slug, { ...data, root: { props: { ...data.root.props, title: "" } } }, null)) as { etag: string };
+    expect(await checkPublish(slug, saved.etag)).toEqual({ ok: false, problems: ["root.props.title is required"] });
+  });
+
+  it("is a conflict when the stored draft isn't the one this tab saved, or there is none", async () => {
+    const first = (await saveDraft(slug, data, null)) as { etag: string };
+    await saveDraft(slug, { ...data, root: { props: { ...data.root.props, title: "Other tab" } } }, first.etag);
+    expect(await checkPublish(slug, first.etag)).toEqual({ ok: false, conflict: true });
+    expect(await checkPublish("never-published", null)).toEqual({ ok: false, conflict: true });
+  });
+
+  it("says a stored draft that can't be read can't be published, rather than failing", async () => {
+    await fs.writeFile(path.join(process.env.STORE_FS_DRAFTS_DIR!, `${slug}.json`), "{ not json");
+    expect(await checkPublish(slug, null)).toEqual({ ok: false, problems: [expect.stringContaining("can't be read")] });
+  });
+
+  it("refuses without a session", async () => {
+    cookie.value = undefined;
+    await expect(checkPublish(slug, null)).rejects.toThrow("Unauthorized");
   });
 });
 

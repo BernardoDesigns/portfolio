@@ -1,6 +1,6 @@
 import { editorResponse } from "@/lib/auth/gate";
 import { MAX_UPLOAD_BYTES, MediaError, processImage, tooBig } from "@/lib/media/image";
-import { getStores, isSlug } from "@/lib/stores";
+import { getDraftStores, isSlug } from "@/lib/stores";
 
 /**
  * An image from the editor: form fields `slug` and `file`. Answers { src, width, height } for the content, where src
@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   try {
     if (file.size > MAX_UPLOAD_BYTES) throw tooBig(file.size);
     const image = await processImage(Buffer.from(await file.arrayBuffer()));
-    await getStores().media.put(slug, image.name, image.bytes);
+    await getDraftStores().media.put(slug, image.name, image.bytes);
     return Response.json({ src: `/media/${slug}/${image.name}`, width: image.width, height: image.height });
   } catch (error) {
     if (error instanceof MediaError) return Response.json({ error: error.message }, { status: error.status });

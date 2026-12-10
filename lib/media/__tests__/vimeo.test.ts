@@ -106,12 +106,14 @@ describe("GET /api/edit/vimeo", () => {
 });
 
 describe("public pages never call Vimeo", () => {
-  it("nothing outside the editor's route imports lib/media/vimeo", () => {
+  it("only the editor's route and the publish checks import lib/media/vimeo, and only the editor's actions run those checks", () => {
     const root = path.resolve(import.meta.dirname, "../../..");
     const files = ["app", "components", "lib"].flatMap((dir) =>
       fs.readdirSync(path.join(root, dir), { recursive: true, encoding: "utf8" }).map((f) => path.join(dir, f)),
     );
-    const importers = files.filter((f) => /\.tsx?$/.test(f) && !f.includes("__tests__") && /(media\/|\.\/)vimeo["']/.test(fs.readFileSync(path.join(root, f), "utf8")));
-    expect(importers).toEqual(["app/api/edit/vimeo/route.ts"]);
+    const importersOf = (module: RegExp) =>
+      files.filter((f) => /\.tsx?$/.test(f) && !f.includes("__tests__") && module.test(fs.readFileSync(path.join(root, f), "utf8")));
+    expect(importersOf(/(media\/|\.\/)vimeo["']/)).toEqual(["app/api/edit/vimeo/route.ts", "lib/content/publish-checks.ts"]);
+    expect(importersOf(/publish-checks["']/)).toEqual(["lib/edit/actions.ts"]);
   });
 });
