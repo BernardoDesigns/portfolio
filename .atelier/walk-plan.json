@@ -1,0 +1,7 @@
+{
+  "slug": "foundations",
+  "baseUrl": "http://localhost:6006",
+  "start": "/iframe.html?id=themeswitch--default&viewMode=story",
+  "task": "Switch the site to the dark look.",
+  "doneWhen": { "all": ["Theme: dark"] }
+}

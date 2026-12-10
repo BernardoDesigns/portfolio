@@ -6,10 +6,6 @@ S4, the theme switch and the first real use of the 320ms curve: Bernardo starts 
 
 ## Owed
 
-- S4 owes a `::selection` rule: Ink ground with Poured grey text, swapped in dark.
-- S4 owes SPEC criteria for the `.slab` class and for the Tokens page Rules section.
-- S4 owes the Storybook decorator setting the theme and fonts before first paint, not after (S3 finding 2).
-- S4 owes removing or justifying the harness-only `dark` class in `.storybook/preview.tsx` (S3 finding 3).
 - The grain ticket owes the real tile: the stand-in noise stays until Bernardo sends the sketchbook scan.
 
 ## Decisions
@@ -19,6 +15,7 @@ S4, the theme switch and the first real use of the 320ms curve: Bernardo starts 
 - 2026-12-10: Archivo and JetBrains Mono ship as variable Latin woff2 files, limited by font-weight ranges 400-600 and 400-700.
 - 2026-12-10: New specs go in `docs/specs/`, one file per slug. The root `SPEC.md` is the cms lane's.
 - 2026-12-10: Site owns `tests/site/`, which checks only site-lane files. Everything else under `tests/` and `e2e/` stays cms.
+- 2026-12-10: The size factor for estimates is 1.0, from S3 (190 estimated, 183 actual), in place of the motion-lab 1.88. Later sessions use 1.0 until five PRs give a median.
 - 2026-12-10: Storybook stories may use fixture data. The "no sample data" Never applies to the public site only.
 
 ## Splits

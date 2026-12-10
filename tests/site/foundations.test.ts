@@ -1,0 +1,192 @@
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { IndexList } from "../../components/IndexRow";
+import { SlabHeading } from "../../components/SlabHeading";
+import { SocialRow } from "../../components/SocialRow";
+import { setTheme } from "../../components/theme";
+import { siteConfig } from "../../app/(site)/site-config";
+
+const root = path.resolve(__dirname, "../..");
+const read = (file: string) => readFileSync(path.join(root, file), "utf8");
+const css = read("app/globals.css");
+
+function filesUnder(dir: string): string[] {
+  return readdirSync(path.join(root, dir)).flatMap((name) => {
+    const rel = path.join(dir, name);
+    return statSync(path.join(root, rel)).isDirectory() ? filesUnder(rel) : [rel];
+  });
+}
+const sources = ["app", "components", "stories"].flatMap(filesUnder).filter((f) => /\.(css|tsx?)$/.test(f));
+// Every rule whose selector ends with this one, joined.
+const block = (selector: string) =>
+  (css.match(new RegExp(`${selector.replace(/[.[\]()]/g, "\\$&")}\\s*{[^}]*}`, "g")) ?? []).join("\n");
+
+describe("slab", () => {
+  it("is a 6px top rule in the foreground color, full width, traded in dark", () => {
+    expect(block(".slab")).toMatch(/border-top: var\(--rule-slab\) solid var\(--fg\);/);
+    expect(css).toMatch(/--rule-slab: 6px;/);
+    expect(css).toMatch(/\[data-theme="dark"\]\s*{[^}]*--fg: var\(--color-poured\)/);
+  });
+
+  it("renders as h1, h2 or h3 with the same classes, and takes a larger size only by prop", () => {
+    const html = (as: "h1" | "h2" | "h3", size?: string) => {
+      const props = { as, size, children: "Work" };
+      return renderToStaticMarkup(createElement(SlabHeading, props));
+    };
+    expect(html("h1")).toBe('<h1 class="slab slab-heading">Work</h1>');
+    expect(html("h3")).toBe('<h3 class="slab slab-heading">Work</h3>');
+    expect(html("h2", "var(--type-mast-min)")).toContain("--slab-heading-size:var(--type-mast-min)");
+    expect(block(".slab-heading")).toMatch(/font-size: var\(--slab-heading-size, var\(--type-heading-min\)\);[\s\S]*line-height: var\(--leading-mast\);/);
+  });
+
+  it("shows a footer story with the slab and one line of mono text, and builds no footer component", () => {
+    expect(read("stories/SlabHeading.stories.tsx")).toMatch(/<footer className="slab[^"]*font-mono/);
+    expect(filesUnder("components").filter((f) => /footer/i.test(f))).toEqual([]);
+  });
+
+  it("shows the slab, outline and divider rules on the Tokens page", () => {
+    const story = read("stories/Tokens.stories.tsx");
+    for (const text of ["Slab, 6px", "Outline, 2px", "Divider, 1px"]) expect(story).toContain(text);
+  });
+});
+
+describe("index row", () => {
+  const rows = [
+    { title: "Atlas", year: 2024, href: "/work/a" },
+    { title: "Field notes", year: 2023, href: "/work/b" },
+  ];
+
+  it("numbers rows from their position in two digits, and renders nothing with no rows", () => {
+    const html = renderToStaticMarkup(createElement(IndexList, { rows }));
+    expect(html).toContain(">01<");
+    expect(html).toContain(">02<");
+    expect(html.match(/class="slab index-row"/g)).toHaveLength(2);
+    expect(renderToStaticMarkup(createElement(IndexList, { rows: [] }))).toBe("");
+  });
+
+  it("sizes number and title at clamp(36px, 6vw, 96px) and the year at 12 to 16px, line height 1", () => {
+    expect(css).toMatch(/--type-index: clamp\(36px, 6vw, 96px\);/);
+    expect(block(".index-row")).toMatch(/font-size: var\(--type-index\);[\s\S]*line-height: var\(--leading-row\);/);
+    expect(block(".index-year")).toMatch(/clamp\(var\(--type-mono-min\), 1\.5vw, var\(--type-mono-max\)\)/);
+    expect(block(".index-list")).toMatch(/border-bottom: var\(--rule-slab\) solid var\(--fg\)/);
+  });
+
+  it("fills from the bottom edge on hover and focus in the token duration and curve, none when reduced", () => {
+    expect(block(".index-row::before")).toMatch(/transform: scaleY\(0\);[\s\S]*transform-origin: bottom;[\s\S]*var\(--duration-pour\) var\(--ease-pour\)/);
+    expect(css).toMatch(/\.index-row:is\(:hover, :focus-visible\)::before\s*{\s*transform: scaleY\(1\);/);
+    expect(css).toMatch(/\.index-row:is\(:hover, :focus-visible\)\s*{\s*color: var\(--ground\);/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*{[^}]*\.index-row::before[^}]*transition: none;/);
+  });
+
+  it("is a plain link: no View Transition and no lift", () => {
+    expect(sources.filter((f) => /view-transition|startViewTransition|viewTransition/i.test(read(f)))).toEqual([]);
+  });
+});
+
+describe("icon controls", () => {
+  it("trades the two colors on hover with no transition, and sizes the targets at 44px", () => {
+    expect(css).toMatch(/\.btn:hover,\s*\.icon-link:hover\s*{[^}]*background: var\(--fg\);[^}]*color: var\(--ground\);/);
+    expect(block(".icon-link:hover")).not.toMatch(/transition/);
+    expect(block(".icon-link")).toMatch(/width: 44px;/);
+    expect(css).toMatch(/\.btn,\s*\.icon-link\s*{[^}]*min-height: 44px;/);
+  });
+
+  it("keeps URLs and addresses in the site config only", () => {
+    const config = siteConfig.social;
+    expect(config.map((e) => e.href)).toEqual([
+      "https://github.com/BernardoDesigns",
+      "https://www.linkedin.com/in/bellwetherdesigns/",
+      "mailto:hello@bellwetherdesigns.io",
+    ]);
+    expect(config.map((e) => e.network)).not.toContain("x");
+    const holders = filesUnder("components").filter((f) => /https?:\/\/|mailto:|@[\w-]+\.\w{2,}/.test(read(f)));
+    expect(holders).toEqual([]);
+  });
+
+  it("renders one link per entry in order, named for the network, none for no entries", () => {
+    const html = renderToStaticMarkup(createElement(SocialRow, { entries: siteConfig.social }));
+    expect([...html.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1])).toEqual(["GitHub", "LinkedIn", "Email"]);
+    expect(html).toContain('href="mailto:hello@bellwetherdesigns.io"');
+    expect(html).not.toMatch(/target=/);
+    expect(renderToStaticMarkup(createElement(SocialRow, { entries: [] }))).toBe("");
+  });
+
+  it("draws four glyphs with a 1.5px stroke, no fill, currentColor, hidden from screen readers", () => {
+    const icons = read("components/icons.tsx");
+    expect(icons).toMatch(/viewBox="0 0 24 24"[\s\S]*fill="none"[\s\S]*stroke="currentColor"[\s\S]*strokeWidth="1\.5"[\s\S]*aria-hidden="true"/);
+    for (const name of ["LinkedInGlyph", "GitHubGlyph", "XGlyph", "EmailGlyph"]) expect(icons).toContain(`export const ${name}`);
+  });
+});
+
+describe("theme switch", () => {
+  it("sets data-theme and saves the choice", () => {
+    const attrs: Record<string, string> = {};
+    const saved: Record<string, string> = {};
+    setTheme("dark", { setAttribute: (k, v) => void (attrs[k] = v) }, () => ({ setItem: (k, v) => void (saved[k] = v) }));
+    expect(attrs).toEqual({ "data-theme": "dark" });
+    expect(saved).toEqual({ theme: "dark" });
+  });
+
+  it("still sets the theme and throws nothing when storage is blocked", () => {
+    const attrs: Record<string, string> = {};
+    const blocked = () => {
+      throw new Error("blocked");
+    };
+    expect(() => setTheme("light", { setAttribute: (k, v) => void (attrs[k] = v) }, blocked)).not.toThrow();
+    expect(attrs).toEqual({ "data-theme": "light" });
+  });
+
+  it("puts the moon at the right end from CSS alone, for a saved choice and for the OS setting", () => {
+    expect(css).toMatch(/\[data-theme="dark"\]\s*{[^}]*--moon-shift: 1;/);
+    expect(css).toMatch(/\[data-theme="light"\]\s*{[^}]*--moon-shift: 0;/);
+    expect(css).toMatch(/:root:not\(\[data-theme\]\)\s*{[^}]*--moon-shift: 1;/);
+    expect(block(".moon-light")).toMatch(/translateX\(calc\(var\(--moon-shift\) \* 15px\)\)/);
+    expect(block(".moon-dark")).toMatch(/translateX\(calc\(\(var\(--moon-shift\) - 1\) \* 15px\)\)/);
+    expect(css).toMatch(/\.moon-dark\s*{\s*transition:\s*none;/);
+  });
+
+  it("is a switch named Dark theme in a 44 by 44px hit area around a 34 by 19px pill", () => {
+    const src = read("components/ThemeSwitch.tsx");
+    expect(src).toMatch(/role="switch"/);
+    expect(src).toMatch(/aria-label="Dark theme"/);
+    expect(src).toMatch(/width="34" height="19"/);
+    expect(block(".theme-switch")).toMatch(/width: 44px;\s*height: 44px;/);
+  });
+});
+
+describe("carry-overs", () => {
+  it("shows selected text in the two colors", () => {
+    expect(block("::selection")).toMatch(/background: var\(--fg\);\s*color: var\(--ground\);/);
+  });
+
+  it("sets the theme and font classes in the decorator body, not in an effect", () => {
+    const preview = read(".storybook/preview.tsx");
+    expect(preview).not.toMatch(/useEffect|useLayoutEffect/);
+    expect(preview).toMatch(/root\.setAttribute\("data-theme", globals\.theme\)/);
+    expect(preview).toMatch(/root\.classList\.add\(\.\.\.fontVariables/);
+  });
+
+  it("keeps the dark class as a documented harness shim that nothing else reads", () => {
+    const preview = read(".storybook/preview.tsx");
+    expect(preview).toMatch(/root\.classList\.toggle\("dark"/);
+    expect(preview).toMatch(/render README \(Theme on\s+\/\/ Storybook frames, parameters\.harness\.theme\)/);
+    const readers = sources.filter((f) => /\.dark\b|\bdark:|classList\.(contains|add|toggle)\(\s*["']dark|classList\.contains|className=[^>]*["' ]dark["' ]/.test(read(f)));
+    expect(readers).toEqual([]);
+  });
+
+  it("uses only the two tokens for any transition or animation duration and curve", () => {
+    const declared = sources.flatMap((f) =>
+      [...read(f).matchAll(/\b(transition|animation)(?:-duration|-timing-function)?\s*:\s*([^;}]+)/g)].map((m) => `${f}: ${m[2]}`),
+    );
+    expect(declared.length).toBeGreaterThan(0);
+    const loose = declared.filter((d) => {
+      const value = d.split(": ").slice(1).join(": ").replace(/var\(--(duration|ease)-pour\)/g, "");
+      return /\d+m?s\b|cubic-bezier|\bease\b|ease-|\blinear\b|\bsteps\(/.test(value);
+    });
+    expect(loose).toEqual([]);
+    expect(sources.filter((f) => /@keyframes|\b(?:duration|delay|ease)-\d|\bduration-\[|\bease-\[|animate-/.test(read(f)))).toEqual([]);
+  });
+});
