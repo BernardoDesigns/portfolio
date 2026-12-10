@@ -36,8 +36,8 @@
 - Verdict:
 
 ## A6
-- Choice: A link mark renders `<a href>` with only the `href`, no `target` or `rel`, and no check on the URL.
-- Why: URL rules are slice 2, out of scope here. Until then a `javascript:` link in rich text would render as written. Noticed, not done.
+- Choice: A link mark renders `<a href>` with only the `href`, no `target` or `rel`, and no URL check of its own.
+- Why: Updated after the slice 2 merge (717d9ae): `lib/content/schema.ts` now validates every mark href at load time (`safeUrl`), so an unsafe link fails the content load before it reaches the renderer. The renderer relies on that and adds nothing.
 - Kind: unspecified
 - Where: lib/puck/rich-text.tsx
 - Verdict:
@@ -57,8 +57,8 @@
 - Verdict:
 
 ## A9
-- Choice: Criterion 10 (HTTP 404 for `/work/no-such-case-study` on `next start`) is not proven. The build output shows a prerendered fallback shell for `/work/[slug]` (`.next/server/app/work/[slug].meta`: status 200, `isFallback: true`), and the Next docs (file-conventions/loading.md, Status codes) say that with Cache Components the shell is sent first and starts the response with 200, so `notFound()` may stream a 404 page under a 200 status with a noindex tag.
-- Why: No server may be started in this session. It needs a check on `next start` before the PR is trusted. If it answers 200, the plan changes (this is the slice's named risk).
+- Choice: Superseded by the SPEC edit to criterion 10. The pass-1 finding stands: the page's `notFound()` alone runs after the prerendered shell (`.next/server/app/work/[slug].meta`: status 200, `isFallback: true`), so the status can stay 200. `proxy.ts` now answers before rendering. The page keeps `notFound()` as the second line of defence.
+- Why: Whether the proxy gives a real 404 is only proven once the owner rebuilds and restarts `next start`; this pass did not run a build.
 - Kind: unspecified
 - Where: app/(site)/work/[slug]/page.tsx
 - Verdict:
@@ -82,4 +82,25 @@
 - Why: It is the package's notice, not part of the SPEC. The owner may want to know it appears in build logs.
 - Kind: unspecified
 - Where: node_modules/@puckeditor/core
+- Verdict:
+
+## A13
+- Choice: For a non-public slug the proxy rewrites to `/404`, a path no route matches, instead of returning a bare `new NextResponse(null, { status: 404 })`.
+- Why: The docs (proxy.md, "Producing a response") support both. A rewrite to an unmatched path should make Next serve its own not-found page with status 404, so a person sees a page, not a blank body. Not yet verified: it needs the rebuilt server. If it answers anything but 404, switch to the bare 404 response.
+- Kind: unspecified
+- Where: proxy.ts
+- Verdict:
+
+## A14
+- Choice: `proxy.ts` reads the public slugs through `lib/content/repo.ts` (filesystem reads at request time), although the docs say Proxy should not rely on shared modules or globals.
+- Why: The SPEC says the check uses the public slug list. File access from the proxy is only verified locally on `next start`, and still has to be checked on the first Vercel preview.
+- Kind: unspecified
+- Where: proxy.ts
+- Verdict:
+
+## A15
+- Choice: The proxy test lives at `lib/__tests__/proxy.test.ts` and imports `../../proxy`, so `vitest.config.mts` is not widened. It checks the decision (matcher, public slug passes, unknown or escaped slug is rewritten), not an HTTP status.
+- Why: Vitest only includes `lib/**/*.test.ts`. The real status needs the server.
+- Kind: unspecified
+- Where: lib/__tests__/proxy.test.ts
 - Verdict:
