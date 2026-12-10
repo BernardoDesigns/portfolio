@@ -12,7 +12,9 @@ import { Quote } from "../../../components/blocks/Quote";
 import { Spacer } from "../../../components/blocks/Spacer";
 import { parseCaseStudy, type BlockProps, type BlockType, type CaseStudy } from "../../content/schema";
 
-const html = <P extends object>(component: FunctionComponent<P>, props: P) => renderToStaticMarkup(createElement(component, props));
+// Class attributes are the site lane's styling hooks (S5 on); these tests check structure only.
+const html = <P extends object>(component: FunctionComponent<P>, props: P) =>
+  renderToStaticMarkup(createElement(component, props)).replace(/ class="[^"]*"/g, "");
 
 const shot = (name: string) => ({ src: `/samples/${name}.png`, alt: `Alt for ${name}`, width: 1200, height: 800 });
 const img = (name: string) =>
