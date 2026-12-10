@@ -1,0 +1,72 @@
+import { createHash } from "node:crypto";
+import { ContentError, parseCaseStudy, type CaseStudy } from "../content/schema";
+
+/** A draft as stored: the doc, and the etag a later save or delete can pass as ifMatch. */
+export interface Draft {
+  doc: CaseStudy;
+  etag: string;
+}
+
+export interface DraftStore {
+  load(slug: string): Promise<Draft | null>;
+  /** Validates at the draft bar. With ifMatch, throws DraftConflictError when the stored draft has moved on. */
+  save(slug: string, doc: unknown, options?: { ifMatch?: string }): Promise<{ etag: string }>;
+  list(): Promise<{ slug: string; etag: string }[]>;
+  /** Deleting a draft that isn't there is fine. With ifMatch, throws DraftConflictError when it has moved on. */
+  delete(slug: string, options?: { ifMatch?: string }): Promise<void>;
+}
+
+/** A published case study and its git blob sha: the baseSha publish compares against (C8). */
+export interface Published {
+  doc: CaseStudy;
+  sha: string;
+}
+
+/** Read-only until C8 adds commit. */
+export interface PublishedStore {
+  read(slug: string): Promise<Published | null>;
+  list(): Promise<string[]>;
+}
+
+export class DraftConflictError extends Error {
+  override name = "DraftConflictError";
+  constructor(slug: string) {
+    super(`${slug}: the draft changed since it was loaded`);
+  }
+}
+
+export const isSlug = (value: string) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
+
+/** Every adapter calls this before it builds a path or key from a slug, so none can be walked out of its folder. */
+export function checkSlug(slug: string): string {
+  if (!isSlug(slug)) throw new ContentError(`"${slug}" is not a valid slug`);
+  return slug;
+}
+
+/** Slugs from a folder listing: <slug>.json files only. A stray file (hand-made, or not ours) is skipped, not fatal. */
+export const slugsIn = (names: string[]) =>
+  names.filter((name) => name.endsWith(".json")).map((name) => name.slice(0, -".json".length)).filter(isSlug).sort();
+
+/** Parses a draft at the draft bar and checks it belongs to this slug. */
+export function parseDraft(slug: string, raw: unknown, source: string): CaseStudy {
+  checkSlug(slug);
+  const doc = parseCaseStudy(raw, { mode: "draft", source });
+  if (doc.slug !== slug) throw new ContentError(`${source} slug: must be "${slug}" (got "${doc.slug}")`);
+  return doc;
+}
+
+/** Parses a published case study at the publish bar and checks it belongs to this slug. */
+export function parsePublished(slug: string, raw: unknown, source: string): CaseStudy {
+  checkSlug(slug);
+  const doc = parseCaseStudy(raw, { mode: "publish", source });
+  if (doc.slug !== slug) throw new ContentError(`${source} slug: must be "${slug}" (got "${doc.slug}")`);
+  return doc;
+}
+
+/** The sha GitHub reports for a file: sha1 of "blob <bytes>\0" plus the bytes. */
+export function gitBlobSha(bytes: Buffer): string {
+  return createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
+}
+
+/** Drafts are stored as formatted JSON, the same bytes in every adapter. */
+export const serialize = (doc: CaseStudy) => `${JSON.stringify(doc, null, 2)}\n`;
