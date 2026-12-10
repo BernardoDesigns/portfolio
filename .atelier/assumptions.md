@@ -22,14 +22,14 @@
 - Verdict:
 
 ## A4
-- Choice: Token names the SPEC did not name: `--rule-slab`, `--rule-outline`, `--rule-divider`, `--duration-pour`, `--ease-pour`, `--seam-count`, `--color-seam`, `--type-*-min/max`, `--leading-*`, `--grain-*`. The type scale is min and max tokens, not clamp ramps.
+- Choice: (`--seam-count` is now `--seam-columns`, see A25.) Token names the SPEC did not name: `--rule-slab`, `--rule-outline`, `--rule-divider`, `--duration-pour`, `--ease-pour`, `--seam-columns`, `--color-seam`, `--type-*-min/max`, `--leading-*`, `--grain-*`. The type scale is min and max tokens, not clamp ramps.
 - Why: the direction gives limits, not slopes, and inventing a fluid slope would be a new value.
 - Kind: unspecified
 - Where: app/globals.css
 - Verdict:
 
 ## A5
-- Choice: `.seam` draws 12 equal columns with one 1px seam on each column's left edge, so the last column's right edge has no line.
+- Choice: (Superseded by A25: the owner chose 13 seams, both edges closed.) First build: `.seam` drew 12 equal columns with one 1px seam on each column's left edge, so the last column's right edge had no line.
 - Why: criterion 7 says 12 equal columns. The direction says 12 lines dividing the width and every image starts and ends on a seam, which would need 13 lines for 12 columns or 11 columns for 12 lines. Noticed, not resolved: the owner should say which one.
 - Kind: unspecified
 - Where: app/globals.css (.seam)
@@ -57,7 +57,7 @@
 - Verdict:
 
 ## A9
-- Choice: Fonts come from `next/font/google` with `weight` arrays, `style: "normal"`, subset `latin`, no `axes` (so Archivo stays at regular width). The Next build writes 12 woff2 files, because next/font emits the latin, latin-ext and vietnamese subsets of each face. No request goes to another host from the built site.
+- Choice: (Superseded by A10: fonts are committed files through `next/font/local`.) First build: fonts came from `next/font/google` with `weight` arrays, `style: "normal"`, subset `latin`, no `axes` (so Archivo stays at regular width). The Next build writes 12 woff2 files, because next/font emits the latin, latin-ext and vietnamese subsets of each face. No request goes to another host from the built site.
 - Why: criterion 10 lists weights and styles, not subsets. Only `latin` is listed so only that subset is preloaded.
 - Kind: unspecified
 - Where: app/fonts.ts

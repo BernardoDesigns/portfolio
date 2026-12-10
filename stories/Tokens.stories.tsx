@@ -47,7 +47,7 @@ function TokensPage({ theme, grain }: { theme: string; grain: string }) {
           Type
         </h2>
         <p className={`${label} mt-4 font-bold`}>Anton, 400, smallest and largest</p>
-        <p className="font-display uppercase" style={titleSize}>
+        <p className="mt-3 font-display uppercase" style={titleSize}>
           Heading size
         </p>
         <p className="mt-4 font-display uppercase" style={stackedSize}>
@@ -55,10 +55,10 @@ function TokensPage({ theme, grain }: { theme: string; grain: string }) {
           <br />
           statement
         </p>
-        <p className="mt-6 font-display uppercase" style={{ fontSize: "var(--type-mast-max)", lineHeight: "var(--leading-mast)" }}>
+        <p className="mt-10 font-display uppercase" style={{ fontSize: "var(--type-mast-max)", lineHeight: "var(--leading-mast)" }}>
           AB
         </p>
-        <p className={`${label} mt-4 font-bold`}>Archivo, 400 and 600, smallest and largest</p>
+        <p className={`${label} mt-10 font-bold`}>Archivo, 400 and 600, smallest and largest</p>
         <p className="font-sans" style={{ fontSize: "var(--type-body-min)" }}>
           Body smallest, <strong className="font-semibold">emphasis</strong>
         </p>

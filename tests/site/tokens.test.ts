@@ -52,6 +52,7 @@ describe("tokens and theme", () => {
     expect(hits(`<svg fill="rgb(1,2,3)" />`)).toBe(1);
     expect(hits(`<p className="bg-ground text-fg bg-transparent border-current">x</p>`)).toBe(0);
     expect(hits(`<p className="text-fg">Poured grey #D8D7D1</p>`)).toBe(0);
+    expect(hits(`const a: Array<string> = []; const fill = "red"; const b = 1 < 2;`)).toBe(1);
     expect(findLiteralColors(`a { border: 1px solid red; }`, true)).toHaveLength(1);
     expect(findLiteralColors(`a { color: color-mix(in srgb, var(--fg) 9%, transparent); }`, true)).toHaveLength(0);
   });

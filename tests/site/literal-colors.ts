@@ -20,8 +20,10 @@ const patterns = [
 const cssValue = new RegExp(`:[^;{}]*(?<![\\w-])(?:${named})(?![\\w-])`, "i");
 
 export function findLiteralColors(source: string, isCss: boolean, skip?: RegExp): string[] {
-  // Visible label text between tags (a swatch caption) is not styling.
-  const text = isCss ? source : source.replace(/>([^<>{}]*)</g, "><");
+  // Visible label text between tags (a swatch caption) is not styling. Text
+  // holding = ; ( ) or a quote is code after a generic or a comparison, so it
+  // stays in the scan.
+  const text = isCss ? source : source.replace(/>([^<>{}=;()"'`]*)</g, "><");
   const hits: string[] = [];
   text
     .replace(/\/\*[\s\S]*?\*\//g, "")
