@@ -1,0 +1,31 @@
+import { defineConfig } from "@playwright/test";
+
+/**
+ * The edit gate, end to end, against a production build. The password and secret here are throwaway values for this
+ * run only: EDIT_TEST_PASSWORD is ignored wherever VERCEL_ENV is preview or production.
+ */
+export const TEST_PASSWORD = "e2e-gate-password";
+
+export default defineConfig({
+  testDir: ".",
+  testMatch: "*.e2e.ts",
+  forbidOnly: true,
+  retries: 0,
+  reporter: "list",
+  timeout: 60_000,
+  use: { browserName: "chromium", baseURL: "http://localhost:3200" },
+  webServer: {
+    command: "npm run build && npm run start",
+    cwd: "../..",
+    url: "http://localhost:3200",
+    env: {
+      PORT: "3200",
+      EDIT_TEST_PASSWORD: TEST_PASSWORD,
+      EDIT_SESSION_SECRET: "e2e-only-secret-not-used-anywhere-else",
+      EDIT_PASSWORD_HASH: "",
+      VERCEL_ENV: "",
+    },
+    reuseExistingServer: false,
+    timeout: 240_000,
+  },
+});

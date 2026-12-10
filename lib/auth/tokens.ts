@@ -1,0 +1,64 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+export const SESSION_COOKIE = "edit_session";
+export const THROTTLE_COOKIE = "edit_throttle";
+export const SESSION_SECONDS = 12 * 60 * 60;
+export const MIN_DELAY_MS = 500;
+const MAX_STEP_MS = 30_000;
+
+type Env = Record<string, string | undefined>;
+let warned = false;
+
+/** The HMAC key, or undefined when it's missing or too short: then nothing verifies and nothing is issued. */
+function secret(env: Env): string | undefined {
+  const value = env.EDIT_SESSION_SECRET;
+  if (value && value.length >= 32) return value;
+  if (!warned) console.error("Edit gate closed: EDIT_SESSION_SECRET is missing or shorter than 32 characters.");
+  warned = true;
+}
+
+/** The purpose is signed with the value, so a throttle token can never pass as a session. */
+const sign = (key: string, purpose: string, value: string) =>
+  createHmac("sha256", key).update(`${purpose}|${value}`).digest("base64url");
+
+function issue(purpose: string, value: string, env: Env): string | undefined {
+  const key = secret(env);
+  return key && `${value}.${sign(key, purpose, value)}`;
+}
+
+function open(purpose: string, token: string | undefined, env: Env): string | undefined {
+  const key = secret(env);
+  const dot = token?.lastIndexOf(".") ?? -1;
+  if (!key || !token || dot < 1) return;
+  const value = token.slice(0, dot);
+  const given = Buffer.from(token.slice(dot + 1));
+  const expected = Buffer.from(sign(key, purpose, value));
+  if (given.length === expected.length && timingSafeEqual(given, expected)) return value;
+}
+
+/** A session token: its expiry (unix seconds), signed. */
+export function issueSession(now = Date.now(), env: Env = process.env): string | undefined {
+  return issue("session", String(Math.floor(now / 1000) + SESSION_SECONDS), env);
+}
+
+/** The session's expiry in unix seconds, or undefined when the token is missing, forged or expired. */
+export function sessionExpiry(token: string | undefined, now = Date.now(), env: Env = process.env): number | undefined {
+  const expires = Number(open("session", token, env));
+  if (Number.isInteger(expires) && expires * 1000 > now) return expires;
+}
+
+export function issueThrottle(failures: number, env: Env = process.env): string | undefined {
+  return issue("throttle", String(failures), env);
+}
+
+/** Wrong tries so far. A missing or forged cookie reads as none: dropping it is always possible anyway. */
+export function readThrottle(token: string | undefined, env: Env = process.env): number {
+  const failures = Number(open("throttle", token, env));
+  return Number.isInteger(failures) && failures > 0 ? failures : 0;
+}
+
+/** The fixed floor, plus 1s, 2s, 4s… for the wrong tries before this one, capped at 30s. */
+export function delayFor(failures: number): number {
+  const step = failures > 0 ? Math.min(1000 * 2 ** Math.min(failures - 1, 15), MAX_STEP_MS) : 0;
+  return MIN_DELAY_MS + step;
+}

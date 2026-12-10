@@ -1,18 +1,35 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { SESSION_COOKIE, sessionExpiry } from "./lib/auth/tokens";
 import { listPublicSlugs } from "./lib/content/repo";
 
 /** Published content only changes with a new build and deploy, so the slugs are read once per server process. */
 let publicSlugs: Set<string> | undefined;
 
+export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  if (pathname.startsWith("/work/")) return work(pathname, request);
+  return gate(pathname, request);
+}
+
 /**
  * With Cache Components a check inside the page runs after the prerendered shell is sent, so the status stays 200.
  * Answering here, before any rendering, is what gives a hidden or unknown slug a real 404.
  */
-export function proxy(request: NextRequest) {
+function work(pathname: string, request: NextRequest) {
   publicSlugs ??= new Set(listPublicSlugs());
-  if (publicSlugs.has(request.nextUrl.pathname.split("/")[2])) return NextResponse.next();
+  if (publicSlugs.has(pathname.split("/")[2])) return NextResponse.next();
   // The status is explicit: Vercel serves the prerendered /404 as a static file with 200 (next start gave 404).
   return NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
 }
 
-export const config = { matcher: "/work/:slug" };
+/** The first line of defence for /edit and /api/edit*. Every action and edit route checks again on its own. */
+function gate(pathname: string, request: NextRequest) {
+  if (pathname === "/edit/sign-in" || sessionExpiry(request.cookies.get(SESSION_COOKIE)?.value)) {
+    return NextResponse.next();
+  }
+  // A fetch from the editor can't use an HTML sign-in page, so the API gets a plain 401.
+  if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  return NextResponse.redirect(new URL("/edit/sign-in", request.url));
+}
+
+export const config = { matcher: ["/work/:slug", "/edit", "/edit/:path*", "/api/edit(.*)"] };

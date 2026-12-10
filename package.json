@@ -11,7 +11,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "postbuild": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON lib/checks/check-public-bundles.ts"
+    "postbuild": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON lib/checks/check-public-bundles.ts",
+    "hash-password": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON lib/auth/hash-password.ts",
+    "e2e:gate": "playwright test --config e2e/gate/playwright.config.ts"
   },
   "dependencies": {
     "@puckeditor/core": "0.24.2",
