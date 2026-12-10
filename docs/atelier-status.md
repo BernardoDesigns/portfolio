@@ -2,7 +2,19 @@
 
 ## Next
 
-The next site ticket is Bernardo's to name, and he starts it in the site window. The cms window can now make Quote's attribution and role inline fields in `lib/puck/config.tsx`.
+Site, parked 2026-12-10: S6 (blocks part 2) is built and sits in draft PR #32 on `build/blocks-2`. Pass 3 is done, the Critic's verdict is pass and CI is green. What is left is Bernardo's hand check, then `/wrap`, then the merge. The build session is still open.
+
+Hand checks for S6, before the merge:
+
+- Storybook (`npm run storybook`): Video, BeforeAfter, Quote and WorkList stories in both themes.
+- The slider drag with a real pointer, including the grabbing cursor when the pointer leaves the box. The harness cannot film Storybook, so the drag was never filmed.
+- The loop story in a real browser: plays on scroll-in, pauses out of view, the pause sticks, poster only under reduced motion. The harness never saw the loop play.
+- The Vercel preview: `/work/sample-field-notes` for the player video and the slider, `/work` for the title and year separator.
+- At 1280x800 the Before and After labels sit below the fold. Decide whether the 12-column box is too tall on a laptop.
+
+Notes for `/wrap`: assumption A16 in `.atelier/assumptions.md` is stale, because PR #31 loosened the cms test. The stash "blocks-1 leftovers" holds the blocks-1 `.atelier/` files and is kept, not dropped.
+
+After S6 the next site ticket is Bernardo's to name, and he starts it in the site window. The cms window can now make Quote's attribution and role inline fields in `lib/puck/config.tsx`.
 
 ## Owed
 
