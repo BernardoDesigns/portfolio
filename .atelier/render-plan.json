@@ -1,63 +1,26 @@
 {
   "baseUrl": "http://localhost:6006",
-  "slug": "foundations",
+  "slug": "blocks-1",
   "targets": [
-    { "state": "slab-default", "url": "/iframe.html?id=slabheading--default&viewMode=story" },
-    { "state": "slab-page-heading", "url": "/iframe.html?id=slabheading--page-heading&viewMode=story" },
-    { "state": "slab-levels", "url": "/iframe.html?id=slabheading--levels&viewMode=story" },
-    { "state": "slab-footer", "url": "/iframe.html?id=slabheading--footer&viewMode=story" },
-    { "state": "slab-selection", "url": "/iframe.html?id=slabheading--selection&viewMode=story" },
-    { "state": "row-default", "url": "/iframe.html?id=indexrow--default&viewMode=story" },
-    {
-      "state": "row-hover",
-      "url": "/iframe.html?id=indexrow--hover&viewMode=story",
-      "motion": {
-        "shots": [{ "theme": "light", "bp": "sm" }, { "theme": "light", "bp": "lg" }],
-        "transitions": [{ "name": "slab-fill", "trigger": [{ "hover": "a.index-row" }], "windowMs": 600 }]
-      }
-    },
-    {
-      "state": "row-focus",
-      "url": "/iframe.html?id=indexrow--focus&viewMode=story",
-      "motion": {
-        "shots": [{ "theme": "light", "bp": "sm" }, { "theme": "light", "bp": "lg" }],
-        "transitions": [{ "name": "slab-fill-focus", "trigger": [{ "press": "Tab" }], "windowMs": 600 }]
-      }
-    },
-    { "state": "row-longest-string", "url": "/iframe.html?id=indexrow--longest-string&viewMode=story" },
-    { "state": "row-one-item", "url": "/iframe.html?id=indexrow--one-item&viewMode=story" },
-    { "state": "row-many-items", "url": "/iframe.html?id=indexrow--many-items&viewMode=story" },
-    { "state": "row-empty", "url": "/iframe.html?id=indexrow--empty&viewMode=story" },
-    {
-      "state": "row-reduced-motion",
-      "url": "/iframe.html?id=indexrow--longest-string&viewMode=story",
-      "setup": [{ "hover": "a.index-row" }]
-    },
-    { "state": "button-default", "url": "/iframe.html?id=button--default&viewMode=story", "scale": 2 },
-    { "state": "button-hover", "url": "/iframe.html?id=button--hover&viewMode=story", "scale": 2 },
-    { "state": "button-focus", "url": "/iframe.html?id=button--focus&viewMode=story", "scale": 2 },
-    { "state": "iconlink-default", "url": "/iframe.html?id=iconlink--default&viewMode=story", "scale": 2 },
-    { "state": "iconlink-hover", "url": "/iframe.html?id=iconlink--hover&viewMode=story", "scale": 2 },
-    { "state": "iconlink-focus", "url": "/iframe.html?id=iconlink--focus&viewMode=story", "scale": 2 },
-    { "state": "social-default", "url": "/iframe.html?id=socialrow--default&viewMode=story", "scale": 2 },
-    { "state": "social-hover", "url": "/iframe.html?id=socialrow--hover&viewMode=story", "scale": 2 },
-    { "state": "social-focus", "url": "/iframe.html?id=socialrow--focus&viewMode=story", "scale": 2 },
-    { "state": "social-one-item", "url": "/iframe.html?id=socialrow--one-item&viewMode=story", "scale": 2 },
-    { "state": "social-many-items", "url": "/iframe.html?id=socialrow--many-items&viewMode=story", "scale": 2 },
-    { "state": "social-empty", "url": "/iframe.html?id=socialrow--empty&viewMode=story" },
-    { "state": "switch-default", "url": "/iframe.html?id=themeswitch--default&viewMode=story", "scale": 2 },
-    {
-      "state": "switch-pressed",
-      "url": "/iframe.html?id=themeswitch--pressed&viewMode=story",
-      "scale": 2,
-      "motion": {
-        "shots": [{ "theme": "light", "bp": "sm" }, { "theme": "light", "bp": "lg" }],
-        "transitions": [
-          { "name": "moon-slide", "trigger": [{ "click": "button[role=switch]" }], "windowMs": 600 },
-          { "name": "moon-slide-key", "trigger": [{ "press": ["button[role=switch]", "Enter"] }], "windowMs": 600 }
-        ]
-      }
-    },
-    { "state": "switch-focus", "url": "/iframe.html?id=themeswitch--focus&viewMode=story", "scale": 2 }
+    { "state": "default", "url": "/iframe.html?id=blocks-richtext--default&viewMode=story" },
+    { "state": "hover", "url": "/iframe.html?id=blocks-richtext--hover&viewMode=story" },
+    { "state": "focus", "url": "/iframe.html?id=blocks-richtext--focus&viewMode=story" },
+    { "state": "image-inline", "url": "/iframe.html?id=blocks-image--inline&viewMode=story" },
+    { "state": "image-wide", "url": "/iframe.html?id=blocks-image--wide&viewMode=story" },
+    { "state": "image-full", "url": "/iframe.html?id=blocks-image--full&viewMode=story" },
+    { "state": "gallery-2-columns", "url": "/iframe.html?id=blocks-gallery--two-columns&viewMode=story" },
+    { "state": "gallery-3-columns", "url": "/iframe.html?id=blocks-gallery--three-columns&viewMode=story" },
+    { "state": "gallery-4-columns", "url": "/iframe.html?id=blocks-gallery--four-columns&viewMode=story" },
+    { "state": "full-case-study", "url": "/iframe.html?id=blocks-casestudy--full&viewMode=story" },
+    { "state": "longest-string", "url": "/iframe.html?id=blocks-casestudy--longest-string&viewMode=story" },
+    { "state": "missing-optional-fields", "url": "/iframe.html?id=blocks-quote--missing-optional-fields&viewMode=story" },
+    { "state": "one-item", "url": "/iframe.html?id=blocks-gallery--one-item&viewMode=story" },
+    { "state": "many-items", "url": "/iframe.html?id=blocks-gallery--many-items&viewMode=story" },
+    { "state": "empty", "url": "/iframe.html?id=blocks-richtext--empty&viewMode=story" },
+    { "state": "selection-wall", "url": "/iframe.html?id=blocks-casestudyheader--wall-selection&viewMode=story" },
+    { "state": "empty-header-summary", "url": "/iframe.html?id=blocks-casestudyheader--empty&viewMode=story" },
+    { "state": "one-item-metric", "url": "/iframe.html?id=blocks-metrics--one-item&viewMode=story" },
+    { "state": "missing-optional-fields-heading", "url": "/iframe.html?id=blocks-sectionheading--missing-optional-fields&viewMode=story" },
+    { "state": "missing-optional-fields-caption", "url": "/iframe.html?id=blocks-image--missing-optional-fields&viewMode=story" }
   ]
 }

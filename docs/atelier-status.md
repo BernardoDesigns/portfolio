@@ -2,12 +2,13 @@
 
 ## Next
 
-S5, styling `components/blocks/` and the first page built from the S4 pieces: Bernardo starts it in the site window.
+S5 part 2, styling Video and BeforeAfter: Bernardo starts it in the site window.
 
 ## Owed
 
 - Film slab-fill and moon-slide on their first real page (home or /work).
 - The page that first mounts the theme switch owes pulling its pill flush with the right edge of the content width: the pill sits 5px inside its 44px hit area.
+- The C10 import owes a look at ragged gallery rows and unequal cell widths with real screenshots, which the gap-on-seam geometry forces.
 - The grain ticket owes the real tile: the stand-in noise stays until Bernardo sends the sketchbook scan.
 
 ## Decisions
@@ -24,8 +25,15 @@ S5, styling `components/blocks/` and the first page built from the S4 pieces: Be
 - 2026-12-10: The direction's Ink line gained the button's 1px outline and the button's and icon link's fill under pointer.
 - 2026-12-10: Index row numbers and titles are `clamp(36px, 6vw, 96px)`, from round 1.
 - 2026-12-10: A transition the harness cannot film on Storybook is marked not filmable in its SPEC and gets an Owed line here naming where it will be filmed.
+- 2026-12-10: Case study text never runs wider than 30 type sizes (about 75 characters), because the 7-column reading column held 85 at 1280. Images keep the seams.
+- 2026-12-10: Gallery gaps are centered on seams, so cells in a row are unequal by half a gap. Ragged rows are left for the C10 screenshot check.
+- 2026-12-10: Inline code inside reading text follows its paragraph at 0.9em and may pass 16px; the direction's mono limits say so.
+- 2026-12-10: Every slab heading has line height 0.9, so wrapped lines do not touch. The mast stays at 0.82.
+- 2026-12-10: Text selected on the case study header wall shows on a ground fill with foreground type.
+- 2026-12-10: An ordered-list number shares its item's first baseline through a grid with baseline alignment, not a tuned offset.
 
 ## Splits
 
 - S3 was not split: one PR at about 183 counted lines against an estimate of 357, with a hard stop at 400.
 - S4 was not split: one PR at about 257 counted lines against an estimate of 261, with a hard stop at 400.
+- S5 part 1 was not split: one PR at about 57 counted lines against an estimate of 88, with a stop line at 350.

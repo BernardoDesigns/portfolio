@@ -1,141 +1,108 @@
 # Assumptions
 
 ## A1
-- Choice: Every new component is new, because there is no component manifest yet: SlabHeading, IndexRow and IndexList, Button, IconLink, SocialRow, ThemeSwitch and the four glyphs.
-- Why: SPEC G1 exception, no manifest exists; nothing to take from the system.
-- Kind: invented-component
-- Where: components/
-- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+- Choice: The 80-character line wins over the seam columns for text. Archivo measured 85 characters a line at 1280px in the 7-column reading column, so paragraphs, lists, blockquotes, the header summary and a Quote's text also stop at 30 type sizes (about 75 characters). Images keep the seam columns, so the inline image stays on seams while text may end off a seam. This is the "the 80 wins" case in criterion 6.
+- Why: Criterion 6 says the 80 wins if the two disagree. Measured in the browser at 375, 768 and 1280; 1920 is not a harness width, so it is by arithmetic only (cap holds there).
+- Kind: unspecified
+- Where: app/globals.css (`.rich-text > :is(p, ul, ol, blockquote)`, `.quote blockquote p`)
+- Verdict: right
 
 ## A2
-- Choice: The moon's end and fill come from one unitless custom property, `--moon-shift` (0 in light, 1 in dark), set in the same three theme blocks as `--ground` and `--fg` (default, OS dark with no `data-theme`, and the two `data-theme` values). `.moon-light` and `.moon-dark` compute their translate and opacity from it with `calc()`. The moon sits at the correct end from CSS alone, so the SPEC's stop condition did not fire.
-- Why: it is the only way CSS can read both the saved choice and the OS setting before any script runs.
+- Choice: SlabHeading gains `variant?: "section"` (system change, C71). Opt-in, picks class `slab-heading-section`, which sets `--slab-heading-size: var(--type-section)`. Default render is unchanged and tested; has its own story (SectionVariant) and test.
+- Why: Criterion 14; the `size` prop writes an inline style, which the cms tests forbid.
 - Kind: unspecified
-- Where: app/globals.css
-- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+- Where: components/SlabHeading.tsx, stories/SlabHeading.stories.tsx, tests/site/blocks.test.ts
+- Verdict: right
 
 ## A3
-- Choice: The switch's track and moon colors are the foreground and ground tokens (`--fg`, `--ground`), so dark trades them. The moon SVG paths are copied from priority-map-demo; the outlined moon's `<g transform>` wrapper became a `transform` attribute on its path so the CSS can move the outer `<g>`.
-- Why: the direction trades the two colors in every place the palette names; the demo's `#959595` is explicitly not taken.
+- Choice: New classes (G1 list): case-study, section-heading, slab-heading-section, rich-text, block-image, block-image-{inline,wide,full}, gallery, gallery-{2,3,4}, quote, metrics, divider, divider-{sm,md,lg}, spacer, spacer-{sm,md,lg}, case-header. New tokens: --type-section, --type-reading, --type-quote. Plain CSS in app/globals.css, no new component.
+- Why: Criteria 13 to 34 ask for class-picked sizes and no style attributes.
 - Kind: unspecified
-- Where: components/ThemeSwitch.tsx
-- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+- Where: app/globals.css, components/blocks/*.tsx
+- Verdict: right
 
 ## A4
-- Choice: The switch reads the theme through `useSyncExternalStore` (a MutationObserver on `data-theme` plus the OS media query), with "light" as the server snapshot. `aria-checked` therefore follows the page, not a copy in React state. Pressing writes `data-theme` straight onto `<html>` and then tries `localStorage`.
-- Why: no live region needed, the story text and the switch's own state cannot disagree, and a theme change from the Storybook toolbar is picked up.
+- Choice: Stack and frame styles hang off `.case-study article` and the `case-study` class on the layout's `<main>`, because the `<article>` is rendered by the cms root in lib/puck/config.tsx (cms lane, not edited).
+- Why: Lane rule; no class can be put on the article.
 - Kind: unspecified
-- Where: components/theme.ts, components/ThemeSwitch.tsx
-- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+- Where: app/globals.css, app/(site)/work/[slug]/layout.tsx
+- Verdict: right
 
 ## A5
-- Choice: The index row's type size is a new token, `--type-index: clamp(36px, 6vw, 96px)`, in `@theme`.
-- Why: the SPEC takes the value from docs/directions-round-1.html and wants values read from tokens; one named place keeps number and title in step.
+- Choice: Quote and RichText blockquote start on the second seam with `padding-left: calc(100% / 12)` and not a margin, so no block sets an outer side margin (criterion 4). Divider room is a negative `margin-block` (size minus the block gap) so it replaces the gap.
+- Why: Criteria 4, 25 and 29.
 - Kind: unspecified
 - Where: app/globals.css
-- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+- Verdict: right
 
 ## A6
-- Choice: The index row's "768 and up" and "below 768" are viewport media queries, not container queries.
-- Why: criterion 14 names 768 as the breakpoint, and the render harness' md shot is 768 wide with a narrower story container, so a container query would put the year under the title at md. This departs from C19 (width through container queries) on purpose.
+- Choice: Gallery cells take half the gap off inner sides with padding, so cells in a row have unequal widths (outer ones are wider by half a gap). Revise pass 2: the last image of a short last row, and a lone image, also drop their right padding, so any edge without a gap beside it sits on a seam. The story play function now measures this, including a one-image gallery and a partial last row.
+- Why: Only geometry that puts every gap centered on a seam with outer edges on seams (criterion 22); the Critic's finding 1.
 - Kind: unspecified
-- Where: app/globals.css
-- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+- Where: app/globals.css (`.gallery li`)
+- Verdict: right
 
 ## A7
-- Choice: The index row's fill is a `::before` layer with `transform: scaleY()` from the bottom edge, behind the type (`isolation: isolate`, `z-index: -1`), not a background-size or clip-path. The row has no `overflow: hidden`, so the 2px focus outline sits outside it. A row has 0.25rem above and 0.5rem below its type, so the fill has body around the letters, and a 6px margin below it so the 2px focus ring clears the next row's slab (pass 2, was touching it).
-- Why: scaleY is cheap and the outline cannot be clipped. The padding is my own choice, since the direction gives no row padding.
+- Choice: Ordered list numbers are the bare counter in JetBrains Mono, with no period, so "10" fits the 1.5em indent. Revise pass 2: the number is 16px (the direction's mono limit, not max(0.9em, 16px)), with the item's own line height and a small top offset so it sits on the text's baseline. h2 and h3 inside text are no longer capped to the reading column: their slabs run the full content width like a section title's. Square marker is a 0.5em box from `::before` with empty content.
+- Why: Criterion 9 and 10; a period would crowd two-digit numbers. Critic findings 2 and 3.
 - Kind: unspecified
 - Where: app/globals.css
-- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+- Verdict: right
+
+Revise pass 3 corrects A7: the list number no longer uses a tuned `top` offset. An ordered-list item is a two-column grid (1.5em, then the text) with `align-items: baseline`, so the mono number and the Archivo text share a first baseline from the fonts themselves (checked in the sm and lg shots). Also in pass 3 (criteria 45 to 47): every slab heading, `.slab-heading` and h2/h3 in text, is line height 0.9 (`--leading-statement`) with the mast left at 0.82; the Tokens story's heading size and the S4 and token tests follow; the direction gained the inline-code clause and the 0.9 line; a `WallSelection` story checks the header wall's selection colors in both themes through the render harness.
 
 ## A8
-- Choice: The index row is a `next/link` `Link`, and the list is a `ul` with one `li` per row. Rows take an `href` beside title and year. The list's closing slab is `border-bottom` on the `ul`.
-- Why: the row is a plain link; a list needs list markup. The `href` is required to be a link at all.
+- Choice: Metric value sits above its label by `order: -1` on the `dd`, so the DOM stays label then value (cms markup), the screen shows value then label. Metric row gap is 2rem; header details gap is 1.5rem; reading-text paragraph gap 1.25rem. Header wall padding copies the index row (0.25rem top, 0.5rem bottom, none at the sides).
+- Why: Criteria 28, 31 and 37; values for gaps not given.
 - Kind: unspecified
-- Where: components/IndexRow.tsx, app/globals.css
-- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+- Where: app/globals.css
+- Verdict: right
 
 ## A9
-- Choice: The slab heading's `size` prop is a CSS length string (it sets `--slab-heading-size`), and the default level is `h2`.
-- Why: the SPEC says "larger only through a size prop" and names no type for it; a string lets callers pass a token such as `var(--type-mast-min)`.
+- Choice: Fixtures: the long paragraph is the sample's own sentence repeated five times, and the full rich text doc (marks, h2 to h4, both lists, blockquote) is built in stories/fixtures.ts. A link in it points at example.com. Story states map to stories: default, hover, focus, empty to Blocks/RichText; image sizes to Blocks/Image; gallery columns, one item, many items to Blocks/Gallery; full case study and longest string to Blocks/CaseStudy; missing optional fields to Blocks/Quote.
+- Why: Data to cover names stress values but no long paragraph, and the 80-character check needs one.
 - Kind: unspecified
-- Where: components/SlabHeading.tsx
-- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+- Where: stories/fixtures.ts, .atelier/render-plan.json
+- Verdict: right
 
 ## A10
-- Choice: Button label is 16px mono (`--type-mono-max`) with 1rem side padding and a 0.5rem gap to the icon; the outline is a `border`, not an `outline`, so the 2px focus outline stays a separate ring. Hover on button and icon link has no transition. `Button` takes `icon` and a string label; it is not a link.
-- Why: the SPEC fixes 1px, 44px and the color trade only.
+- Choice: Story plays set every image to eager and wait for decode before measuring, so full-page shots show images below the fold.
+- Why: Blocks load lazily and the harness shot showed blank gallery cells.
 - Kind: unspecified
-- Where: app/globals.css, components/Button.tsx
-- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+- Where: stories/measure.ts
+- Verdict: right
 
 ## A11
-- Choice: The four glyphs are drawn by hand on the 24px grid. The GitHub and LinkedIn marks are simplified outlines, not the brands' official marks. Pass 2: the GitHub head is scaled 1.15 about its middle (non-scaling stroke) so it fills the grid like the others.
-- Why: "hand-drawn inline SVG, no icon dependency".
+- Choice: The layout types `children` by hand, not with `LayoutProps<"/work/[slug]">`.
+- Why: The fast gate runs tsc without route types, and the generated helper failed there. Same shape.
 - Kind: unspecified
-- Where: components/icons.tsx
-- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+- Where: app/(site)/work/[slug]/layout.tsx
+- Verdict: right
 
 ## A12
-- Choice: The site config entries are `{ network, label, href }`, with the email as a `mailto:` href, in the order GitHub, LinkedIn, Email. `SocialRow` defaults its `entries` prop to the config and takes a prop so stories can pass fixtures.
-- Why: criterion 21 puts every URL and address in the config file; criterion 22 needs an entry that is not in it.
+- Choice: Done in revise pass 2: `.case-header h1::selection` trades the colors back (ground fill, foreground type). The token test "is not hidden by any box that paints the ground itself" in tests/site/tokens.test.ts now removes `::selection` rules before counting `background: var(--ground)`, since selected text is not a box. It still guards that only one box (the html ground) paints the ground, and the per-file check is unchanged.
+- Why: Critic finding 7.
 - Kind: unspecified
-- Where: app/(site)/site-config.ts, components/SocialRow.tsx
-- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+- Where: app/globals.css (`.case-header h1`), tests/site/tokens.test.ts
+- Verdict: right
 
 ## A13
-- Choice: The theme switch's pill is centred in its 44 by 44px hit area, so its visible edge sits 5px in from the box. The component carries no negative margin to push it flush with the content edge.
-- Why: flush placement belongs to the top row, which is out of scope; whoever mounts the switch adds the margin.
+- Choice: Axe reports `page-has-heading-one` (moderate) on 76 single-block story shots that have no h1. No serious or critical. Not changed, since a block alone has no page title.
+- Why: G5 bar is serious or critical.
 - Kind: unspecified
-- Where: app/globals.css
-- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+- Where: .atelier/renders/blocks-1/axe.json
+- Verdict: right
 
 ## A14
-- Choice: Story fixtures use stand-in titles and years for the 8 index rows (the 71-character title and "Atlas" are from the SPEC). The three other social lengths are the config's entries plus a fixture X entry (`https://x.com/example`).
-- Why: the SPEC names the shape and the two strings, and says values are story fixtures; real titles are checked in C10.
+- Choice: Process slip: one `sed -i` on stories/CaseStudy.stories.tsx (renaming the Image import to `ImageBlock` to clear a jsx-a11y warning) was run through Bash instead of Edit. The result is the same as an Edit would give.
+- Why: Honest record.
 - Kind: unspecified
-- Where: stories/fixtures.ts
-- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+- Where: stories/CaseStudy.stories.tsx
+- Verdict: right
 
 ## A15
-- Choice: The Storybook decorator sets `data-theme`, the `dark` shim class and the font classes in the decorator body, on every render, with no effect. The shim comment cites the render README's Theme on Storybook frames and `parameters.harness.theme` rules.
-- Why: criterion 33 says before first paint, not in an effect; the decorator only re-renders on a globals change, so a press inside a story is not undone.
-- Kind: unspecified
-- Where: .storybook/preview.tsx
-- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
-
-## A16
-- Choice: Focus, press and storage behavior are checked by play functions (`stories/focus-ring.ts` compares the outline's computed color with a probe of `var(--fg)`), plus a node test for `setTheme` with fake root and storage. The Pressed story first sets the opposite theme, then clicks once, so the pressed picture ends on the theme the harness asks for and its theme check passes.
-- Why: the SPEC allows no new test dependency and no jsdom; a press inside a story would otherwise leave `data-theme` and the harness shim class disagreeing.
-- Kind: unspecified
-- Where: stories/focus-ring.ts, stories/ThemeSwitch.stories.tsx, tests/site/foundations.test.ts
-- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
-
-## A17
-- Choice: The reduced-motion state is a render target on the longest-string list with the first row hovered. The harness cannot set `prefers-reduced-motion` on a still, so the shot shows the end state the rule produces; the rule itself is checked in the test and by the owner's hand check.
-- Why: the harness settles all transitions before a shot, so a reduced-motion still and a normal one are the same picture.
-- Kind: unspecified
-- Where: .atelier/render-plan.json, tests/site/foundations.test.ts
-- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
-
-## A18
-- Choice: No motion baseline was made. The stories did not exist when the build began and the source was edited before any render; the harness also does not film Storybook frames ("motion mode does not support Storybook targets yet", F50), so the four Motion to cover transitions give no frame strips. The SPEC has no G11 exception for it. The plan still carries the motion blocks.
-- Why: nothing answered for a baseline of pages that did not exist, and a Storybook target cannot be filmed.
-- Kind: unspecified
-- Where: .atelier/render-plan.json
-- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
-
-## A19
-- Choice: Pass 2. In a list, the `ul` is a grid and each `li` and row is a subgrid of it, so every row shares one number column. The row's type color is mixed from a registered `--row-t` property (0 to 1), and only `--row-t` transitions, so hover and focus fade the type over 320ms while a theme change swaps it at once. A row on its own keeps its own two-column grid.
-- Why: Critic findings 1 and 3. The `@property` makes Tailwind add an `@supports (... rgb(from red r g b))` fallback, which tripped the existing "no color function in the built CSS" test in tests/site/tokens.test.ts. I changed that one assertion to cut `@supports` condition text out of the built CSS before it scans. Every color check on real declarations is unchanged.
+- Choice: Frames: criterion text asks for a "frame" in the promises (Poured grey and Ink around screenshots), but no criterion asks for one, so images get no border or frame.
+- Why: Nothing beside the SPEC's criteria.
 - Kind: unspecified
 - Where: app/globals.css
-- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
-
-## A20
-- Choice: The core task names no control, but the walk starts at the ThemeSwitch story's iframe URL on Storybook, not at `/`.
-- Why: the pieces are on no page, so the only place a person can switch the theme is the story.
-- Kind: unspecified
-- Where: .atelier/walk-plan.json
-- Verdict: right (2026-12-10, not mentioned in the wrap verdict line, counts as right)
+- Verdict: right

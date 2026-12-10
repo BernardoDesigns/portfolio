@@ -1,5 +1,8 @@
 import type { IndexEntry } from "@/components/IndexRow";
 import { siteConfig, type SocialEntry } from "@/app/(site)/site-config";
+import sampleJson from "@/content/case-studies/sample-clinic-scheduling.json";
+import { parseCaseStudy, type BlockProps, type BlockType } from "@/lib/content/schema";
+import type { RichTextDoc } from "@/lib/puck/rich-text";
 
 // Story-only values. The shape (title string, year number) follows
 // content/case-studies/; the titles are stand-ins until the C10 import.
@@ -30,4 +33,80 @@ export const socialCounts: Record<"zero" | "one" | "three" | "four", SocialEntry
   one: siteConfig.social.slice(0, 1),
   three: siteConfig.social,
   four: [...siteConfig.social, xEntry],
+};
+
+// Case study blocks. The base values are the sample case study, parsed with the
+// publish schema so the shape is the cms's own.
+const sample = parseCaseStudy(sampleJson, { mode: "publish", source: "sample-clinic-scheduling.json" });
+const sampleBlock = <T extends BlockType>(type: T) => sample.content.find((b) => b.type === type)!.props as BlockProps<T>;
+
+export const sampleHeader = sample.root.props;
+export const sampleSectionHeading = sampleBlock("SectionHeading");
+export const sampleImage = sampleBlock("Image");
+export const sampleGallery = sampleBlock("Gallery");
+export const sampleQuote = sampleBlock("Quote");
+export const sampleMetrics = sampleBlock("Metrics");
+export const sampleDivider = sampleBlock("Divider");
+export const sampleSpacer: BlockProps<"Spacer"> = { id: "sp-1", size: "md" };
+
+// Stand-in stress values, on the owner's say-so, until the C10 import brings real ones.
+// Lengths: title 71, caption 140, quote 282 with 3 typed line breaks, attribution 29, role 43, label 60.
+export const stress = {
+  title: longestTitle.title,
+  caption: "The booking screen after the redesign, with the week view open and two overlapping appointments flagged for the front desk to resolve today.",
+  quote:
+    "We used to run the whole week from three calendars and a paper list.\nNobody trusted any of them, so everyone double-checked by phone.\nThe first morning with the new screen, the phone stopped ringing before nine.\nI keep waiting for it to break, and it just does not. Not once so far.",
+  attribution: "Firstname Lastname-Hyphenated",
+  role: "Director of Product Design, Regional Health",
+  longValue: "12,400+",
+  shortValue: "3x",
+  label: "Average minutes saved for each front desk shift in the pilot",
+};
+
+const flow = sampleGallery.images;
+/** 12 gallery images: the sample's three, cycled. */
+export const manyImages = Array.from({ length: 12 }, (_, i) => ({ ...flow[i % flow.length], alt: `Step ${i + 1} of the flow` }));
+
+/** 8 metrics, the first with the longest value and label, the second with the shortest value. */
+export const manyMetrics: BlockProps<"Metrics">["items"] = [
+  { value: stress.longValue, label: stress.label },
+  { value: stress.shortValue, label: "Fewer calls" },
+  ...Array.from({ length: 6 }, (_, i) => ({ value: `${(i + 2) * 7}%`, label: `Sample measure ${i + 3}` })),
+];
+
+/** An empty rich text doc: renders nothing, so no gap. */
+export const emptyDoc: RichTextDoc = { type: "doc", content: [] };
+
+const text = (value: string, marks?: { type: string; attrs?: { href: string } }[]) => ({ type: "text" as const, text: value, marks });
+const para = (...content: ReturnType<typeof text>[]) => ({ type: "paragraph" as const, content });
+const item = (value: string) => ({ type: "listItem" as const, content: [para(text(value))] });
+const heading = (level: 2 | 3 | 4, value: string) => ({ type: "heading" as const, attrs: { level }, content: [text(value)] });
+
+// The sample's own paragraph, repeated, so a line has room to run past 80 characters.
+const samplePara = "Sample copy. Staff juggled three calendars and a paper list, so double bookings were part of every week.";
+const longParagraph = Array.from({ length: 5 }, () => samplePara).join(" ");
+
+/** Every node and mark the rich text schema allows, in one doc. */
+export const fullDoc: RichTextDoc = {
+  type: "doc",
+  content: [
+    para(text(longParagraph)),
+    para(
+      text("Marks: "),
+      text("strong", [{ type: "bold" }]),
+      text(", "),
+      text("emphasis", [{ type: "italic" }]),
+      text(", "),
+      text("code", [{ type: "code" }]),
+      text(" and a "),
+      text("link", [{ type: "link", attrs: { href: "https://example.com/" } }]),
+      text("."),
+    ),
+    heading(2, "A section title in text"),
+    heading(3, "A smaller heading"),
+    heading(4, "A label heading"),
+    { type: "bulletList", content: [item("Nobody trusted the shared calendar"), item("Rescheduling took four phone calls")] },
+    { type: "orderedList", content: [item("Find the slot"), item("Confirm by message"), item("Close the loop")] },
+    { type: "blockquote", content: [para(text("Placeholder pull quote inside rich text."))] },
+  ],
 };
