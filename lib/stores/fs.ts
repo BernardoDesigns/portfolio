@@ -6,11 +6,13 @@ import {
   checkSlug,
   DraftConflictError,
   gitBlobSha,
+  mediaKey,
   parseDraft,
   parsePublished,
   serialize,
   slugsIn,
   type DraftStore,
+  type MediaStore,
   type PublishedStore,
 } from "./types";
 
@@ -75,6 +77,21 @@ export function fsDraftStore(dir: string): DraftStore {
         await fs.rm(file(slug), { force: true });
       });
     },
+  };
+}
+
+/** Media as files: <dir>/<slug>/<name>. Write then rename, so a reader never sees half an image. */
+export function fsMediaStore(dir: string): MediaStore {
+  return {
+    async put(slug, name, bytes) {
+      const file = path.join(dir, mediaKey(slug, name));
+      if (await readIfThere(file)) return;
+      await fs.mkdir(path.dirname(file), { recursive: true });
+      const tmp = `${file}.${randomUUID()}.tmp`;
+      await fs.writeFile(tmp, bytes);
+      await fs.rename(tmp, file);
+    },
+    get: (slug, name) => readIfThere(path.join(dir, mediaKey(slug, name))),
   };
 }
 

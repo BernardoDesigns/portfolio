@@ -7,6 +7,9 @@ import { discardDraft, saveDraft } from "../edit/actions";
 import { createAutosave, NO_ANSWER, type Status } from "../edit/autosave";
 import type { EditorData } from "./editor-data";
 import { editorConfig } from "./config";
+import { MediaSlug, withMediaFields } from "./media-fields";
+
+const config = withMediaFields(editorConfig);
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
@@ -109,13 +112,15 @@ export function Editor({ slug, data, etag, source, hasDraft, iframe }: Props) {
           <button type="button" onClick={() => setDiscard("confirm")}>Discard draft</button>
         ) : null}
       </p>
-      <Puck
-        config={editorConfig}
-        data={data as Data}
-        onChange={autosave.change}
-        iframe={{ enabled: iframe }}
-        overrides={{ iframe: Frame, headerActions: NoActions }}
-      />
+      <MediaSlug value={slug}>
+        <Puck
+          config={config}
+          data={data as Data}
+          onChange={autosave.change}
+          iframe={{ enabled: iframe }}
+          overrides={{ iframe: Frame, headerActions: NoActions }}
+        />
+      </MediaSlug>
     </>
   );
 }
