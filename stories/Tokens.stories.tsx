@@ -2,8 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 const label = "font-mono text-[length:var(--type-mono-min)]";
 const title = "slab pt-2 font-display uppercase";
-const titleSize = { fontSize: "var(--type-heading-min)", lineHeight: "var(--leading-mast)" };
-const stackedSize = { fontSize: "var(--type-heading-min)", lineHeight: "var(--leading-statement)" };
+const titleSize = { fontSize: "var(--type-heading-min)", lineHeight: "var(--leading-statement)" };
 
 // The page paints no ground of its own: only <html> does, so the grain layer
 // behind the content shows through. Swatches are small fixed tiles.
@@ -48,10 +47,7 @@ function TokensPage({ theme, grain }: { theme: string; grain: string }) {
         </h2>
         <p className={`${label} mt-4 font-bold`}>Anton, 400, smallest and largest</p>
         <p className="mt-3 font-display uppercase" style={titleSize}>
-          Heading size
-        </p>
-        <p className="mt-4 font-display uppercase" style={stackedSize}>
-          Stacked
+          Heading size, stacked
           <br />
           statement
         </p>

@@ -39,7 +39,7 @@ describe("slab", () => {
     expect(html("h1")).toBe('<h1 class="slab slab-heading">Work</h1>');
     expect(html("h3")).toBe('<h3 class="slab slab-heading">Work</h3>');
     expect(html("h2", "var(--type-mast-min)")).toContain("--slab-heading-size:var(--type-mast-min)");
-    expect(block(".slab-heading")).toMatch(/font-size: var\(--slab-heading-size, var\(--type-heading-min\)\);[\s\S]*line-height: var\(--leading-mast\);/);
+    expect(block(".slab-heading")).toMatch(/font-size: var\(--slab-heading-size, var\(--type-heading-min\)\);[\s\S]*line-height: var\(--leading-statement\);/);
   });
 
   it("shows a footer story with the slab and one line of mono text, and builds no footer component", () => {

@@ -1,5 +1,16 @@
 import { BlobError, BlobNotFoundError, BlobPreconditionFailedError, del, get, list, put } from "@vercel/blob";
-import { checkIfMatch, checkSlug, DraftConflictError, parseDraft, serialize, slugsIn, type DraftStore } from "./types";
+import {
+  checkIfMatch,
+  checkSlug,
+  DraftConflictError,
+  mediaKey,
+  mediaType,
+  parseDraft,
+  serialize,
+  slugsIn,
+  type DraftStore,
+  type MediaStore,
+} from "./types";
 
 /**
  * Drafts in a private Vercel Blob store: drafts/<slug>.json. The SDK finds its credentials itself (OIDC with
@@ -24,6 +35,22 @@ async function withPrecondition<T>(slug: string, conditional: boolean, write: ()
     if (stale) throw new DraftConflictError(slug);
     throw error;
   }
+}
+
+/** Media in the same private store: media/<slug>/<name>. Never read by public pages; publish copies it out (C8). */
+export function blobMediaStore(): MediaStore {
+  return {
+    async put(slug, name, bytes) {
+      // The name is a hash of the bytes: overwriting one that's there writes the same image again, so it's safe.
+      const options = { access: "private", contentType: mediaType(name), addRandomSuffix: false, allowOverwrite: true } as const;
+      await put(`media/${mediaKey(slug, name)}`, bytes, options);
+    },
+    async get(slug, name) {
+      const found = await get(`media/${mediaKey(slug, name)}`, { access: "private" });
+      if (!found || found.statusCode !== 200) return null;
+      return Buffer.from(await new Response(found.stream).arrayBuffer());
+    },
+  };
 }
 
 export function blobDraftStore(): DraftStore {

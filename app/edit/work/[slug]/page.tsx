@@ -14,7 +14,7 @@ export default function EditCaseStudy({ params }: PageProps<"/edit/work/[slug]">
 
 async function Loaded({ params }: Pick<PageProps<"/edit/work/[slug]">, "params">) {
   const { slug } = await params;
-  const { doc, source, unreadableDraft, etag } = await loadForEditing(slug);
+  const { doc, source, unreadableDraft, etag, baseSha } = await loadForEditing(slug);
   return (
     <>
       {unreadableDraft ? <p>The draft couldn&apos;t be read, so this is the published page. Saving will ask before replacing it.</p> : null}
@@ -23,6 +23,7 @@ async function Loaded({ params }: Pick<PageProps<"/edit/work/[slug]">, "params">
         slug={slug}
         data={toEditorData(doc)}
         etag={etag}
+        baseSha={baseSha}
         source={source}
         hasDraft={source === "draft" || unreadableDraft}
         iframe={process.env.WALK !== "1"}

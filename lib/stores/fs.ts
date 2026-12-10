@@ -2,15 +2,20 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import {
+  checkCommit,
   checkIfMatch,
   checkSlug,
   DraftConflictError,
   gitBlobSha,
+  mediaKey,
+  MissingMediaError,
   parseDraft,
   parsePublished,
+  PublishConflictError,
   serialize,
   slugsIn,
   type DraftStore,
+  type MediaStore,
   type PublishedStore,
 } from "./types";
 
@@ -78,9 +83,59 @@ export function fsDraftStore(dir: string): DraftStore {
   };
 }
 
-/** Published case studies read from the repo's own folder, with the sha GitHub would report for each file. */
-export function fsPublishedStore(dir: string): PublishedStore {
+/** Media as files: <dir>/<slug>/<name>. Write then rename, so a reader never sees half an image. */
+export function fsMediaStore(dir: string): MediaStore {
   return {
+    async put(slug, name, bytes) {
+      const file = path.join(dir, mediaKey(slug, name));
+      if (await readIfThere(file)) return;
+      await fs.mkdir(path.dirname(file), { recursive: true });
+      const tmp = `${file}.${randomUUID()}.tmp`;
+      await fs.writeFile(tmp, bytes);
+      await fs.rename(tmp, file);
+    },
+    get: (slug, name) => readIfThere(path.join(dir, mediaKey(slug, name))),
+  };
+}
+
+/** Write then rename, so a reader never sees half a file. */
+async function writeAtomic(file: string, bytes: Buffer | string) {
+  await fs.mkdir(path.dirname(file), { recursive: true });
+  const tmp = `${file}.${randomUUID()}.tmp`;
+  await fs.writeFile(tmp, bytes);
+  await fs.rename(tmp, file);
+}
+
+/**
+ * Published case studies read from the repo's own folder, with the sha GitHub would report for each file. Commit writes
+ * the JSON there and media to <mediaDir>/<slug>/: in dev that's the working tree, to commit by hand; e2e points both
+ * at temp folders.
+ */
+export function fsPublishedStore(dir: string, mediaDir = path.join(dir, "../../public/media")): PublishedStore {
+  let queue: Promise<unknown> = Promise.resolve();
+  return {
+    async commit(commit) {
+      const body = checkCommit(commit);
+      const { slug, expect, media, readMedia } = commit;
+      // One commit at a time, so the check and the write can't interleave with another's.
+      const run = queue.then(async () => {
+        const current = await readIfThere(path.join(dir, `${slug}.json`));
+        if (expect !== "any" && (current ? gitBlobSha(current) : null) !== expect) throw new PublishConflictError(slug);
+        const files: [string, Buffer][] = [];
+        for (const name of media) {
+          const file = path.join(mediaDir, mediaKey(slug, name));
+          if (await readIfThere(file)) continue;
+          const bytes = await readMedia(name);
+          if (!bytes) throw new MissingMediaError(slug, name);
+          files.push([file, bytes]);
+        }
+        for (const [file, bytes] of files) await writeAtomic(file, bytes);
+        await writeAtomic(path.join(dir, `${slug}.json`), body);
+        return { sha: gitBlobSha(Buffer.from(body)) };
+      });
+      queue = run.catch(() => {});
+      return run;
+    },
     async read(slug) {
       const bytes = await readIfThere(path.join(dir, `${checkSlug(slug)}.json`));
       if (!bytes) return null;

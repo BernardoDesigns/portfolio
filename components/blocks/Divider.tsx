@@ -1,4 +1,6 @@
-/** Size is a styling choice, so the bare block ignores it. The site lane reads it from S5. */
-export function Divider() {
-  return <hr />;
+import type { BlockProps } from "../../lib/content/schema";
+
+/** The size picks a class: the room above and below, in place of the block gap. */
+export function Divider({ size }: BlockProps<"Divider">) {
+  return <hr className={`divider divider-${size}`} />;
 }

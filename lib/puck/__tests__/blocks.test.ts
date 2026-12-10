@@ -34,12 +34,13 @@ describe("the bare blocks", () => {
     );
   });
 
-  it("BeforeAfter is two figures with their labels, before first, and no slider", () => {
+  it("BeforeAfter shows both images with their labels, before first (site owns the slider from S6)", () => {
     const props = { id: "b", before: shot("old"), after: shot("new"), labels: { before: "Before", after: "After" }, startPosition: 50 };
-    expect(html(BeforeAfter, props)).toBe(
-      `<div><figure>${img("old")}<figcaption>Before</figcaption></figure><figure>${img("new")}<figcaption>After</figcaption></figure></div>`,
-    );
-    expect(html(BeforeAfter, { ...props, labels: { before: "", after: "After" } })).toContain(`<figure>${img("old")}</figure>`);
+    const out = html(BeforeAfter, props);
+    expect(out.indexOf(img("old"))).toBeGreaterThanOrEqual(0);
+    expect(out.indexOf(img("new"))).toBeGreaterThan(out.indexOf(img("old")));
+    expect(out.replace(/<[^>]+>/g, "")).toMatch(/Before[\s\S]*After/);
+    expect(html(BeforeAfter, { ...props, labels: { before: "", after: "After" } }).replace(/<[^>]+>/g, "")).not.toContain("Before");
   });
 
   it("Quote is a blockquote with the attribution and role in a figcaption", () => {

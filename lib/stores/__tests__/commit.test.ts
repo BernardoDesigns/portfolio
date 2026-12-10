@@ -1,0 +1,333 @@
+import { createPrivateKey, generateKeyPairSync, randomBytes, verify } from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { CaseStudy } from "../../content/schema";
+import { fsPublishedStore } from "../fs";
+import { githubPublishedStore } from "../github";
+import { appJwt, installationTokens, type TokenSource } from "../github-app";
+import { gitBlobSha, MissingMediaError, PublishConflictError, serialize, type Commit, type PublishedStore } from "../types";
+
+const ROOT = path.resolve(__dirname, "../../..");
+const SLUG = "sample-clinic-scheduling";
+const FILE = `content/case-studies/${SLUG}.json`;
+const sample = (): CaseStudy => JSON.parse(fs.readFileSync(path.join(ROOT, FILE), "utf8"));
+const OLD = "a".repeat(24) + ".webp"; // already published
+const NEW = "b".repeat(24) + ".webp"; // only in the media store
+const bytesOf = (name: string) => Buffer.from(`image ${name}`);
+
+type FakeRepo = {
+  head: string;
+  calls: { method: string; path: string; auth: string }[];
+  beforeUpdate?: () => void;
+  files(sha?: string): Map<string, string>;
+  file(p: string): Buffer | undefined;
+  message(): string;
+  push(changes: Record<string, Buffer>, message?: string): void;
+};
+
+/**
+ * GitHub's git data and contents APIs over an in-memory repo: commits point at flat trees (path → blob sha), main is a
+ * ref, and a ref update that isn't a fast-forward gets 422, as on GitHub. Every call is recorded with its token.
+ */
+function fakeRepo(files: Record<string, Buffer>) {
+  const blobs = new Map<string, Buffer>();
+  const trees = new Map<string, Map<string, string>>();
+  const commits = new Map<string, { tree: string; parents: string[]; message: string }>();
+  const id = () => randomBytes(20).toString("hex");
+  const addBlob = (bytes: Buffer) => (blobs.set(gitBlobSha(bytes), bytes), gitBlobSha(bytes));
+  const addCommit = (tree: Map<string, string>, parents: string[], message: string) => {
+    const [t, c] = [id(), id()];
+    trees.set(t, tree);
+    commits.set(c, { tree: t, parents, message });
+    return c;
+  };
+  const repo: FakeRepo = {
+    head: addCommit(new Map(Object.entries(files).map(([p, b]): [string, string] => [p, addBlob(b)])), [], "initial"),
+    calls: [] as { method: string; path: string; auth: string }[],
+    /** Runs once, just before the next ref update: someone else pushing in between. */
+    beforeUpdate: undefined,
+    files(sha = repo.head) {
+      return trees.get(commits.get(sha)!.tree)!;
+    },
+    file(p: string) {
+      const sha = repo.files().get(p);
+      return sha ? blobs.get(sha)! : undefined;
+    },
+    message: () => commits.get(repo.head)!.message,
+    /** Another commit on main, changing these files. */
+    push(changes: Record<string, Buffer>, message = "someone else") {
+      const tree = new Map(repo.files());
+      for (const [p, b] of Object.entries(changes)) tree.set(p, addBlob(b));
+      repo.head = addCommit(tree, [repo.head], message);
+    },
+  };
+
+  const fetcher = (async (input: string | URL | Request, init: RequestInit = {}) => {
+    const url = new URL(String(input));
+    const method = init.method ?? "GET";
+    const p = decodeURIComponent(url.pathname.replace("/repos/o/r/", ""));
+    repo.calls.push({ method, path: p, auth: String((init.headers as Record<string, string>).Authorization) });
+    const body = init.body ? JSON.parse(String(init.body)) : undefined;
+    if (method === "GET" && p === "git/ref/heads/main") return Response.json({ object: { sha: repo.head } });
+    if (method === "GET" && p.startsWith("git/commits/")) return Response.json({ tree: { sha: commits.get(p.slice(12))!.tree } });
+    if (method === "GET" && p.startsWith("contents/")) {
+      const ref = url.searchParams.get("ref")!;
+      const tree = repo.files(ref === "main" ? repo.head : ref);
+      const want = p.slice("contents/".length);
+      const blob = tree.get(want);
+      if (blob) return Response.json({ type: "file", encoding: "base64", content: blobs.get(blob)!.toString("base64"), sha: blob });
+      const children = [...tree.keys()].filter((k) => k.startsWith(`${want}/`)).map((k) => ({ name: k.slice(want.length + 1), type: "file" }));
+      return children.length ? Response.json(children) : new Response("Not Found", { status: 404 });
+    }
+    if (method === "POST" && p === "git/blobs") return Response.json({ sha: addBlob(Buffer.from(body.content, "base64")) });
+    if (method === "POST" && p === "git/trees") {
+      const tree = new Map(trees.get(body.base_tree)!);
+      for (const entry of body.tree) tree.set(entry.path, entry.content !== undefined ? addBlob(Buffer.from(entry.content)) : entry.sha);
+      const t = id();
+      trees.set(t, tree);
+      return Response.json({ sha: t });
+    }
+    if (method === "POST" && p === "git/commits") {
+      const c = id();
+      commits.set(c, { tree: body.tree, parents: body.parents, message: body.message });
+      return Response.json({ sha: c });
+    }
+    if (method === "PATCH" && p === "git/refs/heads/main") {
+      const before = repo.beforeUpdate;
+      repo.beforeUpdate = undefined;
+      before?.(); // may re-arm itself: main that never stops moving
+      if (body.force || commits.get(body.sha)!.parents[0] !== repo.head) {
+        return Response.json({ message: "Update is not a fast forward" }, { status: 422, statusText: "Unprocessable Entity" });
+      }
+      repo.head = body.sha;
+      return Response.json({ object: { sha: body.sha } });
+    }
+    return new Response("Not Found", { status: 404 });
+  }) as typeof fetch;
+  return { repo, fetcher };
+}
+
+const published = () => ({ [FILE]: fs.readFileSync(path.join(ROOT, FILE)), [`public/media/${SLUG}/${OLD}`]: bytesOf(OLD) });
+const PUBLISHED_SHA = gitBlobSha(fs.readFileSync(path.join(ROOT, FILE)));
+
+function commitOf(overrides: Partial<Commit> = {}): Commit {
+  const doc = sample();
+  doc.root.props.title = "Published by the test";
+  return { slug: SLUG, doc, expect: PUBLISHED_SHA, media: [OLD, NEW], readMedia: async (name) => (name === NEW ? bytesOf(NEW) : null), ...overrides };
+}
+
+describe("GitHub commit", () => {
+  let repo: ReturnType<typeof fakeRepo>["repo"];
+  let store: PublishedStore;
+  let token: ReturnType<typeof vi.fn<TokenSource>>;
+  beforeEach(() => {
+    const fake = fakeRepo(published());
+    repo = fake.repo;
+    let n = 0;
+    token = vi.fn<TokenSource>(async (fresh) => (fresh ? `fresh-${++n}` : "cached"));
+    store = githubPublishedStore({ owner: "o", repo: "r", branch: "main", token }, fake.fetcher);
+  });
+
+  it("makes one commit with the JSON and only the media main lacks, under one fresh token", async () => {
+    const before = repo.head;
+    const { sha } = await store.commit(commitOf());
+    expect(repo.message()).toBe(`publish: ${SLUG}`);
+    expect(repo.files().size).toBe(3);
+    expect(JSON.parse(repo.file(FILE)!.toString()).root.props.title).toBe("Published by the test");
+    expect(sha).toBe(gitBlobSha(repo.file(FILE)!));
+    expect(repo.file(`public/media/${SLUG}/${NEW}`)).toEqual(bytesOf(NEW));
+    // One commit on top of the old head, and only the new image was uploaded.
+    expect(repo.calls.filter((c) => c.path === "git/blobs")).toHaveLength(1);
+    expect(repo.calls.filter((c) => c.path === "git/commits" && c.method === "POST")).toHaveLength(1);
+    expect(before).not.toBe(repo.head);
+    expect(token).toHaveBeenCalledExactlyOnceWith(true);
+    expect(new Set(repo.calls.map((c) => c.auth))).toEqual(new Set(["Bearer fresh-1"]));
+  });
+
+  it("refuses when the published file isn't the one the draft began from, and commits nothing", async () => {
+    const before = repo.head;
+    await expect(store.commit(commitOf({ expect: "c".repeat(40) }))).rejects.toThrow(PublishConflictError);
+    // Never published as far as the draft knows, but it is now.
+    await expect(store.commit(commitOf({ expect: null }))).rejects.toThrow(PublishConflictError);
+    expect(repo.head).toBe(before);
+    expect(repo.calls.filter((c) => c.method !== "GET")).toEqual([]);
+  });
+
+  it("overwrites a file that moved, with expect any", async () => {
+    repo.push({ [FILE]: Buffer.from(serialize({ ...sample(), updatedAt: "2026-12-11T00:00:00Z" })) });
+    await expect(store.commit(commitOf())).rejects.toThrow(PublishConflictError);
+    await store.commit(commitOf({ expect: "any" }));
+    expect(repo.message()).toBe(`publish: ${SLUG}`);
+    expect(JSON.parse(repo.file(FILE)!.toString()).root.props.title).toBe("Published by the test");
+  });
+
+  it("gives up after three tries when main never stops moving, and says why", async () => {
+    const move = () => {
+      repo.push({ "README.md": randomBytes(8) });
+      repo.beforeUpdate = move;
+    };
+    repo.beforeUpdate = move;
+    await expect(store.commit(commitOf())).rejects.toThrow("GitHub PATCH git/refs/heads/main: 422");
+    expect(repo.calls.filter((c) => c.path === "git/commits" && c.method === "POST")).toHaveLength(3);
+    expect(repo.message()).toBe("someone else");
+  });
+
+  it("never reads a 404 on a write as success", async () => {
+    const fake = fakeRepo(published());
+    const refusing = (async (input: string, init: RequestInit = {}) =>
+      init.method === "PATCH" ? new Response("Not Found", { status: 404, statusText: "Not Found" }) : fake.fetcher(input, init)) as unknown as typeof fetch;
+    const s = githubPublishedStore({ owner: "o", repo: "r", branch: "main", token: async () => "t" }, refusing);
+    await expect(s.commit(commitOf())).rejects.toThrow("GitHub PATCH git/refs/heads/main: 404");
+  });
+
+  it("publishes a study that was never published (expect null)", async () => {
+    const doc = { ...sample(), slug: "brand-new" };
+    const { sha } = await store.commit(commitOf({ slug: "brand-new", doc, expect: null, media: [] }));
+    expect(gitBlobSha(repo.file("content/case-studies/brand-new.json")!)).toBe(sha);
+  });
+
+  it("retries when someone else pushes in between, and keeps their commit", async () => {
+    repo.beforeUpdate = () => repo.push({ "README.md": Buffer.from("hi") });
+    await store.commit(commitOf());
+    expect(repo.message()).toBe(`publish: ${SLUG}`);
+    expect(repo.file("README.md")?.toString()).toBe("hi");
+    // The image was uploaded once, not once per try.
+    expect(repo.calls.filter((c) => c.path === "git/blobs")).toHaveLength(1);
+  });
+
+  it("re-checks on the retry: a push that changed this study is a conflict", async () => {
+    repo.beforeUpdate = () => repo.push({ [FILE]: Buffer.from(serialize({ ...sample(), updatedAt: "2026-12-11T00:00:00Z" })) });
+    await expect(store.commit(commitOf())).rejects.toThrow(PublishConflictError);
+    expect(repo.message()).toBe("someone else");
+  });
+
+  it("refuses an image the media store doesn't have, and commits nothing", async () => {
+    const before = repo.head;
+    await expect(store.commit(commitOf({ readMedia: async () => null }))).rejects.toThrow(MissingMediaError);
+    expect(repo.head).toBe(before);
+  });
+
+  it("refuses a draft with its baseSha, a doc below the publish bar, and a media name that isn't ours", async () => {
+    const draft = { ...sample(), baseSha: PUBLISHED_SHA } as unknown as Commit["doc"];
+    await expect(store.commit(commitOf({ doc: draft }))).rejects.toThrow("commit the checked doc");
+    const bare = sample();
+    bare.root.props.title = "";
+    await expect(store.commit(commitOf({ doc: bare }))).rejects.toThrow("title is required");
+    await expect(store.commit(commitOf({ media: ["../../secrets"] }))).rejects.toThrow("is not a media file name");
+    expect(repo.calls).toEqual([]);
+  });
+
+  it("surfaces a failure with its status, never the token", async () => {
+    const failing = githubPublishedStore({ owner: "o", repo: "r", branch: "main", token: async () => "secret-token" }, (async () =>
+      new Response("nope", { status: 500, statusText: "Server Error" })) as unknown as typeof fetch);
+    const error = await failing.commit(commitOf()).catch((e: Error) => e);
+    expect(String(error)).toContain("500");
+    expect(String(error)).not.toContain("secret-token");
+  });
+});
+
+describe("fs commit (dev and e2e)", () => {
+  let dir: string;
+  let media: string;
+  let store: PublishedStore;
+  beforeEach(() => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "fs-commit-"));
+    dir = path.join(root, "content");
+    media = path.join(root, "media");
+    fs.mkdirSync(dir);
+    fs.copyFileSync(path.join(ROOT, FILE), path.join(dir, `${SLUG}.json`));
+    fs.mkdirSync(path.join(media, SLUG), { recursive: true });
+    fs.writeFileSync(path.join(media, SLUG, OLD), bytesOf(OLD));
+    store = fsPublishedStore(dir, media);
+  });
+
+  it("writes the JSON and the missing media, and reads back the sha it returned", async () => {
+    const readMedia = vi.fn(async (name: string) => (name === NEW ? bytesOf(NEW) : null));
+    const { sha } = await store.commit(commitOf({ readMedia }));
+    expect((await store.read(SLUG))?.sha).toBe(sha);
+    expect(fs.readFileSync(path.join(media, SLUG, NEW))).toEqual(bytesOf(NEW));
+    expect(readMedia).toHaveBeenCalledExactlyOnceWith(NEW);
+  });
+
+  it("refuses a draft with its baseSha, a doc below the bar, and a foreign media name, as a rejection", async () => {
+    const draft = { ...sample(), baseSha: PUBLISHED_SHA } as unknown as Commit["doc"];
+    await expect(store.commit(commitOf({ doc: draft }))).rejects.toThrow("commit the checked doc");
+    const bare = sample();
+    bare.root.props.title = "";
+    await expect(store.commit(commitOf({ doc: bare }))).rejects.toThrow("title is required");
+    await expect(store.commit(commitOf({ media: ["../../secrets"] }))).rejects.toThrow("is not a media file name");
+    expect((await store.read(SLUG))?.sha).toBe(PUBLISHED_SHA);
+  });
+
+  it("refuses a moved file or a missing image, and writes nothing", async () => {
+    await expect(store.commit(commitOf({ expect: null }))).rejects.toThrow(PublishConflictError);
+    await expect(store.commit(commitOf({ readMedia: async () => null }))).rejects.toThrow(MissingMediaError);
+    expect((await store.read(SLUG))?.sha).toBe(PUBLISHED_SHA);
+    expect(fs.existsSync(path.join(media, SLUG, NEW))).toBe(false);
+  });
+});
+
+describe("GitHub App installation tokens", () => {
+  const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const pem = privateKey.export({ type: "pkcs1", format: "pem" }).toString();
+  const config = { appId: "6155573", installationId: "191384047", privateKey: pem, repo: "portfolio" };
+
+  function github() {
+    const requests: { url: string; jwt: string; body: unknown }[] = [];
+    let n = 0;
+    const fetcher = (async (input: string, init: RequestInit) => {
+      const jwt = String((init.headers as Record<string, string>).Authorization).replace("Bearer ", "");
+      requests.push({ url: input, jwt, body: JSON.parse(String(init.body)) });
+      return Response.json({ token: `ghs_${++n}`, expires_at: new Date(Date.now() + 3600_000).toISOString() }, { status: 201 });
+    }) as unknown as typeof fetch;
+    return { requests, fetcher };
+  }
+
+  it("signs a JWT GitHub can verify, for this App, and asks for a token narrowed to one repo and Contents", async () => {
+    const { requests, fetcher } = github();
+    expect(await installationTokens(config, fetcher)()).toBe("ghs_1");
+    const [{ url, jwt, body }] = requests;
+    expect(url).toBe("https://api.github.com/app/installations/191384047/access_tokens");
+    const [head, payload, signature] = jwt.split(".");
+    expect(verify("sha256", Buffer.from(`${head}.${payload}`), publicKey, Buffer.from(signature, "base64url"))).toBe(true);
+    const claims = JSON.parse(Buffer.from(payload, "base64url").toString());
+    expect(claims.iss).toBe("6155573");
+    expect(body).toEqual({ repositories: ["portfolio"], permissions: { contents: "read" } });
+  });
+
+  it("backdates the JWT 60s for clock drift, and gives it 10 minutes", () => {
+    const now = Date.UTC(2026, 11, 10, 12, 0, 0);
+    const claims = JSON.parse(Buffer.from(appJwt("1", createPrivateKey(pem), now).split(".")[1], "base64url").toString());
+    expect(claims).toEqual({ iat: now / 1000 - 60, exp: now / 1000 + 540, iss: "1" });
+  });
+
+  it("reuses a read-only token for reads; each publish mints its own write token, which no read ever gets", async () => {
+    const { requests, fetcher } = github();
+    const tokens = installationTokens(config, fetcher);
+    expect([await tokens(), await tokens(), await tokens(true), await tokens()]).toEqual(["ghs_1", "ghs_1", "ghs_2", "ghs_1"]);
+    expect(requests.map((r) => (r.body as { permissions: unknown }).permissions)).toEqual([{ contents: "read" }, { contents: "write" }]);
+  });
+
+  it("takes the key with its newlines escaped, the way an env var may hold it", async () => {
+    const { fetcher } = github();
+    expect(await installationTokens({ ...config, privateKey: pem.replace(/\n/g, "\\n") }, fetcher)()).toBe("ghs_1");
+  });
+
+  it("never puts the key in an error", async () => {
+    const broken = pem.slice(0, 200);
+    const error = (() => {
+      try {
+        installationTokens({ ...config, privateKey: broken });
+      } catch (e) {
+        return e as Error;
+      }
+    })();
+    expect(error?.message).toBe("GITHUB_APP_PRIVATE_KEY isn't a PEM private key");
+    expect(error?.cause).toBeUndefined();
+    const refused = (async () => new Response("bad", { status: 401, statusText: "Unauthorized" })) as unknown as typeof fetch;
+    const failed = await installationTokens(config, refused)().catch((e: Error) => e);
+    expect(String(failed)).toBe("Error: GitHub App token: 401 Unauthorized");
+  });
+});

@@ -6,11 +6,11 @@ import { getPublicCaseStudy } from "../../content/repo";
 import { toEditorData } from "../../puck/editor-data";
 
 const cookie = vi.hoisted(() => ({ value: undefined as string | undefined }));
-vi.mock("next/cache", () => ({ io: async () => {} }));
+vi.mock("next/cache", () => ({ io: async () => {}, cacheLife: () => {} }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => (cookie.value ? { value: cookie.value } : undefined) }),
 }));
-const { saveDraft, discardDraft } = await import("../actions");
+const { saveDraft, discardDraft, publishDraft } = await import("../actions");
 const { issueSession } = await import("../../auth/tokens");
 const { getStores } = await import("../../stores");
 
@@ -21,7 +21,13 @@ const slug = study.slug;
 beforeEach(async () => {
   vi.stubEnv("EDIT_SESSION_SECRET", "k".repeat(32));
   vi.stubEnv("STORE", "fs");
-  vi.stubEnv("STORE_FS_DRAFTS_DIR", await fs.mkdtemp(path.join(os.tmpdir(), "edit-actions-")));
+  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "edit-actions-"));
+  vi.stubEnv("STORE_FS_DRAFTS_DIR", path.join(tmp, "drafts"));
+  vi.stubEnv("STORE_FS_MEDIA_DIR", path.join(tmp, "media"));
+  // Published content is a copy, so publishing never writes the repo.
+  await fs.cp(path.join(import.meta.dirname, "../../../content/case-studies"), path.join(tmp, "published"), { recursive: true });
+  vi.stubEnv("STORE_FS_PUBLISHED_DIR", path.join(tmp, "published"));
+  vi.stubEnv("STORE_FS_PUBLIC_MEDIA_DIR", path.join(tmp, "public-media"));
   cookie.value = issueSession();
 });
 
@@ -74,6 +80,117 @@ describe("saveDraft", () => {
   it("refuses a bad slug without touching the store", async () => {
     expect(await saveDraft("../etc", data, null)).toMatchObject({ ok: false, error: expect.any(String) });
     expect(await getStores().drafts.list()).toEqual([]);
+  });
+
+  it("keeps the baseSha it's given with the draft, and stores none for a study never published", async () => {
+    const sha = (await getStores().published.read(slug))!.sha;
+    await saveDraft(slug, data, null, false, sha);
+    expect((await getStores().drafts.load(slug))!.doc.baseSha).toBe(sha);
+    await saveDraft("never-published", data, null);
+    expect((await getStores().drafts.load("never-published"))!.doc).not.toHaveProperty("baseSha");
+  });
+
+  it("refuses a baseSha that isn't a git sha", async () => {
+    expect(await saveDraft(slug, data, null, false, "main")).toMatchObject({ ok: false, error: expect.stringContaining("baseSha") });
+  });
+});
+
+describe("publishDraft (GitHub faked by the fs store)", () => {
+  const COVER = `${"c".repeat(24)}.webp`;
+  const titled = (title: string, src = data.root.props.cover.src) => ({
+    ...data,
+    root: { props: { ...data.root.props, title, cover: { ...data.root.props.cover, src } } },
+  });
+  const publishedFile = () => path.join(process.env.STORE_FS_PUBLISHED_DIR!, `${slug}.json`);
+  const readPublished = async () => JSON.parse(await fs.readFile(publishedFile(), "utf8"));
+  const baseSha = async () => (await getStores().published.read(slug))!.sha;
+
+  beforeEach(() => {
+    vi.stubEnv("VIMEO_OEMBED_FAKE", "1");
+    vi.stubEnv("VERCEL_ENV", "");
+  });
+
+  it("commits the checked doc and the images it references, deletes the draft, and returns the new sha", async () => {
+    await getStores().media.put(slug, COVER, Buffer.from("cover bytes"));
+    const saved = (await saveDraft(slug, titled("Published title", `/media/${slug}/${COVER}`), null, false, await baseSha())) as { etag: string };
+    const result = await publishDraft(slug, saved.etag);
+    expect(result).toEqual({ ok: true, sha: await baseSha() });
+    const file = await readPublished();
+    expect(file.root.props.title).toBe("Published title");
+    expect(file).not.toHaveProperty("baseSha");
+    expect(await fs.readFile(path.join(process.env.STORE_FS_PUBLIC_MEDIA_DIR!, slug, COVER), "utf8")).toBe("cover bytes");
+    expect(await getStores().drafts.load(slug)).toBeNull();
+  });
+
+  it("a draft that can't be deleted after the commit doesn't turn a done publish into an error", async () => {
+    const saved = (await saveDraft(slug, titled("Published anyway"), null, false, await baseSha())) as { etag: string };
+    const dir = process.env.STORE_FS_DRAFTS_DIR!;
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    await fs.chmod(dir, 0o555); // the delete fails; the commit doesn't touch this folder
+    try {
+      expect(await publishDraft(slug, saved.etag)).toMatchObject({ ok: true });
+    } finally {
+      await fs.chmod(dir, 0o755);
+    }
+    expect((await readPublished()).root.props.title).toBe("Published anyway");
+    expect(logged).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(/^publish sample-field-notes: the draft wasn't deleted: /));
+    // The stray draft still has the old baseSha: publishing it again asks first.
+    expect(await publishDraft(slug, saved.etag)).toEqual({ ok: false, changed: true });
+  });
+
+  it("lists what fails, naming the block, and publishes nothing", async () => {
+    const before = await baseSha();
+    const saved = (await saveDraft(slug, titled(""), null, false, before)) as { etag: string };
+    expect(await publishDraft(slug, saved.etag)).toEqual({ ok: false, problems: ["root.props.title is required"] });
+    expect(await baseSha()).toBe(before);
+    expect(await getStores().drafts.load(slug)).not.toBeNull();
+  });
+
+  it("says when the published version changed since the draft began, and overwrites only when asked", async () => {
+    const saved = (await saveDraft(slug, titled("Mine"), null, false, await baseSha())) as { etag: string };
+    // Someone published meanwhile.
+    await fs.writeFile(publishedFile(), JSON.stringify({ ...study, updatedAt: "2026-12-11T00:00:00Z" }, null, 2));
+    expect(await publishDraft(slug, saved.etag)).toEqual({ ok: false, changed: true });
+    expect((await readPublished()).root.props.title).toBe(study.root.props.title);
+    expect(await publishDraft(slug, saved.etag, true)).toMatchObject({ ok: true });
+    expect((await readPublished()).root.props.title).toBe("Mine");
+  });
+
+  it("treats a draft with no baseSha as begun before publishing: a conflict when the study is published", async () => {
+    const saved = (await saveDraft(slug, titled("Old draft"), null)) as { etag: string };
+    expect(await publishDraft(slug, saved.etag)).toEqual({ ok: false, changed: true });
+  });
+
+  it("publishes a study that was never published", async () => {
+    const saved = (await saveDraft("brand-new", titled("Brand new"), null)) as { etag: string };
+    expect(await publishDraft("brand-new", saved.etag)).toMatchObject({ ok: true });
+    expect(await getStores().published.list()).toContain("brand-new");
+  });
+
+  it("names an image missing from storage, and publishes nothing", async () => {
+    const saved = (await saveDraft(slug, titled("No image", `/media/${slug}/${COVER}`), null, false, await baseSha())) as { etag: string };
+    expect(await publishDraft(slug, saved.etag)).toEqual({ ok: false, problems: [`The image /media/${slug}/${COVER} is missing from storage. Upload it again.`] });
+    expect((await readPublished()).root.props.title).toBe(study.root.props.title);
+  });
+
+  it("is a conflict when the stored draft isn't the one this tab saved, or there is none", async () => {
+    const first = (await saveDraft(slug, data, null)) as { etag: string };
+    await saveDraft(slug, titled("Other tab"), first.etag);
+    expect(await publishDraft(slug, first.etag)).toEqual({ ok: false, conflict: true });
+    expect(await publishDraft("never-published", null)).toEqual({ ok: false, conflict: true });
+  });
+
+  it("says a stored draft that can't be read can't be published, rather than failing", async () => {
+    await fs.mkdir(process.env.STORE_FS_DRAFTS_DIR!, { recursive: true });
+    await fs.writeFile(path.join(process.env.STORE_FS_DRAFTS_DIR!, `${slug}.json`), "{ not json");
+    expect(await publishDraft(slug, null)).toEqual({ ok: false, problems: [expect.stringContaining("can't be read")] });
+  });
+
+  it("refuses without a session, before reading anything", async () => {
+    const saved = (await saveDraft(slug, data, null, false, await baseSha())) as { etag: string };
+    cookie.value = undefined;
+    await expect(publishDraft(slug, saved.etag)).rejects.toThrow("Unauthorized");
+    expect((await readPublished()).root.props.title).toBe(study.root.props.title);
   });
 });
 
