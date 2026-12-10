@@ -49,6 +49,8 @@
 - Where: app/globals.css
 - Verdict:
 
+Revise pass 3 corrects A7: the list number no longer uses a tuned `top` offset. An ordered-list item is a two-column grid (1.5em, then the text) with `align-items: baseline`, so the mono number and the Archivo text share a first baseline from the fonts themselves (checked in the sm and lg shots). Also in pass 3 (criteria 45 to 47): every slab heading, `.slab-heading` and h2/h3 in text, is line height 0.9 (`--leading-statement`) with the mast left at 0.82; the Tokens story's heading size and the S4 and token tests follow; the direction gained the inline-code clause and the 0.9 line; a `WallSelection` story checks the header wall's selection colors in both themes through the render harness.
+
 ## A8
 - Choice: Metric value sits above its label by `order: -1` on the `dd`, so the DOM stays label then value (cms markup), the screen shows value then label. Metric row gap is 2rem; header details gap is 1.5rem; reading-text paragraph gap 1.25rem. Header wall padding copies the index row (0.25rem top, 0.5rem bottom, none at the sides).
 - Why: Criteria 28, 31 and 37; values for gaps not given.

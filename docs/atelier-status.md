@@ -2,12 +2,13 @@
 
 ## Next
 
-S5 part 2: Video and BeforeAfter styling, then the lift into the header wall. Part 1 (the header and eight blocks) is built on `build/blocks-1`, waiting for the critique and wrap.
+S5 part 2: styling Video and BeforeAfter, then the lift into the header wall. Part 1 (the header and eight blocks) is built on `build/blocks-1`, waiting for wrap.
 
 ## Owed
 
 - Film slab-fill and moon-slide on their first real page (home or /work).
 - The page that first mounts the theme switch owes pulling its pill flush with the right edge of the content width: the pill sits 5px inside its 44px hit area.
+- The C10 import owes a look at ragged gallery rows and unequal cell widths with real screenshots, which the gap-on-seam geometry forces.
 - The grain ticket owes the real tile: the stand-in noise stays until Bernardo sends the sketchbook scan.
 
 ## Decisions
@@ -26,7 +27,11 @@ S5 part 2: Video and BeforeAfter styling, then the lift into the header wall. Pa
 - 2026-12-10: A transition the harness cannot film on Storybook is marked not filmable in its SPEC and gets an Owed line here naming where it will be filmed.
 
 - 2026-12-10: Case study text never runs wider than 30 type sizes (about 75 characters), because the 7-column reading column held 85 at 1280. Images keep the seams.
-- 2026-12-10: Gallery gaps are centered on seams, so cells in a row are unequal by half a gap.
+- 2026-12-10: Gallery gaps are centered on seams, so cells in a row are unequal by half a gap. Ragged rows are left for the C10 screenshot check.
+- 2026-12-10: Inline code inside reading text follows its paragraph at 0.9em and may pass 16px; the direction's mono limits say so.
+- 2026-12-10: Every slab heading has line height 0.9, so wrapped lines do not touch. The mast stays at 0.82.
+- 2026-12-10: Text selected on the case study header wall shows on a ground fill with foreground type.
+- 2026-12-10: An ordered-list number shares its item's first baseline through a grid with baseline alignment, not a tuned offset.
 
 ## Splits
 

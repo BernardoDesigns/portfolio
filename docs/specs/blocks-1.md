@@ -95,6 +95,14 @@ Stories and checks
 - [ ] 43. `typecheck`, `lint`, `test`, `build` and `build-storybook` pass.
 - [ ] 44. A test fails if a style rule for SectionHeading, RichText, Image, Gallery, Quote, Metrics, Divider, Spacer or the case study header declares a transition or an animation. Video and BeforeAfter are not checked.
 
+Added after the pass 2 critique, on the owner's yes
+
+- [ ] 45. The mono limits in `docs/direction.md` gain the clause "inline code inside reading text follows its paragraph at 0.9em and may pass 16px".
+- [ ] 46. Every slab heading has line height 0.9, on every page and in every story, so the lines of a wrapped heading do not touch. The Anton limits in `docs/direction.md` say so, and the S4 test in `tests/site/` that checks the slab heading's line height is updated to match.
+- [ ] 47. Text selected on the header wall shows on a ground-color fill with foreground-color type, the reverse of selection elsewhere, in both themes.
+- [ ] 48. `docs/atelier-status.md` moves its Next line on to part 2 and records this session's decisions.
+- [ ] 49. An ordered-list number sits on the baseline of its item's first line at 375, 768 and 1280.
+
 ## States to cover
 
 - default
@@ -201,4 +209,4 @@ Build-session artefacts the PR gate checks:
 - Convention C66 (first metric left, middle centered, last right) is not followed, because the direction puts every line of type flush left on a seam. Confirm at wrap. Owner: Bernardo.
 - Video and BeforeAfter stay bare until part 2. Owner: Bernardo.
 - Whether the Vercel preview link opens without a Vercel login for whoever it is sent to. Owner: Bernardo.
-- Criterion 11 lets inline `code` reach 19.8px inside a 22px paragraph, above the direction's 16px limit for JetBrains Mono. Whether the direction's mono limit gains a clause for inline code. Owner: Bernardo.
+- Gallery rows come out ragged, because the outer cells are half a gap wider than the inner ones. Left as built and judged on real screenshots in C10. Owner: Bernardo.

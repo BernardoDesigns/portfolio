@@ -130,7 +130,7 @@ html {
   padding-top: 0.5rem;
   font-family: var(--font-display);
   font-size: var(--slab-heading-size, var(--type-heading-min));
-  line-height: var(--leading-mast);
+  line-height: var(--leading-statement);
   text-transform: uppercase;
 }
 
@@ -488,19 +488,27 @@ html {
   counter-reset: item;
 }
 
+/* The number and the item's text share a first baseline: the item is a two-column grid with
+   baseline alignment, so it follows from the two fonts and no offset is tuned by hand. */
 :is(.rich-text, .case-header) ol > li {
+  display: grid;
+  grid-template-columns: 1.5em minmax(0, 1fr);
+  align-items: baseline;
+  padding-left: 0;
   counter-increment: item;
+}
+
+:is(.rich-text, .case-header) ol > li > * {
+  grid-column: 2;
 }
 
 :is(.rich-text, .case-header) ol > li::before {
   content: counter(item);
-  position: absolute;
-  top: calc(var(--type-reading) * 0.1);
-  left: 0;
-  /* The number is mono at 16px, inside the direction's limit, on the item's own first line. */
+  grid-column: 1;
+  grid-row: 1;
+  /* The number is mono at 16px, inside the direction's limit. */
   font-family: var(--font-mono);
   font-size: var(--type-mono-max);
-  line-height: calc(var(--type-reading) * 1.5);
 }
 
 /* Headings inside text: h2 is a section title, h3 a smaller slab, h4 a mono label. */
@@ -508,7 +516,7 @@ html {
   padding-top: 0.5rem;
   border-top: var(--rule-slab) solid var(--fg);
   font-family: var(--font-display);
-  line-height: var(--leading-mast);
+  line-height: var(--leading-statement);
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }

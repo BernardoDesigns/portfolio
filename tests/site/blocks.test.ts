@@ -153,8 +153,12 @@ describe("reading text and headings", () => {
     expect(rule(`${text} strong,\n${text} em`)).toMatch(/font-style: normal; font-weight: 600;/);
     expect(rule(`${text} a`)).toMatch(/color: var\(--fg\); text-decoration: underline; text-decoration-thickness: 1px;/);
     expect(rule(`${text} a:hover`)).toMatch(/text-decoration-thickness: 2px;/);
-    // List numbers are mono at 16px, inside the direction's 12 to 16px limit, on the item's first line.
-    expect(rule(`${text} ol > li::before`)).toMatch(/font-family: var\(--font-mono\); font-size: var\(--type-mono-max\); line-height: calc\(var\(--type-reading\) \* 1\.5\);/);
+    // List numbers are mono at 16px, inside the direction's 12 to 16px limit, and share a baseline with the item's text.
+    expect(rule(`${text} ol > li::before`)).toMatch(/font-family: var\(--font-mono\); font-size: var\(--type-mono-max\);/);
+    expect(rule(`${text} ol > li`)).toMatch(/display: grid; grid-template-columns: 1\.5em minmax\(0, 1fr\); align-items: baseline;/);
+    expect(section).not.toMatch(/top: calc\(var\(--type-reading\)/);
+    // Every slab heading is 0.9, in SlabHeading and in text.
+    expect(rule(`${text} :is(h2, h3)`)).toMatch(/line-height: var\(--leading-statement\);/);
     expect(rule(".case-header h1::selection")).toMatch(/background: var\(--ground\); color: var\(--fg\);/);
     expect(rule(`${text} code`)).toMatch(/font-family: var\(--font-mono\); font-size: max\(0\.9em, var\(--type-body-min\)\);/);
   });

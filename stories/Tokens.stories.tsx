@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 const label = "font-mono text-[length:var(--type-mono-min)]";
 const title = "slab pt-2 font-display uppercase";
-const titleSize = { fontSize: "var(--type-heading-min)", lineHeight: "var(--leading-mast)" };
+const titleSize = { fontSize: "var(--type-heading-min)", lineHeight: "var(--leading-statement)" };
 const stackedSize = { fontSize: "var(--type-heading-min)", lineHeight: "var(--leading-statement)" };
 
 // The page paints no ground of its own: only <html> does, so the grain layer

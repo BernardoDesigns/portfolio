@@ -115,10 +115,10 @@ describe("tokens and theme", () => {
     expect(seam).toMatch(/background-repeat: repeat-x, no-repeat;/);
   });
 
-  it("sets Anton headings on the Tokens page at 0.82, and 0.9 where lines stack", () => {
+  it("sets slab headings on the Tokens page at 0.9, and the mast at 0.82", () => {
     const story = read("stories/Tokens.stories.tsx");
-    expect(story).toMatch(/titleSize = \{[^}]*lineHeight: "var\(--leading-mast\)"/);
-    expect(story).toMatch(/lineHeight: "var\(--leading-statement\)"/);
+    expect(story).toMatch(/titleSize = \{[^}]*lineHeight: "var\(--leading-statement\)"/);
+    expect(story).toMatch(/fontSize: "var\(--type-mast-max\)", lineHeight: "var\(--leading-mast\)"/);
     expect(story).not.toMatch(/--leading-row/);
   });
 
