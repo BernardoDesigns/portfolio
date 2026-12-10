@@ -5,12 +5,22 @@ Rand reads this in S2 for both the public site and the editor chrome. So tools I
 - **Look** entries feed References as `seen: still`.
 - **Behavior** entries are candidates for `seen: live`. They get marked only after we watch the live page together.
 
+## Starting point
+
+Bernardo's hypothesis, his words: "Simple but beautiful. Great typography, feels like brutalist architecture. Old print design meets the AI world. Black block type for editorial content and mono fonts for anything code and tech related. A subtle paper texture like a sketchbook."
+
+Pick from Atelier's directions round 1 (Dec 9-10, scratchpad page, not in git): **01 Board-formed**. The page is a concrete elevation. Type is mass, index rows are slabs carrying load, formwork seams are the 12-column grid left showing, the activity graph is a facade of lit windows, and an index row fills from its base then lifts to become the case study's header wall. Runners-up 02 Proof sheet and 03 Drawing set are out.
+
+Open call for S2: Board-formed drops the sketchbook paper for poured grey. The hypothesis wants a subtle paper texture. Rand settles this before anything else.
+
 ## Look (type, color, layout, imagery)
 
 <!--
 One line per entry:
 - LINK | by: DESIGNER OR STUDIO | why: THE ONE THING I ADMIRE
 -->
+- https://benyamron.com | by: Ben Yamron | why: the landing is one sentence, four social icons and a real GitHub contribution strip, nothing else
+- https://github.com/BernardoDesigns/motion-lab | by: Bernardo (own rehearsal) | why: Anton block caps on the 12-line seam grid, ink ground with paper-colored type, the slab rule over each section title
 
 ## Behavior (scroll, hover, pointer, transitions)
 
@@ -18,3 +28,10 @@ One line per entry:
 One line per entry:
 - LINK | by: DESIGNER OR STUDIO | why: THE ONE THING I ADMIRE | moment: WHERE ON THE PAGE IT HAPPENS
 -->
+- https://benyamron.com | by: Ben Yamron | why: the contribution strip is a live, keyboard-steppable record of shipping (arrow keys walk days, "scroll back to today") | moment: bottom edge of the landing
+- https://github.com/BernardoDesigns/motion-lab | by: Bernardo (own rehearsal) | why: "Understand it / Sketch it / Build it / Ship it" stacks up line by line as you scroll | moment: scrub-story section, pinned
+- https://github.com/BernardoDesigns/motion-lab | by: Bernardo (own rehearsal) | why: four slabs you drag sideways, numbered and captioned in mono | moment: drag-carousel section
+
+## Not taking
+
+- Ben Yamron's settings rail (theme swatches, cursor styles, music toggle). Fun, but it's a second product. Revisit after launch.
