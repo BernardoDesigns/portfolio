@@ -10,7 +10,7 @@ vi.mock("next/cache", () => ({ io: async () => {} }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => (cookie.value ? { value: cookie.value } : undefined) }),
 }));
-const { saveDraft } = await import("../actions");
+const { saveDraft, discardDraft } = await import("../actions");
 const { issueSession } = await import("../../auth/tokens");
 const { getStores } = await import("../../stores");
 
@@ -32,7 +32,7 @@ describe("saveDraft", () => {
     expect(await getStores().drafts.list()).toEqual([]);
   });
 
-  it("saves the first draft as the case study it was given", async () => {
+  it("saves the first draft, storing rich text as Tiptap JSON again", async () => {
     const result = await saveDraft(slug, data, null);
     expect(result).toMatchObject({ ok: true });
     const stored = (await getStores().drafts.load(slug))!.doc;
@@ -65,8 +65,43 @@ describe("saveDraft", () => {
     expect(result).toMatchObject({ ok: false, error: expect.stringContaining("content[0]") });
   });
 
+  it("takes rich text only as HTML: a JSON doc sent straight to the action is refused", async () => {
+    const result = await saveDraft(slug, { ...data, root: { props: { ...data.root.props, summary: study.root.props.summary } } }, null);
+    expect(result).toMatchObject({ ok: false, error: expect.stringContaining("summary") });
+    expect(await getStores().drafts.list()).toEqual([]);
+  });
+
   it("refuses a bad slug without touching the store", async () => {
     expect(await saveDraft("../etc", data, null)).toMatchObject({ ok: false, error: expect.any(String) });
     expect(await getStores().drafts.list()).toEqual([]);
+  });
+});
+
+describe("discardDraft", () => {
+  it("deletes the draft and sends the editor back to the published page", async () => {
+    const saved = await saveDraft(slug, data, null);
+    expect(await discardDraft(slug, (saved as { etag: string }).etag)).toEqual({ ok: true, to: `/edit/work/${slug}` });
+    expect(await getStores().drafts.load(slug)).toBeNull();
+  });
+
+  it("sends the editor to the list for a study that was never published", async () => {
+    await saveDraft("never-published", { ...data }, null);
+    expect(await discardDraft("never-published", null)).toEqual({ ok: true, to: "/edit" });
+    expect(await getStores().drafts.load("never-published")).toBeNull();
+  });
+
+  it("doesn't delete a newer draft another tab saved", async () => {
+    const first = (await saveDraft(slug, data, null)) as { etag: string };
+    const other = { ...data, root: { props: { ...data.root.props, title: "Other tab" } } };
+    await saveDraft(slug, other, first.etag);
+    expect(await discardDraft(slug, first.etag)).toEqual({ ok: false, conflict: true });
+    expect((await getStores().drafts.load(slug))!.doc.root.props.title).toBe("Other tab");
+  });
+
+  it("refuses without a session", async () => {
+    await saveDraft(slug, data, null);
+    cookie.value = undefined;
+    await expect(discardDraft(slug, null)).rejects.toThrow("Unauthorized");
+    expect(await getStores().drafts.load(slug)).not.toBeNull();
   });
 });

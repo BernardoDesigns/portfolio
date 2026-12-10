@@ -23,7 +23,7 @@ async function retype(page: Page, from: string, to: string) {
 const heading = (page: Page, text: string) => page.frameLocator("iframe").locator("h2", { hasText: text });
 const saved = (page: Page) => expect(page.locator("#save-status")).toHaveText(/^Saved at \d/, { timeout: 15_000 });
 
-test("type → autosave → reload keeps it → a second tab saves first → no overwrite, load the newer draft", async ({ page, context }) => {
+test("type → autosave → reload → a second tab conflicts → preview shows the draft, signed out doesn't → discard",async ({ page, browser, context }) => {
   await signIn(page);
   await page.getByRole("link", { name: SLUG }).click();
   await expect(page.locator("#save-status")).toHaveText("No changes yet. Opened from the published page.");
@@ -40,9 +40,21 @@ test("type → autosave → reload keeps it → a second tab saves first → no 
   await expect(page.locator("#save-status")).toHaveText("Not saved yet.");
   await saved(page);
 
+  // Rich text on the canvas: type at the end of the first paragraph, saved with Cmd/Ctrl-S from inside the iframe.
+  // Puck mounts the Tiptap editor lazily, so wait for the live one (not the fallback) before clicking into it.
+  const rich = page.frameLocator("iframe").locator(".ProseMirror[contenteditable=true]", { hasText: "Staff juggled three calendars" });
+  await rich.locator("p", { hasText: "Staff juggled" }).click();
+  await page.keyboard.press("End");
+  await page.keyboard.type(" Typed in rich text.");
+  await expect(rich).toContainText("Typed in rich text.");
+  // The status already reads "Saved at": wait for this save's own answer from the server instead.
+  await Promise.all([page.waitForResponse((r) => r.request().method() === "POST" && r.url().endsWith(`/edit/work/${SLUG}`)), page.keyboard.press("ControlOrMeta+S")]);
+  await saved(page);
+
   await page.reload();
   await expect(page.locator("#save-status")).toHaveText("No changes yet. Opened from the draft.");
   await expect(heading(page, "Saved by autosave")).toBeVisible({ timeout: 20_000 });
+  await expect(page.frameLocator("iframe").getByText("Typed in rich text.")).toBeVisible();
 
   // A second tab saves first. This tab's next save must not overwrite it.
   const other = await context.newPage();
@@ -57,9 +69,36 @@ test("type → autosave → reload keeps it → a second tab saves first → no 
   await page.getByRole("button", { name: "Load the newer draft" }).click();
   await expect(heading(page, "Saved by the other tab")).toBeVisible({ timeout: 20_000 });
 
-  // Nothing reached the public page: drafts stay drafts.
-  const visitor = await page.context().browser()!.newPage();
-  await visitor.goto(`http://localhost:3200/work/${SLUG}`);
-  await expect(visitor.locator("h2", { hasText: PUBLISHED })).toBeVisible();
-  await visitor.close();
+  // Preview: the public page, in Draft Mode, shows the saved draft; one link leaves it.
+  const [preview] = await Promise.all([context.waitForEvent("page"), page.getByRole("link", { name: "Preview" }).click()]);
+  await expect(preview).toHaveURL(`/work/${SLUG}`);
+  await expect(preview.getByText("Draft preview.")).toBeVisible();
+  await expect(preview.locator("h2", { hasText: "Saved by the other tab" })).toBeVisible();
+  const bypass = (await context.cookies()).find((c) => c.name === "__prerender_bypass");
+  expect(bypass).toBeDefined();
+  await preview.getByRole("link", { name: "Exit preview" }).click();
+  await expect(preview.locator("h2", { hasText: PUBLISHED })).toBeVisible();
+  await expect(preview.getByText("Draft preview.")).toHaveCount(0);
+
+  // Signed out, even holding the Draft Mode cookie, the public page shows only what's published.
+  const stranger = await browser.newContext({ baseURL: `http://localhost:3200` });
+  await stranger.addCookies([bypass!]);
+  const outside = await stranger.newPage();
+  await outside.goto(`/work/${SLUG}`);
+  await expect(outside.locator("h2", { hasText: PUBLISHED })).toBeVisible();
+  await expect(outside.getByText("Saved by the other tab")).toHaveCount(0);
+  await expect(outside.getByText("Draft preview.")).toHaveCount(0);
+  await stranger.close();
+
+  // Discard: asked once, then a fresh editor on the published page. An edit right before it must not bring it back.
+  await other.close();
+  await retype(page, "Saved by the other tab", "Typed just before discarding");
+  await page.getByRole("button", { name: "Discard draft" }).click();
+  await page.getByRole("button", { name: "Delete draft" }).click();
+  await expect(page.locator("#save-status")).toHaveText("No changes yet. Opened from the published page.", { timeout: 15_000 });
+  await expect(heading(page, PUBLISHED)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: "Discard draft" })).toHaveCount(0);
+  await page.waitForTimeout(3000); // past the autosave delay: a stale editor would have saved by now
+  await page.reload();
+  await expect(page.locator("#save-status")).toHaveText("No changes yet. Opened from the published page.");
 });

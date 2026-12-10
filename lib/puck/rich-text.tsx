@@ -30,6 +30,8 @@ const render = renderJSONContentToReactElement({
   unhandledMark: ({ children }) => <>{children}</>,
 });
 
+/** In the editor, Puck hands the render its own inline editor (an element) instead of the doc: pass that through. */
 export function renderRichText(doc: RichTextDoc): ReactNode {
+  if ((doc as { type?: unknown })?.type !== "doc") return doc as unknown as ReactNode;
   return render({ content: doc });
 }
