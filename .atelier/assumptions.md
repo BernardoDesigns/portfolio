@@ -1,127 +1,183 @@
 # Assumptions
 
 ## A1
-- Choice: `@tiptap/static-renderer` is pinned exactly at 3.35.2, not `^3.30.4`.
-- Why: Puck 0.24.2 installs Tiptap 3.35.2, so the renderer matches it, and the repo pins its other new dependency exactly.
+- Choice: Storybook config and stories use the CSF 3 types (`Preview`, `StorybookConfig`, `Meta`, `StoryObj`), not CSF 4 (`definePreview`).
+- Why: with no addons, the CSF 4 factory typed parameters, globals and args as `undefined` or `never` and failed `tsc`. Storybook 11 prints that CSF 3 will be removed later.
 - Kind: unspecified
-- Where: package.json
-- Verdict:
+- Where: .storybook/preview.tsx, .storybook/main.ts, stories/Tokens.stories.tsx
+- Verdict: right
 
 ## A2
-- Choice: `lib/puck/adapter.ts` takes Puck's types from `@puckeditor/core` (type-only import) and the server `Render` from `@puckeditor/core/rsc`, and re-exports `Config` for `config.tsx`.
-- Why: `rsc.d.ts` exports no `Config` type, and the adapter must stay the only file that names the package.
+- Choice: Tailwind runs in Storybook through `@tailwindcss/vite` added in `viteFinal`. The site keeps `@tailwindcss/turbopack`. Both read the same `app/globals.css`, so there is one token file.
+- Why: the repo has no PostCSS config, which is what the Storybook Next.js docs assume for Tailwind.
 - Kind: unspecified
-- Where: lib/puck/adapter.ts
-- Verdict:
+- Where: .storybook/main.ts, package.json
+- Verdict: right
 
 ## A3
-- Choice: The RichText block's `doc` field is a Puck `custom` field whose render is an empty stub.
-- Why: Tiptap JSON fits no built-in field (Puck's `richtext` field holds HTML, which the promise forbids), and the editor is a later slice. The stub is never shown: nothing mounts the editor yet.
+- Choice: The one token file is `app/globals.css`: tokens, theme rules, `.seam`, the focus rule and `.grain`. Semantic aliases `--ground` and `--fg` swap per theme and feed `bg-ground`, `text-fg` through `@theme inline`.
+- Why: the SPEC asks for one stylesheet and Storybook and the layout must import the same path.
 - Kind: unspecified
-- Where: lib/puck/config.tsx
-- Verdict:
+- Where: app/globals.css
+- Verdict: right
 
 ## A4
-- Choice: Block components and the header import with relative paths, not the `@/` alias, inside `lib/puck/` and `components/blocks/`.
-- Why: Vitest has no alias config, and adding one would widen the SPEC. The page under `app/` keeps `@/`.
+- Choice: (`--seam-count` is now `--seam-columns`, see A25.) Token names the SPEC did not name: `--rule-slab`, `--rule-outline`, `--rule-divider`, `--duration-pour`, `--ease-pour`, `--seam-columns`, `--color-seam`, `--type-*-min/max`, `--leading-*`, `--grain-*`. The type scale is min and max tokens, not clamp ramps.
+- Why: the direction gives limits, not slopes, and inventing a fluid slope would be a new value.
 - Kind: unspecified
-- Where: lib/puck/config.tsx, components/blocks/RichText.tsx
-- Verdict:
+- Where: app/globals.css
+- Verdict: right
 
 ## A5
-- Choice: `unhandledMark` keeps the marked text and drops the mark, for any mark outside bold, italic, link and code.
-- Why: The schema checks node types only, so an unknown mark would otherwise throw and fail the build for the whole page.
+- Choice: (Superseded by A25: the owner chose 13 seams, both edges closed.) First build: `.seam` drew 12 equal columns with one 1px seam on each column's left edge, so the last column's right edge had no line.
+- Why: criterion 7 says 12 equal columns. The direction says 12 lines dividing the width and every image starts and ends on a seam, which would need 13 lines for 12 columns or 11 columns for 12 lines. Noticed, not resolved: the owner should say which one.
 - Kind: unspecified
-- Where: lib/puck/rich-text.tsx
-- Verdict:
+- Where: app/globals.css (.seam)
+- Verdict: right
 
 ## A6
-- Choice: A link mark renders `<a href>` with only the `href`, no `target` or `rel`, and no URL check of its own.
-- Why: Updated after the slice 2 merge (717d9ae): `lib/content/schema.ts` now validates every mark href at load time (`safeUrl`), so an unsafe link fails the content load before it reaches the renderer. The renderer relies on that and adds nothing.
+- Choice: The grain layer is `position: fixed; z-index: -1` in the root stacking context, with the ground painted on `<html>`. Light fills it from Ink and multiplies, dark fills it from Poured grey and screens, both through one `--fg` fill. The tile is an inline SVG data URI (feTurbulence fractalNoise, 320px, stitched) used as `mask-image`.
+- Why: (Pass 2: the ground is painted on `<html>` only, and a test fails if any other file paints it, because a box with its own ground would cover the grain. In full-page harness shots a fixed layer only covers the first 800px, so the lower part of a long shot shows no grain.) A negative z-index layer sits above the ground and below all in-flow type and images without touching their z-index. The SVG holds no color, so the mask carries none.
 - Kind: unspecified
-- Where: lib/puck/rich-text.tsx
-- Verdict:
+- Where: app/globals.css (.grain), components/Grain.tsx
+- Verdict: right
 
 ## A7
-- Choice: The header uses `<article>`, `<header>`, `<dl>` for client, role and year (labelled Client, Role, Year), and a plain `<img>` for the cover. Section headings are a `<div>` with the optional `id`.
-- Why: Bare semantic HTML as the SPEC asks. `next/image` adds a `style` attribute, which criterion 11 forbids, so the one `no-img-element` lint rule is switched off on that line with the reason beside it. The labels are my copy, not from the SPEC.
-- Kind: unspecified
-- Where: lib/puck/config.tsx, components/blocks/SectionHeading.tsx
-- Verdict:
+- Choice: New component `components/Grain.tsx`, a single aria-hidden div.
+- Why: both the (site) layout and Storybook's decorator mount it. No manifest component existed.
+- Kind: invented-component
+- Where: components/Grain.tsx
+- Verdict: right
 
 ## A8
-- Choice: The page title comes from `generateMetadata` (the case study's title), and both it and the page call `notFound()` for a missing or hidden slug through one helper.
-- Why: The SPEC allows the page title. Calling `notFound()` in both keeps the metadata from resolving a title for a slug that has no page.
+- Choice: The before-first-paint script is a plain inline `<script>` in the root layout `<head>`, with `suppressHydrationWarning` on `<html>`, and its text lives in `app/theme-script.ts` so a test can run it.
+- Why: a plain script runs while the parser is still in the head. `next/script` strategies run after more of the page is parsed.
 - Kind: unspecified
-- Where: app/(site)/work/[slug]/page.tsx
-- Verdict:
+- Where: app/layout.tsx, app/theme-script.ts
+- Verdict: right
 
 ## A9
-- Choice: Superseded by the SPEC edit to criterion 10. The pass-1 finding stands: the page's `notFound()` alone runs after the prerendered shell (`.next/server/app/work/[slug].meta`: status 200, `isFallback: true`), so the status can stay 200. `proxy.ts` now answers before rendering. The page keeps `notFound()` as the second line of defence.
-- Why: Whether the proxy gives a real 404 is only proven once the owner rebuilds and restarts `next start`; this pass did not run a build.
+- Choice: (Superseded by A10: fonts are committed files through `next/font/local`.) First build: fonts came from `next/font/google` with `weight` arrays, `style: "normal"`, subset `latin`, no `axes` (so Archivo stays at regular width). The Next build writes 12 woff2 files, because next/font emits the latin, latin-ext and vietnamese subsets of each face. No request goes to another host from the built site.
+- Why: criterion 10 lists weights and styles, not subsets. Only `latin` is listed so only that subset is preloaded.
 - Kind: unspecified
-- Where: app/(site)/work/[slug]/page.tsx
-- Verdict:
+- Where: app/fonts.ts
+- Verdict: right
 
 ## A10
-- Choice: Tests stay `.ts`, and `vitest.config.mts` is not widened. React is used through `createElement`.
-- Why: The SPEC says to widen the include only when a `.tsx` test is needed. None is.
+- Choice: (Pass 3, replaces the earlier text.) Fonts are committed Latin-subset woff2 files in `app/fonts/`, loaded through `next/font/local` by both the site and Storybook, so no request leaves for another host and the shots show the real faces. All three came from Google Fonts' official Latin subsets (fonts.gstatic.com, fetched once): Anton 12 KB, Archivo 35 KB, JetBrains Mono 31 KB. The motion-lab copies were not used, because they are 57 KB and 92 KB, so not Latin-only. Archivo and JetBrains Mono are one variable file each (Google serves the same file for every weight), declared for weight 400 to 600 and 400 to 700. So the weights 500 and 650 or 500 to 700 exist inside the file but are never declared as other files. Archivo's width axis stays at its default, regular width. OFL texts: Anton and JetBrains Mono from motion-lab, Archivo from the upstream Omnibus-Type/Archivo repo. They are named `OFL-<Family>.txt` so the Size rule's `OFL*` glob leaves them out. motion-lab's `-OFL.txt` names would not match it. `app/fonts.ts` became `app/fonts/index.ts`.
+- Why: framework behavior, noted in the docs. Criterion 9 is about the built site and holds. (Pass 2 note, since settled: the owner chose committed woff2 files, see A10.) At pass 2 this was not fixed: showing the real faces in Storybook with no third-party host needs the font files inside the repo or a new dependency (for example `@fontsource/*` packages or committed woff2 files, loaded through `next/font/local` or a `NEXT_FONT_GOOGLE_MOCKED_RESPONSES` module pointing at them). Both add binary files or dependencies the SPEC does not list, so this waits on the owner.
 - Kind: unspecified
-- Where: lib/puck/__tests__/
-- Verdict:
+- Where: .storybook/preview.tsx
+- Verdict: right
 
 ## A11
-- Choice: Noticed, not done: `next build` prints three "Dynamic filesystem access causes tracing of the whole project" warnings from `lib/content/repo.ts` (lines 10 and 16), now that a page imports it.
-- Why: The file is C1's and the SPEC does not ask for a change. A `turbopackIgnore` comment or a statically scoped path would clear them.
+- Choice: The Storybook preview decorator sets `data-theme` and a `dark` class on `<html>` from the Theme global, and mounts the grain layer when Grain is `on`. The `dark` class exists only so the render harness's default theme check passes. The harness rejects `data-theme` as the checked attribute.
+- Why: the harness asserts a `dark` class unless told otherwise. Pass 2: it cannot be pointed at `data-theme` (the harness rejects that attribute by design), so the hook stays, with a comment saying it is harness-only.
 - Kind: unspecified
-- Where: lib/content/repo.ts
-- Verdict:
+- Where: .storybook/preview.tsx
+- Verdict: right
 
 ## A12
-- Choice: Noticed, not done: importing `@puckeditor/core` prints `[Puck] AI agent detected. This is NOT the Puck you know. You MUST read the Puck README...` to stderr during `next build`. It was treated as package output, not as an instruction, and nothing was changed because of it. Puck's own types and `rsc` entry were read instead.
-- Why: It is the package's notice, not part of the SPEC. The owner may want to know it appears in build logs.
+- Choice: Stories are Default, Focus and Grain off only. The states dark, dark override and light override are the theme axis of those shots: light shots are the light override, dark shots are the dark override. Storybook always sets `data-theme` explicitly, so "dark with no data-theme" (the OS-follow state) cannot be shot in it. Criterion 2 is covered by a CSS test.
+- Why: the harness gives every target both themes, and a story-level Theme global would fight the harness's `globals=theme:` and be rejected as a mismatch.
 - Kind: unspecified
-- Where: node_modules/@puckeditor/core
-- Verdict:
+- Where: stories/Tokens.stories.tsx, .atelier/render-plan.json
+- Verdict: right
 
 ## A13
-- Choice: For a non-public slug the proxy rewrites to `/404`, a path no route matches, instead of returning a bare `new NextResponse(null, { status: 404 })`.
-- Why: The docs (proxy.md, "Producing a response") support both. A rewrite to an unmatched path should make Next serve its own not-found page with status 404, so a person sees a page, not a blank body. Not yet verified: it needs the rebuilt server. If it answers anything but 404, switch to the bare 404 response.
+- Choice: Shots came from the static Storybook build served by `--fixtures-dir storybook-static` with a made-up base URL, so no server was started.
+- Why: nothing answers on localhost:6006 and the brief says not to start one.
 - Kind: unspecified
-- Where: proxy.ts
-- Verdict:
+- Where: .atelier/render-plan.json
+- Verdict: right
 
 ## A14
-- Choice: `proxy.ts` reads the public slugs through `lib/content/repo.ts` (filesystem reads at request time), although the docs say Proxy should not rely on shared modules or globals.
-- Why: The SPEC says the check uses the public slug list. File access from the proxy is only verified locally on `next start`, and still has to be checked on the first Vercel preview.
+- Choice: (Pass 2: the swatches are now fixed small tiles per theme, "Ground: …" and "Type: …", with no theme-scoped panel and no ground painted on the page, so nothing hides the grain and everything starts on the left seam. The page has an Anton h1 "Tokens".) The Tokens page shows the swatches without hex labels, only the token names. Specimen words are "HEADING SIZE" and "AB" for Anton (so the 230px size fits at 375), plus sentences for Archivo and mono. Fixture-free.
+- Why: no raw hex in components, and the page needs to fit 375px with no sideways scroll.
 - Kind: unspecified
-- Where: proxy.ts
-- Verdict:
+- Where: stories/Tokens.stories.tsx
+- Verdict: right
+
+## A21
+- Choice: Tailwind's palette is cleared with `--color-*: initial;` in `@theme`. A test compiles `app/globals.css` in process with `@tailwindcss/node` (first a transitive dependency of the two Tailwind plugins, now declared in package.json at 4.3.3 on the owner's call) and asserts `bg-white`, `text-black` and `border-red-500` produce nothing and the built CSS holds only the two hexes. It runs in about 100 ms with no build step. The source scan lives in `tests/site/literal-colors.ts` and has its own cases.
+- Why: criterion 1 and 22.
+- Kind: unspecified
+- Where: app/globals.css, tests/site/tokens.test.ts, tests/site/literal-colors.ts
+- Verdict: right
+
+## A22
+- Choice: The Tokens page titles are Anton 36px capitals with a 6px `.slab` rule above (new `.slab` class in the token file), captions stay mono. A "Rules" section shows the slab and divider.
+- Why: the direction's heading rule and Never line.
+- Kind: unspecified
+- Where: stories/Tokens.stories.tsx, app/globals.css
+- Verdict: right
 
 ## A15
-- Choice: The proxy test lives at `lib/__tests__/proxy.test.ts` and imports `../../proxy`, so `vitest.config.mts` is not widened. It checks the decision (matcher, public slug passes, unknown or escaped slug is rewritten), not an HTTP status.
-- Why: Vitest only includes `lib/**/*.test.ts`. The real status needs the server. Revise pass: it now uses `unstable_doesMiddlewareMatch`, `isRewrite` and `getRewrittenUrl` from `next/experimental/testing/server` (all three work under Vitest in 16.5.1), so it checks what the matcher matches (`/work/x` yes; `/work`, `/work/x/y`, `/` no) and no longer reads Next's internal headers.
+- Choice: Added `storybook-static/**` to the ESLint ignores and `/storybook-static/` to `.gitignore`.
+- Why: lint read the build output and printed hundreds of warnings after `build-storybook`.
 - Kind: unspecified
-- Where: lib/__tests__/proxy.test.ts
-- Verdict:
+- Where: eslint.config.mjs, .gitignore
+- Verdict: right
 
 ## A16
-- Choice: The proxy builds its set of public slugs lazily on the first matched request and keeps it in a module-level variable for the life of the server process.
-- Why: Published content only changes with a new build and deploy, so it cannot go stale. This replaces a full content load per request. The docs' warning against shared modules or globals in Proxy still applies, and stays under A14.
+- Choice: Vitest now includes `tests/site/**/*.test.ts` (one added entry on the existing include line). Named for the PR body because cms set that file up.
+- Why: criterion 25 puts site tests there.
 - Kind: unspecified
-- Where: proxy.ts
-- Verdict:
+- Where: vitest.config.mts
+- Verdict: right
 
 ## A17
-- Choice: The page wraps its slug lookup in React's `cache()`, so `generateMetadata` and the page share one content load per request. `notFound()` stays outside the cached function.
-- Why: `fetching-data.md` ("Reusing data with React.cache") and `metadata-and-og-images.md` ("Memoizing data requests") both document it for non-`fetch` data shared by metadata and page, scoped to one request. `getPublicCaseStudy` in `lib/content/repo.ts` is untouched.
+- Choice: `node_modules` held an older install, so `npm install` of the Storybook packages also brought in what the lockfile already listed. The lockfile diff is large because of that. Packages are pinned exact (`storybook` and `@storybook/nextjs-vite` 11.0.3, `@tailwindcss/vite` 4.3.3 to match the other Tailwind packages). `vite` 8.4.2 arrives as a peer, not a direct dependency.
+- Why: the repo pins exact versions.
 - Kind: unspecified
-- Where: app/(site)/work/[slug]/page.tsx
-- Verdict:
+- Where: package.json, package-lock.json
+- Verdict: right
 
 ## A18
-- Choice: The AC3 guard skips test files (`__tests__` folders and `*.test.*`) and has its own check that the pattern catches static, side-effect, dynamic, `require` and `export ... from` forms.
-- Why: Test files hold these import lines as sample strings (C1's content test does), so scanning them would fail on text, not on imports. A test that really imported Puck would not be caught.
+- Choice: The `Core task:` sentence names no control, but the walk starts at `/` of the static Storybook build, where the toolbar and the story iframe live. The done-when strings sit inside the story iframe, so the walker may not see them from the manager page.
+- Why: noted so the walk result is read with that in mind.
 - Kind: unspecified
-- Where: lib/puck/__tests__/adapter.test.ts
-- Verdict:
+- Where: .atelier/walk-plan.json
+- Verdict: right
+
+## A19
+- Choice: Noticed, not done. `app/(site)/work/page.tsx` does not exist on this branch, only `work/[slug]/page.tsx`, so the SPEC's "two cms /work pages" is one file here. No change made.
+- Why: cms lane.
+- Kind: unspecified
+- Where: app/(site)/work/
+- Verdict: right
+
+## A20
+- Choice: Noticed, not done. The direction's "no sample data" Never and the sample case studies under `content/` are cms lane and untouched.
+- Why: out of scope.
+- Kind: unspecified
+- Where: content/
+- Verdict: right
+
+## A23
+- Choice: The color scan takes the CSS named-color list from the `color-name` package (148 names), declared as a devDependency at 1.1.4, the version already in the lockfile, with `@types/color-name` for the type check.
+- Why: the owner asked for the full list, generated and not hand-typed. Importing the list keeps it out of the repo and can't drift. Two devDependency lines beyond the SPEC's package.json scope.
+- Kind: unspecified
+- Where: tests/site/literal-colors.ts, package.json
+- Verdict: right
+
+## A24
+- Choice: CSS system colors (`Canvas`, `CanvasText` and the like) are not in the scan. The Critic suggested them; the owner asked for the named-color list only.
+- Why: kept to what was asked.
+- Kind: unspecified
+- Where: tests/site/literal-colors.ts
+- Verdict: right
+
+## A25
+- Choice: `--seam-count` is renamed `--seam-columns` (still 12), since there are now 13 seams. The 13th is a second background layer on `.seam`, pinned to the right edge.
+- Why: the owner's call for 13 lines with both edges closed. A token called count that held 12 would misstate the seams.
+- Kind: unspecified
+- Where: app/globals.css
+- Verdict: right
+
+## A26
+- Choice: Tokens page headings use `--leading-mast` (0.82). A two-line "Stacked statement" specimen was added at `--leading-statement` (0.9), since no heading on the page stacks.
+- Why: the owner asked for 0.82, and 0.9 stacked. Without a stacked specimen the 0.9 would show nowhere.
+- Kind: unspecified
+- Where: stories/Tokens.stories.tsx
+- Verdict: right
