@@ -1,0 +1,62 @@
+# Direction: Board-formed (portfolio)
+
+## Mood
+
+A concrete elevation poured at poster scale, where block capitals carry the load, mono lettering sits on them like the stamp a formwork board left behind, and a sketchbook grain shows through the grey.
+
+## Palette
+
+- #D8D7D1 Poured grey | only on: the page ground, the theme switch's track fill, the editor chrome's panel and bar grounds, and type and icons that sit on an Ink fill (places given for the light theme).
+- #111110 Ink | only on: all other type, the social icons, the error icon, the theme switch's 1px pill outline and its moon, the 6px slab rules, the slab fill under pointer or keyboard focus, the case study header wall, the activity facade's day label, the editor chrome's 1px panel dividers, its selected-section label and its save bar, the 2px focus and selection outlines, the activity windows at 22, 48, 74 or 100 percent opacity, the 1px outline at 25 percent opacity on every activity window, and the 12 formwork seams at 9 percent opacity (places given for the light theme).
+
+## Type
+
+- Anton | job: the name on home as the mast, page headings, section titles, index row numbers and titles, and the case study title | limits: capitals only, 36px or larger, the mast on two stacked lines at 13.5 percent of the viewport width, no smaller than 64px and no larger than 230px, line height 0.82 (0.9 when lines stack as a statement, 1 on index rows), flush left on a formwork seam, never a sentence, a hash, a date, a city or an email address, and never in the editor chrome.
+- Archivo at regular width | job: the home sentence and running sentences, meaning case study paragraphs, the /work intro and the /contact note | limits: 22px to 32px for the home sentence and 16px to 22px everywhere else, weight 400 with 600 for emphasis, sentence case, flush left on a formwork seam, never a heading, a title or a label.
+- JetBrains Mono | job: code, hashes, dates, the index row's year, the client, role, year and tag fields, captions, navigation and footer labels, the email address, the activity facade's caption and day labels, error messages, and every word of the editor chrome | limits: 12px to 16px, weight 400 or 700, flush left, never a paragraph of case study text.
+
+## Light and motion
+
+- An element comes forward by trading the two colors (Ink fill, Poured grey type), never by a shadow, a glow or a blur.
+- Light is the default look: with no saved choice the theme follows the operating system's setting, and it is light where the system states none.
+- The dark theme trades the two colors in every place the palette names and changes nothing else.
+- The theme switch sits in the top row of every public page, flush with the right edge of the content width: a 34 by 19px pill with a 1px Ink outline and a Poured grey track, holding one moon, filled and at the left end in light, outlined and at the right end in dark, inside a 44 by 44px hit area.
+- A click, a tap, Space or Enter on the theme switch sets the other theme, saves the choice in the browser, and from then on the saved choice wins over the operating system's setting on every visit.
+- On that press the moon slides 15px to the opposite end of the pill while the filled moon and the outlined moon crossfade, in 320ms on cubic-bezier(0.7, 0, 0.2, 1), and the theme is set before first paint so the moon never moves on load.
+- The ground of every public page carries one grain tile on a fixed layer above the ground and below all type and images, multiplied at 14 percent opacity over the light ground and screened at 10 percent opacity over the dark ground, both starting values until Bernardo has seen the first render.
+- The grain tile is a stand-in, a 320px fractal noise tile as in round 1, until Bernardo sends a sketchbook scan, and then it is baked from that scan.
+- The editor chrome's panels and bars carry no grain.
+- An error is said in words beside an Ink error icon, in the editor chrome and on the public pages, and never by color alone.
+- An index row's slab fill rises from the row's bottom edge to its top edge, the row's own height, in 320ms on cubic-bezier(0.7, 0, 0.2, 1), on pointer hover and on keyboard focus.
+- On opening a case study, the filled index row travels straight up to the top edge of the case study page's main content and becomes the case study's header wall, an Ink fill the full content width with the title in Poured grey, in 320ms on the same curve.
+- Where the browser has no View Transition API, or the build session finds the installed Next.js does not support it, the case study opens by plain navigation with its header wall already in place.
+- An activity window's day label appears and leaves with no fade and no travel, on pointer hover, on tap, and as the arrow keys step from day to day.
+- Scroll-linked motion maps scroll position to progress linearly, with no easing curve and no smoothing library on top of the browser's own scroll.
+- Under prefers-reduced-motion nothing travels: a slab fill is an instant color trade, the moon changes ends with no slide and no crossfade, the case study opens with its header wall already in place, and a scroll-linked sequence shows each step whole with no in-between frames.
+- Motion stack: CSS transitions and CSS animations, CSS scroll-driven animations for scroll-linked sequences, and the View Transition API for the index row's lift into the header wall, confirmed against node_modules/next/dist/docs by the build session before use, with script only reading the pointer and keys and saving the theme | checked: CSS transitions, CSS animations | partly checked: CSS scroll-driven animations (easing yes, duration no) | filmed only: the View Transition API lift, until the motion audit is shown to read it
+
+## Motifs
+
+- The slab: a 6px Ink rule the full width of its column, above every index row, every page heading, every section title and the footer, and below the last index row, which on /work thickens into the row's fill and then into the case study's header wall.
+- The seam: 12 vertical lines that divide the content width into equal columns, visible from top to bottom on home, /work, /work/[slug] and /contact, with every line of type and every image starting on one.
+- The window: a square cell in a 7-row grid, one column per week for the last 53 weeks with a 2px gap, where each cell is one real day of Bernardo's GitHub contributions, outlined always and filled at 22, 48, 74 or 100 percent for GitHub's contribution levels 1 to 4, recurring as the activity facade under the home sentence and as the step marker of a scroll-linked sequence.
+
+## Never
+
+- Never: a third color or any hue, so no GitHub green in the activity facade, no blue link, and no red error or green saved state in the editor chrome.
+- Never: an index row, a page heading, a section title or the footer without a slab rule above it.
+- Never: an activity window that is not a real day from GitHub, so no placeholder pattern, no random fill and no sample data on the public site.
+- Never: motion that starts on its own, because everything that moves is moved by a scroll, a pointer, a key or a navigation.
+- Never: an image whose left and right edges do not both sit on a formwork seam.
+
+## References
+
+- https://benyamron.com | by: Ben Yamron | take: a landing that is one sentence, a row of social icons and a real GitHub contribution strip, with nothing else on it | not: the settings rail with its theme swatches, cursor styles and music toggle | seen: still
+- https://github.com/BernardoDesigns/motion-lab | by: Bernardo (own rehearsal) | take: Anton block capitals on the 12-line seam grid, with the 6px slab rule over each section title and the two colors trading places between themes, as in the stills docs/refs/motion-lab-light.png and docs/refs/motion-lab-dark.png | not: the Lenis smoothing and the cursor follower section | seen: still
+- https://github.com/BernardoDesigns/priority-map-demo | by: Bernardo | take: the light and dark switch, a 34 by 19px pill where one moon slides to the opposite end and trades filled for outlined, with the choice saved and winning over the system setting | not: its #959595 grey, its 350ms cubic-bezier(0.4, 0, 0.2, 1) timing and its dark default look | seen: live
+- https://mobbin.com/screens/275489ba-59ec-4aef-bdd3-1d0974c0c3f4 | by: Framer | take: (editor chrome) a properties panel docked on the right that leaves the canvas alone | not: its own colors and typefaces | seen: still
+- https://mobbin.com/screens/bcee2624-60b6-49c2-b905-bf1bbafcb1d0 | by: Replit | take: (editor chrome) a save bar that counts unsaved changes in plain words, as in "Save 13 edits" | not: its own colors and typefaces | seen: still
+- https://mobbin.com/screens/8b3ae633-ddcf-4dde-822e-22396d9c04ac | by: Lovable | take: (editor chrome) the selected section wears its name as a label, with a small action bar beside it | not: its own colors and typefaces | seen: still
+- https://mobbin.com/screens/b51ced9f-370a-4219-96df-4b79214a3d82 | by: Outseta | take: (editor chrome) a block palette laid out as a grid, and a "Changes saved" status said in words | not: its own colors and typefaces, and any color used to signal the saved state | seen: still
+
+Only the theme switch was watched moving, so the facade's hover labels, empty-day lines and arrow-key stepping, the scrub story and the drag carousel take their behavior from the SPEC, not from a reference, and the motion-lab stills were taken at the top of the page, before its scrub story has played.
