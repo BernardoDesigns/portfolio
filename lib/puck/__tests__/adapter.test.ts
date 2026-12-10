@@ -39,11 +39,12 @@ describe("the Puck adapter", () => {
     }
   });
 
-  it("is the only file that imports @puckeditor/core", () => {
+  it("is, with the editor's client mount, the only file that imports @puckeditor/core", () => {
     const importers = sourceFiles(ROOT)
       .filter((file) => !/__tests__|\.test\./.test(file) && PUCK_IMPORT.test(fs.readFileSync(file, "utf8")))
-      .map((file) => path.relative(ROOT, file));
-    expect(importers).toEqual(["lib/puck/adapter.ts"]);
+      .map((file) => path.relative(ROOT, file))
+      .sort();
+    expect(importers).toEqual(["lib/puck/adapter.ts", "lib/puck/editor.tsx"]);
   });
 
   it("has one client component in components/blocks: Video, which needs a click and the motion query", () => {
