@@ -1,0 +1,35 @@
+# The edit gate end to end (npm run e2e:gate). Its own file so Atelier's installer, which owns
+# checks.yml, never overwrites it. EDIT_TEST_PASSWORD comes from the repo secret of the same
+# name; unset, the config falls back to its throwaway value. Either way it's ignored on Vercel.
+name: Gate e2e
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: gate-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gate-e2e:
+    name: gate e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install chromium
+      - name: e2e:gate
+        env:
+          EDIT_TEST_PASSWORD: ${{ secrets.EDIT_TEST_PASSWORD }}
+        run: npm run e2e:gate
