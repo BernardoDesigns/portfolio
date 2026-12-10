@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { editorSession } from "../auth/gate";
-import type { CaseStudy } from "../content/schema";
+import { ContentError, type CaseStudy } from "../content/schema";
 import { getStores, isSlug, type DraftStore, type PublishedStore } from "../stores";
 
 type Stores = { drafts: DraftStore; published: PublishedStore };
@@ -11,20 +11,33 @@ async function signedIn() {
 }
 
 /** Every case study the editor can open: published ones, and drafts that were never published. */
-export async function listForEditing(stores: Stores = getStores()): Promise<{ slug: string; draft: boolean }[]> {
+export async function listForEditing(stores?: Stores): Promise<{ slug: string; draft: boolean }[]> {
   await signedIn();
-  const [published, drafts] = await Promise.all([stores.published.list(), stores.drafts.list()]);
-  const withDraft = new Set(drafts.map((d) => d.slug));
-  return [...new Set([...published, ...withDraft])].sort().map((slug) => ({ slug, draft: withDraft.has(slug) }));
+  const { drafts, published } = stores ?? getStores();
+  const [slugs, withDraft] = await Promise.all([published.list(), drafts.list()]);
+  const drafted = new Set(withDraft.map((d) => d.slug));
+  return [...new Set([...slugs, ...drafted])].sort().map((slug) => ({ slug, draft: drafted.has(slug) }));
 }
 
-/** What the editor opens: the draft if there is one, else the published page. Neither, or a bad slug, is a 404. */
-export async function loadForEditing(slug: string, stores: Stores = getStores()): Promise<{ doc: CaseStudy; source: "draft" | "published" }> {
+export type Loaded = { doc: CaseStudy; source: "draft" | "published"; unreadableDraft: boolean };
+
+/**
+ * What the editor opens: the draft if there is one, else the published page. Neither, or a bad slug, is a 404.
+ * A draft that no longer parses (hand-edited, or an old schema) falls back to the published page and says so.
+ */
+export async function loadForEditing(slug: string, stores?: Stores): Promise<Loaded> {
   await signedIn();
   if (!isSlug(slug)) notFound();
-  const draft = await stores.drafts.load(slug);
-  if (draft) return { doc: draft.doc, source: "draft" };
-  const published = await stores.published.read(slug);
-  if (published) return { doc: published.doc, source: "published" };
+  const { drafts, published } = stores ?? getStores();
+  let broken: unknown;
+  const draft = await drafts.load(slug).catch((error: unknown) => {
+    if (!(error instanceof ContentError || error instanceof SyntaxError)) throw error;
+    broken = error;
+    return null;
+  });
+  if (draft) return { doc: draft.doc, source: "draft", unreadableDraft: false };
+  const page = await published.read(slug);
+  if (page) return { doc: page.doc, source: "published", unreadableDraft: broken !== undefined };
+  if (broken) throw broken; // a draft-only study that can't be read: an error, not a 404 that hides it
   notFound();
 }

@@ -38,6 +38,7 @@ describe("loadForEditing", () => {
   it("opens the published page when there's no draft", async () => {
     const { doc, source } = await loadForEditing("sample-field-notes", stores);
     expect(source).toBe("published");
+    expect((await loadForEditing("sample-field-notes", stores)).unreadableDraft).toBe(false);
     expect(doc.root.props.title).toBe(published.root.props.title);
   });
 
@@ -60,9 +61,22 @@ describe("loadForEditing", () => {
 
   it.each([undefined, "1999999999.forged"])("sends a signed-out visitor (%s) to sign-in before reading anything", async (value) => {
     cookie.value = value;
-    const read = vi.spyOn(stores!.published, "read");
+    const reads = [vi.spyOn(stores!.drafts, "load"), vi.spyOn(stores!.published, "read")];
     await expect(loadForEditing("sample-field-notes", stores)).rejects.toThrow("redirect /edit/sign-in");
-    expect(read).not.toHaveBeenCalled();
+    for (const read of reads) expect(read).not.toHaveBeenCalled();
+  });
+
+  it("falls back to the published page, and says so, when the draft won't parse", async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "edit-broken-"));
+    await fs.writeFile(path.join(dir, "sample-field-notes.json"), "{ not json");
+    const broken = { ...stores!, drafts: fsDraftStore(dir) };
+    expect(await loadForEditing("sample-field-notes", broken)).toMatchObject({ source: "published", unreadableDraft: true });
+  });
+
+  it("throws, rather than 404s, on an unreadable draft with nothing published", async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "edit-broken-"));
+    await fs.writeFile(path.join(dir, "only-draft.json"), JSON.stringify({ ...fixture, slug: "someone-else" }));
+    await expect(loadForEditing("only-draft", { ...stores!, drafts: fsDraftStore(dir) })).rejects.toThrow(/slug/);
   });
 });
 
@@ -79,6 +93,8 @@ describe("listForEditing", () => {
 
   it("sends a signed-out visitor to sign-in", async () => {
     cookie.value = undefined;
+    const reads = [vi.spyOn(stores!.drafts, "list"), vi.spyOn(stores!.published, "list")];
     await expect(listForEditing(stores)).rejects.toThrow("redirect /edit/sign-in");
+    for (const read of reads) expect(read).not.toHaveBeenCalled();
   });
 });

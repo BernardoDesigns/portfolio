@@ -13,10 +13,11 @@ export default function EditCaseStudy({ params }: PageProps<"/edit/work/[slug]">
 
 async function Loaded({ params }: Pick<PageProps<"/edit/work/[slug]">, "params">) {
   const { slug } = await params;
-  const { doc, source } = await loadForEditing(slug);
+  const { doc, source, unreadableDraft } = await loadForEditing(slug);
   return (
     <>
-      <p>Not saved yet. Changes stay in this tab until saving arrives. Opened from the {source}.</p>
+      <p>Not saved yet. Reloading or leaving this page loses your changes. Opened from the {source === "draft" ? "draft" : "published page"}.</p>
+      {unreadableDraft ? <p>The draft couldn&apos;t be read, so this is the published page.</p> : null}
       {/* Walks set WALK=1: the walker can't type into an iframe. */}
       <Editor doc={doc} iframe={process.env.WALK !== "1"} />
     </>

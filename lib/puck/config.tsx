@@ -45,7 +45,8 @@ export const puckConfig: Config<{
 }> = {
   components: {
     SectionHeading: {
-      fields: { eyebrow: inline, title: inline, anchor: { type: "text" } },
+      // A placeholder, so an empty eyebrow on the canvas reads as a slot to fill rather than a stray gap.
+      fields: { eyebrow: { ...inline, placeholder: "Eyebrow" }, title: inline, anchor: { type: "text" } },
       render: SectionHeading,
     },
     RichText: { fields: { doc: stub }, render: RichText },

@@ -10,7 +10,7 @@ test("signed in → the list → a case study opens in Puck → typing into a he
   await page.getByRole("link", { name: "sample-clinic-scheduling" }).click();
   await expect(page).toHaveURL("/edit/work/sample-clinic-scheduling");
   await expect(page.getByText("Not saved yet.")).toBeVisible();
-  await expect(page.getByText("Opened from the published.")).toBeVisible();
+  await expect(page.getByText("Opened from the published page.")).toBeVisible();
 
   // The canvas is Puck's iframe here (no WALK): the heading lives inside it.
   const canvas = page.frameLocator("iframe");
@@ -31,6 +31,13 @@ test("signed in → the list → a case study opens in Puck → typing into a he
   // The side panel reads the same data, so the edit reached Puck's state, not only the DOM.
   // Puck mounts the panel twice (one per layout), so take the first copy of this block's field.
   await expect(page.locator("#sh-problem_text_title").first()).toHaveValue("Typed on the canvas");
+
+  // The header is the root's render, a different path from a block: its title types inline too.
+  const title = canvas.locator("h1 [contenteditable]");
+  await title.click();
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.type("New case study title");
+  await expect(canvas.locator("h1")).toHaveText("New case study title");
 
   // In memory only: a reload brings the published text back.
   await page.reload();

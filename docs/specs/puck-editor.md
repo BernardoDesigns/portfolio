@@ -5,7 +5,7 @@ cms lane. Light ceremony: unit tests for the load path, one e2e, a code-only Cri
 ## Scope
 
 1. **`/edit` lists case studies.** Every published slug, plus drafts that were never published, each linking to `/edit/work/[slug]`. A slug with a draft is marked "(draft)". Sign-out stays on this page.
-2. **`/edit/work/[slug]` mounts Puck 0.24.2** with `lib/puck/config`. It loads the draft if there is one, else the published page, through the C3 stores (`STORE=fs` locally). A bad slug, or one with neither, is a 404. No saving: edits live in Puck's memory until C6, and the page says "Not saved yet" above the editor. Puck's Publish button is overridden away, so nothing on screen claims to save.
+2. **`/edit/work/[slug]` mounts Puck 0.24.2** with `lib/puck/config`. It loads the draft if there is one, else the published page, through the C3 stores (`STORE=fs` locally). A bad slug, or one with neither, is a 404. A draft that no longer parses falls back to the published page with a line saying so. With nothing published it's an error, not a 404 that would hide the draft. No saving: edits live in Puck's memory until C6, and the page says "Not saved yet" above the editor. Puck's Publish button is overridden away, so nothing on screen claims to save.
 3. **The gate.** Proxy redirects signed-out visitors first. `listForEditing` and `loadForEditing` (in `lib/edit/load.ts`) check the session themselves before reading anything, the same way actions do. C5 adds no Server Actions; C6's save will be one and falls under the C4 re-check test.
 4. **Inline editing.** Puck 0.24 supports `contentEditable: true` on `text`, `textarea`, `richtext` and `custom` fields (0.24.0 also exposes `InlineTextField`). On the canvas:
    - SectionHeading `eyebrow` and `title`, Quote `text`, and the header's `title`, `client` and `role`.
@@ -25,4 +25,4 @@ Saving and drafts (C6), rich text editing, media pickers, styling the editor chr
 
 ## Size
 
-Estimate about 155 counted lines × 1.0. Tests, the spec, e2e and the lockfile don't count. Stop 350, cap 400.
+Estimate about 155 counted lines × 1.0. Tests, the spec, e2e and the lockfile don't count. Stop 350, cap 400. Actual: 158 (163 with the `.env.example` comments). The Critic's notes added the unreadable-draft fallback (about 12).
