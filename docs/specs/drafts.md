@@ -45,4 +45,4 @@ Rich text on the canvas, preview and discard (C6b). Publishing (C8). Media picke
 
 ## Size
 
-Estimated with C6 as a whole: about 300 counted lines × 1.0. The whole came to 436, over the 400 cap, so it was split as proposed. C6a's actual count is in the PR.
+Estimated with C6 as a whole: about 300 counted lines × 1.0. The whole came to 436, over the 400 cap, so it was split as proposed. C6a: 242 counted lines. C6b: 212.

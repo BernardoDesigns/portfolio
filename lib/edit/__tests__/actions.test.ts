@@ -10,7 +10,12 @@ vi.mock("next/cache", () => ({ io: async () => {} }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => (cookie.value ? { value: cookie.value } : undefined) }),
 }));
-const { saveDraft } = await import("../actions");
+vi.mock("next/navigation", () => ({
+  redirect: (to: string) => {
+    throw new Error(`redirect ${to}`);
+  },
+}));
+const { saveDraft, discardDraft } = await import("../actions");
 const { issueSession } = await import("../../auth/tokens");
 const { getStores } = await import("../../stores");
 
@@ -32,7 +37,7 @@ describe("saveDraft", () => {
     expect(await getStores().drafts.list()).toEqual([]);
   });
 
-  it("saves the first draft as the case study it was given", async () => {
+  it("saves the first draft, storing rich text as Tiptap JSON again", async () => {
     const result = await saveDraft(slug, data, null);
     expect(result).toMatchObject({ ok: true });
     const stored = (await getStores().drafts.load(slug))!.doc;
@@ -67,5 +72,26 @@ describe("saveDraft", () => {
 
   it("refuses a bad slug without touching the store", async () => {
     expect(await saveDraft("../etc", data, null)).toMatchObject({ ok: false, error: expect.any(String) });
+  });
+});
+
+describe("discardDraft", () => {
+  it("deletes the draft and reopens the published page", async () => {
+    await saveDraft(slug, data, null);
+    await expect(discardDraft(slug)).rejects.toThrow(`redirect /edit/work/${slug}`);
+    expect(await getStores().drafts.load(slug)).toBeNull();
+  });
+
+  it("goes back to the list for a study that was never published", async () => {
+    await saveDraft("never-published", { ...data }, null);
+    await expect(discardDraft("never-published")).rejects.toThrow("redirect /edit");
+    expect(await getStores().drafts.load("never-published")).toBeNull();
+  });
+
+  it("refuses without a session", async () => {
+    await saveDraft(slug, data, null);
+    cookie.value = undefined;
+    await expect(discardDraft(slug)).rejects.toThrow("Unauthorized");
+    expect(await getStores().drafts.load(slug)).not.toBeNull();
   });
 });

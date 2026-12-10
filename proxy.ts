@@ -18,6 +18,10 @@ export function proxy(request: NextRequest) {
 function work(pathname: string, request: NextRequest) {
   publicSlugs ??= new Set(listPublicSlugs());
   if (publicSlugs.has(pathname.split("/")[2])) return NextResponse.next();
+  // A draft preview of an unpublished study. The page checks Draft Mode and the session again before showing a draft.
+  if (request.cookies.has("__prerender_bypass") && sessionExpiry(request.cookies.get(SESSION_COOKIE)?.value)) {
+    return NextResponse.next();
+  }
   // The status is explicit: Vercel serves the prerendered /404 as a static file with 200 (next start gave 404).
   return NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
 }

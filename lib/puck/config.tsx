@@ -17,7 +17,7 @@ type RootProps = CaseStudy["root"]["props"];
 /** A block's props without the id, which Puck adds itself. */
 type Props<T extends BlockType> = Omit<BlockProps<T>, "id">;
 
-/** Tiptap JSON, image refs and lists of them need real editors. The editor slice replaces these stubs. */
+/** Image refs and lists of them need real editors (media pickers come later). Until then, these stubs. */
 const stub = { type: "custom", render: () => <></> } as const;
 const select = (values: string[]) => ({ type: "select", options: values.map((value) => ({ label: value, value })) }) as const;
 const sizes = select(["sm", "md", "lg"]);
@@ -26,6 +26,15 @@ const sizes = select(["sm", "md", "lg"]);
  * a field the block trims or tests (Quote's attribution and role) stays in the side panel.
  */
 const inline = { type: "text", contentEditable: true } as const;
+/**
+ * Rich text on the canvas, limited to what the schema allows. The stored doc is Tiptap JSON; editor-data.ts converts
+ * it to the HTML this field reads, and back on save.
+ */
+const richtext = {
+  type: "richtext" as const,
+  contentEditable: true,
+  options: { codeBlock: false, horizontalRule: false, strike: false, underline: false, textAlign: false, heading: { levels: [2, 3, 4] as (2 | 3 | 4)[] } } as const,
+};
 
 /** Every launch block. */
 export const puckConfig: Config<{
@@ -90,7 +99,6 @@ export const puckConfig: Config<{
     Spacer: { fields: { size: sizes }, render: Spacer },
   },
   root: {
-    // The summary is Tiptap JSON and Puck's richtext field speaks HTML, so it waits for the save slice with RichText.
     fields: {
       title: inline,
       client: inline,
@@ -110,4 +118,14 @@ export const puckConfig: Config<{
       </article>
     ),
   },
+};
+
+/**
+ * The editor's config: the same, with rich text typed on the canvas. Only the editor gets it. Puck's Render applies
+ * a richtext field's transform too, and the public page holds Tiptap JSON, not the HTML that field expects.
+ */
+export const editorConfig: typeof puckConfig = {
+  ...puckConfig,
+  components: { ...puckConfig.components, RichText: { ...puckConfig.components.RichText, fields: { doc: richtext } } },
+  root: { ...puckConfig.root, fields: { ...puckConfig.root!.fields!, summary: richtext } },
 };

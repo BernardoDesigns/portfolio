@@ -1,5 +1,6 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { requireEditor } from "../auth/gate";
 import { ContentError } from "../content/schema";
 import { fromEditorData } from "../puck/editor-data";
@@ -24,4 +25,13 @@ export async function saveDraft(slug: string, data: unknown, etag: string | null
     if (error instanceof ContentError) return { ok: false, error: error.message };
     throw error;
   }
+}
+
+/** Deletes the draft and goes back to the published page, or to the list when the study was never published. */
+export async function discardDraft(slug: string): Promise<void> {
+  await requireEditor();
+  if (!isSlug(slug)) return;
+  const { drafts, published } = getStores();
+  await drafts.delete(slug);
+  redirect((await published.read(slug)) ? `/edit/work/${slug}` : "/edit");
 }

@@ -3,10 +3,10 @@
 import { Puck, type Data } from "@puckeditor/core";
 import "@puckeditor/core/no-external.css";
 import { useEffect, useState, type ReactNode } from "react";
-import { saveDraft } from "../edit/actions";
+import { discardDraft, saveDraft } from "../edit/actions";
 import { createAutosave, type Status } from "../edit/autosave";
 import type { EditorData } from "./editor-data";
-import { puckConfig } from "./config";
+import { editorConfig } from "./config";
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
@@ -35,13 +35,15 @@ type Props = { slug: string; data: EditorData; etag: string | null; source: "dra
 /** The iframe is off for walks (WALK=1), since the walker can't reach into frames. */
 export function Editor({ slug, data, etag, source, iframe }: Props) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [autosave] = useState(() => createAutosave(data, etag, (d, e, force) => saveDraft(slug, d, e, force), setStatus));
 
   useEffect(() => {
     onKey = (e) => {
       if (!((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s")) return;
       e.preventDefault();
-      void autosave.save();
+      // Puck's rich text hands over its last keystrokes up to 200ms late: wait them out, so the save has them.
+      setTimeout(() => void autosave.save(), 250);
     };
     window.addEventListener("keydown", forwardKey);
     return () => window.removeEventListener("keydown", forwardKey);
@@ -63,8 +65,20 @@ export function Editor({ slug, data, etag, source, iframe }: Props) {
           <button type="button" onClick={() => void autosave.save(true)}>Keep mine</button>
         </p>
       ) : null}
+      <p>
+        <a href={`/api/edit/preview?slug=${slug}`} target="_blank" rel="noreferrer">Preview</a> (shows the last save){" "}
+        {confirmDiscard ? (
+          <>
+            Delete the draft and reopen the published version? This can&apos;t be undone.{" "}
+            <button type="button" onClick={() => void discardDraft(slug)}>Delete draft</button>{" "}
+            <button type="button" onClick={() => setConfirmDiscard(false)}>Cancel</button>
+          </>
+        ) : (
+          <button type="button" onClick={() => setConfirmDiscard(true)}>Discard draft</button>
+        )}
+      </p>
       <Puck
-        config={puckConfig}
+        config={editorConfig}
         data={data as Data}
         onChange={autosave.change}
         iframe={{ enabled: iframe }}
