@@ -9,7 +9,7 @@
   --color-poured: #d8d7d1;
   --color-ink: #111110;
 
-  --seam-count: 12;
+  --seam-columns: 12;
   --rule-slab: 6px;
   --rule-outline: 2px;
   --rule-divider: 1px;
@@ -87,15 +87,15 @@ html {
   color: var(--fg);
 }
 
-/* 12 equal columns, one seam on each column's left edge, top to bottom. */
+/* 13 seams, top to bottom: one on each of the 12 columns' left edges, and a
+   last one that closes the content's right edge. */
 .seam {
-  background-image: linear-gradient(
-    to right,
-    var(--color-seam) var(--rule-divider),
-    transparent var(--rule-divider)
-  );
-  background-size: calc(100% / var(--seam-count)) 100%;
-  background-repeat: repeat-x;
+  background-image:
+    linear-gradient(to right, var(--color-seam) var(--rule-divider), transparent var(--rule-divider)),
+    linear-gradient(var(--color-seam), var(--color-seam));
+  background-size: calc(100% / var(--seam-columns)) 100%, var(--rule-divider) 100%;
+  background-position: left top, right top;
+  background-repeat: repeat-x, no-repeat;
 }
 
 /* The slab: a 6px Ink rule above a heading, a section title or the footer. */

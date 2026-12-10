@@ -7,7 +7,7 @@ A concrete elevation poured at poster scale, where block capitals carry the load
 ## Palette
 
 - #D8D7D1 Poured grey | only on: the page ground, the theme switch's track fill, the editor chrome's panel and bar grounds, and type and icons that sit on an Ink fill (places given for the light theme).
-- #111110 Ink | only on: all other type, the social icons, the error icon, the theme switch's 1px pill outline and its moon, the 6px slab rules, the slab fill under pointer or keyboard focus, the case study header wall, the activity facade's day label, the editor chrome's 1px panel dividers, its selected-section label and its save bar, the 2px focus and selection outlines, the activity windows at 22, 48, 74 or 100 percent opacity, the 1px outline at 25 percent opacity on every activity window, and the 12 formwork seams at 9 percent opacity (places given for the light theme).
+- #111110 Ink | only on: all other type, the social icons, the error icon, the theme switch's 1px pill outline and its moon, the 6px slab rules, the slab fill under pointer or keyboard focus, the case study header wall, the activity facade's day label, the editor chrome's 1px panel dividers, its selected-section label and its save bar, the 2px focus and selection outlines, the activity windows at 22, 48, 74 or 100 percent opacity, the 1px outline at 25 percent opacity on every activity window, and the 13 formwork seams at 9 percent opacity (places given for the light theme).
 
 ## Type
 
@@ -38,7 +38,7 @@ A concrete elevation poured at poster scale, where block capitals carry the load
 ## Motifs
 
 - The slab: a 6px Ink rule the full width of its column, above every index row, every page heading, every section title and the footer, and below the last index row, which on /work thickens into the row's fill and then into the case study's header wall.
-- The seam: 12 vertical lines that divide the content width into equal columns, visible from top to bottom on home, /work, /work/[slug] and /contact, with every line of type and every image starting on one.
+- The seam: 13 vertical lines that divide the content width into 12 equal columns, one on the content's left edge, one on its right edge and 11 between, so a full-width image has a seam under both of its edges, visible from top to bottom on home, /work, /work/[slug] and /contact, with every line of type and every image starting on one.
 - The window: a square cell in a 7-row grid, one column per week for the last 53 weeks with a 2px gap, where each cell is one real day of Bernardo's GitHub contributions, outlined always and filled at 22, 48, 74 or 100 percent for GitHub's contribution levels 1 to 4, recurring as the activity facade under the home sentence and as the step marker of a scroll-linked sequence.
 
 ## Never

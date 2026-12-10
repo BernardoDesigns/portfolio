@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { themeScript } from "../../app/theme-script";
-import { findLiteralColors } from "./literal-colors";
+import { NAMED_COLORS, findLiteralColors } from "./literal-colors";
 
 const root = path.resolve(__dirname, "../..");
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
@@ -93,7 +93,7 @@ describe("tokens and theme", () => {
   });
 
   it("has the seam, rule, motion and type tokens", () => {
-    expect(css).toMatch(/--seam-count: 12;/);
+    expect(css).toMatch(/--seam-columns: 12;/);
     expect(css).toMatch(/--color-seam: color-mix\(in srgb, var\(--fg\) 9%, transparent\)/);
     expect(css).toMatch(/--rule-slab: 6px;[\s\S]*--rule-outline: 2px;[\s\S]*--rule-divider: 1px;/);
     expect(css).toMatch(/--type-mast-vw: 13\.5vw;[\s\S]*--type-mast-min: 64px;[\s\S]*--type-mast-max: 230px;/);
@@ -102,7 +102,33 @@ describe("tokens and theme", () => {
     expect(css).toMatch(/--type-sentence-min: 22px;[\s\S]*--type-sentence-max: 32px;/);
     expect(css).toMatch(/--type-body-min: 16px;[\s\S]*--type-body-max: 22px;/);
     expect(css).toMatch(/--type-mono-min: 12px;[\s\S]*--type-mono-max: 16px;/);
-    expect(css).toMatch(/\.seam\s*{[^}]*calc\(100% \/ var\(--seam-count\)\) 100%/);
+    expect(css).toMatch(/\.seam\s*{[^}]*calc\(100% \/ var\(--seam-columns\)\) 100%, var\(--rule-divider\) 100%;/);
+  });
+
+  it("closes the right edge with a 13th seam", () => {
+    const seam = css.match(/\.seam\s*{[^}]*}/)?.[0] ?? "";
+    expect(seam).toMatch(/linear-gradient\(var\(--color-seam\), var\(--color-seam\)\)/);
+    expect(seam).toMatch(/background-position: left top, right top;/);
+    expect(seam).toMatch(/background-repeat: repeat-x, no-repeat;/);
+  });
+
+  it("sets Anton headings on the Tokens page at 0.82, and 0.9 where lines stack", () => {
+    const story = read("stories/Tokens.stories.tsx");
+    expect(story).toMatch(/titleSize = \{[^}]*lineHeight: "var\(--leading-mast\)"/);
+    expect(story).toMatch(/lineHeight: "var\(--leading-statement\)"/);
+    expect(story).not.toMatch(/--leading-row/);
+  });
+
+  it("scans for every CSS named color, not a short list", () => {
+    expect(NAMED_COLORS).toHaveLength(148);
+    const hits = (src: string) => findLiteralColors(src, false).length;
+    expect(hits(`<p style={{ color: "rebeccapurple" }}>x</p>`)).toBe(1);
+    expect(hits(`<svg fill="whitesmoke" />`)).toBe(1);
+    expect(hits(`<p className="bg-[darkred]">x</p>`)).toBe(1);
+    expect(hits(`<p className="bg-[color:darkslategray]">x</p>`)).toBe(1);
+    expect(hits(`<p className="text-darkred">x</p>`)).toBe(1);
+    expect(findLiteralColors(`a { color: darkred; }`, true)).toHaveLength(1);
+    expect(findLiteralColors(`a { border: 1px solid lightgoldenrodyellow; }`, true)).toHaveLength(1);
   });
 
   it("gives every interactive element a 2px Ink focus outline from one rule", () => {

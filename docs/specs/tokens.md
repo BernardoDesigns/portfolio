@@ -33,9 +33,9 @@ Tokens and theme
 - [ ] 2. With no `data-theme` on `<html>`, the two colors trade places when the OS asks for dark, and stay light otherwise.
 - [ ] 3. `data-theme="dark"` on `<html>` gives the dark look when the OS asks for light, and `data-theme="light"` gives the light look when the OS asks for dark.
 - [ ] 4. A script in the server-rendered `<head>` sets `data-theme` from the saved choice before first paint. It reads the browser storage key `theme`, accepts only `light` or `dark`, and otherwise sets nothing. With storage blocked it throws no error.
-- [ ] 5. The same stylesheet has tokens for the 12-seam grid and its seam color (Ink at 9 percent), for rule weights of 6px (slab), 2px (focus and selection outline) and 1px (divider and outline), and for the 320ms duration and `cubic-bezier(0.7, 0, 0.2, 1)`.
+- [ ] 5. The same stylesheet has tokens for the seam grid (12 columns, 13 seams) and its seam color (Ink at 9 percent), for rule weights of 6px (slab), 2px (focus and selection outline) and 1px (divider and outline), and for the 320ms duration and `cubic-bezier(0.7, 0, 0.2, 1)`.
 - [ ] 6. `atelier.motion.json` holds exactly that one duration and one curve, and a test fails if it and the stylesheet disagree.
-- [ ] 7. A seam class draws 12 equal columns of seams across the content width, top to bottom of its element.
+- [ ] 7. A seam class draws 13 seams across the content width, top to bottom of its element: 12 equal columns with a seam on each column's left edge and one more on the content's right edge, so both outer edges are closed.
 - [ ] 8. Every interactive element gets a 2px Ink focus outline on keyboard focus, from one global rule.
 
 Type
@@ -56,7 +56,7 @@ Storybook
 - [ ] 16. `npm run storybook` and `npm run build-storybook` exist, on the Next.js Vite framework.
 - [ ] 17. Storybook's preview imports the same token stylesheet the site's layout imports, and a test fails if the two paths differ.
 - [ ] 18. The toolbar has two globals on every story: Theme (light, dark) and Grain (on, off), defaulting to light and on.
-- [ ] 19. The Tokens page shows both colors as swatches in the light theme and in the dark theme, a specimen of each face at its smallest and largest size and each allowed weight, the 12 seams, and the grain.
+- [ ] 19. The Tokens page shows both colors as swatches in the light theme and in the dark theme, a specimen of each face at its smallest and largest size and each allowed weight, the 13 seams, and the grain.
 - [ ] 20. The Tokens page shows the text `Theme: light` or `Theme: dark`, and `Grain: on` or `Grain: off`, matching the toolbar. On a toolbar change, announced: nothing, focus: stays on the toolbar control.
 - [ ] 21. Stories may use fixture data. The direction's "no sample data" Never applies to the public site only.
 

@@ -153,3 +153,31 @@
 - Kind: unspecified
 - Where: content/
 - Verdict:
+
+## A23
+- Choice: The color scan takes the CSS named-color list from the `color-name` package (148 names), declared as a devDependency at 1.1.4, the version already in the lockfile, with `@types/color-name` for the type check.
+- Why: the owner asked for the full list, generated and not hand-typed. Importing the list keeps it out of the repo and can't drift. Two devDependency lines beyond the SPEC's package.json scope.
+- Kind: unspecified
+- Where: tests/site/literal-colors.ts, package.json
+- Verdict:
+
+## A24
+- Choice: CSS system colors (`Canvas`, `CanvasText` and the like) are not in the scan. The Critic suggested them; the owner asked for the named-color list only.
+- Why: kept to what was asked.
+- Kind: unspecified
+- Where: tests/site/literal-colors.ts
+- Verdict:
+
+## A25
+- Choice: `--seam-count` is renamed `--seam-columns` (still 12), since there are now 13 seams. The 13th is a second background layer on `.seam`, pinned to the right edge.
+- Why: the owner's call for 13 lines with both edges closed. A token called count that held 12 would misstate the seams.
+- Kind: unspecified
+- Where: app/globals.css
+- Verdict:
+
+## A26
+- Choice: Tokens page headings use `--leading-mast` (0.82). A two-line "Stacked statement" specimen was added at `--leading-statement` (0.9), since no heading on the page stacks.
+- Why: the owner asked for 0.82, and 0.9 stacked. Without a stacked specimen the 0.9 would show nowhere.
+- Kind: unspecified
+- Where: stories/Tokens.stories.tsx
+- Verdict:
