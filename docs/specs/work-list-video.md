@@ -24,7 +24,7 @@ Slice 3 said no client components. Video is the one exception: a facade needs a 
 `components/blocks/loop-playback.ts` decides when a loop plays. It has no DOM, so it's tested in plain Node. `Video.tsx` wires it to the browser.
 
 - **When it plays:** only while at least half of it is in view (IntersectionObserver at 0.5), and only after the person's first scroll, wheel, touch, pointer-down or key. So a loop already in view on load waits for that first input. It pauses on leaving view and plays again on the way back. Nothing calls `play()` before an intersection.
-- **Toggle:** a bare `button` with `aria-pressed`, reading "Pause video" while playing and "Play video" otherwise. Paused by the person stays paused on scroll back in. A Play press counts as input and plays even under half in view, until the video leaves view.
+- **Toggle:** a bare `button` reading "Pause video" while playing and "Play video" otherwise. No `aria-pressed`: the changing label carries the state, and both together would announce "Play video, pressed" (decided Dec 10). Paused by the person stays paused on scroll back in. A Play press counts as input and plays even under half in view, until the video leaves view.
 - **Player:** the poster stays until the first `play()`, which mounts the background iframe (it starts by itself). After that, pause and play go through Vimeo's postMessage API. If a pause arrives while the player is still loading, it's sent once the iframe loads.
 - **Reduced motion:** poster only, no toggle. The loop isn't even created, so nothing can call `play()`. Server and first client render also show the poster alone.
 - **Not covered:** a real Vimeo pause. The walk harness blocks Vimeo, so pause and play by postMessage need a check in a real browser.

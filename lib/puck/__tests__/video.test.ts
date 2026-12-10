@@ -45,10 +45,8 @@ describe("a loop video's markup", () => {
     );
   });
 
-  it("before it first plays: the poster and a Play toggle, not pressed", () => {
-    expect(figure({})).toBe(
-      `<figure>${posterImg}<button type="button" aria-pressed="false">Play video</button><figcaption>Demo</figcaption></figure>`,
-    );
+  it("before it first plays: the poster and a Play toggle, its label the only state (no aria-pressed)", () => {
+    expect(figure({})).toBe(`<figure>${posterImg}<button type="button">Play video</button><figcaption>Demo</figcaption></figure>`);
   });
 
   it("playing: the background player, out of the tab order, and a Pause toggle", () => {
@@ -56,13 +54,13 @@ describe("a loop video's markup", () => {
     expect(out).toContain(iframe);
     expect(out).toContain('tabindex="-1"');
     expect(out).not.toContain("<img");
-    expect(out).toContain('<button type="button" aria-pressed="false">Pause video</button>');
+    expect(out).toContain('<button type="button">Pause video</button>');
   });
 
-  it("paused by the person: the toggle reads Play and is pressed", () => {
+  it("paused by the person: the player stays and the toggle reads Play", () => {
     const out = figure({ started: true, state: { playing: false, pausedByPerson: true } });
     expect(out).toContain(iframe);
-    expect(out).toContain('<button type="button" aria-pressed="true">Play video</button>');
+    expect(out).toContain('<button type="button">Play video</button>');
   });
 
   it("carries no class or style attribute in any state", () => {

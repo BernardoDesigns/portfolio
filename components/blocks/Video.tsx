@@ -93,7 +93,8 @@ export function LoopFigure(
     <Figure caption={props.caption} figureRef={figureRef}>
       {started && !reduced ? <Frame {...props} frameRef={frameRef} /> : <Poster poster={props.poster} />}
       {reduced ? null : (
-        <button type="button" aria-pressed={state.pausedByPerson} onClick={onToggle}>
+        // The label says what a press does. No aria-pressed on top: a changing name and a pressed state contradict.
+        <button type="button" onClick={onToggle}>
           {state.playing ? "Pause video" : "Play video"}
         </button>
       )}
