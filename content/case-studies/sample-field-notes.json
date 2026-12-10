@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "slug": "sample-field-notes",
-  "updatedAt": "2026-12-09T18:00:00Z",
+  "updatedAt": "2026-12-10T23:14:09.235Z",
   "root": {
     "props": {
-      "title": "Sample: A field notes app for researchers",
+      "title": "A FIELD NOTES APP FOR BERNARDO",
       "client": "Sample Research Lab",
       "role": "Product Designer",
       "year": 2024,
@@ -14,26 +14,45 @@
           {
             "type": "paragraph",
             "content": [
-              { "type": "text", "text": "Placeholder case study covering the media blocks: video, before and after, and spacing." }
+              {
+                "type": "text",
+                "text": "Placeholder case study covering the media blocks: video, before and after, and spacing."
+              }
             ]
           }
         ]
       },
-      "cover": { "src": "/samples/notes-cover.png", "alt": "Dark slate gradient standing in for a cover image", "width": 1600, "height": 1000 },
-      "tags": ["Mobile", "Research tools"],
+      "cover": {
+        "src": "/samples/notes-cover.png",
+        "alt": "Dark slate gradient standing in for a cover image",
+        "width": 1600,
+        "height": 1000
+      },
+      "tags": [
+        "Mobile",
+        "Research tools"
+      ],
       "order": 2,
       "hidden": false,
       "seo": {
         "title": "Sample field notes case study",
         "description": "Placeholder description for the field notes sample.",
-        "ogImage": { "src": "/samples/notes-cover.png", "alt": "Dark slate gradient standing in for a share image", "width": 1600, "height": 1000 }
+        "ogImage": {
+          "src": "/samples/notes-cover.png",
+          "alt": "Dark slate gradient standing in for a share image",
+          "width": 1600,
+          "height": 1000
+        }
       }
     }
   },
   "content": [
     {
       "type": "SectionHeading",
-      "props": { "id": "sh-demo", "title": "The capture flow in motion" }
+      "props": {
+        "id": "sh-demo",
+        "title": "The capture flow in motion"
+      }
     },
     {
       "type": "Video",
@@ -42,22 +61,42 @@
         "vimeoUrl": "https://vimeo.com/201476928",
         "videoId": "201476928",
         "mode": "player",
-        "poster": { "src": "/samples/notes-video-poster.png", "width": 1280, "height": 720 },
+        "poster": {
+          "src": "/samples/notes-video-poster.png",
+          "width": 1280,
+          "height": 720
+        },
         "aspect": 1.7778,
         "caption": "Sample video. Poster and aspect are set by hand until the oEmbed lookup lands."
       }
     },
     {
       "type": "Spacer",
-      "props": { "id": "sp-1", "size": "lg" }
+      "props": {
+        "id": "sp-1",
+        "size": "lg"
+      }
     },
     {
       "type": "BeforeAfter",
       "props": {
         "id": "ba-entry",
-        "before": { "src": "/samples/notes-before.png", "alt": "Grey placeholder for the old entry screen", "width": 1200, "height": 800 },
-        "after": { "src": "/samples/notes-after.png", "alt": "Blue placeholder for the new entry screen", "width": 1200, "height": 800 },
-        "labels": { "before": "Before", "after": "After" },
+        "before": {
+          "src": "/samples/notes-before.png",
+          "alt": "Grey placeholder for the old entry screen",
+          "width": 1200,
+          "height": 800
+        },
+        "after": {
+          "src": "/samples/notes-after.png",
+          "alt": "Blue placeholder for the new entry screen",
+          "width": 1200,
+          "height": 800
+        },
+        "labels": {
+          "before": "Before",
+          "after": "After"
+        },
         "startPosition": 50
       }
     },
@@ -70,14 +109,54 @@
           "content": [
             {
               "type": "heading",
-              "attrs": { "level": 2 },
-              "content": [{ "type": "text", "text": "Outcome" }]
+              "attrs": {
+                "level": 2
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Outcome"
+                }
+              ]
             },
             {
               "type": "orderedList",
               "content": [
-                { "type": "listItem", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Sample point one" }] }] },
-                { "type": "listItem", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Sample point two" }, { "type": "hardBreak" }, { "type": "text", "text": "with a line break" }] }] }
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Sample point one"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Sample point two"
+                        },
+                        {
+                          "type": "hardBreak"
+                        },
+                        {
+                          "type": "text",
+                          "text": "with a line break"
+                        }
+                      ]
+                    }
+                  ]
+                }
               ]
             }
           ]

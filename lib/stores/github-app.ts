@@ -32,15 +32,16 @@ export function appJwt(appId: string, key: KeyObject, now = Date.now()): string 
 }
 
 /**
- * Installation tokens for one repo, Contents only: narrower than the App itself, in case it's ever widened. Reads get a
- * cached Contents-read token. A publish (fresh) gets its own Contents-write token, never cached, so no read holds one.
+ * Installation tokens for one repo, narrower than the App itself, in case it's ever widened. Reads get a cached token
+ * with only the read permissions asked for (Contents by default; commit statuses for builds). A publish (fresh) gets its
+ * own Contents-write token, never cached, so no read holds one.
  */
-export function installationTokens(config: AppConfig, fetcher: typeof fetch = fetch): TokenSource {
+export function installationTokens(config: AppConfig, fetcher: typeof fetch = fetch, read: Record<string, "read"> = { contents: "read" }): TokenSource {
   const key = readKey(config.privateKey);
   let cached: { token: string; expires: number } | undefined;
   return async (fresh = false) => {
     if (!fresh && cached && cached.expires - Date.now() > 5 * 60_000) return cached.token;
-    const contents = fresh ? "write" : "read";
+    const permissions = fresh ? { contents: "write" } : read;
     const response = await fetcher(`${API}/app/installations/${config.installationId}/access_tokens`, {
       method: "POST",
       headers: {
@@ -48,7 +49,7 @@ export function installationTokens(config: AppConfig, fetcher: typeof fetch = fe
         Authorization: `Bearer ${appJwt(config.appId, key)}`,
         "X-GitHub-Api-Version": "2022-11-28",
       },
-      body: JSON.stringify({ repositories: [config.repo], permissions: { contents } }),
+      body: JSON.stringify({ repositories: [config.repo], permissions }),
       cache: "no-store",
     });
     if (!response.ok) throw new Error(`GitHub App token: ${response.status} ${response.statusText}`);

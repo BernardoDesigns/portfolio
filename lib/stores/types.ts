@@ -43,9 +43,13 @@ export interface Commit {
 export interface PublishedStore {
   read(slug: string): Promise<Published | null>;
   list(): Promise<string[]>;
-  /** Writes content/case-studies/<slug>.json and public/media/<slug>/* together. Returns the new file's sha. */
-  commit(commit: Commit): Promise<{ sha: string }>;
+  /** Writes content/case-studies/<slug>.json and public/media/<slug>/* together. Returns the file's new sha and the commit's. */
+  commit(commit: Commit): Promise<{ sha: string; commit: string }>;
+  /** How the production build of a commit is going. */
+  build(commit: string): Promise<BuildState>;
 }
+
+export type BuildState = "building" | "live" | "failed";
 
 /** The published file isn't the one the draft began from. */
 export class PublishConflictError extends Error {

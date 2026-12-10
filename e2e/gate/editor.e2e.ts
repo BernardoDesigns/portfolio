@@ -108,3 +108,31 @@ test("type → autosave → reload → a second tab conflicts → preview shows 
   await page.reload();
   await expect(page.locator("#save-status")).toHaveText("No changes yet. Opened from the published page.");
 });
+
+// Runs after the test above, in the same worker: it ends with no draft and the published page untouched.
+test("the whole loop: type inline → saved → reload keeps it → publish → Live → a stale tab's publish conflicts", async ({ page, context }) => {
+  await signIn(page);
+  // Opened before anything is published, so it starts from the version about to be replaced.
+  const stale = await context.newPage();
+  await stale.goto(`/edit/work/${SLUG}`);
+  await expect(heading(stale, PUBLISHED)).toBeVisible({ timeout: 20_000 });
+
+  // Inline typing on the canvas: the heading is a contentEditable field (the C5 carry).
+  await page.goto(`/edit/work/${SLUG}`);
+  await retype(page, PUBLISHED, "Published by the loop");
+  await saved(page);
+  await page.reload();
+  await expect(heading(page, "Published by the loop")).toBeVisible({ timeout: 20_000 });
+
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await expect(page.locator("#publish-check")).toHaveText("Published. Building…", { timeout: 20_000 });
+  await expect(page.locator("#publish-status")).toHaveText("Published");
+  // The fs fake has nothing to build, so the first ask, 5 s on, says Live.
+  await expect(page.locator("#publish-check")).toHaveText("Published. Live. Open the live page", { timeout: 15_000 });
+  await expect(page.getByRole("link", { name: "Open the live page" })).toHaveAttribute("href", `/work/${SLUG}`);
+
+  await retype(stale, PUBLISHED, "Typed on a stale page");
+  await saved(stale);
+  await stale.getByRole("button", { name: "Publish", exact: true }).click();
+  await expect(stale.locator("#publish-check")).toHaveText(/^The published version changed since you started\./, { timeout: 20_000 });
+});
