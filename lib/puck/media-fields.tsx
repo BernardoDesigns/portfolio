@@ -83,18 +83,35 @@ function ImagePicker({ value, onChange, field }: PickerProps) {
   );
 }
 
+let lastId = 0;
+const newId = () => ++lastId;
+
 function GalleryPicker({ value = [], onChange }: { value?: ImageRef[]; onChange: (next: ImageRef[]) => void }) {
+  // Each slot keeps its own id, so a picker (its note, focus, an upload in flight) stays with its image: an upload
+  // doesn't remount it, and removing one doesn't hand its picker to the next.
+  const [ids, setIds] = useState(() => value.map(newId));
+  // An undo can change the list from outside: pad or trim to match.
+  if (ids.length !== value.length) {
+    setIds(ids.length < value.length ? [...ids, ...value.slice(ids.length).map(newId)] : ids.slice(0, value.length));
+  }
+  const remove = (i: number) => {
+    setIds(ids.filter((_, j) => j !== i));
+    onChange(value.filter((_, j) => j !== i));
+  };
+  const add = () => {
+    setIds([...ids, newId()]);
+    onChange([...value, EMPTY]);
+  };
   return (
     <div>
       {value.map((image, i) => (
-        // Keyed by image too, so removing one doesn't hand its picker (and its upload note) to the next.
-        <fieldset key={`${i}:${image.src}`}>
+        <fieldset key={ids[i] ?? `new-${i}`}>
           <legend>Image {i + 1}</legend>
           <ImagePicker value={image} onChange={(next) => onChange(value.map((old, j) => (j === i ? next : old)))} />
-          <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))}>Remove image {i + 1}</button>
+          <button type="button" onClick={() => remove(i)}>Remove image {i + 1}</button>
         </fieldset>
       ))}
-      <button type="button" onClick={() => onChange([...value, EMPTY])}>Add an image</button>
+      <button type="button" onClick={add}>Add an image</button>
     </div>
   );
 }

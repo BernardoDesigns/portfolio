@@ -19,12 +19,18 @@ export class MediaError extends Error {
   }
 }
 
-export const tooBig = (bytes: number) => new MediaError(tooBigMessage(bytes), 413);
+const isAnimatedPng = (bytes: Buffer) => {
+  const actl = bytes.indexOf("acTL");
+  return actl !== -1 && actl < bytes.indexOf("IDAT");
+};
+
+export const tooBig =(bytes: number) => new MediaError(tooBigMessage(bytes), 413);
 
 /**
  * Checks the file is a JPEG, PNG, WebP or AVIF by its own bytes (not its name or the browser's word), then re-encodes:
  * turned upright, long edge at most 2560px, metadata (EXIF, GPS) dropped. Output is WebP q85, except a PNG that stays
- * under 1 MB losslessly. Animated images and ones over 100 megapixels are refused. The name is a hash of the output, so the same image uploaded twice is stored once.
+ * under 1 MB losslessly. Animated images and ones over 100 megapixels are refused. The name is a hash of the output,
+ * so the same image uploaded twice is stored once.
  */
 export async function processImage(input: Buffer): Promise<Processed> {
   if (input.length > MAX_UPLOAD_BYTES) throw tooBig(input.length);
@@ -33,7 +39,8 @@ export async function processImage(input: Buffer): Promise<Processed> {
   if (!meta || !format || !["jpeg", "png", "webp", "avif"].includes(format)) {
     throw new MediaError("That isn't an image this site takes. Use a JPEG, PNG, WebP or AVIF.", 415);
   }
-  if ((meta.pages ?? 1) > 1) throw new MediaError("That image is animated, and pages show stills. Export one frame, or use a Video block.", 415);
+  // sharp counts the frames of an animated WebP or GIF, not of an APNG: that one is known by its acTL chunk before IDAT.
+  if ((meta.pages ?? 1) > 1 || (format === "png" && isAnimatedPng(input))) throw new MediaError("That image is animated, and pages show stills. Export one frame, or use a Video block.", 415);
   if (meta.width * meta.height > MAX_PIXELS) {
     throw new MediaError(`That image is ${meta.width} × ${meta.height} pixels. Images can be up to 100 megapixels.`, 413);
   }
@@ -46,8 +53,9 @@ export async function processImage(input: Buffer): Promise<Processed> {
     if (png && png.data.length <= FLAT_PNG_BYTES) return { out: png, ext: "png" };
     return { out: await base.webp({ quality: 85 }).toBuffer({ resolveWithObject: true }), ext: "webp" };
   };
-  // The header read fine but the pixels didn't: usually an export cut short.
-  const { out, ext } = await encode().catch(() => {
+  // The header read fine but the pixels didn't: an export cut short or damaged. Anything else is ours, and stays a 500.
+  const { out, ext } = await encode().catch((error: unknown) => {
+    if (!(error instanceof Error && /read error|premature end|corrupt|unable to parse|truncated/i.test(error.message))) throw error;
     throw new MediaError("That image couldn't be read all the way through. Try exporting it again.", 422);
   });
   const hash = createHash("sha256").update(out.data).digest("hex").slice(0, 24);

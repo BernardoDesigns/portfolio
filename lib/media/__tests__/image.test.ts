@@ -1,3 +1,4 @@
+import zlib from "node:zlib";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { MAX_UPLOAD_BYTES, MediaError, processImage } from "../image";
@@ -72,6 +73,14 @@ describe("processImage", () => {
     const animated = await sharp(frames, { raw: { width: 8, height: 16, channels: 4, pageHeight: 8 } }).webp({ loop: 0 }).toBuffer();
     expect((await sharp(animated).metadata()).pages).toBe(2);
     expect(await processImage(animated).catch((e: unknown) => e)).toMatchObject({ status: 415, message: expect.stringMatching(/animated/) });
+    // An APNG: a PNG with an acTL chunk (2 frames) right after IHDR. sharp itself reads it as a plain PNG.
+    const png = await noise(8, 8).png().toBuffer();
+    const body = Buffer.from([...Buffer.from("acTL"), 0, 0, 0, 2, 0, 0, 0, 0]);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(zlib.crc32(body));
+    const apng = Buffer.concat([png.subarray(0, 33), Buffer.from([0, 0, 0, 8]), body, crc, png.subarray(33)]);
+    expect((await sharp(apng).metadata()).format).toBe("png");
+    expect(await processImage(apng).catch((e: unknown) => e)).toMatchObject({ status: 415, message: expect.stringMatching(/animated/) });
     const huge = await sharp({ create: { width: 12_000, height: 9_000, channels: 3, background: "#000" } }).png().toBuffer();
     expect(await processImage(huge).catch((e: unknown) => e)).toMatchObject({
       status: 413,
