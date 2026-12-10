@@ -219,6 +219,10 @@ export const caseStudyDraftSchema = caseStudy("draft");
 
 export type CaseStudy = z.infer<typeof caseStudySchema>;
 
+/** The props of one block type, as the schema defines them: `BlockProps<"Image">`. */
+export type BlockType = CaseStudy["content"][number]["type"];
+export type BlockProps<T extends BlockType> = Extract<CaseStudy["content"][number], { type: T }>["props"];
+
 export class ContentError extends Error {
   override name = "ContentError";
 }

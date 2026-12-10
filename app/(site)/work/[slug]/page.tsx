@@ -22,7 +22,8 @@ async function loadPublic(params: PageProps<"/work/[slug]">["params"]) {
 }
 
 export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {
-  return { title: (await loadPublic(params)).root.props.title };
+  const { title, seo } = (await loadPublic(params)).root.props;
+  return { title: seo.title.trim() || title };
 }
 
 export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {

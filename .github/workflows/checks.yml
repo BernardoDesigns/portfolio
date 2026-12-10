@@ -3,7 +3,7 @@
 # adding or removing a script, rather than editing this file by hand.
 #
 # Package manager: npm (package-lock.json)
-# Checks: typecheck, lint, test, build, storybook
+# Checks: typecheck, lint, test, build, storybook, e2e
 # Left out: nothing
 #
 # "checks ok" is the one check to require. Vercel previews come from Vercel's
@@ -38,10 +38,14 @@ jobs:
             run: npm run lint
           - name: test
             run: npm run test
+            browser: true
           - name: build
             run: npm run build
           - name: storybook
             run: npm run build-storybook
+          - name: e2e
+            run: npx playwright test --config e2e/frozen/playwright.config.ts
+            browser: true
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -49,6 +53,20 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Playwright version
+        id: pw
+        if: matrix.browser
+        run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: pw-cache
+        if: matrix.browser
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium
+      # The runner image already has Chrome's system libraries: no --with-deps.
+      - name: Install Chromium
+        if: matrix.browser && steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
       - uses: actions/cache@v4
         if: matrix.name == 'build'
         with:
