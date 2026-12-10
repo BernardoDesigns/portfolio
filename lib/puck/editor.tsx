@@ -50,16 +50,19 @@ export function Editor({ slug, data, etag, source, iframe }: Props) {
   }, [autosave]);
 
   const line =
-    status.kind === "saving" ? "Saving…"
+    status.kind === "dirty" ? "Not saved yet."
+    : status.kind === "saving" ? "Saving…"
     : status.kind === "saved" ? `Saved at ${time(status.at)}.`
     : status.kind === "error" ? `Couldn't save: ${status.message}`
-    : status.kind === "conflict" ? "Another tab saved this draft first. Nothing was overwritten."
+    : status.kind === "conflict" ? "The stored draft changed since this page opened, maybe in another tab. Nothing was overwritten."
     : `No changes yet. Opened from the ${source === "draft" ? "draft" : "published page"}.`;
+  // A failed "Keep mine" leaves the conflict open, so the choice stays on screen.
+  const choosing = status.kind === "conflict" || (status.kind === "error" && status.conflict);
 
   return (
     <>
       <p role="status" id="save-status">{line}</p>
-      {status.kind === "conflict" ? (
+      {choosing ? (
         <p>
           <button type="button" onClick={() => location.reload()}>Load the newer draft</button>{" "}
           <button type="button" onClick={() => void autosave.save(true)}>Keep mine</button>

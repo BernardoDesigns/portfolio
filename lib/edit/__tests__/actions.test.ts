@@ -72,6 +72,7 @@ describe("saveDraft", () => {
 
   it("refuses a bad slug without touching the store", async () => {
     expect(await saveDraft("../etc", data, null)).toMatchObject({ ok: false, error: expect.any(String) });
+    expect(await getStores().drafts.list()).toEqual([]);
   });
 });
 

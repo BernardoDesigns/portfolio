@@ -184,9 +184,12 @@ describe("drafts are forgiving about unfilled media and links", () => {
     const doc = emptied();
     doc.root.props.cover.src = "data:image/png;base64,AAAA";
     doc.root.props.summary.content[0].content[0].marks = [{ type: "link", attrs: { href: "javascript:alert(1)" } }];
-    const message = problems(doc, "draft");
-    expect(message).toContain("cover.src");
-    expect(message).toContain("href");
+    const draft = problems(doc, "draft");
+    expect(draft).toContain("cover.src");
+    expect(draft).toContain("href");
+    // Same words at both bars: the draft wrapper passes the rule's own message through.
+    const publish = problems(doc, "publish");
+    for (const line of draft.split("\n").filter((l) => /cover\.src|href/.test(l))) expect(publish).toContain(line);
   });
 });
 
