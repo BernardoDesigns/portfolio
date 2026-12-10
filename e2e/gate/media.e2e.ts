@@ -5,7 +5,7 @@ import { TEST_PASSWORD } from "./playwright.config";
 // Not the slug editor.e2e.ts edits: the two files run side by side against one drafts folder.
 const SLUG = "sample-field-notes";
 
-test("upload a cover: re-encoded, shown on the canvas, saved, and private until published", async ({ page, browser }) => {
+test("upload a cover (re-encoded, saved, private until published), then fill a Video from its Vimeo link", async ({ page, browser }) => {
   await page.goto("/edit/sign-in");
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -43,6 +43,24 @@ test("upload a cover: re-encoded, shown on the canvas, saved, and private until 
   await expect(page.locator("#save-status")).toHaveText(/^Saved at \d/, { timeout: 15_000 });
   await page.reload();
   await expect(page.frameLocator("iframe").locator(`header img[src="${src}"]`)).toBeVisible({ timeout: 20_000 });
+
+  // Vimeo: the Video block's link shows the video's title; a pasted id fills the link, aspect and poster.
+  const canvas = page.frameLocator("iframe");
+  await canvas.getByText("Sample video. Poster and aspect").click();
+  const link = panel(page.getByLabel("Vimeo link"));
+  await expect(panel(page.getByText("Found: “Sample video (faked)”"))).toBeVisible({ timeout: 15_000 });
+  await link.fill("201476928");
+  await link.press("Enter");
+  await expect(canvas.locator('figure img[src="https://i.vimeocdn.com/video/sample_640x360"]')).toHaveAttribute("width", "640");
+  await expect(link).toHaveValue("https://vimeo.com/201476928");
+  // The filled block passes the draft schema: it saves.
+  await page.keyboard.press("ControlOrMeta+S");
+  await expect(page.locator("#save-status")).toHaveText(/^Saved at \d/, { timeout: 15_000 });
+  // A video that isn't public (the fake knows only the sample) says so, and leaves the block as it was.
+  await link.fill("https://vimeo.com/1");
+  await link.press("Enter");
+  await expect(panel(page.getByText(/^Couldn't use that link: No public Vimeo video has that link/))).toBeVisible();
+  await expect(canvas.locator('figure img[src="https://i.vimeocdn.com/video/sample_640x360"]')).toBeVisible();
 
   // Signed out, the draft's image isn't there: nothing unpublished is public.
   const stranger = await browser.newContext({ baseURL: "http://localhost:3200" });

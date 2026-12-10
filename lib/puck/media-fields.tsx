@@ -116,18 +116,96 @@ function GalleryPicker({ value = [], onChange }: { value?: ImageRef[]; onChange:
   );
 }
 
+type Found = { id: string; hash: string; title: string; width: number; height: number; thumbnail: string } | { error: string };
+
+/** One lookup per link for the session, shared by the field (to show the title) and resolveData (to fill the block). */
+const lookups = new Map<string, Promise<Found>>();
+function lookup(link: string): Promise<Found> {
+  const known = lookups.get(link);
+  if (known) return known;
+  const found: Promise<Found> = fetch(`/api/edit/vimeo?link=${encodeURIComponent(link)}`)
+    .then((response) => response.json())
+    .catch(() => ({ error: "The lookup didn't go through. Check you're signed in, then try again." }));
+  lookups.set(link, found);
+  // A refusal isn't kept: the next try asks again (the server caches it for a minute).
+  void found.then((answer) => "error" in answer && lookups.delete(link));
+  return found;
+}
+
+const canonical = ({ id, hash }: { id: string; hash: string }) => `https://vimeo.com/${id}${hash ? `/${hash}` : ""}`;
+
+/** The Vimeo link, kept as typed until Enter or leaving the field, so it isn't looked up on every keystroke. */
+function VideoLink({ value = "", onChange }: { value?: string; onChange: (next: string) => void }) {
+  const id = useId();
+  const [draft, setDraft] = useState<string | null>(null);
+  const [found, setFound] = useState<{ link: string; text: string }>();
+  // Looked up once per link; the answer goes through the newest onChange, whatever render it was looked up in.
+  const latest = useRef(onChange);
+  useEffect(() => void (latest.current = onChange));
+  useEffect(() => {
+    let live = true;
+    void (value && lookup(value).then((r) => {
+      if (!live) return;
+      setFound({ link: value, text: "error" in r ? `Couldn't use that link: ${r.error}` : `Found: “${r.title}”` });
+      // Puck keeps the field's own value as typed, so the field stores the full link itself (a bare id fails the schema).
+      if (!("error" in r) && canonical(r) !== value) latest.current(canonical(r));
+    }));
+    return () => void (live = false);
+  }, [value]);
+  const commit = () => {
+    if (draft !== null && draft.trim() !== value) onChange(draft.trim());
+    setDraft(null);
+  };
+  return (
+    <div>
+      <label htmlFor={id}>Vimeo link</label>{" "}
+      <input
+        id={id}
+        type="text"
+        value={draft ?? value}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => e.key === "Enter" && commit()}
+      />
+      <p role="status">{!value ? "Paste the video's Vimeo link." : found?.link === value ? found.text : "Looking it up…"}</p>
+    </div>
+  );
+}
+
+type VideoData = { props: BlockProps<"Video"> };
+
+/** A new link fills the id, hash, aspect and poster from Vimeo. Not on load: a poster set by hand stays. */
+async function fillVideo(data: VideoData, { changed, trigger }: { changed: { vimeoUrl?: boolean }; trigger: string }) {
+  const link = data.props.vimeoUrl;
+  if (trigger === "load" || !changed.vimeoUrl || !link) return data;
+  const found = await lookup(link);
+  if ("error" in found) return data;
+  const { id, hash, width, height, thumbnail } = found;
+  const props = {
+    ...data.props,
+    vimeoUrl: canonical(found),
+    videoId: id,
+    hash,
+    aspect: Number((width / height).toFixed(4)),
+    poster: { src: thumbnail, width, height },
+  };
+  return { ...data, props };
+}
+
 const imageField = { type: "custom", render: ImagePicker } as const;
 const galleryField = { type: "custom", render: GalleryPicker } as const;
+const videoLinkField = { type: "custom", render: VideoLink } as const;
 
-/** The editor's config with upload controls on Image, Gallery and the header cover. */
+/** The editor's config with upload controls on Image, Gallery and the header cover, and Video filled from its link. */
 export function withMediaFields(config: typeof editorConfig): typeof editorConfig {
-  const { Image, Gallery } = config.components;
+  const { Image, Gallery, Video } = config.components;
   return {
     ...config,
     components: {
       ...config.components,
       Image: { ...Image, fields: { ...Image.fields!, image: imageField } },
       Gallery: { ...Gallery, fields: { ...Gallery.fields!, images: galleryField } },
+      Video: { ...Video, fields: { ...Video.fields!, vimeoUrl: videoLinkField }, resolveData: fillVideo },
     },
     root: { ...config.root, fields: { ...config.root!.fields!, cover: { ...imageField, label: "Cover" } } },
   };
