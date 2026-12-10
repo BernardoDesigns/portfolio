@@ -123,6 +123,30 @@ describe("autosave", () => {
     expect(send).toHaveBeenCalledTimes(1);
   });
 
+  it("a change made while stopped says unsaved on start(), then saves", async () => {
+    const a = make();
+    a.stop();
+    a.change({ v: 1 });
+    expect(statuses).toEqual([]);
+    a.start();
+    expect(statuses).toEqual([{ kind: "dirty" }]);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(send).toHaveBeenCalledExactlyOnceWith({ v: 1 }, null, false);
+  });
+
+  it("start() leaves an open conflict on screen (a failed discard restarts autosave mid-conflict)", async () => {
+    send.mockResolvedValueOnce({ ok: false, conflict: true });
+    const a = make("old");
+    a.change({ v: 1 });
+    await a.save();
+    a.stop();
+    a.change({ v: 2 });
+    a.start();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(statuses.at(-1)).toEqual({ kind: "conflict" });
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
   it("says unsaved once, and goes back when the change is undone", async () => {
     const a = make();
     a.change({ v: 1 });

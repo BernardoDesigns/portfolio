@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { defineConfig } from "@playwright/test";
@@ -8,6 +9,16 @@ import { defineConfig } from "@playwright/test";
  * in EDIT_TEST_PASSWORD; without it the throwaway below is used.
  */
 export const TEST_PASSWORD = process.env.EDIT_TEST_PASSWORD || "e2e-gate-password";
+
+/**
+ * Publish's fake GitHub: published content and its media in a temp folder, seeded from the repo, so a publish never
+ * writes the working tree. Set once in the runner; workers inherit it, so tests can read what was published.
+ */
+process.env.E2E_PUBLISH_ROOT ??= fs.mkdtempSync(path.join(os.tmpdir(), "gate-e2e-publish-"));
+export const PUBLISH_ROOT = process.env.E2E_PUBLISH_ROOT;
+if (!fs.existsSync(path.join(PUBLISH_ROOT, "content"))) {
+  fs.cpSync(path.join(__dirname, "../../content/case-studies"), path.join(PUBLISH_ROOT, "content"), { recursive: true });
+}
 
 export default defineConfig({
   testDir: ".",
@@ -31,6 +42,8 @@ export default defineConfig({
       STORE: "fs",
       STORE_FS_DRAFTS_DIR: path.join(os.tmpdir(), `gate-e2e-drafts-${process.pid}`),
       STORE_FS_MEDIA_DIR: path.join(os.tmpdir(), `gate-e2e-media-${process.pid}`),
+      STORE_FS_PUBLISHED_DIR: path.join(PUBLISH_ROOT, "content"),
+      STORE_FS_PUBLIC_MEDIA_DIR: path.join(PUBLISH_ROOT, "media"),
       // No network in CI: Vimeo's oEmbed answers from a fixture (videos 201476928 and 76979871, nothing else).
       VIMEO_OEMBED_FAKE: "1",
     },

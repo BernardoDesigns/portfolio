@@ -2,6 +2,7 @@ import path from "node:path";
 import { blobDraftStore, blobMediaStore } from "./blob";
 import { fsDraftStore, fsMediaStore, fsPublishedStore } from "./fs";
 import { githubPublishedStore } from "./github";
+import { installationTokens, type TokenSource } from "./github-app";
 import type { DraftStore, MediaStore, PublishedStore } from "./types";
 
 export * from "./types";
@@ -22,7 +23,7 @@ export function storeMode(env: Env = process.env): StoreMode {
 
 /** What remote published reads lack, by name: GitHub only, so Production needs no Blob credentials. */
 export const missingPublishedEnv = (env: Env = process.env) =>
-  ["GITHUB_REPO_OWNER", "GITHUB_REPO_NAME", "GITHUB_TOKEN"].filter((name) => !env[name]);
+  ["GITHUB_REPO_OWNER", "GITHUB_REPO_NAME", "GITHUB_APP_ID", "GITHUB_APP_INSTALLATION_ID", "GITHUB_APP_PRIVATE_KEY"].filter((name) => !env[name]);
 
 /** What remote drafts and media lack. Blob takes either OIDC (BLOB_STORE_ID, on Vercel) or a read-write token. */
 export const missingDraftEnv = (env: Env = process.env) =>
@@ -55,15 +56,21 @@ export function getDraftStores(env: Env = process.env, root: string = process.cw
 
 /** Published case studies: GitHub's content branch, or the repo's own folder. Never touches Blob. */
 export function getPublishedStore(env: Env = process.env, root: string = process.cwd()): PublishedStore {
-  if (storeMode(env) === "fs") return fsPublishedStore(path.join(root, "content/case-studies"));
+  if (storeMode(env) === "fs") {
+    return fsPublishedStore(
+      env.STORE_FS_PUBLISHED_DIR || path.join(root, "content/case-studies"),
+      env.STORE_FS_PUBLIC_MEDIA_DIR || path.join(root, "public/media"),
+    );
+  }
   assertEnv(missingPublishedEnv(env), env);
-  return githubPublishedStore({
-    owner: env.GITHUB_REPO_OWNER!,
-    repo: env.GITHUB_REPO_NAME!,
-    branch: env.GITHUB_CONTENT_BRANCH || "main",
-    token: env.GITHUB_TOKEN!,
-  });
+  const app = { appId: env.GITHUB_APP_ID!, installationId: env.GITHUB_APP_INSTALLATION_ID!, privateKey: env.GITHUB_APP_PRIVATE_KEY!, repo: env.GITHUB_REPO_NAME! };
+  // One token source per App and installation, so reads reuse a token across requests on this instance.
+  const id = `${app.appId}/${app.installationId}/${app.repo}`;
+  if (!tokenSources.has(id)) tokenSources.set(id, installationTokens(app));
+  return githubPublishedStore({ owner: env.GITHUB_REPO_OWNER!, repo: app.repo, branch: env.GITHUB_CONTENT_BRANCH || "main", token: tokenSources.get(id)! });
 }
+
+const tokenSources = new Map<string, TokenSource>();
 
 /** Both, for the editor. Remote checks every variable first, so one error names all that are missing. */
 export function getStores(env: Env = process.env, root: string = process.cwd()): Stores {

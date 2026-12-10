@@ -61,6 +61,24 @@ describe("checkForPublish", () => {
     expect(parseCaseStudy(doc, { mode: "draft", source: "x" })).toHaveProperty("baseSha", SHA);
   });
 
+  it("refuses a /media/ path that isn't one of this study's uploads, since publish wouldn't copy it", async () => {
+    const doc = copy("sample-clinic-scheduling");
+    const ours = `/media/${doc.slug}/${"a".repeat(24)}.webp`;
+    doc.root.props.cover.src = ours;
+    // Used twice: said once.
+    doc.root.props.seo.ogImage = { ...doc.root.props.cover, src: "/media/other-study/" + "b".repeat(24) + ".webp" };
+    doc.root.props.cover.src = doc.root.props.seo.ogImage.src;
+    doc.root.props.cover = { ...doc.root.props.cover };
+    doc.content.push({ type: "Image", props: { id: "ours", image: { ...doc.root.props.cover, src: ours }, size: "inline" } });
+    const at = indexOf(doc, "Image");
+    (doc.content[at] as Extract<CaseStudy["content"][number], { type: "Image" }>).props.image.src = `/media/${doc.slug}/photo.jpg`;
+    const result = await checkForPublish(doc);
+    expect(result.ok ? [] : result.problems).toEqual([
+      `/media/other-study/${"b".repeat(24)}.webp isn't an image uploaded to this case study. Upload it here again.`,
+      `/media/${doc.slug}/photo.jpg isn't an image uploaded to this case study. Upload it here again.`,
+    ]);
+  });
+
   it("refuses a video Vimeo no longer resolves, naming the block", async () => {
     const doc = copy("sample-field-notes");
     const at = indexOf(doc, "Video");

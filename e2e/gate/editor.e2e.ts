@@ -53,10 +53,8 @@ test("type → autosave → reload → a second tab conflicts → preview shows 
   await Promise.all([page.waitForResponse((r) => r.request().method() === "POST" && r.url().endsWith(`/edit/work/${SLUG}`)), page.keyboard.press("ControlOrMeta+S")]);
   await saved(page);
   await expect(page.locator("#publish-status")).toHaveText("Unpublished changes");
-
-  // Publish (C8a: the checks only) runs on the stored draft, which passes.
-  await page.getByRole("button", { name: "Publish", exact: true }).click();
-  await expect(page.locator("#publish-check")).toContainText("Ready to publish: every check passed.", { timeout: 15_000 });
+  // Publishing itself is media.e2e.ts's last step: here the draft has more to do.
+  await expect(page.getByRole("button", { name: "Publish", exact: true })).toBeVisible();
 
   await page.reload();
   await expect(page.locator("#save-status")).toHaveText("No changes yet. Opened from the draft.");

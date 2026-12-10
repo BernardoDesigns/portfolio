@@ -1,6 +1,8 @@
+import fs from "node:fs";
+import path from "node:path";
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
-import { TEST_PASSWORD } from "./playwright.config";
+import { PUBLISH_ROOT, TEST_PASSWORD } from "./playwright.config";
 
 // Not the slug editor.e2e.ts edits: the two files run side by side against one drafts folder.
 const SLUG = "sample-field-notes";
@@ -122,4 +124,19 @@ test("upload a cover (re-encoded, saved, private until published), then fill a V
   const stranger = await browser.newContext({ baseURL: "http://localhost:3200" });
   expect((await stranger.request.get(src)).status()).toBe(401);
   await stranger.close();
+
+  // Publish, against the fake GitHub (fs, in a temp folder): the cover goes along, the draft goes away.
+  await expect(page.locator("#publish-status")).toHaveText("Unpublished changes");
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await expect(page.locator("#publish-check")).toHaveText("Published. Building…", { timeout: 20_000 });
+  await expect(page.locator("#publish-status")).toHaveText("Published");
+  await expect(page.getByRole("button", { name: "Publish", exact: true })).toHaveCount(0);
+  const published = JSON.parse(fs.readFileSync(path.join(PUBLISH_ROOT, "content", `${SLUG}.json`), "utf8"));
+  expect(published.root.props.cover).toMatchObject({ src, alt: "A sage-green field, typed while uploading" });
+  expect(published).not.toHaveProperty("baseSha");
+  const file = path.join(PUBLISH_ROOT, "media", src.replace("/media/", ""));
+  expect((await sharp(file).metadata()).width).toBe(2560);
+  // A reload opens the published version: no draft left.
+  await page.reload();
+  await expect(page.locator("#save-status")).toHaveText("No changes yet. Opened from the published page.");
 });

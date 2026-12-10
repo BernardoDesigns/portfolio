@@ -30,13 +30,61 @@ Split on size (estimate ~330 counted lines; C7a ran +22% after Critic fixes, whi
    - The editor sends it with every save; null stores none.
    - A draft saved before C8a has none. C8b will treat that as "changed since you started" when the study is published, so Overwrite is one click away. Not guessing a sha keeps the check honest.
 
-## C8b scope (next)
+## C8b scope
 
-- **Auth:** a GitHub App on `BernardoDesigns/portfolio` only, Contents read & write (Metadata read-only is forced by GitHub), no webhook. `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY` on Preview + Development now, Production at launch. An installation token is minted per publish. Published reads switch to the App too, and `GITHUB_TOKEN` goes.
-- **Conflict:** the draft's `baseSha` against the file's current sha on main. If they differ: "The published version changed since you started", with Overwrite and Reload. Reload deletes the draft, after a confirm saying the edits will be lost, and opens the published version.
-- **Commit:** one commit to main through the git data API, message `publish: <slug>`, containing `content/case-studies/<slug>.json` and every `/media/<slug>/*` file the doc references, copied from private Blob to `public/media/<slug>/` (the C7a plan). No ruleset, so no bypass.
-- **After:** delete the Blob draft, take the new sha as `baseSha`, status line "Published. Building…" (C9 adds live polling).
-- **Tests:** GitHub faked (an in-memory git data API, and an fs commit under `STORE=fs`): checks fail, baseSha conflict, media copied, draft deleted. Gate e2e: edit, publish against the fake, see "Published".
+1. **Auth** (`lib/stores/github-app.ts`). The GitHub App `bernardo-portfolio-publish` (App 6155573, installation 191384047) is installed on `BernardoDesigns/portfolio` only, with Contents read & write (Metadata read-only is forced by GitHub) and no webhook.
+   - Env: `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY` (Sensitive) on Preview + Development now, Production at launch.
+   - The App signs its own RS256 JWT (backdated 60 s, 10 min life) and exchanges it for an installation token narrowed to this one repo and Contents (read or write, below).
+   - **Every publish mints its own fresh token with Contents write, never cached.** Reads get a separate Contents-read token, reused per server instance until 5 minutes before it expires, so no read ever holds a write token.
+   - The key is parsed once and never appears in an error, a log or a commit. A bad key says only "GITHUB_APP_PRIVATE_KEY isn't a PEM private key". Escaped `\n` newlines are accepted.
+   - Published reads go through the App too, and `GITHUB_TOKEN` is gone.
+   - The Secret can't be pulled, so local runs and e2e stay on `STORE=fs`. The real App path is proven on the PR's Vercel preview.
+2. **Commit** (`PublishedStore.commit`, `lib/stores/github.ts`). One commit to the content branch through the git data API, with message `publish: <slug>`:
+   - It holds `content/case-studies/<slug>.json` (the checked doc, re-validated at the publish bar, never with a `baseSha`) and every `/media/<slug>/<name>` the doc references that isn't already in `public/media/<slug>/` on main. Those come from the private Blob media store (the C7a plan).
+   - The conflict check reads the file's sha **at the same head the commit builds on**. If main moves before the ref update, the update is refused as not a fast-forward (422, or 409), and the store tries again from the new head, re-checking. A push that touched this study then becomes a conflict, and an unrelated push is kept. After three tries it fails.
+   - An image the media store lacks is a problem line ("…is missing from storage. Upload it again."), and nothing is committed. A 404 on any write is a failure, never a success.
+   - At the publish bar, any `/media/` path that isn't one of this study's own uploads (another study's, or not an upload name) is a problem line, so everything the doc references under `/media/` is copied. A draft delete that fails after the commit is logged on the server (the message only).
+   - No ruleset, so no bypass.
+3. **Conflict.** The draft's `baseSha` is compared with the file's current sha (null when never published). A draft from before C8a has none, so it gets the conflict once.
+   - On a mismatch: "The published version changed since you started.", with **Overwrite** (commit anyway) and **Reload**.
+   - Reload is Discard's confirm: "Delete the draft? You'll be back at the published version… This can't be undone." Then it opens the published version.
+4. **Publish** (`publishDraft(slug, etag, overwrite)` replaces C8a's `checkPublish`). It loads the stored draft (a moved or missing one is a conflict, an unreadable one a problem), runs the checks, commits, then deletes the draft with `ifMatch`.
+   - A failed delete doesn't turn a done publish into an error. A draft left behind keeps the old `baseSha`, so its own publish asks before overwriting.
+5. **Editor.**
+   - While publishing it reads "Publishing…". Autosave is paused, as in C8a.
+   - On success it reads "Published. Building…" (C9 follows the build to Live), and the header says "Published".
+   - The tab takes the new sha as its `baseSha` and forgets the draft's etag, so the next edit starts a new draft (ifAbsent) from the new published version.
+   - An edit made mid-publish is saved that way, and the header moves back to "Unpublished changes".
+6. **fs fake** (`STORE=fs`). The commit writes the JSON to `STORE_FS_PUBLISHED_DIR` (default `content/case-studies`) and media to `STORE_FS_PUBLIC_MEDIA_DIR` (default `public/media`), with the same checks and errors.
+   - In dev that's the working tree, to commit by hand.
+   - The gate e2e points both at a temp copy seeded from the repo.
+
+## C8b tests
+
+- `lib/stores/__tests__/commit.test.ts`: an in-memory fake of GitHub's git data and contents APIs (flat trees, a ref that refuses a non-fast-forward with 422). It checks:
+  - one commit holds the JSON plus only the missing media, made under one fresh token
+  - a baseSha mismatch, or a null baseSha on a published study, commits nothing
+  - overwrite works
+  - a never-published study publishes
+  - an unrelated push mid-publish is retried and kept, while a push to this study becomes a conflict on the retry
+  - a missing image commits nothing
+  - a draft with `baseSha`, a doc below the bar, or a foreign media name is refused before any call
+  - errors carry the status, never the token
+- **fs fake:** the same writes and refusals.
+- **App tokens:** the JWT verifies against the generated key pair's public key (iss, 10-minute life, backdated), and the request is narrowed to one repo and Contents. Reads reuse the token and a publish mints a new one. Escaped newlines work. Neither a bad key nor a refused exchange echoes anything secret.
+- `lib/edit/__tests__/actions.test.ts` (`publishDraft`, fs stores in temp folders, so the repo is never written):
+  - success commits the doc and its image, drops the `baseSha` and deletes the draft
+  - failing checks publish nothing
+  - changed → overwrite
+  - a pre-C8a draft conflicts
+  - a never-published study publishes
+  - a missing image is named
+  - a moved or missing draft is a conflict
+  - an unreadable draft is a problem
+  - signed out is refused
+- `lib/stores/__tests__/select.test.ts`: the App variables are required and `GITHUB_TOKEN` no longer counts. A bad key is refused without being echoed.
+- **Gate e2e:** `media.e2e.ts` ends by publishing against the fake. It sees "Published. Building…" and "Published", then checks the published JSON carries the uploaded cover and no `baseSha`, and that the 2560px cover was copied. After a reload the editor opens from the published page. `editor.e2e.ts` no longer publishes, since its draft has more to do.
+- **Real App:** on the PR's Vercel preview, by hand (see the PR).
 
 ## C8a tests
 
@@ -51,6 +99,8 @@ Split on size (estimate ~330 counted lines; C7a ran +22% after Critic fixes, whi
 
 C8a: 200 counted lines after two rounds of Critic fixes, 160 before (estimate ~130). Tests, this spec and e2e are left out.
 
+C8b: 363 counted lines after two rounds of Critic fixes, 340 before (estimate ~200), measured against C8a's branch: past the 350 stop, under the 400 cap. The retry loop, the fs fake's writes and the token module ran over.
+
 ## Out of scope
 
-The commit and everything after it (C8b). Live build polling (C9). Styling the status, button and list (site, S11). Embed allowlist checks (no Embed block yet).
+Live build polling (C9). Styling the status, button and list (site, S11). Embed allowlist checks (no Embed block yet). Wording that tells a GitHub failure (5xx, retries used up) apart from a lost session: both read "Couldn't publish: the server didn't answer, or you were signed out…", and the draft and tab are intact. Updating an index file on publish: there is none; order and visibility live in each study's own JSON. History and rollback (Vercel instant rollback or a git revert for now).

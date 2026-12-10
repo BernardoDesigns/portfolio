@@ -1,6 +1,12 @@
 import { lookupVimeo } from "../media/vimeo";
 import { ContentError, parseCaseStudy, type CaseStudy, type DraftDoc } from "./schema";
 
+/** Media names the doc references under /media/<slug>/: the files publish copies to public/media/<slug>/. */
+export function mediaIn(slug: string, doc: CaseStudy): string[] {
+  const src = new RegExp(`"/media/${slug}/([0-9a-f]{24}\\.(?:webp|png))"`, "g");
+  return [...new Set([...JSON.stringify(doc).matchAll(src)].map((match) => match[1]))].sort();
+}
+
 export type PublishCheck = { ok: true; doc: CaseStudy } | { ok: false; problems: string[] };
 
 /**
@@ -24,5 +30,10 @@ export async function checkForPublish(draft: DraftDoc): Promise<PublishCheck> {
   );
   const answers = await Promise.all(videos.map(({ link }) => lookupVimeo(link)));
   const problems = answers.flatMap((answer, i) => (answer.ok ? [] : [`${videos[i].where}: vimeoUrl: ${answer.error}`]));
-  return problems.length ? { ok: false, problems } : { ok: true, doc };
+  // Only this study's own uploads get copied, so any other /media/ path would go live pointing at nothing public.
+  const ours = new Set(mediaIn(doc.slug, doc).map((name) => `/media/${doc.slug}/${name}`));
+  for (const [, src] of JSON.stringify(doc).matchAll(/"(\/media\/[^"]*)"/g)) {
+    if (!ours.has(src)) problems.push(`${src} isn't an image uploaded to this case study. Upload it here again.`);
+  }
+  return problems.length ? { ok: false, problems: [...new Set(problems)] } : { ok: true, doc };
 }

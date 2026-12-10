@@ -6,6 +6,7 @@ import { ContentError } from "../../content/schema";
 import { blobDraftStore } from "../blob";
 import { fsDraftStore, fsPublishedStore } from "../fs";
 import { githubPublishedStore } from "../github";
+import { installationTokens } from "../github-app";
 import { DraftConflictError, gitBlobSha, type DraftStore, type PublishedStore } from "../types";
 
 /**
@@ -156,11 +157,14 @@ function fakeGitHub(dir: string): typeof fetch {
   }) as typeof fetch;
 }
 
+/** The real App's tokens on a remote run (never in CI); a stand-in for the fake. */
 const github = (env: NodeJS.ProcessEnv) => ({
   owner: env.GITHUB_REPO_OWNER ?? "",
   repo: env.GITHUB_REPO_NAME ?? "",
   branch: env.GITHUB_CONTENT_BRANCH || "main",
-  token: env.GITHUB_TOKEN ?? "",
+  token: REMOTE
+    ? installationTokens({ appId: env.GITHUB_APP_ID!, installationId: env.GITHUB_APP_INSTALLATION_ID!, privateKey: env.GITHUB_APP_PRIVATE_KEY!, repo: env.GITHUB_REPO_NAME! })
+    : async () => "t",
 });
 
 const publishedAdapters: [string, (dir: string) => PublishedStore, boolean][] = [
@@ -206,7 +210,7 @@ describe.each(publishedAdapters)("PublishedStore contract: %s", (_name, make, lo
 });
 
 describe("the GitHub adapter's edges", () => {
-  const config = { owner: "o", repo: "r", branch: "main", token: "t" };
+  const config = { owner: "o", repo: "r", branch: "main", token: async () => "t" };
   const answering = (status: number, body: unknown = {}) => (async () => Response.json(body, { status })) as unknown as typeof fetch;
 
   it("computes the sha git and GitHub use (a known vector, not its own output)", () => {
