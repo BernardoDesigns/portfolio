@@ -23,9 +23,24 @@ function sourceFiles(dir: string): string[] {
 }
 
 describe("the Puck adapter", () => {
+  // Static, side-effect and dynamic imports, and require. Test files are skipped: they hold these lines as sample strings.
+  const PUCK_IMPORT = /(?:\bfrom|\bimport|\brequire)\s*\(?\s*["']@puckeditor\/core/;
+
+  it("the guard catches every import form", () => {
+    for (const line of [
+      'import { Render } from "@puckeditor/core/rsc";',
+      'import "@puckeditor/core/puck.css";',
+      'const m = await import("@puckeditor/core");',
+      'const m = require("@puckeditor/core");',
+      'export { Render } from "@puckeditor/core";',
+    ]) {
+      expect(line).toMatch(PUCK_IMPORT);
+    }
+  });
+
   it("is the only file that imports @puckeditor/core", () => {
     const importers = sourceFiles(ROOT)
-      .filter((file) => /^(?:import|export)\b[^;]*?\bfrom\s+["']@puckeditor\/core/m.test(fs.readFileSync(file, "utf8")))
+      .filter((file) => !/__tests__|\.test\./.test(file) && PUCK_IMPORT.test(fs.readFileSync(file, "utf8")))
       .map((file) => path.relative(ROOT, file));
     expect(importers).toEqual(["lib/puck/adapter.ts"]);
   });

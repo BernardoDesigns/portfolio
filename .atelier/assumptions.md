@@ -100,7 +100,28 @@
 
 ## A15
 - Choice: The proxy test lives at `lib/__tests__/proxy.test.ts` and imports `../../proxy`, so `vitest.config.mts` is not widened. It checks the decision (matcher, public slug passes, unknown or escaped slug is rewritten), not an HTTP status.
-- Why: Vitest only includes `lib/**/*.test.ts`. The real status needs the server.
+- Why: Vitest only includes `lib/**/*.test.ts`. The real status needs the server. Revise pass: it now uses `unstable_doesMiddlewareMatch`, `isRewrite` and `getRewrittenUrl` from `next/experimental/testing/server` (all three work under Vitest in 16.5.1), so it checks what the matcher matches (`/work/x` yes; `/work`, `/work/x/y`, `/` no) and no longer reads Next's internal headers.
 - Kind: unspecified
 - Where: lib/__tests__/proxy.test.ts
+- Verdict:
+
+## A16
+- Choice: The proxy builds its set of public slugs lazily on the first matched request and keeps it in a module-level variable for the life of the server process.
+- Why: Published content only changes with a new build and deploy, so it cannot go stale. This replaces a full content load per request. The docs' warning against shared modules or globals in Proxy still applies, and stays under A14.
+- Kind: unspecified
+- Where: proxy.ts
+- Verdict:
+
+## A17
+- Choice: The page wraps its slug lookup in React's `cache()`, so `generateMetadata` and the page share one content load per request. `notFound()` stays outside the cached function.
+- Why: `fetching-data.md` ("Reusing data with React.cache") and `metadata-and-og-images.md` ("Memoizing data requests") both document it for non-`fetch` data shared by metadata and page, scoped to one request. `getPublicCaseStudy` in `lib/content/repo.ts` is untouched.
+- Kind: unspecified
+- Where: app/(site)/work/[slug]/page.tsx
+- Verdict:
+
+## A18
+- Choice: The AC3 guard skips test files (`__tests__` folders and `*.test.*`) and has its own check that the pattern catches static, side-effect, dynamic, `require` and `export ... from` forms.
+- Why: Test files hold these import lines as sample strings (C1's content test does), so scanning them would fail on text, not on imports. A test that really imported Puck would not be caught.
+- Kind: unspecified
+- Where: lib/puck/__tests__/adapter.test.ts
 - Verdict:
