@@ -2,9 +2,10 @@ import { defineConfig } from "@playwright/test";
 
 /**
  * The edit gate, end to end, against a production build. The password and secret here are throwaway values for this
- * run only: EDIT_TEST_PASSWORD is ignored wherever VERCEL_ENV is preview or production.
+ * run only: EDIT_TEST_PASSWORD is ignored wherever VERCEL_ENV is preview or production. CI passes the walk password
+ * in EDIT_TEST_PASSWORD; without it the throwaway below is used.
  */
-export const TEST_PASSWORD = "e2e-gate-password";
+export const TEST_PASSWORD = process.env.EDIT_TEST_PASSWORD || "e2e-gate-password";
 
 export default defineConfig({
   testDir: ".",
