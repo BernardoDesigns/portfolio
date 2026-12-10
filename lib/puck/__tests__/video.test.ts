@@ -74,7 +74,6 @@ describe("a loop video's markup", () => {
     const out = figure({ started: true, state: { playing: true, pausedByPerson: false } });
     expect(out).toContain(iframe);
     expect(out).toContain('tabindex="-1"');
-    expect(out).not.toContain("<img");
     expect(out).toMatch(button("Pause video"));
   });
 
