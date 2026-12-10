@@ -23,4 +23,9 @@ Two Claude Code windows work this repo. Each stays in its own lane.
 - **site** owns `components/`, styles, tokens, Storybook, `docs/direction.md`, `app/(site)` pages and editor chrome.
 - **cms** owns `lib/`, `app/api/`, `app/edit/` wiring, `content/`, `proxy.ts`, tests and e2e.
 
+Exceptions from C2:
+
+- **cms** also owns `app/(site)/work/page.tsx`, `app/(site)/work/[slug]/page.tsx` (data loading, generateStaticParams, notFound) and `lib/puck/`.
+- **cms** creates `components/blocks/` in C2 as bare semantic HTML with no styling. From S5 on, **site** owns and styles it.
+
 Neither window edits the other's lane. If work needs the other lane, stop and say so.
