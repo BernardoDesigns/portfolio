@@ -5,7 +5,7 @@ import { cache } from "react";
 import { editorSession } from "@/lib/auth/gate";
 import { getPublicCaseStudy, listPublicSlugs } from "@/lib/content/repo";
 import { renderCaseStudy } from "@/lib/puck/adapter";
-import { getStores } from "@/lib/stores";
+import { getDraftStores } from "@/lib/stores";
 
 export function generateStaticParams() {
   return listPublicSlugs().map((slug) => ({ slug }));
@@ -17,7 +17,7 @@ export function generateStaticParams() {
  */
 const preview = cache(async (slug: string) => {
   if (!(await draftMode()).isEnabled || !(await editorSession())) return undefined;
-  return (await getStores().drafts.load(slug))?.doc;
+  return (await getDraftStores().drafts.load(slug))?.doc;
 });
 
 /** Request-scoped, so generateMetadata and the page share one load of the content. */

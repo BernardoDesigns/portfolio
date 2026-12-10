@@ -55,6 +55,15 @@ describe("loadForEditing", () => {
     expect((await loadForEditing("sample-draft", stores)).source).toBe("draft");
   });
 
+  it("hands over the baseSha: the published file's from the page, the draft's own from a draft, null when it has none", async () => {
+    const sha = (await stores!.published.read("sample-field-notes"))!.sha;
+    expect((await loadForEditing("sample-field-notes", stores)).baseSha).toBe(sha);
+    await stores!.drafts.save("sample-field-notes", { ...published, baseSha: "b".repeat(40) });
+    expect((await loadForEditing("sample-field-notes", stores)).baseSha).toBe("b".repeat(40));
+    await stores!.drafts.save("sample-draft", fixture);
+    expect((await loadForEditing("sample-draft", stores)).baseSha).toBeNull();
+  });
+
   it.each(["no-such-study", "../content/case-studies/sample-field-notes", "Bad Slug"])("404s on %s", async (slug) => {
     await expect(loadForEditing(slug, stores)).rejects.toThrow("404");
   });

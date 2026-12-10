@@ -32,7 +32,7 @@ type OEmbed = { video_id: number; title: string; thumbnail_url: string; thumbnai
 /**
  * Vimeo's public oEmbed (no token), cached: a video's answer revalidates daily, a refusal every minute (so a video made
  * public shows up soon, on the second try after a minute: stale-while-revalidate). The default cache is in memory per
- * server instance, so on Vercel this is best effort; the editor also keeps one lookup per link per session. Only the editor's route calls this; public pages read the stored props and never Vimeo.
+ * server instance, so on Vercel this is best effort; the editor also keeps one lookup per link per session. Only the editor's route and the publish checks call this; public pages read the stored props and never Vimeo.
  */
 async function oembed(id: string, hash: string): Promise<VimeoAnswer> {
   "use cache";

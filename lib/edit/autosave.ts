@@ -34,7 +34,14 @@ export function createAutosave(initial: unknown, etag: string | null, send: Save
   };
   const settle = () => onStatus(savedAt ? { kind: "saved", at: savedAt } : { kind: "idle" });
 
-  async function save(force = false): Promise<void> {
+  let inflight: Promise<void> = Promise.resolve();
+  function save(force = false): Promise<void> {
+    if (busy) return inflight;
+    inflight = run(force);
+    return inflight;
+  }
+
+  async function run(force: boolean): Promise<void> {
     clearTimeout(timer);
     const body = JSON.stringify(latest);
     if (stopped || busy || (conflict && !force)) return;
@@ -89,6 +96,12 @@ export function createAutosave(initial: unknown, etag: string | null, send: Save
     save,
     /** The etag of the draft as this tab last saw it. */
     etag: () => etag,
+    /** The draft was published and deleted: the next save starts a new one (ifAbsent). */
+    forget() {
+      etag = null;
+    },
+    /** Changes on screen that the stored draft doesn't have yet (a save in flight counts). */
+    unsaved: () => busy || JSON.stringify(latest) !== saved,
     /** No more saves, e.g. before the draft is deleted. */
     stop() {
       stopped = true;
@@ -97,7 +110,12 @@ export function createAutosave(initial: unknown, etag: string | null, send: Save
     /** Saves again after stop(), e.g. when the delete didn't happen. */
     start() {
       stopped = false;
-      if (JSON.stringify(latest) !== saved) schedule();
+      // An open conflict keeps its choice on screen: nothing saves until the person picks.
+      if (conflict || JSON.stringify(latest) === saved) return;
+      // Changes made while stopped weren't announced: say so now, once.
+      if (!dirty) onStatus({ kind: "dirty" });
+      dirty = true;
+      schedule();
     },
   };
 }

@@ -84,7 +84,9 @@ describe("a rendered case study", () => {
   it("renders the Video block as its facade, after the heading that introduces it", () => {
     const notes = page("sample-field-notes");
     expect(notes).toContain('<img src="/samples/notes-video-poster.png" alt="" width="1280" height="720"');
-    expect(notes).toContain('<button type="button">Play video</button><figcaption>Sample video.');
+    // Meaning, not markup: the site lane draws the button's glyph and boxes poster + button together.
+    const plain = notes.replace(/<svg[\s\S]*?<\/svg>/g, "");
+    expect(plain).toMatch(/<button type="button">Play video<\/button>(<\/div>)?<figcaption>Sample video\./);
     expect(notes.indexOf("The capture flow in motion")).toBeLessThan(notes.indexOf("Play video"));
   });
 

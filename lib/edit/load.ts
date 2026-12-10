@@ -19,8 +19,11 @@ export async function listForEditing(stores?: Stores): Promise<{ slug: string; d
   return [...new Set([...slugs, ...drafted])].sort().map((slug) => ({ slug, draft: drafted.has(slug) }));
 }
 
-/** etag: the draft's, for the first save's ifMatch; null when there's no draft, so that save is ifAbsent. */
-export type Loaded = { doc: CaseStudy; source: "draft" | "published"; unreadableDraft: boolean; etag: string | null };
+/**
+ * etag: the draft's, for the first save's ifMatch; null when there's no draft, so that save is ifAbsent. baseSha: the
+ * published sha the draft began from, or the published page's own when opened from it; null when never published.
+ */
+export type Loaded = { doc: CaseStudy; source: "draft" | "published"; unreadableDraft: boolean; etag: string | null; baseSha: string | null };
 
 /**
  * What the editor opens: the draft if there is one, else the published page. Neither, or a bad slug, is a 404.
@@ -36,10 +39,10 @@ export async function loadForEditing(slug: string, stores?: Stores): Promise<Loa
     broken = error;
     return null;
   });
-  if (draft) return { doc: draft.doc, source: "draft", unreadableDraft: false, etag: draft.etag };
+  if (draft) return { doc: draft.doc, source: "draft", unreadableDraft: false, etag: draft.etag, baseSha: draft.doc.baseSha ?? null };
   const page = await published.read(slug);
   // An unreadable draft is still there: no etag means the first save fails with a conflict rather than overwriting it.
-  if (page) return { doc: page.doc, source: "published", unreadableDraft: broken !== undefined, etag: null };
+  if (page) return { doc: page.doc, source: "published", unreadableDraft: broken !== undefined, etag: null, baseSha: page.sha };
   if (broken) throw broken; // a draft-only study that can't be read: an error, not a 404 that hides it
   notFound();
 }

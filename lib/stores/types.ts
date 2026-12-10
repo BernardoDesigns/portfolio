@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
-import { ContentError, parseCaseStudy, type CaseStudy } from "../content/schema";
+import { ContentError, parseCaseStudy, type CaseStudy, type DraftDoc } from "../content/schema";
 
 /** A draft as stored: the doc, and the etag a later save or delete can pass as ifMatch. */
 export interface Draft {
-  doc: CaseStudy;
+  doc: DraftDoc;
   etag: string;
 }
 
@@ -28,10 +28,46 @@ export interface Published {
   sha: string;
 }
 
-/** Read-only until C8 adds commit. */
+/** What publish hands the store: one case study and the media it references, as one commit. */
+export interface Commit {
+  slug: string;
+  /** The checked doc. Never a draft: a baseSha must not reach the published file. */
+  doc: CaseStudy & { baseSha?: never };
+  /** The file's sha the draft began from (null: never published), checked in the same attempt as the write. "any" overwrites. */
+  expect: string | null | "any";
+  /** Media names under /media/<slug>/ the doc references. Ones already published are skipped, not read. */
+  media: string[];
+  readMedia: (name: string) => Promise<Buffer | null>;
+}
+
 export interface PublishedStore {
   read(slug: string): Promise<Published | null>;
   list(): Promise<string[]>;
+  /** Writes content/case-studies/<slug>.json and public/media/<slug>/* together. Returns the new file's sha. */
+  commit(commit: Commit): Promise<{ sha: string }>;
+}
+
+/** The published file isn't the one the draft began from. */
+export class PublishConflictError extends Error {
+  override name = "PublishConflictError";
+  constructor(slug: string) {
+    super(`${slug}: the published version changed since the draft began`);
+  }
+}
+
+/** The doc references an image the media store doesn't have. */
+export class MissingMediaError extends Error {
+  override name = "MissingMediaError";
+  constructor(slug: string, name: string) {
+    super(`The image /media/${slug}/${name} is missing from storage. Upload it again.`);
+  }
+}
+
+/** The commit's checks, shared by every adapter: the doc carries no baseSha, every media name is ours. */
+export function checkCommit({ slug, doc, media }: Commit): string {
+  if ("baseSha" in doc) throw new Error("commit the checked doc, not the draft: it still has a baseSha");
+  for (const name of media) mediaKey(slug, name);
+  return serialize(parsePublished(slug, doc, `${slug}.json`));
 }
 
 /**
@@ -79,9 +115,9 @@ export const slugsIn = (names: string[]) =>
   names.filter((name) => name.endsWith(".json")).map((name) => name.slice(0, -".json".length)).filter(isSlug).sort();
 
 /** Parses a draft at the draft bar and checks it belongs to this slug. */
-export function parseDraft(slug: string, raw: unknown, source: string): CaseStudy {
+export function parseDraft(slug: string, raw: unknown, source: string): DraftDoc {
   checkSlug(slug);
-  const doc = parseCaseStudy(raw, { mode: "draft", source });
+  const doc: DraftDoc = parseCaseStudy(raw, { mode: "draft", source });
   if (doc.slug !== slug) throw new ContentError(`${source} slug: must be "${slug}" (got "${doc.slug}")`);
   return doc;
 }

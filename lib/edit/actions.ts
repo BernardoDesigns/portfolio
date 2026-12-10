@@ -1,27 +1,78 @@
 "use server";
 
 import { requireEditor } from "../auth/gate";
+import { checkForPublish, mediaIn } from "../content/publish-checks";
 import { ContentError } from "../content/schema";
 import { fromEditorData } from "../puck/editor-data";
-import { DraftConflictError, getStores, isSlug, type SaveOptions } from "../stores";
+import { DraftConflictError, getDraftStores, getStores, isSlug, MissingMediaError, PublishConflictError, type SaveOptions } from "../stores";
 
 export type SaveResult = { ok: true; etag: string; savedAt: string } | { ok: false; conflict: true } | { ok: false; error: string };
 
 /**
  * Saves the editor's data as the draft. etag is the one from load or the last save: the save only lands if the stored
  * draft still has it (null: only if there's no draft yet). force skips that check: "keep mine" after a conflict.
+ * baseSha is the published file's sha the draft began from (null: never published), kept with the draft for publish.
  */
-export async function saveDraft(slug: string, data: unknown, etag: string | null, force = false): Promise<SaveResult> {
+export async function saveDraft(slug: string, data: unknown, etag: string | null, force = false, baseSha: string | null = null): Promise<SaveResult> {
   await requireEditor();
   if (!isSlug(slug)) return { ok: false, error: "That isn't a case study." };
   const options: SaveOptions = force ? {} : etag ? { ifMatch: etag } : { ifAbsent: true };
   try {
-    const doc = fromEditorData(slug, data) as { updatedAt: string };
-    const saved = await getStores().drafts.save(slug, doc, options);
+    const doc = { ...(fromEditorData(slug, data) as { updatedAt: string }), ...(baseSha ? { baseSha } : {}) };
+    const saved = await getDraftStores().drafts.save(slug, doc, options);
     return { ok: true, etag: saved.etag, savedAt: doc.updatedAt };
   } catch (error) {
     if (error instanceof DraftConflictError) return { ok: false, conflict: true };
     if (error instanceof ContentError) return { ok: false, error: error.message };
+    throw error;
+  }
+}
+
+const UNREADABLE = "The stored draft can't be read, so there's nothing to publish. Edit to save over it (Keep mine), or discard it.";
+
+/** sha: the published file's new sha, the next draft's baseSha. changed: the published file moved since the draft began. */
+export type PublishResult =
+  | { ok: true; sha: string }
+  | { ok: false; problems: string[] }
+  | { ok: false; conflict: true }
+  | { ok: false; changed: true };
+
+/**
+ * Publishes the stored draft this tab last saved (etag): checks it, commits it with its media, then deletes it.
+ * A draft that has moved on, or is gone, is a conflict: the tab would publish something other than what's on screen.
+ * One that can't be read is a problem, not a conflict: reloading would only open the published page again.
+ * overwrite skips the baseSha check, after "The published version changed since you started".
+ */
+export async function publishDraft(slug: string, etag: string | null, overwrite = false): Promise<PublishResult> {
+  await requireEditor();
+  if (!isSlug(slug)) return { ok: false, problems: ["That isn't a case study."] };
+  const { drafts, media, published } = getStores();
+  const draft = await drafts.load(slug).catch((error: unknown) => {
+    if (error instanceof ContentError || error instanceof SyntaxError) return "unreadable" as const;
+    throw error;
+  });
+  if (draft === "unreadable") return { ok: false, problems: [UNREADABLE] };
+  if (!draft || draft.etag !== etag) return { ok: false, conflict: true };
+  const check = await checkForPublish(draft.doc);
+  if (!check.ok) return check;
+  try {
+    const { sha } = await published.commit({
+      slug,
+      doc: check.doc,
+      expect: overwrite ? "any" : (draft.doc.baseSha ?? null),
+      media: mediaIn(slug, check.doc),
+      readMedia: (name) => media.get(slug, name),
+    });
+    // Published either way, so a failed delete doesn't turn this into an error. A draft another tab saved meanwhile
+    // stays (ifMatch), and a draft left behind by an outage still has the old baseSha: its publish asks before overwriting.
+    await drafts.delete(slug, { ifMatch: draft.etag }).catch((error: unknown) => {
+      // The message only (Blob's own words, no token): the stray draft will ask before it overwrites anything.
+      if (!(error instanceof DraftConflictError)) console.error(`publish ${slug}: the draft wasn't deleted: ${(error as Error).message}`);
+    });
+    return { ok: true, sha };
+  } catch (error) {
+    if (error instanceof PublishConflictError) return { ok: false, changed: true };
+    if (error instanceof MissingMediaError) return { ok: false, problems: [error.message] };
     throw error;
   }
 }
