@@ -10,8 +10,8 @@ const key = (slug: string) => `${PREFIX}${checkSlug(slug)}.json`;
 
 /**
  * Any failed precondition becomes DraftConflictError, as in the fs fake: a stale etag, an etag on a draft that's gone,
- * or a create-only save onto one that exists. Blob reports that last one as a plain BlobError, so it's matched by
- * message. Unverified until a STORE_CONTRACT=remote run.
+ * or a create-only save onto one that exists. Real Blob reports the last two as a plain BlobError ("The specified key
+ * does not exist." / "already exists"), so they're matched by message. Checked with STORE_CONTRACT=remote.
  */
 async function withPrecondition<T>(slug: string, conditional: boolean, write: () => Promise<T>): Promise<T> {
   try {
@@ -20,7 +20,7 @@ async function withPrecondition<T>(slug: string, conditional: boolean, write: ()
     const stale =
       error instanceof BlobPreconditionFailedError ||
       (conditional && error instanceof BlobNotFoundError) ||
-      (conditional && error instanceof BlobError && /already exists/i.test(error.message));
+      (conditional && error instanceof BlobError && /already exists|does not exist/i.test(error.message));
     if (stale) throw new DraftConflictError(slug);
     throw error;
   }
@@ -33,7 +33,8 @@ export function blobDraftStore(): DraftStore {
       const found = await get(key(slug), { access: "private", useCache: false });
       if (!found || found.statusCode !== 200) return null;
       const raw: unknown = await new Response(found.stream).json();
-      return { doc: parseDraft(slug, raw, `draft ${slug}`), etag: found.blob.etag };
+      // get answers with the weak form W/"…" of the etag put returned. Same hash; ifMatch wants the strong one.
+      return { doc: parseDraft(slug, raw, `draft ${slug}`), etag: found.blob.etag.replace(/^W\//, "") };
     },
     async save(slug, raw, options = {}) {
       const body = serialize(parseDraft(slug, raw, `draft ${slug}`));

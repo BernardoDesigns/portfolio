@@ -31,11 +31,13 @@ Publishing (C8), the editor and autosave wiring, image uploads, the media store.
 
 Estimate about 300 counted lines × 1.0. Tests, the spec and e2e don't count. Hard stop 350. Actual: 347 lines of code (proxy fix included), plus a 35-line `.env.example` that's almost all comments and is counted as docs (382 if it's counted as code). The Critic's precondition, race and 404 fixes account for the overrun.
 
-## Not yet proven
+## Remote run (Dec 10)
 
-- **Real Blob.** No run against real Blob yet: the store doesn't exist until the CLI is logged in. The fakes and the GitHub adapter (fake `fetch`) pass the contract. On real Blob these stay unverified:
-  - The create-only mapping (Blob reports "already exists" as a plain `BlobError`).
-  - That `get` returns the same etag `put` returned.
-  - That `list` is consistent right after a put.
-  
-  Run `STORE_CONTRACT=remote npm test -- lib/stores` once the store is linked.
+Store `portfolio-drafts`: private, iad1, OIDC, connected to Preview and Development only. `STORE_CONTRACT=remote` against real Blob and real GitHub: 53 pass, 1 skipped (the bad-file case needs a fixture). The first run caught two things the fakes couldn't, both fixed:
+
+- `get` returns the weak etag `W/"…"` for the same blob `put` called `"…"`. `load` strips the `W/`.
+- `ifMatch` on a missing key comes back as a plain `BlobError` ("The specified key does not exist."), not `BlobNotFoundError`. It's mapped to a conflict now.
+
+Create-only, list right after a put, and racing saves behaved on the first run.
+
+To re-run, put `BLOB_STORE_ID` and `VERCEL_OIDC_TOKEN` (from `vercel env pull --environment development`) and the `GITHUB_*` variables in the environment, then run `STORE_CONTRACT=remote npm test -- lib/stores`.
