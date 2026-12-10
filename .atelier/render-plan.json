@@ -16,6 +16,10 @@
     { "state": "missing-optional-fields", "url": "/iframe.html?id=blocks-quote--missing-optional-fields&viewMode=story" },
     { "state": "one-item", "url": "/iframe.html?id=blocks-gallery--one-item&viewMode=story" },
     { "state": "many-items", "url": "/iframe.html?id=blocks-gallery--many-items&viewMode=story" },
-    { "state": "empty", "url": "/iframe.html?id=blocks-richtext--empty&viewMode=story" }
+    { "state": "empty", "url": "/iframe.html?id=blocks-richtext--empty&viewMode=story" },
+    { "state": "empty-header-summary", "url": "/iframe.html?id=blocks-casestudyheader--empty&viewMode=story" },
+    { "state": "one-item-metric", "url": "/iframe.html?id=blocks-metrics--one-item&viewMode=story" },
+    { "state": "missing-optional-fields-heading", "url": "/iframe.html?id=blocks-sectionheading--missing-optional-fields&viewMode=story" },
+    { "state": "missing-optional-fields-caption", "url": "/iframe.html?id=blocks-image--missing-optional-fields&viewMode=story" }
   ]
 }

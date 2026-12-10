@@ -42,7 +42,6 @@ const sampleBlock = <T extends BlockType>(type: T) => sample.content.find((b) =>
 
 export const sampleHeader = sample.root.props;
 export const sampleSectionHeading = sampleBlock("SectionHeading");
-export const sampleRichText = sampleBlock("RichText");
 export const sampleImage = sampleBlock("Image");
 export const sampleGallery = sampleBlock("Gallery");
 export const sampleQuote = sampleBlock("Quote");
@@ -85,7 +84,7 @@ const heading = (level: 2 | 3 | 4, value: string) => ({ type: "heading" as const
 
 // The sample's own paragraph, repeated, so a line has room to run past 80 characters.
 const samplePara = "Sample copy. Staff juggled three calendars and a paper list, so double bookings were part of every week.";
-export const longParagraph = Array.from({ length: 5 }, () => samplePara).join(" ");
+const longParagraph = Array.from({ length: 5 }, () => samplePara).join(" ");
 
 /** Every node and mark the rich text schema allows, in one doc. */
 export const fullDoc: RichTextDoc = {

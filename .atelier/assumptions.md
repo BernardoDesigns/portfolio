@@ -36,15 +36,15 @@
 - Verdict:
 
 ## A6
-- Choice: Gallery cells take half the gap off inner sides with padding, so cells in a row have unequal widths (outer ones are wider by half a gap). A last row that is not full leaves its last image's right edge half a gap off a seam.
-- Why: Only geometry that puts every gap centered on a seam with outer edges on seams (criterion 22).
+- Choice: Gallery cells take half the gap off inner sides with padding, so cells in a row have unequal widths (outer ones are wider by half a gap). Revise pass 2: the last image of a short last row, and a lone image, also drop their right padding, so any edge without a gap beside it sits on a seam. The story play function now measures this, including a one-image gallery and a partial last row.
+- Why: Only geometry that puts every gap centered on a seam with outer edges on seams (criterion 22); the Critic's finding 1.
 - Kind: unspecified
 - Where: app/globals.css (`.gallery li`)
 - Verdict:
 
 ## A7
-- Choice: Ordered list numbers are the bare counter in JetBrains Mono, with no period, so "10" fits the 1.5em indent. Square marker is a 0.5em box from `::before` with empty content.
-- Why: Criterion 9; a period would crowd two-digit numbers.
+- Choice: Ordered list numbers are the bare counter in JetBrains Mono, with no period, so "10" fits the 1.5em indent. Revise pass 2: the number is 16px (the direction's mono limit, not max(0.9em, 16px)), with the item's own line height and a small top offset so it sits on the text's baseline. h2 and h3 inside text are no longer capped to the reading column: their slabs run the full content width like a section title's. Square marker is a 0.5em box from `::before` with empty content.
+- Why: Criterion 9 and 10; a period would crowd two-digit numbers. Critic findings 2 and 3.
 - Kind: unspecified
 - Where: app/globals.css
 - Verdict:
@@ -78,8 +78,8 @@
 - Verdict:
 
 ## A12
-- Choice: Noticed, not done: selected text on the header wall is invisible (the global selection trades the two colors, and the wall already has them traded). A fix needs `background: var(--ground)` in a ::selection rule, which an existing token test counts as a ground-painting box. Left alone.
-- Why: Out of what the SPEC asks.
+- Choice: Done in revise pass 2: `.case-header h1::selection` trades the colors back (ground fill, foreground type). The token test "is not hidden by any box that paints the ground itself" in tests/site/tokens.test.ts now removes `::selection` rules before counting `background: var(--ground)`, since selected text is not a box. It still guards that only one box (the html ground) paints the ground, and the per-file check is unchanged.
+- Why: Critic finding 7.
 - Kind: unspecified
 - Where: app/globals.css (`.case-header h1`), tests/site/tokens.test.ts
 - Verdict:

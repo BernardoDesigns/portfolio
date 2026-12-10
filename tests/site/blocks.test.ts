@@ -93,10 +93,13 @@ describe("image and gallery", () => {
   it("takes half the gap off every inner edge, so each gap is centered on a seam and the row ends stay on seams", () => {
     expect(rule(".gallery li")).toMatch(/padding-inline: calc\(var\(--gallery-gap\) \/ 2\);/);
     expect(rule(".gallery li:nth-child(2n + 1)")).toMatch(/padding-left: 0;/);
-    expect(rule(".gallery li:nth-child(2n)")).toMatch(/padding-right: 0;/);
+    expect(rule(".gallery li:nth-child(2n),\n.gallery li:last-child")).toMatch(/padding-right: 0;/);
     // From 600px, 3 and 4 columns take the first and last cell of each row of their own count.
     expect(section).toMatch(/\.gallery\.gallery-3 li:nth-child\(3n \+ 1\),\s*\.gallery\.gallery-4 li:nth-child\(4n \+ 1\) {\s*padding-left: 0;/);
-    expect(section).toMatch(/\.gallery\.gallery-3 li:nth-child\(3n\),\s*\.gallery\.gallery-4 li:nth-child\(4n\) {\s*padding-right: 0;/);
+    // The last image has no gap beside it, so it is on a seam too, in a short last row and alone.
+    expect(section).toMatch(
+      /\.gallery\.gallery-3 li:nth-child\(3n\),\s*\.gallery\.gallery-4 li:nth-child\(4n\),\s*\.gallery\.gallery-3 li:last-child,\s*\.gallery\.gallery-4 li:last-child {\s*padding-right: 0;/,
+    );
   });
 });
 
@@ -136,7 +139,7 @@ describe("reading text and headings", () => {
   });
 
   it("keeps the reading column to 12, 8 and 7 seam columns", () => {
-    expect(rule(".rich-text > *,\n.case-header > :is(p, ul, ol, blockquote, h2, h3, h4)")).toMatch(/max-width: var\(--reading-width\);/);
+    expect(rule(".rich-text > :not(h2, h3),\n.case-header > :is(p, ul, ol, blockquote, h4)")).toMatch(/max-width: var\(--reading-width\);/);
     expect(rule(".case-study")).toMatch(/--reading-width: calc\(100% \* var\(--reading-cols\) \/ 12\);/);
     // Text is never wider than 30 type sizes, which is about 75 characters of Archivo. Images keep the seams.
     expect(rule(".rich-text > :is(p, ul, ol, blockquote),\n.case-header > :is(p, ul, ol, blockquote)")).toMatch(
@@ -150,6 +153,9 @@ describe("reading text and headings", () => {
     expect(rule(`${text} strong,\n${text} em`)).toMatch(/font-style: normal; font-weight: 600;/);
     expect(rule(`${text} a`)).toMatch(/color: var\(--fg\); text-decoration: underline; text-decoration-thickness: 1px;/);
     expect(rule(`${text} a:hover`)).toMatch(/text-decoration-thickness: 2px;/);
+    // List numbers are mono at 16px, inside the direction's 12 to 16px limit, on the item's first line.
+    expect(rule(`${text} ol > li::before`)).toMatch(/font-family: var\(--font-mono\); font-size: var\(--type-mono-max\); line-height: calc\(var\(--type-reading\) \* 1\.5\);/);
+    expect(rule(".case-header h1::selection")).toMatch(/background: var\(--ground\); color: var\(--fg\);/);
     expect(rule(`${text} code`)).toMatch(/font-family: var\(--font-mono\); font-size: max\(0\.9em, var\(--type-body-min\)\);/);
   });
 

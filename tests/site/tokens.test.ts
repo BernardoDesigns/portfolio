@@ -211,7 +211,9 @@ describe("grain", () => {
     const files = ["app", "components", "stories"].flatMap(filesUnder).filter((f) => /\.(css|tsx?)$/.test(f));
     const painters = files.filter((f) => /\bbg-ground\b|background(-color)?:\s*var\(--ground\)/.test(read(f)));
     expect(painters).toEqual(["app/globals.css"]);
-    expect(css.match(/background(-color)?:\s*var\(--ground\)/g)).toHaveLength(1);
+    // Selected text is not a box: a ::selection rule may trade the two colors, as the header wall's does.
+    const boxes = css.replace(/[^{}]*::selection\s*{[^}]*}/g, "");
+    expect(boxes.match(/background(-color)?:\s*var\(--ground\)/g)).toHaveLength(1);
   });
 
   it("is mounted by the (site) layout and by nothing outside it", () => {

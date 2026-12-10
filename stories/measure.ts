@@ -66,12 +66,20 @@ export function expectImagesOnSeams(main: HTMLElement) {
   for (const gallery of main.querySelectorAll(".gallery")) {
     const half = parseFloat(getComputedStyle(gallery).rowGap) / 2;
     const cells = [...gallery.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
-    for (const { left: l, right: r } of cells) {
-      for (const x of [l, r]) expect(near(offSeam(x), 0) || near(offSeam(x), half)).toBe(true);
-    }
-    // Two cells side by side are one gap apart, centered on the seam between them.
-    cells.slice(1).forEach((cell, i) => {
-      if (near(cell.top, cells[i].top)) expect(near(cell.left - cells[i].right, half * 2)).toBe(true);
+    // An edge with a neighbor beside it is half a gap off its seam. Any edge without one, the first and
+    // last of a row, a short last row and a lone image included, sits on a seam.
+    cells.forEach((cell, i) => {
+      const prev = cells[i - 1];
+      const next = cells[i + 1];
+      const gapBefore = !!prev && near(prev.top, cell.top);
+      const gapAfter = !!next && near(next.top, cell.top);
+      expect(offSeam(cell.left)).toBeLessThanOrEqual(gapBefore ? half + TOLERANCE : TOLERANCE);
+      expect(offSeam(cell.right)).toBeLessThanOrEqual(gapAfter ? half + TOLERANCE : TOLERANCE);
+      if (gapBefore) {
+        expect(near(offSeam(cell.left), half)).toBe(true);
+        // Two cells side by side are one gap apart, centered on the seam between them.
+        expect(near(cell.left - prev.right, half * 2)).toBe(true);
+      }
     });
   }
 }

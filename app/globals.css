@@ -385,6 +385,12 @@ html {
   overflow-wrap: anywhere;
 }
 
+/* Selected title text trades back, since the wall already has the two colors traded. */
+.case-header h1::selection {
+  background: var(--ground);
+  color: var(--fg);
+}
+
 .case-header > img {
   width: 100%;
   height: auto;
@@ -404,8 +410,9 @@ html {
   display: none;
 }
 
-.rich-text > *,
-.case-header > :is(p, ul, ol, blockquote, h2, h3, h4) {
+/* h2 and h3 are slabs, as wide as a section title's: the full content width. */
+.rich-text > :not(h2, h3),
+.case-header > :is(p, ul, ol, blockquote, h4) {
   max-width: var(--reading-width);
 }
 
@@ -488,9 +495,12 @@ html {
 :is(.rich-text, .case-header) ol > li::before {
   content: counter(item);
   position: absolute;
+  top: calc(var(--type-reading) * 0.1);
   left: 0;
+  /* The number is mono at 16px, inside the direction's limit, on the item's own first line. */
   font-family: var(--font-mono);
-  font-size: max(0.9em, var(--type-body-min));
+  font-size: var(--type-mono-max);
+  line-height: calc(var(--type-reading) * 1.5);
 }
 
 /* Headings inside text: h2 is a section title, h3 a smaller slab, h4 a mono label. */
@@ -602,7 +612,8 @@ html {
   padding-left: 0;
 }
 
-.gallery li:nth-child(2n) {
+.gallery li:nth-child(2n),
+.gallery li:last-child {
   padding-right: 0;
 }
 
@@ -624,8 +635,11 @@ html {
     padding-left: 0;
   }
 
+  /* The last image of a short last row has no gap beside it, so its edge sits on the seam too. */
   .gallery.gallery-3 li:nth-child(3n),
-  .gallery.gallery-4 li:nth-child(4n) {
+  .gallery.gallery-4 li:nth-child(4n),
+  .gallery.gallery-3 li:last-child,
+  .gallery.gallery-4 li:last-child {
     padding-right: 0;
   }
 }
