@@ -3,8 +3,8 @@
 # adding or removing a script, rather than editing this file by hand.
 #
 # Package manager: npm (package-lock.json)
-# Checks: typecheck, lint, build
-# Left out: test (no test:unit or test script); storybook (no build-storybook or build:storybook or storybook:build script)
+# Checks: typecheck, lint, test, build
+# Left out: storybook (no build-storybook or build:storybook or storybook:build script)
 #
 # "checks ok" is the one check to require. Vercel previews come from Vercel's
 # GitHub app, not from this workflow.
@@ -36,6 +36,8 @@ jobs:
             run: npm run typecheck
           - name: lint
             run: npm run lint
+          - name: test
+            run: npm run test
           - name: build
             run: npm run build
     steps:

@@ -1,0 +1,259 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { migrate } from "../migrations";
+import {
+  getCaseStudy,
+  getPublicCaseStudy,
+  listPublicCaseStudies,
+  listPublicSlugs,
+  loadAllCaseStudies,
+} from "../repo";
+import { caseStudyDraftSchema, parseCaseStudy } from "../schema";
+
+const ROOT = path.resolve(__dirname, "../../..");
+const SAMPLES_DIR = path.join(ROOT, "content/case-studies");
+const DRAFT_FIXTURE = path.join(ROOT, "e2e/fixtures/drafts/sample-draft.json");
+const LAUNCH_BLOCKS = [
+  "SectionHeading",
+  "RichText",
+  "Image",
+  "Gallery",
+  "Video",
+  "BeforeAfter",
+  "Quote",
+  "Metrics",
+  "Divider",
+  "Spacer",
+];
+
+const sampleFiles = fs.readdirSync(SAMPLES_DIR).filter((f) => f.endsWith(".json"));
+const readJson = (file: string) => JSON.parse(fs.readFileSync(file, "utf8"));
+const clinic = () => readJson(path.join(SAMPLES_DIR, "sample-clinic-scheduling.json"));
+
+/** parseCaseStudy's error message, or "" when it parses. */
+function problems(raw: unknown, mode: "draft" | "publish" = "publish"): string {
+  try {
+    parseCaseStudy(raw, { mode, source: "test.json" });
+    return "";
+  } catch (error) {
+    return (error as Error).message;
+  }
+}
+
+describe("samples (valid published)", () => {
+  it.each(sampleFiles)("%s passes the publish schema", (file) => {
+    expect(problems(readJson(path.join(SAMPLES_DIR, file)))).toBe("");
+  });
+
+  it("together use every launch block", () => {
+    const used = new Set(
+      sampleFiles.flatMap((f) => readJson(path.join(SAMPLES_DIR, f)).content.map((b: { type: string }) => b.type)),
+    );
+    expect([...used].sort()).toEqual([...LAUNCH_BLOCKS].sort());
+  });
+
+  it("never embed media (no data: URLs or base64)", () => {
+    for (const file of sampleFiles) {
+      expect(fs.readFileSync(path.join(SAMPLES_DIR, file), "utf8")).not.toMatch(/data:|base64/i);
+    }
+  });
+});
+
+describe("draft fixture (valid draft)", () => {
+  it("passes the draft schema", () => {
+    expect(caseStudyDraftSchema.safeParse(readJson(DRAFT_FIXTURE)).success).toBe(true);
+  });
+
+  it("fails the publish schema only on its empty alt", () => {
+    const lines = problems(readJson(DRAFT_FIXTURE)).split("\n");
+    expect(lines).toEqual(["test.json root.props.cover.alt is required"]);
+  });
+});
+
+describe("invalid block", () => {
+  it("names the file, block index, type, id and field", () => {
+    const doc = clinic();
+    doc.content[3].props.images[0].alt = "";
+    expect(problems(doc)).toBe("test.json content[3] Gallery gal-flow: images[0].alt is required");
+  });
+
+  it("rejects an unknown block type", () => {
+    const doc = clinic();
+    doc.content[0].type = "Carousel";
+    expect(problems(doc)).toMatch(/^test\.json content\[0\] Carousel sh-problem: type/);
+  });
+
+  it("rejects HTML in place of Tiptap JSON", () => {
+    const doc = clinic();
+    doc.content[1].props.doc = "<p>Hello</p>";
+    expect(problems(doc)).toMatch(/content\[1\] RichText rt-problem: doc/);
+  });
+
+  it("rejects an unknown rich text node and a level 1 heading", () => {
+    const doc = clinic();
+    doc.content[1].props.doc.content.push({ type: "table", content: [] });
+    doc.content[1].props.doc.content[1].attrs.level = 1;
+    const message = problems(doc);
+    expect(message).toMatch(/doc\.content\[4\]\.type/);
+    expect(message).toMatch(/doc\.content\[1\]: heading level must be 2, 3 or 4/);
+  });
+
+  it("rejects duplicate block ids", () => {
+    const doc = clinic();
+    doc.content[5].props.id = "sh-problem";
+    expect(problems(doc)).toBe("test.json content[5] Quote sh-problem: id must be unique in the case study");
+  });
+
+  it("still reports a duplicate id when another block is malformed", () => {
+    const doc = clinic();
+    doc.content[0].type = "Carousel";
+    doc.content[5].props.id = "sh-problem";
+    const lines = problems(doc).split("\n");
+    expect(lines).toHaveLength(2);
+    expect(lines[1]).toBe("test.json content[5] Quote sh-problem: id must be unique in the case study");
+  });
+
+  it("labels an unknown prop as the block's props, not the document", () => {
+    const doc = clinic();
+    doc.content[3].props.caption = "x";
+    expect(problems(doc)).toMatch(/^test\.json content\[3\] Gallery gal-flow: props: Unrecognized key: "caption"/);
+  });
+
+  it("labels a block that isn't an object as the block", () => {
+    const doc = clinic();
+    doc.content[3] = "<p>x</p>";
+    expect(problems(doc)).toMatch(/^test\.json content\[3\] block \(no id\): \(block\): /);
+  });
+
+  it("accepts emptied optional fields", () => {
+    const doc = clinic();
+    doc.content[0].props.anchor = "";
+    expect(problems(doc)).toBe("");
+  });
+
+  it("rejects embedded media and the blurDataURL field", () => {
+    const doc = clinic();
+    doc.content[2].props.image.src = "data:image/png;base64,iVBORw0KGgo=";
+    doc.root.props.cover.blurDataURL = "data:image/png;base64,iVBORw0KGgo=";
+    const message = problems(doc);
+    expect(message).toMatch(/content\[2\] Image img-detail: image\.src must be an https URL or a site path/);
+    expect(message).toMatch(/root\.props\.cover: .*blurDataURL/);
+  });
+
+  it("rejects a non-Vimeo video link", () => {
+    const doc = readJson(path.join(SAMPLES_DIR, "sample-field-notes.json"));
+    doc.content[1].props.vimeoUrl = "https://youtube.com/watch?v=1";
+    expect(problems(doc)).toMatch(/content\[1\] Video vid-demo: vimeoUrl must be a vimeo\.com link/);
+  });
+
+  it("rejects a video id that doesn't match its link", () => {
+    const doc = readJson(path.join(SAMPLES_DIR, "sample-field-notes.json"));
+    doc.content[1].props.vimeoUrl = "https://vimeo.com/1";
+    expect(problems(doc)).toBe("test.json content[1] Video vid-demo: videoId must match the id in vimeoUrl");
+  });
+});
+
+describe("migrate on read (unknown version)", () => {
+  it("is a no-op at v1", () => {
+    const doc = clinic();
+    const copy = structuredClone(doc);
+    expect(migrate(doc)).toBe(doc);
+    expect(doc).toEqual(copy);
+  });
+
+  it("refuses a version newer than the site reads", () => {
+    expect(problems({ ...clinic(), schemaVersion: 99 })).toBe(
+      "test.json: schemaVersion 99 is newer than this site reads (1)",
+    );
+  });
+
+  it("refuses a missing version", () => {
+    const doc = clinic();
+    delete doc.schemaVersion;
+    expect(problems(doc)).toBe("test.json: schemaVersion is missing or invalid (got nothing)");
+  });
+});
+
+describe("repo (hidden)", () => {
+  const dirs: string[] = [];
+  afterEach(() => dirs.splice(0).forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
+
+  function contentDir(docs: Record<string, unknown>): string {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "case-studies-"));
+    dirs.push(dir);
+    for (const [file, doc] of Object.entries(docs)) {
+      fs.writeFileSync(path.join(dir, file), typeof doc === "string" ? doc : JSON.stringify(doc));
+    }
+    return dir;
+  }
+
+  function study(slug: string, order: number, hidden = false) {
+    const doc = clinic();
+    doc.slug = slug;
+    doc.root.props.order = order;
+    doc.root.props.hidden = hidden;
+    return doc;
+  }
+
+  it("reads the repo's own case studies by default", () => {
+    expect(loadAllCaseStudies().map((s) => s.slug)).toEqual(["sample-clinic-scheduling", "sample-field-notes"]);
+  });
+
+  it("leaves hidden case studies out of the list and static params, sorted by order", () => {
+    const dir = contentDir({
+      "late.json": study("late", 3),
+      "secret.json": study("secret", 1, true),
+      "early.json": study("early", 2),
+    });
+    expect(listPublicCaseStudies(dir).map((s) => s.slug)).toEqual(["early", "late"]);
+    expect(listPublicSlugs(dir)).toEqual(["early", "late"]);
+  });
+
+  it("still returns a hidden case study to the editor, never to public pages", () => {
+    const dir = contentDir({ "secret.json": study("secret", 1, true) });
+    expect(getCaseStudy("secret", dir)?.slug).toBe("secret");
+    expect(getPublicCaseStudy("secret", dir)).toBeUndefined();
+  });
+
+  it("lists every bad file in one error", () => {
+    const dir = contentDir({
+      "wrong-name.json": study("right-name", 1),
+      "broken.json": "{ not json",
+    });
+    expect(() => loadAllCaseStudies(dir)).toThrow(/broken\.json: not valid JSON[\s\S]*wrong-name\.json slug: must match the file name/);
+  });
+
+  it("ignores files that aren't JSON", () => {
+    const dir = contentDir({ "a.json": study("a", 1), "notes.txt": "draft ideas" });
+    expect(listPublicSlugs(dir)).toEqual(["a"]);
+  });
+});
+
+describe("promises", () => {
+  // Static, dynamic and side-effect imports, and require: `from "x"`, `import "x"`, `import("x")`, `require("x")`.
+  const PUCK_IMPORT = /(?:\bfrom|\bimport|\brequire)\s*\(?\s*["'][^"']*puck/i;
+
+  it("the Puck guard catches every import form", () => {
+    for (const line of [
+      'import { Render } from "@puckeditor/core";',
+      'import "@measured/puck/puck.css";',
+      'const m = await import("@measured/puck");',
+      'const m = require("@puckeditor/core");',
+    ]) {
+      expect(line).toMatch(PUCK_IMPORT);
+    }
+  });
+
+  it("nothing under lib/content imports Puck", () => {
+    const dir = path.join(ROOT, "lib/content");
+    const sources = fs
+      .readdirSync(dir, { recursive: true, encoding: "utf8" })
+      .filter((f) => /\.tsx?$/.test(f) && !f.includes("__tests__"));
+    expect(sources.length).toBeGreaterThan(0);
+    for (const file of sources) {
+      expect(fs.readFileSync(path.join(dir, file), "utf8"), file).not.toMatch(PUCK_IMPORT);
+    }
+  });
+});
