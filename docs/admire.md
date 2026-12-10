@@ -11,7 +11,7 @@ Bernardo's hypothesis, his words: "Simple but beautiful. Great typography, feels
 
 Pick from Atelier's directions round 1 (Dec 9-10, scratchpad page, not in git): **01 Board-formed**. The page is a concrete elevation. Type is mass, index rows are slabs carrying load, formwork seams are the 12-column grid left showing, the activity graph is a facade of lit windows, and an index row fills from its base then lifts to become the case study's header wall. Runners-up 02 Proof sheet and 03 Drawing set are out.
 
-Open call for S2: Board-formed drops the sketchbook paper for poured grey. The hypothesis wants a subtle paper texture. Rand settles this before anything else.
+Decided Dec 10: keep a faint sketchbook grain over the poured grey. The concrete stays and the paper survives as texture, not color. Rand tunes how strong it is in S2.
 
 ## Look (type, color, layout, imagery)
 
