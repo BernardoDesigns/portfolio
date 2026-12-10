@@ -165,8 +165,8 @@ function VideoLink({ value = "", onChange }: { value?: string; onChange: (next: 
   async function commit() {
     const link = draft?.trim();
     if (link === undefined) return;
+    const mine = ++commits.current; // only the newest commit lands, going back to the stored link included
     if (link === value) return void (setDraft(null), value && show(value));
-    const mine = ++commits.current; // only the newest commit lands
     setNote({ link, text: "Looking it up…" });
     const r: Found = link ? await lookup(link) : { error: "Paste the video's Vimeo link." };
     if (mine !== commits.current) return;

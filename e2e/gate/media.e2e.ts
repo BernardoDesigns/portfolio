@@ -97,6 +97,27 @@ test("upload a cover (re-encoded, saved, private until published), then fill a V
   await expect(link).toHaveValue("https://vimeo.com/76979871");
   await expect(poster).toBeVisible();
 
+  // Backing out of a link while its lookup is out: the abandoned link never lands.
+  let releaseAgain!: () => void;
+  const heldAgain = new Promise<void>((resolve) => (releaseAgain = resolve));
+  await page.route("**/api/edit/vimeo**", async (route) => {
+    await heldAgain;
+    await route.continue();
+  });
+  const askedAgain = page.waitForRequest("**/api/edit/vimeo**");
+  await link.fill("https://vimeo.com/201476928/abc123"); // not looked up yet this session, so it goes out
+  await link.press("Enter");
+  await askedAgain;
+  await link.fill("https://vimeo.com/76979871");
+  await link.press("Enter");
+  releaseAgain();
+  await page.waitForResponse("**/api/edit/vimeo**");
+  await page.unroute("**/api/edit/vimeo**");
+  await page.waitForTimeout(500);
+  await expect(link).toHaveValue("https://vimeo.com/76979871");
+  await expect(poster).toBeVisible();
+  await expect(page.locator("#save-status")).toHaveText(/^No changes yet/);
+
   // Signed out, the draft's image isn't there: nothing unpublished is public.
   const stranger = await browser.newContext({ baseURL: "http://localhost:3200" });
   expect((await stranger.request.get(src)).status()).toBe(401);

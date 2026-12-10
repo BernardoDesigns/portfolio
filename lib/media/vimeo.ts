@@ -14,10 +14,14 @@ export function parseVimeo(input: string): { id: string; hash: string } | null {
   const url = URL.canParse(text) ? new URL(text) : URL.canParse(`https://${text}`) ? new URL(`https://${text}`) : null;
   if (!url || !/^https?:$/.test(url.protocol) || !/^(www\.|player\.)?vimeo\.com$/.test(url.hostname)) return null;
   const parts = url.pathname.split("/").filter(Boolean);
-  // The first all-digit segment (an unlisted hash after it can be all digits too), or for showcase and album links,
-  // whose own number comes first, the one after "video".
-  const listed = ["showcase", "album"].includes(parts[0]);
-  const at = listed ? parts.indexOf("video") + 1 || -1 : parts.findIndex((part) => /^\d+$/.test(part));
+  // Showcases, albums, groups and channels can be numbered too, so their video id is found by position. Otherwise it's
+  // the first all-digit segment: an unlisted hash after it can be all digits too.
+  const marker: Record<string, string> = { showcase: "video", album: "video", groups: "videos" };
+  const at = marker[parts[0]]
+    ? parts.indexOf(marker[parts[0]]) + 1
+    : parts[0] === "channels"
+      ? 2
+      : parts.findIndex((part) => /^\d+$/.test(part));
   if (!/^\d+$/.test(parts[at] ?? "")) return null;
   const hash = /^[0-9a-f]+$/.test(parts[at + 1] ?? "") ? parts[at + 1] : (url.searchParams.get("h") ?? "");
   return { id: parts[at], hash: /^[0-9a-f]*$/.test(hash) ? hash : "" };

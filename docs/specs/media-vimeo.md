@@ -20,7 +20,7 @@ Vimeo account: Standard plan (owner to confirm the exact name). Videos are publi
      - 404: "No public Vimeo video has that link. Check it, or make the video public."
      - 403: "That video's privacy settings don't let it be embedded here."
      - anything else, no answer within 8 s, or an answer that isn't oEmbed JSON: 502, "Vimeo didn't answer. Try again in a minute."
-   - The id is the first all-digit path segment, since an unlisted hash after it can be all digits too. For showcase and album links, whose own number comes first, it's the segment after `video`.
+   - The id is the first all-digit path segment, since an unlisted hash after it can be all digits too. Showcases, albums, groups and channels can be numbered too, so there it's found by position: after `video` (showcase, album), after `videos` (groups), or the segment after the channel's name.
    - **Video field in the editor:**
      - `vimeoUrl` becomes a "Vimeo link" field. It's kept as typed until Enter or leaving the field, so there's no lookup per keystroke ("Press Enter to look it up.").
      - A committed link is looked up first ("Looking it up…"), then:
@@ -56,4 +56,4 @@ Copying the poster into the media store (it could follow C7a's publish path late
 
 ## Size
 
-C7b: 187 counted lines after two rounds of Critic fixes, 154 before (193 counting `.env.example`), measured against C7a's branch. Tests, this spec, e2e and the playwright config are left out. C7a + C7b: 534, the reason for the split.
+C7b: 191 counted lines after three rounds of Critic fixes, 154 before (197 counting `.env.example`), measured against C7a's branch. Tests, this spec, e2e and the playwright config are left out. C7a + C7b: 538, the reason for the split.
