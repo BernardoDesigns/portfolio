@@ -11,8 +11,8 @@ let publicSlugs: Set<string> | undefined;
 export function proxy(request: NextRequest) {
   publicSlugs ??= new Set(listPublicSlugs());
   if (publicSlugs.has(request.nextUrl.pathname.split("/")[2])) return NextResponse.next();
-  // No route matches this path, so Next serves its not-found page with status 404.
-  return NextResponse.rewrite(new URL("/404", request.url));
+  // The status is explicit: Vercel serves the prerendered /404 as a static file with 200 (next start gave 404).
+  return NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
 }
 
 export const config = { matcher: "/work/:slug" };

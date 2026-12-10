@@ -1,5 +1,5 @@
-import { BlobPreconditionFailedError, del, get, list, put } from "@vercel/blob";
-import { checkSlug, DraftConflictError, parseDraft, serialize, slugsIn, type DraftStore } from "./types";
+import { BlobError, BlobNotFoundError, BlobPreconditionFailedError, del, get, list, put } from "@vercel/blob";
+import { checkIfMatch, checkSlug, DraftConflictError, parseDraft, serialize, slugsIn, type DraftStore } from "./types";
 
 /**
  * Drafts in a private Vercel Blob store: drafts/<slug>.json. The SDK finds its credentials itself (OIDC with
@@ -8,11 +8,20 @@ import { checkSlug, DraftConflictError, parseDraft, serialize, slugsIn, type Dra
 const PREFIX = "drafts/";
 const key = (slug: string) => `${PREFIX}${checkSlug(slug)}.json`;
 
-async function conflictOnStale<T>(slug: string, write: () => Promise<T>): Promise<T> {
+/**
+ * Any failed precondition becomes DraftConflictError, as in the fs fake: a stale etag, an etag on a draft that's gone,
+ * or a create-only save onto one that exists. Blob reports that last one as a plain BlobError, so it's matched by
+ * message. Unverified until a STORE_CONTRACT=remote run.
+ */
+async function withPrecondition<T>(slug: string, conditional: boolean, write: () => Promise<T>): Promise<T> {
   try {
     return await write();
   } catch (error) {
-    if (error instanceof BlobPreconditionFailedError) throw new DraftConflictError(slug);
+    const stale =
+      error instanceof BlobPreconditionFailedError ||
+      (conditional && error instanceof BlobNotFoundError) ||
+      (conditional && error instanceof BlobError && /already exists/i.test(error.message));
+    if (stale) throw new DraftConflictError(slug);
     throw error;
   }
 }
@@ -26,16 +35,13 @@ export function blobDraftStore(): DraftStore {
       const raw: unknown = await new Response(found.stream).json();
       return { doc: parseDraft(slug, raw, `draft ${slug}`), etag: found.blob.etag };
     },
-    async save(slug, raw, options) {
+    async save(slug, raw, options = {}) {
       const body = serialize(parseDraft(slug, raw, `draft ${slug}`));
-      const result = await conflictOnStale(slug, () =>
-        put(key(slug), body, {
-          access: "private",
-          contentType: "application/json",
-          addRandomSuffix: false,
-          // ifMatch implies overwrite; without it a save always replaces the draft.
-          ...(options?.ifMatch ? { ifMatch: options.ifMatch } : { allowOverwrite: true }),
-        }),
+      const ifMatch = checkIfMatch(options.ifMatch);
+      // ifMatch implies overwrite. ifAbsent refuses one. Neither: always replace the draft.
+      const precondition = ifMatch !== undefined ? { ifMatch } : { allowOverwrite: !options.ifAbsent };
+      const result = await withPrecondition(slug, ifMatch !== undefined || !!options.ifAbsent, () =>
+        put(key(slug), body, { access: "private", contentType: "application/json", addRandomSuffix: false, ...precondition }),
       );
       return { etag: result.etag };
     },
@@ -51,7 +57,8 @@ export function blobDraftStore(): DraftStore {
       return drafts.sort((a, b) => a.slug.localeCompare(b.slug));
     },
     async delete(slug, options) {
-      await conflictOnStale(slug, () => del(key(slug), options?.ifMatch ? { ifMatch: options.ifMatch } : undefined));
+      const ifMatch = checkIfMatch(options?.ifMatch);
+      await withPrecondition(slug, ifMatch !== undefined, () => del(key(slug), ifMatch !== undefined ? { ifMatch } : undefined));
     },
   };
 }

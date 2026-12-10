@@ -1,6 +1,8 @@
+import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import {
+  checkIfMatch,
   checkSlug,
   DraftConflictError,
   gitBlobSha,
@@ -24,11 +26,19 @@ const readIfThere = (file: string) =>
 export function fsDraftStore(dir: string): DraftStore {
   const file = (slug: string) => path.join(dir, `${checkSlug(slug)}.json`);
   const etagOf = gitBlobSha;
+  // Check-then-write per slug runs one at a time, so two saves with the same ifMatch can't both pass.
+  const queues = new Map<string, Promise<unknown>>();
+  const serial = <T>(slug: string, work: () => Promise<T>): Promise<T> => {
+    const next = (queues.get(slug) ?? Promise.resolve()).then(work, work);
+    queues.set(slug, next.catch(() => {}));
+    return next;
+  };
 
-  async function assertMatch(slug: string, ifMatch: string | undefined) {
-    if (ifMatch === undefined) return;
+  async function assertPrecondition(slug: string, options: { ifMatch?: string; ifAbsent?: boolean } = {}) {
+    const ifMatch = checkIfMatch(options.ifMatch);
+    if (ifMatch === undefined && !options.ifAbsent) return;
     const current = await readIfThere(file(slug));
-    if (!current || etagOf(current) !== ifMatch) throw new DraftConflictError(slug);
+    if (options.ifAbsent ? current : !current || etagOf(current) !== ifMatch) throw new DraftConflictError(slug);
   }
 
   return {
@@ -39,22 +49,31 @@ export function fsDraftStore(dir: string): DraftStore {
     },
     async save(slug, raw, options) {
       const bytes = Buffer.from(serialize(parseDraft(slug, raw, `draft ${slug}`)));
-      await assertMatch(slug, options?.ifMatch);
-      await fs.mkdir(dir, { recursive: true });
-      // Write then rename, so a reader never sees half a file.
-      const tmp = `${file(slug)}.${process.pid}.tmp`;
-      await fs.writeFile(tmp, bytes);
-      await fs.rename(tmp, file(slug));
-      return { etag: etagOf(bytes) };
+      return serial(slug, async () => {
+        await assertPrecondition(slug, options);
+        await fs.mkdir(dir, { recursive: true });
+        // Write then rename, so a reader never sees half a file.
+        const tmp = `${file(slug)}.${randomUUID()}.tmp`;
+        await fs.writeFile(tmp, bytes);
+        await fs.rename(tmp, file(slug));
+        return { etag: etagOf(bytes) };
+      });
     },
     async list() {
-      const slugs = slugsIn(await fs.readdir(dir).catch(() => [] as string[]));
+      const names = await fs.readdir(dir).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === "ENOENT") return [] as string[];
+        throw error;
+      });
+      const slugs = slugsIn(names);
       const drafts = await Promise.all(slugs.map(async (slug) => ({ slug, bytes: await readIfThere(file(slug)) })));
       return drafts.flatMap(({ slug, bytes }) => (bytes ? [{ slug, etag: etagOf(bytes) }] : []));
     },
     async delete(slug, options) {
-      await assertMatch(slug, options?.ifMatch);
-      await fs.rm(file(slug), { force: true });
+      checkSlug(slug);
+      await serial(slug, async () => {
+        await assertPrecondition(slug, { ifMatch: options?.ifMatch });
+        await fs.rm(file(slug), { force: true });
+      });
     },
   };
 }

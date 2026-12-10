@@ -9,12 +9,15 @@ export * from "./types";
 type Env = Record<string, string | undefined>;
 export type StoreMode = "fs" | "remote";
 
-/** STORE=fs or STORE=remote. Unset: remote on Vercel, fs everywhere else, so dev, walks and CI stay off the network. */
+/**
+ * STORE=fs or STORE=remote. Unset: remote on Vercel previews and production, fs everywhere else, so dev, walks and
+ * CI stay off the network. VERCEL_ENV, not VERCEL: `vercel env pull` writes VERCEL=1 into .env.local on a dev machine.
+ */
 export function storeMode(env: Env = process.env): StoreMode {
   const value = env.STORE;
   if (value === "fs" || value === "remote") return value;
   if (value) throw new Error(`STORE must be "fs" or "remote" (got "${value}")`);
-  return env.VERCEL ? "remote" : "fs";
+  return env.VERCEL_ENV === "preview" || env.VERCEL_ENV === "production" ? "remote" : "fs";
 }
 
 /** Every variable remote mode lacks, by name. Blob takes either OIDC (BLOB_STORE_ID, on Vercel) or a read-write token. */

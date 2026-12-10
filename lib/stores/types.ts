@@ -7,10 +7,16 @@ export interface Draft {
   etag: string;
 }
 
+/**
+ * A save's precondition. ifMatch: the stored draft must still have this etag. ifAbsent: there must be no draft yet,
+ * so two tabs starting the same draft can't overwrite each other. Neither: a plain overwrite.
+ */
+export type SaveOptions = { ifMatch: string; ifAbsent?: never } | { ifAbsent: true; ifMatch?: never } | Record<string, never>;
+
 export interface DraftStore {
   load(slug: string): Promise<Draft | null>;
-  /** Validates at the draft bar. With ifMatch, throws DraftConflictError when the stored draft has moved on. */
-  save(slug: string, doc: unknown, options?: { ifMatch?: string }): Promise<{ etag: string }>;
+  /** Validates at the draft bar, then checks the precondition. A failed one throws DraftConflictError. */
+  save(slug: string, doc: unknown, options?: SaveOptions): Promise<{ etag: string }>;
   list(): Promise<{ slug: string; etag: string }[]>;
   /** Deleting a draft that isn't there is fine. With ifMatch, throws DraftConflictError when it has moved on. */
   delete(slug: string, options?: { ifMatch?: string }): Promise<void>;
@@ -26,6 +32,12 @@ export interface Published {
 export interface PublishedStore {
   read(slug: string): Promise<Published | null>;
   list(): Promise<string[]>;
+}
+
+/** An empty ifMatch is a caller bug (say, a missing If-Match header read as ""): never let it mean "no check". */
+export function checkIfMatch(ifMatch: string | undefined): string | undefined {
+  if (ifMatch === "") throw new Error("ifMatch must be an etag, not an empty string");
+  return ifMatch;
 }
 
 export class DraftConflictError extends Error {

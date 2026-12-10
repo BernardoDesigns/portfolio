@@ -41,7 +41,9 @@ export function githubPublishedStore(config: GitHubConfig, fetcher: typeof fetch
     },
     async list() {
       const entries = (await contents(DIR)) as { name: string; type: string }[] | null;
-      return slugsIn((entries ?? []).filter((entry) => entry.type === "file").map((entry) => entry.name));
+      // The folder always exists, so a 404 here means a wrong owner, repo or branch, or a token that can't see it.
+      if (!entries) throw new Error(`GitHub contents ${DIR}: not found on ${config.owner}/${config.repo}@${config.branch}`);
+      return slugsIn(entries.filter((entry) => entry.type === "file").map((entry) => entry.name));
     },
   };
 }

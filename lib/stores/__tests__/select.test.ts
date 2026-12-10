@@ -6,10 +6,13 @@ import { getStores, missingRemoteEnv, storeMode } from "../index";
 const ROOT = path.resolve(__dirname, "../../..");
 
 describe("picking the stores", () => {
-  it("uses fs unless told otherwise, and remote by default only on Vercel", () => {
+  it("uses fs unless told otherwise, and remote by default only on Vercel previews and production", () => {
     expect(storeMode({})).toBe("fs");
-    expect(storeMode({ VERCEL: "1" })).toBe("remote");
-    expect(storeMode({ VERCEL: "1", STORE: "fs" })).toBe("fs");
+    expect(storeMode({ VERCEL: "1", VERCEL_ENV: "preview" })).toBe("remote");
+    expect(storeMode({ VERCEL: "1", VERCEL_ENV: "production" })).toBe("remote");
+    // What `vercel env pull` leaves in .env.local on a dev machine: still fs.
+    expect(storeMode({ VERCEL: "1", VERCEL_ENV: "development" })).toBe("fs");
+    expect(storeMode({ VERCEL_ENV: "preview", STORE: "fs" })).toBe("fs");
     expect(storeMode({ STORE: "remote" })).toBe("remote");
     expect(() => storeMode({ STORE: "s3" })).toThrow('STORE must be "fs" or "remote"');
   });

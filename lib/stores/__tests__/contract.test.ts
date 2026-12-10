@@ -65,6 +65,36 @@ describe.each(draftAdapters)("DraftStore contract: %s", (name, make) => {
     expect(await store.load(a)).toBeNull();
   });
 
+  it("creates with ifAbsent only when there is no draft yet, so two tabs can't both start one", async () => {
+    const first = await store.save(a, draft(a), { ifAbsent: true });
+    await expect(store.save(a, { ...draft(a), updatedAt: "2026-12-10T10:00:00Z" }, { ifAbsent: true })).rejects.toThrow(
+      DraftConflictError,
+    );
+    expect((await store.load(a))?.etag).toBe(first.etag);
+  });
+
+  it("never reads an empty ifMatch as no check", async () => {
+    await store.save(a, draft(a));
+    await expect(store.save(a, draft(a), { ifMatch: "" })).rejects.toThrow("ifMatch must be an etag");
+    await expect(store.delete(a, { ifMatch: "" })).rejects.toThrow("ifMatch must be an etag");
+    expect(await store.load(a)).not.toBeNull();
+  });
+
+  it("refuses an ifMatch delete when the draft is already gone", async () => {
+    const { etag } = await store.save(a, draft(a));
+    await store.delete(a);
+    await expect(store.delete(a, { ifMatch: etag })).rejects.toThrow(DraftConflictError);
+  });
+
+  it("lets only one of two saves with the same etag through", async () => {
+    const { etag } = await store.save(a, draft(a));
+    const results = await Promise.allSettled([
+      store.save(a, { ...draft(a), updatedAt: "2026-12-10T10:00:00Z" }, { ifMatch: etag }),
+      store.save(a, { ...draft(a), updatedAt: "2026-12-10T11:00:00Z" }, { ifMatch: etag }),
+    ]);
+    expect(results.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
+  });
+
   it("refuses a doc that fails the draft bar, or belongs to another slug, and stores nothing", async () => {
     await expect(store.save(a, { ...draft(a), schemaVersion: 99 })).rejects.toThrow(ContentError);
     await expect(store.save(a, draft(b))).rejects.toThrow(`must be "${a}"`);
@@ -172,5 +202,31 @@ describe.each(publishedAdapters)("PublishedStore contract: %s", (_name, make, lo
 
   it("rejects a bad slug before building a path", async () => {
     await expect(store.read("../secrets")).rejects.toThrow("is not a valid slug");
+  });
+});
+
+describe("the GitHub adapter's edges", () => {
+  const config = { owner: "o", repo: "r", branch: "main", token: "t" };
+  const answering = (status: number, body: unknown = {}) => (async () => Response.json(body, { status })) as unknown as typeof fetch;
+
+  it("computes the sha git and GitHub use (a known vector, not its own output)", () => {
+    expect(gitBlobSha(Buffer.from("hello\n"))).toBe("ce013625030ba8dba906f756967f9e9ca394464a");
+  });
+
+  it("reads a 404 on one file as not published, but a 404 on the folder as misconfigured", async () => {
+    const store = githubPublishedStore(config, answering(404));
+    expect(await store.read("sample-field-notes")).toBeNull();
+    await expect(store.list()).rejects.toThrow("content/case-studies: not found on o/r@main");
+  });
+
+  it("surfaces other failures with their status, and never the token", async () => {
+    const error = await githubPublishedStore(config, answering(401)).read("sample-field-notes").catch((e: Error) => e);
+    expect(String(error)).toContain("401");
+    expect(String(error)).not.toContain("Bearer");
+  });
+
+  it("refuses a file without inline content (over 1 MB) instead of guessing", async () => {
+    const store = githubPublishedStore(config, answering(200, { type: "file", encoding: "none", content: "", sha: "x" }));
+    await expect(store.read("sample-field-notes")).rejects.toThrow("not a readable file");
   });
 });
