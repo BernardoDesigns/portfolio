@@ -2,10 +2,11 @@
 
 ## Next
 
-S5 part 2, styling Video and BeforeAfter: Bernardo starts it in the site window.
+The next site ticket is Bernardo's to name, and he starts it in the site window. The cms window can now make Quote's attribution and role inline fields in `lib/puck/config.tsx`.
 
 ## Owed
 
+- Loop video hand check on the Vercel preview once a published case study has a loop.
 - Film slab-fill and moon-slide on their first real page (home or /work).
 - The page that first mounts the theme switch owes pulling its pill flush with the right edge of the content width: the pill sits 5px inside its 44px hit area.
 - The C10 import owes a look at ragged gallery rows and unequal cell widths with real screenshots, which the gap-on-seam geometry forces.

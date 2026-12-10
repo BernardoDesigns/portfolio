@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type Ref } from "react";
 import type { BlockProps } from "../../lib/content/schema";
+import { Button } from "../Button";
+import { PauseGlyph, PlayGlyph } from "../icons";
 import { browserSignals, createLoop, type Loop, type LoopState } from "./loop-playback";
 
 /** The poster's own size sets the shape, so aspect waits for the site lane; vimeoUrl is for the editor. */
@@ -44,15 +46,17 @@ function Frame({ videoId, hash, mode, poster, caption, frameRef, onLoad }: Frame
   );
 }
 
+/** The poster stays mounted in every state: its own size sets the box, and the player sits over it. */
 function Poster({ poster }: Pick<Props, "poster">) {
   // eslint-disable-next-line @next/next/no-img-element -- next/image adds a style attribute, and this page is bare HTML
   return <img src={poster.src} alt="" width={poster.width} height={poster.height} loading="lazy" decoding="async" />;
 }
 
-function Figure({ caption, children, figureRef }: { caption?: string; children: ReactNode; figureRef?: Ref<HTMLElement> }) {
+/** On the facade the button's hit area is the whole box, which the class tells the stylesheet. */
+function Figure({ caption, children, figureRef, facade }: { caption?: string; children: ReactNode; figureRef?: Ref<HTMLElement>; facade?: boolean }) {
   return (
-    <figure ref={figureRef}>
-      {children}
+    <figure className="video" ref={figureRef}>
+      <div className={facade ? "video-box video-facade" : "video-box"}>{children}</div>
       {caption ? <figcaption>{caption}</figcaption> : null}
     </figure>
   );
@@ -67,16 +71,14 @@ function PlayerVideo(props: Props) {
   }, [playing]);
 
   return (
-    <Figure caption={props.caption}>
+    <Figure caption={props.caption} facade={!playing}>
+      <Poster poster={props.poster} />
       {playing ? (
         <Frame {...props} frameRef={frame} />
       ) : (
-        <>
-          <Poster poster={props.poster} />
-          <button type="button" onClick={() => setPlaying(true)}>
-            Play video
-          </button>
-        </>
+        <Button icon={<PlayGlyph />} onClick={() => setPlaying(true)}>
+          Play video
+        </Button>
       )}
     </Figure>
   );
@@ -91,12 +93,13 @@ export function LoopFigure(
   const { reduced, started, state, onToggle, figureRef, frameRef = null } = props;
   return (
     <Figure caption={props.caption} figureRef={figureRef}>
-      {started && !reduced ? <Frame {...props} frameRef={frameRef} /> : <Poster poster={props.poster} />}
+      <Poster poster={props.poster} />
+      {started && !reduced ? <Frame {...props} frameRef={frameRef} /> : null}
       {reduced ? null : (
         // The label says what a press does. No aria-pressed on top: a changing name and a pressed state contradict.
-        <button type="button" onClick={onToggle}>
+        <Button icon={state.playing ? <PauseGlyph /> : <PlayGlyph />} onClick={onToggle}>
           {state.playing ? "Pause video" : "Play video"}
-        </button>
+        </Button>
       )}
     </Figure>
   );

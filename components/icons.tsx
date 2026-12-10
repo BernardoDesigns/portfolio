@@ -45,6 +45,13 @@ export const XGlyph = glyph(
   </>,
 );
 
+export const PlayGlyph = glyph(<path d="M8 5.5v13l10.5-6.5Z" />);
+
+export const PauseGlyph = glyph(<path d="M9 5.5v13M15 5.5v13" />);
+
+// Two chevrons, one pointing left and one right, for the before and after grip.
+export const GripGlyph = glyph(<path d="M9.5 8L5.5 12l4 4M14.5 8l4 4-4 4" />);
+
 export const EmailGlyph = glyph(
   <>
     <rect x="3" y="5" width="18" height="14" rx="2" />

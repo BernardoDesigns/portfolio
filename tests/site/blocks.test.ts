@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import CaseStudyLayout from "../../app/(site)/work/[slug]/layout";
 import { SlabHeading } from "../../components/SlabHeading";
 import { CaseStudyHeader } from "../../components/blocks/CaseStudyHeader";
+import { BeforeAfter } from "../../components/blocks/BeforeAfter";
 import { Divider } from "../../components/blocks/Divider";
 import { Gallery } from "../../components/blocks/Gallery";
 import { Image } from "../../components/blocks/Image";
@@ -14,6 +15,7 @@ import { Quote } from "../../components/blocks/Quote";
 import { RichText } from "../../components/blocks/RichText";
 import { SectionHeading } from "../../components/blocks/SectionHeading";
 import { Spacer } from "../../components/blocks/Spacer";
+import { LoopFigure, Video } from "../../components/blocks/Video";
 import { findLiteralColors } from "./literal-colors";
 
 const root = path.resolve(__dirname, "../..");
@@ -29,6 +31,8 @@ const rule = (selector: string) =>
   );
 
 const img = { src: "/samples/a.png", alt: "Alt", width: 1200, height: 800 };
+const poster = { src: "/samples/p.png", width: 1280, height: 720 };
+const beforeAfter = { id: "b", before: img, after: img, labels: { before: "Before it", after: "After it" }, startPosition: 37.6 };
 const render = (node: ReturnType<typeof createElement>) => renderToStaticMarkup(node);
 const doc = { type: "doc" as const, content: [{ type: "paragraph" as const, content: [{ type: "text" as const, text: "Hello" }] }] };
 
@@ -43,6 +47,9 @@ const blocks: [string, ReturnType<typeof createElement>][] = [
   ["Divider", createElement(Divider, { id: "d", size: "md" })],
   ["Spacer", createElement(Spacer, { id: "s", size: "lg" })],
   ["Header", createElement(CaseStudyHeader, { title: "T", client: "C", role: "R", year: 2025, summary: "S", cover: img })],
+  ["Video", createElement(Video, { videoId: "1", mode: "player", poster, caption: "C" })],
+  ["Video loop", createElement(LoopFigure, { videoId: "1", mode: "loop", poster, reduced: false, started: true, state: { playing: true, pausedByPerson: false } })],
+  ["BeforeAfter", createElement(BeforeAfter, beforeAfter)],
 ];
 
 describe("page frame", () => {
@@ -74,9 +81,11 @@ describe("image and gallery", () => {
     expect(rule(".case-study")).toMatch(/--reading-cols: 12; --wide-cols: 12;/);
   });
 
-  it("scales images to their column with no crop, filter, blend, tint or opacity", () => {
+  it("scales images to their column with no crop, filter, blend, tint or opacity, bar the one centered crop of the after image", () => {
     expect(rule(".block-image img,\n.gallery img")).toMatch(/width: 100%; height: auto;/);
-    expect(section).not.toMatch(/object-fit|object-position|filter|blend|opacity|mask|aspect-ratio/);
+    const crop = /object-fit: cover; object-position: center;/g;
+    expect(rule(".ba-box > img + img").match(crop)).toHaveLength(1);
+    expect(squash(section).replace(crop, "")).not.toMatch(/object-fit|object-position|filter|blend|opacity|mask|aspect-ratio/);
     const html = render(createElement(Image, { id: "i", image: img, size: "full" }));
     expect(html).toContain('width="1200" height="800" loading="lazy" decoding="async"');
   });
@@ -127,6 +136,80 @@ describe("quote, metrics, divider, spacer", () => {
       expect(rule(`.divider-${size}`)).toMatch(new RegExp(`margin-block: calc\\(${px}px - var\\(--block-gap\\)\\);`));
       expect(rule(`.spacer-${size}`)).toMatch(new RegExp(`height: ${px}px;`));
     }
+  });
+});
+
+describe("video, before and after, quote values and the /work separator", () => {
+  const compare = (props: Partial<typeof beforeAfter>) => render(createElement(BeforeAfter, { ...beforeAfter, ...props }));
+
+  it("opens a before and after at its start, a whole percent picked by a class, with no style attribute", () => {
+    const out = compare({});
+    expect(out).toContain('role="group" aria-label="Before and after comparison"');
+    expect(out).toContain('class="ba-box ba-p38"');
+    expect(out).toContain('value="38"');
+    expect(out).not.toMatch(/ style=/);
+    for (let n = 0; n <= 100; n++) expect(rule(`.ba-p${n}`)).toBe(`.ba-p${n} { --ba-pos: ${n}; }`);
+  });
+
+  it("names the slider and speaks its value, with the two ends in words", () => {
+    expect(compare({})).toMatch(/aria-label="Before and after"[^>]*aria-valuetext="Before 38 percent, after 62 percent"/);
+    expect(compare({ startPosition: 0 })).toContain('aria-valuetext="After only"');
+    expect(compare({ startPosition: 100 })).toContain('aria-valuetext="Before only"');
+  });
+
+  it("puts the labels under the box, the after label alone on the box's middle seam, and none when both are empty", () => {
+    expect(compare({})).toContain('<div class="ba-labels"><p>Before it</p><p class="ba-label-after">After it</p></div>');
+    expect(compare({ labels: { before: "", after: "After it" } })).toContain('<div class="ba-labels"><p class="ba-label-after">After it</p></div>');
+    expect(compare({ labels: { before: "", after: "" } })).not.toContain("ba-labels");
+    expect(rule(".ba-label-after")).toMatch(/grid-column: 2;/);
+  });
+
+  it("keeps the player's poster mounted under it, and the button's hit area the whole box on the facade only", () => {
+    const facade = render(createElement(Video, { videoId: "1", mode: "player", poster }));
+    expect(facade).toMatch(/class="video-box video-facade"><img [^>]*\/><button type="button" class="btn">/);
+    const loop = render(createElement(LoopFigure, { videoId: "1", mode: "loop", poster, reduced: false, started: true, state: { playing: true, pausedByPerson: false } }));
+    expect(loop).toMatch(/class="video-box"><img [^>]*\/><iframe [^>]*><\/iframe><button/);
+    expect(rule(".video-facade .btn::after")).toMatch(/inset: 0;/);
+    expect(section.match(/\.btn::after/g)).toHaveLength(1);
+  });
+
+  it("insets the button from the box's left and bottom edges by the gallery gap, on a ground fill", () => {
+    expect(rule(".video-box")).toMatch(/--video-inset: clamp\(12px, 1\.5vw, 24px\);/);
+    expect(rule(".video-box .btn")).toMatch(/margin: 0 0 var\(--video-inset\) var\(--video-inset\); background: var\(--ground\);/);
+  });
+
+  it("draws the handle as a 2px line with a 1px ground line each side and a 44px grip that trades colors under pointer or focus", () => {
+    expect(rule(".ba-line")).toMatch(/width: 4px; background: var\(--fg\); border-inline: var\(--rule-divider\) solid var\(--ground\);/);
+    expect(rule(".ba-grip")).toMatch(/width: 44px; height: 44px; background: var\(--ground\); color: var\(--fg\); border: var\(--rule-divider\) solid var\(--fg\);/);
+    expect(rule(".ba-box input:is(:hover, :focus) ~ .ba-handle .ba-grip")).toMatch(/background: var\(--fg\); color: var\(--ground\);/);
+    expect(rule(".ba-box input:focus-visible ~ .ba-handle .ba-grip")).toMatch(/outline: var\(--rule-outline\) solid var\(--fg\);/);
+  });
+
+  it("shows grab at rest and grabbing while held, and lets a vertical swipe scroll", () => {
+    expect(rule(".ba-box input")).toMatch(/cursor: grab; touch-action: pan-y;/);
+    expect(rule(".ba-box input:active")).toMatch(/cursor: grabbing;/);
+  });
+
+  it("takes an element for a quote's attribution or role, as given, and counts it as present", () => {
+    const quote = (props: Record<string, unknown>) => render(createElement(Quote as ComponentType<Record<string, unknown>>, { id: "q", text: "T", ...props }));
+    const el = (name: string) => createElement("b", null, name);
+    expect(quote({ attribution: el("Ana"), role: el("Lead") })).toContain("<figcaption><b>Ana</b>, <b>Lead</b></figcaption>");
+    expect(quote({ attribution: "  ", role: el("Lead") })).toContain("<figcaption><b>Lead</b></figcaption>");
+    expect(quote({ attribution: el("Ana"), role: "Lead" })).toContain("<figcaption><b>Ana</b>, Lead</figcaption>");
+    expect(quote({ attribution: "Ana", role: "Lead" })).toContain("<figcaption>Ana, Lead</figcaption>");
+  });
+
+  it("puts a slash and one space before the /work year by CSS only, with empty alternative text", () => {
+    expect(css).toMatch(/main > ol > li > a > span:not\(\[class\]\)::before {\s*content: "\/ " \/ "";\s*}/);
+    expect(read("app/(site)/work/page.tsx")).toContain("{props.title} <span>{props.year}</span>");
+  });
+
+  it("adds the loop and divider lines and the three palette places to the direction", () => {
+    const direction = read("docs/direction.md");
+    expect(direction).toContain("A loop video plays only while at least half of it is in view and after the visitor's first scroll, pointer or key input");
+    expect(direction).toContain("A before and after divider follows the pointer with no easing, and steps on a key with no travel.");
+    expect(direction).toContain("the before and after handle's line and its grip's outline");
+    expect(direction).toContain("the video button's fill, the before and after grip, and the 1px lines beside the handle's line");
   });
 });
 
@@ -203,13 +286,14 @@ describe("both themes, markup and direction", () => {
     expect(findLiteralColors(section, true)).toEqual([]);
     const colored = section.match(/(?:color|background|border[\w-]*|outline|fill|stroke)\s*:[^;]+;/g) ?? [];
     const tokens = new Set(colored.flatMap((decl) => [...decl.matchAll(/var\(--([\w-]+)\)/g)].map((m) => m[1])));
-    expect([...tokens].filter((t) => !["fg", "ground", "color-seam", "rule-slab"].includes(t))).toEqual([]);
+    expect([...tokens].filter((t) => !["fg", "ground", "color-seam", "rule-slab", "rule-outline", "rule-divider"].includes(t))).toEqual([]);
   });
 
   it("renders no style attribute in a block, the header or the layout", () => {
     for (const [name, node] of blocks) expect(render(node), name).not.toMatch(/ style=/);
     expect(render(createElement(CaseStudyLayout, null, "x"))).not.toMatch(/ style=/);
-    const files = readdirSync(path.join(root, "components/blocks")).filter((f) => f.endsWith(".tsx") && !/^(Video|BeforeAfter)\./.test(f));
+    // The slider's runtime custom property is set through the DOM (style.setProperty), never as a style attribute.
+    const files = readdirSync(path.join(root, "components/blocks")).filter((f) => f.endsWith(".tsx"));
     for (const file of files) expect(read(`components/blocks/${file}`), file).not.toMatch(/\bstyle=/);
     expect(read("app/(site)/work/[slug]/layout.tsx")).not.toMatch(/\bstyle=/);
   });
@@ -228,7 +312,7 @@ describe("both themes, markup and direction", () => {
 
 describe("stories", () => {
   it("has a story for each block and the header, and one case study in the layout's own frame", () => {
-    for (const file of ["SectionHeading", "RichText", "Image", "Gallery", "Quote", "Metrics", "DividerSpacer", "CaseStudyHeader"]) {
+    for (const file of ["SectionHeading", "RichText", "Image", "Gallery", "Quote", "Metrics", "DividerSpacer", "CaseStudyHeader", "Video", "BeforeAfter"]) {
       expect(read(`stories/${file}.stories.tsx`)).toContain("caseStudyFrame");
     }
     const frame = 'className="seam case-study"';

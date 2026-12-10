@@ -1,108 +1,127 @@
 # Assumptions
 
 ## A1
-- Choice: The 80-character line wins over the seam columns for text. Archivo measured 85 characters a line at 1280px in the 7-column reading column, so paragraphs, lists, blockquotes, the header summary and a Quote's text also stop at 30 type sizes (about 75 characters). Images keep the seam columns, so the inline image stays on seams while text may end off a seam. This is the "the 80 wins" case in criterion 6.
-- Why: Criterion 6 says the 80 wins if the two disagree. Measured in the browser at 375, 768 and 1280; 1920 is not a harness width, so it is by arithmetic only (cap holds there).
-- Kind: unspecified
-- Where: app/globals.css (`.rich-text > :is(p, ul, ol, blockquote)`, `.quote blockquote p`)
-- Verdict: right
+- Choice: The slider is a new client component, `BeforeAfterBox`, in `components/` (not `components/blocks/`). `BeforeAfter` stays a server component that wraps it.
+- Why: the Puck render passes a `puck` prop of functions, which cannot cross to a client component, so the block itself must stay on the server. cms's `adapter.test.ts` also pins `Video.tsx` as the one client file inside `components/blocks/`.
+- Kind: invented-component
+- Where: components/BeforeAfterBox.tsx, components/blocks/BeforeAfter.tsx
+- Verdict:
 
 ## A2
-- Choice: SlabHeading gains `variant?: "section"` (system change, C71). Opt-in, picks class `slab-heading-section`, which sets `--slab-heading-size: var(--type-section)`. Default render is unchanged and tested; has its own story (SectionVariant) and test.
-- Why: Criterion 14; the `size` prop writes an inline style, which the cms tests forbid.
-- Kind: unspecified
-- Where: components/SlabHeading.tsx, stories/SlabHeading.stories.tsx, tests/site/blocks.test.ts
-- Verdict: right
+- Choice: New glyphs `PlayGlyph`, `PauseGlyph` and `GripGlyph` (two chevrons) in `components/icons.tsx`, drawn with the file's own `glyph` helper on the 24px grid at 1.5px stroke. G1 lists them because no manifest exists.
+- Why: criterion 4.
+- Kind: invented-component
+- Where: components/icons.tsx
+- Verdict:
 
 ## A3
-- Choice: New classes (G1 list): case-study, section-heading, slab-heading-section, rich-text, block-image, block-image-{inline,wide,full}, gallery, gallery-{2,3,4}, quote, metrics, divider, divider-{sm,md,lg}, spacer, spacer-{sm,md,lg}, case-header. New tokens: --type-section, --type-reading, --type-quote. Plain CSS in app/globals.css, no new component.
-- Why: Criteria 13 to 34 ask for class-picked sizes and no style attributes.
-- Kind: unspecified
-- Where: app/globals.css, components/blocks/*.tsx
-- Verdict: right
+- Choice: New classes (G1 list): `video`, `video-box`, `video-facade`, `ba-box`, `ba-handle`, `ba-line`, `ba-grip`, `ba-labels`, `ba-label-after`, and `ba-p0` to `ba-p100` (the server render's start, one class per whole percent). Plus the token `--video-inset` and the property `--ba-pos`.
+- Why: criterion 21 asks for the start to be picked by a class, so there is one class per whole percent, written out by hand (CSS is not counted).
+- Kind: invented-component
+- Where: app/globals.css
+- Verdict:
 
 ## A4
-- Choice: Stack and frame styles hang off `.case-study article` and the `case-study` class on the layout's `<main>`, because the `<article>` is rendered by the cms root in lib/puck/config.tsx (cms lane, not edited).
-- Why: Lane rule; no class can be put on the article.
+- Choice: `--ba-pos` is a plain number from 0 to 100. The line's centre sits at `2px + (100% - 4px) * pos / 100`, and the native thumb is 4px wide, so the pointer, the line and the image edge share one mapping and the 4px line stays inside the box at 0 and 100. So the divider is up to 2px from the exact percent at the ends (at 100 it is 2px short of the right edge).
+- Why: criterion 17 (handle fully inside the box) and criterion 13 (value = distance in percent) pull apart by 2px at the ends. I kept the handle inside.
 - Kind: unspecified
-- Where: app/globals.css, app/(site)/work/[slug]/layout.tsx
-- Verdict: right
+- Where: app/globals.css (`.ba-box`, `.ba-line`, `.ba-grip`)
+- Verdict:
 
 ## A5
-- Choice: Quote and RichText blockquote start on the second seam with `padding-left: calc(100% / 12)` and not a margin, so no block sets an outer side margin (criterion 4). Divider room is a negative `margin-block` (size minus the block gap) so it replaces the gap.
-- Why: Criteria 4, 25 and 29.
+- Choice: The grip is centred on the line and clamped to stay inside the box, so near either end it slides off the line's centre but always covers the line.
+- Why: a 44px grip centred on a line at 0 or 100 would hang 22px outside the box.
 - Kind: unspecified
-- Where: app/globals.css
-- Verdict: right
+- Where: app/globals.css (`.ba-grip`)
+- Verdict:
 
 ## A6
-- Choice: Gallery cells take half the gap off inner sides with padding, so cells in a row have unequal widths (outer ones are wider by half a gap). Revise pass 2: the last image of a short last row, and a lone image, also drop their right padding, so any edge without a gap beside it sits on a seam. The story play function now measures this, including a one-image gallery and a partial last row.
-- Why: Only geometry that puts every gap centered on a seam with outer edges on seams (criterion 22); the Critic's finding 1.
+- Choice: A press sets pointer capture on the range input (`setPointerCapture`) so the grabbing cursor and the drag hold when the pointer leaves the box. I could not check the cursor outside the box in a headless render, so it is on the owner's hand check.
+- Why: C77 and criterion 14.
 - Kind: unspecified
-- Where: app/globals.css (`.gallery li`)
-- Verdict: right
+- Where: components/BeforeAfterBox.tsx
+- Verdict:
 
 ## A7
-- Choice: Ordered list numbers are the bare counter in JetBrains Mono, with no period, so "10" fits the 1.5em indent. Revise pass 2: the number is 16px (the direction's mono limit, not max(0.9em, 16px)), with the item's own line height and a small top offset so it sits on the text's baseline. h2 and h3 inside text are no longer capped to the reading column: their slabs run the full content width like a section title's. Square marker is a 0.5em box from `::before` with empty content.
-- Why: Criterion 9 and 10; a period would crowd two-digit numbers. Critic findings 2 and 3.
+- Choice: The range input is made invisible with `appearance: none` and transparent track and thumb, not with opacity, and its own focus outline is removed with `.ba-box input:focus` (not `:focus-visible`), because the ring is drawn on the grip and a test pins one `:focus-visible` rule in the sheet.
+- Why: criterion 23 and the S5 test forbid opacity; criterion 16 puts the ring on the grip.
 - Kind: unspecified
 - Where: app/globals.css
-- Verdict: right
-
-Revise pass 3 corrects A7: the list number no longer uses a tuned `top` offset. An ordered-list item is a two-column grid (1.5em, then the text) with `align-items: baseline`, so the mono number and the Archivo text share a first baseline from the fonts themselves (checked in the sm and lg shots). Also in pass 3 (criteria 45 to 47): every slab heading, `.slab-heading` and h2/h3 in text, is line height 0.9 (`--leading-statement`) with the mast left at 0.82; the Tokens story's heading size and the S4 and token tests follow; the direction gained the inline-code clause and the 0.9 line; a `WallSelection` story checks the header wall's selection colors in both themes through the render harness.
+- Verdict:
 
 ## A8
-- Choice: Metric value sits above its label by `order: -1` on the `dd`, so the DOM stays label then value (cms markup), the screen shows value then label. Metric row gap is 2rem; header details gap is 1.5rem; reading-text paragraph gap 1.25rem. Header wall padding copies the index row (0.25rem top, 0.5rem bottom, none at the sides).
-- Why: Criteria 28, 31 and 37; values for gaps not given.
+- Choice: The two BeforeAfter labels are `<p>` in a two-column grid (the after label takes column 2), each with 1rem right padding, not `figcaption`.
+- Why: there is no figure around them, since the group is the block's one landmark. The padding keeps a long before label from running into the after label's seam.
 - Kind: unspecified
-- Where: app/globals.css
-- Verdict: right
+- Where: components/blocks/BeforeAfter.tsx, app/globals.css
+- Verdict:
 
 ## A9
-- Choice: Fixtures: the long paragraph is the sample's own sentence repeated five times, and the full rich text doc (marks, h2 to h4, both lists, blockquote) is built in stories/fixtures.ts. A link in it points at example.com. Story states map to stories: default, hover, focus, empty to Blocks/RichText; image sizes to Blocks/Image; gallery columns, one item, many items to Blocks/Gallery; full case study and longest string to Blocks/CaseStudy; missing optional fields to Blocks/Quote.
-- Why: Data to cover names stress values but no long paragraph, and the 80-character check needs one.
+- Choice: On the player facade the button's hit area is a `::after` over the whole box, and the button is placed by margins inside a grid (the box), not by absolute offsets, so `::after` resolves against the box. The `Button` component takes no className (its `...rest` would replace `btn`), so the button's placement and fill are descendant rules under `.video-box`.
+- Why: criterion 5, and `Button` is shared.
 - Kind: unspecified
-- Where: stories/fixtures.ts, .atelier/render-plan.json
-- Verdict: right
+- Where: app/globals.css (`.video-box`, `.video-facade`), components/blocks/Video.tsx
+- Verdict:
 
 ## A10
-- Choice: Story plays set every image to eager and wait for decode before measuring, so full-page shots show images below the fold.
-- Why: Blocks load lazily and the harness shot showed blank gallery cells.
+- Choice: The /work separator is `main > ol > li > a > span:not([class])::before { content: "/ " / "" }`, placed in the sheet before the case study section. The page's `main` has no class, and this is the only classless span in a list link in the app. The story draws the same markup from fixtures (the page reads the content folder), so it checks the separator but not the page.
+- Why: criterion 27 and 28. The case study section's tests allow only two `content` values.
 - Kind: unspecified
-- Where: stories/measure.ts
-- Verdict: right
+- Where: app/globals.css, stories/WorkList.stories.tsx
+- Verdict:
 
 ## A11
-- Choice: The layout types `children` by hand, not with `LayoutProps<"/work/[slug]">`.
-- Why: The fast gate runs tsc without route types, and the generated helper failed there. Same shape.
+- Choice: `tests/site` changes: the token whitelist gains `rule-outline` and `rule-divider`; the "scales images" test allows exactly one `object-fit: cover; object-position: center` (on the after image); the "ground painter" test leaves out the video button's and the grip's fills, which the direction now names. The "style attribute" test no longer skips Video and BeforeAfter.
+- Why: criteria 12, 16, 29, 31.
 - Kind: unspecified
-- Where: app/(site)/work/[slug]/layout.tsx
-- Verdict: right
+- Where: tests/site/blocks.test.ts, tests/site/tokens.test.ts
+- Verdict:
 
 ## A12
-- Choice: Done in revise pass 2: `.case-header h1::selection` trades the colors back (ground fill, foreground type). The token test "is not hidden by any box that paints the ground itself" in tests/site/tokens.test.ts now removes `::selection` rules before counting `background: var(--ground)`, since selected text is not a box. It still guards that only one box (the html ground) paints the ground, and the per-file check is unchanged.
-- Why: Critic finding 7.
+- Choice: The Next line in `docs/atelier-status.md` reads that the next site ticket is Bernardo's to name and that cms can now make Quote's attribution and role inline fields.
+- Why: the SPEC says to move the Next line on and names no ticket. The Owed line is the SPEC's wording.
 - Kind: unspecified
-- Where: app/globals.css (`.case-header h1`), tests/site/tokens.test.ts
-- Verdict: right
+- Where: docs/atelier-status.md
+- Verdict:
 
 ## A13
-- Choice: Axe reports `page-has-heading-one` (moderate) on 76 single-block story shots that have no h1. No serious or critical. Not changed, since a block alone has no page title.
-- Why: G5 bar is serious or critical.
+- Choice: BeforeAfter labels stand-in: "Before the redesign, March 2023" and "After the redesign, June 2023". The mismatched pair is `notes-before.png` (3 by 2) with `clinic-detail.png` (16 by 9). The loop Video is the field notes video with `mode: "loop"`.
+- Why: the SPEC's Data to cover.
 - Kind: unspecified
-- Where: .atelier/renders/blocks-1/axe.json
-- Verdict: right
+- Where: stories/fixtures.ts
+- Verdict:
 
 ## A14
-- Choice: Process slip: one `sed -i` on stories/CaseStudy.stories.tsx (renaming the Image import to `ImageBlock` to clear a jsx-a11y warning) was run through Bash instead of Edit. The result is the same as an Edit would give.
-- Why: Honest record.
+- Choice: Quote's widening types `attribution` and `role` as `string | ReactElement` in `Quote.tsx` only. Two strings are joined into one text node, so the real server render has no `<!-- -->` between them and matches today's markup.
+- Why: criteria 24 to 26.
 - Kind: unspecified
-- Where: stories/CaseStudy.stories.tsx
-- Verdict: right
+- Where: components/blocks/Quote.tsx
+- Verdict:
 
 ## A15
-- Choice: Frames: criterion text asks for a "frame" in the promises (Poured grey and Ink around screenshots), but no criterion asks for one, so images get no border or frame.
-- Why: Nothing beside the SPEC's criteria.
+- Choice: Motion. The render harness does not film Storybook targets, so every transition's checks are `not-checked` and no strip is written. The motion blocks are in the plan anyway (shots limited to light at sm). `loop-start` has no block: the SPEC marks it not filmable. No motion baseline was made: the stories did not exist before this build and the source was edited before the plan could be rendered. The SPEC has no G11 exception line for this (F50).
+- Why: README, Motion mode, last bullet.
 - Kind: unspecified
-- Where: app/globals.css
-- Verdict: right
+- Where: .atelier/render-plan.json
+- Verdict:
+
+## A16
+- Choice: Stuck on cms's `lib/puck/__tests__/adapter.test.ts` line 87, which still pins `<button type="button">Play video</button><figcaption>Sample video.`. Criterion 3 (a glyph inside the Button) and criterion 1 (a box around poster and player) make that string impossible: the button holds an svg and a box div closes before the figcaption. I did not touch the test (cms lane). One test fails in the full run because of it.
+- Why: lane rule, and the instruction that the other cms tests pass unchanged.
+- Kind: unspecified
+- Where: lib/puck/__tests__/adapter.test.ts
+- Verdict:
+
+## A17
+- Choice: The walk plan starts on the BeforeAfter slider-start story URL, as the SPEC's Goal says the walk runs there. The Core task names no control and no place.
+- Why: the plan's `start` is a path on the base URL, and Storybook has no `/`.
+- Kind: unspecified
+- Where: .atelier/walk-plan.json
+- Verdict:
+
+## A18
+- Choice: Noticed, not done. `lib/puck/config.tsx` still lists Quote's attribution and role as plain text fields; making them inline is the cms follow-up. `.atelier/conventions-injected` and `.atelier/fast-gate.tsc.out` are hook scratch files and stay out of the commit.
+- Why: out of scope.
+- Kind: unspecified
+- Where: lib/puck/config.tsx
+- Verdict:

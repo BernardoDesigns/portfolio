@@ -1,7 +1,6 @@
 {
-  "slug": "foundations",
+  "slug": "blocks-2",
   "baseUrl": "http://localhost:6006",
-  "start": "/iframe.html?id=themeswitch--default&viewMode=story",
-  "task": "Switch the site to the dark look.",
-  "doneWhen": { "all": ["Theme: dark"] }
+  "start": "/iframe.html?id=blocks-beforeafter--slider-start&viewMode=story",
+  "task": "Compare the old entry screen with the new one, then leave only the new one showing."
 }
