@@ -13,8 +13,8 @@ const preview: Preview = {
         title: "Theme",
         icon: "circlehollow",
         items: [
-          { value: "light", title: "Light" },
-          { value: "dark", title: "Dark" },
+          { value: "light", title: "Theme: light" },
+          { value: "dark", title: "Theme: dark" },
         ],
         dynamicTitle: true,
       },
@@ -37,6 +37,8 @@ const preview: Preview = {
       useEffect(() => {
         const root = document.documentElement;
         root.setAttribute("data-theme", globals.theme);
+        // Harness-only: the render harness rejects data-theme as the attribute it
+        // checks, so it checks this class. Nothing in the token file reads it.
         root.classList.toggle("dark", globals.theme === "dark");
         root.classList.add(...fontVariables.split(" "));
       }, [globals.theme]);

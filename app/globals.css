@@ -78,6 +78,8 @@
   --font-mono: var(--font-jetbrains);
 }
 
+/* The ground is painted on <html> only. The grain sits at z-index -1, so any
+   in-flow box that paints the ground itself would hide it. */
 html {
   background-color: var(--ground);
   color: var(--fg);

@@ -2,19 +2,19 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 const label = "font-mono text-[length:var(--type-mono-min)]";
 
+// The page paints no ground of its own: only <html> does, so the grain layer
+// behind the content shows through. Swatches are small fixed tiles.
 function Swatches({ theme }: { theme: "light" | "dark" }) {
+  const dark = theme === "dark";
+  const ground = dark ? "bg-ink text-poured" : "bg-poured text-ink";
+  const type = dark ? "bg-poured text-ink" : "bg-ink text-poured";
+  const tile = `${label} h-16 w-40 p-2 outline outline-[length:var(--rule-divider)] outline-fg`;
   return (
-    <section data-theme={theme} className="bg-ground p-6 text-fg">
+    <section>
       <h2 className={`${label} font-bold`}>Swatches, {theme} theme</h2>
       <div className="mt-3 flex flex-wrap gap-4">
-        <div className="outline-[length:var(--rule-divider)] outline-fg">
-          <div className="h-16 w-40 bg-poured" />
-          <p className={`${label} bg-ground p-2`}>Poured grey</p>
-        </div>
-        <div className="outline-[length:var(--rule-divider)] outline-fg">
-          <div className="h-16 w-40 bg-ink" />
-          <p className={`${label} bg-ground p-2`}>Ink</p>
-        </div>
+        <div className={`${tile} ${ground}`}>Ground: {dark ? "Ink" : "Poured grey"}</div>
+        <div className={`${tile} ${type}`}>Type: {dark ? "Poured grey" : "Ink"}</div>
       </div>
     </section>
   );
@@ -22,8 +22,11 @@ function Swatches({ theme }: { theme: "light" | "dark" }) {
 
 function TokensPage({ theme, grain }: { theme: string; grain: string }) {
   return (
-    <main className="bg-ground p-6 text-fg">
-      <p className={label}>Theme: {theme}</p>
+    <main className="p-6 text-fg">
+      <h1 className="font-display uppercase" style={{ fontSize: "var(--type-heading-min)", lineHeight: "var(--leading-row)" }}>
+        Tokens
+      </h1>
+      <p className={`${label} mt-4`}>Theme: {theme}</p>
       <p className={label}>Grain: {grain}</p>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">

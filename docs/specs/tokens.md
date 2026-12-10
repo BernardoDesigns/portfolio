@@ -62,7 +62,7 @@ Storybook
 
 Checks
 
-- [ ] 22. A test fails on any literal color value (hex, `rgb()`, `hsl()`, a named color) in a stylesheet or component under `app/`, `components/` or `.storybook/`, outside the two token definitions. `transparent`, `currentColor`, `inherit`, and `color-mix()` or relative colors built from the two tokens are allowed.
+- [ ] 22. A test fails on any literal color value (hex, `rgb()`, `hsl()`, a named color) used for styling in a stylesheet or component under `app/`, `components/`, `.storybook/` or `stories/`, or in any `*.stories.*` file, outside the two token definitions. `transparent`, `currentColor`, `inherit`, and `color-mix()` or relative colors built from the two tokens are allowed. A hex written as visible label text on the Tokens page (a swatch caption) is allowed and does not trip the test.
 - [ ] 23. The CI installer has been re-run with `--force`, and `.github/workflows/checks.yml` has a storybook row.
 - [ ] 24. `npm run typecheck`, `lint`, `test`, `build` and `build-storybook` pass, and `checks ok` passes on the PR.
 - [ ] 25. Site-lane tests live under `tests/site/` and check only site-lane files (tokens, styles, Storybook). One new line in the Lanes section of `AGENTS.md` says so, and everything else under `tests/` and `e2e/` stays cms.

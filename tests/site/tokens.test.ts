@@ -30,12 +30,18 @@ describe("tokens and theme", () => {
   });
 
   it("flags no literal color in a stylesheet or component outside the two tokens", () => {
-    const files = ["app", "components", ".storybook"]
-      .flatMap(filesUnder)
-      .filter((file) => /\.(css|tsx?)$/.test(file));
+    const dirs = readdirSync(root).filter(
+      (d) => !/^(node_modules|\.next|\.git|\.atelier|storybook-static)$/.test(d) && statSync(path.join(root, d)).isDirectory(),
+    );
+    const files = [
+      ...["app", "components", ".storybook", "stories"].flatMap(filesUnder),
+      ...dirs.flatMap(filesUnder).filter((file) => /\.stories\.[a-z]+$/.test(file)),
+    ].filter((file, i, all) => /\.(css|tsx?)$/.test(file) && all.indexOf(file) === i);
     const found: string[] = [];
     for (const file of files) {
-      const lines = read(file).replace(/\/\*[\s\S]*?\*\//g, "").split("\n");
+      // Visible label text between tags (a swatch caption) is not styling.
+      const source = file.endsWith(".css") ? read(file) : read(file).replace(/>([^<>{}]*)</g, "><");
+      const lines = source.replace(/\/\*[\s\S]*?\*\//g, "").split("\n");
       lines.forEach((line, i) => {
         if (/^\s*--color-(poured|ink):/.test(line) && file === "app/globals.css") return;
         const code = line.replace(/\/\/.*$/, "").replace(/color-mix\([^)]*\)/g, "");
@@ -138,6 +144,13 @@ describe("grain", () => {
     expect(css).toMatch(/--grain-dark-opacity: 0\.1;/);
     expect(css).toMatch(/--grain-blend: multiply;/);
     expect(css).toMatch(/--grain-blend: screen;/);
+  });
+
+  it("is not hidden by any box that paints the ground itself", () => {
+    const files = ["app", "components", "stories"].flatMap(filesUnder).filter((f) => /\.(css|tsx?)$/.test(f));
+    const painters = files.filter((f) => /\bbg-ground\b|background(-color)?:\s*var\(--ground\)/.test(read(f)));
+    expect(painters).toEqual(["app/globals.css"]);
+    expect(css.match(/background(-color)?:\s*var\(--ground\)/g)).toHaveLength(1);
   });
 
   it("is mounted by the (site) layout and by nothing outside it", () => {

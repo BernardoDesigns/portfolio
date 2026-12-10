@@ -37,7 +37,7 @@
 
 ## A6
 - Choice: The grain layer is `position: fixed; z-index: -1` in the root stacking context, with the ground painted on `<html>`. Light fills it from Ink and multiplies, dark fills it from Poured grey and screens, both through one `--fg` fill. The tile is an inline SVG data URI (feTurbulence fractalNoise, 320px, stitched) used as `mask-image`.
-- Why: a negative z-index layer sits above the ground and below all in-flow type and images without touching their z-index. The SVG holds no color, so the mask carries none.
+- Why: (Pass 2: the ground is painted on `<html>` only, and a test fails if any other file paints it, because a box with its own ground would cover the grain. In full-page harness shots a fixed layer only covers the first 800px, so the lower part of a long shot shows no grain.) A negative z-index layer sits above the ground and below all in-flow type and images without touching their z-index. The SVG holds no color, so the mask carries none.
 - Kind: unspecified
 - Where: app/globals.css (.grain), components/Grain.tsx
 - Verdict:
@@ -65,14 +65,14 @@
 
 ## A10
 - Choice: In Storybook the fonts load from Google's host (fonts.gstatic.com), which is how the nextjs-vite framework handles `next/font/google`. In the render harness that host is blocked, so shots show a fallback serif and mono, not Anton, Archivo and JetBrains Mono.
-- Why: framework behavior, noted in the docs. Criterion 9 is about the built site and holds.
+- Why: framework behavior, noted in the docs. Criterion 9 is about the built site and holds. Pass 2: not fixed. Showing the real faces in Storybook with no third-party host needs the font files inside the repo or a new dependency (for example `@fontsource/*` packages or committed woff2 files, loaded through `next/font/local` or a `NEXT_FONT_GOOGLE_MOCKED_RESPONSES` module pointing at them). Both add binary files or dependencies the SPEC does not list, so this waits on the owner.
 - Kind: unspecified
 - Where: .storybook/preview.tsx
 - Verdict:
 
 ## A11
 - Choice: The Storybook preview decorator sets `data-theme` and a `dark` class on `<html>` from the Theme global, and mounts the grain layer when Grain is `on`. The `dark` class exists only so the render harness's default theme check passes. The harness rejects `data-theme` as the checked attribute.
-- Why: the harness asserts a `dark` class unless told otherwise.
+- Why: the harness asserts a `dark` class unless told otherwise. Pass 2: it cannot be pointed at `data-theme` (the harness rejects that attribute by design), so the hook stays, with a comment saying it is harness-only.
 - Kind: unspecified
 - Where: .storybook/preview.tsx
 - Verdict:
@@ -92,7 +92,7 @@
 - Verdict:
 
 ## A14
-- Choice: The Tokens page shows the swatches without hex labels, only the token names. Specimen words are "HEADING SIZE" and "AB" for Anton (so the 230px size fits at 375), plus sentences for Archivo and mono. Fixture-free.
+- Choice: (Pass 2: the swatches are now fixed small tiles per theme, "Ground: …" and "Type: …", with no theme-scoped panel and no ground painted on the page, so nothing hides the grain and everything starts on the left seam. The page has an Anton h1 "Tokens".) The Tokens page shows the swatches without hex labels, only the token names. Specimen words are "HEADING SIZE" and "AB" for Anton (so the 230px size fits at 375), plus sentences for Archivo and mono. Fixture-free.
 - Why: no raw hex in components, and the page needs to fit 375px with no sideways scroll.
 - Kind: unspecified
 - Where: stories/Tokens.stories.tsx
