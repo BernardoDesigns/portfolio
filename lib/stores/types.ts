@@ -34,6 +34,25 @@ export interface PublishedStore {
   list(): Promise<string[]>;
 }
 
+/**
+ * Uploaded images, private until published (C8 copies them to public/media/<slug>/). Stored at media/<slug>/<name>.
+ * The name is a hash of the bytes, so put skips a file that's already there.
+ */
+export interface MediaStore {
+  put(slug: string, name: string, bytes: Buffer): Promise<void>;
+  get(slug: string, name: string): Promise<Buffer | null>;
+}
+
+/** A media file's name as lib/media makes it, and nothing else, so no name can walk out of its folder. */
+export const isMediaName = (name: string) => /^[0-9a-f]{24}\.(webp|png)$/.test(name);
+
+export function mediaKey(slug: string, name: string): string {
+  if (!isMediaName(name)) throw new ContentError(`"${name}" is not a media file name`);
+  return `${checkSlug(slug)}/${name}`;
+}
+
+export const mediaType = (name: string) => (name.endsWith(".png") ? "image/png" : "image/webp");
+
 /** An empty ifMatch is a caller bug (say, a missing If-Match header read as ""): never let it mean "no check". */
 export function checkIfMatch(ifMatch: string | undefined): string | undefined {
   if (ifMatch === "") throw new Error("ifMatch must be an etag, not an empty string");

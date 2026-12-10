@@ -27,6 +27,7 @@ Exceptions from C2:
 
 - **site** also owns `tests/site/`, which checks only site-lane files (tokens, styles, Storybook). Everything else under `tests/` and `e2e/` stays cms.
 - **cms** also owns `app/(site)/work/page.tsx`, `app/(site)/work/[slug]/page.tsx` (data loading, generateStaticParams, notFound) and `lib/puck/`.
+- **cms** owns `next.config.ts` (from C7). **site** asks for changes.
 - **cms** creates `components/blocks/` in C2 as bare semantic HTML with no styling. From S5 on, **site** owns and styles it.
 
 Neither window edits the other's lane. If work needs the other lane, stop and say so.

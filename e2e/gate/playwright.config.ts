@@ -30,6 +30,7 @@ export default defineConfig({
       // A fresh drafts folder per run, outside the repo, so runs start from published and never leave files behind.
       STORE: "fs",
       STORE_FS_DRAFTS_DIR: path.join(os.tmpdir(), `gate-e2e-drafts-${process.pid}`),
+      STORE_FS_MEDIA_DIR: path.join(os.tmpdir(), `gate-e2e-media-${process.pid}`),
     },
     reuseExistingServer: false,
     timeout: 240_000,

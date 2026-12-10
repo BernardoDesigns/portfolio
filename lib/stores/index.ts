@@ -1,8 +1,8 @@
 import path from "node:path";
-import { blobDraftStore } from "./blob";
-import { fsDraftStore, fsPublishedStore } from "./fs";
+import { blobDraftStore, blobMediaStore } from "./blob";
+import { fsDraftStore, fsMediaStore, fsPublishedStore } from "./fs";
 import { githubPublishedStore } from "./github";
-import type { DraftStore, PublishedStore } from "./types";
+import type { DraftStore, MediaStore, PublishedStore } from "./types";
 
 export * from "./types";
 
@@ -27,17 +27,21 @@ export function missingRemoteEnv(env: Env = process.env): string[] {
   return missing;
 }
 
-export function getStores(env: Env = process.env, root: string = process.cwd()): { drafts: DraftStore; published: PublishedStore } {
+type Stores = { drafts: DraftStore; published: PublishedStore; media: MediaStore };
+
+export function getStores(env: Env = process.env, root: string = process.cwd()): Stores {
   if (storeMode(env) === "fs") {
     return {
       drafts: fsDraftStore(env.STORE_FS_DRAFTS_DIR || path.join(root, ".data/drafts")),
       published: fsPublishedStore(path.join(root, "content/case-studies")),
+      media: fsMediaStore(env.STORE_FS_MEDIA_DIR || path.join(root, ".data/media")),
     };
   }
   const missing = missingRemoteEnv(env);
   if (missing.length) throw new Error(`STORE=remote needs ${missing.join(", ")} (see .env.example)`);
   return {
     drafts: blobDraftStore(),
+    media: blobMediaStore(),
     published: githubPublishedStore({
       owner: env.GITHUB_REPO_OWNER!,
       repo: env.GITHUB_REPO_NAME!,
