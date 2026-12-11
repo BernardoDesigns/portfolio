@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, waitFor } from "storybook/test";
-import { FloatingBar, type BarAction } from "@/components/editor/FloatingBar";
+import { FloatingBar, type BarAction, type SaveStatus } from "@/components/editor/FloatingBar";
 import { PageMenu } from "@/components/editor/PageMenu";
 import { sampleHeader, shortestTitle, stress } from "./fixtures";
 import { expectFocusRing } from "./focus-ring";
@@ -33,20 +33,54 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 // Local state, so the bar's Page button opens the menu under it and the menu's own close, delete and item calls shut it.
-function Stateful({ title }: { title: string }) {
+// The menu opens on the question when `confirm` is set, for the shots of the question.
+function Stateful({ title, status = "unpublished", confirm = false }: { title: string; status?: SaveStatus; confirm?: boolean }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const act = (action: BarAction) => {
     if (action === "page") setOpen((was) => !was);
   };
   return (
-    <FloatingBar mode="page" status="unpublished" pageOpen={open} onAction={act} onDone={fn()} onExit={onExit}>
-      {open && <PageMenu title={title} onAction={close} onDelete={close} onClose={close} />}
+    <FloatingBar mode="page" status={status} pageOpen={open} onAction={act} onDone={fn()} onExit={onExit}>
+      {open && <PageMenu title={title} startConfirming={confirm} onAction={close} onDelete={close} onClose={close} />}
     </FloatingBar>
   );
 }
 
 const renderStateful = () => <Stateful title={sampleHeader.title} />;
+
+type Play = NonNullable<Story["play"]>;
+type PlayContext = Parameters<Play>[0];
+
+// Reaches the open menu as a person does at a narrow width. Under 768 Page may rest past the strip's edge, so Tab (here
+// a real focus) brings it into view by the browser's own scroll and the CSS snap, and Enter presses it. No script scrolls.
+async function reachMenu({ canvas, canvasElement, userEvent }: PlayContext) {
+  const page = canvas.getByRole("button", { name: "Page" });
+  const strip = canvasElement.querySelector(".editor-scroll")!;
+  const whole = () => {
+    const [box, at] = [strip.getBoundingClientRect(), page.getBoundingClientRect()];
+    expect(at.left).toBeGreaterThanOrEqual(box.left - 1);
+    expect(at.right).toBeLessThanOrEqual(box.right + 1);
+  };
+  // The bar measures itself again once its fonts have loaded; a person never presses before it has settled, so wait
+  // for the fonts and for the strip's width to read the same twice, 150ms apart.
+  await document.fonts.ready;
+  let width = -1;
+  await waitFor(
+    () => {
+      const now = strip.getBoundingClientRect().width;
+      const same = now === width;
+      width = now;
+      expect(same).toBe(true);
+    },
+    { interval: 150, timeout: 4000 },
+  );
+  page.focus();
+  await waitFor(whole);
+  await userEvent.keyboard("{Enter}");
+  await expect(page).toHaveAttribute("aria-expanded", "true");
+  await waitFor(whole);
+}
 
 // The walk starts here: the bar at rest, and its Page button opens the menu under it.
 export const Default: Story = {
@@ -60,29 +94,12 @@ export const Default: Story = {
 // Pressing Page opens the menu, announced as "Page menu", with focus on the first item.
 export const OpenFromBar: Story = {
   render: renderStateful,
-  play: async ({ canvas, canvasElement, userEvent }) => {
-    const page = canvas.getByRole("button", { name: "Page" });
-    // Under 768 Page may rest past the strip's edge. A person reaches it by scrolling the strip or by Tab, and focus
-    // brings it into view by the browser's own scroll. No script scrolls it: focus stands in for that here.
-    const strip = canvasElement.querySelector(".editor-scroll")!;
-    // The bar measures itself once its fonts and layout have settled; a person never presses before that.
-    await waitFor(() => expect(canvasElement.querySelector<HTMLElement>(".editor-bar")!.dataset.more).toBeDefined());
-    page.focus();
-    await waitFor(() => {
-      const [box, at] = [strip.getBoundingClientRect(), page.getBoundingClientRect()];
-      expect(at.left).toBeGreaterThanOrEqual(box.left - 1);
-      expect(at.right).toBeLessThanOrEqual(box.right + 1);
-    });
-    await userEvent.keyboard("{Enter}");
+  play: async (context) => {
+    const { canvas, canvasElement } = context;
+    await reachMenu(context);
     await expect(canvas.getByRole("menu", { name: "Page menu" })).toBeVisible();
     await expect(canvas.getByRole("menuitem", { name: ITEM_LABELS[0] })).toHaveFocus();
-    await expect(page).toHaveAttribute("aria-expanded", "true");
     // Page is still whole in its strip, and the menu hangs under the bar inside the viewport.
-    await waitFor(() => {
-      const [box, at] = [strip.getBoundingClientRect(), page.getBoundingClientRect()];
-      expect(at.left).toBeGreaterThanOrEqual(box.left - 1);
-      expect(at.right).toBeLessThanOrEqual(box.right + 1);
-    });
     const bar = canvasElement.querySelector(".editor-bar")!.getBoundingClientRect();
     const layer = canvas.getByRole("menu").getBoundingClientRect();
     await expect(layer.top).toBeGreaterThanOrEqual(bar.bottom);
@@ -92,7 +109,10 @@ export const OpenFromBar: Story = {
 };
 
 export const PageMenuOpen: Story = {
-  play: async ({ canvas, canvasElement }) => {
+  render: renderStateful,
+  play: async (context) => {
+    const { canvas, canvasElement } = context;
+    await reachMenu(context);
     await expect(canvas.getByRole("menu", { name: "Page menu" })).toBeVisible();
     await expect(canvas.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(ITEM_LABELS);
     await expect(canvas.getByRole("menuitem", { name: ITEM_LABELS[0] })).toHaveFocus();
@@ -105,34 +125,47 @@ export const PageMenuOpen: Story = {
   },
 };
 
-// The harness moves a real pointer onto the item: it trades the two colors.
-export const Hover: Story = { parameters: { harness: { hover: '[role="menuitem"]:nth-child(2)' } } };
+// Page pressed, then the harness moves a real pointer onto the item: it trades the two colors.
+export const Hover: Story = {
+  render: renderStateful,
+  parameters: { harness: { hover: '[role="menuitem"]:nth-child(2)' } },
+  play: reachMenu,
+};
 
-// An arrow key moves focus on, and the keyboard ring shows in --ground, inside the item.
+// Page pressed, then an arrow key moves focus on, and the keyboard ring shows in --ground, inside the item.
 export const Focus: Story = {
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.keyboard("{ArrowDown}");
-    expectFocusRing(canvas.getByRole("menuitem", { name: "History" }), undefined, "--ground");
+  render: renderStateful,
+  play: async (context) => {
+    await reachMenu(context);
+    await context.userEvent.keyboard("{ArrowDown}");
+    expectFocusRing(context.canvas.getByRole("menuitem", { name: "History" }), undefined, "--ground");
   },
 };
 
-// The item just pressed: Delete case study… asked, Keep it answered, and the menu is back with focus on Delete.
+// An item held down. The bar's controls have no look of their own for a press, so it is the one they have under a
+// pointer: the two colors traded. The harness puts a real pointer on the item (a script cannot hold a real button), and
+// the play presses it without letting go, so nothing fires yet.
 export const Active: Story = {
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("menuitem", { name: "Delete case study…" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Keep it" }));
-    await expect(canvas.getByRole("menuitem", { name: "Delete case study…" })).toHaveFocus();
+  render: renderStateful,
+  parameters: { harness: { hover: '[role="menuitem"]:nth-child(6)' } },
+  play: async (context) => {
+    await reachMenu(context);
+    const remove = context.canvas.getByRole("menuitem", { name: "Delete case study…" });
+    await context.userEvent.pointer({ keys: "[MouseLeft>]", target: remove });
+    await expect(context.canvas.getByRole("menu")).toBeVisible();
+    await expect(context.canvas.queryByRole("alertdialog")).toBeNull();
   },
 };
 
 // The question has the menu items' side padding (0.75rem, 12px) and a clear gap, 1rem, above its two buttons.
 export const DeleteConfirm: Story = {
-  args: { startConfirming: true },
-  play: async ({ canvas, args }) => {
-    const question = canvas.getByRole("alertdialog", { name: `Delete "${args.title}"? This cannot be undone.` });
+  render: () => <Stateful title={shortestTitle.title} confirm />,
+  play: async (context) => {
+    const { canvas } = context;
+    await reachMenu(context);
+    const question = canvas.getByRole("alertdialog", { name: `Delete "${shortestTitle.title}"? This cannot be undone.` });
     await expect(question).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Keep it" })).toHaveFocus();
-    await expect(args.onDelete).not.toHaveBeenCalled();
     const words = getComputedStyle(question.querySelector("p")!);
     await expect([words.paddingLeft, words.paddingRight, words.paddingBottom]).toEqual(["12px", "12px", "16px"]);
     await expect(getComputedStyle(canvas.getByRole("button", { name: "Keep it" })).paddingLeft).toBe("12px");
@@ -141,13 +174,10 @@ export const DeleteConfirm: Story = {
 
 // The 71-character title in the question, under the widest page bar ("Not saved" with its button).
 export const LongestString: Story = {
-  args: { startConfirming: true, title: stress.title },
-  render: (args) => (
-    <FloatingBar mode="page" status="error" pageOpen onAction={fn()} onDone={fn()} onExit={onExit}>
-      <PageMenu {...args} />
-    </FloatingBar>
-  ),
-  play: async ({ canvas, canvasElement }) => {
+  render: () => <Stateful title={stress.title} status="error" confirm />,
+  play: async (context) => {
+    const { canvas, canvasElement } = context;
+    await reachMenu(context);
     await expect(canvas.getByRole("alertdialog")).toHaveTextContent(`Delete "${stress.title}"? This cannot be undone.`);
     // The question wraps inside the viewport and never runs off its right edge.
     const box = canvasElement.querySelector(".editor-menu")!.getBoundingClientRect();

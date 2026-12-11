@@ -1,12 +1,17 @@
+// @vitest-environment happy-dom
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { createElement } from "react";
+import { act, createElement, useState } from "react";
+import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { FloatingBar } from "../../components/editor/FloatingBar";
 import { PageMenu } from "../../components/editor/PageMenu";
 import { SignInDialog } from "../../components/editor/SignInDialog";
 import { arrowFocus, onEscape, trapTab } from "../../components/editor/keys";
+
+// Tells React that act() wraps the renders in the DOM tests below.
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const root = path.resolve(__dirname, "../..");
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
@@ -337,10 +342,6 @@ describe("page menu", () => {
     expect(out).toContain("Delete &quot;Atlas&quot;? This cannot be undone.");
     expect(buttons(out).map((b) => b.name)).toEqual(["Keep it", "Delete case study"]);
     expect(out).toMatch(/role="alertdialog"/);
-    const src = read("components/editor/PageMenu.tsx");
-    expect(src).toMatch(/onClick=\{\(\) => setView\("returned"\)\}>\s*Keep it/);
-    expect(src.match(/onClick=\{onDelete\}/g)).toHaveLength(1);
-    expect(src).toMatch(/onEscape\(\(\) => setView\("returned"\)\)\(event\);\s*\/\/[^\n]*\n\s*trapTab\(event\);/);
   });
 
   it("names the question by an id that resolves to the question itself", () => {
@@ -350,14 +351,130 @@ describe("page menu", () => {
     expect(out).toContain(`<p id="${id}">Delete`);
   });
 
-  it("makes the items no Tab stops, and closes the menu on Tab or Shift+Tab", () => {
+  it("makes the items no Tab stops", () => {
     expect(menu().match(/tabindex="-1"/g)).toHaveLength(6);
-    expect(read("components/editor/PageMenu.tsx")).toMatch(/if \(event\.key === "Tab"\) onClose\(\);/);
   });
 
   it("gives the question the items' side padding and a clear gap above its buttons", () => {
     expect(kitCss).toMatch(/\.editor-menu \.editor-btn\s*{[^}]*padding: 0 0\.75rem;/);
     expect(kitCss).toMatch(/\.editor-menu p\s*{[^}]*padding: 0\.75rem 0\.75rem 1rem;/);
+  });
+});
+
+// The real menu in a DOM, with a Page button standing in for the bar's: keys are dispatched on the focused element,
+// and React mounts, unmounts and moves focus as it would in a browser. What a browser adds on top (where its own Tab
+// goes next, scroll, paint) is not here.
+describe("page menu in a DOM", () => {
+  const roots: { unmount: () => void; box: HTMLElement }[] = [];
+  afterEach(() => {
+    for (const { unmount, box } of roots.splice(0)) {
+      act(unmount);
+      box.remove();
+    }
+  });
+
+  function mount() {
+    const [onAction, onDelete, onClose] = [vi.fn(), vi.fn(), vi.fn()];
+    function Host() {
+      const [open, setOpen] = useState(false);
+      const close = () => {
+        onClose();
+        setOpen(false);
+      };
+      const opener = createElement("button", { type: "button", onClick: () => setOpen(true) }, "Page");
+      return createElement("div", null, opener, open && createElement(PageMenu, { title: "Atlas", onAction, onDelete, onClose: close }));
+    }
+    const box = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(box);
+    roots.push({ unmount: () => root.unmount(), box });
+    act(() => root.render(createElement(Host)));
+    const page = box.querySelector("button")!;
+    page.focus();
+    act(() => page.click());
+    const press = (key: string, shiftKey = false) => {
+      let free = true;
+      act(() => {
+        free = document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true }));
+      });
+      return free;
+    };
+    const find = (name: string) => [...box.querySelectorAll("button")].find((b) => b.textContent === name)!;
+    return { box, page, press, find, onAction, onDelete, onClose };
+  }
+
+  it("opens with focus on the first item, and the arrows, Home and End move it, wrapping", () => {
+    const { box, press } = mount();
+    const items = [...box.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+    expect(box.querySelector('[role="menu"]')!.getAttribute("aria-label")).toBe("Page menu");
+    expect(document.activeElement).toBe(items[0]);
+    press("ArrowUp");
+    expect(document.activeElement).toBe(items[5]);
+    press("ArrowDown");
+    expect(document.activeElement).toBe(items[0]);
+    press("End");
+    expect(document.activeElement).toBe(items[5]);
+    press("Home");
+    expect(document.activeElement).toBe(items[0]);
+  });
+
+  it("fires an item's callback when it is pressed", () => {
+    const { find, onAction } = mount();
+    act(() => find("History").click());
+    expect(onAction).toHaveBeenCalledWith("history");
+  });
+
+  it("closes on Tab and on Shift+Tab, hands focus back to Page and leaves the key to the browser", () => {
+    for (const shift of [false, true]) {
+      const { box, page, press, onClose } = mount();
+      expect(press("Tab", shift)).toBe(true);
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(box.querySelector('[role="menu"]')).toBeNull();
+      expect(document.activeElement).toBe(page);
+    }
+  });
+
+  it("closes on Esc and nothing above it hears the key, with focus back on Page", () => {
+    const { box, page, press, onClose } = mount();
+    const heard = vi.fn();
+    document.body.addEventListener("keydown", heard);
+    press("Escape");
+    document.body.removeEventListener("keydown", heard);
+    expect(heard).not.toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(box.querySelector('[role="menu"]')).toBeNull();
+    expect(document.activeElement).toBe(page);
+  });
+
+  it("asks before deleting: Keep it holds focus, Tab cycles the two buttons, and only the second deletes", () => {
+    const { box, press, find, onDelete, onClose } = mount();
+    act(() => find("Delete case study…").click());
+    const keep = find("Keep it");
+    const remove = find("Delete case study");
+    expect(box.querySelector('[role="alertdialog"]')!.textContent).toContain('Delete "Atlas"? This cannot be undone.');
+    expect(document.activeElement).toBe(keep);
+    for (const [key, shift, at] of [["Tab", false, remove], ["Tab", false, keep], ["Tab", true, remove], ["Tab", true, keep]] as const) {
+      expect(press(key, shift)).toBe(false);
+      expect(document.activeElement).toBe(at);
+    }
+    expect(onDelete).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    act(() => remove.click());
+    expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+
+  it("goes back to the menu with focus on Delete case study… from Keep it and from Esc, without closing", () => {
+    const { box, press, find, onClose, onDelete } = mount();
+    const back = () => expect(document.activeElement).toBe(find("Delete case study…"));
+    act(() => find("Delete case study…").click());
+    act(() => find("Keep it").click());
+    expect(box.querySelector('[role="menu"]')).not.toBeNull();
+    back();
+    act(() => find("Delete case study…").click());
+    press("Escape");
+    expect(box.querySelector('[role="menu"]')).not.toBeNull();
+    back();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onDelete).not.toHaveBeenCalled();
   });
 });
 
