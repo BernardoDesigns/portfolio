@@ -16,6 +16,7 @@ type Props = {
 export function SignInDialog({ onSubmit, onClose, waiting = false, error }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const field = useRef<HTMLInputElement>(null);
+  const pressOnBackdrop = useRef(false);
   const heading = useId();
   const problem = useId();
   useReturnFocus();
@@ -46,8 +47,13 @@ export function SignInDialog({ onSubmit, onClose, waiting = false, error }: Prop
         event.preventDefault();
         onClose();
       }}
+      onPointerDown={(event) => {
+        pressOnBackdrop.current = event.target === event.currentTarget;
+      }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        // Only a press that started and ended on the backdrop closes it, not a drag out of the form.
+        if (pressOnBackdrop.current && event.target === event.currentTarget) onClose();
+        pressOnBackdrop.current = false;
       }}
     >
       <form onSubmit={submit}>
@@ -79,10 +85,13 @@ export function SignInDialog({ onSubmit, onClose, waiting = false, error }: Prop
             {error}
           </p>
         )}
-        {/* aria-disabled, not disabled, so focus stays on the button and the live region can say "Checking…". */}
-        <button type="submit" className="editor-btn editor-fill" aria-disabled={waiting || undefined} aria-live="polite">
+        {/* aria-disabled, not disabled, so focus stays on the button. A separate status says "Checking…" and is empty otherwise. */}
+        <button type="submit" className="editor-btn editor-fill" aria-disabled={waiting || undefined}>
           {waiting ? "Checking…" : "Start editing"}
         </button>
+        <p role="status" className="editor-status">
+          {waiting ? "Checking…" : ""}
+        </p>
         <p>You stay on this case study. Esc closes this and nothing changes.</p>
       </form>
     </dialog>

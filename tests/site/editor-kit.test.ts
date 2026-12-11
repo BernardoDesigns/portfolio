@@ -87,6 +87,9 @@ describe("sign-in dialog", () => {
     const out = html({ waiting: true });
     expect(out).toMatch(/<button[^>]*aria-disabled="true"[^>]*>Checking…<\/button>/);
     expect(out).not.toMatch(/<button[^>]* disabled/);
+    expect(out).not.toMatch(/aria-live/);
+    expect(out).toContain('<p role="status" class="editor-status">Checking…</p>');
+    expect(html()).toContain('<p role="status" class="editor-status"></p>');
     expect(out).toMatch(/<input[^>]*readOnly=""/);
   });
 
@@ -102,7 +105,7 @@ describe("sign-in dialog", () => {
   it("closes on Esc and on a press on the backdrop, and discards the password with the field", () => {
     const src = read("components/editor/SignInDialog.tsx");
     expect(src).toMatch(/onCancel=\{\(event\) => {\s*event\.preventDefault\(\);\s*onClose\(\);/);
-    expect(src).toMatch(/event\.target === event\.currentTarget\) onClose\(\)/);
+    expect(src).toMatch(/pressOnBackdrop\.current && event\.target === event\.currentTarget\) onClose\(\)/);
     expect(src).not.toMatch(/localStorage|sessionStorage|useState/);
   });
 });

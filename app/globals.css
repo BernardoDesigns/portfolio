@@ -1097,7 +1097,8 @@ main > ol > li > a > span:not([class])::before {
   height: 20px;
 }
 
-.editor-keys > :last-child {
+.editor-keys > :last-child,
+.editor-status {
   position: absolute;
   width: 1px;
   height: 1px;

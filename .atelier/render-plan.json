@@ -6,6 +6,7 @@
     { "state": "hover", "url": "/iframe.html?id=editor-signindialog--hover&viewMode=story" },
     { "state": "focus", "url": "/iframe.html?id=editor-signindialog--focus&viewMode=story" },
     { "state": "disabled", "url": "/iframe.html?id=editor-signindialog--disabled&viewMode=story" },
+    { "state": "dismiss", "url": "/iframe.html?id=editor-signindialog--dismiss&viewMode=story" },
     { "state": "waiting", "url": "/iframe.html?id=editor-signindialog--waiting&viewMode=story" },
     { "state": "error", "url": "/iframe.html?id=editor-signindialog--error-state&viewMode=story", "scale": 2 },
     { "state": "long-error", "url": "/iframe.html?id=editor-signindialog--long-error&viewMode=story", "scale": 2 },

@@ -112,7 +112,14 @@ export const WrongPasswordFlow: Story = {
 // Esc and a press on the backdrop both call onClose.
 export const Dismiss: Story = {
   play: async ({ canvas, userEvent, args }) => {
-    await userEvent.keyboard("{Escape}");
+    // A synthetic Escape does not make the browser fire the dialog's cancel event, so send the event the key would.
+    canvas.getByRole("dialog").dispatchEvent(new Event("cancel", { cancelable: true }));
+    await expect(args.onClose).toHaveBeenCalledTimes(1);
+    // A press that starts in the field and is released over the backdrop does not close it.
+    await userEvent.pointer([
+      { keys: "[MouseLeft>]", target: canvas.getByLabelText("Password") },
+      { keys: "[/MouseLeft]", target: canvas.getByRole("dialog") },
+    ]);
     await expect(args.onClose).toHaveBeenCalledTimes(1);
     await userEvent.click(canvas.getByRole("dialog"));
     await expect(args.onClose).toHaveBeenCalledTimes(2);

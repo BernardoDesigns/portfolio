@@ -15,7 +15,7 @@
 - Verdict:
 
 ## A3
-- Choice: New classes under one "Editor kit: sign-in" marker at the end of the stylesheet: editor-dialog, editor-btn, editor-fill, editor-error. Only --fg, --ground and the rule and type tokens.
+- Choice: New classes under one "Editor kit: sign-in" marker at the end of the stylesheet: editor-dialog, editor-btn, editor-fill, editor-error, editor-keys (the shortcut in the dialog header) and editor-status (the screen-reader-only "Checking…" line). Only --fg, --ground and the rule and type tokens.
 - Why: G1 exception, no manifest. The button is not the system Button because this one is a filled submit in a dialog with its own disabled look.
 - Kind: invented-component
 - Where: app/globals.css
@@ -43,24 +43,10 @@
 - Verdict:
 
 ## A7
-- Choice: While waiting the submit button is `aria-disabled` (not the native attribute) at 40 percent opacity, ignores activation, keeps focus, and carries aria-live="polite" so "Checking…" is announced. The field is read-only.
+- Choice: While waiting the submit button is `aria-disabled` (not the native attribute) at 40 percent opacity, ignores activation, and keeps focus. A separate polite status element holds "Checking…" while waiting and is empty otherwise, so only the wait is announced. The field is read-only.
 - Why: Criterion 26 says "disabled". Native disabled dropped focus to the document and announced nothing (Critic pass 1). The 40 percent look is the owner's call, now listed in the direction (criterion 48).
 - Kind: unspecified
 - Where: components/editor/SignInDialog.tsx
-- Verdict:
-
-## A10
-- Choice: The "⌘ ⇧ E" shortcut is drawn as two new glyphs (CommandGlyph, ShiftGlyph) and an E in mono, with the text "⌘ ⇧ E" kept visually hidden for screen readers.
-- Why: The Latin-subset JetBrains Mono has neither mark; each fell back to a different face and the shift arrow looked lighter and lower. Adding to the font files is outside this PR. The text stays so criterion 25's text is on the page.
-- Kind: invented-component
-- Where: components/icons.tsx, components/editor/SignInDialog.tsx, app/globals.css
-- Verdict:
-
-## A11
-- Choice: The dialog is anchored from the top (margin-top max(16px, 20vh)) instead of centred. The error line is 20px line height with the icon at the start of its first line. The walked story waits 400ms, not 800.
-- Why: The title and field must not move when the error shows; the walker's step shot missed a longer wait.
-- Kind: unspecified
-- Where: app/globals.css, stories/SignInDialog.stories.tsx
 - Verdict:
 
 ## A8
@@ -75,4 +61,18 @@
 - Why: The blocks test read from its marker to the end of the file; the grain test allows only one --ground fill. The dialog is an opaque layer over a dimmed page on purpose.
 - Kind: unspecified
 - Where: tests/site/blocks.test.ts, tests/site/tokens.test.ts
+- Verdict:
+
+## A10
+- Choice: The "⌘ ⇧ E" shortcut is drawn as two new glyphs (CommandGlyph, ShiftGlyph) and an E in mono, with the text "⌘ ⇧ E" kept visually hidden for screen readers.
+- Why: The Latin-subset JetBrains Mono has neither mark; each fell back to a different face and the shift arrow looked lighter and lower. Adding to the font files is outside this PR. The text stays so criterion 25's text is on the page.
+- Kind: invented-component
+- Where: components/icons.tsx, components/editor/SignInDialog.tsx, app/globals.css
+- Verdict:
+
+## A11
+- Choice: The dialog is anchored from the top (margin-top max(16px, 20vh)) instead of centred. The error line is 20px line height with the icon at the start of its first line. The walked story waits 400ms, not 800.
+- Why: The title and field must not move when the error shows; the walker's step shot missed a longer wait.
+- Kind: unspecified
+- Where: app/globals.css, stories/SignInDialog.stories.tsx
 - Verdict:
