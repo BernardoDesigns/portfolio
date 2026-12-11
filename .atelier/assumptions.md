@@ -155,7 +155,7 @@
 - Verdict: right
 
 ## A23
-- Choice: Pass 3 carved the page menu out for A3. The bar keeps the Page button, the children slot and Esc routing. The slot is placed by one generic class, editor-layer. One story, EscapeClosesLayer, fills the slot with a plain element and plays the Esc routing and the Page button's scroll into view at 375.
+- Choice: Pass 3 carved the page menu out for A3. The bar keeps the Page button, the children slot and Esc routing. The slot is placed by one generic class, editor-layer. One story, EscapeClosesLayer, fills the slot with a plain element and plays the Esc routing and, at 375, that Page is in view whole after the press (the browser's focus scroll plus the snap; no script scroll).
 - Why: The owner chose the split; the bar's side of criteria 6 and 7 stays testable without the menu.
 - Kind: unspecified
 - Where: app/globals.css, stories/FloatingBar.stories.tsx
@@ -173,39 +173,39 @@
 - Why: Critic finding 2; Math.ceil left up to a pixel of bar fill past Publish.
 - Kind: unspecified
 - Where: components/editor/FloatingBar.tsx
-- Verdict: none yet. Made in the wrap fixes, after the owner's verdict line; listed in the PR for the owner.
+- Verdict: right
 
 ## A26
-- Choice: Wrap fix 2, as the owner decided ("Script measures, CSS moves"). CSS scroll-snap (x mandatory, each control snaps at its left) does all the scrolling; the script never sets a scroll position. The script reads the strip's scrollLeft and its controls' edges, and sets the strip's width so it ends on a control's right edge (the last edge that leaves the chevron cell 32px), re-running when the scroll comes to rest (scrollend, plus a 120ms debounced scroll as the fallback), on resize and on a mode change. Setting the width leaves the rest position a snap point, so it does not loop. Under 768 the track ends in a 100vw spacer (a ::after), so the last control can rest at the strip's left edge; the spacer is dropped when everything fits. The wrap is placed with left and right set to the margin so the script reads the room from the computed left; its max-width is gone since fit-content stops at the room. A play, expectWholeControls, checks at rest, scrolled to the end, back at the start and after a focus on the last control that no control is part visible, and that the strip, the chevron cell and the pinned end meet.
+- Choice: Wrap fix 2, as the owner decided ("Script measures, CSS moves"). CSS scroll-snap (x mandatory, each control snaps at its left) does all the scrolling; the script never sets a scroll position. The script reads the strip's scrollLeft and its controls' edges, and sets the strip's width so it ends on a control's right edge (the last edge that leaves the chevron cell 24px), re-running when the scroll comes to rest (scrollend, plus a 120ms debounced scroll as the fallback), on resize and on a mode change. Setting the width leaves the rest position a snap point, so it does not loop. Under 768 the track ends in a 100vw spacer (a ::after), so the last control can rest at the strip's left edge; the spacer is dropped when everything fits. The wrap is placed with left and right set to the margin so the script reads the room from the computed left; its max-width is gone since fit-content stops at the room. A play, expectWholeControls, checks at rest, scrolled to the end, back at the start and after a focus on the last control that no control is part visible, and that the strip, the chevron cell and the pinned end meet.
 - Why: The owner's reading of finding 3 and the second-round decision.
 - Kind: unspecified
 - Where: components/editor/FloatingBar.tsx, app/globals.css, stories/FloatingBar.stories.tsx
-- Verdict: none yet. Made in the wrap fixes, after the owner's verdict line; listed in the PR for the owner.
+- Verdict: right
 
 ## A28
 - Choice: Second wrap round, fix 3 only. A disabled bar control fades its label and glyph (color at 40 percent of --ground) and keeps opacity 1, so its focus ring is the full token. The rule is scoped to .editor-surface, so A1's sign-in waiting button, which keeps opacity 0.4 on its box, is unchanged and A1's dialog is not touched. Disabled Publish keeps its outline and 40 percent label (criterion 11).
 - Why: The owner's verdict on the Critic's finding 3.
 - Kind: unspecified
 - Where: app/globals.css, stories/FloatingBar.stories.tsx, tests/site/editor-kit.test.ts
-- Verdict: none yet. Made in the wrap fixes, after the owner's verdict lines; listed in the PR for the owner.
+- Verdict: right
 
 ## A29
-- Choice: The chevron cell and its edge cases. The cell (.editor-more, aria-hidden) sits between the strip and the pinned end and takes what the strip leaves (flex 1), so no bare bar fill sits between them while there is more to scroll. It reuses CaretGlyph (24px grid, 1.5px stroke) turned by CSS, right when there is more to the right and left when there is more only to the left (so at the end it points back), on solid bar fill with no fade, gradient or shadow. When nothing scrolls (everything fits) the cell is blank bar fill: at 768 and up it has no width, under 768 the bar is full width (criterion 20) so a blank stretch remains between the last control and the pinned end's rule, with no box or outline around it. Where the control that must show (Page beside "Not saved", Try again and Publish at 375) is wider than the room beside the pinned end less 32px, the cell is under 32px and the glyph is hidden (data-hint off) and not squeezed; the strip then shows that control alone. A control wider than the strip can rest part way across it, because CSS lets a snap area bigger than the port rest anywhere it covers it; the script then widens the strip to that control, and the snap carries it to the control's left edge, with no script scroll. Both left and right are not shown at once: one cell, one chevron.
+- Choice: The chevron cell and its edge cases. The cell (.editor-more, aria-hidden) sits between the strip and the pinned end and takes what the strip leaves (flex 1), so no bare bar fill sits between them while there is more to scroll. It reuses CaretGlyph (24px grid, 1.5px stroke) turned by CSS, right when there is more to the right and left when there is more only to the left (so at the end it points back), on solid bar fill with no fade, gradient or shadow. When nothing scrolls (everything fits) the cell is blank bar fill: at 768 and up it has no width, under 768 the bar is full width (criterion 20) so a blank stretch remains between the last control and the pinned end's rule, with no box or outline around it. Where the control that must show (Page beside "Not saved", Try again and Publish at 375) is wider than the room beside the pinned end less 24px, the cell is under 24px (the 20px glyph with 2px each side, centred; it was 32px, which pushed Tablet out beside "Unpublished changes" by a pixel) and the glyph is hidden (data-hint off) and not squeezed; the strip then shows that control alone. A control wider than the strip can rest part way across it, because CSS lets a snap area bigger than the port rest anywhere it covers it; the script then widens the strip to that control, and the snap carries it to the control's left edge, with no script scroll. Both left and right are not shown at once: one cell, one chevron.
 - Why: The owner's wording on the chevron, and "if the room is narrower than the chevron needs, handle it".
 - Kind: unspecified
 - Where: components/editor/FloatingBar.tsx, app/globals.css
-- Verdict: none yet. Made in the wrap fixes, after the owner's verdict lines; listed in the PR for the owner.
+- Verdict: right
 
 ## A30
 - Choice: The existing scrollIntoView call in FloatingBar, on opening a layer (the page menu in A3), is still there, one plain call with inline and block "nearest". It writes a scroll position by the browser, from before the owner's decision. The snap and the strip's width script settle after it.
 - Why: The coordinator said to keep it if it is only that, and log it so the owner can rule on it.
 - Kind: unspecified
 - Where: components/editor/FloatingBar.tsx
-- Verdict: none yet. Made in the wrap fixes, after the owner's verdict lines; listed in the PR for the owner.
+- Verdict: wrong. Removed: the owner ruled that script never sets a scroll position.
 
 ## A27
 - Choice: docs/direction.md: the Editor chrome section says controls are grouped by 1px rules and each mark kind is its own group; that the strip scrolls and snaps, shows a control whole or not at all, with a chevron cell as a hint; and that script measures and never moves anything (it sets the bar's width for the morph, the strip's width and the chevron's direction, and never a scroll position). The Motion stack line's "reading the editor bar's content width" now reads "reading the editor bar's content width and its scrolling strip", the only words changed there.
 - Why: The owner approved exactly that division of script and CSS; the old words left the strip out.
 - Kind: unspecified
 - Where: docs/direction.md
-- Verdict: none yet. Made in the wrap fixes, after the owner's verdict line; listed in the PR for the owner.
+- Verdict: right
