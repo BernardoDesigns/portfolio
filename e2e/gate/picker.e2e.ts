@@ -9,10 +9,11 @@ test.use({ viewport: { width: 1280, height: 800 } });
 
 const bar = (page: Page) => page.locator(".editor-bar");
 const canvas = (page: Page) => page.frameLocator("iframe");
-const blocks = (page: Page) => canvas(page).locator(".editor-block");
+const blocks = (page: Page) => canvas(page).locator("[data-puck-dropzone] .editor-block");
 const picker = (page: Page) => canvas(page).getByRole("dialog", { name: "Add block" });
 const filter = (page: Page) => picker(page).getByRole("combobox", { name: "Filter block types" });
-const plus = (page: Page, n = 0) => canvas(page).getByRole("button", { name: "Add block" }).nth(n);
+/** The "+" under the nth block. The header's own comes first: -1. */
+const plus = (page: Page, n = 0) => canvas(page).getByRole("button", { name: "Add block" }).nth(n + 1);
 const status = (page: Page) => page.locator(".editor-bar .editor-save");
 
 test("add line and picker: insert where asked, selected; Esc, Tab, one layer; Backspace only deletes a selected frame", async ({ page }) => {
@@ -26,10 +27,10 @@ test("add line and picker: insert where asked, selected; Esc, Tab, one layer; Ba
   await expect(blocks(page)).toHaveCount(1, { timeout: 20_000 });
 
   // Backspace in text edits the text and leaves the block alone.
-  await canvas(page).locator(".editor-block .ProseMirror[contenteditable=true]").click();
+  await canvas(page).locator("[data-puck-dropzone] .editor-block .ProseMirror[contenteditable=true]").click();
   await page.keyboard.type("Ones");
   await page.keyboard.press("Backspace");
-  await expect(canvas(page).locator(".editor-block .ProseMirror")).toHaveText("One");
+  await expect(canvas(page).locator("[data-puck-dropzone] .editor-block .ProseMirror")).toHaveText("One");
   await expect(blocks(page)).toHaveCount(1);
   await bar(page).getByRole("button", { name: "Done" }).click();
   await bar(page).getByRole("button", { name: "Done" }).click();
@@ -118,17 +119,18 @@ test("add line and picker: insert where asked, selected; Esc, Tab, one layer; Ba
   await page.keyboard.press("Backspace");
   await expect(blocks(page)).toHaveCount(1);
 
-  // An empty page keeps one add line, and its pick is the first block.
+  // An empty page still has the header's add line, and its pick is the first block.
   for (const name of ["Text"]) {
     await canvas(page).getByRole("button", { name, exact: true }).first().focus();
     await page.keyboard.press("Enter");
     await bar(page).getByRole("button", { name: "Delete" }).click();
   }
   await expect(blocks(page)).toHaveCount(0);
-  // At the top: no empty drop zone holds it down.
-  const article = (await canvas(page).locator("article [data-puck-dropzone]").boundingBox())!;
-  expect(article.height).toBe(0);
-  await plus(page).click();
+  // Puck's empty drop zone holds no room open under the header.
+  const zone = (await canvas(page).locator("article [data-puck-dropzone]").boundingBox())!;
+  expect(zone.height).toBe(0);
+  // The header's line puts a block first.
+  await plus(page, -1).click();
   await filter(page).fill("text");
   // A mouse pick here: the new block stays selected (the click doesn't reach Puck's preview, which deselects).
   await picker(page).getByRole("option", { name: "Text" }).click();

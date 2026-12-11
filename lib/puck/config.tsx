@@ -10,10 +10,25 @@ import { SectionHeading } from "../../components/blocks/SectionHeading";
 import { Spacer } from "../../components/blocks/Spacer";
 import { Video } from "../../components/blocks/Video";
 import type { BlockProps, BlockType, CaseStudy } from "../content/schema";
+import type { ReactNode } from "react";
 import type { Config } from "./adapter";
 import { renderRichText } from "./rich-text";
 
 type RootProps = CaseStudy["root"]["props"];
+
+/** The study's article: its header, then the blocks. `frame` wraps the header: the editor puts it in a frame. */
+export const studyArticle = (
+  { children, title, client, role, year, summary, cover }: Pick<RootProps, "title" | "client" | "role" | "year" | "summary" | "cover"> & { children: ReactNode },
+  frame = (header: ReactNode) => header,
+) => (
+  <article>
+    {frame(<CaseStudyHeader title={title} client={client} role={role} year={year} summary={renderRichText(summary)} cover={cover} />)}
+    {children}
+  </article>
+);
+
+/** The canvas keeps the public layout: app/(site)/work/[slug]/layout.tsx's <main>, with its seams and gutters. */
+export const EDITOR_MAIN = "seam case-study";
 /** A block's props without the id, which Puck adds itself. */
 type Props<T extends BlockType> = Omit<BlockProps<T>, "id">;
 
@@ -130,12 +145,7 @@ export const puckConfig: Config<{
       hoverLine: stub,
       seo: stub,
     },
-    render:({ children, title, client, role, year, summary, cover }) => (
-      <article>
-        <CaseStudyHeader title={title} client={client} role={role} year={year} summary={renderRichText(summary)} cover={cover} />
-        {children}
-      </article>
-    ),
+    render: (props) => studyArticle(props),
   },
 };
 
@@ -149,7 +159,6 @@ export const editorConfig: typeof puckConfig = {
   root: {
     ...puckConfig.root,
     fields: { ...puckConfig.root!.fields!, summary: richtext },
-    // The canvas keeps the public layout: app/(site)/work/[slug]/layout.tsx's <main>, with its seams and gutters.
-    render: (props) => <main className="seam case-study">{puckConfig.root!.render!(props)}</main>,
+    render: (props) => <main className={EDITOR_MAIN}>{studyArticle(props)}</main>,
   },
 };

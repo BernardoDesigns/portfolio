@@ -92,7 +92,7 @@ test("one bar: page mode → text mode with the field's marks → Done → block
   await page.waitForTimeout(600);
 
   // Block mode: duplicate, then undo and redo it through Puck's history.
-  const blocks = canvas(page).locator(".editor-block");
+  const blocks = canvas(page).locator("[data-puck-dropzone] .editor-block");
   const before = await blocks.count();
   await blocks.nth(1).click({ position: { x: 5, y: 5 } });
   await expect(bar(page)).toHaveAttribute("aria-label", /^(Block|Image) tools$/);

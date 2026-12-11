@@ -7,7 +7,7 @@ import { onEscape } from "../../components/editor/keys";
 
 export type Discard = "idle" | "confirm" | "deleting" | "conflict" | "error";
 /** What a Page menu item left in the slot: a plain line, work under way, a delete's question, or words on a failure. */
-export type PageNote = null | "history" | "settings" | "duplicating" | "deleting" | "changed" | { error: string };
+export type PageNote = null | "history" | "duplicating" | "deleting" | "changed" | { error: string };
 export type Publish = PublishResult | { ok: false; unsaved: true } | { ok: false; error: true } | "publishing" | null;
 
 export type LayerProps = {
@@ -121,9 +121,7 @@ export function EditorLayer({ status, publish, build, discard, unreadable, liveU
   }
   if (note) {
     const line =
-      note === "history" ? "Undo and redo cover this session. Past versions come after launch."
-      : note === "settings" ? "Slug, hidden and order move here in the next step."
-      : note.error;
+      note === "history" ? "Undo and redo cover this session. Past versions come after launch." : note.error;
     return (
       <Layer key="page-note" alert={typeof note === "object"} onEscape={on.closeNote}>
         {line} <Btn onClick={on.closeNote} autoFocus>Done</Btn>

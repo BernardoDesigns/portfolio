@@ -2,11 +2,12 @@
 
 import { Puck, usePuck } from "@puckeditor/core";
 import type { Editor } from "@tiptap/core";
-import { useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { FloatingBar, type BarAction, type BarMode, type Mark, type SaveStatus } from "../../components/editor/FloatingBar";
 import { isSafeHref } from "../content/urls";
 import { deviceOf, VIEWPORTS } from "../edit/bar-state";
-import { OpenLayer } from "./frames";
+import { HeaderState, OpenLayer } from "./frames";
+import { StudySettings } from "./settings";
 import { activeMarks, applyMark, RICH_MARKS, useCaretField, useFieldEditor } from "./text-mode";
 
 type Props = {
@@ -24,6 +25,10 @@ type Props = {
   /** The block whose add line has its picker open, if any; onPicker opens one there, or with null closes it. */
   picker: string | null;
   onPicker: (id: string | null) => void;
+  /** The settings popover: the study's, from Page > Settings or the selected header's Settings. */
+  settingsOpen: boolean;
+  onSettings: (open: boolean) => void;
+  slug: string;
   /** The one layer under the bar, if any, given whether the bar is in page mode and the title as it stands. */
   layer: (pageMode: boolean, title: string) => ReactNode;
 };
@@ -34,7 +39,7 @@ const ROOT_ZONE = "root:default-zone";
  * Everything inside <Puck>: the one bar and the canvas. The bar sits outside the iframe; its wrapper cancels mousedown,
  * so a press on a control leaves the canvas selection (and with it text mode) where it was.
  */
-export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit, pageOpen, onPage, picker, onPicker, layer }: Props) {
+export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit, pageOpen, onPage, picker, onPicker, settingsOpen, onSettings, slug, layer }: Props) {
   const { appState, dispatch, history, selectedItem, getSelectorForId } = usePuck();
   const caret = useCaretField(canvas);
   // Focus in the bar (Tab from a field, or the link layer) keeps the field it came from: the marks stay reachable.
@@ -49,13 +54,50 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
   const selector = selectedItem ? getSelectorForId(selectedItem.props.id) : undefined;
   const last = selector?.zone === ROOT_ZONE ? appState.data.content.length - 1 : Infinity;
 
+  // The header, selected, is a block to the bar with nothing to move, copy or delete. A block selected lets it go.
+  const [headerSelected, setHeaderSelected] = useState(false);
+  if (headerSelected && selector) setHeaderSelected(false);
+  const header = useMemo(
+    () => ({
+      selected: headerSelected,
+      select: (on: boolean) => {
+        if (on) dispatch({ type: "setUi", ui: { itemSelector: null }, recordHistory: false });
+        setHeaderSelected(on);
+      },
+    }),
+    [headerSelected, dispatch],
+  );
+
+  // Focus after the popover: the kit gives it back to what opened it, which is gone when that was the page menu's
+  // item. Then it goes to the Page button.
+  const closeSettings = () => {
+    onSettings(false);
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body) document.querySelector<HTMLElement>(".editor-bar [aria-haspopup=menu]")?.focus();
+    });
+  };
+  // The study's settings are about the page: selecting a block puts them away, and focus stays on the block's frame
+  // (the kit's return would send it up to the bar's Settings).
+  const chosen = selectedItem?.props.id as string | undefined;
+  useEffect(() => {
+    if (!chosen || !settingsOpen) return;
+    const held = canvas?.activeElement as HTMLElement | null | undefined;
+    onSettings(false);
+    requestAnimationFrame(() => held?.focus?.());
+    // Only a block chosen counts, not the popover opening.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chosen]);
+
   const typing = field !== null || link !== null;
-  const mode: BarMode = typing ? "text" : selector ? (selectedItem?.type === "Image" ? "image" : "block") : "page";
+  const mode: BarMode = typing ? "text" : selector ? (selectedItem?.type === "Image" ? "image" : "block") : headerSelected ? "block" : "page";
   // Marks only in rich text. A plain inline field (a title) gets none.
   const editor = fieldEditor ?? link?.editor ?? null;
 
   /** As Puck's own canvas does it: a deselect is not a step in history. */
-  const deselect = () => dispatch({ type: "setUi", ui: { itemSelector: null }, recordHistory: false });
+  const deselect = () => {
+    setHeaderSelected(false);
+    dispatch({ type: "setUi", ui: { itemSelector: null }, recordHistory: false });
+  };
 
   const leaveText = () => {
     setLink(null);
@@ -84,6 +126,8 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
     if (action === "retry") return onRetry();
     if (action === "page") return onPage();
     if (action === "picker") return onPicker(null);
+    // Settings for the header (the study's); a block's own come next.
+    if (action === "settings") return settingsOpen ? closeSettings() : headerSelected && onSettings(true);
     if (editor && (RICH_MARKS as string[]).includes(action)) {
       if (action !== "link") return applyMark(editor, action as Exclude<Mark, "link">);
       // In a link, Link opens its address to edit or remove; elsewhere it asks for a new one.
@@ -99,17 +143,17 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
     }
     if (action === "duplicate") dispatch({ type: "duplicate", sourceIndex: index, sourceZone: zone });
     if (action === "delete") dispatch({ type: "remove", index, zone });
-    // Replace, alt text, caption, settings and the size presets wait for part 2: a press does nothing yet.
+    // Replace, alt text, caption, a block's settings and the size presets come in the next slices: a press does nothing yet.
   };
 
   // The one open layer, as the canvas's frames see it: the page menu (in page mode only, as the bar shows it) or a picker.
   const menuOpen = mode === "page" && pageOpen;
-  // A picker whose block is gone (deleted, undone) draws nothing and is no layer. "" is an empty page's line.
+  // A picker whose block is gone (deleted, undone) draws nothing and is no layer. "header" is the header's line.
   const blocks = appState.data.content;
-  const pickerOpen = picker === "" ? blocks.length === 0 : picker !== null && blocks.some((block) => block.props.id === picker);
+  const pickerOpen = picker === "header" || (picker !== null && blocks.some((block) => block.props.id === picker));
   const open = {
-    open: menuOpen || pickerOpen,
-    close: () => (pickerOpen ? onPicker(null) : onPage()),
+    open: menuOpen || pickerOpen || settingsOpen,
+    close: () => (pickerOpen ? onPicker(null) : settingsOpen ? closeSettings() : onPage()),
     picker: pickerOpen ? picker : null,
     onPicker,
   };
@@ -138,9 +182,10 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
           marks={editor ? RICH_MARKS : []}
           activeMarks={editor ? activeMarks(editor) : []}
           canMoveUp={(selector?.index ?? 0) > 0}
-          canMoveDown={(selector?.index ?? 0) < last}
+          canMoveDown={selector !== undefined && selector.index < last}
           pageOpen={menuOpen}
           pickerOpen={pickerOpen}
+          settingsOpen={settingsOpen}
         >
           {link ? (
             <LinkLayer
@@ -156,6 +201,8 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
                 setLink(null);
               }}
             />
+          ) : settingsOpen ? (
+            <StudySettings slug={slug} onClose={closeSettings} />
           ) : (
             layer(mode === "page", String(appState.data.root.props?.title ?? ""))
           )}
@@ -164,7 +211,9 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
       {/* Puck's own canvas applies the viewport; composed, the preview takes the width from here. */}
       <div style={{ width, maxWidth: "100%", marginInline: "auto", height: "100dvh" }}>
         <OpenLayer value={open}>
-          <Puck.Preview />
+          <HeaderState value={header}>
+            <Puck.Preview />
+          </HeaderState>
         </OpenLayer>
       </div>
     </div>

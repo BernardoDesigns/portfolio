@@ -65,7 +65,7 @@ test("a study's whole life: new → the page menu → duplicate → move between
   await expect(page).toHaveURL(`/edit/work/${SLUG}`, { timeout: 10_000 });
   await expect(heading(page)).toHaveText(TITLE);
 
-  // The menu: Esc closes it and stays in edit mode. History and Settings each leave one line.
+  // The menu: Esc closes it and stays in edit mode. History leaves one line; Settings opens the study's popover.
   await page_(page).click();
   await expect(menu(page).getByRole("menuitem").first()).toBeFocused();
   await page.keyboard.press("Escape");
@@ -88,9 +88,9 @@ test("a study's whole life: new → the page menu → duplicate → move between
   await expect(bar(page).getByRole("button", { name: "Publish" })).toBeFocused();
   await page_(page).click();
   await menu(page).getByRole("menuitem", { name: "Settings (slug, hidden, order)" }).click();
-  await expect(layer(page)).toHaveText(/Slug, hidden and order move here in the next step\./);
+  await expect(page.getByRole("dialog", { name: "Case study · Settings" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(layer(page)).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: "Case study · Settings" })).toHaveCount(0);
   await expect(page).toHaveURL(`/edit/work/${SLUG}`);
 
   // Duplicate copies what's on screen, an edit made just before it included. The copy opens, hidden and unpublished.
