@@ -1,13 +1,18 @@
 "use client";
 
 import { createUsePuck, type ComponentConfig } from "@puckeditor/core";
-import { createContext, use, useRef, useState, type ReactNode } from "react";
+import { createContext, use, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { AddBlockLine } from "../../components/editor/AddBlockLine";
 import { BlockFrame } from "../../components/editor/BlockFrame";
+import { BlockPicker } from "../../components/editor/BlockPicker";
 import type { BlockType } from "../content/schema";
 import type { editorConfig } from "./config";
+import { NEW_BLOCKS } from "./new-blocks";
 import { dropIndex } from "./reorder";
 
 const usePuck = createUsePuck();
+// The page's one zone: the root's.
+const ROOT_ZONE = "root:default-zone";
 
 /** A block's name in words: its frame's Tab stop and its "… selected" line. */
 export const BLOCK_NAMES: Record<BlockType, string> = {
@@ -23,11 +28,102 @@ export const BLOCK_NAMES: Record<BlockType, string> = {
   Spacer: "Spacer",
 };
 
-/** The layer under the bar, for Esc from the canvas: whether one is open, and how to close it. */
-export const OpenLayer = createContext({ open: false, close: () => {} });
+/** The picker lists the names in this order; a pick is read back to its type. */
+const NAMES = Object.values(BLOCK_NAMES);
+const typeOf = (name: string) => (Object.keys(BLOCK_NAMES) as BlockType[]).find((type) => BLOCK_NAMES[type] === name);
+
+/**
+ * The open layer, as the canvas sees it. `open` and `close`: for Esc, whichever layer it is. `picker`: the block whose
+ * add line has its picker open, if one does, and `onPicker` opens one there (closing any other layer) or, with null,
+ * closes it.
+ */
+export const OpenLayer = createContext<{ open: boolean; close: () => void; picker: string | null; onPicker: (id: string | null) => void }>({
+  open: false,
+  close: () => {},
+  picker: null,
+  onPicker: () => {},
+});
+
+type Place = { index: number; zone: string };
 
 // Resize waits for its storage (the next ticket): with no start and span the frame draws no change of width.
 const noResize = () => {};
+
+/**
+ * The add line under a block (or alone on an empty page), with its picker. A pick goes in just after the line, selected,
+ * and its frame takes focus. Puck fills the new block's props from NEW_BLOCKS. `owner` names the line for the one
+ * picker that may be open; `at` is the place the line sits after (null: the top of the page).
+ */
+function AddLine({ owner, at, after }: { owner: string; at: () => Place | null | undefined; after: RefObject<HTMLElement | null> }) {
+  const dispatch = usePuck((s) => s.dispatch);
+  const layer = use(OpenLayer);
+  const open = layer.picker === owner;
+  const line = useRef<HTMLDivElement>(null);
+  // How the picker last closed. The kit gives focus back through the host page's document, which in the canvas iframe
+  // is the iframe itself: so focus comes back to "+" here, unless a pick (its block takes it), Tab (focus moves on),
+  // another layer (the page menu) took over, or focus is already somewhere (a caret in another block's text).
+  const leaving = useRef<"pick" | "tab" | null>(null);
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    if (wasOpen.current && !open && !leaving.current && !layer.open) {
+      requestAnimationFrame(() => {
+        const doc = line.current?.ownerDocument;
+        if (doc && doc.activeElement !== doc.body) return;
+        line.current?.querySelector<HTMLElement>(".editor-add-btn")?.focus();
+      });
+    }
+    wasOpen.current = open;
+    leaving.current = null;
+  }, [open, layer.open]);
+  const pick = (picked: string) => {
+    leaving.current = "pick";
+    const type = typeOf(picked);
+    const from = at();
+    layer.onPicker(null);
+    if (!type || from === undefined) return;
+    const to = { index: from ? from.index + 1 : 0, zone: from?.zone ?? ROOT_ZONE };
+    // The blocks' zone, found now: an empty page's line is gone once the block is in.
+    const here = after.current;
+    const blocks = here?.closest("[data-puck-dropzone]") ?? here?.parentElement?.querySelector("[data-puck-dropzone]");
+    dispatch({ type: "insert", componentType: type, destinationIndex: to.index, destinationZone: to.zone, recordHistory: false });
+    dispatch({ type: "setUi", ui: { itemSelector: to }, recordHistory: true });
+    // After the picker's own focus return to "+", which runs as it closes.
+    requestAnimationFrame(() => blocks?.children[to.index]?.querySelector<HTMLElement>(".editor-pick")?.focus());
+  };
+  return (
+    // No box of its own: the line still lays itself over the block's lower edge.
+    <div
+      ref={line}
+      style={{ display: "contents" }}
+      onKeyDownCapture={(event) => event.key === "Tab" && (leaving.current = "tab")}
+      // Puck's delete hotkey looks for an open dialog on the host page only, so it misses the picker in the canvas: with
+      // focus on the picker but outside its field, Backspace would delete the selected block. The field keeps its keys.
+      onKeyDown={(event) => {
+        const field = (event.target as Element).tagName === "INPUT";
+        if (open && !field && (event.key === "Backspace" || event.key === "Delete")) event.preventDefault();
+      }}
+    >
+      <AddBlockLine onAdd={() => layer.onPicker(open ? null : owner)} open={open}>
+        {open && <BlockPicker types={NAMES} onPick={pick} onClose={() => layer.onPicker(null)} />}
+      </AddBlockLine>
+    </div>
+  );
+}
+
+/** An empty page's one add line: with no block to hang it under, it sits at the top of the blocks. */
+function EmptyLine() {
+  const empty = usePuck((s) => s.appState.data.content.length === 0);
+  const here = useRef<HTMLDivElement>(null);
+  if (!empty) return null;
+  return (
+    // Its clicks stop here, as a block's do in Framed: Puck's preview would deselect the block a pick has just selected.
+    <div ref={here} style={{ position: "relative", height: "var(--block-gap)" }} onClick={(event) => event.stopPropagation()}>
+      {/* Puck keeps an empty zone open as a drop target: with no drag here, the line sits at the top instead. */}
+      <style>{"[data-puck-dropzone][data-puck-dropzone] { min-height: 0; }"}</style>
+      <AddLine owner="" at={() => null} after={here} />
+    </div>
+  );
+}
 
 /**
  * One block in the kit's frame, selected through Puck. The outer div keeps the block's clicks from Puck's preview,
@@ -36,6 +132,7 @@ const noResize = () => {};
 function Framed({ id, name, children }: { id: string; name: string; children: ReactNode }) {
   const selected = usePuck((s) => s.selectedItem?.props.id === id);
   const count = usePuck((s) => s.appState.data.content.length);
+  const first = usePuck((s) => s.getSelectorForId(id)?.index === 0);
   const dispatch = usePuck((s) => s.dispatch);
   const selectorOf = usePuck((s) => s.getSelectorForId);
   const layer = use(OpenLayer);
@@ -66,16 +163,20 @@ function Framed({ id, name, children }: { id: string; name: string; children: Re
     moveTo(dropIndex(middles, from, carried.current));
   };
 
+  // Puck's drop zone stacks blocks in one div, outside the article's flex gap, so each block after the first keeps the
+  // gap itself, as a margin. A divider's negative margins fold into it as they do into the gap on the public page.
+  const look = { opacity: 1, marginTop: first ? undefined : "var(--block-gap)" };
   return (
     <div
       ref={wrap}
       onClick={(event) => event.stopPropagation()}
       // Puck's stylesheet hides a drop zone's children that aren't its own wrappers: this one is shown.
-      style={lift === null ? { opacity: 1 } : { opacity: 1, position: "relative", zIndex: 1, transform: `translateY(${lift}px)` }}
+      style={lift === null ? look : { ...look, position: "relative", zIndex: 1, transform: `translateY(${lift}px)` }}
     >
       <BlockFrame
         selected={selected}
         label={name}
+        after={<AddLine owner={id} at={() => selectorOf(id)} after={wrap} />}
         onSelect={() => dispatch({ type: "setUi", ui: { itemSelector: selectorOf(id) } })}
         // The kit's Esc contract: an open layer closes first and the block stays selected.
         onDeselect={() => {
@@ -103,7 +204,7 @@ function Framed({ id, name, children }: { id: string; name: string; children: Re
 type EditorConfig = typeof editorConfig;
 
 /**
- * Every block framed. `inline` hands each block Puck's drag ref, which is never attached: Puck then adds no wrapper,
+ * Every block framed, with an add line under it. `inline` hands each block Puck's drag ref, which is never attached: Puck then adds no wrapper,
  * overlay, click listener or drag of its own, and the frame is the one wrapper.
  */
 export function withFrames(config: EditorConfig): EditorConfig {
@@ -111,6 +212,7 @@ export function withFrames(config: EditorConfig): EditorConfig {
     const Render = component.render;
     return {
       ...component,
+      defaultProps: NEW_BLOCKS[type],
       inline: true,
       render: (props: Parameters<typeof Render>[0]) => (
         <Framed id={props.id} name={BLOCK_NAMES[type]}>
@@ -122,5 +224,7 @@ export function withFrames(config: EditorConfig): EditorConfig {
   // Each block's own props pass through untouched, so the loop can treat them alike.
   const blocks = Object.entries(config.components as Record<BlockType, ComponentConfig>);
   const components = Object.fromEntries(blocks.map(([type, component]) => [type, framed(type as BlockType, component)]));
-  return { ...config, components: components as unknown as EditorConfig["components"] };
+  const Root = config.root!.render!;
+  const root = { ...config.root, render: (props: Parameters<typeof Root>[0]) => <Root {...props}>{props.children}<EmptyLine /></Root> };
+  return { ...config, root, components: components as unknown as EditorConfig["components"] };
 }

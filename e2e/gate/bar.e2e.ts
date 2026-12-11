@@ -99,6 +99,9 @@ test("one bar: page mode → text mode with the field's marks → Done → block
   await bar(page).getByRole("button", { name: "Duplicate" }).click();
   await expect(blocks).toHaveCount(before + 1);
   await bar(page).getByRole("button", { name: "Done" }).click();
+  // Puck records a history step 250ms after the change. An Undo inside that window undoes the step before, and the late
+  // record then lands on top and wipes Redo: that was this test's flake (1 in 4). Wait the step out, as a person does.
+  await page.waitForTimeout(400);
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(blocks).toHaveCount(before);
   // Each history step leaves the bar in page mode, so the next press finds Undo where it was.

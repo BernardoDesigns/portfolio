@@ -21,6 +21,9 @@ type Props = {
   /** The Page button's layer. */
   pageOpen: boolean;
   onPage: () => void;
+  /** The block whose add line has its picker open, if any; onPicker opens one there, or with null closes it. */
+  picker: string | null;
+  onPicker: (id: string | null) => void;
   /** The one layer under the bar, if any, given whether the bar is in page mode and the title as it stands. */
   layer: (pageMode: boolean, title: string) => ReactNode;
 };
@@ -31,7 +34,7 @@ const ROOT_ZONE = "root:default-zone";
  * Everything inside <Puck>: the one bar and the canvas. The bar sits outside the iframe; its wrapper cancels mousedown,
  * so a press on a control leaves the canvas selection (and with it text mode) where it was.
  */
-export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit, pageOpen, onPage, layer }: Props) {
+export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit, pageOpen, onPage, picker, onPicker, layer }: Props) {
   const { appState, dispatch, history, selectedItem, getSelectorForId } = usePuck();
   const caret = useCaretField(canvas);
   // Focus in the bar (Tab from a field, or the link layer) keeps the field it came from: the marks stay reachable.
@@ -80,6 +83,7 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
     if (action === "publish") return onPublish();
     if (action === "retry") return onRetry();
     if (action === "page") return onPage();
+    if (action === "picker") return onPicker(null);
     if (editor && (RICH_MARKS as string[]).includes(action)) {
       if (action !== "link") return applyMark(editor, action as Exclude<Mark, "link">);
       // In a link, Link opens its address to edit or remove; elsewhere it asks for a new one.
@@ -98,8 +102,17 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
     // Replace, alt text, caption, settings and the size presets wait for part 2: a press does nothing yet.
   };
 
-  // The one layer under the bar, as the canvas's frames see it. In page mode only, as the bar shows it.
-  const open = { open: mode === "page" && pageOpen, close: onPage };
+  // The one open layer, as the canvas's frames see it: the page menu (in page mode only, as the bar shows it) or a picker.
+  const menuOpen = mode === "page" && pageOpen;
+  // A picker whose block is gone (deleted, undone) draws nothing and is no layer. "" is an empty page's line.
+  const blocks = appState.data.content;
+  const pickerOpen = picker === "" ? blocks.length === 0 : picker !== null && blocks.some((block) => block.props.id === picker);
+  const open = {
+    open: menuOpen || pickerOpen,
+    close: () => (pickerOpen ? onPicker(null) : onPage()),
+    picker: pickerOpen ? picker : null,
+    onPicker,
+  };
 
   // The edit root: Esc from a canvas stop the bar can't hear (another block's frame, a link in a block) closes the open
   // layer. The bar, the layers and the selected frame use their own Esc and stop it before it gets here.
@@ -126,7 +139,8 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
           activeMarks={editor ? activeMarks(editor) : []}
           canMoveUp={(selector?.index ?? 0) > 0}
           canMoveDown={(selector?.index ?? 0) < last}
-          pageOpen={mode === "page" && pageOpen}
+          pageOpen={menuOpen}
+          pickerOpen={pickerOpen}
         >
           {link ? (
             <LinkLayer
