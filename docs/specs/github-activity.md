@@ -37,4 +37,4 @@ The graph UI (site lane). Refreshing the fixture on a schedule (re-snapshot by h
 
 ## Size
 
-About 75 counted lines (`lib/github/activity.ts`, `.env.example`, this spec). Tests and `content/fixtures/` are left out.
+113 counted lines (`lib/github/activity.ts`, `.env.example`, this spec). Tests and `content/fixtures/` are left out.
