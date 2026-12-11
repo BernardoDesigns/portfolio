@@ -89,9 +89,9 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
     const { index, zone } = selector;
     const to = action === "up" && index > 0 ? index - 1 : action === "down" && index < last ? index + 1 : null;
     if (to !== null) {
-      dispatch({ type: "move", sourceIndex: index, sourceZone: zone, destinationIndex: to, destinationZone: zone });
-      // Puck's selection is a place, not a block: it follows the block to where it went.
-      dispatch({ type: "setUi", ui: { itemSelector: { index: to, zone } }, recordHistory: false });
+      // Puck's selection is a place, not a block: it follows the block, and the step is recorded with it moved.
+      dispatch({ type: "move", sourceIndex: index, sourceZone: zone, destinationIndex: to, destinationZone: zone, recordHistory: false });
+      dispatch({ type: "setUi", ui: { itemSelector: { index: to, zone } }, recordHistory: true });
     }
     if (action === "duplicate") dispatch({ type: "duplicate", sourceIndex: index, sourceZone: zone });
     if (action === "delete") dispatch({ type: "remove", index, zone });

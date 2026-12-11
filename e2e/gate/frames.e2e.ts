@@ -51,6 +51,10 @@ test("frames: select by keyboard, Esc, block mode, reorder by the handle's keys 
   await expect(bar(page)).toHaveAttribute("aria-label", "Block tools");
   await expect(canvas(page).getByText("Text selected")).toBeAttached();
   await expect(canvas(page).locator(".editor-frame")).toHaveCount(1);
+  // Drawn, not just there: Puck's stylesheet hides drop zone children that aren't its wrappers. And Puck's own overlay
+  // for the selected block draws nothing and takes no clicks.
+  await expect(frames(page).first().locator("..")).toHaveCSS("opacity", "1");
+  await expect(page.locator("[data-puck-overlay]")).toBeHidden();
 
   // Block mode still works: Duplicate makes a second block. Type into the copy, so the two differ.
   await bar(page).getByRole("button", { name: "Duplicate" }).click();

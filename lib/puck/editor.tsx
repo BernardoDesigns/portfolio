@@ -272,6 +272,9 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
 
   return (
     <CanvasDocument value={setCanvas}>
+      {/* A selected block's overlay from Puck, empty since the action bar is off, still lands on this page's body (its
+          block gives it no place) as a box that takes clicks. The frame is the one outline. */}
+      <style>{"[data-puck-overlay] { display: none; }"}</style>
       <MediaSlug value={slug}>
         <Puck
           config={config}

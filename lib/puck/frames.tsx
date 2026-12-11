@@ -40,15 +40,18 @@ function Framed({ id, name, children }: { id: string; name: string; children: Re
   const selectorOf = usePuck((s) => s.getSelectorForId);
   const layer = use(OpenLayer);
   const wrap = useRef<HTMLDivElement>(null);
-  // How far the handle has carried the block, while held.
+  // How far the handle has carried the block, while held: drawn from state, dropped from the ref, which the last move
+  // has always reached even when its render hasn't.
   const [lift, setLift] = useState<number | null>(null);
+  const carried = useRef(0);
 
   const moveTo = (to: number) => {
     const from = selectorOf(id);
     if (!from || to === from.index || to < 0 || to >= count) return;
-    dispatch({ type: "move", sourceIndex: from.index, sourceZone: from.zone, destinationIndex: to, destinationZone: from.zone });
-    // Puck's selection is a place, not a block: it follows the block to where it went.
-    dispatch({ type: "setUi", ui: { itemSelector: { index: to, zone: from.zone } }, recordHistory: false });
+    // Puck's selection is a place, not a block: it follows the block to where it went. As Puck's own drop does it, the
+    // step is recorded with the selection already moved.
+    dispatch({ type: "move", sourceIndex: from.index, sourceZone: from.zone, destinationIndex: to, destinationZone: from.zone, recordHistory: false });
+    dispatch({ type: "setUi", ui: { itemSelector: { index: to, zone: from.zone } }, recordHistory: true });
   };
 
   // Let go: the place its middle was carried to, among the blocks as they stand (this one less the lift).
@@ -60,14 +63,15 @@ function Framed({ id, name, children }: { id: string; name: string; children: Re
       return box.top + box.height / 2 - (index === from ? lift ?? 0 : 0);
     });
     setLift(null);
-    moveTo(dropIndex(middles, from, lift ?? 0));
+    moveTo(dropIndex(middles, from, carried.current));
   };
 
   return (
     <div
       ref={wrap}
       onClick={(event) => event.stopPropagation()}
-      style={lift === null ? undefined : { position: "relative", zIndex: 1, transform: `translateY(${lift}px)` }}
+      // Puck's stylesheet hides a drop zone's children that aren't its own wrappers: this one is shown.
+      style={lift === null ? { opacity: 1 } : { opacity: 1, position: "relative", zIndex: 1, transform: `translateY(${lift}px)` }}
     >
       <BlockFrame
         selected={selected}
@@ -86,8 +90,8 @@ function Framed({ id, name, children }: { id: string; name: string; children: Re
           // keep working and Esc still reaches the frame.
           requestAnimationFrame(() => wrap.current?.querySelector<HTMLElement>(".editor-handle")?.focus());
         }}
-        onDragStart={() => setLift(0)}
-        onDrag={setLift}
+        onDragStart={() => setLift((carried.current = 0))}
+        onDrag={(distance) => setLift((carried.current = distance))}
         onDragEnd={drop}
       >
         {children}
