@@ -1379,7 +1379,7 @@ main > ol > li > a > span:not([class])::before {
   display: flow-root;
 }
 
-.editor-block[data-span] > :first-child {
+.editor-block[data-span] > .editor-pick + * {
   max-width: none;
 }
 

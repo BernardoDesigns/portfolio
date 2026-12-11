@@ -16,7 +16,11 @@ const CORNERS = ["tl", "bl", "tr", "br"] as const;
 const POINT_REACH_PX = 28;
 
 type Props = {
+  // The block, one element. The frame's Tab stop is drawn before it, so Tab reads the page in order: the frame, what is
+  // inside the block, then (selected) the handle and points.
   children: ReactNode;
+  // What sits under the block and follows it in Tab order, after the handle and points: the add line.
+  after?: ReactNode;
   selected?: boolean;
   // The columns the block was set to. Left out, the block keeps the public layout and the frame reads where it sits.
   start?: number;
@@ -24,8 +28,9 @@ type Props = {
   // The block's name, read when it is focused and when it is selected.
   label?: string;
   onSelect: () => void;
-  // Esc on the frame or its points. Left out, Esc does nothing here.
-  onDeselect?: () => void;
+  // Esc on the frame, a point or the handle. Left out, Esc does nothing here. Return false when the key closed a layer
+  // and the block stays selected: the frame then keeps its hands off focus, and the layer gives it back to its opener.
+  onDeselect?: () => void | false;
   onResize: (columns: Columns) => void;
   onMove: (direction: "up" | "down") => void;
   onDragStart: () => void;
@@ -42,17 +47,20 @@ const capture = (event: PointerEvent<HTMLElement>) => {
 
 // Wraps one block. Selected, it draws a frame over the block's own box: a 2px outline outside it, a drag handle on its left
 // edge and four corner points. The frame sets only width and position (the columns), never a height.
-export function BlockFrame({ children, selected = false, start, span, label = "Block", onSelect, onDeselect, onResize, onMove, onDragStart, onDrag, onDragEnd }: Props) {
+export function BlockFrame({ children, after, selected = false, start, span, label = "Block", onSelect, onDeselect, onResize, onMove, onDragStart, onDrag, onDragEnd }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const stop = useRef<HTMLButtonElement>(null);
   const origin = useRef(0);
   const [box, setBox] = useState({ x: 0, y: 0, width: 0, height: 0, from: 0, to: COLUMNS, flush: false });
   const [stacked, setStacked] = useState(false);
 
+  // The block is the wrapper's second element, after the frame's Tab stop.
+  const block = (): Element => wrap.current!.children[1];
+
   // The block's edges as seam numbers, 0 to 12, and the grid they are counted in.
   const seams = () => {
     const grid = wrap.current!.parentElement!.getBoundingClientRect();
-    const inner = wrap.current!.firstElementChild!.getBoundingClientRect();
+    const inner = wrap.current!.children[1].getBoundingClientRect();
     const column = grid.width / COLUMNS;
     return { grid, column, inner, from: Math.round((inner.left - grid.left) / column), to: Math.round((inner.right - grid.left) / column) };
   };
@@ -60,7 +68,7 @@ export function BlockFrame({ children, selected = false, start, span, label = "B
   // Script measures and never moves: where the block sits in its wrapper, and whether the viewport is narrow.
   // The server render takes the wide case, and this settles it before paint.
   useLayoutEffect(() => {
-    const block = wrap.current!.firstElementChild!;
+    const watched = wrap.current!.children[1];
     const read = () => {
       const { inner, from, to } = seams();
       const outer = wrap.current!.getBoundingClientRect();
@@ -69,7 +77,7 @@ export function BlockFrame({ children, selected = false, start, span, label = "B
     };
     read();
     const watch = new ResizeObserver(read);
-    watch.observe(block);
+    watch.observe(watched);
     watch.observe(wrap.current!.parentElement!);
     return () => watch.disconnect();
   }, [selected, start, span]);
@@ -92,26 +100,25 @@ export function BlockFrame({ children, selected = false, start, span, label = "B
   const style = custom ? ({ "--frame-start": start, "--frame-span": span } as React.CSSProperties) : undefined;
 
   // Esc on the frame or anything drawn with it deselects, and focus comes back to the frame (a point may be gone by then).
+  // When the parent used the key to close a layer instead, focus is the layer's to give back.
   const escape = (event: KeyboardEvent) => {
     if (event.key !== "Escape" || !selected || !onDeselect || event.defaultPrevented) return;
     if (event.target !== stop.current && !(event.target as Element).closest(".editor-frame")) return;
     event.stopPropagation();
-    onDeselect();
-    stop.current!.focus();
+    if (onDeselect() !== false) stop.current!.focus();
   };
 
   return (
-    <div ref={wrap} className="editor-block" data-span={custom || undefined} style={style} onKeyDown={escape} onClick={(event) => !selected && wrap.current!.firstElementChild!.contains(event.target as Node) && onSelect()}>
-      {children}
+    <div ref={wrap} className="editor-block" data-span={custom || undefined} style={style} onKeyDown={escape} onClick={(event) => !selected && block().contains(event.target as Node) && onSelect()}>
       <button
         ref={stop}
         type="button"
         className="editor-pick"
         aria-label={label}
-        aria-pressed={selected}
         style={{ left: box.x, top: box.y, width: box.width, height: box.height }}
         onClick={() => !selected && onSelect()}
       />
+      {children}
       {selected && (
         <div className="editor-frame" style={{ left: box.x, top: box.y, width: box.width, height: box.height }}>
           {!stacked && (
@@ -157,6 +164,7 @@ export function BlockFrame({ children, selected = false, start, span, label = "B
           )}
         </div>
       )}
+      {after}
       <p className="sr-only" role="status">{selected ? `${label} selected` : ""}</p>
       <p className="sr-only" role="status">{selected && !stacked ? `Columns ${box.from + 1} to ${box.to} of ${COLUMNS}` : ""}</p>
     </div>

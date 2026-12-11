@@ -86,7 +86,7 @@ export const Default: Story = {
     await loadAllImages(canvasElement);
     await expect(canvasElement.querySelector(".editor-frame")).toBeNull();
     await expect(canvas.getAllByRole("button")).toHaveLength(1);
-    await expect(canvas.getByRole("button", { name: "Block" })).toHaveAttribute("aria-pressed", "false");
+    await expect(canvas.getByRole("button", { name: "Block" })).not.toHaveAttribute("aria-pressed");
   },
 };
 
@@ -102,7 +102,7 @@ export const KeyboardSelect: Story = {
     await expect(args.onSelect).toHaveBeenCalledTimes(1);
     await expect(canvasElement.querySelector(".editor-frame")).not.toBeNull();
     await expect(stop).toHaveFocus();
-    await expect(stop).toHaveAttribute("aria-pressed", "true");
+    await expect(stop).not.toHaveAttribute("aria-pressed");
     await expect(canvasElement.querySelectorAll(".editor-block > [role=status]")[0].textContent).toBe("Block selected");
     if (WIDE()) {
       await userEvent.tab();

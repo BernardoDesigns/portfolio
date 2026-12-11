@@ -787,7 +787,7 @@ describe("block frame in a DOM", () => {
   const layout = { from: 0, to: 12, width: 1280 };
   const box = (left: number, right: number) => ({ left, right, width: right - left, top: 0, bottom: 100, height: 100, x: left, y: 0, toJSON: noop });
 
-  function mount(initial: { from: number; to: number } = { from: 0, to: 12 }, width = 1280, selected = true) {
+  function stub(initial: { from: number; to: number }, width: number) {
     Object.assign(layout, initial, { width });
     vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
     vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
@@ -795,6 +795,10 @@ describe("block frame in a DOM", () => {
       return (this.tagName === "ARTICLE" ? box(0, 1200) : box(0, 0)) as DOMRect;
     });
     Object.defineProperty(document.documentElement, "clientWidth", { configurable: true, value: width });
+  }
+
+  function mount(initial: { from: number; to: number } = { from: 0, to: 12 }, width = 1280, selected = true) {
+    stub(initial, width);
     const spies = { onSelect: vi.fn(), onDeselect: vi.fn(), onResize: vi.fn(), onMove: vi.fn(), onDragStart: vi.fn(), onDrag: vi.fn(), onDragEnd: vi.fn() };
     function Host() {
       const [columns, setColumns] = useState<{ start: number; span: number } | undefined>();
@@ -844,7 +848,8 @@ describe("block frame in a DOM", () => {
     const stop = named("Image")[0];
     expect(stop.tagName).toBe("BUTTON");
     expect(stop.tabIndex).toBe(0);
-    expect(stop.getAttribute("aria-pressed")).toBe("false");
+    // No pressed state: a second press does nothing, and the status line says "selected".
+    expect(stop.hasAttribute("aria-pressed")).toBe(false);
     // A native button turns Enter and Space into a click, so the click is what the frame hears.
     act(() => stop.click());
     expect(onSelect).toHaveBeenCalledTimes(1);
@@ -853,15 +858,67 @@ describe("block frame in a DOM", () => {
   });
 
   it("puts the frame ahead of the points in Tab order, says the block is selected, and keeps focus on the frame", () => {
-    const { box: root, named, statuses } = mount();
+    const { box: root, named, statuses, onSelect } = mount();
     const order = [...root.querySelectorAll<HTMLElement>("button")].filter((b) => b.tabIndex === 0).map((b) => b.getAttribute("aria-label"));
     expect(order.slice(0, 2)).toEqual(["Image", "Move block"]);
     const stop = named("Image")[0];
-    expect(stop.getAttribute("aria-pressed")).toBe("true");
+    expect(stop.hasAttribute("aria-pressed")).toBe(false);
     expect(statuses()[0]).toBe("Image selected");
     stop.focus();
     act(() => stop.click());
     expect(document.activeElement).toBe(stop);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("keeps Tab in page order across two blocks with an add line between: frame, the block's controls, handle and points, then the plus", () => {
+    stub({ from: 0, to: 12 }, 1280);
+    const props = { onSelect: noop, onResize: noop, onMove: noop, onDragStart: noop, onDrag: noop, onDragEnd: noop };
+    const line = createElement(AddBlockLine, { onAdd: noop });
+    const blockOf = (name: string) => createElement("figure", { className: "block-stand-in" }, createElement("button", { type: "button" }, `${name} control`));
+    const tree = mountTree(() =>
+      createElement("article", null,
+        withKids(BlockFrame, { ...props, key: "a", label: "First", selected: true, after: line }, blockOf("First")),
+        withKids(BlockFrame, { ...props, key: "b", label: "Second", after: line }, blockOf("Second"))));
+    const order = [...tree.box.querySelectorAll<HTMLElement>("button")].filter((b) => b.tabIndex >= 0).map((b) => b.getAttribute("aria-label") ?? b.textContent);
+    expect(order).toEqual(["First", "First control", "Move block", "Resize left edge", "Resize right edge", "Add block", "Second", "Second control", "Add block"]);
+    expect([...tree.box.querySelectorAll("button")].every((b) => b.tabIndex <= 0)).toBe(true);
+    tree.unmount();
+  });
+
+  it("with the settings popover open, Esc on the frame, a point or the handle closes it alone, leaves the block selected and lands focus on Settings", () => {
+    stub({ from: 0, to: 12 }, 1280);
+    function Host() {
+      const [open, setOpen] = useState(false);
+      const [on, setOn] = useState(true);
+      const props = { onSelect: noop, onResize: noop, onMove: noop, onDragStart: noop, onDrag: noop, onDragEnd: noop };
+      const deselect = () => {
+        if (!open) return setOn(false);
+        setOpen(false);
+        return false as const;
+      };
+      const popover = open && withKids(SettingsPopover, { title: "Image block · Settings", onClose: () => setOpen(false) }, createElement("input", { type: "text", "aria-label": "Link" }));
+      return createElement("div", null,
+        createElement(FloatingBar, { mode: "block", settingsOpen: open, onAction: (a: string) => a === "settings" && setOpen((was) => !was), onDone: noop, onExit: noop }, popover),
+        createElement("article", null, withKids(BlockFrame, { ...props, selected: on, label: "Image", onDeselect: deselect }, createElement("figure", { className: "block-stand-in" }))));
+    }
+    const { box: root, press, button, unmount } = mountTree(() => createElement(Host));
+    const settings = () => button("Settings");
+    for (const from of ["Image", "Resize left edge", "Move block"]) {
+      settings().focus();
+      act(() => settings().click());
+      expect(root.querySelector('[role="dialog"]')).not.toBeNull();
+      button(from).focus();
+      press("Escape");
+      expect(root.querySelector('[role="dialog"]')).toBeNull();
+      expect(root.querySelector(".editor-frame")).not.toBeNull();
+      expect(document.activeElement).toBe(settings());
+    }
+    // With nothing open, the same key deselects and focus goes to the frame.
+    button("Move block").focus();
+    press("Escape");
+    expect(root.querySelector(".editor-frame")).toBeNull();
+    expect(document.activeElement).toBe(button("Image"));
+    unmount();
   });
 
   it("deselects on Esc from the frame, a point or the handle, and puts focus back on the frame", () => {

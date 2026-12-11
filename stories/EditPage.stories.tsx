@@ -181,14 +181,21 @@ function EditPage({ stressed = false, start = null, kit = true }: Props) {
       {picking === where && <BlockPicker types={blockTypes} onPick={(type) => insertAfter(index, type)} onClose={() => setLayer(null)} />}
     </AddBlockLine>
   );
+  // Esc closes the open layer first, and only with none open does it deselect. A layer closed this way leaves the block selected.
+  const closeOrDeselect = () => {
+    if (!layer) return select(null);
+    setLayer(null);
+    return false as const;
+  };
   const frame = (id: number | "header", name: string, node: ReactNode, line: ReactNode, columns?: Columns) => (
     <BlockFrame
       key={id}
       selected={selected === id}
+      after={line}
       label={name}
       {...columns}
       onSelect={() => select(id)}
-      onDeselect={() => (layer ? setLayer(null) : select(null))}
+      onDeselect={closeOrDeselect}
       onResize={(next) => typeof id === "number" && setColumns(id, next)}
       onMove={move}
       onDragStart={() => {}}
@@ -196,15 +203,17 @@ function EditPage({ stressed = false, start = null, kit = true }: Props) {
       onDragEnd={() => {}}
     >
       {node}
-      {line}
     </BlockFrame>
   );
 
   // The preset the image sits on: the one it was drawn with, or the one its columns match, or none for a custom span.
   const matching = (Object.keys(PRESETS) as ImageSize[]).find((key) => chosen?.columns?.start === 1 && chosen.columns.span === PRESETS[key]) ?? "";
   const size = chosen?.columns ? matching : chosen?.size;
+  // The page's edit root: the kit holds no layer state and there is no global key listener, so this element routes Esc from any
+  // canvas stop (a "+", another block's frame, a control inside a block) to the open layer, as the bar does from its controls.
+  // A key that a layer, the bar or a frame already used has stopped before it gets here.
   return (
-    <>
+    <div onKeyDown={(event) => event.key === "Escape" && layer && setLayer(null)}>
       {kit && (
         <FloatingBar
           mode={chosen?.type === "Image" ? "image" : selected === null ? "page" : "block"}
@@ -233,7 +242,7 @@ function EditPage({ stressed = false, start = null, kit = true }: Props) {
           {items.map((item, index) => (kit ? frame(item.id, item.type, item.node, picker(item.id, index), item.columns) : <Fragment key={item.id}>{item.node}</Fragment>))}
         </article>
       </main>
-    </>
+    </div>
   );
 }
 
@@ -290,12 +299,19 @@ const called = (name: string) => (el: Element) => el.getAttribute("aria-label") 
 export const KeyboardOnly: Story = {
   play: async ({ canvas, canvasElement, userEvent }: PlayContext) => {
     await loadAllImages(canvasElement);
+    // Tab follows the page: from the bar's last control, the header's frame, the "+" under it, the next block's frame, its "+",
+    // then a block's frame ahead of the link inside it.
+    canvas.getByRole("button", { name: "Publish" }).focus();
+    const stops: string[] = [];
+    for (let step = 0; step < 6; step++) {
+      await userEvent.tab();
+      stops.push(document.activeElement!.getAttribute("aria-label") ?? document.activeElement!.textContent!);
+    }
+    await expect(stops).toEqual(["Case study header", "Add block", "Section heading", "Add block", "Text", "link"]);
     await tabTo(userEvent, (el) => el.getAttribute("aria-label") === "Image");
     await expect(document.activeElement).toBe(canvasElement.querySelectorAll(".editor-pick")[3]);
-    await expect(document.activeElement).toHaveAttribute("aria-pressed", "false");
     await userEvent.keyboard("{Enter}");
     await expect(canvas.getByRole("group", { name: "Image tools" })).toBeVisible();
-    await expect(document.activeElement).toHaveAttribute("aria-pressed", "true");
     await expect(canvas.getByText("Image selected")).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
     await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
@@ -309,6 +325,37 @@ export const KeyboardOnly: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
     await expect(canvas.getByText("Unpublished changes")).toBeVisible();
+  },
+};
+
+// Esc with the settings popover open, from the canvas: from the selected block's frame, from another block's frame, from a "+"
+// and from a control inside a block. Each closes the popover alone, the block stays selected, and focus is on Settings
+// for the frame's own Esc and for the popover's own return (the one that opened it).
+export const SettingsEscCanvas: Story = {
+  args: { start: "first" },
+  play: async ({ canvas, canvasElement, userEvent }: PlayContext) => {
+    const settings = canvas.getByRole("button", { name: "Settings" });
+    const picks = canvasElement.querySelectorAll<HTMLElement>(".editor-pick");
+    const attempt = async (from: HTMLElement) => {
+      await userEvent.click(settings);
+      await expect(canvas.getByRole("dialog")).toBeVisible();
+      from.focus();
+      await userEvent.keyboard("{Escape}");
+      await expect(canvas.queryByRole("dialog")).toBeNull();
+      await expect(canvas.getByRole("group", { name: "Block tools" })).toBeVisible();
+    };
+    await attempt(picks[1]);
+    await expect(settings).toHaveFocus();
+    await attempt(canvas.getAllByRole("button", { name: "Add block" })[0]);
+    await expect(settings).toHaveFocus();
+    await attempt(picks[3]);
+    await attempt(canvasElement.querySelector<HTMLElement>(".rich-text a")!);
+    if (WIDE()) {
+      await attempt(canvas.getAllByRole("button", { name: "Resize left edge" })[0]);
+      await expect(settings).toHaveFocus();
+      await attempt(canvas.getByRole("button", { name: "Move block" }));
+      await expect(settings).toHaveFocus();
+    }
   },
 };
 
@@ -395,7 +442,7 @@ export const LayoutUnchanged: Story = {
         return [box.left - origin.left, box.top - origin.top, box.width, box.height].map((n) => Math.round(n * 100) / 100);
       });
     };
-    const [kit, without] = [boxes(main, "article > .editor-block > :first-child"), boxes(bare, "article > *")];
+    const [kit, without] = [boxes(main, "article > .editor-block > .editor-pick + *"), boxes(bare, "article > *")];
     plain.unmount();
     host.remove();
     await expect(kit).toHaveLength(15);

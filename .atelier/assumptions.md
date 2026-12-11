@@ -29,8 +29,8 @@
 - Verdict:
 
 ## A5
-- Choice: Resolved by criterion 52 on the revise pass. BlockFrame draws a button (`editor-pick`) over the block's box, a Tab stop ahead of the points, named by a new optional `label` prop (default "Block"). Enter or Space (the browser's click) selects; an always-mounted status reads "<label> selected". Esc on the frame, a point or the handle calls a new optional `onDeselect` and puts focus back on the button. It takes no pointer events, and the pointer still selects by pressing the block.
-- Why: Criterion 52. The button is a toggle (`aria-pressed`), so it reads as pressed once the block is selected. A page with 15 blocks now has 15 more Tab stops, which the criterion asks for.
+- Choice: Resolved by criterion 52 on the revise pass. BlockFrame draws a button (`editor-pick`) over the block's box, a Tab stop ahead of the points, named by a new optional `label` prop (default "Block"). Enter or Space (the browser's click) selects; an always-mounted status reads "<label> selected". Esc on the frame, a point or the handle calls a new optional `onDeselect` and puts focus back on the button. It takes no pointer events, and the pointer still selects by pressing the block. Pass 3: the button is drawn before the block in the DOM (the block is the wrapper's second element, and CSS reads `.editor-pick + *` where it read `:first-child`), and the add line goes in a new optional `after` prop, drawn after the handle and points. So Tab reads the page in order: frame, what is inside the block, handle and points, the "+", the next frame. No positive tabindex. The button has no `aria-pressed`: a second press does nothing, so the "<label> selected" status line carries the state.
+- Why: Criterion 52. A page with 15 blocks now has 15 more Tab stops, which the criterion asks for.
 - Kind: unspecified
 - Where: components/editor/BlockFrame.tsx
 - Verdict:
@@ -141,14 +141,14 @@
 - Verdict:
 
 ## A21
-- Choice: In the whole-page story the frame's Esc is layer-aware: with a layer open it closes the layer and leaves the block selected, otherwise it deselects. Focus then goes to the frame, not to the Settings button, because the frame's Esc cannot know which button opened the layer. (The bar's Esc, from a bar control, does return focus to Settings.) Only the block's frame and the page menu or popover can hold focus when the popover is open, so this is the one case.
-- Why: Criterion 52 and 7: Esc closes the top layer only.
+- Choice: Reworked on pass 3. The kit's `onDeselect` may return `false` ("I closed a layer, the block stays selected"). BlockFrame then keeps its hands off focus, and the popover's own return-focus puts it on the Settings button. Any other return deselects and focus goes to the frame. THIS IS THE PARENT'S JOB, and the cms lane must do it when it mounts the kit: the kit holds no layer state and there is no global key listener, so (1) the parent's `onDeselect` must close the open layer first and return false, and (2) the parent's edit root element needs one `onKeyDown` that sends Esc to the open layer when focus sits on any other canvas stop (a "+", another block's frame, a control inside a block). The whole-page story does both: `closeOrDeselect`, and one `onKeyDown` on a `div` around the page (not on document or window). Keys a layer, the bar or a frame has already used are stopped before they reach it.
+- Why: Criterion 52 and 53 and the SPEC's "Esc closes the top layer only". A layer closing a block's focus-return would otherwise land on the frame, not on Settings.
 - Kind: unspecified
 - Where: stories/EditPage.stories.tsx
 - Verdict:
 
 ## A22
-- Choice: From the frame to the bar by keyboard is Shift+Tab through every earlier stop in the whole-page story, since the bar comes first in the page order. The KeyboardOnly play does it with a bounded loop of Tab presses (150 at most). No shortcut key was added: the SPEC puts a global key listener out of scope.
+- Choice: Rechecked after the Tab order was fixed on pass 3. The bar is first in the page, so from the selected first Image the way back to the bar's Full is 13 Shift+Tab presses: 7 canvas stops (the "+" under the Text block, its link, its frame, the "+" under the heading, the heading's frame, the "+" under the header, the header's frame), then Done, Delete, Duplicate, Move down, Move up, Full. Forward from Publish, the first six stops are: Case study header, Add block, Section heading, Add block, Text, link. The KeyboardOnly play walks both with a bounded loop (150 presses at most). No shortcut key was added: the SPEC puts a global key listener out of scope.
 - Why: The Core task has to be doable by keyboard alone, and it is, but it is long on a page of 15 blocks. Needs the owner's eye.
 - Kind: unspecified
 - Where: stories/EditPage.stories.tsx
@@ -166,4 +166,11 @@
 - Why: Finding 9 of the Critic's list.
 - Kind: unspecified
 - Where: .atelier/renders/editor-kit-b/manifest.json
+- Verdict:
+
+## A25
+- Choice: The render plan gained one target each for the plays that had no run: HandleKeys, MoveWithHandle, EscapeAndClear, PickByPointer and EscapeClosesPopover, plus the new SettingsEscCanvas. Every story's play now has a run, and a clean manifest is its record (A24).
+- Why: The Critic's note that these plays were outside the plan.
+- Kind: unspecified
+- Where: .atelier/render-plan.json
 - Verdict:
