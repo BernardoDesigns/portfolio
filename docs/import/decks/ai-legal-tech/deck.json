@@ -1,0 +1,78 @@
+{
+  "v": 5,
+  "attachments": {},
+  "cover": "cover",
+  "createdOnFiles": {
+    "at": "2026-11-13T21:35:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "faces": {
+    "archivo": {
+      "family": "Archivo",
+      "href": "https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&display=swap"
+    },
+    "inter": {
+      "family": "Inter",
+      "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap"
+    }
+  },
+  "format": {
+    "shared": [
+      "project/deck.css"
+    ],
+    "v": 1
+  },
+  "lists": "css",
+  "order": [
+    "cover",
+    "eras",
+    "era1",
+    "before",
+    "challenge",
+    "process1",
+    "cara",
+    "community",
+    "keypassages",
+    "faster",
+    "growth",
+    "era2",
+    "challenge2",
+    "process2",
+    "risks",
+    "context",
+    "redlines",
+    "outcome2",
+    "thenvsnow",
+    "close",
+    "future"
+  ],
+  "sections": {
+    "s1": {
+      "description": "Opening: designing legal tech while AI grew up",
+      "start": "cover"
+    },
+    "s2": {
+      "description": "Era 01, pre-LLM: Casetext, ML and data science",
+      "start": "era1"
+    },
+    "s3": {
+      "description": "Casetext results and the acquisition handoff",
+      "start": "faster"
+    },
+    "s4": {
+      "before": null,
+      "description": "Era 02, post-LLM: Cicero AI contract review",
+      "start": "era2"
+    },
+    "s5": {
+      "description": "Close: what changed between eras and what stayed put",
+      "start": "thenvsnow"
+    },
+    "s6": {
+      "description": "Looking ahead: where AI in legal tech goes next",
+      "start": "future"
+    }
+  },
+  "title": "AI In Legal Tech"
+}

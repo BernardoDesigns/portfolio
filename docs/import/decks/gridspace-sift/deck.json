@@ -1,0 +1,23 @@
+{
+  "v": 4,
+  "createdOnFiles": {"v": 1, "at": "2026-11-09T15:55:00Z"},
+  "lists": "css",
+  "title": "Gridspace Sift Case Study",
+  "cover": "cover",
+  "order": ["cover", "before", "principles", "shift", "dashboard", "negcall", "intercept", "config", "metric", "trends", "trenddetail", "negatives", "numbers", "close"],
+  "sections": {
+    "s1": {"description": "Opening: a crystal ball for call centers", "start": "cover"},
+    "s2": {"description": "The problem: issues only became visible after they spread", "start": "before"},
+    "s3": {"description": "The approach: four principles and a shift that came from observation", "start": "principles"},
+    "s4": {"description": "Seeing it live: dashboard, negative calls and call intercept", "start": "dashboard"},
+    "s5": {"description": "Making it yours: configuration and speech metrics", "start": "config"},
+    "s6": {"description": "Finding the why: trends, trend details and turning negatives around", "start": "trends"},
+    "s7": {"description": "Results: the USAA pilot numbers", "start": "numbers"},
+    "s8": {"description": "Close: staying ahead of the fire", "start": "close"}
+  },
+  "faces": {
+    "archivo": {"family": "Archivo", "href": "https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&display=swap"},
+    "inter": {"family": "Inter", "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap"}
+  },
+  "designSystems": []
+}
