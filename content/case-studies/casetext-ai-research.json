@@ -1,0 +1,736 @@
+{
+  "schemaVersion": 1,
+  "slug": "casetext-ai-research",
+  "updatedAt": "2026-12-11T12:00:00Z",
+  "root": {
+    "props": {
+      "title": "From Hours To Minutes",
+      "client": "Casetext",
+      "role": "Founding Director of Design",
+      "year": 2016,
+      "summary": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "How pairing AI with a platform experience built for attorneys made legal research 3x faster, and helped a startup outpace Westlaw and LexisNexis on the way to a $650M acquisition."
+              }
+            ]
+          }
+        ]
+      },
+      "cover": {
+        "src": "/media/casetext-ai-research/9ccc68a9b3af31565e8a14b9.webp",
+        "alt": "A Casetext case opinion with its key passages highlighted and related secondary sources beside it",
+        "width": 2560,
+        "height": 1600
+      },
+      "tags": [
+        "AI",
+        "Legal tech",
+        "Product design"
+      ],
+      "order": 1,
+      "hidden": false,
+      "seo": {
+        "title": "Casetext: from hours to minutes",
+        "description": "How pairing AI with a research experience built for attorneys made legal research 3x faster at Casetext, on the way to a $650M acquisition by Thomson Reuters.",
+        "ogImage": null
+      }
+    }
+  },
+  "content": [
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-1",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "During my time in legal tech the meaning of \"AI\" kept changing. Casetext was AI legal research back when AI meant machine learning and data science."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "We called it AI anyway. It sounded better in the pitch deck, and to be fair, the citation graphs were pretty smart. No chatbots, no prompts. Just models that discovered cases and found the passages courts cite most."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The models were only half of it. The other half was making the experience good enough that attorneys would trust it with their reputations."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-1",
+        "title": "Trusted tools that felt like relics",
+        "eyebrow": "The status quo"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-2",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Westlaw and LexisNexis were the duopoly. They were outdated, hard to use and expensive, but they still owned the market because the legal community trusted them."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Our competitor research on both showed how dense they were. Finding a case meant digging through layers of menus, filters and workarounds. Tabs and dropdowns piled up into cognitive overload and longer sessions. Every answer lived three menus deep, and attorneys had learned the hacks just to get by."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-2",
+        "title": "Four things stood between attorneys and a better tool",
+        "eyebrow": "The challenge"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-3",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "orderedList",
+              "content": [
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Discovering.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " Research took so long it felt like searching for a needle in a haystack."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Understanding.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " Poor hierarchy and typography made dense opinions hard to read and navigate."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Staying focused.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " Research sessions sprawled across dozens of tabs that quickly became unmanageable."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Earning trust.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " Reputations were on the line, so attorneys were slow to bring a new tool into their workflow."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Finding and reading were the core research problems. Trust sat underneath all of it. Attorneys put their reputations on every brief, so a new tool had to prove itself before anyone would rely on it. The rest of this story follows the same order: help them find, help them read, keep them focused, and earn their trust."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-3",
+        "title": "Getting close to how attorneys actually research",
+        "eyebrow": "The process"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-4",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "For context on scale: I was the only designer for a long stretch, then hired our second designer while we were raising our next round. So the process had to be lean."
+                }
+              ]
+            },
+            {
+              "type": "bulletList",
+              "content": [
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Listen.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " Research started with 1:1 conversations with attorneys. We had a lot of institutional legal knowledge on the team and access to big law firms, so we could get in front of real users quickly."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Shadow.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " I sat in on product walkthroughs of Westlaw and Lexis, took screenshots and watched how attorneys actually moved through their research, taking notes the whole way."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Iterate.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " I worked directly with leadership and engineering. Short loops: design it, put it in front of attorneys, learn, adjust."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-4",
+        "title": "The first \"AI\" assistant",
+        "eyebrow": "Discovering · CARA"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-5",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Upload a brief, memo or any legal document and CARA finds the relevant cases it doesn't cite. Drop in a rough draft and see what you missed, before opposing counsel does."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "CARA was the hook. Instead of asking attorneys to learn a new search language, we let them start from the document they already had, with no LLM. Citation analysis and ML ranking did the heavy lifting."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Attorneys don't want a black box. The model does the first pass, but they keep control of the scope with filters that actually make sense. CARA narrows the scope, then search and filtering let attorneys shortcut the rest as they build their position."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-5",
+        "title": "Find the needle in the haystack",
+        "eyebrow": "Understanding"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-6",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Once CARA surfaces the cases, the legal community helps attorneys understand them. Attorneys can page through CARA's results in place, with summaries from subsequent cases, expert commentary and secondary sources adding multiple lenses of context. From there, winning arguments get drafted in LegalPad."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Community was the trust lever. Attorneys trust other attorneys, so putting expert commentary right next to the case helped earn trust in the platform itself."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-6",
+        "title": "Document outline on hover",
+        "eyebrow": "Understanding"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-1",
+        "image": {
+          "src": "/media/casetext-ai-research/a5be72c6c29e6e004ac47eac.webp",
+          "alt": "Document outline appearing on hover beside a case opinion",
+          "width": 2560,
+          "height": 1600
+        },
+        "size": "wide"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-7",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Opinions can run dozens of pages, so knowing where you are matters. The outline only shows up when you reach for it, then gets out of the way. Attorneys stay in context and can jump to any section without losing their spot."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-7",
+        "title": "Key passages",
+        "eyebrow": "Designing for trust"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-2",
+        "image": {
+          "src": "/media/casetext-ai-research/9ccc68a9b3af31565e8a14b9.webp",
+          "alt": "Highlighted key passages revealing related secondary sources",
+          "width": 2560,
+          "height": 1600
+        },
+        "size": "wide"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-8",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Data science found the passages other courts and sources cite most, and the UI highlights them right in the opinion. Selecting a passage fetches the secondary sources relevant to that exact selection."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Today you'd ask an LLM to summarize the case. Back then the \"summary\" was the community's citation behavior, made visible."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "Video",
+      "props": {
+        "id": "vid-1",
+        "vimeoUrl": "https://vimeo.com/201476928",
+        "videoId": "201476928",
+        "mode": "player",
+        "poster": {
+          "src": "/media/casetext-ai-research/605468c67764132641495039.webp",
+          "width": 1280,
+          "height": 738
+        },
+        "aspect": 1.7778,
+        "caption": "Key Passages and the context panel in use."
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-8",
+        "title": "Deep links to secondary sources",
+        "eyebrow": "Earning trust"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-3",
+        "image": {
+          "src": "/media/casetext-ai-research/db286f28bb21f1a4f208b952.webp",
+          "alt": "A secondary source peek layered over the case page",
+          "width": 2560,
+          "height": 1600
+        },
+        "size": "wide"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-9",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Legacy tools sent every citation to a new tab, and attorneys ended up lost in a sea of them. Peeks let them dip into the most relevant part of a secondary source to see if it's worth reading, and judge its value in seconds. Deep links take them straight to that passage, and they never lose their place in the case."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The pattern across all of these is the same: the UI reacts to what you're doing instead of throwing modals and dropdowns at you, so attorneys stay focused on the document."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-9",
+        "title": "Research was faster on Casetext",
+        "eyebrow": "The results"
+      }
+    },
+    {
+      "type": "Metrics",
+      "props": {
+        "id": "met-1",
+        "items": [
+          {
+            "value": "3.18x",
+            "label": "More efficient, a 213% productivity increase"
+          },
+          {
+            "value": "14+ min",
+            "label": "Westlaw and LexisNexis"
+          },
+          {
+            "value": "4:40 min",
+            "label": "Casetext"
+          }
+        ]
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-10",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Same research task, two tools. That gap is what got attorneys to take the risk of switching."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-10",
+        "title": "Strong growth led to the next funding round",
+        "eyebrow": "Tracked metrics"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-4",
+        "image": {
+          "src": "/media/casetext-ai-research/125fc13e53f106dbb94af91d.png",
+          "alt": "Three charts. Monthly new users rising from about 38 thousand to about 92 thousand, Jan 2015 to Feb 2016. Traffic share: Casetext 57 percent, Fastcase 19, Bloomberg Law 11, Casemaker 8, Ravel Law 5. Community contributions rising from about 25 thousand to over 500 thousand, Sep 2015 to Feb 2016.",
+          "width": 2560,
+          "height": 766
+        },
+        "size": "wide"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-11",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Three signals that the bet was working. More attorneys were showing up, we were winning share from the other challengers, and the community was contributing content that made the product better for everyone. Design wasn't just making the product experience better, it was moving the business."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "Metrics",
+      "props": {
+        "id": "met-2",
+        "items": [
+          {
+            "value": "90K+",
+            "label": "New users, as trust in the platform grew across the industry"
+          },
+          {
+            "value": "57%",
+            "label": "Traffic share, making Casetext a leader in legal AI"
+          },
+          {
+            "value": "$650M",
+            "label": "Acquisition by Thomson Reuters in 2023"
+          }
+        ]
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-11",
+        "title": "The technology behind CoCounsel",
+        "eyebrow": "The outcome"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-12",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Thomson Reuters acquired Casetext in 2023 for $650M, and CARA plus LLMs became the foundation of CoCounsel. The incumbents ended up buying the challenger."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "I like ending here because it closes the loop. We started out making Westlaw look like a relic, and Westlaw's parent company ended up buying us for the tech."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "zones": {}
+}
