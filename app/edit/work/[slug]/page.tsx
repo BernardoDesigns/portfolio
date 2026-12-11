@@ -29,8 +29,8 @@ async function Loaded({ params }: Pick<PageProps<"/edit/work/[slug]">, "params">
         iframe={process.env.WALK !== "1"}
         // Vercel sets the production domain on every deployment, previews too. Locally, this server's own page.
         liveUrl={`${process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : ""}/work/${slug}`}
-        // The same list the proxy uses, so the exit never lands on a 404.
-        exitTo={getPublicCaseStudy(slug) ? `/work/${slug}` : "/edit"}
+        // The same list the proxy uses, so the exit never lands on a 404. Home is /edit's public side.
+        exitTo={getPublicCaseStudy(slug) ? `/work/${slug}` : "/"}
       />
     </>
   );

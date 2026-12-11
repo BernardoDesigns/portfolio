@@ -1,0 +1,144 @@
+"use server";
+
+import { requireEditor } from "../auth/gate";
+import { CURRENT_SCHEMA_VERSION } from "../content/migrations";
+import { mediaIn } from "../content/publish-checks";
+import { ContentError, type DraftDoc } from "../content/schema";
+import { DraftConflictError, getStores, isSlug, PublishConflictError } from "../stores";
+import { isProtected, slugify, uniqueSlug } from "./slugs";
+
+/** to: where the editor goes next, with a full load. error: words for the layer slot. */
+export type StudyResult = { ok: true; to: string } | { ok: false; error: string };
+/** changed: the published file isn't the one this draft began from; delete again with anyway to remove it as it is. */
+export type DeleteResult = StudyResult | { ok: false; changed: true };
+
+const NOT_A_STUDY: StudyResult = { ok: false, error: "That isn't a case study." };
+const words = (error: unknown) => (error instanceof Error ? error.message : String(error));
+/** A stored file that can't be parsed, as opposed to storage that didn't answer. */
+const unreadable = (error: unknown) => error instanceof ContentError || error instanceof SyntaxError;
+
+/**
+ * Saves make(slug) as a new draft under the first slug from base that no published or draft study has. ifAbsent, so
+ * two at once can't land on the same slug: the loser takes the next one. before(slug) runs first (a copy's media).
+ */
+async function saveNew(base: string, make: (slug: string) => DraftDoc, before?: (slug: string) => Promise<void>) {
+  const { drafts, published } = getStores();
+  const [slugs, drafted] = await Promise.all([published.list(), drafts.list()]);
+  const taken = new Set([...slugs, ...drafted.map((d) => d.slug)]);
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const slug = uniqueSlug(base, taken);
+    await before?.(slug);
+    try {
+      await drafts.save(slug, make(slug), { ifAbsent: true });
+      return slug;
+    } catch (error) {
+      if (!(error instanceof DraftConflictError)) throw error;
+      taken.add(slug);
+    }
+  }
+  throw new Error("No free slug after five tries.");
+}
+
+const EMPTY_IMAGE = { src: "", alt: "", width: 1, height: 1 };
+const EMPTY_DOC = { type: "doc" as const, content: [{ type: "paragraph" as const }] };
+
+/** A hidden draft with the header fields and one empty text block. Nothing reaches GitHub until Publish. */
+export async function createStudy(title: string): Promise<StudyResult> {
+  await requireEditor();
+  const name = typeof title === "string" ? title.trim() : "";
+  if (!name) return { ok: false, error: "Give it a title first." };
+  const slug = await saveNew(slugify(name), (slug) => ({
+    schemaVersion: CURRENT_SCHEMA_VERSION,
+    slug,
+    updatedAt: new Date().toISOString(),
+    root: {
+      props: {
+        title: name,
+        client: "",
+        role: "",
+        year: new Date().getFullYear(),
+        summary: EMPTY_DOC,
+        cover: EMPTY_IMAGE,
+        tags: [],
+        order: 0,
+        hidden: true,
+        seo: { title: "", description: "", ogImage: null },
+      },
+    },
+    content: [{ type: "RichText", props: { id: "text-1", doc: EMPTY_DOC } }],
+    zones: {},
+  }));
+  return { ok: true, to: `/edit/work/${slug}` };
+}
+
+/**
+ * Copies the study as the editor shows it (its draft, else the published page) to <slug>-copy: a hidden draft titled
+ * "Copy of …", its images copied to the new slug so they still show. Every image is read before anything is written.
+ */
+export async function duplicateStudy(slug: string): Promise<StudyResult> {
+  await requireEditor();
+  if (!isSlug(slug)) return NOT_A_STUDY;
+  const { drafts, media, published } = getStores();
+  // An unreadable draft: the editor shows the published page, so that's what's copied. Storage that doesn't answer
+  // throws, rather than quietly copying an older version.
+  const draft = await drafts.load(slug).catch((error: unknown) => {
+    if (unreadable(error)) return null;
+    throw error;
+  });
+  const source = draft?.doc ?? (await published.read(slug))?.doc;
+  if (!source) return { ok: false, error: "There's nothing saved to copy yet." };
+  const images = await Promise.all(
+    mediaIn(slug, source).map(async (name) => [name, (await media.get(slug, name)) ?? (await published.readMedia(slug, name))] as const),
+  );
+  const missing = images.find(([, bytes]) => !bytes);
+  if (missing) return { ok: false, error: `Couldn't copy the image /media/${slug}/${missing[0]}, so nothing was copied.` };
+  const to = await saveNew(
+    `${slug}-copy`,
+    (copy) => {
+      const doc: DraftDoc = JSON.parse(JSON.stringify(source).replaceAll(`"/media/${slug}/`, `"/media/${copy}/`));
+      delete doc.baseSha;
+      const props = { ...doc.root.props, title: `Copy of ${source.root.props.title}`, hidden: true };
+      return { ...doc, slug: copy, updatedAt: new Date().toISOString(), root: { props } };
+    },
+    async (copy) => {
+      for (const [name, bytes] of images) await media.put(copy, name, bytes!);
+    },
+  );
+  return { ok: true, to: `/edit/work/${to}` };
+}
+
+/**
+ * Deletes the study. Published: one commit removes its JSON and public/media/<slug>/, guarded like publish: baseSha is
+ * the published sha this tab's draft began from, and a different one answers changed, unless anyway (the person saw
+ * that and chose to delete what's there now). Then the draft, and its uploaded media. The commit goes first, so a
+ * failure there leaves everything as it was.
+ */
+export async function deleteStudy(slug: string, baseSha: string | null, anyway = false): Promise<DeleteResult> {
+  await requireEditor();
+  if (!isSlug(slug)) return NOT_A_STUDY;
+  const { drafts, media, published } = getStores();
+  try {
+    const page = await published.read(slug).catch((error: unknown) => {
+      if (unreadable(error)) throw new Error("the published file can't be read. Fix or remove it in GitHub.");
+      throw error;
+    });
+    if (page) {
+      if (isProtected(slug)) return { ok: false, error: "Sample case studies stay put: the tests read them." };
+      if (!anyway && page.sha !== baseSha) return { ok: false, changed: true };
+      await published.remove(slug, page.sha);
+    }
+    try {
+      await drafts.delete(slug);
+    } catch (error) {
+      const said = words(error);
+      return { ok: false, error: page ? `It's off the site, but its draft is still here (${said}). Delete again to clear it.` : `Couldn't delete the draft: ${said}` };
+    }
+  } catch (error) {
+    // The file moved between the read and the commit: as good as changed.
+    if (error instanceof PublishConflictError) return { ok: false, changed: true };
+    return { ok: false, error: `Couldn't delete it: ${words(error)}` };
+  }
+  // The study is gone either way; images left in private storage are only tidied up.
+  await media.clear(slug).catch((error: unknown) => console.error(`delete ${slug}: media not cleared: ${words(error)}`));
+  return { ok: true, to: "/edit" };
+}

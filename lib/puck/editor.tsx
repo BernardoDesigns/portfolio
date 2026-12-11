@@ -5,13 +5,14 @@ import "@puckeditor/core/no-external.css";
 import { createContext, use, useEffect, useRef, useState, type ReactNode } from "react";
 import { saveStatus, VIEWPORTS, type PublishPhase } from "../edit/bar-state";
 import { buildStatus, discardDraft, publishDraft, saveDraft } from "../edit/actions";
-import { createAutosave, type Status } from "../edit/autosave";
+import { deleteStudy, duplicateStudy } from "../edit/studies";
+import { createAutosave, NO_ANSWER, type Status } from "../edit/autosave";
 import { pollBuild, type BuildLine } from "../edit/build-poll";
 import { isEditKey, isMac } from "../shortcut/edit-shortcut";
 import { Chrome } from "./chrome";
 import type { EditorData } from "./editor-data";
 import { editorConfig } from "./config";
-import { EditorLayer, KEEP_MINE, type Discard, type Publish } from "./layer";
+import { EditorLayer, KEEP_MINE, type Discard, type PageNote, type Publish } from "./layer";
 import { MediaSlug, withMediaFields } from "./media-fields";
 
 const config = withMediaFields(editorConfig);
@@ -63,7 +64,7 @@ type Props = {
   iframe: boolean;
   /** The public page on the production domain, linked once a publish is live. */
   liveUrl: string;
-  /** Where Cmd/Ctrl+Shift+E goes: the public page, or /edit if the public can't see this study. */
+  /** Where Cmd/Ctrl+Shift+E and Exit go: the public page, or the home page if the public can't see this study. */
   exitTo: string;
 };
 
@@ -74,7 +75,8 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   const [publish, setPublish] = useState<Publish>(null);
   const [canvas, setCanvas] = useState<Document>();
   const [menu, setMenu] = useState(false);
-  const [{ autosave, rebase }] = useState(() => {
+  const [note, setNote] = useState<PageNote>(null);
+  const [{ autosave, rebase, sha }] = useState(() => {
     // The sha each save records: the loaded one, then each publish's new one.
     let sha = baseSha;
     const autosave = createAutosave(data, etag, (d, e, force) => saveDraft(slug, d, e, force, sha), setStatus);
@@ -88,7 +90,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       if (draftLeft) autosave.restamp();
       else autosave.forget();
     };
-    return { autosave, rebase };
+    return { autosave, rebase, sha: () => sha };
   });
   // Published from this tab: the loaded draft is gone, and only a new save makes another.
   const [draftGone, setDraftGone] = useState(false);
@@ -98,8 +100,8 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   useEffect(() => () => stopBuild.current(), []);
   const busy = useRef(false);
   useEffect(() => {
-    busy.current = publish === "publishing" || discard === "deleting";
-  }, [publish, discard]);
+    busy.current = publish === "publishing" || discard === "deleting" || note === "duplicating" || note === "deleting";
+  }, [publish, discard, note]);
 
   /**
    * Publishes what's stored, so whatever is on screen is saved first: a save already running is waited out, then the
@@ -156,13 +158,45 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
     autosave.start();
   }
 
-  /** Cmd/Ctrl+Shift+E, and Esc in page mode, land here. */
-  const leave = useRef(() => {});
+  /**
+   * Copies what's on screen, so it's saved first, as for publish. The copy opens in the editor, by a full load. Nothing
+   * is published.
+   */
+  async function runDuplicate() {
+    setNote("duplicating");
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    await autosave.save();
+    await autosave.save();
+    if (autosave.unsaved()) return setNote({ error: "The latest changes aren't saved yet, so nothing was copied. Save, then duplicate again." });
+    const result = await duplicateStudy(slug).catch(() => ({ ok: false, error: `Couldn't copy it: ${NO_ANSWER}` }) as const);
+    if (!result.ok) return setNote({ error: result.error });
+    // Edits made while it copied are this study's: saved before leaving, as Exit does, or the tab stays and says so.
+    await autosave.save();
+    await autosave.save();
+    if (autosave.unsaved()) return setNote({ error: "The copy is made (it's in All case studies), but the latest changes here aren't saved yet. Save, then open it." });
+    location.assign(result.to);
+  }
+
+  /**
+   * Deletes the whole study. Autosave stops first, so no save can bring the draft back after it; it starts again only
+   * if nothing was deleted. anyway: after "The published version changed since this draft began".
+   */
+  async function runDelete(anyway = false) {
+    setNote("deleting");
+    await autosave.stop();
+    const result = await deleteStudy(slug, sha(), anyway).catch(() => ({ ok: false, error: `Couldn't delete it: ${NO_ANSWER}` }) as const);
+    if (result.ok) return location.assign(result.to);
+    setNote("changed" in result ? "changed" : { error: result.error });
+    autosave.start();
+  }
+
+  /** Cmd/Ctrl+Shift+E, Esc in page mode, and the menu's Exit and All case studies land here. */
+  const leave = useRef((to?: string) => void to);
 
   useEffect(() => {
     const mac = isMac();
     /** Leaves edit mode once what's on screen is saved. A save that fails stays here and the bar says so. */
-    const exit = async () => {
+    const exit = async (to = exitTo) => {
       // Mid-publish or mid-discard autosave is stopped, so leaving would skip that answer: the key is ignored then.
       if (busy.current) return;
       await new Promise((resolve) => setTimeout(resolve, 250));
@@ -170,9 +204,9 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       await autosave.save();
       await autosave.save();
       // Again: a publish started while this waited.
-      if (!autosave.unsaved() && !busy.current) location.assign(exitTo);
+      if (!autosave.unsaved() && !busy.current) location.assign(to);
     };
-    leave.current = () => void exit();
+    leave.current = (to) => void exit(to);
     onKey = (e) => {
       if (isEditKey(e, mac)) {
         e.preventDefault();
@@ -191,7 +225,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   const choosing = status.kind === "conflict" || (status.kind === "error" && status.conflict);
   // A failed "Keep mine" leaves the conflict open, so the choice stays under the bar. The Page menu shows in page mode
   // only, which the chrome knows: in a block or a field it isn't the page's, and its button is gone.
-  const layer = (pageMode: boolean) => (
+  const layer = (pageMode: boolean, title: string) => (
     <EditorLayer
       status={status}
       publish={publish}
@@ -202,6 +236,8 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       menu={menu && pageMode}
       drafted={drafted}
       slug={slug}
+      title={title}
+      note={note}
       on={{
         reload: () => location.reload(),
         keepMine: () => void autosave.save(true),
@@ -214,6 +250,21 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
         cancelDiscard: () => setDiscard("idle"),
         dismiss: () => setPublish(null),
         closeMenu: () => setMenu(false),
+        closeNote: () => setNote(null),
+        // Never two at once: a delete under a running publish could see no published file, then the publish lands.
+        deleteStudy: (anyway) => {
+          setMenu(false);
+          if (busy.current) return;
+          void runDelete(anyway);
+        },
+        // Each item closes the menu; its answer, if any, takes the slot.
+        item: (item) => {
+          setMenu(false);
+          if (busy.current && item !== "history" && item !== "settings") return;
+          if (item === "history" || item === "settings") return setNote(item);
+          if (item === "duplicate") return void runDuplicate();
+          leave.current(item === "all" ? "/edit" : undefined);
+        },
       }}
     />
   );
@@ -246,7 +297,12 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
             onRetry={() => (choosing ? document.getElementById(KEEP_MINE)?.focus() : void autosave.save())}
             onExit={() => leave.current()}
             pageOpen={menu}
-            onPage={() => setMenu((open) => !open)}
+            // While a publish, copy or delete runs, the menu stays shut: its answer is on its way.
+            onPage={() => {
+              if (busy.current) return;
+              setNote((shown) => (shown === "duplicating" || shown === "deleting" ? shown : null));
+              setMenu((open) => !open);
+            }}
             layer={layer}
           />
         </Puck>

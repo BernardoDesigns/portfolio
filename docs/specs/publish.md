@@ -24,7 +24,7 @@ Split on size (estimate ~330 counted lines; C7a ran +22% after Critic fixes, whi
    - Any edit clears a finished answer, so "Ready" never sits above a draft that has changed since.
    - The button sits outside the `role="status"` region; only the answer is announced.
 3. **Header status:** "Published" when there's no draft, "Unpublished changes" when there is one (readable or not, including a study never published).
-4. **`getStores` split** (carry from C3). `getPublishedStore` needs GitHub variables only; `getDraftStores` (drafts, media) needs Blob only. `getStores` is both, for the editor, and still names every missing variable at once. The public draft preview and the media routes use `getDraftStores`. Blob is connected to Preview and Development only, so on Production a draft read fails up front with "Drafts live on Preview deployments, not Production." Public pages read the repo at build and touch neither.
+4. **`getStores` split** (carry from C3). `getPublishedStore` needs GitHub variables only; `getDraftStores` (drafts, media) needs Blob only. `getStores` is both, for the editor, and still names every missing variable at once. The public draft preview and the media routes use `getDraftStores`. Blob is connected to Production, Preview and Development (amended Dec 11: the editor opens on the live site), so a draft read fails up front only when the Blob variables are missing, and the error names them. Public pages read the repo at build and touch neither.
 5. **`baseSha` on drafts.** An optional top-level `baseSha` (40 hex) in the draft schema; the publish schema refuses one, so it can never reach a published file. Types follow: `CaseStudy` has no `baseSha`, `DraftDoc` adds it. C8b commits the `doc` a passing check returns, never `draft.doc`.
    - `loadForEditing` hands the editor a `baseSha`: the draft's own, the published file's sha when opened from the published page, null when never published.
    - The editor sends it with every save; null stores none.
@@ -33,7 +33,7 @@ Split on size (estimate ~330 counted lines; C7a ran +22% after Critic fixes, whi
 ## C8b scope
 
 1. **Auth** (`lib/stores/github-app.ts`). The GitHub App `bernardo-portfolio-publish` (App 6155573, installation 191384047) is installed on `BernardoDesigns/portfolio` only, with Contents read & write (Metadata read-only is forced by GitHub) and no webhook.
-   - Env: `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY` (Sensitive) on Preview + Development now, Production at launch.
+   - Env: `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY` (Sensitive) on Production, Preview and Development (amended Dec 11: the editor opens on the live site, so Production publishes).
    - The App signs its own RS256 JWT (backdated 60 s, 10 min life) and exchanges it for an installation token narrowed to this one repo and Contents (read or write, below).
    - **Every publish mints its own fresh token with Contents write, never cached.** Reads get a separate Contents-read token, reused per server instance until 5 minutes before it expires, so no read ever holds a write token.
    - The key is parsed once and never appears in an error, a log or a commit. A bad key says only "GITHUB_APP_PRIVATE_KEY isn't a PEM private key". Escaped `\n` newlines are accepted.

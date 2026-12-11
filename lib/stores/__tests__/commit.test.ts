@@ -84,7 +84,10 @@ function fakeRepo(files: Record<string, Buffer>) {
     if (method === "POST" && p === "git/blobs") return Response.json({ sha: addBlob(Buffer.from(body.content, "base64")) });
     if (method === "POST" && p === "git/trees") {
       const tree = new Map(trees.get(body.base_tree)!);
-      for (const entry of body.tree) tree.set(entry.path, entry.content !== undefined ? addBlob(Buffer.from(entry.content)) : entry.sha);
+      for (const entry of body.tree) {
+        if (entry.sha === null) tree.delete(entry.path);
+        else tree.set(entry.path, entry.content !== undefined ? addBlob(Buffer.from(entry.content)) : entry.sha);
+      }
       const t = id();
       trees.set(t, tree);
       return Response.json({ sha: t });
@@ -366,5 +369,31 @@ describe("GitHub App installation tokens", () => {
     const refused = (async () => new Response("bad", { status: 401, statusText: "Unauthorized" })) as unknown as typeof fetch;
     const failed = await installationTokens(config, refused)().catch((e: Error) => e);
     expect(String(failed)).toBe("Error: GitHub App token: 401 Unauthorized");
+  });
+});
+
+describe("GitHub remove", () => {
+  let repo: ReturnType<typeof fakeRepo>["repo"];
+  let store: PublishedStore;
+  beforeEach(() => {
+    const fake = fakeRepo({ ...published(), "content/case-studies/other.json": Buffer.from("{}") });
+    repo = fake.repo;
+    store = githubPublishedStore({ owner: "o", repo: "r", branch: "main", token: async () => "t" }, fake.fetcher);
+  });
+
+  it("reads a published image, then deletes the JSON and its media in one commit", async () => {
+    expect(String(await store.readMedia(SLUG, OLD))).toBe(`image ${OLD}`);
+    expect(await store.readMedia(SLUG, NEW)).toBeNull();
+    const { commit } = await store.remove(SLUG, PUBLISHED_SHA);
+    expect(commit).toBe(repo.head);
+    expect(repo.message()).toBe(`delete: ${SLUG}`);
+    expect([...repo.files().keys()]).toEqual(["content/case-studies/other.json"]);
+  });
+
+  it("stops when the file isn't the one the editor began from, even if main moves first", async () => {
+    await expect(store.remove(SLUG, "f".repeat(40))).rejects.toThrow(PublishConflictError);
+    repo.beforeUpdate = () => repo.push({ [FILE]: Buffer.from("{}") });
+    await expect(store.remove(SLUG, PUBLISHED_SHA)).rejects.toThrow(PublishConflictError);
+    expect(repo.file(FILE)).toBeDefined();
   });
 });

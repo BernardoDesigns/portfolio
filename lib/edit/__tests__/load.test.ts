@@ -90,15 +90,21 @@ describe("loadForEditing", () => {
 });
 
 describe("listForEditing", () => {
-  it("lists published and draft-only case studies once each, marking drafts", async () => {
+  it("lists each study once, with the title and hidden it opens with, and where it stands", async () => {
     await stores!.drafts.save("sample-draft", fixture);
-    await stores!.drafts.save("sample-field-notes", published);
+    const hidden = { ...published, root: { props: { ...published.root.props, title: "Draft title", hidden: true } } };
+    await stores!.drafts.save("sample-field-notes", hidden);
     // Only the samples: real case studies come and go in content/.
     expect((await listForEditing(stores)).filter(({ slug }) => slug.startsWith("sample-"))).toEqual([
-      { slug: "sample-clinic-scheduling", draft: false },
-      { slug: "sample-draft", draft: true },
-      { slug: "sample-field-notes", draft: true },
+      { slug: "sample-clinic-scheduling", title: "Sample: Rethinking clinic scheduling", hidden: false, status: "Published" },
+      { slug: "sample-draft", title: "Sample: A case study still being written", hidden: false, status: "Draft" },
+      { slug: "sample-field-notes", title: "Draft title", hidden: true, status: "Unpublished changes" },
     ]);
+  });
+
+  it("lists a study it can't read by its slug, rather than failing the whole list", async () => {
+    vi.spyOn(stores!.published, "read").mockRejectedValue(new Error("GitHub contents: not a readable file"));
+    expect((await listForEditing(stores)).find(({ slug }) => slug === "sample-field-notes")).toMatchObject({ title: "sample-field-notes", hidden: false, status: "Published" });
   });
 
   it("sends a signed-out visitor to sign-in", async () => {

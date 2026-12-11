@@ -47,6 +47,10 @@ export interface PublishedStore {
   commit(commit: Commit): Promise<{ sha: string; commit: string }>;
   /** How the production build of a commit is going. */
   build(commit: string): Promise<BuildState>;
+  /** A published image's bytes, from public/media/<slug>/: what a duplicate copies. */
+  readMedia(slug: string, name: string): Promise<Buffer | null>;
+  /** Deletes the JSON and public/media/<slug>/ as one commit, if the file is still at expect's sha. */
+  remove(slug: string, expect: string): Promise<{ commit: string }>;
 }
 
 export type BuildState = "building" | "live" | "failed";
@@ -81,6 +85,8 @@ export function checkCommit({ slug, doc, media }: Commit): string {
 export interface MediaStore {
   put(slug: string, name: string, bytes: Buffer): Promise<void>;
   get(slug: string, name: string): Promise<Buffer | null>;
+  /** Deletes every file under media/<slug>/. */
+  clear(slug: string): Promise<void>;
 }
 
 /** A media file's name as lib/media makes it, and nothing else, so no name can walk out of its folder. */

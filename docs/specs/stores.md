@@ -18,7 +18,7 @@ cms lane. Light ceremony: contract tests as proof, a code-only Critic, no screen
    - A GitHub 404 on one file means "not published". A 404 on the folder means a wrong owner, repo, branch or token, and it throws.
 3. **Contract tests.** One suite runs against both fakes. The same suite runs against the real adapters when `STORE_CONTRACT=remote` is set by hand, and is skipped otherwise.
 4. **`.env.example`** lists every variable with a comment. No secrets: only the public repo owner, name and branch are filled in.
-5. **Blob store.** A private store for project `portfolio`, linked to Preview and Development only. It needs a logged-in Vercel CLI or the dashboard (see the PR).
+5. **Blob store.** A private store for project `portfolio`, linked to Preview and Development only (amended Dec 11: Production too, since the editor opens on the live site). It needs a logged-in Vercel CLI or the dashboard (see the PR).
 6. **Proxy on Vercel (carried from PR 7).** `proxy.ts` reads `content/` with `fs` at runtime. Checked on this PR's preview (Dec 10), through Vercel's share link because the preview is behind Vercel Authentication:
    - A fresh bad slug was rejected by proxy (`x-matched-path: /404`), and a real slug rendered. So `fs` works in proxy on Vercel, and no build-time slug list is needed.
    - The 404 page came back with HTTP **200**, not 404 (raw curl, `x-matched-path: /404`). Vercel serves the prerendered `/404` as a static file with 200, where `next start` gives 404. Fixed here: the rewrite now sets `status: 404`. Re-checked on the preview after the push.
@@ -33,7 +33,7 @@ Estimate about 300 counted lines × 1.0. Tests, the spec and e2e don't count. Ha
 
 ## Remote run (Dec 10)
 
-Store `portfolio-drafts`: private, iad1, OIDC, connected to Preview and Development only. `STORE_CONTRACT=remote` against real Blob and real GitHub: 53 pass, 1 skipped (the bad-file case needs a fixture). The first run caught two things the fakes couldn't, both fixed:
+Store `portfolio-drafts`: private, iad1, OIDC, connected to Preview and Development only at the time (Production since Dec 11). `STORE_CONTRACT=remote` against real Blob and real GitHub: 53 pass, 1 skipped (the bad-file case needs a fixture). The first run caught two things the fakes couldn't, both fixed:
 
 - `get` returns the weak etag `W/"…"` for the same blob `put` called `"…"`. `load` strips the `W/`.
 - `ifMatch` on a missing key comes back as a plain `BlobError` ("The specified key does not exist."), not `BlobNotFoundError`. It's mapped to a conflict now.

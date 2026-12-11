@@ -1,10 +1,13 @@
-import type { ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { PageMenu, type PageMenuItem } from "../../components/editor/PageMenu";
 import type { PublishResult } from "../edit/actions";
 import { NO_ANSWER, type Status } from "../edit/autosave";
 import type { BuildLine } from "../edit/build-poll";
 import { onEscape } from "../../components/editor/keys";
 
 export type Discard = "idle" | "confirm" | "deleting" | "conflict" | "error";
+/** What a Page menu item left in the slot: a plain line, work under way, a delete's question, or words on a failure. */
+export type PageNote = null | "history" | "settings" | "duplicating" | "deleting" | "changed" | { error: string };
 export type Publish = PublishResult | { ok: false; unsaved: true } | { ok: false; error: true } | "publishing" | null;
 
 export type LayerProps = {
@@ -18,6 +21,9 @@ export type LayerProps = {
   menu: boolean;
   drafted: boolean;
   slug: string;
+  /** The study's title as it stands, for the delete question. */
+  title: string;
+  note: PageNote;
   on: {
     reload: () => void;
     keepMine: () => void;
@@ -27,14 +33,27 @@ export type LayerProps = {
     cancelDiscard: () => void;
     dismiss: () => void;
     closeMenu: () => void;
+    item: (item: PageMenuItem) => void;
+    deleteStudy: (anyway?: boolean) => void;
+    closeNote: () => void;
   };
 };
 
-const Btn = ({ children, onClick, id, autoFocus }: { children: ReactNode; onClick: () => void; id?: string; autoFocus?: boolean }) => (
-  <button type="button" className="editor-btn" onClick={onClick} id={id} autoFocus={autoFocus}>
-    {children}
-  </button>
-);
+/**
+ * autoFocus in an effect, not the attribute: a menu closing in the same render hands focus back to whatever opened it
+ * (the canvas, often) in its cleanup, after the attribute has already run.
+ */
+function Btn({ children, onClick, id, autoFocus }: { children: ReactNode; onClick: () => void; id?: string; autoFocus?: boolean }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (autoFocus) ref.current?.focus();
+  }, [autoFocus]);
+  return (
+    <button ref={ref} type="button" className="editor-btn" onClick={onClick} id={id}>
+      {children}
+    </button>
+  );
+}
 
 /**
  * The bar's child slot. Trouble is an alert, news a status. Esc inside a layer stays in it (the kit's onEscape stops
@@ -54,7 +73,7 @@ export const KEEP_MINE = "keep-mine";
  * (the discard flow, the Page menu), then what a publish said, then passive trouble the bar already flags. The wording
  * is the editor's from before the bar.
  */
-export function EditorLayer({ status, publish, build, discard, unreadable, liveUrl, menu, drafted, slug, on }: LayerProps): ReactNode {
+export function EditorLayer({ status, publish, build, discard, unreadable, liveUrl, menu, drafted, slug, title, note, on }: LayerProps): ReactNode {
   if (status.kind === "conflict" || (status.kind === "error" && status.conflict)) {
     return (
       <Layer alert>
@@ -89,12 +108,25 @@ export function EditorLayer({ status, publish, build, discard, unreadable, liveU
     );
   }
 
-  // A stopgap until the kit's PageMenu (part 2): the two page actions the old controls held.
-  if (menu) {
+  if (menu) return <Menu title={title} drafted={drafted} slug={slug} on={on} />;
+  if (note === "duplicating") return <Layer>Copying the case study…</Layer>;
+  if (note === "deleting") return <Layer>Deleting the case study…</Layer>;
+  if (note === "changed") {
     return (
-      <Layer onEscape={on.closeMenu}>
-        <a className="editor-btn" href={`/api/edit/preview?slug=${slug}`} target="_blank" rel="noreferrer">Preview</a> (shows the last save){" "}
-        {drafted ? <Btn onClick={on.confirmDiscard}>Discard draft</Btn> : null}
+      <Layer key="delete-changed" alert onEscape={on.closeNote}>
+        The published version changed since this draft began. Delete anyway removes what&apos;s on the site now.{" "}
+        <Btn onClick={() => on.deleteStudy(true)}>Delete anyway</Btn> <Btn onClick={on.closeNote} autoFocus>Cancel</Btn>
+      </Layer>
+    );
+  }
+  if (note) {
+    const line =
+      note === "history" ? "Undo and redo cover this session. Past versions come after launch."
+      : note === "settings" ? "Slug, hidden and order move here in the next step."
+      : note.error;
+    return (
+      <Layer key="page-note" alert={typeof note === "object"} onEscape={on.closeNote}>
+        {line} <Btn onClick={on.closeNote} autoFocus>Done</Btn>
       </Layer>
     );
   }
@@ -164,4 +196,53 @@ export function EditorLayer({ status, publish, build, discard, unreadable, liveU
     );
   }
   return null;
+}
+
+/**
+ * The kit's PageMenu, then Preview and Discard draft, which it doesn't have yet (asked of the site lane). They sit in
+ * their own group, outside the menu's role. The menu closes on Tab; forward Tab goes on to them instead.
+ */
+function Menu({ title, drafted, slug, on }: Pick<LayerProps, "title" | "drafted" | "slug" | "on">) {
+  const forward = useRef(false);
+  // Both hang in the slot under the bar, where the kit's CSS puts every layer: the group goes 8px below the menu,
+  // which swaps in place for its delete question, so its height is followed.
+  const wrap = useRef<HTMLDivElement>(null);
+  const [below, setBelow] = useState(0);
+  useLayoutEffect(() => {
+    const el = wrap.current!;
+    const measure = () => setBelow((el.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0);
+    const sizes = new ResizeObserver(measure);
+    const watch = () => {
+      measure(); // before paint, so the group never draws over the menu
+      sizes.disconnect();
+      if (el.firstElementChild) sizes.observe(el.firstElementChild);
+    };
+    const swaps = new MutationObserver(watch);
+    swaps.observe(el, { childList: true });
+    watch();
+    return () => (sizes.disconnect(), swaps.disconnect());
+  }, []);
+  return (
+    <div
+      ref={wrap}
+      onKeyDownCapture={(event) => (forward.current = event.key === "Tab" && !event.shiftKey)}
+      // Nothing stays open behind the person: focus leaving both closes the menu. Checked once focus has settled, since
+      // the menu swapping in place for its question drops focus for a moment.
+      // The kit's menu hands focus back to its opener as it closes: put it back where the person moved it.
+      onBlur={() =>
+        setTimeout(() => {
+          const moved = document.activeElement as HTMLElement | null;
+          if (!wrap.current || wrap.current.contains(moved)) return;
+          on.closeMenu();
+          requestAnimationFrame(() => moved?.focus());
+        })
+      }
+    >
+      <PageMenu title={title} onAction={on.item} onDelete={() => on.deleteStudy()} onClose={() => (forward.current ? undefined : on.closeMenu())} />
+      <div role="group" aria-label="Draft" className="editor-layer editor-surface" style={{ top: `calc(100% + ${below + 16}px)` }} onKeyDown={onEscape(on.closeMenu)}>
+        <a className="editor-btn" href={`/api/edit/preview?slug=${slug}`} target="_blank" rel="noreferrer">Preview</a> (shows the last save){" "}
+        {drafted ? <Btn onClick={on.confirmDiscard}>Discard draft</Btn> : null}
+      </div>
+    </div>
+  );
 }

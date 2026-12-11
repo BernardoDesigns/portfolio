@@ -11,6 +11,7 @@ import { Metrics } from "../../../components/blocks/Metrics";
 import { Quote } from "../../../components/blocks/Quote";
 import { Spacer } from "../../../components/blocks/Spacer";
 import { parseCaseStudy, type BlockProps, type BlockType, type CaseStudy } from "../../content/schema";
+import { puckConfig } from "../config";
 
 // Class attributes are the site lane's styling hooks (S5 on); these tests check structure only.
 const html = <P extends object>(component: FunctionComponent<P>, props: P) =>
@@ -57,6 +58,17 @@ describe("the bare blocks", () => {
     expect(html(Metrics, { id: "m", items })).toBe(
       "<dl><div><dt>Double bookings</dt><dd>0</dd></div><div><dt>To reschedule</dt><dd>2 min</dd></div></dl>",
     );
+  });
+
+  it("Metrics in the config puts the method footnote under the list, bare, and nothing when there's none", () => {
+    const render = puckConfig.components.Metrics.render as unknown as FunctionComponent<BlockProps<"Metrics">>;
+    const items = [{ value: "0", label: "Double bookings" }];
+    const list = "<dl><div><dt>Double bookings</dt><dd>0</dd></div></dl>";
+    expect(html(render, { id: "m", items, method: "Measured over 6 weeks." })).toBe(
+      `${list}<p><small>Measured over 6 weeks.</small></p>`,
+    );
+    expect(html(render, { id: "m", items })).toBe(list);
+    expect(html(render, { id: "m", items, method: "" })).toBe(list);
   });
 
   it("Divider is an hr and Spacer an aria-hidden div, whatever the size", () => {

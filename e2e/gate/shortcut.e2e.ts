@@ -74,8 +74,8 @@ test("a hidden study: signed out it shows nothing behind the dialog, signed in â
   await shortcut(page);
   await expect(page).toHaveURL(`/edit/work/${HIDDEN}`);
 
-  // It isn't public, so leaving goes to the edit list.
+  // It isn't public, so leaving goes home (the edit list's public side), never to its 404.
   await editorReady(page);
   await shortcut(page);
-  await expect(page).toHaveURL("/edit");
+  await expect(page).toHaveURL("/");
 });

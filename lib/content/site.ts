@@ -1,0 +1,56 @@
+import fs from "node:fs";
+import path from "node:path";
+import { cache } from "react";
+import { z } from "zod";
+import { listPublicSlugs } from "./repo";
+import { ContentError, mediaSrc } from "./schema";
+
+/** One clip in the home hero's reel. `studySlug`, when set, is the public case study the clip links to. */
+const clip = (publicSlugs: readonly string[]) =>
+  z.strictObject({
+    src: mediaSrc,
+    poster: mediaSrc,
+    alt: z.string().trim().min(1, { error: "is required" }),
+    studySlug: z
+      .string()
+      .refine((slug) => publicSlugs.includes(slug), { error: "must be the slug of a public case study" })
+      .optional(),
+  });
+
+const siteSettings = (publicSlugs: readonly string[]) =>
+  z.strictObject({
+    schemaVersion: z.literal(1),
+    /** In the order the hero plays them. May be empty. */
+    reel: z.array(clip(publicSlugs)),
+  });
+
+/** Site-wide settings, published in content/site.json. */
+export type SiteSettings = z.infer<ReturnType<typeof siteSettings>>;
+export type ReelClip = SiteSettings["reel"][number];
+
+/** Validates site settings. Throws a ContentError with one line per problem, each prefixed with the source. */
+export function parseSiteSettings(raw: unknown, options: { source: string; publicSlugs: readonly string[] }): SiteSettings {
+  const result = siteSettings(options.publicSlugs).safeParse(raw);
+  if (result.success) return result.data;
+  const lines = result.error.issues.map((issue) => {
+    const field = issue.path.map((key) => (typeof key === "number" ? `[${key}]` : `.${String(key)}`)).join("").slice(1);
+    return `${options.source} ${field || "(document)"}${/^(is|must) /.test(issue.message) ? " " : ": "}${issue.message}`;
+  });
+  throw new ContentError(lines.join("\n"));
+}
+
+/**
+ * The site settings, read from the repo at build time. Never fetched client-side. A bad file throws, so it fails the
+ * build rather than a page. The path stays static, so the server trace takes content/site.json alone. Cached per
+ * request, so a layout and the hero calling it both read the studies once.
+ */
+export const getSiteSettings = cache((): SiteSettings => {
+  const text = fs.readFileSync(path.join(process.cwd(), "content", "site.json"), "utf8");
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch (error) {
+    throw new ContentError(`site.json: not valid JSON (${(error as Error).message})`);
+  }
+  return parseSiteSettings(raw, { source: "site.json", publicSlugs: listPublicSlugs() });
+});
