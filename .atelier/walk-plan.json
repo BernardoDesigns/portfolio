@@ -1,6 +1,7 @@
 {
-  "slug": "blocks-2",
+  "slug": "sign-in-dialog",
   "baseUrl": "http://localhost:6006",
-  "start": "/iframe.html?id=blocks-beforeafter--slider-start&viewMode=story",
-  "task": "Compare the old entry screen with the new one, then leave only the new one showing."
+  "start": "/iframe.html?id=editor-signindialog--sign-in-wrong-password&viewMode=story",
+  "task": "Try to start editing with the password \"wrong\", then read what it tells you.",
+  "doneWhen": { "all": ["That password is wrong."] }
 }

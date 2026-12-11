@@ -1,42 +1,24 @@
 {
   "baseUrl": "http://localhost:6006",
-  "slug": "blocks-2",
+  "slug": "sign-in-dialog",
   "targets": [
-    { "state": "default", "url": "/iframe.html?id=blocks-quote--default&viewMode=story" },
-    { "state": "hover", "url": "/iframe.html?id=blocks-video--hover&viewMode=story", "scale": 2 },
-    { "state": "focus", "url": "/iframe.html?id=blocks-video--focus&viewMode=story", "scale": 2 },
-    { "state": "player-facade", "url": "/iframe.html?id=blocks-video--default&viewMode=story", "scale": 2,
-      "motion": { "shots": [{ "theme": "light", "bp": "sm" }],
-        "transitions": [{ "name": "play-swap", "trigger": [{ "click": ".video-box .btn" }], "windowMs": 1000 }] } },
-    { "state": "video-play-keeps-box", "url": "/iframe.html?id=blocks-video--play-keeps-the-box&viewMode=story" },
-    { "state": "loop-waiting", "url": "/iframe.html?id=blocks-video--loop-waiting&viewMode=story", "scale": 2 },
-    { "state": "loop-playing", "url": "/iframe.html?id=blocks-video--loop-playing&viewMode=story", "scale": 2 },
-    { "state": "loop-paused", "url": "/iframe.html?id=blocks-video--loop-paused&viewMode=story", "scale": 2 },
-    { "state": "reduced-motion", "url": "/iframe.html?id=blocks-video--reduced-motion&viewMode=story" },
-    { "state": "longest-string", "url": "/iframe.html?id=blocks-video--longest-string&viewMode=story" },
-    { "state": "missing-optional-fields", "url": "/iframe.html?id=blocks-video--missing-optional-fields&viewMode=story" },
-    { "state": "slider-start", "url": "/iframe.html?id=blocks-beforeafter--slider-start&viewMode=story",
-      "motion": { "shots": [{ "theme": "light", "bp": "sm" }],
-        "transitions": [
-          { "name": "drag-divider", "trigger": { "drag": ".ba-box input" } },
-          { "name": "key-divider", "trigger": [{ "press": [".ba-box input", "ArrowRight"] }] }
-        ] } },
-    { "state": "ba-hover", "url": "/iframe.html?id=blocks-beforeafter--hover&viewMode=story" },
-    { "state": "ba-focus", "url": "/iframe.html?id=blocks-beforeafter--focus&viewMode=story" },
-    { "state": "slider-at-0", "url": "/iframe.html?id=blocks-beforeafter--slider-at-0&viewMode=story" },
-    { "state": "slider-at-100", "url": "/iframe.html?id=blocks-beforeafter--slider-at-100&viewMode=story" },
-    { "state": "ba-keys-move-the-divider", "url": "/iframe.html?id=blocks-beforeafter--keys-move-the-divider&viewMode=story" },
-    { "state": "ba-one-label-empty", "url": "/iframe.html?id=blocks-beforeafter--one-label-empty&viewMode=story" },
-    { "state": "ba-both-labels-empty", "url": "/iframe.html?id=blocks-beforeafter--both-labels-empty&viewMode=story" },
-    { "state": "ba-longest-string", "url": "/iframe.html?id=blocks-beforeafter--longest-string&viewMode=story" },
-    { "state": "ba-mismatched-shapes", "url": "/iframe.html?id=blocks-beforeafter--mismatched-shapes&viewMode=story" },
-    { "state": "quote-with-element-values", "url": "/iframe.html?id=blocks-quote--element-values&viewMode=story" },
-    { "state": "quote-missing-optional-fields", "url": "/iframe.html?id=blocks-quote--missing-optional-fields&viewMode=story" },
-    { "state": "quote-attribution-only", "url": "/iframe.html?id=blocks-quote--attribution-only&viewMode=story" },
-    { "state": "quote-role-only", "url": "/iframe.html?id=blocks-quote--role-only&viewMode=story" },
-    { "state": "work-list-separator", "url": "/iframe.html?id=work-list--default&viewMode=story" },
-    { "state": "work-list-longest-string", "url": "/iframe.html?id=work-list--longest-string&viewMode=story" },
-    { "state": "full-case-study", "url": "/iframe.html?id=blocks-casestudy--full&viewMode=story" },
-    { "state": "case-study-longest-string", "url": "/iframe.html?id=blocks-casestudy--longest-string&viewMode=story" }
+    { "state": "default", "url": "/iframe.html?id=editor-signindialog--default&viewMode=story" },
+    { "state": "hover", "url": "/iframe.html?id=editor-signindialog--hover&viewMode=story" },
+    { "state": "focus", "url": "/iframe.html?id=editor-signindialog--focus&viewMode=story" },
+    { "state": "disabled", "url": "/iframe.html?id=editor-signindialog--disabled&viewMode=story" },
+    { "state": "dismiss", "url": "/iframe.html?id=editor-signindialog--dismiss&viewMode=story" },
+    { "state": "waiting", "url": "/iframe.html?id=editor-signindialog--waiting&viewMode=story" },
+    { "state": "error", "url": "/iframe.html?id=editor-signindialog--error-state&viewMode=story", "scale": 2 },
+    { "state": "long-error", "url": "/iframe.html?id=editor-signindialog--long-error&viewMode=story", "scale": 2 },
+    {
+      "state": "sign-in-wrong-password",
+      "url": "/iframe.html?id=editor-signindialog--sign-in-wrong-password&viewMode=story",
+      "scale": 2,
+      "setup": [
+        { "fill": ["input[name=password]", "wrong"] },
+        { "click": "button[type=submit]" },
+        { "wait": 2000 }
+      ]
+    }
   ]
 }

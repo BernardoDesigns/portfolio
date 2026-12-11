@@ -2,7 +2,7 @@
 
 ## Next
 
-S6 (blocks part 2) is wrapped. The next site ticket is Bernardo's to name, and he starts it in the site window. The cms window can now make Quote's attribution and role inline fields in `lib/puck/config.tsx`.
+S9 (the editor kit) is in build, split into three PRs: A1 the key helpers and SignInDialog, A2 FloatingBar and PageMenu, B BlockFrame, AddBlockLine, BlockPicker and SettingsPopover. The specs are `docs/specs/editor-kit-a1.md`, `-a2.md` and `-b.md`. A1 is wrapped and waits on Bernardo's hand check and review. Next is the A2 build in the site window, then B. The cms window can now make Quote's attribution and role inline fields in `lib/puck/config.tsx`.
 
 ## Owed
 
@@ -13,6 +13,7 @@ S6 (blocks part 2) is wrapped. The next site ticket is Bernardo's to name, and h
 - The page that first mounts the theme switch owes pulling its pill flush with the right edge of the content width: the pill sits 5px inside its 44px hit area.
 - The C10 import owes a look at ragged gallery rows and unequal cell widths with real screenshots, which the gap-on-seam geometry forces.
 - The grain ticket owes the real tile: the stand-in noise stays until Bernardo sends the sketchbook scan.
+- S9 A1 owes Bernardo's hand check in Storybook, a keyboard pass through the sign-in dialog with Esc returning focus to the opener. S9 A2 owes the arrow-key helper, moved out of A1, and the full Editor chrome section in `docs/direction.md`.
 
 ## Decisions
 
@@ -25,16 +26,15 @@ S6 (blocks part 2) is wrapped. The next site ticket is Bernardo's to name, and h
 - 2026-12-10: The `dark` class in the Storybook preview stays as a documented harness shim. The render harness cannot check `data-theme`, and nothing in `app/`, `components/` or `stories/` may read the class.
 - 2026-12-10: The social row ships three links (GitHub, LinkedIn, email) from `app/(site)/site-config.ts` and renders any number. The X glyph is drawn and stays out of the config until Bernardo says it comes back.
 - 2026-12-10: The direction's Ink line gained the button's 1px outline and the button's and icon link's fill under pointer.
-- 2026-12-10: Index row numbers and titles are `clamp(36px, 6vw, 96px)`, from round 1.
 - 2026-12-10: A transition the harness cannot film on Storybook is marked not filmable in its SPEC and gets an Owed line here naming where it will be filmed.
 - 2026-12-10: Case study text never runs wider than 30 type sizes (about 75 characters), because the 7-column reading column held 85 at 1280. Images keep the seams.
 - 2026-12-10: Gallery gaps are centered on seams, so cells in a row are unequal by half a gap. Ragged rows are left for the C10 screenshot check.
-- 2026-12-10: Inline code inside reading text follows its paragraph at 0.9em and may pass 16px; the direction's mono limits say so.
-- 2026-12-10: Every slab heading has line height 0.9, so wrapped lines do not touch. The mast stays at 0.82.
 - 2026-12-10: Text selected on the case study header wall shows on a ground fill with foreground type.
-- 2026-12-10: An ordered-list number shares its item's first baseline through a grid with baseline alignment, not a tuned offset.
-- 2026-12-11: Bernardo's hand check passed for S6: the slider drag and keys, and the loop video in and out of view.
+- 2026-12-11: The editor is the page plus one floating bar that changes with what is selected, with no Puck sidebars, tabs or field panel. The kit in `components/editor/` is presentational, with no Puck or `lib/` imports, no portal and no new dependency, and the cms lane wires it.
+- 2026-12-11: A split SPEC is one spec file per PR, with the agreed criteria moved over word for word. Spec files land in their own PR and the build PRs stack on it, so specs stay out of the size count.
+- 2026-12-11: The sign-in dialog keeps its 40 percent Ink veil, its button filled at rest and its waiting button at 40 percent, as in the sketch, and the direction's Ink line lists all three. Its ⌘ and ⇧ marks are drawn glyphs, because the Latin mono file has neither.
 
 ## Splits
 
 - None split, one PR each, counted lines against estimate: S3 about 183 against 357 (hard stop 400), S4 about 257 against 261 (hard stop 400), S5 part 1 about 57 against 88 (stop line 350), S6 about 141 against 155 (stop line 350).
+- S9 split into three PRs on a specs PR, decided 2026-12-11 after the first pass counted 422 for the first slice: A1 the key helpers and SignInDialog, about 128 against 110; A2 FloatingBar and PageMenu, estimated about 320; B BlockFrame, AddBlockLine, BlockPicker and SettingsPopover, estimated about 290. Stop line 350 each.

@@ -22,7 +22,8 @@ const root = path.resolve(__dirname, "../..");
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
 const css = read("app/globals.css");
 // Everything this build added to the stylesheet starts at this marker.
-const section = css.slice(css.indexOf("/* ==== Case study blocks"));
+// The blocks section runs to the editor kit's marker, which the stylesheet carries after it.
+const section = css.slice(css.indexOf("/* ==== Case study blocks"), css.indexOf("/* ==== Editor kit"));
 const squash = (value: string) => value.replace(/\s+/g, " ");
 // Every rule whose selector is exactly this one, joined, with the whitespace squashed.
 const rule = (selector: string) =>
