@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { FloatingBar } from "../../components/editor/FloatingBar";
 import { PageMenu } from "../../components/editor/PageMenu";
 import { SignInDialog } from "../../components/editor/SignInDialog";
-import { arrowFocus, onEscape, trapTab } from "../../components/editor/keys";
+import { onEscape } from "../../components/editor/keys";
 
 // Tells React that act() wraps the renders in the DOM tests below.
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -114,47 +114,6 @@ describe("key helpers", () => {
     onEscape(close)({ key: "Escape", stopPropagation: stop } as never);
     expect(close).toHaveBeenCalledTimes(1);
     expect(stop).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe("arrow keys", () => {
-  // The focus moves among stand-ins for the items; the document is only asked which one has it.
-  const press = (key: string, at: number) => {
-    const items = [0, 1, 2].map(() => ({ focus: vi.fn() }));
-    vi.stubGlobal("document", { activeElement: items[at] });
-    const event = { key, currentTarget: { querySelectorAll: () => items }, preventDefault: vi.fn() };
-    arrowFocus(event as never, "[role=menuitem]");
-    vi.unstubAllGlobals();
-    return { focused: items.findIndex((item) => item.focus.mock.calls.length), prevented: event.preventDefault.mock.calls.length };
-  };
-
-  it("moves down and up, wrapping at the ends, and jumps with Home and End", () => {
-    expect(press("ArrowDown", 0).focused).toBe(1);
-    expect(press("ArrowDown", 2).focused).toBe(0);
-    expect(press("ArrowUp", 1).focused).toBe(0);
-    expect(press("ArrowUp", 0).focused).toBe(2);
-    expect(press("Home", 2).focused).toBe(0);
-    expect(press("End", 0).focused).toBe(2);
-  });
-
-  it("leaves every other key alone", () => {
-    expect(press("a", 0)).toEqual({ focused: -1, prevented: 0 });
-  });
-
-  it("keeps Tab and Shift+Tab inside the items, wrapping both ways", () => {
-    const tab = (at: number, shiftKey: boolean, key = "Tab") => {
-      const items = [0, 1].map(() => ({ focus: vi.fn() }));
-      vi.stubGlobal("document", { activeElement: items[at] });
-      const event = { key, shiftKey, currentTarget: { querySelectorAll: () => items }, preventDefault: vi.fn() };
-      trapTab(event as never);
-      vi.unstubAllGlobals();
-      return { focused: items.findIndex((item) => item.focus.mock.calls.length), prevented: event.preventDefault.mock.calls.length };
-    };
-    expect(tab(0, false)).toEqual({ focused: 1, prevented: 1 });
-    expect(tab(1, false).focused).toBe(0);
-    expect(tab(0, true).focused).toBe(1);
-    expect(tab(1, true).focused).toBe(0);
-    expect(tab(0, false, "a")).toEqual({ focused: -1, prevented: 0 });
   });
 });
 
@@ -417,6 +376,23 @@ describe("page menu in a DOM", () => {
     expect(document.activeElement).toBe(items[0]);
   });
 
+  it("leaves every other key alone, and leaves Enter and Space to the browser to press the item", () => {
+    const { box, press, find } = mount();
+    const first = document.activeElement;
+    for (const key of ["a", "Enter", " "]) {
+      expect(press(key)).toBe(true);
+      expect(document.activeElement).toBe(first);
+    }
+    // In the question too: only Tab is held there.
+    act(() => find("Delete case study…").click());
+    const keep = find("Keep it");
+    for (const key of ["a", "Enter", " "]) {
+      expect(press(key)).toBe(true);
+      expect(document.activeElement).toBe(keep);
+    }
+    expect(box.querySelector('[role="alertdialog"]')).not.toBeNull();
+  });
+
   it("fires an item's callback when it is pressed", () => {
     const { find, onAction } = mount();
     act(() => find("History").click());
@@ -475,6 +451,58 @@ describe("page menu in a DOM", () => {
     back();
     expect(onClose).not.toHaveBeenCalled();
     expect(onDelete).not.toHaveBeenCalled();
+  });
+});
+
+// The real bar with the real menu as its child, as a parent would hold them: Esc goes to the open menu first.
+describe("page menu in the floating bar, in a DOM", () => {
+  it("sends Esc to the menu and not the bar, then to the bar's exit when nothing is open", () => {
+    class Watch {
+      observe() {}
+      disconnect() {}
+    }
+    vi.stubGlobal("ResizeObserver", Watch);
+    const [onExit, onClose] = [vi.fn(), vi.fn()];
+    function Host() {
+      const [open, setOpen] = useState(false);
+      const close = () => {
+        onClose();
+        setOpen(false);
+      };
+      const onAction = (action: string) => action === "page" && setOpen((was) => !was);
+      const menuChild = open && createElement(PageMenu, { title: "Atlas", onAction: noop, onDelete: noop, onClose: close });
+      return createElement(FloatingBar, { mode: "page", pageOpen: open, onAction, onDone: noop, onExit }, menuChild);
+    }
+    const box = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(box);
+    act(() => root.render(createElement(Host)));
+    const button = (name: string) => [...box.querySelectorAll("button")].find((b) => b.textContent === name)!;
+    const esc = () => act(() => void document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    const open = () => {
+      button("Page").focus();
+      act(() => button("Page").click());
+    };
+
+    open();
+    expect(box.querySelector('[role="menu"]')).not.toBeNull();
+    esc();
+    expect(box.querySelector('[role="menu"]')).toBeNull();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onExit).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(button("Page"));
+
+    // With focus back on a bar control, Esc still closes the open menu through the bar and never exits.
+    open();
+    button("Publish").focus();
+    esc();
+    expect(box.querySelector('[role="menu"]')).toBeNull();
+    expect(onExit).not.toHaveBeenCalled();
+
+    esc();
+    expect(onExit).toHaveBeenCalledTimes(1);
+    act(() => root.unmount());
+    box.remove();
+    vi.unstubAllGlobals();
   });
 });
 

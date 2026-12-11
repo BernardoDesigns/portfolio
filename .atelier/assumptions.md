@@ -57,7 +57,7 @@
 - Verdict:
 
 ## A9
-- Choice: Story states for the menu piece: default is the bar at rest with the menu closed (the stateful story the walk starts on, Page opens the menu); page menu open, hover (the second item, under a real pointer from the harness), focus (an arrow key moves the keyboard ring onto it), active (Delete case study… held down: a real pointer on it from the harness, and the play presses it without letting go, so nothing fires), delete confirm and longest string (the 71-character title in the question, under the Not saved bar). Changed in pass 2: active was the menu back after Keep it, which repeated focus. The bar's controls have no look of their own for a press (no :active rule), so a held item shows what they show under a pointer, the two colors traded; the harness cannot hold a real button, and I added no :active style. Plays without a shot of their own: OpenFromBar, Keyboard, EscapeClosesMenu, TabClosesMenu, DeleteQuestionTab, DeleteFlow.
+- Choice: Story states for the menu piece: default is the bar at rest with the menu closed (the stateful story the walk starts on, Page opens the menu); page menu open, hover (the second item, under a real pointer from the harness), focus (an arrow key moves the keyboard ring onto it), active (Delete case study… held down: a real pointer on it from the harness, and the play presses it without letting go, so nothing fires), delete confirm and longest string (the 71-character title in the question, under the Not saved bar). Changed in pass 2: active was the menu back after Keep it, which repeated focus. Active is the held item, and its shot looks the same as Hover: the two colors traded, with the focus ring on it. No separate pressed look exists in the bar or the menu (no :active rule), and I invented none: whether a press should look different is the owner's design decision. The harness cannot hold a real button. Plays without a shot of their own: OpenFromBar, Keyboard, EscapeClosesMenu, TabClosesMenu, DeleteQuestionTab, DeleteFlow.
 - Why: The SPEC's States to cover has no definition of active for a menu; a pressed item has no style of its own.
 - Kind: unspecified
 - Where: stories/PageMenu.stories.tsx
@@ -78,7 +78,7 @@
 - Verdict:
 
 ## A12
-- Choice: Corrected in pass 2 (it said the palette places agree with the build; they did not). docs/direction.md gains one place on each palette line and nothing else: Poured grey "a bar or menu control's fill under the pointer", and on the Ink line "type on Publish's fill and on a bar or menu control's fill under the pointer". The menu's page-menu sentence and the Editor chrome lines are unchanged.
+- Choice: Corrected in pass 2 (it said the palette places agree with the build; they did not). docs/direction.md gains one place on each palette line and nothing else: Poured grey "a bar or menu control's fill under the pointer", and on the Ink line "type on Publish's fill and on a bar or menu control's fill under the pointer". Pass 3 adds two more words for the focus ring: Poured grey "the focus ring on the editor bar and its page menu" (was "the focus ring on the editor bar") and Ink "the focus ring on a bar or menu control that sits on Poured grey" (was "a bar control"). I read both lines against everything the menu and the question draw (Ink fill, Poured grey outline and divider, Poured grey type on Ink, the traded fill and its Ink type under the pointer, the ring in each of its two colors); nothing else was missing. The Editor chrome line "On the bar the focus ring is Poured grey..." still says "On the bar" and is not a palette line, so I left it for the owner. The menu's page-menu sentence and the other Editor chrome lines are unchanged.
 - Why: A hovered item trades the two colors, as the bar's controls already do on main and as the Editor chrome line asks; the palette had no place for it. Critique finding 1; the SPEC allows direction.md edits where the build and the direction disagree.
 - Kind: unspecified
 - Where: docs/direction.md
@@ -96,4 +96,18 @@
 - Why: Critique finding 3; the sm shots should show Page in view with the menu under it.
 - Kind: unspecified
 - Where: stories/PageMenu.stories.tsx
+- Verdict:
+
+## A15
+- Choice: At 375 the menu hangs from the bar's right edge, under the chevron and the status, and not under the Page button, which sits at the strip's left. That is the bar's own editor-layer slot (right: 0 on the bar wrapper), already on main from A2. I did not change it: the menu stays inside the viewport and under the bar in both themes. If the owner wants it under Page at narrow widths, the fix is in the bar's slot (its anchor), not in the menu.
+- Why: The owner rules on the bar's slot; this PR does not touch FloatingBar.tsx or the slot's rules.
+- Kind: unspecified
+- Where: app/globals.css (.editor-layer), components/editor/FloatingBar.tsx
+- Verdict:
+
+## A16
+- Choice: Pass 3 tests: the older arrow-key block that drove arrowFocus and trapTab with stand-in objects and a stubbed document is removed; the real-DOM block proves the same moves, and the two cases only the old block held (other keys left alone) moved into it, now also with Enter and Space left to the browser (happy-dom does not turn a key into a button press, so the key is checked to be free, not to fire). A new DOM test mounts the real FloatingBar with the real PageMenu as its child (ResizeObserver stubbed as a no-op, which happy-dom lacks) and proves Esc routing: the menu first, from the menu and from a bar control, and the bar's exit only when nothing is open.
+- Why: Critique findings 2 and the owner's list of behaviours without a run.
+- Kind: unspecified
+- Where: tests/site/editor-kit.test.ts
 - Verdict:
