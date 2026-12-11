@@ -6,8 +6,8 @@ A concrete elevation poured at poster scale, where block capitals carry the load
 
 ## Palette
 
-- #D8D7D1 Poured grey | only on: the page ground, the theme switch's track fill, the editor chrome's panel and bar grounds, the video button's fill, the before and after grip, and the 1px lines beside the handle's line, and type and icons that sit on an Ink fill (places given for the light theme).
-- #111110 Ink | only on: all other type, the social icons, the error icon, the theme switch's 1px pill outline and its moon, the button's 1px outline, the before and after handle's line and its grip's outline, the 6px slab rules, the slab fill under pointer or keyboard focus, the button's and icon link's fill under pointer, the sign-in dialog's backdrop veil at 40 percent opacity, the sign-in button's fill at rest, a disabled or waiting editor control at 40 percent opacity, the case study header wall, the activity facade's day label, the editor chrome's 1px panel dividers, its selected-section label and its save bar, the 2px focus and selection outlines, the activity windows at 22, 48, 74 or 100 percent opacity, the 1px outline at 25 percent opacity on every activity window, and the 13 formwork seams at 9 percent opacity (places given for the light theme).
+- #D8D7D1 Poured grey | only on: the page ground, the theme switch's track fill, the sign-in dialog's ground, the editor bar's 1px outline and its page menu's, their dividers and a pressed mark's 1px outline, the 1px line outside a block frame's outline, handle and points, Publish's full fill, the focus ring on the editor bar, the video button's fill, the before and after grip, and the 1px lines beside the handle's line, and type and icons that sit on an Ink fill (places given for the light theme).
+- #111110 Ink | only on: all other type, the social icons, the error icon, the theme switch's 1px pill outline and its moon, the button's 1px outline, the before and after handle's line and its grip's outline, the 6px slab rules, the slab fill under pointer or keyboard focus, the button's and icon link's fill under pointer, the sign-in dialog's backdrop veil at 40 percent opacity, the sign-in button's fill at rest, a disabled or waiting editor control at 40 percent opacity, the case study header wall, the activity facade's day label, the editor bar's fill and its page menu's, a block frame's 2px outline, drag handle and corner points, type on Publish's fill, the focus ring on a bar control that sits on Poured grey, the 2px focus and selection outlines, the activity windows at 22, 48, 74 or 100 percent opacity, the 1px outline at 25 percent opacity on every activity window, and the 13 formwork seams at 9 percent opacity (places given for the light theme).
 
 ## Type
 
@@ -43,6 +43,18 @@ A concrete elevation poured at poster scale, where block capitals carry the load
 - The seam: 13 vertical lines that divide the content width into 12 equal columns, one on the content's left edge, one on its right edge and 11 between, so a full-width image has a seam under both of its edges, visible from top to bottom on home, /work, /work/[slug] and /contact, with every line of type and every image starting on one.
 - The window: a square cell in a 7-row grid, one column per week for the last 53 weeks with a 2px gap, where each cell is one real day of Bernardo's GitHub contributions, outlined always and filled at 22, 48, 74 or 100 percent for GitHub's contribution levels 1 to 4, recurring as the activity facade under the home sentence and as the step marker of a scroll-linked sequence.
 
+## Editor chrome
+
+- One floating bar at a time, fixed at the top center of the viewport: an Ink fill, Poured grey type and a 1px outline in the other token, traded in dark. It has no shadow and no grain, and it is never joined by a second bar.
+- The bar has four modes: page, text, image and block. A change of mode changes the one bar in place, its width moving in 320ms on cubic-bezier(0.7, 0, 0.2, 1), and with no movement under prefers-reduced-motion.
+- Publish is the only control with a full traded fill. Every other control comes forward under the pointer by trading the two colors, and a mark that is on wears a 1px Poured grey outline.
+- On the bar the focus ring is Poured grey, drawn inside the control. Where a control's fill is Poured grey it is Ink.
+- The page menu hangs under the bar in the same Ink fill and outline, and asks in words before it deletes anything.
+- A selected block wears a frame: a 2px Ink outline outside its box, a drag handle on its left edge and four corner points, each with a 1px Poured grey line outside it, so the frame reads on the Ink header wall too. It sets only width and position and never covers the block's content.
+- Chrome type is JetBrains Mono at 12px, 14px from 1024px wide, weight 400, and 700 on Publish. Every control has a 44 by 44px hit area.
+- Under 768px the bar spans the viewport less the page margin, its controls scroll sideways, and Done, or Publish in page mode, stays at the right end.
+- Esc closes the top layer only and never throws page edits away.
+
 ## Never
 
 - Never: a third color or any hue, so no GitHub green in the activity facade, no blue link, and no red error or green saved state in the editor chrome.
@@ -56,9 +68,9 @@ A concrete elevation poured at poster scale, where block capitals carry the load
 - https://benyamron.com | by: Ben Yamron | take: a landing that is one sentence, a row of social icons and a real GitHub contribution strip, with nothing else on it | not: the settings rail with its theme swatches, cursor styles and music toggle | seen: still
 - https://github.com/BernardoDesigns/motion-lab | by: Bernardo (own rehearsal) | take: Anton block capitals on the 12-line seam grid, with the 6px slab rule over each section title and the two colors trading places between themes, as in the stills docs/refs/motion-lab-light.png and docs/refs/motion-lab-dark.png | not: the Lenis smoothing and the cursor follower section | seen: still
 - https://github.com/BernardoDesigns/priority-map-demo | by: Bernardo | take: the light and dark switch, a 34 by 19px pill where one moon slides to the opposite end and trades filled for outlined, with the choice saved and winning over the system setting | not: its #959595 grey, its 350ms cubic-bezier(0.4, 0, 0.2, 1) timing and its dark default look | seen: live
-- https://mobbin.com/screens/275489ba-59ec-4aef-bdd3-1d0974c0c3f4 | by: Framer | take: (editor chrome) a properties panel docked on the right that leaves the canvas alone | not: its own colors and typefaces | seen: still
-- https://mobbin.com/screens/bcee2624-60b6-49c2-b905-bf1bbafcb1d0 | by: Replit | take: (editor chrome) a save bar that counts unsaved changes in plain words, as in "Save 13 edits" | not: its own colors and typefaces | seen: still
-- https://mobbin.com/screens/8b3ae633-ddcf-4dde-822e-22396d9c04ac | by: Lovable | take: (editor chrome) the selected section wears its name as a label, with a small action bar beside it | not: its own colors and typefaces | seen: still
-- https://mobbin.com/screens/b51ced9f-370a-4219-96df-4b79214a3d82 | by: Outseta | take: (editor chrome) a block palette laid out as a grid, and a "Changes saved" status said in words | not: its own colors and typefaces, and any color used to signal the saved state | seen: still
+- https://mobbin.com/screens/275489ba-59ec-4aef-bdd3-1d0974c0c3f4 | by: Framer | take: (editor chrome) a properties panel docked on the right that leaves the canvas alone | not: its own colors and typefaces | seen: still | superseded by S9
+- https://mobbin.com/screens/bcee2624-60b6-49c2-b905-bf1bbafcb1d0 | by: Replit | take: (editor chrome) a save bar that counts unsaved changes in plain words, as in "Save 13 edits" | not: its own colors and typefaces | seen: still | superseded by S9
+- https://mobbin.com/screens/8b3ae633-ddcf-4dde-822e-22396d9c04ac | by: Lovable | take: (editor chrome) the selected section wears its name as a label, with a small action bar beside it | not: its own colors and typefaces | seen: still | superseded by S9
+- https://mobbin.com/screens/b51ced9f-370a-4219-96df-4b79214a3d82 | by: Outseta | take: (editor chrome) a block palette laid out as a grid, and a "Changes saved" status said in words | not: its own colors and typefaces, and any color used to signal the saved state | seen: still | superseded by S9
 
 Only the theme switch was watched moving, so the facade's hover labels, empty-day lines and arrow-key stepping, the scrub story and the drag carousel take their behavior from the SPEC, not from a reference, and the motion-lab stills were taken at the top of the page, before its scrub story has played.

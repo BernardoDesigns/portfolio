@@ -1120,3 +1120,176 @@ main > ol > li > a > span:not([class])::before {
   width: 20px;
   height: 20px;
 }
+
+/* ==== Editor kit: bar and page menu ====
+   The bar is the one place Ink fills a surface here, so its type, outline and rules are Poured grey. */
+
+.editor-bar-wrap {
+  --editor-margin: clamp(16px, 4vw, 48px);
+  position: fixed;
+  z-index: 50;
+  top: 16px;
+  right: 0;
+  left: 0;
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--editor-margin));
+  margin-inline: auto;
+  font-family: var(--font-mono);
+  /* 12px, so the widest bar (image mode) fits at 768; 14px from 1024. */
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+@media (min-width: 1024px) {
+  .editor-bar-wrap {
+    font-size: 14px;
+  }
+}
+
+.editor-surface {
+  background: var(--fg);
+  color: var(--ground);
+  border: var(--rule-divider) solid var(--ground);
+}
+
+/* FloatingBar sets --bar-width from its track, so a change of mode moves the width over the pour. */
+.editor-bar {
+  width: var(--bar-width, max-content);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  transition: width var(--duration-pour) var(--ease-pour);
+}
+
+.editor-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+}
+
+.editor-group {
+  display: flex;
+  align-items: center;
+}
+
+.editor-track > * + * {
+  border-left: var(--rule-divider) solid var(--ground);
+}
+
+/* Done and Publish stay at the right end when the controls scroll. The wrapper is opaque,
+   so a disabled button at 40 percent opacity does not show the controls under it. */
+.editor-pin {
+  position: sticky;
+  right: 0;
+  background: var(--fg);
+}
+
+.editor-surface .editor-btn {
+  gap: 0.25rem;
+  padding: 0 0.5rem;
+  border-color: transparent;
+  background: transparent;
+  color: inherit;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.editor-surface .editor-btn svg,
+.editor-save svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.editor-surface .editor-btn[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.editor-surface .editor-btn[aria-pressed="true"] {
+  border-color: var(--ground);
+}
+
+.editor-surface .editor-btn:hover:not([aria-disabled="true"]) {
+  background: var(--ground);
+  color: var(--fg);
+}
+
+/* The one full fill, traded against the bar. */
+.editor-surface .editor-fill {
+  background: var(--ground);
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.editor-surface .editor-fill:hover:not([aria-disabled="true"]) {
+  background: var(--fg);
+  color: var(--ground);
+  border-color: var(--ground);
+}
+
+.editor-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  white-space: nowrap;
+}
+
+/* The global ring is --fg, the bar's own fill, so on the bar it is --ground and drawn inside the control.
+   Where a control's fill is Poured grey (hovered, or Publish) the ring is Ink. */
+.editor-surface :focus-visible {
+  outline-color: var(--ground);
+  outline-offset: calc(var(--rule-outline) * -1);
+}
+
+.editor-surface .editor-btn:hover:not([aria-disabled="true"]):focus-visible,
+.editor-surface .editor-fill:focus-visible {
+  outline-color: var(--fg);
+}
+
+.editor-surface .editor-fill:hover:not([aria-disabled="true"]):focus-visible {
+  outline-color: var(--ground);
+}
+
+/* The page menu hangs under the bar, right edges aligned. */
+.editor-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: 100%;
+}
+
+.editor-menu .editor-btn {
+  justify-content: flex-start;
+}
+
+.editor-menu hr {
+  margin: 0.25rem 0.5rem;
+  border: 0;
+  border-top: var(--rule-divider) solid var(--ground);
+}
+
+.editor-menu p {
+  padding: 0.75rem 0.5rem 0.25rem;
+}
+
+@media (max-width: 767px) {
+  .editor-bar-wrap {
+    width: calc(100% - 2 * var(--editor-margin));
+  }
+
+  .editor-bar {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editor-bar {
+    transition: none;
+  }
+}

@@ -1,78 +1,127 @@
 # Assumptions
 
 ## A1
-- Choice: New component SignInDialog, plus the helpers onEscape and useReturnFocus in keys.ts (criterion 7). arrowFocus moved out: it ships with A2, where criterion 23 lives. onEscape is unused until A2.
+- Choice: New components FloatingBar and PageMenu, and the helper arrowFocus in keys.ts (A1's onEscape and useReturnFocus are unchanged).
 - Why: The SPEC asks for them; no manifest exists (G1 exception in the SPEC) and nothing in the system covers them.
 - Kind: invented-component
-- Where: components/editor/SignInDialog.tsx, components/editor/keys.ts
-- Verdict: right
+- Where: components/editor/FloatingBar.tsx, components/editor/PageMenu.tsx, components/editor/keys.ts
+- Verdict:
 
 ## A2
-- Choice: One new glyph, ErrorGlyph (a circle with an exclamation mark), on the 24px grid at 1.5px stroke.
-- Why: Criterion 27 needs an error icon and icons.tsx had none.
+- Choice: Nine new glyphs on the 24px grid at 1.5px stroke: PhoneGlyph, TabletGlyph, DesktopGlyph, UndoGlyph, RedoGlyph, UpGlyph, DownGlyph, CaretGlyph, ItalicGlyph. ErrorGlyph is A1's, reused.
+- Why: The bar needs them and icons.tsx had none of these.
 - Kind: invented-component
 - Where: components/icons.tsx
-- Verdict: right
+- Verdict:
 
 ## A3
-- Choice: New classes under one "Editor kit: sign-in" marker at the end of the stylesheet: editor-dialog, editor-btn, editor-fill, editor-error, editor-keys (the shortcut in the dialog header) and editor-status (the screen-reader-only "Checking…" line). Only --fg, --ground and the rule and type tokens.
-- Why: G1 exception, no manifest. The button is not the system Button because this one is a filled submit in a dialog with its own disabled look.
+- Choice: New classes after A1's blocks, under the editor- prefix: editor-bar-wrap, editor-surface, editor-bar, editor-track, editor-group, editor-pin, editor-save, editor-menu. The bar's controls reuse A1's editor-btn and editor-fill with descendant overrides under editor-surface.
+- Why: G1 exception, no manifest; every color is --fg or --ground.
 - Kind: invented-component
 - Where: app/globals.css
-- Verdict: right
+- Verdict:
 
 ## A4
-- Choice: Sign-in title is mono 16px bold, not Anton as in the sketch. The dim behind the dialog is --fg at 40 percent through color-mix.
-- Why: The direction wins over the sketch (no Anton in chrome); the owner already said yes to the mono bold title. A veil needs some alpha of the two tokens.
+- Choice: The italic mark is a slanted I glyph (ItalicGlyph), labelled "Italic", not an upright letter.
+- Why: Agreed with the owner on the first Builder pass; C57 bars italic type.
 - Kind: unspecified
-- Where: app/globals.css
-- Verdict: right
+- Where: components/icons.tsx, components/editor/FloatingBar.tsx
+- Verdict:
 
 ## A5
-- Choice: SignInDialog is open while mounted (no open prop). Esc calls preventDefault on the native cancel and fires onClose, so the parent decides.
-- Why: Fewer states; matches "the kit discards nothing".
+- Choice: One onAction(action) callback with a string union for every bar control except Done and Exit, which have their own props.
+- Why: Agreed with the owner on the first Builder pass.
 - Kind: unspecified
-- Where: components/editor/SignInDialog.tsx
-- Verdict: right
+- Where: components/editor/FloatingBar.tsx
+- Verdict:
 
 ## A6
-- Choice: Chrome type in the dialog is 14px, between the direction's 12 and 16; only the title is 16px. The password text inherits the 14px.
-- Why: Criterion 3 asks for 12 to 16px and does not name one size.
+- Choice: canUndo and canRedo default to false, canMoveUp and canMoveDown to true, size to empty, marks to none.
+- Why: Nothing to undo until told; a move is allowed until told otherwise.
 - Kind: unspecified
-- Where: app/globals.css
-- Verdict: right
+- Where: components/editor/FloatingBar.tsx
+- Verdict:
 
 ## A7
-- Choice: While waiting the submit button is `aria-disabled` (not the native attribute) at 40 percent opacity, ignores activation, and keeps focus. A separate polite status element holds "Checking…" while waiting and is empty otherwise, so only the wait is announced. The field is read-only.
-- Why: Criterion 26 says "disabled". Native disabled dropped focus to the document and announced nothing (Critic pass 1). The 40 percent look is the owner's call, now listed in the direction (criterion 48).
+- Choice: The parent holds the page menu's open state and passes PageMenu in as a child of the bar. The menu sits outside the bar's scrolling box so it is not clipped.
+- Why: Agreed with the owner on the first Builder pass; criterion 6 needs the parent to hold the one open layer.
 - Kind: unspecified
-- Where: components/editor/SignInDialog.tsx
-- Verdict: right
+- Where: components/editor/FloatingBar.tsx, components/editor/PageMenu.tsx
+- Verdict:
 
 ## A8
-- Choice: Stories: Disabled and Waiting render the same picture, because the dialog's button is only disabled while waiting. Both stay so each state under States to cover has a target. Added a LongError stress story, a WrongPasswordFlow story (the SignInWrongPassword story with a play function), and Dismiss (Esc and backdrop). The wrong-password render target types and submits through setup steps.
-- Why: The walk starts on SignInWrongPassword and must find it untouched, so the flow's play function lives on a sibling story.
+- Choice: The focus ring on a bar control is --ground, drawn inside the control (offset -2px). Where the control's fill is Poured grey (hovered, or Publish) it is --fg. The story helper expectFocusRing takes a token parameter, default --fg.
+- Why: Agreed with the owner for the --ground ring; the global ring is Ink, the bar's own fill. The --fg case follows from the same reason.
 - Kind: unspecified
-- Where: stories/SignInDialog.stories.tsx, .atelier/render-plan.json
-- Verdict: right
+- Where: app/globals.css, stories/focus-ring.ts
+- Verdict:
 
 ## A9
-- Choice: Two existing site tests were adjusted so the editor kit's CSS does not trip them: blocks.test.ts now ends its "Case study blocks" section at the editor marker, and tokens.test.ts leaves `.editor-*` rules out of its count of boxes that paint --ground.
-- Why: The blocks test read from its marker to the end of the file; the grain test allows only one --ground fill. The dialog is an opaque layer over a dimmed page on purpose.
+- Choice: Bar type is 12px, and 14px from 1024px wide.
+- Why: The widest bar (image mode) is 765px at 14px and does not fit the 706px available at 768, so a label would be cut. At 12px it fits.
 - Kind: unspecified
-- Where: tests/site/blocks.test.ts, tests/site/tokens.test.ts
-- Verdict: right
+- Where: app/globals.css
+- Verdict:
 
 ## A10
-- Choice: The "⌘ ⇧ E" shortcut is drawn as two new glyphs (CommandGlyph, ShiftGlyph) and an E in mono, with the text "⌘ ⇧ E" kept visually hidden for screen readers.
-- Why: The Latin-subset JetBrains Mono has neither mark; each fell back to a different face and the shift arrow looked lighter and lower. Adding to the font files is outside this PR. The text stays so criterion 25's text is on the page.
-- Kind: invented-component
-- Where: components/icons.tsx, components/editor/SignInDialog.tsx, app/globals.css
-- Verdict: right
+- Choice: Menu items are plain buttons in tab order, with Up, Down, Home and End on top. No roving tabindex.
+- Why: Fewer lines; Tab still reaches every item.
+- Kind: unspecified
+- Where: components/editor/PageMenu.tsx
+- Verdict:
 
 ## A11
-- Choice: The dialog is anchored from the top (margin-top max(16px, 20vh)) instead of centred. The error line is 20px line height with the icon at the start of its first line. The walked story waits 400ms, not 800.
-- Why: The title and field must not move when the error shows; the walker's step shot missed a longer wait.
+- Choice: Noticed and not done: text mode has one group of marks, with no dividers between mark kinds as the sketch has.
+- Why: Not asked by a criterion.
 - Kind: unspecified
-- Where: app/globals.css, stories/SignInDialog.stories.tsx
-- Verdict: right
+- Where: components/editor/FloatingBar.tsx
+- Verdict:
+
+## A12
+- Choice: The save status in the bar is editor-save, not A1's editor-status, which is visually hidden. The heading block story passes every mark except List, as the SPEC says only that no List shows.
+- Why: A1's class would hide the status; the SPEC names only List for a heading block.
+- Kind: unspecified
+- Where: app/globals.css, stories/FloatingBar.stories.tsx
+- Verdict:
+
+## A13
+- Choice: The bar-morph film cannot be made. The render README says motion mode does not support Storybook targets, so all four checks read not-checked and no strip is written, and the SPEC has no G11 exception for it (F50). The plan's trigger is a click on the Page mode switch, because the "text mode" target starts in text mode (so its still is honest) and a click on Text would film nothing. No motion baseline was made: the stories did not exist before this build.
+- Why: Follows the plan as the SPEC names it as closely as the target allows.
+- Kind: unspecified
+- Where: .atelier/render-plan.json
+- Verdict:
+
+## A14
+- Choice: Code kept in the compact form of the first pass (grouped destructuring, one-line unions, imports on one line, all under 140 characters) so the count stays under the 350 stop line. Nothing was removed to get there.
+- Why: The repo has no formatter config; the expanded form added about 40 lines.
+- Kind: unspecified
+- Where: components/editor/FloatingBar.tsx
+- Verdict:
+
+## A15
+- Choice: Two site tests were narrowed: tokens.test.ts leaves .editor- rules out of its one-focus-ring-rule count, and editor-kit.test.ts reads the kit CSS from its first marker to the end of the file, and its "no outline" check became "outline only on the bar".
+- Why: The bar needs its own ring colour; the global ring is Ink on Ink there. Both checks still run on everything else.
+- Kind: unspecified
+- Where: tests/site/tokens.test.ts, tests/site/editor-kit.test.ts
+- Verdict:
+
+## A16
+- Choice: direction.md: the palette lines trade the panel, divider and save-bar places for the bar, its outline, the page menu and the frame; an Editor chrome section was added; the four editor references end with "superseded by S9". The frame's places are written whole, as the SPEC says.
+- Why: Criterion 45.
+- Kind: unspecified
+- Where: docs/direction.md
+- Verdict:
+
+## A17
+- Choice: At 375 the widest page bar ("Not saved" with Try again) scrolls sideways, and at scroll 0 Publish, pinned at the right, covers the end of the status. Nothing is truncated, it is reached by scrolling.
+- Why: Criteria 20 and 21 pull against each other at 375; 20 is specific.
+- Kind: unspecified
+- Where: .atelier/renders/editor-bar/longest-string.light.sm.png
+- Verdict:
+
+## A18
+- Choice: The stateful stories put a row of "Page mode", "Text mode", "Image mode" and "Block mode" buttons under the bar, styled with A1's editor-btn class, as story chrome only.
+- Why: The SPEC asks for a mode switch that stands in for selecting a block.
+- Kind: unspecified
+- Where: stories/FloatingBar.stories.tsx
+- Verdict:

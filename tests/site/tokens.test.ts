@@ -135,7 +135,8 @@ describe("tokens and theme", () => {
   });
 
   it("gives every interactive element a 2px Ink focus outline from one rule", () => {
-    const rules = css.match(/:focus-visible\s*{[^}]*}/g) ?? [];
+    // The editor bar sits on an Ink fill, so its ring is drawn in --ground by its own rules, which editor-kit.test.ts checks.
+    const rules = css.replace(/[^{}]*\.editor-[^{}]*{[^}]*}/g, "").match(/:focus-visible\s*{[^}]*}/g) ?? [];
     expect(rules).toHaveLength(1);
     expect(rules[0]).toMatch(/outline: var\(--rule-outline\) solid var\(--fg\)/);
   });

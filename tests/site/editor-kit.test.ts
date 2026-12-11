@@ -3,17 +3,32 @@ import path from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { FloatingBar } from "../../components/editor/FloatingBar";
+import { PageMenu } from "../../components/editor/PageMenu";
 import { SignInDialog } from "../../components/editor/SignInDialog";
-import { onEscape } from "../../components/editor/keys";
+import { arrowFocus, onEscape } from "../../components/editor/keys";
 
 const root = path.resolve(__dirname, "../..");
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
 const kitFiles = readdirSync(path.join(root, "components/editor")).map((f) => `components/editor/${f}`);
 // Everything the editor kit adds to the stylesheet sits after its first marker.
-const kitCss = read("app/globals.css").split("/* ==== Editor kit")[1];
+const css = read("app/globals.css");
+const kitCss = css.slice(css.indexOf("/* ==== Editor kit"));
 const noop = () => {};
 const html = (props: Partial<Parameters<typeof SignInDialog>[0]> = {}) =>
   renderToStaticMarkup(createElement(SignInDialog, { onSubmit: noop, onClose: noop, ...props }));
+const bar = (props: Partial<Parameters<typeof FloatingBar>[0]> = {}) =>
+  renderToStaticMarkup(createElement(FloatingBar, { mode: "page", onAction: noop, onDone: noop, onExit: noop, ...props }));
+const menu = (props: Partial<Parameters<typeof PageMenu>[0]> = {}) =>
+  renderToStaticMarkup(createElement(PageMenu, { title: "Atlas", onAction: noop, onDelete: noop, onClose: noop, ...props }));
+// Each button as { name, attrs }: the name is aria-label, else the text.
+const buttons = (out: string) =>
+  [...out.matchAll(/<button ([^>]*)>([\s\S]*?)<\/button>/g)].map(([, attrs, inner]) => ({
+    attrs,
+    name: attrs.match(/aria-label="([^"]*)"/)?.[1] ?? inner.replace(/<[^>]*>/g, ""),
+  }));
+const byName = (out: string, name: string) => buttons(out).find((b) => b.name === name);
+const MARKS = ["h2", "h3", "bold", "italic", "link", "list", "quote", "clear"] as const;
 
 describe("kit rules", () => {
   it("imports nothing from @puckeditor, lib or app in any file of components/editor", () => {
@@ -38,10 +53,29 @@ describe("kit rules", () => {
     for (const weight of weights) expect(["400", "700"]).toContain(weight);
   });
 
-  it("gives every control a 44 by 44px hit area and leaves the global focus ring alone", () => {
+  it("gives every control a 44 by 44px hit area and leaves the global focus ring alone off the bar", () => {
     expect(kitCss).toMatch(/\.editor-btn\s*{[^}]*min-width: 44px;[^}]*min-height: 44px;/);
     expect(kitCss).toMatch(/\.editor-dialog input\s*{[^}]*min-height: 44px;/);
-    expect(kitCss).not.toMatch(/outline/);
+    expect(kitCss).toMatch(/\.editor-save\s*{[^}]*min-height: 44px;/);
+    // The only outline rules are on the bar, where the global ring would be Ink on Ink.
+    const outlines = kitCss.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]*{[^}]*outline[^}]*}/g)!;
+    for (const rule of outlines) expect(rule).toMatch(/^\s*\.editor-surface /);
+    expect(kitCss).toMatch(/\.editor-surface :focus-visible\s*{[^}]*outline-color: var\(--ground\);[^}]*outline-offset: calc\(var\(--rule-outline\) \* -1\);/);
+    expect(kitCss).not.toMatch(/font-style/);
+  });
+
+  it("sets the bar in mono, 12px and 14px from 1024, and moves its width over the pour, with none under reduced motion", () => {
+    expect(kitCss).toMatch(/\.editor-bar-wrap\s*{[^}]*font-family: var\(--font-mono\);/);
+    expect(kitCss).toMatch(/\.editor-bar\s*{[^}]*transition: width var\(--duration-pour\) var\(--ease-pour\);/);
+    expect(css).toMatch(/--duration-pour: 320ms;/);
+    expect(kitCss).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*\.editor-bar\s*{\s*transition: none;/);
+  });
+
+  it("fixes the bar top center, scrolls its controls under 768px and pins Done and Publish", () => {
+    expect(kitCss).toMatch(/\.editor-bar-wrap\s*{[^}]*position: fixed;[^}]*top: 16px;[^}]*margin-inline: auto;/);
+    expect(kitCss).toMatch(/\.editor-bar\s*{[^}]*overflow-x: auto;/);
+    expect(kitCss).toMatch(/\.editor-pin\s*{[^}]*position: sticky;[^}]*right: 0;/);
+    expect(kitCss).toMatch(/max-width: 767px\)\s*{\s*\.editor-bar-wrap\s*{\s*width: calc\(100% - 2 \* var\(--editor-margin\)\);/);
   });
 
   it("renders nothing through a portal, and signs in with a native dialog", () => {
@@ -107,5 +141,158 @@ describe("sign-in dialog", () => {
     expect(src).toMatch(/onCancel=\{\(event\) => {\s*event\.preventDefault\(\);\s*onClose\(\);/);
     expect(src).toMatch(/pressOnBackdrop\.current && event\.target === event\.currentTarget\) onClose\(\)/);
     expect(src).not.toMatch(/localStorage|sessionStorage|useState/);
+  });
+});
+
+describe("arrow keys", () => {
+  // The focus moves among stand-ins for the items; the document is only asked which one has it.
+  const press = (key: string, at: number) => {
+    const items = [0, 1, 2].map(() => ({ focus: vi.fn() }));
+    vi.stubGlobal("document", { activeElement: items[at] });
+    const event = { key, currentTarget: { querySelectorAll: () => items }, preventDefault: vi.fn() };
+    arrowFocus(event as never, "[role=menuitem]");
+    vi.unstubAllGlobals();
+    return { focused: items.findIndex((item) => item.focus.mock.calls.length), prevented: event.preventDefault.mock.calls.length };
+  };
+
+  it("moves down and up, wrapping at the ends, and jumps with Home and End", () => {
+    expect(press("ArrowDown", 0).focused).toBe(1);
+    expect(press("ArrowDown", 2).focused).toBe(0);
+    expect(press("ArrowUp", 1).focused).toBe(0);
+    expect(press("ArrowUp", 0).focused).toBe(2);
+    expect(press("Home", 2).focused).toBe(0);
+    expect(press("End", 0).focused).toBe(2);
+  });
+
+  it("leaves every other key alone", () => {
+    expect(press("a", 0)).toEqual({ focused: -1, prevented: 0 });
+  });
+});
+
+describe("floating bar", () => {
+  it("shows page mode in order, with the current preview pressed", () => {
+    const out = bar({ device: "tablet" });
+    expect(buttons(out).map((b) => b.name)).toEqual(["Phone preview", "Tablet preview", "Desktop preview", "Undo", "Redo", "Page", "Publish"]);
+    expect(byName(out, "Tablet preview")!.attrs).toContain('aria-pressed="true"');
+    expect(byName(out, "Phone preview")!.attrs).toContain('aria-pressed="false"');
+    expect(out).toContain('aria-label="Page tools"');
+    expect(out.match(/class="editor-surface editor-bar"/g)).toHaveLength(1);
+  });
+
+  it("says the save status in words, and an error with the icon and Try again", () => {
+    const words = { saved: "Saved · draft", saving: "Saving", unpublished: "Unpublished changes", live: "Live", error: "Not saved" } as const;
+    for (const [status, text] of Object.entries(words)) {
+      expect(bar({ status: status as keyof typeof words })).toMatch(new RegExp(`<span role="status" class="editor-save">(<svg[\\s\\S]*?</svg>)?${text}</span>`));
+    }
+    expect(bar({ status: "error" })).toMatch(/editor-save"><svg[\s\S]*<\/svg>Not saved<\/span>[\s\S]*>Try again<\/button>/);
+    expect(bar({ status: "live" })).not.toContain("Try again");
+  });
+
+  it("gives Publish the only full fill, and disables it while waiting and on Live", () => {
+    const out = bar();
+    expect(out.match(/editor-fill/g)).toHaveLength(1);
+    expect(byName(out, "Publish")!.attrs).toContain("editor-fill");
+    expect(byName(out, "Publish")!.attrs).not.toContain("aria-disabled");
+    expect(byName(bar({ publishing: true }), "Publishing")!.attrs).toContain('aria-disabled="true"');
+    expect(byName(bar({ status: "live" }), "Publish")!.attrs).toContain('aria-disabled="true"');
+  });
+
+  it("disables undo, redo and the moves by prop, with aria-disabled and never the attribute", () => {
+    const out = bar();
+    expect(byName(out, "Undo")!.attrs).toContain('aria-disabled="true"');
+    expect(byName(out, "Redo")!.attrs).toContain('aria-disabled="true"');
+    expect(byName(bar({ canUndo: true, canRedo: true }), "Undo")!.attrs).not.toContain("aria-disabled");
+    const block = bar({ mode: "block", canMoveUp: false, canMoveDown: false });
+    expect(byName(block, "Move up")!.attrs).toContain('aria-disabled="true"');
+    expect(byName(block, "Move down")!.attrs).toContain('aria-disabled="true"');
+    expect(byName(bar({ mode: "block" }), "Move up")!.attrs).not.toContain("aria-disabled");
+    for (const mode of ["page", "text", "image", "block"] as const) expect(bar({ mode, canMoveUp: false })).not.toMatch(/<button[^>]* disabled/);
+  });
+
+  it("shows only the marks passed in, in order, with a mark that is on pressed", () => {
+    const names = (marks: readonly (typeof MARKS)[number][]) => buttons(bar({ mode: "text", marks: [...marks] })).map((b) => b.name);
+    expect(names(MARKS)).toEqual(["H2", "H3", "Bold", "Italic", "Link", "List", "Quote", "Clear", "Done"]);
+    expect(names(["h2", "h3", "bold", "italic", "link", "quote", "clear"])).not.toContain("List");
+    expect(names([])).toEqual(["Done"]);
+    const out = bar({ mode: "text", marks: [...MARKS], activeMarks: ["bold"] });
+    expect(byName(out, "Bold")!.attrs).toContain('aria-pressed="true"');
+    expect(byName(out, "Link")!.attrs).toContain('aria-pressed="false"');
+  });
+
+  it("draws italic as a glyph, so the mark is not an italic letter", () => {
+    const out = bar({ mode: "text", marks: ["italic"] });
+    expect(out).toMatch(/aria-label="Italic"[^>]*><svg[^>]*aria-hidden="true"[\s\S]*<\/svg><\/button>/);
+    expect(out).not.toMatch(/>I<|<em|<i>/);
+  });
+
+  it("shows image mode with the matching size pressed, or none for a custom span", () => {
+    const out = bar({ mode: "image", size: "wide" });
+    expect(buttons(out).map((b) => b.name)).toEqual([
+      "Replace image", "Alt text", "Caption", "Inline", "Wide", "Full", "Move up", "Move down", "Duplicate", "Delete", "Done",
+    ]);
+    expect(byName(out, "Wide")!.attrs).toContain('aria-pressed="true"');
+    expect(byName(out, "Full")!.attrs).toContain('aria-pressed="false"');
+    expect(bar({ mode: "image" })).not.toContain('aria-pressed="true"');
+  });
+
+  it("shows block mode, and announces the mode in a polite live region", () => {
+    expect(buttons(bar({ mode: "block" })).map((b) => b.name)).toEqual(["Settings", "Move up", "Move down", "Duplicate", "Delete", "Done"]);
+    const words = { page: "Page tools", text: "Text tools", image: "Image tools", block: "Block tools" } as const;
+    for (const [mode, text] of Object.entries(words)) {
+      expect(bar({ mode: mode as keyof typeof words })).toContain(`<p class="sr-only" aria-live="polite">${text}</p>`);
+    }
+  });
+
+  it("pins Done and Publish at the right end, last in the track", () => {
+    expect(bar({ mode: "text" })).toMatch(/<div class="editor-pin"><button[^>]*>Done<\/button><\/div><\/div>/);
+    expect(bar()).toMatch(/<div class="editor-pin"><button[^>]*editor-fill[^>]*>Publish<\/button><\/div><\/div>/);
+  });
+
+  it("sends Esc to Done in the tool modes and Exit in page mode, and holds the page menu as a child", () => {
+    const src = read("components/editor/FloatingBar.tsx");
+    expect(src).toContain('onKeyDown={onEscape(mode === "page" ? onExit : onDone)}');
+    expect(src).toMatch(/{children}\s*<p className="sr-only"/);
+    expect(bar({ pageOpen: true })).toMatch(/aria-haspopup="menu"[^>]*aria-expanded="true"/);
+  });
+});
+
+describe("page menu", () => {
+  it("lists the menu in order with a divider before Delete", () => {
+    const out = menu();
+    expect(out).toMatch(/^<div role="menu" aria-label="Page menu" class="editor-surface editor-menu">/);
+    expect(buttons(out).map((b) => b.name)).toEqual([
+      "Duplicate case study", "History", "Settings (slug, hidden, order)", "All case studies", "Delete case study…", "Exit edit mode · Esc",
+    ]);
+    expect(out).toMatch(/All case studies<\/button><hr\/><button[^>]*>Delete case study…/);
+  });
+
+  it("asks in words, with Keep it first and the delete on the second button only", () => {
+    const out = menu({ title: "Atlas", startConfirming: true });
+    expect(out).toContain("Delete &quot;Atlas&quot;? This cannot be undone.");
+    expect(buttons(out).map((b) => b.name)).toEqual(["Keep it", "Delete case study"]);
+    const id = out.match(/aria-labelledby="([^"]+)"/)![1];
+    expect(out).toContain(`<p id="${id}">`);
+    const src = read("components/editor/PageMenu.tsx");
+    expect(src).toMatch(/onClick=\{\(\) => setView\("returned"\)\}>Keep it/);
+    expect(src.match(/onClick=\{onDelete\}/g)).toHaveLength(1);
+    expect(src).toMatch(/onEscape\(\(\) => setView\("returned"\)\)/);
+  });
+});
+
+describe("direction", () => {
+  const direction = read("docs/direction.md");
+
+  it("has an Editor chrome section, and the palette places the bar, its outline and the frame", () => {
+    expect(direction).toMatch(/^## Editor chrome$/m);
+    const palette = direction.match(/^## Palette\n([\s\S]*?)\n## /m)![1];
+    expect(palette).toMatch(/editor bar/);
+    expect(palette).toMatch(/frame/);
+    expect(palette).not.toMatch(/panel dividers|save bar|panel and bar grounds/);
+  });
+
+  it("marks the four editor references as superseded by S9", () => {
+    const refs = direction.split("\n").filter((line) => line.includes("(editor chrome)"));
+    expect(refs).toHaveLength(4);
+    for (const line of refs) expect(line).toContain("superseded by S9");
   });
 });

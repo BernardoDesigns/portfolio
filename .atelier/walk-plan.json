@@ -1,7 +1,7 @@
 {
-  "slug": "sign-in-dialog",
+  "slug": "editor-bar",
   "baseUrl": "http://localhost:6006",
-  "start": "/iframe.html?id=editor-signindialog--sign-in-wrong-password&viewMode=story",
-  "task": "Try to start editing with the password \"wrong\", then read what it tells you.",
-  "doneWhen": { "all": ["That password is wrong."] }
+  "start": "/iframe.html?id=editor-floatingbar--publish-flow&viewMode=story",
+  "task": "Put this case study live.",
+  "doneWhen": { "all": ["Live"] }
 }

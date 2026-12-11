@@ -67,6 +67,41 @@ export const CommandGlyph = glyph(
 
 export const ShiftGlyph = glyph(<path d="M12 4.5l7 7.5h-4v7.5H9V12H5z" />);
 
+// Editor bar: the three preview widths, undo and redo, the two move arrows, the page menu's caret, and the italic mark.
+export const PhoneGlyph = glyph(
+  <>
+    <rect x="7" y="3" width="10" height="18" rx="2" />
+    <path d="M11 18h2" />
+  </>,
+);
+
+export const TabletGlyph = glyph(
+  <>
+    <rect x="5" y="3" width="14" height="18" rx="2" />
+    <path d="M11 18h2" />
+  </>,
+);
+
+export const DesktopGlyph = glyph(
+  <>
+    <rect x="3" y="4.5" width="18" height="12" rx="2" />
+    <path d="M9 20h6M12 16.5V20" />
+  </>,
+);
+
+export const UndoGlyph = glyph(<path d="M9 6L4.5 10.5 9 15M5 10.5h8.5a5 5 0 010 10H10" />);
+
+export const RedoGlyph = glyph(<path d="M15 6l4.5 4.5L15 15M19 10.5h-8.5a5 5 0 000 10H14" />);
+
+export const UpGlyph = glyph(<path d="M12 19V5M6 11l6-6 6 6" />);
+
+export const DownGlyph = glyph(<path d="M12 5v14M6 13l6 6 6-6" />);
+
+export const CaretGlyph = glyph(<path d="M7 10l5 5 5-5" />);
+
+// A slanted I with its two serifs, drawn as a glyph so no italic type is used.
+export const ItalicGlyph = glyph(<path d="M10 5h6M8 19h6M13.5 5l-3 14" />);
+
 export const EmailGlyph = glyph(
   <>
     <rect x="3" y="5" width="18" height="14" rx="2" />

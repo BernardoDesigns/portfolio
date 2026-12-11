@@ -7,6 +7,23 @@ export const onEscape = (close: () => void) => (event: KeyboardEvent) => {
   close();
 };
 
+// Up and Down move focus between the matching items inside the handler's element, wrapping at the ends.
+// Home and End jump to them.
+export function arrowFocus(event: KeyboardEvent<HTMLElement>, selector: string) {
+  const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(selector));
+  if (items.length === 0) return;
+  const last = items.length - 1;
+  const at = items.indexOf(document.activeElement as HTMLElement);
+  let next: number;
+  if (event.key === "Home") next = 0;
+  else if (event.key === "End") next = last;
+  else if (event.key === "ArrowDown") next = at === last ? 0 : at + 1;
+  else if (event.key === "ArrowUp") next = at <= 0 ? last : at - 1;
+  else return;
+  event.preventDefault();
+  items[next].focus();
+}
+
 // A layer takes focus when it opens and gives it back to the control that was focused before it opened.
 export function useReturnFocus() {
   const [opener] = useState(() => (typeof document === "undefined" ? null : document.activeElement));
