@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
 import { FloatingBar, type BarAction } from "@/components/editor/FloatingBar";
 import { PageMenu } from "@/components/editor/PageMenu";
 import { sampleHeader, shortestTitle, stress } from "./fixtures";
@@ -60,11 +60,34 @@ export const Default: Story = {
 // Pressing Page opens the menu, announced as "Page menu", with focus on the first item.
 export const OpenFromBar: Story = {
   render: renderStateful,
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Page" }));
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const page = canvas.getByRole("button", { name: "Page" });
+    // Under 768 Page may rest past the strip's edge. A person reaches it by scrolling the strip or by Tab, and focus
+    // brings it into view by the browser's own scroll. No script scrolls it: focus stands in for that here.
+    const strip = canvasElement.querySelector(".editor-scroll")!;
+    // The bar measures itself once its fonts and layout have settled; a person never presses before that.
+    await waitFor(() => expect(canvasElement.querySelector<HTMLElement>(".editor-bar")!.dataset.more).toBeDefined());
+    page.focus();
+    await waitFor(() => {
+      const [box, at] = [strip.getBoundingClientRect(), page.getBoundingClientRect()];
+      expect(at.left).toBeGreaterThanOrEqual(box.left - 1);
+      expect(at.right).toBeLessThanOrEqual(box.right + 1);
+    });
+    await userEvent.keyboard("{Enter}");
     await expect(canvas.getByRole("menu", { name: "Page menu" })).toBeVisible();
     await expect(canvas.getByRole("menuitem", { name: ITEM_LABELS[0] })).toHaveFocus();
-    await expect(canvas.getByRole("button", { name: "Page" })).toHaveAttribute("aria-expanded", "true");
+    await expect(page).toHaveAttribute("aria-expanded", "true");
+    // Page is still whole in its strip, and the menu hangs under the bar inside the viewport.
+    await waitFor(() => {
+      const [box, at] = [strip.getBoundingClientRect(), page.getBoundingClientRect()];
+      expect(at.left).toBeGreaterThanOrEqual(box.left - 1);
+      expect(at.right).toBeLessThanOrEqual(box.right + 1);
+    });
+    const bar = canvasElement.querySelector(".editor-bar")!.getBoundingClientRect();
+    const layer = canvas.getByRole("menu").getBoundingClientRect();
+    await expect(layer.top).toBeGreaterThanOrEqual(bar.bottom);
+    await expect(layer.left).toBeGreaterThanOrEqual(0);
+    await expect(layer.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
   },
 };
 
