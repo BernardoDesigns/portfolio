@@ -2,7 +2,11 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { createElement, type ComponentType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// Next's font loader only runs under Next's compiler. Here it returns the class the layout would carry.
+vi.mock("next/font/local", () => ({ default: () => ({ variable: "archivo-italic" }) }));
+
 import CaseStudyLayout from "../../app/(site)/work/[slug]/layout";
 import { SlabHeading } from "../../components/SlabHeading";
 import { CaseStudyHeader } from "../../components/blocks/CaseStudyHeader";
@@ -55,7 +59,7 @@ const blocks: [string, ReturnType<typeof createElement>][] = [
 
 describe("page frame", () => {
   it("renders one main with the seams around the children, and /work keeps its own single main", () => {
-    expect(render(createElement(CaseStudyLayout, null, "x"))).toBe('<main class="seam case-study">x</main>');
+    expect(render(createElement(CaseStudyLayout, null, "x"))).toBe('<main class="seam case-study archivo-italic">x</main>');
     expect(read("app/(site)/work/page.tsx").match(/<main[ >]/g)).toHaveLength(1);
   });
 
@@ -232,9 +236,15 @@ describe("reading text and headings", () => {
     expect(rule(".quote blockquote p,\n:is(.rich-text, .case-header) > blockquote p")).toMatch(/max-width: calc\(var\(--type-quote\) \* 30\);/);
   });
 
-  it("sets strong and em to 600 with no italic, links underlined 1px and 2px on hover, code never under 16px", () => {
+  it("sets strong to 600 and em to a real italic at the weight around it, links underlined 1px and 2px on hover, code never under 16px", () => {
     const text = ":is(.rich-text, .case-header)";
-    expect(rule(`${text} strong,\n${text} em`)).toMatch(/font-style: normal; font-weight: 600;/);
+    expect(rule(`${text} strong`)).toMatch(/font-weight: 600;/);
+    // em sets the italic file and the style and no weight, so it takes 400 in body copy and 600 in a blockquote or a strong.
+    expect(rule(`${text} em`)).toMatch(/font-family: var\(--font-archivo-italic\); font-style: italic;/);
+    expect(rule(`${text} em`)).not.toMatch(/font-weight/);
+    expect(rule(`${text} strong`)).not.toMatch(/font-style/);
+    // The italic is the Archivo Italic file, set by the case study frame, and no browser may slant an upright one.
+    expect(css).toMatch(/\nhtml {[^}]*font-synthesis-style: none;/);
     expect(rule(`${text} a`)).toMatch(/color: var\(--fg\); text-decoration: underline; text-decoration-thickness: 1px;/);
     expect(rule(`${text} a:hover`)).toMatch(/text-decoration-thickness: 2px;/);
     // List numbers are mono at 16px, inside the direction's 12 to 16px limit, and share a baseline with the item's text.
@@ -316,7 +326,7 @@ describe("stories", () => {
     for (const file of ["SectionHeading", "RichText", "Image", "Gallery", "Quote", "Metrics", "DividerSpacer", "CaseStudyHeader", "Video", "BeforeAfter"]) {
       expect(read(`stories/${file}.stories.tsx`)).toContain("caseStudyFrame");
     }
-    const frame = 'className="seam case-study"';
+    const frame = "className={`seam case-study ${archivoItalic.variable}`}";
     for (const file of ["stories/frame.tsx", "stories/CaseStudy.stories.tsx", "app/(site)/work/[slug]/layout.tsx"]) expect(read(file)).toContain(frame);
     expect(read("stories/SlabHeading.stories.tsx")).toContain('variant: "section"');
   });

@@ -91,10 +91,12 @@
 }
 
 /* The ground is painted on <html> only. The grain sits at z-index -1, so any
-   in-flow box that paints the ground itself would hide it. */
+   in-flow box that paints the ground itself would hide it. No browser ever
+   slants an upright file: italic shows only where a real italic file is set. */
 html {
   background-color: var(--ground);
   color: var(--fg);
+  font-synthesis-style: none;
 }
 
 /* 13 seams, top to bottom: one on each of the 12 columns' left edges, and a
@@ -460,10 +462,15 @@ main > ol > li > a > span:not([class])::before {
   margin-top: 0.5rem;
 }
 
-:is(.rich-text, .case-header) strong,
-:is(.rich-text, .case-header) em {
-  font-style: normal;
+:is(.rich-text, .case-header) strong {
   font-weight: 600;
+}
+
+/* Italic is a real file, Archivo Italic, for titles of works and terms, at the weight of the text
+   around it. The case study layout's main sets --font-archivo-italic. */
+:is(.rich-text, .case-header) em {
+  font-family: var(--font-archivo-italic);
+  font-style: italic;
 }
 
 :is(.rich-text, .case-header) a {

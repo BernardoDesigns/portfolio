@@ -155,27 +155,37 @@ describe("atelier.motion.json", () => {
 });
 
 describe("type", () => {
-  it("loads only the allowed font files, no italic", () => {
+  it("loads only the allowed font files, with one italic, Archivo's, in a module only the case study layout imports", () => {
     const fonts = read("app/fonts/index.ts");
     expect(fonts).toMatch(/from "next\/font\/local"/);
     expect(fonts).not.toMatch(/next\/font\/google/);
     expect(fonts).toMatch(/src: "\.\/Anton-Latin\.woff2",\s*weight: "400"/);
     expect(fonts).toMatch(/src: "\.\/Archivo-Latin\.woff2",\s*weight: "400 600"/);
     expect(fonts).toMatch(/src: "\.\/JetBrainsMono-Latin\.woff2",\s*weight: "400 700"/);
-    expect(fonts).not.toMatch(/italic/);
+    expect(fonts).not.toMatch(/italic"|Italic-Latin/);
     expect(fonts.match(/style: "normal"/g)).toHaveLength(3);
+    // The root layout imports index.ts, so an italic there would preload on every route.
+    const italic = read("app/fonts/italic.ts");
+    expect(italic).toMatch(/from "next\/font\/local"/);
+    expect(italic).toMatch(/src: "\.\/Archivo-Italic-Latin\.woff2",\s*weight: "400 600",\s*style: "italic",\s*variable: "--font-archivo-italic"/);
+    // Among the site's own files, only the case study layout imports it, so no other route preloads it.
+    const importers = ["app", "components"].flatMap(filesUnder).filter((f) => /\.tsx?$/.test(f) && /fonts\/italic"/.test(read(f)));
+    expect(importers).toHaveLength(1);
+    expect(importers[0]).toMatch(/app\/\(site\)\/work\/\[slug\]\/layout\.tsx$/);
   });
 
-  it("commits one woff2 and one OFL license per family, and no other font file", () => {
+  it("commits one woff2 and one OFL license per family, Archivo's italic beside it, and no other font file", () => {
     const files = readdirSync(path.join(root, "app/fonts")).sort();
     expect(files).toEqual([
       "Anton-Latin.woff2",
+      "Archivo-Italic-Latin.woff2",
       "Archivo-Latin.woff2",
       "JetBrainsMono-Latin.woff2",
       "OFL-Anton.txt",
       "OFL-Archivo.txt",
       "OFL-JetBrainsMono.txt",
       "index.ts",
+      "italic.ts",
     ]);
   });
 

@@ -119,7 +119,9 @@ export const fullDoc: RichTextDoc = {
       text("Marks: "),
       text("strong", [{ type: "bold" }]),
       text(", "),
-      text("emphasis", [{ type: "italic" }]),
+      text("a title in italic", [{ type: "italic" }]),
+      text(", "),
+      text("both at once", [{ type: "italic" }, { type: "bold" }]),
       text(", "),
       text("code", [{ type: "code" }]),
       text(" and a "),
@@ -131,6 +133,6 @@ export const fullDoc: RichTextDoc = {
     heading(4, "A label heading"),
     { type: "bulletList", content: [item("Nobody trusted the shared calendar"), item("Rescheduling took four phone calls")] },
     { type: "orderedList", content: [item("Find the slot"), item("Confirm by message"), item("Close the loop")] },
-    { type: "blockquote", content: [para(text("Placeholder pull quote inside rich text."))] },
+    { type: "blockquote", content: [para(text("Placeholder pull quote inside rich text, with "), text("a title", [{ type: "italic" }]), text("."))] },
   ],
 };

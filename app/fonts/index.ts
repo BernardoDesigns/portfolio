@@ -1,7 +1,8 @@
 import localFont from "next/font/local";
 
-// Committed Latin-subset woff2 files, upright only. Archivo and JetBrains Mono
-// ship as one variable file each, declared for just the weights the direction allows.
+// Committed Latin-subset woff2 files. Archivo and JetBrains Mono ship as variable
+// files, declared for just the weights the direction allows. Archivo's italic is in
+// ./italic.ts, which only the case study layout imports.
 export const anton = localFont({
   src: "./Anton-Latin.woff2",
   weight: "400",

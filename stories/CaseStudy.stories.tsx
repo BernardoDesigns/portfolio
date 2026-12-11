@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { archivoItalic } from "@/app/fonts/italic";
 import { BeforeAfter } from "@/components/blocks/BeforeAfter";
 import { CaseStudyHeader } from "@/components/blocks/CaseStudyHeader";
 import { Divider } from "@/components/blocks/Divider";
@@ -35,7 +36,7 @@ const { title, client, role, year, summary, cover } = sampleHeader;
 // The same frame the layout draws, around the same article the cms renders: the header, then every block.
 function CaseStudy({ stressed }: { stressed: boolean }) {
   return (
-    <main className="seam case-study">
+    <main className={`seam case-study ${archivoItalic.variable}`}>
       <article>
         <CaseStudyHeader
           title={stressed ? stress.title : title}
