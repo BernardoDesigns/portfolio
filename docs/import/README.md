@@ -12,7 +12,7 @@ One-time sources for the C10 import. Pulled from Bernardo's Claude deck artifact
 | 4 | smart-contracts | show | `ai-legal-tech` Act 2 (main story), fill gaps from `smart-contracts` (the "Cicero Case Study" deck) |
 | 5 | design-priority-map | show | `design-priority-map` |
 | 6 | gridspace-sift | show | `gridspace-sift` |
-| - | digital-dividend | hidden | none yet. Shell only. |
+| 7 | digital-dividend | hidden | none. The live Squarespace page, https://www.bellwetherdesigns.io/projects/digital-dividend (text, and its images at full size as PNG) |
 | - | murmur-brand-health | hidden | none yet. Shell only. |
 | - | design-system-poc | hidden | none yet. Shell only. |
 
