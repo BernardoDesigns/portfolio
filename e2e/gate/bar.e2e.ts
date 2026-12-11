@@ -1,0 +1,118 @@
+import { expect, test, type Page } from "@playwright/test";
+import { TEST_PASSWORD } from "./playwright.config";
+
+// Not a slug the other files edit, and nothing here publishes: it only leaves a draft in the test drafts folder.
+const SLUG = "sample-field-notes";
+
+// The bar morph film the site kit owes: page mode, text mode and back, recorded on every run.
+test.use({ video: { mode: "on", size: { width: 1280, height: 800 } }, viewport: { width: 1280, height: 800 } });
+
+const bar = (page: Page) => page.locator(".editor-bar");
+const canvas = (page: Page) => page.frameLocator("iframe");
+
+test("one bar: page mode → text mode with the field's marks → Done → block mode → undo, redo, devices", async ({ page }) => {
+  await page.goto(`/edit/sign-in?next=%2Fedit%2Fwork%2F${SLUG}`);
+  await page.getByLabel("Password").fill(TEST_PASSWORD);
+  await page.getByRole("button", { name: "Start editing" }).click();
+  await expect(page).toHaveURL(`/edit/work/${SLUG}`, { timeout: 10_000 });
+  await expect(canvas(page).locator("body")).not.toBeEmpty({ timeout: 20_000 });
+
+  // Page mode, and nothing of Puck's own chrome: no header, no sidebars, no per-block action bar.
+  await expect(bar(page)).toHaveAttribute("aria-label", "Page tools");
+  await expect(page.locator("header").filter({ visible: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Toggle left sidebar" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Undo" })).toHaveAttribute("aria-disabled", "true");
+  await page.waitForTimeout(600);
+
+  // A caret in rich text: text mode with the schema's marks, pressed state from the editor.
+  const summary = canvas(page).locator(".ProseMirror[contenteditable=true]").first();
+  await summary.click();
+  await expect(bar(page)).toHaveAttribute("aria-label", "Text tools");
+  for (const mark of ["H2", "H3", "Bold", "Italic", "Link", "List", "Quote", "Clear"]) {
+    await expect(bar(page).getByRole("button", { name: mark })).toBeVisible();
+  }
+  await page.keyboard.press("Shift+End");
+  await page.waitForTimeout(400);
+  await bar(page).getByRole("button", { name: "Bold" }).click();
+  await expect(bar(page).getByRole("button", { name: "Bold" })).toHaveAttribute("aria-pressed", "true");
+  await expect(summary.locator("strong")).toHaveCount(1);
+  await page.waitForTimeout(600);
+
+  // Link: the address is asked in the bar's one layer, and only safe addresses are taken.
+  await bar(page).getByRole("button", { name: "Link" }).click();
+  const address = page.getByLabel("Link address");
+  await address.fill("javascript:alert(1)");
+  await page.getByRole("button", { name: "Set link" }).click();
+  await expect(page.locator(".editor-layer").getByRole("alert")).toHaveText("Use an http or https address, a mailto: address, or a path on this site.");
+  await address.fill("/work");
+  await page.getByRole("button", { name: "Set link" }).click();
+  await expect(summary.locator('a[href="/work"]')).toHaveCount(1);
+  await expect(bar(page).getByRole("button", { name: "Link" })).toHaveAttribute("aria-pressed", "true");
+  // In a link, Link opens its address, to edit or remove.
+  await bar(page).getByRole("button", { name: "Link" }).click();
+  await expect(address).toHaveValue("/work");
+  await page.getByRole("button", { name: "Remove link" }).click();
+  await expect(summary.locator("a")).toHaveCount(0);
+  // With nothing selected, the address goes in as its own linked text.
+  await summary.click();
+  await page.keyboard.press("End");
+  await bar(page).getByRole("button", { name: "Link" }).click();
+  await address.fill("mailto:hi@example.com");
+  await page.getByRole("button", { name: "Set link" }).click();
+  await expect(summary.locator('a[href="mailto:hi@example.com"]')).toHaveText("mailto:hi@example.com");
+  // By keyboard: focus moving from the field into the bar keeps text mode, and a mark applies with Enter.
+  await summary.click();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Shift+End");
+  const italic = bar(page).getByRole("button", { name: "Italic" });
+  await italic.focus();
+  await expect(bar(page)).toHaveAttribute("aria-label", "Text tools");
+  await expect(italic).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(summary.locator("em")).not.toHaveCount(0);
+  await expect(bar(page).getByRole("button", { name: "Italic" })).toHaveAttribute("aria-pressed", "true");
+  // Esc in the field leaves text mode, as Done does.
+  await summary.click();
+  await page.keyboard.press("Escape");
+  await expect(bar(page)).not.toHaveAttribute("aria-label", "Text tools");
+
+  // A plain inline field (the title) is text mode with no marks.
+  await canvas(page).locator("header h1 [contenteditable]").click();
+  await expect(bar(page)).toHaveAttribute("aria-label", "Text tools");
+  await expect(bar(page).getByRole("button", { name: "Bold" })).toHaveCount(0);
+  // One click is a live caret: what's typed lands in the field.
+  await page.keyboard.press("End");
+  await page.keyboard.type("!");
+  await expect(canvas(page).locator("header h1")).toContainText("!");
+  await page.waitForTimeout(400);
+
+  // Done: back to page mode, and the edits are undoable.
+  await bar(page).getByRole("button", { name: "Done" }).click();
+  await expect(bar(page)).toHaveAttribute("aria-label", "Page tools");
+  await page.waitForTimeout(600);
+
+  // Block mode: duplicate, then undo and redo it through Puck's history.
+  const blocks = canvas(page).locator("[data-puck-component]");
+  const before = await blocks.count();
+  await blocks.nth(1).click({ position: { x: 5, y: 5 } });
+  await expect(bar(page)).toHaveAttribute("aria-label", /^(Block|Image) tools$/);
+  await bar(page).getByRole("button", { name: "Duplicate" }).click();
+  await expect(blocks).toHaveCount(before + 1);
+  await bar(page).getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(blocks).toHaveCount(before);
+  // Each history step leaves the bar in page mode, so the next press finds Undo where it was.
+  await page.getByRole("button", { name: "Redo" }).click();
+  await expect(blocks).toHaveCount(before + 1);
+  await expect(bar(page)).toHaveAttribute("aria-label", "Page tools");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(blocks).toHaveCount(before);
+
+  // Devices set Puck's viewport: the canvas narrows to a phone and back.
+  await page.getByRole("button", { name: "Phone preview" }).click();
+  await expect.poll(() => page.locator("iframe").evaluate((f) => Math.round(f.getBoundingClientRect().width))).toBe(375);
+  await page.waitForTimeout(600);
+  await page.getByRole("button", { name: "Desktop preview" }).click();
+  await expect.poll(() => page.locator("iframe").evaluate((f) => Math.round(f.getBoundingClientRect().width))).toBe(1280);
+  await page.waitForTimeout(600);
+});

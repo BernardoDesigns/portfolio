@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CURRENT_SCHEMA_VERSION, migrate } from "./migrations";
+import { isSafeHref, isSafeUrl, isSitePath, protocolOf } from "./urls";
 
 /**
  * Drafts may be half written: empty titles, empty alt text, empty galleries.
@@ -9,24 +10,10 @@ export type ValidationMode = "draft" | "publish";
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** The only schemes a URL in content may use. */
-export const SAFE_URL_PROTOCOLS = ["http:", "https:", "mailto:"] as const;
-
-/** The scheme of an absolute URL, parsed the way a browser does ("JavaScript:" and "java\tscript:" both read as "javascript:"), or undefined for a bare string. */
-function protocolOf(value: string): string | undefined {
-  return URL.canParse(value) ? new URL(value).protocol : undefined;
-}
-
-export function isSafeUrl(value: string): boolean {
-  return (SAFE_URL_PROTOCOLS as readonly string[]).includes(protocolOf(value) ?? "");
-}
+export { SAFE_URL_PROTOCOLS, isSafeHref, isSafeUrl } from "./urls";
 
 /** The one URL rule. Every URL field in the content model goes through it, so javascript:, data: and anything else fail. */
 export const safeUrl = z.string().refine(isSafeUrl, { error: "must be an http, https or mailto URL", abort: true });
-
-/** A path on this site. Resolved the way a browser would, so "//host", "/\host" and "/\t/host" (other sites) aren't. */
-const SITE = "https://site.invalid";
-const isSitePath = (src: string) => src.startsWith("/") && URL.canParse(src, SITE) && new URL(src, SITE).origin === SITE;
 
 /** Media is referenced by URL, never embedded: a site path, or a URL that passes the shared rule and is https. */
 const mediaSrc = z
@@ -69,8 +56,9 @@ const imageRef = (mode: ValidationMode) =>
   });
 
 /** At the publish bar an empty link says so, rather than reading as a bad URL. */
+const safeHref = z.string().refine(isSafeHref, { error: "must be an http, https or mailto URL, or a path on this site", abort: true });
 const href = (mode: ValidationMode) =>
-  mode === "publish" ? z.string().min(1, { error: "is an empty link", abort: true }).pipe(safeUrl) : orEmpty(mode, safeUrl);
+  mode === "publish" ? z.string().min(1, { error: "is an empty link", abort: true }).pipe(safeHref) : orEmpty(mode, safeHref);
 
 /** A Tiptap mark. Any href a mark carries (a link's, in practice) goes through the URL rule, so a link can never carry a script. */
 const richTextMark = (mode: ValidationMode) =>

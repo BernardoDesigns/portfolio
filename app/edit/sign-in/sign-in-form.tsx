@@ -1,28 +1,29 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
+import { SignInDialog } from "@/components/editor/SignInDialog";
 import { signIn } from "@/lib/auth/actions";
 
-export function SignInForm() {
+/** The kit's dialog on the signIn action. Esc and the backdrop go back to the public page, or home. */
+export function SignInForm({ next, back }: { next: string; back: string }) {
   const [state, action, pending] = useActionState(signIn, {});
   return (
-    <form action={action}>
-      <label htmlFor="password">Password</label>
-      <input
-        id="password"
-        name="password"
-        type="password"
-        autoComplete="current-password"
-        required
-        aria-invalid={state.error ? true : undefined}
-        aria-describedby={state.error ? "password-error" : undefined}
-      />
-      <button type="submit" disabled={pending}>
-        {pending ? "Checking…" : "Sign in"}
-      </button>
-      <p id="password-error" role="alert">
-        {state.error}
-      </p>
-    </form>
+    <SignInDialog
+      waiting={pending}
+      error={pending ? undefined : state.error}
+      onSubmit={(password) => {
+        const form = new FormData();
+        form.set("password", password);
+        form.set("next", next);
+        startTransition(() => action(form));
+      }}
+      onClose={() => {
+        // Came from that page: step back to it, so history doesn't hold it twice. Otherwise replace, so Back from
+        // there doesn't reopen the dialog.
+        const from = document.referrer && new URL(document.referrer);
+        if (from && from.origin === location.origin && from.pathname === back) history.back();
+        else location.replace(back);
+      }}
+    />
   );
 }

@@ -62,6 +62,8 @@ BlockFrame
 - [ ] 39. Only width and position change. The frame sets no height, and an image inside keeps its ratio.
 - [ ] 40. On the handle, Up and Down fire `onMove("up" | "down")`. A pointer drag fires `onDragStart`, `onDrag` with the vertical distance in px, and `onDragEnd`. The pointer shows grab at rest and grabbing while held.
 - [ ] 41. Under 768px the block is full width and the points and the handle are not rendered.
+- [ ] 52. A block's frame is a Tab stop. Enter or Space selects the block. announced: the block's name and "selected". focus: stays on the frame. Esc deselects it. announced: nothing. focus: returns to the frame.
+- [ ] 53. With the settings popover open, Esc closes the popover first, wherever focus sits. announced: nothing. focus: returns to the Settings button. Esc runs Done only when no layer is open. The bar knows the popover as a layer the same way it knows the page menu.
 
 Stories, docs and checks
 
@@ -71,6 +73,8 @@ Stories, docs and checks
 - [ ] 47. `typecheck`, `lint`, `test`, `build` and `build-storybook` pass.
 
 Criterion 42 is read for this PR's pieces. The bar over the header wall landed with A2.
+
+Criteria 52 and 53 were added after the first Builder pass on the owner's say-so. The first walk could not select a block without a workaround, so selecting a block by keyboard is part of the Core task. They are new numbers after the agreed list, and live only in this file.
 
 ## States to cover
 
@@ -115,7 +119,7 @@ Direction: docs/direction.md
 
 Out of scope:
 
-- Changes to SignInDialog, FloatingBar and PageMenu beyond what the whole-page story needs to mount them
+- Changes to SignInDialog, FloatingBar and PageMenu beyond what the whole-page story needs to mount them and what criterion 53 needs from the bar
 - The ⌘⇧E listener and any global key listener
 - Mounting the kit on /edit, and hiding Puck's panels
 - Saving a block's width, and how `{ start, span }` is stored
@@ -135,6 +139,7 @@ Protected paths:
 
 In scope outside the usual site files, on the owner's yes:
 
+- `docs/direction.md`, its two palette lines only, where the pieces as built and the direction disagree
 - `docs/atelier-status.md`, kept current at /wrap
 
 ## Definition of done
