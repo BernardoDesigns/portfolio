@@ -1,0 +1,1286 @@
+{
+  "schemaVersion": 1,
+  "slug": "design-priority-map",
+  "updatedAt": "2026-12-11T12:00:00Z",
+  "root": {
+    "props": {
+      "title": "Confidence in Your Roadmap",
+      "client": "Confidential (under NDA)",
+      "role": "Design Consultant",
+      "year": 2026,
+      "summary": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Roadmaps get traded in one room, and most of the evidence never gets there. An internal AI tool that helps decide what's right to build. Not one that decides."
+              }
+            ]
+          }
+        ]
+      },
+      "cover": {
+        "src": "/media/design-priority-map/f500652dd95e5e2e7e3907de.png",
+        "alt": "Three cluster cards side by side: Action items that assign owners, the AI pick at potential impact 9.5; Two-way CRM sync at 4.6; Speaker labels at 7.6",
+        "width": 2560,
+        "height": 776
+      },
+      "tags": [
+        "AI",
+        "Internal tools",
+        "Product strategy"
+      ],
+      "order": 5,
+      "hidden": false,
+      "seo": {
+        "title": "Priority Map: confidence in your roadmap",
+        "description": "An internal AI tool that turns customer feedback, the company mission and engineering effort into a priority map for quarterly planning. People still make the call.",
+        "ogImage": null
+      }
+    }
+  },
+  "content": [
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-1",
+        "title": "Horse trading sessions, AKA quarterly product planning",
+        "eyebrow": "The common ritual"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-1",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Horse trading is a negotiation. Multiple company functions each debate over a ranked list and a fixed capacity, and trade until the plan fits."
+                }
+              ]
+            },
+            {
+              "type": "bulletList",
+              "content": [
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Each team brings a list.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " Ranked asks, rough effort sizes and a fixed capacity."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Give here to get there.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " \"If sales takes the reporting dashboard this quarter, product drops the custom export.\""
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "A scope everyone agreed to.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " Each team knows what was given up, and why."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "My seat: the company's first design voice."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-2",
+        "title": "Crucial evidence for a trade never got considered",
+        "eyebrow": "The problem"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-2",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Challenge.",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " Good arguments, not real data, tended to win."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Opportunity.",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " Use customer and company data to synthesize stronger signals."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Proposal.",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " A priority map everyone sees before the session. People still decide."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Better prep for the room, not a replacement for it. The map goes into horse trading. It doesn't replace it."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-3",
+        "title": "Three teams had evidence no one saw",
+        "eyebrow": "The approach"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-3",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The company had never had a designer. They brought me on as a consultant to unify the product and be its design voice, reporting to the CPO. Before that, an outside agency did the design work, and it tended to pass the CPO's requests straight through instead of turning them into design decisions."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "There was no Product Manager yet, so the first thing I did was meet with the heads of Sales, Marketing, Customer Success and Engineering and ask how product choices were being made."
+                }
+              ]
+            },
+            {
+              "type": "bulletList",
+              "content": [
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Customer Success and Sales",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " kept the feedback database in Notion, every customer ask in their own words. Sales knew how much each customer or prospect's deal was worth. A treasure trove, and it wasn't being used for the roadmap."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Engineering",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " had a log of previous sprints for scope and bandwidth. Team bandwidth was a guesstimate. I briefed the head of engineering on the concept, and he opened Notion and Linear to Claude through MCP to get the data that was missing."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The map was a way to put that data in front of the leaders making the calls."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-4",
+        "title": "Tapping into customer and team data",
+        "eyebrow": "The deltas"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-1",
+        "image": {
+          "src": "/media/design-priority-map/62990cb6d69560b2eaf664f5.png",
+          "alt": "A customer feedback database of 197 records and 12 properties: subject, customer name, product surface, status, priority and request date, with one row highlighted",
+          "width": 2550,
+          "height": 1220
+        },
+        "size": "wide"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-4",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "197 pieces of customer feedback, tagged by surface, customer, priority and potential monetization, plus a log of past engineering throughput."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Every record was there. None of them connected. Each record is tidy. What was missing was any link between records: 197 records carry 107 different subjects, and nothing says two of them ask for the same thing. Not a data problem, a seeing problem."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The table shows six of the twelve fields, the same fields as the original database. They're Atrium records, so the names are synthetic."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-5",
+        "title": "I built a tool for the real problem and invented a proxy for the story",
+        "eyebrow": "The solution"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-5",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "I built the original for a real company. Their data is under NDA, so Atrium is the proxy company: a fictional meeting notes platform for highly regulated enterprises. All of the demo's data is synthetic, directly modeled from the original tool's data sets."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "What's real: the problem, the shape of the data and a roadmap decided in a horse-trading room."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-6",
+        "title": "The rules of the map",
+        "eyebrow": "How to read the map"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-6",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "orderedList",
+              "content": [
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "One dot, one customer need.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " Several accounts asking for the same underlying thing, grouped from 197 feedback records. The bigger the dot, the more accounts are asking."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Up is impact. Right is effort.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " Impact is 55% mission fit and 45% customer demand. Effort is engineering's number. Up and to the left is the Sweet Spot."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Built for the planning room.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " The leaders who trade the roadmap each quarter. Their decision: which needs earn roadmap time. Same evidence for every voice, and people still make the call."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "It never replaces the meeting. The AI narrows where to look. People still make the call."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-7",
+        "title": "The best evidence should win",
+        "eyebrow": "The hypothesis"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-2",
+        "image": {
+          "src": "/media/design-priority-map/f500652dd95e5e2e7e3907de.png",
+          "alt": "Three cluster cards. The AI pick, Action items that assign owners: 12 accounts asking, mission fit 9, engineering effort 3, potential impact 9.5. Sales pushes hard for Two-way CRM sync: 5 accounts, mission fit 3, effort 7, impact 4.6. CX makes a quieter case for Speaker labels: 5 accounts, mission fit 9, effort 3, impact 7.6.",
+          "width": 2560,
+          "height": 776
+        },
+        "size": "wide"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-7",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The recommendation holds still the whole session. Two-way CRM sync is a fair ask, and three of the five accounts are prospects. Speaker labels has the same demand, and customers say why in their own words. Not the best argument. The best evidence."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-8",
+        "title": "Let's see how it all works",
+        "eyebrow": "The demo"
+      }
+    },
+    {
+      "type": "Spacer",
+      "props": {
+        "id": "missing-4e9350bc59cfe917d098d65a604605bd",
+        "size": "lg"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-8",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Try the Priority Map",
+                  "marks": [
+                    {
+                      "type": "link",
+                      "attrs": {
+                        "href": "https://prioritymap.bellwetherdesigns.io"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": ", running on Atrium's synthetic data."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-9",
+        "title": "Using AI to build the algorithm",
+        "eyebrow": "The architecture"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-3",
+        "image": {
+          "src": "/media/design-priority-map/d0525d3fc4fe3252152b3ddd.png",
+          "alt": "Three inputs. Customer feedback: every request tagged by surface, source Notion through MCP, 197 records, the AI creates the clusters, owned by Customer Success. Company profile and mission: one written profile with 3 pillars, the algorithm scores mission fit, written by leadership. Engineering effort: source Linear through MCP, scale 0 to 10, the AI proposes a baseline, executed by engineering.",
+          "width": 2560,
+          "height": 648
+        },
+        "size": "wide"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-9",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "I worked with Claude to find the building blocks: what goes in, who owns each input, and how much each one weighs. Then two agents turned raw feedback into clusters, and the algorithm plotted them on the map."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-10",
+        "title": "Multiple agents working together confirmed a cluster",
+        "eyebrow": "The sorter and the clerk"
+      }
+    },
+    {
+      "type": "Spacer",
+      "props": {
+        "id": "missing-00c45411a4aa8e7e8f7b735777670d44",
+        "size": "lg"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-10",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Three AI steps build the map. First, Claude grouped 47 of the 197 records into 11 starting clusters. No person grouped them."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Second, the sorter: a small similarity model that scores how alike the wording is for the other 150 records, fast, and that's all it does. It was confident about 28 matches."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Third, the clerk: a second AI read, by Claude. It reads each proposed match and answers same request, different, or unsure. Only a \"same\" joins the map. It agreed on 6 of the 28. Confidence alone never joins a cluster."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-11",
+        "title": "When the AI isn't sure, it leaves it off and says why",
+        "eyebrow": "Omitted by AI"
+      }
+    },
+    {
+      "type": "Spacer",
+      "props": {
+        "id": "missing-88d05730e211c7b480a6b68a701e0e32",
+        "size": "lg"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-11",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "13 requests, 31 records, got matched to a cluster and then kept off it. The second read called 10 a different request and wasn't sure about 3. Both end the same safe way: the map doesn't change."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The near-miss: the sorter read \"Capture In-Room and Remote Attendees Evenly\" and scored it 9.9 for Offline Capture. But it was about audio balance between people in the room and online, not losing connectivity. If confidence had decided, the map would have been confidently wrong and nobody would have known."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Each card has one action, \"Overrule: Add to Cluster,\" in the color of the cluster it would join, with Undo. Nobody works a queue. A person steps in when they choose to."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-12",
+        "title": "AI can surface and flag. The judgment comes from the expert.",
+        "eyebrow": "Promoting issues"
+      }
+    },
+    {
+      "type": "Spacer",
+      "props": {
+        "id": "missing-bedeebe52a53cf11bb0e2015efff65b0",
+        "size": "lg"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-12",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "orderedList",
+              "content": [
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Claude built the starting map.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " Its first grouping put 47 of the 197 records into 11 starting clusters."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "After that, the AI adds evidence or keeps things off.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " 17 more records joined a cluster on a second read against the company's mission. That's how Action items went from 5 accounts to 12. 13 requests stayed off, each with a reason and one click to overrule."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Only a person adds a new priority.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " The AI found emerging themes nobody had named. None is on the map until someone clicks \"Promote to the Map.\""
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Why the split: adding a request changes how strong a priority looks. Adding a dot changes what the room is choosing between."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-13",
+        "title": "What factors into the rank?",
+        "eyebrow": "Calculating impact"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-4",
+        "image": {
+          "src": "/media/design-priority-map/3e1006e6df3a0b7b09e6b944.png",
+          "alt": "Table of eight clusters with mission fit, impact on demand only, impact with mission, and the change. Two-way CRM sync is highlighted: fit 3, 6.3 on demand only, 4.6 with mission, down 1.7.",
+          "width": 2080,
+          "height": 1080
+        },
+        "size": "wide"
+      }
+    },
+    {
+      "type": "Spacer",
+      "props": {
+        "id": "missing-7df35c28f3a4d7710f2958b40c39ecec",
+        "size": "lg"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-13",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Leadership writes the mission. The algorithm plots each cluster on customer demand and on fit with that mission."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Take CRM sync, a sales ask. Two customers and three prospects want it. Mission Fit is a 3.0, and the reason says why: it pulls Atrium toward being a sales tool, which the profile says is not the focus. On demand alone it's a 6.3. With the mission it's a 4.6."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Demand, in plain words: how many accounts ask, how many of them are prospects, how severe, how recent. Prospects count a little extra, because a request can decide a deal."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-14",
+        "title": "Engineering effort was scored from real Linear data",
+        "eyebrow": "Calculating effort"
+      }
+    },
+    {
+      "type": "Spacer",
+      "props": {
+        "id": "missing-03a894adb334c0305d046baca1a354a4",
+        "size": "lg"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-14",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Effort is half of the map, and it's the one input fictional data can't prove, so here's the model. In the original, effort came from engineering's work in Linear, through Linear's MCP connector. This four-step model is how I'd grade it now:"
+                }
+              ]
+            },
+            {
+              "type": "orderedList",
+              "content": [
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Similar shipped work.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " Actual engineer-weeks from the issue tracker, not original estimates. Take the median."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Risk multipliers.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " Sick leave, staff turnover."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "The engineer confirms.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " Or changes it, with a reason."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "A 0 to 10 score.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " Easy to read, with the data to defend it."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The AI gathers the evidence and does the math. Engineering owns the number. In this rebuild, no real team sized anything."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-15",
+        "title": "Every score shows its work",
+        "eyebrow": "Ranking algorithm"
+      }
+    },
+    {
+      "type": "Spacer",
+      "props": {
+        "id": "missing-d69172396ac7dd0a5fe4ff16809623a8",
+        "size": "lg"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-15",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "One hot bar for the answer. Six gray meters for how it got there, each fed by something a person owns. The answer is hot, the working is quiet."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The meters aren't the AI's opinion. Customers asking, prospects asking, severity and recency come straight from fields the customer team already fills in. Engineering effort comes from engineering. Mission fit is the one that doesn't come from a field: leadership writes the mission, the AI applies it, and the reason closes the paragraph."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Each meter has an info icon. That's the one place the UI explains itself, and only on demand."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-16",
+        "title": "How the proxy was made",
+        "eyebrow": "Atrium, the proxy company"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-16",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "I wrote Atrium's company profile first: mission, customers and five product surfaces, Capture, Recall, Brief, Connect and Admin. Mission fit is scored against it, and the five surface colors are the only color on the map."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Then one Claude prompt transformed the real feedback into synthetic feedback: same themes, new names, nothing proprietary."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-17",
+        "title": "Design calls",
+        "eyebrow": "Working with AI"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-17",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "What I built and threw away.",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " A 31-card queue where a person confirmed every unsure call. Using it felt like work. A person confirming \"leave it off\" makes no decision."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Why nobody can override the recommendation.",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " I built a PM override first and took it out, because why them and not engineering or sales? If overrides were allowed, the tool just amplifies the loudest voice again."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "What I'd never let the AI decide.",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " Adding a new emerging theme, even if the mission fit score is high. And the algorithm itself: it can write and run it, but never architect it."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Where I don't trust the AI.",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " A confident verdict after just one pass. The similarity model was confident about 28 matches, and a second AI read agreed with only 6 of them. I commonly use two agents with different objectives to keep both honest and avoid hallucinations."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "How it was built.",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": " My own design studio setup, Atelier, handled the build and tests, and came in again for a spec and for crits. Claude did the data prep and the drafting. I confirmed the visual design and UX calls: I threw out the queue, took out the override, and cut the match score from the card."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "zones": {}
+}
