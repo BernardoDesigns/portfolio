@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { HandleGlyph } from "../icons";
+import { noteEscape } from "./keys";
 
 export type Columns = { start: number; span: number };
 
@@ -111,6 +112,7 @@ export function BlockFrame({ children, after, selected = false, start, span, lab
     if (event.key !== "Escape" || !selected || !onDeselect || event.defaultPrevented) return;
     if (event.target !== stop.current && !(event.target as Element).closest(".editor-frame")) return;
     event.stopPropagation();
+    noteEscape();
     if (onDeselect() !== false) stop.current!.focus();
   };
 

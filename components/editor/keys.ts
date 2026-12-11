@@ -1,9 +1,19 @@
 import { useEffect, useState, type KeyboardEvent } from "react";
 
+// The mark that a close in progress comes from Esc. It lives for the one turn of the key's own handling: React finishes a
+// key's updates, and a layer's cleanup reads the mark, before the microtask that clears it. An Esc that closes nothing
+// (Done, Exit, a question going back to its menu) leaves no mark behind for a later close.
+let escClosing = false;
+export function noteEscape() {
+  escClosing = true;
+  queueMicrotask(() => (escClosing = false));
+}
+
 // Esc closes the top layer only: the key stops here, so a bar or layer under it never sees it.
 export const onEscape = (close: () => void) => (event: KeyboardEvent) => {
   if (event.key !== "Escape") return;
   event.stopPropagation();
+  noteEscape();
   close();
 };
 
@@ -36,22 +46,18 @@ export function trapTab(event: KeyboardEvent<HTMLElement>, selector = "button") 
 
 // A layer takes focus when it opens and gives it back to the control that was focused before it opened, but only when
 // focus was inside the layer or nowhere as it closed. If focus already sits on another control, it stays there.
-// The one exception is Esc, which closes the top layer wherever focus sits and always returns it (criteria 7 and 53).
+// The one exception is a close by Esc, which returns focus wherever it sits (criteria 7 and 53): onEscape marks it.
 export function useReturnFocus() {
   const [opener] = useState(() => (typeof document === "undefined" ? null : document.activeElement));
-  useEffect(() => {
-    let escaped = false;
-    const key = (event: globalThis.KeyboardEvent) => (escaped = event.key === "Escape");
-    const moved = () => (escaped = false);
-    document.addEventListener("keydown", key, true);
-    document.addEventListener("focusin", moved, true);
-    return () => {
-      document.removeEventListener("keydown", key, true);
-      document.removeEventListener("focusin", moved, true);
+  useEffect(
+    () => () => {
+      const byEsc = escClosing;
+      escClosing = false;
       // The layer is gone by now, so focus that was inside it has fallen back to the body.
       const at = document.activeElement;
       const nowhere = !at || at === document.body || at === document.documentElement;
-      if (opener instanceof HTMLElement && (escaped || nowhere)) opener.focus();
-    };
-  }, [opener]);
+      if (opener instanceof HTMLElement && (byEsc || nowhere)) opener.focus();
+    },
+    [opener],
+  );
 }

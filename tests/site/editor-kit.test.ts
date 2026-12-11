@@ -13,7 +13,6 @@ import { SettingsPopover } from "../../components/editor/SettingsPopover";
 import { PageMenu } from "../../components/editor/PageMenu";
 import { SignInDialog } from "../../components/editor/SignInDialog";
 import { onEscape } from "../../components/editor/keys";
-
 // Tells React that act() wraps the renders in the DOM tests below.
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -361,8 +360,15 @@ describe("page menu", () => {
     const out = menu({ canDiscard: false, disabledItems: ["preview", "history"] });
     for (const name of ["Discard draft…", "Preview", "History"]) expect(byName(out, name)!.attrs).toContain('aria-disabled="true"');
     expect(byName(out, "Duplicate case study")!.attrs).not.toContain("aria-disabled");
-    expect(menu()).not.toContain("aria-disabled");
+    expect(menu({ onDiscard: noop })).not.toContain("aria-disabled");
     expect(out).not.toMatch(/<button[^>]* disabled/);
+  });
+
+  it("reads Discard draft… disabled until onDiscard is passed, and canDiscard false still disables it with onDiscard passed", () => {
+    expect(byName(menu(), "Discard draft…")!.attrs).toContain('aria-disabled="true"');
+    expect(byName(menu({ onDiscard: noop }), "Discard draft…")!.attrs).not.toContain("aria-disabled");
+    expect(byName(menu({ onDiscard: noop, canDiscard: false }), "Discard draft…")!.attrs).toContain('aria-disabled="true"');
+    expect(byName(menu({ canDiscard: true }), "Discard draft…")!.attrs).not.toContain("aria-disabled");
   });
 
   it("asks in words, with Keep it first and the delete on the second button only", () => {
@@ -585,15 +591,18 @@ describe("return of focus", () => {
   function mountLayer() {
     function Host() {
       const [open, setOpen] = useState(false);
-      return createElement(
+      // The wrapper stands in for the bar: Esc on any control in it closes the layer, through the kit's own onEscape.
+      const wrapper = createElement(
         "div",
-        null,
+        { onKeyDown: (event: React.KeyboardEvent) => open && onEscape(() => setOpen(false))(event) },
         createElement("button", { id: "opener", type: "button", onClick: () => setOpen(true) }, "Opener"),
         createElement("button", { id: "other", type: "button" }, "Other"),
         // The parent shuts the layer: a click does not move focus, so focus is wherever the test left it.
         createElement("button", { id: "shut", type: "button", onClick: () => setOpen(false) }, "Shut"),
         open && createElement(PageMenu, { title: "Atlas", onAction: noop, onDelete: noop, onClose: () => setOpen(false) }),
       );
+      // A text field on the page, outside the kit.
+      return createElement("div", null, wrapper, createElement("input", { id: "field", type: "text" }));
     }
     const box = document.body.appendChild(document.createElement("div"));
     const root = createRoot(box);
@@ -602,7 +611,9 @@ describe("return of focus", () => {
     get("opener").focus();
     act(() => get("opener").click());
     const shut = () => act(() => get("shut").click());
-    return { get, shut, box, done: () => (act(() => root.unmount()), box.remove()) };
+    const press = (key: string) => act(() => void document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })));
+    const find = (name: string) => [...box.querySelectorAll("button")].find((b) => b.textContent === name)!;
+    return { get, shut, press, find, box, done: () => (act(() => root.unmount()), box.remove()) };
   }
 
   it("returns focus to the opener when focus was inside the layer as it closed", () => {
@@ -625,6 +636,39 @@ describe("return of focus", () => {
 
   it("leaves focus where it is when it already sits on another control as the layer closes", () => {
     const { get, shut, done } = mountLayer();
+    get("other").focus();
+    shut();
+    expect(document.activeElement).toBe(get("other"));
+    done();
+  });
+
+  it("returns focus to the opener on an Esc close, with focus on another control", () => {
+    const { get, press, box, done } = mountLayer();
+    get("other").focus();
+    press("Escape");
+    expect(box.querySelector('[role="menu"]')).toBeNull();
+    expect(document.activeElement).toBe(get("opener"));
+    done();
+  });
+
+  it("does not let Esc typed in a page text field make a later pointer close pull focus to the opener", async () => {
+    const { get, shut, press, done } = mountLayer();
+    get("field").focus();
+    press("Escape");
+    await Promise.resolve();
+    get("other").focus();
+    shut();
+    expect(document.activeElement).toBe(get("other"));
+    done();
+  });
+
+  it("does not let an Esc that closed no layer make a later pointer close pull focus to the opener", async () => {
+    const { get, shut, press, find, done } = mountLayer();
+    // Esc in the question goes back to the menu and closes nothing.
+    act(() => find("Delete case study…").click());
+    press("Escape");
+    expect(document.activeElement).toBe(find("Delete case study…"));
+    await Promise.resolve();
     get("other").focus();
     shut();
     expect(document.activeElement).toBe(get("other"));

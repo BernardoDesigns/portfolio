@@ -1,15 +1,15 @@
 # Assumptions
 
 ## A1
-- Choice: `onDiscard` is optional (`onDiscard?: () => void`), not required. The discard question's second button does nothing when it is missing.
+- Choice: `onDiscard` is optional (`onDiscard?: () => void`), not required. With it missing, Discard draft… reads disabled (see A2).
 - Why: lib/puck/layer.tsx (cms lane, not editable) mounts PageMenu without it, and typecheck must pass with that file as it is.
 - Kind: unspecified
 - Where: components/editor/PageMenu.tsx
 - Verdict:
 
 ## A2
-- Choice: `canDiscard` defaults to true, and is not tied to whether `onDiscard` is passed.
-- Why: the SPEC gives no default. Until the cms window passes `onDiscard`, /edit shows an enabled Discard draft… whose second button fires nothing.
+- Choice: `canDiscard` defaults to whether `onDiscard` is passed (changed in pass 2 on the Critic's finding; it was true). An explicit `canDiscard={false}` still disables it with `onDiscard` passed.
+- Why: until the cms window passes `onDiscard`, /edit shows Discard draft… disabled, not enabled with a dead second button.
 - Kind: unspecified
 - Where: components/editor/PageMenu.tsx
 - Verdict:
@@ -22,8 +22,8 @@
 - Verdict:
 
 ## A4
-- Choice: `useReturnFocus` keeps returning focus on Esc wherever focus sits. It listens for Escape on the document (capture) and a later focusin cancels it. Otherwise it returns only when focus is on the body or nowhere.
-- Why: criterion 60 read alone would break A2/B criteria 7 and 53 (Esc from a bar control closes the layer and focus returns to the opener) and their existing tests for the picker and the settings popover. Both hold this way.
+- Choice: (pass 2, replaces the pass 1 document listeners, which are gone) `onEscape` in keys.ts calls `noteEscape()`, which sets a module-level mark and clears it in a microtask. `useReturnFocus`'s cleanup reads the mark and clears it, and returns focus to the opener if the mark is set or focus is nowhere (body). No document listener. The mark cannot go stale: React finishes an Esc's state updates and runs the layer's cleanup within the key event's own turn, before the microtask. An Esc that closes nothing (Done, Exit, a question going back to its menu) has its mark cleared by that microtask before any later close. Esc typed in a page text field outside the kit never sets it.
+- Why: criterion 60 now excepts an Esc close (criteria 7 and 53), and the kit specs rule out a global key listener. Tests: "return of focus" in tests/site/editor-kit.test.ts, plus the existing picker, popover and block frame Esc tests.
 - Kind: unspecified
 - Where: components/editor/keys.ts
 - Verdict:
@@ -54,6 +54,13 @@
 - Why: one session builds both specs and the critique traces by number.
 - Kind: unspecified
 - Where: .atelier/render-plan.json, stories/FloatingBar.stories.tsx
+- Verdict:
+
+## A10
+- Choice: BlockFrame's own Esc handler calls `noteEscape()` (one import and one line) before `onDeselect`.
+- Why: that handler closes an open settings popover through the parent without going through `onEscape`, and the existing test needs focus to land on Settings. Without the mark it would not return.
+- Kind: unspecified
+- Where: components/editor/BlockFrame.tsx
 - Verdict:
 
 ## A9
