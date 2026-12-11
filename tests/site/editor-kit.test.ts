@@ -1,11 +1,17 @@
+// @vitest-environment happy-dom
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { createElement } from "react";
+import { act, createElement, useState } from "react";
+import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { FloatingBar } from "../../components/editor/FloatingBar";
+import { PageMenu } from "../../components/editor/PageMenu";
 import { SignInDialog } from "../../components/editor/SignInDialog";
 import { onEscape } from "../../components/editor/keys";
+
+// Tells React that act() wraps the renders in the DOM tests below.
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const root = path.resolve(__dirname, "../..");
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
@@ -18,6 +24,8 @@ const html = (props: Partial<Parameters<typeof SignInDialog>[0]> = {}) =>
   renderToStaticMarkup(createElement(SignInDialog, { onSubmit: noop, onClose: noop, ...props }));
 const bar = (props: Partial<Parameters<typeof FloatingBar>[0]> = {}) =>
   renderToStaticMarkup(createElement(FloatingBar, { mode: "page", onAction: noop, onDone: noop, onExit: noop, ...props }));
+const menu = (props: Partial<Parameters<typeof PageMenu>[0]> = {}) =>
+  renderToStaticMarkup(createElement(PageMenu, { title: "Atlas", onAction: noop, onDelete: noop, onClose: noop, ...props }));
 // Each button as { name, attrs }: the name is aria-label, else the text.
 const buttons = (out: string) =>
   [...out.matchAll(/<button ([^>]*)>([\s\S]*?)<\/button>/g)].map(([, attrs, inner]) => ({
@@ -274,6 +282,227 @@ describe("floating bar", () => {
     expect(src).toMatch(/let escape = mode === "page" \? onExit : onDone;\s*if \(pageOpen\) escape = act\("page"\);/);
     expect(src).toMatch(/{children}\s*<p className="sr-only"/);
     expect(bar({ pageOpen: true })).toMatch(/aria-haspopup="menu"[^>]*aria-expanded="true"/);
+  });
+});
+
+describe("page menu", () => {
+  it("lists the menu in order with a divider before Delete, in the bar's slot", () => {
+    const out = menu();
+    expect(out).toMatch(/^<div role="menu" aria-label="Page menu" class="editor-surface editor-layer editor-menu">/);
+    expect(buttons(out).map((b) => b.name)).toEqual([
+      "Duplicate case study", "History", "Settings (slug, hidden, order)", "All case studies", "Delete case study…", "Exit edit mode · Esc",
+    ]);
+    expect(out).toMatch(/All case studies<\/button><hr\/><button[^>]*>Delete case study…/);
+    expect(out.match(/<hr/g)).toHaveLength(1);
+  });
+
+  it("asks in words, with Keep it first and the delete on the second button only", () => {
+    const out = menu({ title: "Atlas", startConfirming: true });
+    expect(out).toContain("Delete &quot;Atlas&quot;? This cannot be undone.");
+    expect(buttons(out).map((b) => b.name)).toEqual(["Keep it", "Delete case study"]);
+    expect(out).toMatch(/role="alertdialog"/);
+  });
+
+  it("names the question by an id that resolves to the question itself", () => {
+    const out = menu({ startConfirming: true });
+    const id = out.match(/aria-labelledby="([^"]+)"/)![1];
+    expect(out.match(new RegExp(`id="${id}"`, "g"))).toHaveLength(1);
+    expect(out).toContain(`<p id="${id}">Delete`);
+  });
+
+  it("makes the items no Tab stops", () => {
+    expect(menu().match(/tabindex="-1"/g)).toHaveLength(6);
+  });
+
+  it("gives the question the items' side padding and a clear gap above its buttons", () => {
+    expect(kitCss).toMatch(/\.editor-menu \.editor-btn\s*{[^}]*padding: 0 0\.75rem;/);
+    expect(kitCss).toMatch(/\.editor-menu p\s*{[^}]*padding: 0\.75rem 0\.75rem 1rem;/);
+  });
+});
+
+// The real menu in a DOM, with a Page button standing in for the bar's: keys are dispatched on the focused element,
+// and React mounts, unmounts and moves focus as it would in a browser. What a browser adds on top (where its own Tab
+// goes next, scroll, paint) is not here.
+describe("page menu in a DOM", () => {
+  const roots: { unmount: () => void; box: HTMLElement }[] = [];
+  afterEach(() => {
+    for (const { unmount, box } of roots.splice(0)) {
+      act(unmount);
+      box.remove();
+    }
+  });
+
+  function mount() {
+    const [onAction, onDelete, onClose] = [vi.fn(), vi.fn(), vi.fn()];
+    function Host() {
+      const [open, setOpen] = useState(false);
+      const close = () => {
+        onClose();
+        setOpen(false);
+      };
+      const opener = createElement("button", { type: "button", onClick: () => setOpen(true) }, "Page");
+      return createElement("div", null, opener, open && createElement(PageMenu, { title: "Atlas", onAction, onDelete, onClose: close }));
+    }
+    const box = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(box);
+    roots.push({ unmount: () => root.unmount(), box });
+    act(() => root.render(createElement(Host)));
+    const page = box.querySelector("button")!;
+    page.focus();
+    act(() => page.click());
+    const press = (key: string, shiftKey = false) => {
+      let free = true;
+      act(() => {
+        free = document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true }));
+      });
+      return free;
+    };
+    const find = (name: string) => [...box.querySelectorAll("button")].find((b) => b.textContent === name)!;
+    return { box, page, press, find, onAction, onDelete, onClose };
+  }
+
+  it("opens with focus on the first item, and the arrows, Home and End move it, wrapping", () => {
+    const { box, press } = mount();
+    const items = [...box.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+    expect(box.querySelector('[role="menu"]')!.getAttribute("aria-label")).toBe("Page menu");
+    expect(document.activeElement).toBe(items[0]);
+    press("ArrowUp");
+    expect(document.activeElement).toBe(items[5]);
+    press("ArrowDown");
+    expect(document.activeElement).toBe(items[0]);
+    press("End");
+    expect(document.activeElement).toBe(items[5]);
+    press("Home");
+    expect(document.activeElement).toBe(items[0]);
+  });
+
+  it("leaves every other key alone, and leaves Enter and Space to the browser to press the item", () => {
+    const { box, press, find } = mount();
+    const first = document.activeElement;
+    for (const key of ["a", "Enter", " "]) {
+      expect(press(key)).toBe(true);
+      expect(document.activeElement).toBe(first);
+    }
+    // In the question too: only Tab is held there.
+    act(() => find("Delete case study…").click());
+    const keep = find("Keep it");
+    for (const key of ["a", "Enter", " "]) {
+      expect(press(key)).toBe(true);
+      expect(document.activeElement).toBe(keep);
+    }
+    expect(box.querySelector('[role="alertdialog"]')).not.toBeNull();
+  });
+
+  it("fires an item's callback when it is pressed", () => {
+    const { find, onAction } = mount();
+    act(() => find("History").click());
+    expect(onAction).toHaveBeenCalledWith("history");
+  });
+
+  it("closes on Tab and on Shift+Tab, hands focus back to Page and leaves the key to the browser", () => {
+    for (const shift of [false, true]) {
+      const { box, page, press, onClose } = mount();
+      expect(press("Tab", shift)).toBe(true);
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(box.querySelector('[role="menu"]')).toBeNull();
+      expect(document.activeElement).toBe(page);
+    }
+  });
+
+  it("closes on Esc and nothing above it hears the key, with focus back on Page", () => {
+    const { box, page, press, onClose } = mount();
+    const heard = vi.fn();
+    document.body.addEventListener("keydown", heard);
+    press("Escape");
+    document.body.removeEventListener("keydown", heard);
+    expect(heard).not.toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(box.querySelector('[role="menu"]')).toBeNull();
+    expect(document.activeElement).toBe(page);
+  });
+
+  it("asks before deleting: Keep it holds focus, Tab cycles the two buttons, and only the second deletes", () => {
+    const { box, press, find, onDelete, onClose } = mount();
+    act(() => find("Delete case study…").click());
+    const keep = find("Keep it");
+    const remove = find("Delete case study");
+    expect(box.querySelector('[role="alertdialog"]')!.textContent).toContain('Delete "Atlas"? This cannot be undone.');
+    expect(document.activeElement).toBe(keep);
+    for (const [key, shift, at] of [["Tab", false, remove], ["Tab", false, keep], ["Tab", true, remove], ["Tab", true, keep]] as const) {
+      expect(press(key, shift)).toBe(false);
+      expect(document.activeElement).toBe(at);
+    }
+    expect(onDelete).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    act(() => remove.click());
+    expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+
+  it("goes back to the menu with focus on Delete case study… from Keep it and from Esc, without closing", () => {
+    const { box, press, find, onClose, onDelete } = mount();
+    const back = () => expect(document.activeElement).toBe(find("Delete case study…"));
+    act(() => find("Delete case study…").click());
+    act(() => find("Keep it").click());
+    expect(box.querySelector('[role="menu"]')).not.toBeNull();
+    back();
+    act(() => find("Delete case study…").click());
+    press("Escape");
+    expect(box.querySelector('[role="menu"]')).not.toBeNull();
+    back();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onDelete).not.toHaveBeenCalled();
+  });
+});
+
+// The real bar with the real menu as its child, as a parent would hold them: Esc goes to the open menu first.
+describe("page menu in the floating bar, in a DOM", () => {
+  it("sends Esc to the menu and not the bar, then to the bar's exit when nothing is open", () => {
+    class Watch {
+      observe() {}
+      disconnect() {}
+    }
+    vi.stubGlobal("ResizeObserver", Watch);
+    const [onExit, onClose] = [vi.fn(), vi.fn()];
+    function Host() {
+      const [open, setOpen] = useState(false);
+      const close = () => {
+        onClose();
+        setOpen(false);
+      };
+      const onAction = (action: string) => action === "page" && setOpen((was) => !was);
+      const menuChild = open && createElement(PageMenu, { title: "Atlas", onAction: noop, onDelete: noop, onClose: close });
+      return createElement(FloatingBar, { mode: "page", pageOpen: open, onAction, onDone: noop, onExit }, menuChild);
+    }
+    const box = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(box);
+    act(() => root.render(createElement(Host)));
+    const button = (name: string) => [...box.querySelectorAll("button")].find((b) => b.textContent === name)!;
+    const esc = () => act(() => void document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    const open = () => {
+      button("Page").focus();
+      act(() => button("Page").click());
+    };
+
+    open();
+    expect(box.querySelector('[role="menu"]')).not.toBeNull();
+    esc();
+    expect(box.querySelector('[role="menu"]')).toBeNull();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onExit).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(button("Page"));
+
+    // With focus back on a bar control, Esc still closes the open menu through the bar and never exits.
+    open();
+    button("Publish").focus();
+    esc();
+    expect(box.querySelector('[role="menu"]')).toBeNull();
+    expect(onExit).not.toHaveBeenCalled();
+
+    esc();
+    expect(onExit).toHaveBeenCalledTimes(1);
+    act(() => root.unmount());
+    box.remove();
+    vi.unstubAllGlobals();
   });
 });
 
