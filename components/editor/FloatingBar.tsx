@@ -21,8 +21,8 @@ export type BarAction =
 
 // The bar's 1px outline, once on each side, added to its content's width.
 const BORDER_PX = 2;
-// The room the strip leaves for the chevron cell when its controls do not all fit.
-const CHEVRON_PX = 32;
+// The room the strip leaves for the chevron cell when its controls do not all fit: the 20px glyph, centred, with 2px each side.
+const CHEVRON_PX = 24;
 
 const ANNOUNCE: Record<BarMode, string> = { page: "Page tools", text: "Text tools", image: "Image tools", block: "Block tools" };
 const STATUS: Record<SaveStatus, string> = {
@@ -181,11 +181,6 @@ export function FloatingBar({
       window.removeEventListener("resize", fit);
     };
   }, []);
-
-  // On a phone the strip scrolls, so the Page button may be past its edge: bring it into view when its menu opens.
-  useEffect(() => {
-    if (pageOpen) bar.current?.querySelector('[aria-expanded="true"]')?.scrollIntoView({ inline: "nearest", block: "nearest" });
-  }, [pageOpen]);
 
   const act = (action: BarAction) => () => onAction(action);
   // Esc closes the top layer only: the page menu while it is open, otherwise the bar leaves its mode.

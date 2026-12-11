@@ -263,9 +263,9 @@ describe("floating bar", () => {
   it("sizes the bar to the fraction, and lets script measure the strip but never move it", () => {
     const src = read("components/editor/FloatingBar.tsx");
     expect(src).not.toMatch(/Math\.ceil/);
-    // The only scroll call is the plain scrollIntoView on opening a layer; no scrollLeft write, scrollTo or scrollBy.
+    // No script in the bar sets or asks for a scroll position: no scrollLeft write, scrollTo, scrollBy or scrollIntoView.
     expect(src).not.toMatch(/scrollLeft\s*(=[^=]|\+=)|scrollTo\(|scrollBy\(|scrollTo\b\s*=/);
-    expect(src.match(/scrollIntoView/g)).toHaveLength(1);
+    expect(src).not.toMatch(/scrollIntoView/);
     expect(src).toMatch(/box\.style\.width/);
   });
 

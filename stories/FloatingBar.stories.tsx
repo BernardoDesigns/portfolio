@@ -336,7 +336,8 @@ export const ModeMorph: Story = {
 };
 
 // With a layer open in the slot, Esc in the bar asks the parent to close it and fires neither onExit nor onDone.
-// Under 768 the Page button, its opener, is scrolled into view when the slot fills.
+// Under 768 the Page button may rest past the strip's edge. No script scrolls it: the browser's own focus scroll
+// brings it into view when it takes focus or a press, and the snap rests it whole.
 export const EscapeClosesLayer: Story = {
   args: { status: "unpublished" },
   render: (args) => <Stateful {...args} />,
