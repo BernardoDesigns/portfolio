@@ -1,0 +1,39 @@
+# W2b: kit B in the real editor
+
+Kit B (`components/editor/`: BlockFrame, AddBlockLine, BlockPicker, SettingsPopover, PR #61) mounts on the Puck canvas in `lib/puck/` and `app/edit/`. Presentational pieces stay the site lane's; this ticket only wires them.
+
+## Split
+
+Too big for one PR, so four slices, riskiest first. Each restarts from the newest main once the one before it merges.
+
+- **A, `frames`:** BlockFrame around every block, selection by pointer and keyboard, the Esc root handler, reorder by handle.
+- **B, `add`:** AddBlockLine between blocks and BlockPicker.
+- **C, `settings`:** SettingsPopover, study level and block level.
+- **D, `image`:** image mode (Replace, Alt, Caption), media e2e back on, the italic class on the canvas `<main>`s.
+
+Resize is not wired in any slice. BlockFrame mounts without `start` and `span`, so the block keeps its public layout. Storing columns is the next ticket.
+
+Preview and Discard draft stay under the menu until the kit ships those items.
+
+## How it mounts
+
+Puck wraps each block in its own `div` with a click listener, an overlay and its drag and drop. Every block is set `inline: true` and its `dragRef` is never attached, so Puck draws none of that. BlockFrame is the wrapper instead, inside one plain `div` that keeps a block's clicks from reaching Puck's preview (which deselects on any click it gets). Puck's inline text fields select their block themselves, as before.
+
+The header is not a block in Puck's data: it gets its frame in C, with the study settings.
+
+## A: criteria
+
+1. Every block on the canvas sits in a BlockFrame, labelled with its name in words ("Section heading", "Text", "Image", "Before / after"…).
+2. A pointer press on a block selects it. Tab reaches each block's frame in page order; Enter or Space selects. The bar shows the block's mode (Block tools, Image tools).
+3. Esc on the selected frame, the handle or a point deselects it and focus returns to the frame. With a layer open it closes the layer instead and the block stays selected (the kit's Esc contract, point 3).
+4. One `onKeyDown` on the edit root (around the bar and the canvas) sends Esc to the open layer from any other canvas stop. In A the only layer is the page menu.
+5. Block mode keeps working: Move up, Move down, Duplicate, Delete, Done.
+6. Up and Down on the handle move the block one place through Puck's `move`. A pointer drag on the handle moves the block where it is let go, through the same `move`; the block follows the pointer while held.
+7. A click on the canvas outside any block still deselects.
+8. Text mode, the page menu and the rest of W1 and W2a behave as before: the e2e gate passes.
+
+Proof: unit tests for the reorder maths and the config wrap; `bar.e2e.ts` gains frame selection by keyboard, Esc, and handle reorder by keys and by drag.
+
+## B, C, D
+
+Written as each slice starts, in this file.
