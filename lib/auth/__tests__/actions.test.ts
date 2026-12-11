@@ -13,8 +13,9 @@ const sleep = vi.hoisted(() => vi.fn<(ms: number) => Promise<void>>(async () => 
 
 vi.mock("next/headers", () => ({ cookies: async () => jar }));
 vi.mock("next/navigation", () => ({
-  redirect: (to: string) => {
-    throw new Error(`redirect:${to}`);
+  RedirectType: { push: "push", replace: "replace" },
+  redirect: (to: string, type?: string) => {
+    throw new Error(`redirect:${to}${type === "replace" ? "" : " (push)"}`);
   },
 }));
 vi.mock("node:timers/promises", () => ({ setTimeout: sleep }));
@@ -22,9 +23,10 @@ vi.mock("node:timers/promises", () => ({ setTimeout: sleep }));
 const { signIn, signOut } = await import("../actions");
 const { SESSION_SECONDS, sessionExpiry } = await import("../tokens");
 
-const form = (password?: string) => {
+const form = (password?: string, next?: string) => {
   const data = new FormData();
   if (password !== undefined) data.set("password", password);
+  if (next !== undefined) data.set("next", next);
   return data;
 };
 
@@ -49,6 +51,14 @@ describe("signIn", () => {
       maxAge: SESSION_SECONDS,
     });
     expect(sessionExpiry(jar.values.get("edit_session"))).toBeDefined();
+  });
+
+  // The mock appends " (push)" to a push redirect, so these exact messages also prove sign-in replaces its entry.
+  it("lands on next when it's under /edit, and on /edit for anything else", async () => {
+    await expect(signIn({}, form("let me in please", "/edit/work/digital-dividend"))).rejects.toThrow(/^redirect:\/edit\/work\/digital-dividend$/);
+    for (const next of ["https://evil.example", "//evil.example", "/work/x", "/edit/sign-in"]) {
+      await expect(signIn({}, form("let me in please", next))).rejects.toThrow(/^redirect:\/edit$/);
+    }
   });
 
   it("gives every wrong try the same text and counts it in a signed cookie", async () => {

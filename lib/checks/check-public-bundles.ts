@@ -9,10 +9,14 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 
-export const PUBLIC_ROUTES = ["/(site)/work/page", "/(site)/work/[slug]/page"];
-const EDITOR = /node_modules\/(@|%40)(puckeditor|tiptap)\//;
+/** The public pages, and the 404 a hidden or unknown study shows, which only the root layout wraps. */
+export const PUBLIC_ROUTES = ["/(site)/page", "/(site)/work/page", "/(site)/work/[slug]/page", "/_not-found/page"];
+/** Editor packages, and this repo's own editor code: the Puck wiring, the edit actions and the editor kit. */
+const EDITOR = /node_modules\/(@|%40)(puckeditor|tiptap)\/|^([a-z]+:\/\/\/)?(\[project\]\/|(\.\.\/)+)?(lib\/puck|lib\/edit|components\/editor)\//;
 /** A source map entry every slug page must have (the manifest key doesn't count), so a format change fails loudly instead of passing empty. */
 const KNOWN = "components/blocks/Video.tsx";
+/** The Cmd+Shift+E listener the root layout mounts. Every public route ships it, and nothing editor comes with it. */
+export const LISTENER = "lib/shortcut/edit-shortcut.tsx";
 
 type Manifest = {
   clientModules?: Record<string, { id: string | number }>;
@@ -40,11 +44,15 @@ export function clientSources(manifest: Manifest, readMap: (chunk: string) => st
   return [...Object.keys(manifest.clientModules ?? {}), ...sources];
 }
 
-/** One line per problem: editor code on a public route, or a slug page whose sources don't reach the Video block. */
+/** A source map entry ending in `file`, not the manifest key alone. */
+const ships = (sources: string[], file: string) => sources.some((s) => s.endsWith(file) && !s.startsWith("[project]"));
+
+/** One line per problem: editor code on a public route, a route without the listener, or a slug page that doesn't reach the Video block. */
 export function problems(sourcesByRoute: Record<string, string[]>): string[] {
   return Object.entries(sourcesByRoute).flatMap(([route, sources]) => [
     ...[...new Set(sources.filter((s) => EDITOR.test(s)))].map((s) => `${route} ships editor code: ${s}`),
-    ...(route.includes("[slug]") && !sources.some((s) => s.endsWith(KNOWN) && !s.startsWith("[project]")) ? [`${route}: ${KNOWN} not found, so the build can't be read`] : []),
+    ...(ships(sources, LISTENER) ? [] : [`${route}: ${LISTENER} not found, so Cmd+Shift+E does nothing there`]),
+    ...(route.includes("[slug]") && !ships(sources, KNOWN) ? [`${route}: ${KNOWN} not found, so the build can't be read`] : []),
   ]);
 }
 
@@ -63,7 +71,7 @@ function main() {
     console.error(`Editor JS on a public page:\n${found.slice(0, 10).join("\n")}${more}`);
     process.exit(1);
   }
-  console.log(`No editor JS in ${PUBLIC_ROUTES.join(", ")}.`);
+  console.log(`No editor JS in ${PUBLIC_ROUTES.join(", ")}. Each ships ${LISTENER}.`);
 }
 
 if (import.meta.main) main();

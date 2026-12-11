@@ -3,22 +3,24 @@ import { TEST_PASSWORD } from "./playwright.config";
 
 const WRONG = "That password didn't work.";
 
-/** Submits the form and resolves with how long the server took to answer a wrong password, in ms. */
+/** Submits the dialog and resolves with how long the server took to answer a wrong password, in ms. */
 async function wrong(page: Page, password: string) {
-  await page.getByLabel("Password").fill(password);
+  const dialog = page.getByRole("dialog", { name: "Edit mode" });
+  await dialog.getByLabel("Password").fill(password);
   const started = Date.now();
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("button", { name: "Checking…" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible({ timeout: 10_000 });
-  // By id: Next's route announcer is a role="alert" too.
-  await expect(page.locator("#password-error")).toHaveText(WRONG);
+  await dialog.getByRole("button", { name: "Start editing" }).click();
+  await expect(dialog.getByRole("button", { name: "Checking…" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Start editing" })).toBeVisible({ timeout: 10_000 });
+  // Inside the dialog: Next's route announcer is a role="alert" too.
+  await expect(dialog.getByRole("alert")).toHaveText(WRONG);
+  await expect(dialog.getByLabel("Password")).toHaveAccessibleDescription(WRONG);
   return Date.now() - started;
 }
 
 test("signed out → redirected, wrong → slowed, right → in, sign out → out", async ({ page, request }) => {
-  // Signed out: pages go to sign-in, the API says 401.
+  // Signed out: pages go to sign-in, carrying where they were going; the API says 401.
   await page.goto("/edit");
-  await expect(page).toHaveURL("/edit/sign-in");
+  await expect(page).toHaveURL("/edit/sign-in?next=%2Fedit");
   expect((await request.get("/api/edit/session")).status()).toBe(401);
 
   // Wrong twice: the same text both times, and the second waits the 1s step on top of the 500ms floor.
@@ -30,7 +32,7 @@ test("signed out → redirected, wrong → slowed, right → in, sign out → ou
 
   // Right (after a 2.5s wait for the two misses): in, with a cookie the page script can't read.
   await page.getByLabel("Password").fill(TEST_PASSWORD);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
   await expect(page.getByRole("heading", { name: "Edit" })).toBeVisible();
   const [session] = (await page.context().cookies()).filter((c) => c.name === "edit_session");
@@ -38,10 +40,15 @@ test("signed out → redirected, wrong → slowed, right → in, sign out → ou
   expect(await page.evaluate(() => document.cookie)).not.toContain("edit_session");
   expect((await page.request.get("/api/edit/session")).status()).toBe(200);
 
+  // Signed in, the sign-in page steps aside to wherever it was sent.
+  await page.goto("/edit/sign-in?next=%2Fedit%2Fwork%2Fdigital-dividend");
+  await expect(page).toHaveURL("/edit/work/digital-dividend");
+
   // Sign out: out, and /edit sends us back.
+  await page.goto("/edit");
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/edit/sign-in");
   expect((await page.context().cookies()).some((c) => c.name === "edit_session")).toBe(false);
   await page.goto("/edit");
-  await expect(page).toHaveURL("/edit/sign-in");
+  await expect(page).toHaveURL("/edit/sign-in?next=%2Fedit");
 });

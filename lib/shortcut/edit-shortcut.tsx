@@ -1,0 +1,49 @@
+"use client";
+
+import { useEffect } from "react";
+
+/**
+ * Cmd+Shift+E (Ctrl+Shift+E off a Mac) on a public page opens edit mode for it. The root layout mounts this, so the
+ * 404 a hidden study shows has it too. Every page ships it, so it imports nothing but React:
+ * lib/checks/check-public-bundles.ts fails the build if it pulls in editor code.
+ */
+
+/**
+ * A case study's own edit page, or the edit home for any other page. Under /edit, null: the editor owns the key there
+ * and leaves edit mode with it.
+ */
+export function editPathFor(pathname: string): string | null {
+  if (/^\/edit(\/|$)/.test(pathname)) return null;
+  const slug = /^\/work\/([a-z0-9-]+)\/?$/.exec(pathname)?.[1];
+  return slug ? `/edit/work/${slug}` : "/edit";
+}
+
+/** The edit shortcut: Shift+E with Cmd on a Mac, with Ctrl elsewhere, and no Alt. */
+export function isEditKey(event: Pick<KeyboardEvent, "key" | "code" | "shiftKey" | "altKey" | "metaKey" | "ctrlKey">, mac: boolean): boolean {
+  // The physical key too, so a layout whose E types another letter (Cyrillic "у") still works.
+  const e = event.key.toLowerCase() === "e" || event.code === "KeyE";
+  return event.shiftKey && !event.altKey && e && (mac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey);
+}
+
+export const isMac = () => /Mac|iPhone|iPad|iPod/.test(navigator.platform);
+
+export function EditShortcut() {
+  useEffect(() => {
+    const mac = isMac();
+    const onKey = (event: KeyboardEvent) => {
+      const to = isEditKey(event, mac) ? editPathFor(location.pathname) : null;
+      if (!to) return;
+      event.preventDefault();
+      // Assign, so Back returns to this page. Esc and sign-in replace the dialog's entry, so Back never reopens it.
+      location.assign(to);
+    };
+    window.addEventListener("keydown", onKey);
+    // Says the key is live, for e2e: a page can finish loading before it hydrates.
+    document.documentElement.dataset.editKey = "on";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      delete document.documentElement.dataset.editKey;
+    };
+  }, []);
+  return null;
+}
