@@ -64,6 +64,8 @@ FloatingBar
 - [ ] 19. Tab moves through the bar's controls in visual order. With focus in the bar and nothing open, Esc fires `onDone` in text, image and block modes and `onExit` in page mode. The kit itself discards nothing.
 - [ ] 20. Under 768px the bar spans the viewport width less the page margin, its controls scroll sideways inside it, and Done (or, in page mode, the save status with its Try again button and Publish) stays pinned at the right end. Nothing is drawn under the pinned part.
 - [ ] 21. With the 71-character title and the longest labels, no label wraps at 375, 768 or 1280, and none is cut off at 768 or 1280. At 375 no label is covered by a pinned control: the pinned labels are whole, and the rest are reached by scrolling the bar.
+- [ ] 58. With `canPublish` false, Publish shows the disabled look of criterion 11, carries `aria-disabled`, keeps focus and does not fire.
+- [ ] 59. In image and block modes, any of Replace image, Alt text, Caption, Settings, Inline, Wide and Full named in a `disabled` prop shows as criterion 12 does (label at 40 percent, `aria-disabled`), stays a Tab stop and fires nothing. A disabled size button that matches `size` still shows pressed.
 
 Stories, docs and checks
 
@@ -72,6 +74,8 @@ Stories, docs and checks
 - [ ] 47. `typecheck`, `lint`, `test`, `build` and `build-storybook` pass.
 
 Criteria 9, 11, 20 and 21 were reworded on the owner's yes after the Critic's first pass and the Builder's second: Page sits before the save status at every width, so the status can be pinned with Publish under 768px and Tab order still matches the screen; a label may be past the bar's edge at 375 but never under a pinned control; and a disabled Publish is an outline, not a faded fill.
+
+Criteria 58 and 59 were added on the owner's yes on 2026-12-11, after the cms window mounted the kit on /edit. The props are `canPublish?: boolean` and `disabled?: BarAction[]`. They are built on the branch `feat/editor-kit-asks`, in the build session opened on `docs/specs/editor-kit-a3.md`.
 
 Criterion 42 is read for this PR's piece, the bar. The block selected on the header wall lands with B. Criteria 6 and 7 are read here for the bar's side of them: the bar ships no opened layer of its own, and when its parent says one is open, Esc in the bar asks the parent to close that layer and does not fire `onExit` or `onDone`. Criterion 21's 71-character title shows only in A3's delete question, so here it is read for the longest labels. Criterion 45 is written whole in this PR, the menu's and the frame's places included, so the direction is edited once.
 
@@ -89,6 +93,8 @@ Criterion 42 is read for this PR's piece, the bar. The block selected on the hea
 - text mode heading block
 - image mode
 - block mode
+- image mode disabled
+- block mode disabled
 - saved draft
 - saving
 - unpublished changes
