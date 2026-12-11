@@ -270,7 +270,7 @@ export const WholePage: Story = {
   },
 };
 
-// The core task, pressed through: the first picture to the full width, then Done. The bar says "Unpublished changes".
+// The core task, pressed through: the first captioned image to the full width, then Done. The bar says "Unpublished changes".
 export const FirstPictureFull: Story = {
   play: async ({ canvas, canvasElement, userEvent }) => {
     await loadAllImages(canvasElement);
@@ -294,7 +294,7 @@ const tabTo = async (userEvent: PlayContext["userEvent"], match: (el: Element) =
 };
 const called = (name: string) => (el: Element) => el.getAttribute("aria-label") === name || el.textContent === name;
 
-// The core task by keyboard alone: Tab to the first picture, Enter selects it (the bar reads Image tools), Full from the bar,
+// The core task by keyboard alone: Tab to the first captioned image, Enter selects it (the bar reads Image tools), Full from the bar,
 // Done. Esc on the frame deselects and gives focus back to the frame.
 export const KeyboardOnly: Story = {
   play: async ({ canvas, canvasElement, userEvent }: PlayContext) => {

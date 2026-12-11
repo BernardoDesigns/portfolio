@@ -106,7 +106,7 @@
 - Verdict:
 
 ## A16
-- Choice: In the whole-page story the first picture is the first Image block (an Inline one). The header's cover is part of the header block, which is selectable as a whole and has no preset buttons.
+- Choice: In the whole-page story the first captioned image (the Core task's words since the wrap, in place of "the first picture") is the first Image block (an Inline one). The header's cover is part of the header block, which is selectable as a whole and has no preset buttons.
 - Why: The header is one block on the wall, and the Core task names a picture to make full width.
 - Kind: unspecified
 - Where: stories/EditPage.stories.tsx

@@ -2,6 +2,6 @@
   "slug": "editor-kit-b",
   "baseUrl": "http://localhost:6006",
   "start": "/iframe.html?id=editor-whole-page-in-edit-mode--whole-page&viewMode=story",
-  "task": "Make the first picture span the full width, then say you are finished with it.",
+  "task": "Make the first captioned image span the full width, then say you are finished with it.",
   "doneWhen": { "all": ["Unpublished changes"] }
 }
