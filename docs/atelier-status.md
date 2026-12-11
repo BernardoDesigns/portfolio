@@ -2,7 +2,7 @@
 
 ## Next
 
-S6 (blocks part 2) is wrapped. The next site ticket is Bernardo's to name, and he starts it in the site window. The cms window can now make Quote's attribution and role inline fields in `lib/puck/config.tsx`.
+S9 (the editor kit) is in build, split into three PRs: A1 the key helpers and SignInDialog, A2 FloatingBar and PageMenu, B BlockFrame, AddBlockLine, BlockPicker and SettingsPopover. The specs are `docs/specs/editor-kit-a1.md`, `-a2.md` and `-b.md`. Next is A1 through /wrap, then A2, then B. The cms window can now make Quote's attribution and role inline fields in `lib/puck/config.tsx`.
 
 ## Owed
 

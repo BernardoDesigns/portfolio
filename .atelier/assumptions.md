@@ -1,127 +1,64 @@
 # Assumptions
 
 ## A1
-- Choice: The slider is a new client component, `BeforeAfterBox`, in `components/` (not `components/blocks/`). `BeforeAfter` stays a server component that wraps it.
-- Why: the Puck render passes a `puck` prop of functions, which cannot cross to a client component, so the block itself must stay on the server. cms's `adapter.test.ts` also pins `Video.tsx` as the one client file inside `components/blocks/`.
+- Choice: New component SignInDialog, plus the helpers onEscape, arrowFocus and useReturnFocus in keys.ts. arrowFocus and onEscape are unused until A2; they ship here because the SPEC names the shared key helpers in this PR.
+- Why: The SPEC asks for them; no manifest exists (G1 exception in the SPEC) and nothing in the system covers them.
 - Kind: invented-component
-- Where: components/BeforeAfterBox.tsx, components/blocks/BeforeAfter.tsx
-- Verdict: right (not marked at the wrap on 2026-12-11, so it counts as right)
+- Where: components/editor/SignInDialog.tsx, components/editor/keys.ts
+- Verdict:
 
 ## A2
-- Choice: New glyphs `PlayGlyph`, `PauseGlyph` and `GripGlyph` (two chevrons) in `components/icons.tsx`, drawn with the file's own `glyph` helper on the 24px grid at 1.5px stroke. G1 lists them because no manifest exists.
-- Why: criterion 4.
+- Choice: One new glyph, ErrorGlyph (a circle with an exclamation mark), on the 24px grid at 1.5px stroke.
+- Why: Criterion 27 needs an error icon and icons.tsx had none.
 - Kind: invented-component
 - Where: components/icons.tsx
-- Verdict: right (not marked at the wrap on 2026-12-11, so it counts as right)
+- Verdict:
 
 ## A3
-- Choice: New classes (G1 list): `video`, `video-box`, `video-facade`, `ba-box`, `ba-handle`, `ba-line`, `ba-grip`, `ba-labels`, `ba-label-after`, and `ba-p0` to `ba-p100` (the server render's start, one class per whole percent). Plus the token `--video-inset` and the property `--ba-pos`.
-- Why: criterion 21 asks for the start to be picked by a class, so there is one class per whole percent, written out by hand (CSS is not counted).
+- Choice: New classes under one "Editor kit: sign-in" marker at the end of the stylesheet: editor-dialog, editor-btn, editor-fill, editor-error. Only --fg, --ground and the rule and type tokens.
+- Why: G1 exception, no manifest. The button is not the system Button because this one is a filled submit in a dialog with its own disabled look.
 - Kind: invented-component
 - Where: app/globals.css
-- Verdict: right (not marked at the wrap on 2026-12-11, so it counts as right)
+- Verdict:
 
 ## A4
-- Choice: `--ba-pos` is a plain number from 0 to 100. The line's centre sits at `2px + (100% - 4px) * pos / 100`, and the native thumb is 4px wide, so the pointer, the line and the image edge share one mapping and the 4px line stays inside the box at 0 and 100. So the divider is up to 2px from the exact percent at the ends (at 100 it is 2px short of the right edge).
-- Why: criterion 17 (handle fully inside the box) and criterion 13 (value = distance in percent) pull apart by 2px at the ends. I kept the handle inside.
-- Kind: unspecified
-- Where: app/globals.css (`.ba-box`, `.ba-line`, `.ba-grip`)
-- Verdict: right (not marked at the wrap on 2026-12-11, so it counts as right)
-
-## A5
-- Choice: The grip is centred on the line and clamped to stay inside the box, so near either end it slides off the line's centre but always covers the line.
-- Why: a 44px grip centred on a line at 0 or 100 would hang 22px outside the box.
-- Kind: unspecified
-- Where: app/globals.css (`.ba-grip`)
-- Verdict: right (not marked at the wrap on 2026-12-11, so it counts as right)
-
-## A6
-- Choice: A press sets pointer capture on the range input (`setPointerCapture`) so the grabbing cursor and the drag hold when the pointer leaves the box. I could not check the cursor outside the box in a headless render, so it is on the owner's hand check.
-- Why: C77 and criterion 14.
-- Kind: unspecified
-- Where: components/BeforeAfterBox.tsx
-- Verdict: right (not marked at the wrap on 2026-12-11, so it counts as right)
-
-## A7
-- Choice: The range input is made invisible with `appearance: none` and transparent track and thumb, not with opacity, and its own focus outline is removed with `.ba-box input:focus` (not `:focus-visible`), because the ring is drawn on the grip and a test pins one `:focus-visible` rule in the sheet.
-- Why: criterion 23 and the S5 test forbid opacity; criterion 16 puts the ring on the grip.
+- Choice: Sign-in title is mono 16px bold, not Anton as in the sketch. The dim behind the dialog is --fg at 40 percent through color-mix.
+- Why: The direction wins over the sketch (no Anton in chrome); the owner already said yes to the mono bold title. A veil needs some alpha of the two tokens.
 - Kind: unspecified
 - Where: app/globals.css
-- Verdict: right (not marked at the wrap on 2026-12-11, so it counts as right)
+- Verdict:
+
+## A5
+- Choice: SignInDialog is open while mounted (no open prop). Esc calls preventDefault on the native cancel and fires onClose, so the parent decides.
+- Why: Fewer states; matches "the kit discards nothing".
+- Kind: unspecified
+- Where: components/editor/SignInDialog.tsx
+- Verdict:
+
+## A6
+- Choice: Chrome type in the dialog is 14px, between the direction's 12 and 16; the title and the password text are 16px.
+- Why: Criterion 3 asks for 12 to 16px and does not name one size.
+- Kind: unspecified
+- Where: app/globals.css
+- Verdict:
+
+## A7
+- Choice: While waiting the submit button is natively disabled (the `disabled` attribute), the field read-only.
+- Why: Criterion 26 says "disabled". Focus drops from the button on submit by click; the dialog stays modal and the error returns focus to the field.
+- Kind: unspecified
+- Where: components/editor/SignInDialog.tsx
+- Verdict:
 
 ## A8
-- Choice: The two BeforeAfter labels are `<p>` in a two-column grid (the after label takes column 2), each with 1rem right padding, not `figcaption`.
-- Why: there is no figure around them, since the group is the block's one landmark. The padding keeps a long before label from running into the after label's seam.
+- Choice: Stories: Disabled and Waiting render the same picture, because the dialog's button is only disabled while waiting. Both stay so each state under States to cover has a target. Added a LongError stress story, a WrongPasswordFlow story (the SignInWrongPassword story with a play function), and Dismiss (Esc and backdrop). The wrong-password render target types and submits through setup steps.
+- Why: The walk starts on SignInWrongPassword and must find it untouched, so the flow's play function lives on a sibling story.
 - Kind: unspecified
-- Where: components/blocks/BeforeAfter.tsx, app/globals.css
-- Verdict: right (not marked at the wrap on 2026-12-11, so it counts as right)
+- Where: stories/SignInDialog.stories.tsx, .atelier/render-plan.json
+- Verdict:
 
 ## A9
-- Choice: On the player facade the button's hit area is a `::after` over the whole box, and the button is placed by margins inside a grid (the box), not by absolute offsets, so `::after` resolves against the box. The `Button` component takes no className (its `...rest` would replace `btn`), so the button's placement and fill are descendant rules under `.video-box`.
-- Why: criterion 5, and `Button` is shared.
-- Kind: unspecified
-- Where: app/globals.css (`.video-box`, `.video-facade`), components/blocks/Video.tsx
-- Verdict: right (not marked at the wrap on 2026-12-11, so it counts as right)
-
-## A10
-- Choice: The /work separator is `main > ol > li > a > span:not([class])::before { content: "/ " / "" }`, placed in the sheet before the case study section. The page's `main` has no class, and this is the only classless span in a list link in the app. The story draws the same markup from fixtures (the page reads the content folder), so it checks the separator but not the page.
-- Why: criterion 27 and 28. The case study section's tests allow only two `content` values.
-- Kind: unspecified
-- Where: app/globals.css, stories/WorkList.stories.tsx
-- Verdict: right (not marked at the wrap on 2026-12-11, so it counts as right)
-
-## A11
-- Choice: `tests/site` changes: the token whitelist gains `rule-outline` and `rule-divider`; the "scales images" test allows exactly one `object-fit: cover; object-position: center` (on the after image); the "ground painter" test leaves out the video button's and the grip's fills, which the direction now names. The "style attribute" test no longer skips Video and BeforeAfter.
-- Why: criteria 12, 16, 29, 31.
+- Choice: Two existing site tests were adjusted so the editor kit's CSS does not trip them: blocks.test.ts now ends its "Case study blocks" section at the editor marker, and tokens.test.ts leaves `.editor-*` rules out of its count of boxes that paint --ground.
+- Why: The blocks test read from its marker to the end of the file; the grain test allows only one --ground fill. The dialog is an opaque layer over a dimmed page on purpose.
 - Kind: unspecified
 - Where: tests/site/blocks.test.ts, tests/site/tokens.test.ts
-- Verdict: right (not marked at the wrap on 2026-12-11, so it counts as right)
-
-## A12
-- Choice: The Next line in `docs/atelier-status.md` reads that the next site ticket is Bernardo's to name and that cms can now make Quote's attribution and role inline fields.
-- Why: the SPEC says to move the Next line on and names no ticket. The Owed line is the SPEC's wording.
-- Kind: unspecified
-- Where: docs/atelier-status.md
-- Verdict: right (not marked at the wrap on 2026-12-11, so it counts as right)
-
-## A13
-- Choice: BeforeAfter labels stand-in: "Before the redesign, March 2023" and "After the redesign, June 2023". The mismatched pair is `notes-before.png` (3 by 2) with `clinic-detail.png` (16 by 9). The loop Video is the field notes video with `mode: "loop"`.
-- Why: the SPEC's Data to cover.
-- Kind: unspecified
-- Where: stories/fixtures.ts
-- Verdict: right (not marked at the wrap on 2026-12-11, so it counts as right)
-
-## A14
-- Choice: Quote's widening types `attribution` and `role` as `string | ReactElement` in `Quote.tsx` only. Two strings are joined into one text node, so the real server render has no `<!-- -->` between them and matches today's markup.
-- Why: criteria 24 to 26.
-- Kind: unspecified
-- Where: components/blocks/Quote.tsx
-- Verdict: right (not marked at the wrap on 2026-12-11, so it counts as right)
-
-## A15
-- Choice: Motion. The render harness does not film Storybook targets, so every transition's checks are `not-checked` and no strip is written. The motion blocks are in the plan anyway (shots limited to light at sm). `loop-start` has no block: the SPEC marks it not filmable. No motion baseline was made: the stories did not exist before this build and the source was edited before the plan could be rendered. The SPEC has no G11 exception line for this (F50).
-- Why: README, Motion mode, last bullet.
-- Kind: unspecified
-- Where: .atelier/render-plan.json
-- Verdict: right (not marked at the wrap on 2026-12-11, so it counts as right)
-
-## A16
-- Choice: Stuck on cms's `lib/puck/__tests__/adapter.test.ts` line 87, which still pins `<button type="button">Play video</button><figcaption>Sample video.`. Criterion 3 (a glyph inside the Button) and criterion 1 (a box around poster and player) make that string impossible: the button holds an svg and a box div closes before the figcaption. I did not touch the test (cms lane). One test fails in the full run because of it.
-- Why: lane rule, and the instruction that the other cms tests pass unchanged.
-- Kind: unspecified
-- Where: lib/puck/__tests__/adapter.test.ts
-- Verdict: right when written, stale since. The cms window loosened that test on 2026-12-10 (PR #31) and the full run then passed, 434 of 434. Finding 2 at the wrap on 2026-12-11, carried.
-
-## A17
-- Choice: The walk plan starts on the BeforeAfter slider-start story URL, as the SPEC's Goal says the walk runs there. The Core task names no control and no place.
-- Why: the plan's `start` is a path on the base URL, and Storybook has no `/`.
-- Kind: unspecified
-- Where: .atelier/walk-plan.json
-- Verdict: right (not marked at the wrap on 2026-12-11, so it counts as right)
-
-## A18
-- Choice: Noticed, not done. `lib/puck/config.tsx` still lists Quote's attribution and role as plain text fields; making them inline is the cms follow-up. `.atelier/conventions-injected` and `.atelier/fast-gate.tsc.out` are hook scratch files and stay out of the commit.
-- Why: out of scope.
-- Kind: unspecified
-- Where: lib/puck/config.tsx
-- Verdict: right (not marked at the wrap on 2026-12-11, so it counts as right)
+- Verdict:

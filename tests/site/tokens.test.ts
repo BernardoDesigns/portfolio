@@ -214,7 +214,11 @@ describe("grain", () => {
     // Selected text is not a box: a ::selection rule may trade the two colors, as the header wall's does.
     // Nor are the video button's and the before and after grip's fills: small Poured grey controls laid over a picture,
     // named in the direction's palette, that hide no grain the page ground shows.
-    const boxes = css.replace(/[^{}]*::selection\s*{[^}]*}/g, "").replace(/\.(?:video-box \.btn|ba-grip)\s*{[^}]*}/g, "");
+    // The editor kit's chrome is an opaque layer on purpose (a dialog over a dimmed page), so its rules are out of this count.
+    const boxes = css
+      .replace(/[^{}]*::selection\s*{[^}]*}/g, "")
+      .replace(/\.(?:video-box \.btn|ba-grip)\s*{[^}]*}/g, "")
+      .replace(/[^{}]*\.editor-[^{}]*{[^}]*}/g, "");
     expect(boxes.match(/background(-color)?:\s*var\(--ground\)/g)).toHaveLength(1);
   });
 

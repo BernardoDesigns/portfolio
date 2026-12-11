@@ -1,0 +1,118 @@
+import { useState } from "react";
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, fn, waitFor } from "storybook/test";
+import { SignInDialog } from "@/components/editor/SignInDialog";
+import { expectFocusRing } from "./focus-ring";
+
+const WRONG = "That password is wrong.";
+
+const meta = {
+  title: "Editor/SignInDialog",
+  component: SignInDialog,
+  parameters: { layout: "fullscreen" },
+  args: { onSubmit: fn(), onClose: fn() },
+} satisfies Meta<typeof SignInDialog>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("dialog", { name: "Edit mode" })).toBeVisible();
+    await expect(canvas.getByText("⌘ ⇧ E")).toBeVisible();
+    await expect(canvas.getByText("You stay on this case study. Esc closes this and nothing changes.")).toBeVisible();
+    await expect(canvas.getByLabelText("Password")).toHaveFocus();
+  },
+};
+
+// The harness moves a real pointer onto the button: it trades the two colors.
+export const Hover: Story = { parameters: { harness: { hover: "button" } } };
+
+// Focus opens on the field, so the ring is on the field. Tab then moves it to the button.
+export const Focus: Story = {
+  play: async ({ canvas, userEvent }) => {
+    expectFocusRing(canvas.getByLabelText("Password"));
+    await userEvent.tab();
+    expectFocusRing(canvas.getByRole("button", { name: "Start editing" }));
+  },
+};
+
+export const Disabled: Story = {
+  args: { waiting: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button")).toBeDisabled();
+  },
+};
+
+export const Waiting: Story = {
+  args: { waiting: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Checking…" })).toBeDisabled();
+    await expect(canvas.getByLabelText("Password")).toHaveAttribute("readonly");
+  },
+};
+
+export const ErrorState: Story = {
+  name: "Error",
+  args: { error: WRONG },
+  play: async ({ canvas }) => {
+    const field = canvas.getByLabelText("Password");
+    await expect(field).toHaveFocus();
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toHaveAccessibleDescription(WRONG);
+    await expect(canvas.getByRole("alert")).toHaveTextContent(WRONG);
+  },
+};
+
+// A message from the server can be long. It wraps beside the icon and the dialog grows downward.
+export const LongError: Story = {
+  args: { error: `${WRONG} Check that caps lock is off, that you are using the password for this site and not your email, and try again in a minute if you have tried several times.` },
+};
+
+// Local state, so the walk can try it: a submit shows the waiting state for a moment, then the error line.
+// The walk starts on this story with nothing typed, so it has no play function of its own.
+function WrongPassword(args: React.ComponentProps<typeof SignInDialog>) {
+  const [waiting, setWaiting] = useState(false);
+  const [error, setError] = useState<string>();
+  return (
+    <SignInDialog
+      {...args}
+      waiting={waiting}
+      error={error}
+      onSubmit={(password) => {
+        args.onSubmit(password);
+        setError(undefined);
+        setWaiting(true);
+        setTimeout(() => {
+          setWaiting(false);
+          setError(WRONG);
+        }, 800);
+      }}
+    />
+  );
+}
+
+export const SignInWrongPassword: Story = { render: (args) => <WrongPassword {...args} /> };
+
+// The same story, typed and submitted by a play function that checks each step.
+export const WrongPasswordFlow: Story = {
+  render: (args) => <WrongPassword {...args} />,
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.type(canvas.getByLabelText("Password"), "wrong");
+    await userEvent.click(canvas.getByRole("button", { name: "Start editing" }));
+    await expect(args.onSubmit).toHaveBeenCalledWith("wrong");
+    await expect(canvas.getByRole("button", { name: "Checking…" })).toBeDisabled();
+    await waitFor(() => expect(canvas.getByRole("alert")).toHaveTextContent(WRONG));
+    await waitFor(() => expect(canvas.getByLabelText("Password")).toHaveFocus());
+  },
+};
+
+// Esc and a press on the backdrop both call onClose.
+export const Dismiss: Story = {
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.keyboard("{Escape}");
+    await expect(args.onClose).toHaveBeenCalledTimes(1);
+    await userEvent.click(canvas.getByRole("dialog"));
+    await expect(args.onClose).toHaveBeenCalledTimes(2);
+  },
+};

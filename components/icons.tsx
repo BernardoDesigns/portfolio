@@ -52,6 +52,14 @@ export const PauseGlyph = glyph(<path d="M9 5.5v13M15 5.5v13" />);
 // Two chevrons, one pointing left and one right, for the before and after grip.
 export const GripGlyph = glyph(<path d="M9.5 8L5.5 12l4 4M14.5 8l4 4-4 4" />);
 
+// A circle with an exclamation mark, for the sign-in error line.
+export const ErrorGlyph = glyph(
+  <>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7.5V13M12 16.5v.01" />
+  </>,
+);
+
 export const EmailGlyph = glyph(
   <>
     <rect x="3" y="5" width="18" height="14" rx="2" />

@@ -1002,3 +1002,96 @@ main > ol > li > a > span:not([class])::before {
 .ba-p98 { --ba-pos: 98; }
 .ba-p99 { --ba-pos: 99; }
 .ba-p100 { --ba-pos: 100; }
+
+/* ==== Editor kit: sign-in ====
+   Every color here is --fg or --ground. No shadow, blur, glow or gradient. All type is mono. */
+
+/* A native dialog, so the page behind it is inert. */
+.editor-dialog {
+  width: min(400px, calc(100% - 2 * clamp(16px, 4vw, 48px)));
+  margin: auto;
+  padding: 0;
+  border: var(--rule-divider) solid var(--fg);
+  background: var(--ground);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+/* The dim behind the dialog is the foreground token at 40 percent. */
+.editor-dialog::backdrop {
+  background: color-mix(in srgb, var(--fg) 40%, transparent);
+}
+
+.editor-dialog form {
+  display: grid;
+  gap: 1rem;
+  padding: 2rem;
+}
+
+.editor-dialog header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.editor-dialog h2 {
+  font-size: var(--type-mono-max);
+  font-weight: 700;
+}
+
+.editor-dialog label {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.editor-dialog input {
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: var(--rule-divider) solid var(--fg);
+  background: var(--ground);
+  color: inherit;
+  font: inherit;
+}
+
+.editor-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: var(--rule-divider) solid var(--fg);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.editor-fill {
+  background: var(--fg);
+  color: var(--ground);
+}
+
+.editor-fill:hover:not(:disabled) {
+  background: var(--ground);
+  color: var(--fg);
+}
+
+.editor-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.editor-error {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.editor-error svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
