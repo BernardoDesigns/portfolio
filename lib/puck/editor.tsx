@@ -12,10 +12,11 @@ import { isEditKey, isMac } from "../shortcut/edit-shortcut";
 import { Chrome } from "./chrome";
 import type { EditorData } from "./editor-data";
 import { editorConfig } from "./config";
+import { withFrames } from "./frames";
 import { EditorLayer, KEEP_MINE, type Discard, type PageNote, type Publish } from "./layer";
 import { MediaSlug, withMediaFields } from "./media-fields";
 
-const config = withMediaFields(editorConfig);
+const config = withFrames(withMediaFields(editorConfig));
 
 /** Cmd/Ctrl-S. Keys typed in Puck's iframe don't reach the page, so the iframe override listens there too. */
 let onKey: (e: KeyboardEvent) => void = () => {};
@@ -271,6 +272,9 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
 
   return (
     <CanvasDocument value={setCanvas}>
+      {/* A selected block's overlay from Puck, empty since the action bar is off, still lands on this page's body (its
+          block gives it no place) as a box that takes clicks. The frame is the one outline. */}
+      <style>{"[data-puck-overlay] { display: none; }"}</style>
       <MediaSlug value={slug}>
         <Puck
           config={config}
