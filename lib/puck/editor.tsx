@@ -2,7 +2,7 @@
 
 import { Puck, type Data } from "@puckeditor/core";
 import "@puckeditor/core/no-external.css";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, use, useEffect, useRef, useState, type ReactNode } from "react";
 import { saveStatus, VIEWPORTS, type PublishPhase } from "../edit/bar-state";
 import { buildStatus, discardDraft, publishDraft, saveDraft } from "../edit/actions";
 import { createAutosave, type Status } from "../edit/autosave";
@@ -20,17 +20,22 @@ const config = withMediaFields(editorConfig);
 let onKey: (e: KeyboardEvent) => void = () => {};
 const forwardKey = (e: KeyboardEvent) => onKey(e);
 
+/** Hands the canvas document up to the editor, for text mode. */
+const CanvasDocument = createContext<(doc: Document) => void>(() => {});
+
 /**
  * The fonts are next/font CSS variables set by a class on <html>. Puck copies the host's stylesheets into its iframe
  * but not that class, so without this the canvas falls back to system fonts.
  */
 function Frame({ children, document: frame }: { children: ReactNode; document?: Document }) {
+  const report = use(CanvasDocument);
   useEffect(() => {
     if (!frame) return;
     frame.documentElement.classList.add(...document.documentElement.classList);
     frame.addEventListener("keydown", forwardKey);
+    report(frame);
     return () => frame.removeEventListener("keydown", forwardKey);
-  }, [frame]);
+  }, [frame, report]);
   return <>{children}</>;
 }
 
@@ -67,6 +72,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [discard, setDiscard] = useState<Discard>("idle");
   const [publish, setPublish] = useState<Publish>(null);
+  const [canvas, setCanvas] = useState<Document>();
   const [menu, setMenu] = useState(false);
   const [{ autosave, rebase }] = useState(() => {
     // The sha each save records: the loaded one, then each publish's new one.
@@ -213,34 +219,38 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   );
 
   return (
-    <MediaSlug value={slug}>
-      <Puck
-        config={config}
-        data={data as Data}
-        onChange={change}
-        iframe={{ enabled: iframe }}
-        viewports={PREVIEWS}
-        ui={UI}
-        overrides={{ iframe: Frame, actionBar: NoActionBar }}
-      >
-        <Chrome
-          status={saveStatus(status, drafted, phase, build)}
-          publishing={phase === "publishing" || (phase === "published" && build === "building")}
-          // Nothing drafted is nothing to publish: the kit has no way to disable Publish short of Live (site lane).
-          // A publish answers in the layer, so the menu makes way for it.
-          onPublish={() => {
-            if (!drafted) return;
-            setMenu(false);
-            void runPublish();
-          }}
-          // A plain retry can't pass a conflict (autosave waits for a choice), so Try again points at the choice.
-          onRetry={() => (choosing ? document.getElementById(KEEP_MINE)?.focus() : void autosave.save())}
-          onExit={() => leave.current()}
-          pageOpen={menu}
-          onPage={() => setMenu((open) => !open)}
-          layer={layer}
-        />
-      </Puck>
-    </MediaSlug>
+    <CanvasDocument value={setCanvas}>
+      <MediaSlug value={slug}>
+        <Puck
+          config={config}
+          data={data as Data}
+          onChange={change}
+          iframe={{ enabled: iframe }}
+          viewports={PREVIEWS}
+          ui={UI}
+          overrides={{ iframe: Frame, actionBar: NoActionBar }}
+        >
+          <Chrome
+            // Walks turn the iframe off: the canvas is then this page.
+            canvas={iframe ? canvas : globalThis.document}
+            status={saveStatus(status, drafted, phase, build)}
+            publishing={phase === "publishing" || (phase === "published" && build === "building")}
+            // Nothing drafted is nothing to publish: the kit has no way to disable Publish short of Live (site lane).
+            // A publish answers in the layer, so the menu makes way for it.
+            onPublish={() => {
+              if (!drafted) return;
+              setMenu(false);
+              void runPublish();
+            }}
+            // A plain retry can't pass a conflict (autosave waits for a choice), so Try again points at the choice.
+            onRetry={() => (choosing ? document.getElementById(KEEP_MINE)?.focus() : void autosave.save())}
+            onExit={() => leave.current()}
+            pageOpen={menu}
+            onPage={() => setMenu((open) => !open)}
+            layer={layer}
+          />
+        </Puck>
+      </MediaSlug>
+    </CanvasDocument>
   );
 }
