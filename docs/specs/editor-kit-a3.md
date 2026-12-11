@@ -56,11 +56,16 @@ PageMenu
 - [ ] 22. Pressing Page opens the menu under it: Duplicate case study, History, Settings (slug, hidden, order), All case studies, a 1px divider, Delete case study…, Exit edit mode · Esc. announced: "Page menu". focus: lands on the first item.
 - [ ] 23. Up and Down move between items and wrap, Home and End jump to the ends, Enter or Space fires the item's callback.
 - [ ] 24. Delete case study… swaps the menu in place to: "Delete "<title>"? This cannot be undone." with "Keep it" and "Delete case study". announced: the question. focus: lands on "Keep it". `onDelete` fires only from the second button. Esc or "Keep it" returns to the menu with focus on Delete case study….
+- [ ] 49. The open menu is one Tab stop. Tab or Shift+Tab out of it closes it. announced: nothing. focus: moves on from Page.
+- [ ] 50. In the delete question, Tab and Shift+Tab cycle between "Keep it" and "Delete case study" and never leave the question.
+- [ ] 51. `docs/direction.md` names every place the menu and the delete question draw a color: fills, type, focus rings, outline and divider.
 
 Stories, docs and checks
 
 - [ ] 42. Every piece has a story for every state under States to cover, each in both themes, with 375, 768 and 1280 covered, a long-label stress story, the bar over the header wall, and a block selected on the header wall.
 - [ ] 47. `typecheck`, `lint`, `test`, `build` and `build-storybook` pass.
+
+Criteria 49, 50 and 51 were added at the A3 wrap review on the owner's yes, for three things already built that the Critic found no criterion for. They are new numbers after the agreed list, and live only in this file.
 
 Criterion 42 is read for this PR's piece, the page menu. The bar over the header wall landed with A2, and the block selected on the header wall lands with B. Criterion 6 is met here for the page menu, the only opened layer this PR ships. The direction's words for the menu were written in A2 under criterion 45; this PR changes them only if the build and the direction disagree.
 
