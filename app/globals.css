@@ -1331,6 +1331,28 @@ main > ol > li > a > span:not([class])::before {
   max-width: 100%;
 }
 
+/* The page menu fills that slot: items in a column, a 1px divider before Delete. */
+.editor-menu {
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-menu .editor-btn {
+  justify-content: flex-start;
+  padding: 0 0.75rem;
+}
+
+.editor-menu hr {
+  margin: 0.25rem 0.75rem;
+  border: 0;
+  border-top: var(--rule-divider) solid var(--ground);
+}
+
+/* The question has the menu items' side padding and a clear gap above its two buttons. */
+.editor-menu p {
+  padding: 0.75rem 0.75rem 1rem;
+}
+
 @media (max-width: 767px) {
   .editor-bar-wrap {
     width: auto;

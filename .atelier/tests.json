@@ -1,7 +1,7 @@
 {
   "pass": true,
-  "command": "npm test --prefix /Users/bernardo/LocalDev/portfolio",
-  "ranAt": "2026-12-11T18:49:47Z",
+  "command": "npm --prefix /Users/bernardo/LocalDev/portfolio test",
+  "ranAt": "2026-12-11T19:00:08Z",
   "exitCode": 0,
-  "tree": "1a2d41104c5a184cdcfb18554f3bf5487d43bfbd"
+  "tree": "2facd92b7885613878ca5a932cc06803ebdf4cb7"
 }

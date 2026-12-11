@@ -4,8 +4,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { FloatingBar } from "../../components/editor/FloatingBar";
+import { PageMenu } from "../../components/editor/PageMenu";
 import { SignInDialog } from "../../components/editor/SignInDialog";
-import { onEscape } from "../../components/editor/keys";
+import { arrowFocus, onEscape, trapTab } from "../../components/editor/keys";
 
 const root = path.resolve(__dirname, "../..");
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
@@ -18,6 +19,8 @@ const html = (props: Partial<Parameters<typeof SignInDialog>[0]> = {}) =>
   renderToStaticMarkup(createElement(SignInDialog, { onSubmit: noop, onClose: noop, ...props }));
 const bar = (props: Partial<Parameters<typeof FloatingBar>[0]> = {}) =>
   renderToStaticMarkup(createElement(FloatingBar, { mode: "page", onAction: noop, onDone: noop, onExit: noop, ...props }));
+const menu = (props: Partial<Parameters<typeof PageMenu>[0]> = {}) =>
+  renderToStaticMarkup(createElement(PageMenu, { title: "Atlas", onAction: noop, onDelete: noop, onClose: noop, ...props }));
 // Each button as { name, attrs }: the name is aria-label, else the text.
 const buttons = (out: string) =>
   [...out.matchAll(/<button ([^>]*)>([\s\S]*?)<\/button>/g)].map(([, attrs, inner]) => ({
@@ -106,6 +109,47 @@ describe("key helpers", () => {
     onEscape(close)({ key: "Escape", stopPropagation: stop } as never);
     expect(close).toHaveBeenCalledTimes(1);
     expect(stop).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("arrow keys", () => {
+  // The focus moves among stand-ins for the items; the document is only asked which one has it.
+  const press = (key: string, at: number) => {
+    const items = [0, 1, 2].map(() => ({ focus: vi.fn() }));
+    vi.stubGlobal("document", { activeElement: items[at] });
+    const event = { key, currentTarget: { querySelectorAll: () => items }, preventDefault: vi.fn() };
+    arrowFocus(event as never, "[role=menuitem]");
+    vi.unstubAllGlobals();
+    return { focused: items.findIndex((item) => item.focus.mock.calls.length), prevented: event.preventDefault.mock.calls.length };
+  };
+
+  it("moves down and up, wrapping at the ends, and jumps with Home and End", () => {
+    expect(press("ArrowDown", 0).focused).toBe(1);
+    expect(press("ArrowDown", 2).focused).toBe(0);
+    expect(press("ArrowUp", 1).focused).toBe(0);
+    expect(press("ArrowUp", 0).focused).toBe(2);
+    expect(press("Home", 2).focused).toBe(0);
+    expect(press("End", 0).focused).toBe(2);
+  });
+
+  it("leaves every other key alone", () => {
+    expect(press("a", 0)).toEqual({ focused: -1, prevented: 0 });
+  });
+
+  it("keeps Tab and Shift+Tab inside the items, wrapping both ways", () => {
+    const tab = (at: number, shiftKey: boolean, key = "Tab") => {
+      const items = [0, 1].map(() => ({ focus: vi.fn() }));
+      vi.stubGlobal("document", { activeElement: items[at] });
+      const event = { key, shiftKey, currentTarget: { querySelectorAll: () => items }, preventDefault: vi.fn() };
+      trapTab(event as never);
+      vi.unstubAllGlobals();
+      return { focused: items.findIndex((item) => item.focus.mock.calls.length), prevented: event.preventDefault.mock.calls.length };
+    };
+    expect(tab(0, false)).toEqual({ focused: 1, prevented: 1 });
+    expect(tab(1, false).focused).toBe(0);
+    expect(tab(0, true).focused).toBe(1);
+    expect(tab(1, true).focused).toBe(0);
+    expect(tab(0, false, "a")).toEqual({ focused: -1, prevented: 0 });
   });
 });
 
@@ -274,6 +318,46 @@ describe("floating bar", () => {
     expect(src).toMatch(/let escape = mode === "page" \? onExit : onDone;\s*if \(pageOpen\) escape = act\("page"\);/);
     expect(src).toMatch(/{children}\s*<p className="sr-only"/);
     expect(bar({ pageOpen: true })).toMatch(/aria-haspopup="menu"[^>]*aria-expanded="true"/);
+  });
+});
+
+describe("page menu", () => {
+  it("lists the menu in order with a divider before Delete, in the bar's slot", () => {
+    const out = menu();
+    expect(out).toMatch(/^<div role="menu" aria-label="Page menu" class="editor-surface editor-layer editor-menu">/);
+    expect(buttons(out).map((b) => b.name)).toEqual([
+      "Duplicate case study", "History", "Settings (slug, hidden, order)", "All case studies", "Delete case study…", "Exit edit mode · Esc",
+    ]);
+    expect(out).toMatch(/All case studies<\/button><hr\/><button[^>]*>Delete case study…/);
+    expect(out.match(/<hr/g)).toHaveLength(1);
+  });
+
+  it("asks in words, with Keep it first and the delete on the second button only", () => {
+    const out = menu({ title: "Atlas", startConfirming: true });
+    expect(out).toContain("Delete &quot;Atlas&quot;? This cannot be undone.");
+    expect(buttons(out).map((b) => b.name)).toEqual(["Keep it", "Delete case study"]);
+    expect(out).toMatch(/role="alertdialog"/);
+    const src = read("components/editor/PageMenu.tsx");
+    expect(src).toMatch(/onClick=\{\(\) => setView\("returned"\)\}>\s*Keep it/);
+    expect(src.match(/onClick=\{onDelete\}/g)).toHaveLength(1);
+    expect(src).toMatch(/onEscape\(\(\) => setView\("returned"\)\)\(event\);\s*\/\/[^\n]*\n\s*trapTab\(event\);/);
+  });
+
+  it("names the question by an id that resolves to the question itself", () => {
+    const out = menu({ startConfirming: true });
+    const id = out.match(/aria-labelledby="([^"]+)"/)![1];
+    expect(out.match(new RegExp(`id="${id}"`, "g"))).toHaveLength(1);
+    expect(out).toContain(`<p id="${id}">Delete`);
+  });
+
+  it("makes the items no Tab stops, and closes the menu on Tab or Shift+Tab", () => {
+    expect(menu().match(/tabindex="-1"/g)).toHaveLength(6);
+    expect(read("components/editor/PageMenu.tsx")).toMatch(/if \(event\.key === "Tab"\) onClose\(\);/);
+  });
+
+  it("gives the question the items' side padding and a clear gap above its buttons", () => {
+    expect(kitCss).toMatch(/\.editor-menu \.editor-btn\s*{[^}]*padding: 0 0\.75rem;/);
+    expect(kitCss).toMatch(/\.editor-menu p\s*{[^}]*padding: 0\.75rem 0\.75rem 1rem;/);
   });
 });
 
