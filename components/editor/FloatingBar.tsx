@@ -36,10 +36,12 @@ const DEVICES: [Device, string, ReactNode][] = [
   ["desktop", "Desktop preview", <DesktopGlyph key="desktop" />],
 ];
 // Bold shows a letter and italic a drawn glyph, so both carry their name for a screen reader.
-const MARKS: [Mark, ReactNode, string?][] = [
-  ["h2", "H2"], ["h3", "H3"], ["bold", "B", "Bold"], ["italic", <ItalicGlyph key="italic" />, "Italic"],
-  ["link", "Link"], ["list", "List"], ["quote", "Quote"], ["clear", "Clear"],
-];
+const MARKS: Record<Mark, [ReactNode, string?]> = {
+  h2: ["H2"], h3: ["H3"], bold: ["B", "Bold"], italic: [<ItalicGlyph key="italic" />, "Italic"],
+  link: ["Link"], list: ["List"], quote: ["Quote"], clear: ["Clear"],
+};
+// The kinds of mark, each its own group: headings, inline, blocks, clear. A group with nothing passed is not drawn.
+const MARK_GROUPS: Mark[][] = [["h2", "h3"], ["bold", "italic", "link"], ["list", "quote"], ["clear"]];
 const SIZES: [ImageSize, string][] = [["inline", "Inline"], ["wide", "Wide"], ["full", "Full"]];
 
 type ToolProps = {
@@ -119,19 +121,50 @@ export function FloatingBar({
   children,
 }: Props) {
   const bar = useRef<HTMLDivElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const pinned = useRef<HTMLDivElement>(null);
 
-  // The bar is as wide as its strip's controls plus its pinned end. The stylesheet moves it there over the pour duration.
+  // The strip shows whole controls only: it rests on a control's left edge and its width ends on a control's right edge.
+  // The bar is then as wide as the strip plus its pinned end, to the fraction, and the stylesheet moves it there over the pour.
   useEffect(() => {
     const widthOf = (element: HTMLElement | null) => element?.getBoundingClientRect().width ?? 0;
-    const watch = new ResizeObserver(() => {
-      const width = Math.ceil(widthOf(track.current) + widthOf(pinned.current)) + BORDER_PX;
-      bar.current?.style.setProperty("--bar-width", `${width}px`);
-    });
+    const fit = () => {
+      const box = strip.current!;
+      const margin = parseFloat(getComputedStyle(bar.current!.parentElement!).left);
+      const room = document.documentElement.clientWidth - 2 * margin - BORDER_PX - widthOf(pinned.current);
+      const origin = track.current!.getBoundingClientRect().left;
+      const edges = [...track.current!.querySelectorAll(".editor-btn")].map((control) => {
+        const { left, right } = control.getBoundingClientRect();
+        return [left - origin, right - origin];
+      });
+      if (!edges.length) return;
+      const last = edges[edges.length - 1];
+      const lastFit = edges.find(([from]) => last[1] - from <= room)?.[0] ?? last[0];
+      const nearest = edges.reduce((best, [from]) => (Math.abs(from - box.scrollLeft) < Math.abs(best - box.scrollLeft) ? from : best), 0);
+      const start = Math.min(nearest, lastFit);
+      const end = Math.max(edges[0][1], ...edges.map(([, to]) => to).filter((to) => to - start <= room));
+      box.style.width = `${end - start}px`;
+      bar.current?.style.setProperty("--bar-width", `${end - start + widthOf(pinned.current) + BORDER_PX}px`);
+      box.scrollLeft = start;
+    };
+    let settle = 0;
+    const onScroll = () => {
+      clearTimeout(settle);
+      settle = window.setTimeout(fit, 120);
+    };
+    const watch = new ResizeObserver(fit);
     watch.observe(track.current!);
     watch.observe(pinned.current!);
-    return () => watch.disconnect();
+    const scroller = strip.current!;
+    scroller.addEventListener("scroll", onScroll);
+    window.addEventListener("resize", fit);
+    return () => {
+      clearTimeout(settle);
+      watch.disconnect();
+      scroller.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", fit);
+    };
   }, []);
 
   // On a phone the strip scrolls, so the Page button may be past its edge: bring it into view when its menu opens.
@@ -156,7 +189,7 @@ export function FloatingBar({
   return (
     <div className="editor-bar-wrap" onKeyDown={onEscape(escape)}>
       <div ref={bar} className="editor-surface editor-bar" role="group" aria-label={ANNOUNCE[mode]}>
-        <div className="editor-scroll">
+        <div ref={strip} className="editor-scroll">
           <div ref={track} className="editor-track">
             {mode === "page" && (
               <>
@@ -175,11 +208,17 @@ export function FloatingBar({
               </>
             )}
             {mode === "text" && (
-              <Group>
-                {MARKS.filter(([mark]) => marks.includes(mark)).map(([mark, label, name]) => (
-                  <Tool key={mark} label={label} name={name} pressed={activeMarks.includes(mark)} onPress={act(mark)} />
-                ))}
-              </Group>
+              <>
+                {MARK_GROUPS.map((kinds) => kinds.filter((mark) => marks.includes(mark)))
+                  .filter((shown) => shown.length)
+                  .map((shown) => (
+                    <Group key={shown[0]}>
+                      {shown.map((mark) => (
+                        <Tool key={mark} label={MARKS[mark][0]} name={MARKS[mark][1]} pressed={activeMarks.includes(mark)} onPress={act(mark)} />
+                      ))}
+                    </Group>
+                  ))}
+              </>
             )}
             {mode === "image" && (
               <>

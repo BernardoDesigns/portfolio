@@ -71,8 +71,8 @@
 - Verdict:
 
 ## A11
-- Choice: Noticed and not done: text mode has one group of marks, with no dividers between mark kinds as the sketch has.
-- Why: Not asked by a criterion.
+- Choice: Corrected on the owner's word at wrap: text mode now has dividers between mark kinds, as in the sketch: headings (H2, H3) | bold, italic, link | list, quote | clear | Done. A kind with no mark passed draws no group, rule or gap, so a heading block shows headings | inline | quote | clear.
+- Why: The earlier "noticed and not done" was wrong; the owner asked for the dividers back.
 - Kind: unspecified
 - Where: components/editor/FloatingBar.tsx
 - Verdict:
@@ -162,8 +162,29 @@
 - Verdict:
 
 ## A24
-- Choice: The "longest string" state is a new story, LongestString: page mode, Not saved with Try again beside Publish, undo and redo live. At 375 it is pixel-identical to the not saved shot (the strip clips the same), which the render warns about. Image mode, the widest bar, is the image mode target.
+- Choice: The "longest string" state is a new story, LongestString: page mode, Not saved with Try again beside Publish, undo and redo live. At 375 it is pixel-identical to the not saved shot (the strip clips the same), which the render warns about. Image mode, the widest bar, is the image mode target. After the wrap fix the saved draft shot is also identical to default at 375, for the same reason.
 - Why: The SPEC's Data to cover names the widest page bar and the widest bar of all.
 - Kind: unspecified
 - Where: stories/FloatingBar.stories.tsx
+- Verdict:
+
+## A25
+- Choice: Wrap fix 1. The bar's width is the strip plus the pinned end plus the two border pixels, with no rounding up, so Publish meets the inner edge at fractional widths.
+- Why: Critic finding 2; Math.ceil left up to a pixel of bar fill past Publish.
+- Kind: unspecified
+- Where: components/editor/FloatingBar.tsx
+- Verdict:
+
+## A26
+- Choice: Wrap fix 2. A script fit (the same one that sets the width) gives the strip an explicit width that ends on a control's right edge, and rests its scroll on a control's left edge: 120ms after a scroll stops it snaps to the nearest control start, no further than the first start from which the rest fits. What is left over under 768 shows as bar fill between the strip and the pinned end, with the pinned end at the right. CSS scroll-snap alone cannot end the visible width on a control. The wrap is placed with left and right set to the margin (not margins taken off a width) so the script reads the room from the computed left; its max-width is gone since fit-content already stops at the room. A play (expectWholeControls) checks at rest, at the end and back that no control is part visible, in the longest string, text mode and image mode stories.
+- Why: The owner's reading of finding 3: a control whole or fully out, no fragments beside the pinned end.
+- Kind: unspecified
+- Where: components/editor/FloatingBar.tsx, app/globals.css, stories/FloatingBar.stories.tsx
+- Verdict:
+
+## A27
+- Choice: One line added to the direction's Editor chrome section: controls are grouped by 1px rules, each kind of mark its own group in text mode, and the strip shows a control whole or not at all.
+- Why: Fixes 2 and 3 change what the section says. The Motion stack line is untouched.
+- Kind: unspecified
+- Where: docs/direction.md
 - Verdict:

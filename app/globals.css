@@ -1129,10 +1129,9 @@ main > ol > li > a > span:not([class])::before {
   position: fixed;
   z-index: 50;
   top: 16px;
-  right: 0;
-  left: 0;
+  right: var(--editor-margin);
+  left: var(--editor-margin);
   width: fit-content;
-  max-width: calc(100% - 2 * var(--editor-margin));
   margin-inline: auto;
   font-family: var(--font-mono);
   /* 12px, so the widest bar (image mode) fits at 768; 14px from 1024. */
@@ -1162,6 +1161,7 @@ main > ol > li > a > span:not([class])::before {
   transition: width var(--duration-pour) var(--ease-pour);
 }
 
+/* FloatingBar sets the strip's width and rests its scroll on a control's edge, so no control is ever cut. */
 .editor-scroll {
   min-width: 0;
   overflow-x: auto;
@@ -1187,6 +1187,7 @@ main > ol > li > a > span:not([class])::before {
 .editor-pinned {
   display: flex;
   flex: none;
+  margin-left: auto;
   align-items: center;
   border-left: var(--rule-divider) solid var(--ground);
 }
@@ -1282,16 +1283,11 @@ main > ol > li > a > span:not([class])::before {
 
 @media (max-width: 767px) {
   .editor-bar-wrap {
-    width: calc(100% - 2 * var(--editor-margin));
+    width: auto;
   }
 
   .editor-bar {
     width: 100%;
-  }
-
-  /* The strip takes what the pinned end leaves, so the pinned end stays at the right. */
-  .editor-scroll {
-    flex: 1 1 auto;
   }
 }
 

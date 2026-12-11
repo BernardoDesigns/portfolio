@@ -83,7 +83,8 @@ describe("kit rules", () => {
     expect(rule).toMatch(/border-color: var\(--ground\);/);
     expect(rule).toMatch(/opacity: 1;/);
     expect(kitCss.match(/\.editor-surface \.editor-btn\s*{[^}]*background: transparent;/)).not.toBeNull();
-    expect(kitCss).toMatch(/max-width: 767px\)\s*{\s*\.editor-bar-wrap\s*{\s*width: calc\(100% - 2 \* var\(--editor-margin\)\);/);
+    expect(kitCss).toMatch(/max-width: 767px\)\s*{\s*\.editor-bar-wrap\s*{\s*width: auto;/);
+    expect(kitCss).toMatch(/\.editor-bar-wrap\s*{[^}]*right: var\(--editor-margin\);\s*left: var\(--editor-margin\);/);
   });
 
   it("renders nothing through a portal, and signs in with a native dialog", () => {
@@ -200,6 +201,21 @@ describe("floating bar", () => {
     const out = bar({ mode: "text", marks: [...MARKS], activeMarks: ["bold"] });
     expect(byName(out, "Bold")!.attrs).toContain('aria-pressed="true"');
     expect(byName(out, "Link")!.attrs).toContain('aria-pressed="false"');
+  });
+
+  it("groups the marks by kind, and draws no group, rule or gap for a kind with nothing passed", () => {
+    const groups = (marks: (typeof MARKS)[number][]) =>
+      (bar({ mode: "text", marks }).match(/<div class="editor-group">.*?<\/div>/g) ?? []).map((group) => group.match(/<button/g)!.length);
+    expect(groups([...MARKS])).toEqual([2, 3, 2, 1]);
+    expect(groups(["h2", "h3", "bold", "italic", "link", "quote", "clear"])).toEqual([2, 3, 1, 1]);
+    expect(groups(["bold", "clear"])).toEqual([1, 1]);
+    expect(groups([])).toEqual([]);
+  });
+
+  it("sizes the bar to the fraction, and rests the strip on whole controls", () => {
+    const src = read("components/editor/FloatingBar.tsx");
+    expect(src).not.toMatch(/Math\.ceil/);
+    expect(src).toMatch(/box\.scrollLeft = start/);
   });
 
   it("draws italic as a glyph, so the mark is not an italic letter", () => {

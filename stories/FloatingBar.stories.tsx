@@ -24,6 +24,25 @@ type Story = StoryObj<typeof meta>;
 const names = (canvas: { getAllByRole: (role: string) => HTMLElement[] }) =>
   canvas.getAllByRole("button").map((button) => button.getAttribute("aria-label") ?? button.textContent);
 
+// No control in the strip is partly visible: each is whole inside it or fully out of it, at rest and after a scroll to the end.
+async function expectWholeControls(canvasElement: HTMLElement) {
+  const strip = canvasElement.querySelector<HTMLElement>(".editor-scroll")!;
+  const check = () => {
+    const box = strip.getBoundingClientRect();
+    for (const control of strip.querySelectorAll(".editor-btn")) {
+      const { left, right } = control.getBoundingClientRect();
+      const whole = left >= box.left - 1 && right <= box.right + 1;
+      expect(whole || right <= box.left + 1 || left >= box.right - 1).toBe(true);
+    }
+  };
+  await waitFor(check);
+  strip.scrollLeft = strip.scrollWidth;
+  await waitFor(check, { timeout: 2000 });
+  // Back to rest, so the picture taken after is the bar at its start.
+  strip.scrollLeft = 0;
+  await waitFor(check, { timeout: 2000 });
+}
+
 // Local state, so the walk and the morph can be tried: the buttons under the bar stand in for selecting a block,
 // and Publish shows "Publishing" for a moment, then "Live". The mode prop is where it starts.
 // Page opens a bare stand-in layer in the bar's slot; the real page menu is A3's.
@@ -167,7 +186,10 @@ export const Waiting: Story = {
 export const PageMode: Story = { args: { device: "tablet", canUndo: true, canRedo: true, status: "unpublished" } };
 
 // The widest page bar: "Not saved" with Try again beside Publish, every control live. Image mode, the widest of all, is its own story.
-export const LongestString: Story = { args: { status: "error", device: "desktop", canUndo: true, canRedo: true } };
+export const LongestString: Story = {
+  args: { status: "error", device: "desktop", canUndo: true, canRedo: true },
+  play: ({ canvasElement }) => expectWholeControls(canvasElement),
+};
 
 export const SavedDraft: Story = { args: { status: "saved" } };
 
@@ -187,19 +209,23 @@ export const Live: Story = {
 export const TextMode: Story = {
   args: { mode: "text", marks: ALL_MARKS },
   render: (args) => <Stateful {...args} />,
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getAllByRole("button").slice(0, 8).map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual([
       "H2", "H3", "Bold", "Italic", "Link", "List", "Quote", "Clear",
     ]);
     await expect(canvas.getByRole("button", { name: "Done" })).toBeVisible();
+    // Headings | bold, italic, link | list, quote | clear, then Done.
+    await expect([...canvasElement.querySelectorAll(".editor-group")].map((group) => group.children.length)).toEqual([2, 3, 2, 1]);
+    await expectWholeControls(canvasElement);
   },
 };
 
-// A heading block passes no List, so none shows.
+// A heading block passes no List, so none shows; Quote stays in its group.
 export const TextModeHeadingBlock: Story = {
   args: { mode: "text", marks: ["h2", "h3", "bold", "italic", "link", "quote", "clear"], activeMarks: ["h2"] },
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     await expect(canvas.queryByRole("button", { name: "List" })).toBeNull();
+    await expect([...canvasElement.querySelectorAll(".editor-group")].map((group) => group.children.length)).toEqual([2, 3, 1, 1]);
     await expect(canvas.getByRole("button", { name: "H2" })).toHaveAttribute("aria-pressed", "true");
   },
 };
@@ -221,6 +247,7 @@ export const ImageMode: Story = {
     }
     await expect(canvas.getByRole("button", { name: "Wide" })).toHaveAttribute("aria-pressed", "true");
     await expect(canvas.getByRole("button", { name: "Inline" })).toHaveAttribute("aria-pressed", "false");
+    await expectWholeControls(canvasElement);
   },
 };
 

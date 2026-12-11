@@ -47,6 +47,7 @@ A concrete elevation poured at poster scale, where block capitals carry the load
 
 - One floating bar at a time, fixed at the top center of the viewport: an Ink fill, Poured grey type and a 1px outline in the other token, traded in dark. It has no shadow and no grain, and it is never joined by a second bar.
 - The bar has four modes: page, text, image and block. A change of mode changes the one bar in place, its width moving in 320ms on cubic-bezier(0.7, 0, 0.2, 1), and with no movement under prefers-reduced-motion.
+- Controls sit in groups divided by 1px Poured grey rules, and in text mode each kind of mark is its own group. Where the bar is too narrow the controls scroll, and the strip always shows a control whole or not at all, with the save status, Publish or Done pinned beside it.
 - Publish is the only control with a full traded fill. When it is disabled it drops the fill and shows its label at 40 percent inside a 1px Poured grey outline, so no control shows a faded fill. Every other control comes forward under the pointer by trading the two colors, and a mark that is on wears a 1px Poured grey outline.
 - On the bar the focus ring is Poured grey, drawn inside the control. Where a control's fill is Poured grey it is Ink.
 - The page menu hangs under the bar in the same Ink fill and outline, and asks in words before it deletes anything.
