@@ -101,7 +101,16 @@ export const puckConfig: Config<{
       fields: { text: { type: "textarea", contentEditable: true }, attribution: { type: "text" }, role: { type: "text" } },
       render: Quote,
     },
-    Metrics: { fields: { items: stub }, render: Metrics },
+    Metrics: {
+      fields: { items: stub, method: stub },
+      // The method footnote, bare until the site lane styles it.
+      render: ({ id, items, method }) => (
+        <>
+          <Metrics id={id} items={items} />
+          {method ? <p><small>{method}</small></p> : null}
+        </>
+      ),
+    },
     Divider: { fields: { size: sizes }, render: Divider },
     Spacer: { fields: { size: sizes }, render: Spacer },
   },
@@ -116,6 +125,9 @@ export const puckConfig: Config<{
       tags: stub,
       order: stub,
       hidden: stub,
+      // Data only until the settings popover gives them a home.
+      promise: stub,
+      hoverLine: stub,
       seo: stub,
     },
     render:({ children, title, client, role, year, summary, cover }) => (

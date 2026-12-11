@@ -33,7 +33,7 @@ Split on size (estimate ~330 counted lines; C7a ran +22% after Critic fixes, whi
 ## C8b scope
 
 1. **Auth** (`lib/stores/github-app.ts`). The GitHub App `bernardo-portfolio-publish` (App 6155573, installation 191384047) is installed on `BernardoDesigns/portfolio` only, with Contents read & write (Metadata read-only is forced by GitHub) and no webhook.
-   - Env: `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY` (Sensitive) on Preview + Development now, Production at launch.
+   - Env: `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY` (Sensitive) on Production, Preview and Development (amended Dec 11: the editor opens on the live site, so Production publishes).
    - The App signs its own RS256 JWT (backdated 60 s, 10 min life) and exchanges it for an installation token narrowed to this one repo and Contents (read or write, below).
    - **Every publish mints its own fresh token with Contents write, never cached.** Reads get a separate Contents-read token, reused per server instance until 5 minutes before it expires, so no read ever holds a write token.
    - The key is parsed once and never appears in an error, a log or a commit. A bad key says only "GITHUB_APP_PRIVATE_KEY isn't a PEM private key". Escaped `\n` newlines are accepted.
