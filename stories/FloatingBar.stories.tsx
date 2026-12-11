@@ -300,6 +300,47 @@ export const ImageMode: Story = {
 
 export const BlockMode: Story = { args: { mode: "block" } };
 
+// Image mode with every named control disabled: the label at 40 percent, aria-disabled, still a Tab stop, nothing fired.
+// Wide matches `size`, so it is disabled and still pressed.
+export const ImageModeDisabled: Story = {
+  args: { mode: "image", size: "wide", disabled: ["replace", "alt", "caption", "inline", "wide", "full"] },
+  play: async ({ canvas, userEvent, args }) => {
+    for (const name of ["Replace image", "Alt text", "Caption", "Inline", "Wide", "Full"]) {
+      const control = canvas.getByRole("button", { name });
+      await expect(control).toHaveAttribute("aria-disabled", "true");
+      await userEvent.click(control);
+    }
+    await expect(args.onAction).not.toHaveBeenCalled();
+    await expect(canvas.getByRole("button", { name: "Wide" })).toHaveAttribute("aria-pressed", "true");
+    await expect(canvas.getByRole("button", { name: "Duplicate" })).not.toHaveAttribute("aria-disabled");
+    canvas.getByRole("button", { name: "Caption" }).focus();
+    await expect(canvas.getByRole("button", { name: "Caption" })).toHaveFocus();
+  },
+};
+
+export const BlockModeDisabled: Story = {
+  args: { mode: "block", disabled: ["settings"] },
+  play: async ({ canvas, userEvent, args }) => {
+    const settings = canvas.getByRole("button", { name: "Settings" });
+    await expect(settings).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(settings);
+    await expect(args.onAction).not.toHaveBeenCalled();
+  },
+};
+
+// canPublish false: Publish shows the disabled look, keeps focus and fires nothing.
+export const PublishBlocked: Story = {
+  args: { status: "unpublished", canPublish: false },
+  play: async ({ canvas, userEvent, args }) => {
+    const publish = canvas.getByRole("button", { name: "Publish" });
+    await expect(publish).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(publish);
+    await expect(args.onAction).not.toHaveBeenCalled();
+    publish.focus();
+    await expect(publish).toHaveFocus();
+  },
+};
+
 // Over the Ink header wall the bar keeps its Poured grey outline, so it still reads.
 export const BarOverHeaderWall: Story = {
   decorators: [caseStudyFrame],

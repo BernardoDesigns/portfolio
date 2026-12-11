@@ -109,6 +109,11 @@ type Props = {
   size?: ImageSize | "";
   canMoveUp?: boolean;
   canMoveDown?: boolean;
+  // False gives Publish its disabled look, and pressing it fires nothing. Default true.
+  canPublish?: boolean;
+  // Image and block controls that are disabled: replace, alt, caption, settings, inline, wide, full. A disabled size
+  // button that matches `size` still shows pressed.
+  disabled?: BarAction[];
   // A layer anchored under the bar: the page menu.
   children?: ReactNode;
 };
@@ -134,6 +139,8 @@ export function FloatingBar({
   size = "",
   canMoveUp = true,
   canMoveDown = true,
+  canPublish = true,
+  disabled = [],
   children,
 }: Props) {
   const bar = useRef<HTMLDivElement>(null);
@@ -197,6 +204,7 @@ export function FloatingBar({
   }, []);
 
   const act = (action: BarAction) => () => onAction(action);
+  const off = (action: BarAction) => disabled.includes(action);
   // Esc closes the top layer only: the page menu or the settings popover while one is open, otherwise the bar leaves its mode.
   // The popover gives focus back to the Settings button as it closes.
   let escape = mode === "page" ? onExit : onDone;
@@ -250,13 +258,13 @@ export function FloatingBar({
             {mode === "image" && (
               <>
                 <Group>
-                  <Tool label="Replace image" onPress={act("replace")} />
-                  <Tool label="Alt text" onPress={act("alt")} />
-                  <Tool label="Caption" onPress={act("caption")} />
+                  <Tool label="Replace image" disabled={off("replace")} onPress={act("replace")} />
+                  <Tool label="Alt text" disabled={off("alt")} onPress={act("alt")} />
+                  <Tool label="Caption" disabled={off("caption")} onPress={act("caption")} />
                 </Group>
                 <Group>
                   {SIZES.map(([id, label]) => (
-                    <Tool key={id} label={label} pressed={size === id} onPress={act(id)} />
+                    <Tool key={id} label={label} pressed={size === id} disabled={off(id)} onPress={act(id)} />
                   ))}
                 </Group>
                 <Group>{edit}</Group>
@@ -265,7 +273,7 @@ export function FloatingBar({
             {mode === "block" && (
               <>
                 <Group>
-                  <Tool label="Settings" onPress={act("settings")} />
+                  <Tool label="Settings" disabled={off("settings")} onPress={act("settings")} />
                 </Group>
                 <Group>{edit}</Group>
               </>
@@ -288,7 +296,7 @@ export function FloatingBar({
               </Group>
               <Tool
                 label={publishing ? "Publishing" : "Publish"}
-                disabled={publishing || status === "live"}
+                disabled={publishing || status === "live" || !canPublish}
                 onPress={act("publish")}
                 className="editor-fill"
               />
