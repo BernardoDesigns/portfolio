@@ -1,11 +1,16 @@
 "use client";
 
 import { Puck, usePuck } from "@puckeditor/core";
-import type { ReactNode } from "react";
-import { FloatingBar, type BarAction, type BarMode, type SaveStatus } from "../../components/editor/FloatingBar";
+import type { Editor } from "@tiptap/core";
+import { useState, type ReactNode } from "react";
+import { FloatingBar, type BarAction, type BarMode, type Mark, type SaveStatus } from "../../components/editor/FloatingBar";
+import { isSafeHref } from "../content/urls";
 import { deviceOf, VIEWPORTS } from "../edit/bar-state";
+import { activeMarks, applyMark, RICH_MARKS, useCaretField, useFieldEditor } from "./text-mode";
 
 type Props = {
+  /** The document the canvas lives in: Puck's iframe, or this page when the iframe is off (walks). */
+  canvas: Document | undefined;
   status: SaveStatus;
   publishing: boolean;
   onPublish: () => void;
@@ -22,19 +27,42 @@ type Props = {
 const ROOT_ZONE = "root:default-zone";
 
 /**
- * Everything inside <Puck>: the one bar and the canvas. The bar sits outside the iframe, so its state comes from
- * Puck's store (usePuck), which both sides share. Its wrapper cancels mousedown, so a press on a control leaves the
- * canvas selection where it was.
+ * Everything inside <Puck>: the one bar and the canvas. The bar sits outside the iframe; its wrapper cancels mousedown,
+ * so a press on a control leaves the canvas selection (and with it text mode) where it was.
  */
-export function Chrome({ status, publishing, onPublish, onRetry, onExit, pageOpen, onPage, layer }: Props) {
+export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit, pageOpen, onPage, layer }: Props) {
   const { appState, dispatch, history, selectedItem, getSelectorForId } = usePuck();
+  const caret = useCaretField(canvas);
+  // Focus in the bar (Tab from a field, or the link layer) keeps the field it came from: the marks stay reachable.
+  const [barFocused, setBarFocused] = useState(false);
+  const field = caret.field ?? (barFocused ? caret.held : null);
+  const fieldEditor = useFieldEditor(field);
+  // While the link address is typed, the editor it's for (and the address it starts from) is held here. The caret
+  // landing in another field, or the field going away, closes it: marks follow the caret.
+  const [link, setLink] = useState<{ editor: Editor; href: string } | null>(null);
+  if (link && (link.editor.isDestroyed || (field && field !== link.editor.view.dom))) setLink(null);
   const width = appState.ui.viewports.current.width;
   const selector = selectedItem ? getSelectorForId(selectedItem.props.id) : undefined;
   const last = selector?.zone === ROOT_ZONE ? appState.data.content.length - 1 : Infinity;
-  const mode: BarMode = selector ? (selectedItem?.type === "Image" ? "image" : "block") : "page";
+
+  const typing = field !== null || link !== null;
+  const mode: BarMode = typing ? "text" : selector ? (selectedItem?.type === "Image" ? "image" : "block") : "page";
+  // Marks only in rich text. A plain inline field (a title) gets none.
+  const editor = fieldEditor ?? link?.editor ?? null;
 
   /** As Puck's own canvas does it: a deselect is not a step in history. */
   const deselect = () => dispatch({ type: "setUi", ui: { itemSelector: null }, recordHistory: false });
+
+  const leaveText = () => {
+    setLink(null);
+    caret.release();
+    editor?.commands.blur();
+    // A plain inline field has no editor: blur whatever holds focus, or the browser puts the caret back on the next
+    // click and the bar returns to text mode. Not instanceof HTMLElement: the canvas is another window.
+    const focused = canvas?.activeElement as HTMLElement | null | undefined;
+    if (focused && focused !== canvas?.body) focused.blur?.();
+    canvas?.getSelection()?.removeAllRanges();
+  };
 
   const onAction = (action: BarAction) => {
     if (action === "phone" || action === "tablet" || action === "desktop") {
@@ -51,6 +79,11 @@ export function Chrome({ status, publishing, onPublish, onRetry, onExit, pageOpe
     if (action === "publish") return onPublish();
     if (action === "retry") return onRetry();
     if (action === "page") return onPage();
+    if (editor && (RICH_MARKS as string[]).includes(action)) {
+      if (action !== "link") return applyMark(editor, action as Exclude<Mark, "link">);
+      // In a link, Link opens its address to edit or remove; elsewhere it asks for a new one.
+      return setLink({ editor, href: editor.isActive("link") ? String(editor.getAttributes("link").href ?? "") : "" });
+    }
     if (!selector) return;
     const { index, zone } = selector;
     if (action === "up" && index > 0) dispatch({ type: "move", sourceIndex: index, sourceZone: zone, destinationIndex: index - 1, destinationZone: zone });
@@ -62,22 +95,46 @@ export function Chrome({ status, publishing, onPublish, onRetry, onExit, pageOpe
 
   return (
     <>
-      <div onMouseDown={(event) => event.preventDefault()}>
+      <div
+        onMouseDown={(event) => event.preventDefault()}
+        onFocus={() => setBarFocused(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setBarFocused(false);
+        }}
+      >
         <FloatingBar
           mode={mode}
           onAction={onAction}
-          onDone={deselect}
+          onDone={mode === "text" ? leaveText : deselect}
           onExit={onExit}
           status={status}
           publishing={publishing}
           device={deviceOf(width)}
           canUndo={history.hasPast}
           canRedo={history.hasFuture}
+          marks={editor ? RICH_MARKS : []}
+          activeMarks={editor ? activeMarks(editor) : []}
           canMoveUp={(selector?.index ?? 0) > 0}
           canMoveDown={(selector?.index ?? 0) < last}
           pageOpen={mode === "page" && pageOpen}
         >
-          {layer(mode === "page")}
+          {link ? (
+            <LinkLayer
+              initial={link.href}
+              onRemove={link.href ? () => {
+                link.editor.chain().focus().extendMarkRange("link").unsetLink().run();
+                setLink(null);
+              } : undefined}
+              onDone={(href) => {
+                // Cancel too goes back to the field, so text mode holds.
+                if (href) setHref(link.editor, href);
+                else link.editor.commands.focus();
+                setLink(null);
+              }}
+            />
+          ) : (
+            layer(mode === "page")
+          )}
         </FloatingBar>
       </div>
       {/* Puck's own canvas applies the viewport; composed, the preview takes the width from here. */}
@@ -85,5 +142,56 @@ export function Chrome({ status, publishing, onPublish, onRetry, onExit, pageOpe
         <Puck.Preview />
       </div>
     </>
+  );
+}
+
+/**
+ * Links the selection, or the link the caret is in. With nothing selected and no link there, the address goes in as
+ * its own linked text, so Set link always shows something.
+ */
+function setHref(editor: Editor, href: string) {
+  const chain = editor.chain().focus();
+  if (editor.state.selection.empty && !editor.isActive("link")) {
+    chain.insertContent({ type: "text", text: href, marks: [{ type: "link", attrs: { href } }] }).run();
+  } else {
+    chain.extendMarkRange("link").setLink({ href }).run();
+  }
+}
+
+/** The address for a link: http(s), mailto or a path on this site. Anything else is refused in words. */
+function LinkLayer({ initial, onDone, onRemove }: { initial: string; onDone: (href: string | null) => void; onRemove?: () => void }) {
+  const [href, setHref] = useState(initial);
+  const value = href.trim();
+  const bad = value !== "" && !isSafeHref(value);
+  return (
+    <form
+      className="editor-layer editor-surface"
+      // The bar's wrapper cancels mousedown to keep the canvas selection; the field needs it to take focus.
+      onMouseDown={(event) => event.stopPropagation()}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") return;
+        event.stopPropagation();
+        onDone(null);
+      }}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!bad) onDone(value || null);
+      }}
+    >
+      <label>
+        Link address
+        <input autoFocus value={href} onChange={(event) => setHref(event.target.value)} aria-invalid={bad || undefined} aria-describedby={bad ? "link-problem" : undefined} />
+      </label>
+      {bad ? <p id="link-problem" role="alert">Use an http or https address, a mailto: address, or a path on this site.</p> : null}
+      <button type="submit" className="editor-btn">Set link</button>
+      {onRemove ? (
+        <button type="button" className="editor-btn" onClick={onRemove}>
+          Remove link
+        </button>
+      ) : null}
+      <button type="button" className="editor-btn" onClick={() => onDone(null)}>
+        Cancel
+      </button>
+    </form>
   );
 }

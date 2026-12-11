@@ -39,4 +39,3 @@ describe("deviceOf", () => {
     expect(deviceOf(1024)).toBe("desktop");
   });
 });
-

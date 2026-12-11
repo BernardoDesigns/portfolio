@@ -154,9 +154,11 @@ test("the whole loop: type inline → saved → reload keeps it → publish → 
   await stale.goto(`/edit/work/${LOOP}`);
   await expect(heading(stale, PUBLISHED)).toBeVisible({ timeout: 20_000 });
 
-  // Inline typing on the canvas: the heading is a contentEditable field (the C5 carry).
+  // Inline typing on the canvas: the heading is a contentEditable field, and the bar is in text mode with no marks.
   await page.goto(`/edit/work/${LOOP}`);
   await retype(page, PUBLISHED, "Published by the loop");
+  await expect(page.getByRole("group", { name: "Text tools" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Bold" })).toHaveCount(0);
   await saved(page);
   await page.reload();
   await expect(heading(page, "Published by the loop")).toBeVisible({ timeout: 20_000 });
