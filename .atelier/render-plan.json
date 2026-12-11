@@ -19,9 +19,7 @@
     { "state": "unpublished changes", "url": "/iframe.html?id=editor-floatingbar--unpublished-changes&viewMode=story" },
     { "state": "live", "url": "/iframe.html?id=editor-floatingbar--live&viewMode=story" },
     { "state": "not saved", "scale": 2, "url": "/iframe.html?id=editor-floatingbar--not-saved&viewMode=story" },
-    { "state": "page menu open", "scale": 2, "url": "/iframe.html?id=editor-pagemenu--page-menu-open&viewMode=story" },
-    { "state": "delete confirm", "url": "/iframe.html?id=editor-pagemenu--delete-confirm&viewMode=story" },
     { "state": "bar over the header wall", "url": "/iframe.html?id=editor-floatingbar--bar-over-header-wall&viewMode=story" },
-    { "state": "longest string", "url": "/iframe.html?id=editor-pagemenu--longest-string&viewMode=story" }
+    { "state": "longest string", "url": "/iframe.html?id=editor-floatingbar--longest-string&viewMode=story" }
   ]
 }

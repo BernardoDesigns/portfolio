@@ -3,7 +3,6 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, waitFor } from "storybook/test";
 import { CaseStudyHeader } from "@/components/blocks/CaseStudyHeader";
 import { FloatingBar, type BarAction, type BarMode, type Mark } from "@/components/editor/FloatingBar";
-import { PageMenu } from "@/components/editor/PageMenu";
 import { renderRichText } from "@/lib/puck/rich-text";
 import { sampleHeader } from "./fixtures";
 import { caseStudyFrame } from "./frame";
@@ -27,6 +26,7 @@ const names = (canvas: { getAllByRole: (role: string) => HTMLElement[] }) =>
 
 // Local state, so the walk and the morph can be tried: the buttons under the bar stand in for selecting a block,
 // and Publish shows "Publishing" for a moment, then "Live". The mode prop is where it starts.
+// Page opens a bare stand-in layer in the bar's slot; the real page menu is A3's.
 function Stateful(args: React.ComponentProps<typeof FloatingBar>) {
   const [mode, setMode] = useState(args.mode);
   const [status, setStatus] = useState(args.status);
@@ -58,7 +58,7 @@ function Stateful(args: React.ComponentProps<typeof FloatingBar>) {
           setMode("page");
         }}
       >
-        {pageOpen && <PageMenu title={sampleHeader.title} onAction={close} onDelete={close} onClose={close} />}
+        {pageOpen && <div className="editor-surface editor-layer">An open layer, in the slot under the bar</div>}
       </FloatingBar>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, padding: "88px 16px 16px" }}>
         {MODES.map((id) => (
@@ -166,6 +166,9 @@ export const Waiting: Story = {
 
 export const PageMode: Story = { args: { device: "tablet", canUndo: true, canRedo: true, status: "unpublished" } };
 
+// The widest page bar: "Not saved" with Try again beside Publish, every control live. Image mode, the widest of all, is its own story.
+export const LongestString: Story = { args: { status: "error", device: "desktop", canUndo: true, canRedo: true } };
+
 export const SavedDraft: Story = { args: { status: "saved" } };
 
 export const Saving: Story = { args: { status: "saving" } };
@@ -258,40 +261,31 @@ export const ModeMorph: Story = {
   },
 };
 
-// With the page menu open, Esc closes it and nothing else: from the menu, and from a bar control the focus has moved to.
-export const EscapeClosesMenu: Story = {
+// With a layer open in the slot, Esc in the bar asks the parent to close it and fires neither onExit nor onDone.
+// Under 768 the Page button, its opener, is scrolled into view when the slot fills.
+export const EscapeClosesLayer: Story = {
   args: { status: "unpublished" },
   render: (args) => <Stateful {...args} />,
-  play: async ({ canvas, userEvent, args }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Page" }));
-    await expect(canvas.getByRole("menu", { name: "Page menu" })).toBeVisible();
+  play: async ({ canvas, canvasElement, userEvent, args }) => {
+    const page = canvas.getByRole("button", { name: "Page" });
+    const layer = () => canvas.queryByText("An open layer, in the slot under the bar");
+    await userEvent.click(page);
+    await expect(layer()).toBeVisible();
+    if (window.innerWidth < 768) {
+      const strip = canvasElement.querySelector(".editor-scroll")!.getBoundingClientRect();
+      await waitFor(() => expect(page.getBoundingClientRect().right).toBeLessThanOrEqual(strip.right + 1));
+      await expect(page.getBoundingClientRect().left).toBeGreaterThanOrEqual(strip.left - 1);
+    }
     await userEvent.keyboard("{Escape}");
-    await expect(canvas.queryByRole("menu")).toBeNull();
-    await expect(canvas.getByRole("button", { name: "Page" })).toHaveFocus();
-    await userEvent.click(canvas.getByRole("button", { name: "Page" }));
+    await expect(layer()).toBeNull();
+    await userEvent.click(page);
     canvas.getByRole("button", { name: "Publish" }).focus();
     await userEvent.keyboard("{Escape}");
-    await expect(canvas.queryByRole("menu")).toBeNull();
+    await expect(layer()).toBeNull();
     await expect(args.onExit).not.toHaveBeenCalled();
     // With nothing open, Esc leaves.
     await userEvent.keyboard("{Escape}");
     await expect(args.onExit).toHaveBeenCalledTimes(1);
-  },
-};
-
-// Tab out of the open menu closes it and lets focus move on.
-export const TabClosesMenu: Story = {
-  args: { status: "unpublished" },
-  render: (args) => <Stateful {...args} />,
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Page" }));
-    await userEvent.tab();
-    await expect(canvas.queryByRole("menu")).toBeNull();
-    await expect(canvas.getByRole("button", { name: "Publish" })).toHaveFocus();
-    await userEvent.click(canvas.getByRole("button", { name: "Page" }));
-    await userEvent.tab({ shift: true });
-    await expect(canvas.queryByRole("menu")).toBeNull();
-    await expect(canvas.getByRole("button", { name: "Redo" })).toHaveFocus();
   },
 };
 

@@ -1,10 +1,10 @@
 # Assumptions
 
 ## A1
-- Choice: New components FloatingBar and PageMenu, and the helper arrowFocus in keys.ts (A1's onEscape and useReturnFocus are unchanged).
-- Why: The SPEC asks for them; no manifest exists (G1 exception in the SPEC) and nothing in the system covers them.
+- Choice: New component FloatingBar. keys.ts is unchanged from A1. PageMenu and the arrow-key helpers moved to A3 (parked on wip/editor-kit-a3).
+- Why: The SPEC asks for it; no manifest exists (G1 exception in the SPEC) and nothing in the system covers it.
 - Kind: invented-component
-- Where: components/editor/FloatingBar.tsx, components/editor/PageMenu.tsx, components/editor/keys.ts
+- Where: components/editor/FloatingBar.tsx
 - Verdict:
 
 ## A2
@@ -15,7 +15,7 @@
 - Verdict:
 
 ## A3
-- Choice: New classes after A1's blocks, under the editor- prefix: editor-bar-wrap, editor-surface, editor-bar, editor-track, editor-group, editor-pin, editor-save, editor-menu. The bar's controls reuse A1's editor-btn and editor-fill with descendant overrides under editor-surface.
+- Choice: New classes after A1's blocks, under the editor- prefix: editor-bar-wrap, editor-surface, editor-bar, editor-track, editor-group, editor-pinned, editor-scroll, editor-save, editor-layer (the slot under the bar; the menu's own classes move to A3). The bar's controls reuse A1's editor-btn and editor-fill with descendant overrides under editor-surface.
 - Why: G1 exception, no manifest; every color is --fg or --ground.
 - Kind: invented-component
 - Where: app/globals.css
@@ -43,10 +43,10 @@
 - Verdict:
 
 ## A7
-- Choice: The parent holds the page menu's open state and passes PageMenu in as a child of the bar. The menu sits outside the bar's scrolling box so it is not clipped.
+- Choice: The parent holds the open layer's state (pageOpen) and passes the layer in as a child of the bar. It sits outside the bar's scrolling box so it is not clipped. The page menu itself moves to A3.
 - Why: Agreed with the owner on the first Builder pass; criterion 6 needs the parent to hold the one open layer.
 - Kind: unspecified
-- Where: components/editor/FloatingBar.tsx, components/editor/PageMenu.tsx
+- Where: components/editor/FloatingBar.tsx
 - Verdict:
 
 ## A8
@@ -64,10 +64,10 @@
 - Verdict:
 
 ## A10
-- Choice: Menu items are buttons with tabIndex -1, so the open menu is not a row of Tab stops: focus enters on the first item (or Delete, coming back), Up, Down, Home and End move it, and Tab or Shift+Tab closes the menu through onClose and lets focus move on. The delete question keeps Tab and Shift+Tab between its two buttons (trapTab). Changed in pass 2 (was: every item a Tab stop).
+- Choice: Moves to A3 (the code is on wip/editor-kit-a3, not in this PR). Menu items are buttons with tabIndex -1, so the open menu is not a row of Tab stops: focus enters on the first item (or Delete, coming back), Up, Down, Home and End move it, and Tab or Shift+Tab closes the menu through onClose and lets focus move on. The delete question keeps Tab and Shift+Tab between its two buttons (trapTab). Changed in pass 2 (was: every item a Tab stop).
 - Why: Finding 3 of the first critique; the menu role and the alertdialog role each promise this.
 - Kind: unspecified
-- Where: components/editor/PageMenu.tsx
+- Where: not in this PR (A3)
 - Verdict:
 
 ## A11
@@ -113,7 +113,7 @@
 - Verdict:
 
 ## A17
-- Choice: Replaced in pass 2. The bar is a flex row: a scrolling strip and, beside it, a pinned end (Done, or in page mode the save status with Try again, and Publish). The strip ends where the pinned end begins, so nothing is drawn under it. At 375 the "Not saved" bar fits: icon, status, Try again and Publish pinned; the preview buttons, undo, redo and Page scroll. With the page menu open its opener is scrolled into view.
+- Choice: Replaced in pass 2. The bar is a flex row: a scrolling strip and, beside it, a pinned end (Done, or in page mode the save status with Try again, and Publish). The strip ends where the pinned end begins, so nothing is drawn under it. At 375 the "Not saved" bar fits: icon, status, Try again and Publish pinned; the preview buttons, undo, redo and Page scroll. With a layer open in the slot its opener is scrolled into view.
 - Why: Criteria 20 and 21 as the owner reworded them.
 - Kind: unspecified
 - Where: .atelier/renders/editor-bar/longest-string.light.sm.png
@@ -127,8 +127,8 @@
 - Verdict:
 
 ## A19
-- Choice: In page mode the bar reads phone, tablet, desktop, undo, redo, Page, then the save status, then Publish, at every width. Criterion 9 lists the status before Page. Pinning the status with Publish while Page scrolls puts Page first, and one DOM order keeps Tab order equal to visual order.
-- Why: The owner's decision on criteria 20 and 21 (Page scrolls, status and Publish pinned) cannot keep criterion 9's order. Needs a decision: edit criterion 9, or tell me to reorder visually under 768 only.
+- Choice: In page mode the bar reads phone, tablet, desktop, undo, redo, Page, then the save status, then Publish, at every width. Pinning the status with Publish while Page scrolls puts Page first, and one DOM order keeps Tab order equal to visual order.
+- Why: The owner's decision on criteria 20 and 21 (Page scrolls, status and Publish pinned) needs this order. Settled by the owner: criterion 9 now reads previews, undo, redo, Page, the save status, Publish, at every width.
 - Kind: unspecified
 - Where: components/editor/FloatingBar.tsx
 - Verdict:
@@ -141,7 +141,7 @@
 - Verdict:
 
 ## A21
-- Choice: Esc with the page menu open, and focus anywhere in the bar, calls onAction("page"), which the parent treats as the Page press and so closes the menu. With nothing open it fires onExit or onDone.
+- Choice: Esc with a layer open (the page menu, in A3), and focus anywhere in the bar, calls onAction("page"), which the parent treats as the Page press and so closes the menu. With nothing open it fires onExit or onDone.
 - Why: The bar already knows pageOpen; a new action name or prop would add surface for the same result.
 - Kind: unspecified
 - Where: components/editor/FloatingBar.tsx
@@ -152,4 +152,18 @@
 - Why: Critique finding 6.
 - Kind: unspecified
 - Where: components/icons.tsx
+- Verdict:
+
+## A23
+- Choice: Pass 3 carved the page menu out for A3. The bar keeps the Page button, the children slot and Esc routing. The slot is placed by one generic class, editor-layer. One story, EscapeClosesLayer, fills the slot with a plain element and plays the Esc routing and the Page button's scroll into view at 375.
+- Why: The owner chose the split; the bar's side of criteria 6 and 7 stays testable without the menu.
+- Kind: unspecified
+- Where: app/globals.css, stories/FloatingBar.stories.tsx
+- Verdict:
+
+## A24
+- Choice: The "longest string" state is a new story, LongestString: page mode, Not saved with Try again beside Publish, undo and redo live. At 375 it is pixel-identical to the not saved shot (the strip clips the same), which the render warns about. Image mode, the widest bar, is the image mode target.
+- Why: The SPEC's Data to cover names the widest page bar and the widest bar of all.
+- Kind: unspecified
+- Where: stories/FloatingBar.stories.tsx
 - Verdict:

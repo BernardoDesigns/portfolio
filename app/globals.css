@@ -1271,31 +1271,13 @@ main > ol > li > a > span:not([class])::before {
   outline-color: var(--ground);
 }
 
-/* The page menu hangs under the bar, right edges aligned. */
-.editor-menu {
+/* The slot under the bar: a layer the parent passes in (the page menu) hangs under it, right edges aligned. */
+.editor-layer {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  display: flex;
-  flex-direction: column;
   width: max-content;
   max-width: 100%;
-}
-
-.editor-menu .editor-btn {
-  justify-content: flex-start;
-  padding: 0 0.75rem;
-}
-
-.editor-menu hr {
-  margin: 0.25rem 0.75rem;
-  border: 0;
-  border-top: var(--rule-divider) solid var(--ground);
-}
-
-/* The question has the menu items' side padding and a clear gap above its two buttons. */
-.editor-menu p {
-  padding: 0.75rem 0.75rem 1rem;
 }
 
 @media (max-width: 767px) {
