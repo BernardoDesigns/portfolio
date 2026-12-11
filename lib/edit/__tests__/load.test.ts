@@ -93,7 +93,8 @@ describe("listForEditing", () => {
   it("lists published and draft-only case studies once each, marking drafts", async () => {
     await stores!.drafts.save("sample-draft", fixture);
     await stores!.drafts.save("sample-field-notes", published);
-    expect(await listForEditing(stores)).toEqual([
+    // Only the samples: real case studies come and go in content/.
+    expect((await listForEditing(stores)).filter(({ slug }) => slug.startsWith("sample-"))).toEqual([
       { slug: "sample-clinic-scheduling", draft: false },
       { slug: "sample-draft", draft: true },
       { slug: "sample-field-notes", draft: true },

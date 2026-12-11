@@ -30,3 +30,5 @@ One-time sources for the C10 import. Pulled from Bernardo's Claude deck artifact
 `/Users/bernardo/Library/CloudStorage/Dropbox/00 Active Projects/00 Bellwether Designs/03 Portfolio`
 
 Match by sha256 (uploads were unchanged, so the hashes should match). Any image that doesn't match goes on a "pull by hand" list for Claude in the cloud thread, by asset id.
+
+`image-matches.tsv` is the result: each used asset's original, as a path under the Portfolio folder, or `MISSING` (pull by hand), or `SKIP` (a third-party mark or slide decoration, never imported). Only 2 hashes matched: the deck uploads were downsized re-encodes. The rest were matched by pixels instead, the deck copy against every Dropbox image at 24×24 grayscale with the same aspect ratio. A match scores 3 or under (out of 255); everything else scored 13 or more.
