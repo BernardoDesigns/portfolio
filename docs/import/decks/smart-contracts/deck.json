@@ -1,0 +1,62 @@
+{
+  "v": 4,
+  "attachments": {},
+  "cover": "cover",
+  "createdOnFiles": {
+    "at": "2026-11-10T01:40:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "faces": {
+    "archivo": {
+      "family": "Archivo",
+      "href": "https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&display=swap"
+    },
+    "inter": {
+      "family": "Inter",
+      "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap"
+    }
+  },
+  "lists": "css",
+  "order": [
+    "cover",
+    "approach",
+    "playbook",
+    "risks",
+    "flagged",
+    "redlines",
+    "close"
+  ],
+  "sections": {
+    "s1": {
+      "description": "Opening: AI that mitigates risk in contracts",
+      "start": "cover"
+    },
+    "s2": {
+      "before": "approach",
+      "description": "The problem: slow, manual, risky contract review",
+      "seq": 0,
+      "start": null
+    },
+    "s3": {
+      "description": "The approach: four principles behind the plugin",
+      "start": "approach"
+    },
+    "s4": {
+      "before": null,
+      "description": "The product: from workspace to generated redlines",
+      "start": "playbook"
+    },
+    "s5": {
+      "before": "close",
+      "description": "The results: key metrics",
+      "seq": 0,
+      "start": null
+    },
+    "s6": {
+      "description": "Close: outcome and contact",
+      "start": "close"
+    }
+  },
+  "title": "Cicero Case Study"
+}

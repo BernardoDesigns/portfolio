@@ -1,0 +1,69 @@
+{
+  "v": 4,
+  "attachments": {},
+  "cover": "cover",
+  "createdOnFiles": {
+    "at": "2026-11-07T16:05:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "faces": {
+    "archivo": {
+      "family": "Archivo",
+      "href": "https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&display=swap"
+    },
+    "inter": {
+      "family": "Inter",
+      "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap"
+    }
+  },
+  "lists": "css",
+  "order": [
+    "cover",
+    "before",
+    "challenge",
+    "bet",
+    "cara",
+    "filter",
+    "community",
+    "outline",
+    "keypassages",
+    "peeks",
+    "faster",
+    "growth",
+    "wins",
+    "close"
+  ],
+  "sections": {
+    "s1": {
+      "description": "Opening: from hours to minutes",
+      "start": "cover"
+    },
+    "s2": {
+      "description": "The problem: trusted legacy tools that were slow, dense and hard to learn",
+      "start": "before"
+    },
+    "s3": {
+      "description": "The bet: pair AI and data science with a research experience attorneys want to use",
+      "start": "bet"
+    },
+    "s4": {
+      "description": "Finding cases: CARA, filtering and community insight",
+      "start": "cara"
+    },
+    "s5": {
+      "before": null,
+      "description": "Reading cases: data science and focused interactions",
+      "start": "outline"
+    },
+    "s6": {
+      "description": "Results: speed, growth and the key wins",
+      "start": "faster"
+    },
+    "s7": {
+      "description": "Close: acquisition and the technology behind CoCounsel",
+      "start": "close"
+    }
+  },
+  "title": "Casetext Case Study"
+}
