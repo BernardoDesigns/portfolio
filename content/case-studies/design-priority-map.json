@@ -23,10 +23,10 @@
         ]
       },
       "cover": {
-        "src": "/media/design-priority-map/f500652dd95e5e2e7e3907de.png",
-        "alt": "Three cluster cards side by side: Action items that assign owners, the AI pick at potential impact 9.5; Two-way CRM sync at 4.6; Speaker labels at 7.6",
+        "src": "/media/design-priority-map/09c8f98f1714ea5f989ee8e8.png",
+        "alt": "First load of the Priority Map: the banner shows the recommended priority, Action Items That Actually Assign Owners, and the whole map is lit.",
         "width": 2560,
-        "height": 776
+        "height": 1600
       },
       "tags": [
         "AI",
@@ -581,10 +581,16 @@
       }
     },
     {
-      "type": "Spacer",
+      "type": "Image",
       "props": {
-        "id": "missing-4e9350bc59cfe917d098d65a604605bd",
-        "size": "lg"
+        "id": "img-4e9350bc",
+        "image": {
+          "src": "/media/design-priority-map/09c8f98f1714ea5f989ee8e8.png",
+          "alt": "First load of the Priority Map: the banner shows the recommended priority, Action Items That Actually Assign Owners, and the whole map is lit.",
+          "width": 2560,
+          "height": 1600
+        },
+        "size": "wide"
       }
     },
     {
@@ -669,10 +675,16 @@
       }
     },
     {
-      "type": "Spacer",
+      "type": "Image",
       "props": {
-        "id": "missing-00c45411a4aa8e7e8f7b735777670d44",
-        "size": "lg"
+        "id": "img-00c45411",
+        "image": {
+          "src": "/media/design-priority-map/9b3377567be3632d1269ba16.png",
+          "alt": "The Follow-Up Email Drafts card with Customer Signal Sources open: 7 accounts total, 3 added on a second pass. Four direct matches, then a Correlated request, Draft a Chat-Ready Recap, with three accounts and the reason: a post-call follow-up draft, just sent to chat instead of email.",
+          "width": 1040,
+          "height": 1491
+        },
+        "size": "inline"
       }
     },
     {
@@ -722,10 +734,16 @@
       }
     },
     {
-      "type": "Spacer",
+      "type": "Image",
       "props": {
-        "id": "missing-88d05730e211c7b480a6b68a701e0e32",
-        "size": "lg"
+        "id": "img-88d05730",
+        "image": {
+          "src": "/media/design-priority-map/50b966c220949950624e501b.png",
+          "alt": "Triage on Omitted by AI, 13 requests the AI kept off the map. The card for Capture In-Room and Remote Attendees Evenly is kept separate from Offline Capture, with Why the AI Left It Out, How Similar It Looked at 9.9, the accounts asking and an Overrule: Add to Cluster button.",
+          "width": 1040,
+          "height": 1491
+        },
+        "size": "inline"
       }
     },
     {
@@ -775,10 +793,16 @@
       }
     },
     {
-      "type": "Spacer",
+      "type": "Image",
       "props": {
-        "id": "missing-bedeebe52a53cf11bb0e2015efff65b0",
-        "size": "lg"
+        "id": "img-bedeebe5",
+        "image": {
+          "src": "/media/design-priority-map/c675bab03b5bb00a9db24996.png",
+          "alt": "Triage on Emerging Themes after one promote. Flag Low-Confidence Transcript Segments reads On the map under Capture, with Undo, and 16 themes no cluster covers yet remain, each with a Promote to the Map button.",
+          "width": 1040,
+          "height": 1491
+        },
+        "size": "inline"
       }
     },
     {
@@ -897,10 +921,16 @@
       }
     },
     {
-      "type": "Spacer",
+      "type": "Image",
       "props": {
-        "id": "missing-7df35c28f3a4d7710f2958b40c39ecec",
-        "size": "lg"
+        "id": "img-7df35c28",
+        "image": {
+          "src": "/media/design-priority-map/74dcb4c92de784a455b82147.png",
+          "alt": "The side panel open on the Two-Way CRM Sync card: Potential Impact 4.6 out of 10, then six gray meters with Mission Fit 3.0 first and Engineering Effort 7.0 under it.",
+          "width": 1040,
+          "height": 1491
+        },
+        "size": "inline"
       }
     },
     {
@@ -950,10 +980,16 @@
       }
     },
     {
-      "type": "Spacer",
+      "type": "Image",
       "props": {
-        "id": "missing-03a894adb334c0305d046baca1a354a4",
-        "size": "lg"
+        "id": "img-03a894ad",
+        "image": {
+          "src": "/media/design-priority-map/2a034b5db8efeb65c602c4f1.png",
+          "alt": "Two-Way CRM Sync card: the Engineering Effort meter at 7.0.",
+          "width": 920,
+          "height": 75
+        },
+        "size": "inline"
       }
     },
     {
@@ -1091,10 +1127,16 @@
       }
     },
     {
-      "type": "Spacer",
+      "type": "Image",
       "props": {
-        "id": "missing-d69172396ac7dd0a5fe4ff16809623a8",
-        "size": "lg"
+        "id": "img-d6917239",
+        "image": {
+          "src": "/media/design-priority-map/221a2ed42da6a8669a6bd6f0.png",
+          "alt": "The side panel open on the Speaker Labels card: the summary, Potential Impact 7.6 out of 10 on one gradient bar, then How This Was Scored with six gray meters: Mission Fit 9.0, Engineering Effort 3.0, Customers Asking 3, Prospects Asking 2, Severity 9.4, Recency 7.6.",
+          "width": 1040,
+          "height": 1491
+        },
+        "size": "inline"
       }
     },
     {

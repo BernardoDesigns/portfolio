@@ -23,10 +23,10 @@
         ]
       },
       "cover": {
-        "src": "/media/humblebundle/d1bd074053739258855e14cd.webp",
-        "alt": "The redesigned Humble Bundle nav with the Bundles menu open, showing every live bundle as a tile",
-        "width": 2000,
-        "height": 1126
+        "src": "/media/humblebundle/a15a5df58fb010060d517791.webp",
+        "alt": "Humble Home homepage showing a featured bundle, a grid of concurrent bundles, a sale banner, and store products",
+        "width": 1200,
+        "height": 1350
       },
       "tags": [
         "Design systems",
@@ -488,17 +488,29 @@
       }
     },
     {
-      "type": "Spacer",
+      "type": "Image",
       "props": {
-        "id": "missing-885816eb9a88bc5497f2fe17316f909b",
-        "size": "lg"
+        "id": "img-885816eb",
+        "image": {
+          "src": "/media/humblebundle/3cb35c3d8123b3137d4085f5.png",
+          "alt": "Template engine editor with banner text, a DiRT Rally logo with scale slider, and headline and button modules switched on",
+          "width": 930,
+          "height": 1870
+        },
+        "size": "inline"
       }
     },
     {
-      "type": "Spacer",
+      "type": "Image",
       "props": {
-        "id": "missing-50761b3cee2bf637fe44c81f0e8ae5a6",
-        "size": "lg"
+        "id": "img-50761b3c",
+        "image": {
+          "src": "/media/humblebundle/4a67ba1d749fe59306e775b1.webp",
+          "alt": "Live preview of a large DiRT Rally promotion banner sitting at the top of a placeholder store page",
+          "width": 1530,
+          "height": 1635
+        },
+        "size": "inline"
       }
     },
     {
@@ -602,17 +614,29 @@
       }
     },
     {
-      "type": "Spacer",
+      "type": "Image",
       "props": {
-        "id": "missing-362ec6ed5f7f465e20d08a115bea924f",
-        "size": "lg"
+        "id": "img-362ec6ed",
+        "image": {
+          "src": "/media/humblebundle/1ebb2ae7006602602e94cf4b.webp",
+          "alt": "Grid spec for the new homepage showing a full width Adult Swim bundle tile, half width Oceans Day tiles with a hover state, and third width tiles over pink 12 column guides",
+          "width": 1774,
+          "height": 2560
+        },
+        "size": "inline"
       }
     },
     {
-      "type": "Spacer",
+      "type": "Image",
       "props": {
-        "id": "missing-bccc5c3dfd3fb86009c45a60a07cedd7",
-        "size": "lg"
+        "id": "img-bccc5c3d",
+        "image": {
+          "src": "/media/humblebundle/bdf651c6f2b6b04785da70f2.webp",
+          "alt": "Hero width bundle at the top of the homepage: the Sekai Project bundle with pitch, pricing, Get The Bundle button, and countdown timer",
+          "width": 1040,
+          "height": 900
+        },
+        "size": "inline"
       }
     },
     {
@@ -719,10 +743,16 @@
       }
     },
     {
-      "type": "Spacer",
+      "type": "Image",
       "props": {
-        "id": "missing-ba8641441c40ea2b9d90fe957769e967",
-        "size": "lg"
+        "id": "img-ba864144",
+        "image": {
+          "src": "/media/humblebundle/a15a5df58fb010060d517791.webp",
+          "alt": "Humble Home homepage showing a featured bundle, a grid of concurrent bundles, a sale banner, and store products",
+          "width": 1200,
+          "height": 1350
+        },
+        "size": "inline"
       }
     },
     {
@@ -770,10 +800,16 @@
       }
     },
     {
-      "type": "Spacer",
+      "type": "Image",
       "props": {
-        "id": "missing-32d9f4c92d7009c436ae73da0cbbe5a1",
-        "size": "lg"
+        "id": "img-32d9f4c9",
+        "image": {
+          "src": "/media/humblebundle/b8538104abcb2835de13885b.webp",
+          "alt": "Redesigned Humble Monthly page: an illustrated hero pulling a glowing sword from a stone beside the headline Instantly Unlock A Great Game",
+          "width": 1550,
+          "height": 1079
+        },
+        "size": "wide"
       }
     },
     {
@@ -871,10 +907,16 @@
       }
     },
     {
-      "type": "Spacer",
+      "type": "Image",
       "props": {
-        "id": "missing-a99ba69d21ae681ddb54dde16af00ece",
-        "size": "lg"
+        "id": "img-a99ba69d",
+        "image": {
+          "src": "/media/humblebundle/746a53c95472a26217d9eeaf.webp",
+          "alt": "Illustrated banner showing the running total of charitable contributions",
+          "width": 2000,
+          "height": 463
+        },
+        "size": "wide"
       }
     },
     {
@@ -1009,10 +1051,16 @@
       }
     },
     {
-      "type": "Spacer",
+      "type": "Image",
       "props": {
-        "id": "missing-081477028b3c3254716456de16432a99",
-        "size": "lg"
+        "id": "img-08147702",
+        "image": {
+          "src": "/media/humblebundle/415ddbf33ba6f03913d8834a.webp",
+          "alt": "The Humble Bundle office with the script logo on the wall, open desks, and character art",
+          "width": 1920,
+          "height": 1080
+        },
+        "size": "wide"
       }
     },
     {
