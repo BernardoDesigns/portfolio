@@ -1,0 +1,288 @@
+"use client";
+
+import { useEffect, useRef, type ReactNode } from "react";
+import {
+  CaretGlyph, DesktopGlyph, DownGlyph, ErrorGlyph, ItalicGlyph,
+  PhoneGlyph, RedoGlyph, TabletGlyph, UndoGlyph, UpGlyph,
+} from "../icons";
+import { onEscape } from "./keys";
+
+export type BarMode = "page" | "text" | "image" | "block";
+export type SaveStatus = "saved" | "saving" | "unpublished" | "live" | "error";
+export type Device = "phone" | "tablet" | "desktop";
+export type Mark = "h2" | "h3" | "bold" | "italic" | "link" | "list" | "quote" | "clear";
+export type ImageSize = "inline" | "wide" | "full";
+export type BarAction =
+  | Mark
+  | ImageSize
+  | Device
+  | "undo" | "redo" | "retry" | "publish" | "page"
+  | "replace" | "alt" | "caption" | "settings" | "up" | "down" | "duplicate" | "delete";
+
+// The bar's 1px outline, once on each side, added to its content's width.
+const BORDER_PX = 2;
+// The room the strip leaves for the chevron cell when its controls do not all fit: the 20px glyph, centred, with 2px each side.
+const CHEVRON_PX = 24;
+
+const ANNOUNCE: Record<BarMode, string> = { page: "Page tools", text: "Text tools", image: "Image tools", block: "Block tools" };
+const STATUS: Record<SaveStatus, string> = {
+  saved: "Saved · draft",
+  saving: "Saving",
+  unpublished: "Unpublished changes",
+  live: "Live",
+  error: "Not saved",
+};
+const DEVICES: [Device, string, ReactNode][] = [
+  ["phone", "Phone preview", <PhoneGlyph key="phone" />],
+  ["tablet", "Tablet preview", <TabletGlyph key="tablet" />],
+  ["desktop", "Desktop preview", <DesktopGlyph key="desktop" />],
+];
+// Bold shows a letter and italic a drawn glyph, so both carry their name for a screen reader.
+const MARKS: Record<Mark, [ReactNode, string?]> = {
+  h2: ["H2"], h3: ["H3"], bold: ["B", "Bold"], italic: [<ItalicGlyph key="italic" />, "Italic"],
+  link: ["Link"], list: ["List"], quote: ["Quote"], clear: ["Clear"],
+};
+// The kinds of mark, each its own group: headings, inline, blocks, clear. A group with nothing passed is not drawn.
+const MARK_GROUPS: Mark[][] = [["h2", "h3"], ["bold", "italic", "link"], ["list", "quote"], ["clear"]];
+const SIZES: [ImageSize, string][] = [["inline", "Inline"], ["wide", "Wide"], ["full", "Full"]];
+
+type ToolProps = {
+  label: ReactNode;
+  onPress: () => void;
+  name?: string;
+  pressed?: boolean;
+  disabled?: boolean;
+  // Set on a button that opens a menu: whether it is open.
+  open?: boolean;
+  className?: string;
+};
+
+// Disabled keeps focus and reads as 40 percent opacity, so it is aria-disabled and not the attribute.
+function Tool({ label, onPress, name, pressed, disabled, open, className = "" }: ToolProps) {
+  return (
+    <button
+      type="button"
+      className={className ? `editor-btn ${className}` : "editor-btn"}
+      aria-label={name}
+      aria-pressed={pressed}
+      aria-disabled={disabled || undefined}
+      aria-haspopup={open === undefined ? undefined : "menu"}
+      aria-expanded={open}
+      onClick={disabled ? undefined : onPress}
+    >
+      {label}
+    </button>
+  );
+}
+
+function Group({ children }: { children: ReactNode }) {
+  return <div className="editor-group">{children}</div>;
+}
+
+type Props = {
+  mode: BarMode;
+  onAction: (action: BarAction) => void;
+  onDone: () => void;
+  onExit: () => void;
+  status?: SaveStatus;
+  publishing?: boolean;
+  device?: Device;
+  canUndo?: boolean;
+  canRedo?: boolean;
+  // Whether the page menu under the Page button is open.
+  pageOpen?: boolean;
+  marks?: Mark[];
+  activeMarks?: Mark[];
+  // The preset the image sits on, or empty for a custom span.
+  size?: ImageSize | "";
+  canMoveUp?: boolean;
+  canMoveDown?: boolean;
+  // A layer anchored under the bar: the page menu.
+  children?: ReactNode;
+};
+
+// One bar, fixed at the top. The mode swaps what it holds and its width follows, so it changes in place.
+// Its controls scroll in a strip. The end that must stay readable (Done, or the save status and Publish)
+// sits beside the strip, never over it.
+export function FloatingBar({
+  mode,
+  onAction,
+  onDone,
+  onExit,
+  status = "saved",
+  publishing = false,
+  device = "desktop",
+  canUndo = false,
+  canRedo = false,
+  pageOpen = false,
+  marks = [],
+  activeMarks = [],
+  size = "",
+  canMoveUp = true,
+  canMoveDown = true,
+  children,
+}: Props) {
+  const bar = useRef<HTMLDivElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const pinned = useRef<HTMLDivElement>(null);
+
+  // Script measures; CSS moves. The stylesheet snaps the strip's scroll to a control's left edge and never gets a scroll
+  // position from here. This reads the strip and its controls, and sets two things: the strip's width, so it ends on a
+  // control's right edge, and which way the chevron points (data-more on the bar). The bar's own width follows its content
+  // to the fraction, and the stylesheet moves it there over the pour.
+  useEffect(() => {
+    const widthOf = (element: HTMLElement | null) => element?.getBoundingClientRect().width ?? 0;
+    const fit = () => {
+      const box = strip.current!;
+      const margin = parseFloat(getComputedStyle(bar.current!.parentElement!).left);
+      const pinnedWidth = widthOf(pinned.current);
+      const room = document.documentElement.clientWidth - 2 * margin - BORDER_PX - pinnedWidth;
+      const origin = track.current!.getBoundingClientRect().left;
+      const edges = [...track.current!.querySelectorAll(".editor-btn")].map((control) => {
+        const { left, right } = control.getBoundingClientRect();
+        return [left - origin, right - origin];
+      });
+      if (!edges.length) return;
+      const content = edges[edges.length - 1][1];
+      const fits = content <= room;
+      // The strip leaves the chevron its cell. It ends on the last control edge that fits from where it now rests.
+      const rest = box.scrollLeft;
+      const reach = room - CHEVRON_PX;
+      const ends = edges.map(([, to]) => to).filter((to) => to > rest + 1);
+      // A control wider than the strip may rest part way across it (CSS lets a snap area bigger than the strip do so).
+      // The strip then takes that control's width, and the snap carries it to the control's left edge.
+      const across = edges.find(([from, to]) => from < rest - 1 && to > rest + 1);
+      const fitted = Math.max(ends[0] - rest, ...ends.filter((to) => to - rest <= reach).map((to) => to - rest));
+      const width = fits ? content : across ? across[1] - across[0] : fitted;
+      const more = fits ? "none" : ends.some((to) => to > rest + width + 1) ? "right" : rest > 1 ? "left" : "none";
+      box.style.width = `${width}px`;
+      bar.current!.dataset.more = more;
+      bar.current!.dataset.hint = room - width >= CHEVRON_PX ? "on" : "off";
+      bar.current!.style.setProperty("--bar-width", `${(fits ? content : room) + pinnedWidth + BORDER_PX}px`);
+    };
+    let settle = 0;
+    const onScroll = () => {
+      clearTimeout(settle);
+      settle = window.setTimeout(fit, 120);
+    };
+    const watch = new ResizeObserver(fit);
+    watch.observe(track.current!);
+    watch.observe(pinned.current!);
+    const scroller = strip.current!;
+    scroller.addEventListener("scroll", onScroll);
+    scroller.addEventListener("scrollend", fit);
+    window.addEventListener("resize", fit);
+    return () => {
+      clearTimeout(settle);
+      watch.disconnect();
+      scroller.removeEventListener("scroll", onScroll);
+      scroller.removeEventListener("scrollend", fit);
+      window.removeEventListener("resize", fit);
+    };
+  }, []);
+
+  const act = (action: BarAction) => () => onAction(action);
+  // Esc closes the top layer only: the page menu while it is open, otherwise the bar leaves its mode.
+  let escape = mode === "page" ? onExit : onDone;
+  if (pageOpen) escape = act("page");
+
+  const edit = (
+    <>
+      <Tool label={<UpGlyph />} name="Move up" disabled={!canMoveUp} onPress={act("up")} />
+      <Tool label={<DownGlyph />} name="Move down" disabled={!canMoveDown} onPress={act("down")} />
+      <Tool label="Duplicate" onPress={act("duplicate")} />
+      <Tool label="Delete" onPress={act("delete")} />
+    </>
+  );
+
+  return (
+    <div className="editor-bar-wrap" onKeyDown={onEscape(escape)}>
+      <div ref={bar} className="editor-surface editor-bar" role="group" aria-label={ANNOUNCE[mode]}>
+        <div ref={strip} className="editor-scroll">
+          <div ref={track} className="editor-track">
+            {mode === "page" && (
+              <>
+                <Group>
+                  {DEVICES.map(([id, name, icon]) => (
+                    <Tool key={id} label={icon} name={name} pressed={device === id} onPress={act(id)} />
+                  ))}
+                </Group>
+                <Group>
+                  <Tool label={<UndoGlyph />} name="Undo" disabled={!canUndo} onPress={act("undo")} />
+                  <Tool label={<RedoGlyph />} name="Redo" disabled={!canRedo} onPress={act("redo")} />
+                </Group>
+                <Group>
+                  <Tool label={<>Page<CaretGlyph /></>} open={pageOpen} onPress={act("page")} />
+                </Group>
+              </>
+            )}
+            {mode === "text" && (
+              <>
+                {MARK_GROUPS.map((kinds) => kinds.filter((mark) => marks.includes(mark)))
+                  .filter((shown) => shown.length)
+                  .map((shown) => (
+                    <Group key={shown[0]}>
+                      {shown.map((mark) => (
+                        <Tool key={mark} label={MARKS[mark][0]} name={MARKS[mark][1]} pressed={activeMarks.includes(mark)} onPress={act(mark)} />
+                      ))}
+                    </Group>
+                  ))}
+              </>
+            )}
+            {mode === "image" && (
+              <>
+                <Group>
+                  <Tool label="Replace image" onPress={act("replace")} />
+                  <Tool label="Alt text" onPress={act("alt")} />
+                  <Tool label="Caption" onPress={act("caption")} />
+                </Group>
+                <Group>
+                  {SIZES.map(([id, label]) => (
+                    <Tool key={id} label={label} pressed={size === id} onPress={act(id)} />
+                  ))}
+                </Group>
+                <Group>{edit}</Group>
+              </>
+            )}
+            {mode === "block" && (
+              <>
+                <Group>
+                  <Tool label="Settings" onPress={act("settings")} />
+                </Group>
+                <Group>{edit}</Group>
+              </>
+            )}
+          </div>
+        </div>
+        {/* A hint, not a control: which way the strip has more. It fills what the strip leaves, against the pinned end. */}
+        <span className="editor-more" aria-hidden="true">
+          <CaretGlyph />
+        </span>
+        <div ref={pinned} className="editor-pinned">
+          {mode === "page" ? (
+            <>
+              <Group>
+                <span role="status" className="editor-save">
+                  {status === "error" && <ErrorGlyph />}
+                  {STATUS[status]}
+                </span>
+                {status === "error" && <Tool label="Try again" onPress={act("retry")} />}
+              </Group>
+              <Tool
+                label={publishing ? "Publishing" : "Publish"}
+                disabled={publishing || status === "live"}
+                onPress={act("publish")}
+                className="editor-fill"
+              />
+            </>
+          ) : (
+            <Tool label="Done" onPress={onDone} />
+          )}
+        </div>
+      </div>
+      {children}
+      <p className="sr-only" aria-live="polite">{ANNOUNCE[mode]}</p>
+    </div>
+  );
+}

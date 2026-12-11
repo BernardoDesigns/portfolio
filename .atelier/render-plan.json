@@ -1,24 +1,25 @@
 {
   "baseUrl": "http://localhost:6006",
-  "slug": "sign-in-dialog",
+  "slug": "editor-bar",
   "targets": [
-    { "state": "default", "url": "/iframe.html?id=editor-signindialog--default&viewMode=story" },
-    { "state": "hover", "url": "/iframe.html?id=editor-signindialog--hover&viewMode=story" },
-    { "state": "focus", "url": "/iframe.html?id=editor-signindialog--focus&viewMode=story" },
-    { "state": "disabled", "url": "/iframe.html?id=editor-signindialog--disabled&viewMode=story" },
-    { "state": "dismiss", "url": "/iframe.html?id=editor-signindialog--dismiss&viewMode=story" },
-    { "state": "waiting", "url": "/iframe.html?id=editor-signindialog--waiting&viewMode=story" },
-    { "state": "error", "url": "/iframe.html?id=editor-signindialog--error-state&viewMode=story", "scale": 2 },
-    { "state": "long-error", "url": "/iframe.html?id=editor-signindialog--long-error&viewMode=story", "scale": 2 },
-    {
-      "state": "sign-in-wrong-password",
-      "url": "/iframe.html?id=editor-signindialog--sign-in-wrong-password&viewMode=story",
-      "scale": 2,
-      "setup": [
-        { "fill": ["input[name=password]", "wrong"] },
-        { "click": "button[type=submit]" },
-        { "wait": 2000 }
-      ]
-    }
+    { "state": "default", "scale": 2, "url": "/iframe.html?id=editor-floatingbar--default&viewMode=story" },
+    { "state": "hover", "url": "/iframe.html?id=editor-floatingbar--hover&viewMode=story" },
+    { "state": "focus", "url": "/iframe.html?id=editor-floatingbar--focus&viewMode=story" },
+    { "state": "active", "url": "/iframe.html?id=editor-floatingbar--active&viewMode=story" },
+    { "state": "disabled", "url": "/iframe.html?id=editor-floatingbar--disabled&viewMode=story" },
+    { "state": "error", "scale": 2, "url": "/iframe.html?id=editor-floatingbar--error-state&viewMode=story" },
+    { "state": "waiting", "url": "/iframe.html?id=editor-floatingbar--waiting&viewMode=story" },
+    { "state": "page mode", "scale": 2, "url": "/iframe.html?id=editor-floatingbar--page-mode&viewMode=story" },
+    { "state": "text mode", "scale": 2, "url": "/iframe.html?id=editor-floatingbar--text-mode&viewMode=story" },
+    { "state": "text mode heading block", "url": "/iframe.html?id=editor-floatingbar--text-mode-heading-block&viewMode=story" },
+    { "state": "image mode", "scale": 2, "url": "/iframe.html?id=editor-floatingbar--image-mode&viewMode=story" },
+    { "state": "block mode", "url": "/iframe.html?id=editor-floatingbar--block-mode&viewMode=story" },
+    { "state": "saved draft", "url": "/iframe.html?id=editor-floatingbar--saved-draft&viewMode=story" },
+    { "state": "saving", "url": "/iframe.html?id=editor-floatingbar--saving&viewMode=story" },
+    { "state": "unpublished changes", "url": "/iframe.html?id=editor-floatingbar--unpublished-changes&viewMode=story" },
+    { "state": "live", "url": "/iframe.html?id=editor-floatingbar--live&viewMode=story" },
+    { "state": "not saved", "scale": 2, "url": "/iframe.html?id=editor-floatingbar--not-saved&viewMode=story" },
+    { "state": "bar over the header wall", "url": "/iframe.html?id=editor-floatingbar--bar-over-header-wall&viewMode=story" },
+    { "state": "longest string", "url": "/iframe.html?id=editor-floatingbar--longest-string&viewMode=story" }
   ]
 }

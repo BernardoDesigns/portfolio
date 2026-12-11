@@ -1120,3 +1120,229 @@ main > ol > li > a > span:not([class])::before {
   width: 20px;
   height: 20px;
 }
+
+/* ==== Editor kit: bar and page menu ====
+   The bar is the one place Ink fills a surface here, so its type, outline and rules are Poured grey. */
+
+.editor-bar-wrap {
+  --editor-margin: clamp(16px, 4vw, 48px);
+  position: fixed;
+  z-index: 50;
+  top: 16px;
+  right: var(--editor-margin);
+  left: var(--editor-margin);
+  width: fit-content;
+  margin-inline: auto;
+  font-family: var(--font-mono);
+  /* 12px, so the widest bar (image mode) fits at 768; 14px from 1024. */
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+@media (min-width: 1024px) {
+  .editor-bar-wrap {
+    font-size: 14px;
+  }
+}
+
+.editor-surface {
+  background: var(--fg);
+  color: var(--ground);
+  border: var(--rule-divider) solid var(--ground);
+}
+
+/* FloatingBar sets --bar-width from what it holds, so a change of mode moves the width over the pour.
+   The strip scrolls and the pinned end sits beside it, so nothing is ever drawn under the pinned part. */
+.editor-bar {
+  display: flex;
+  width: var(--bar-width, max-content);
+  max-width: 100%;
+  transition: width var(--duration-pour) var(--ease-pour);
+}
+
+/* CSS moves the strip: it rests with a control's left edge at its left. FloatingBar only sets its width, so it ends
+   on a control's right edge, and never sets a scroll position. */
+.editor-scroll {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+.editor-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+}
+
+.editor-track .editor-btn {
+  scroll-snap-align: start;
+}
+
+/* Under 768 the track ends in a screen's width of bar fill, so the last control can rest at the left edge too. */
+@media (max-width: 767px) {
+  .editor-bar:not([data-more="none"]) .editor-track::after {
+    flex: none;
+    width: 100vw;
+    content: "";
+  }
+}
+
+/* The chevron cell takes the room the strip leaves, flush against the pinned end. It is a hint, so its glyph is
+   drawn only when the strip has more that way, and it is blank bar fill otherwise. */
+.editor-more {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.editor-more svg {
+  display: none;
+  width: 20px;
+  height: 20px;
+}
+
+/* data-hint is off when the cell is too narrow for the glyph: a control wider than the room beside it. */
+.editor-bar[data-more="right"]:not([data-hint="off"]) .editor-more svg,
+.editor-bar[data-more="left"]:not([data-hint="off"]) .editor-more svg {
+  display: block;
+}
+
+.editor-bar[data-more="right"] .editor-more svg {
+  transform: rotate(-90deg);
+}
+
+.editor-bar[data-more="left"] .editor-more svg {
+  transform: rotate(90deg);
+}
+
+.editor-group {
+  display: flex;
+  align-items: center;
+}
+
+.editor-track > * + * {
+  border-left: var(--rule-divider) solid var(--ground);
+}
+
+/* The end that stays readable when the strip scrolls: Done, or the save status and Publish. */
+.editor-pinned {
+  display: flex;
+  flex: none;
+  align-items: center;
+  border-left: var(--rule-divider) solid var(--ground);
+}
+
+.editor-pinned > * + * {
+  border-left: var(--rule-divider) solid var(--ground);
+}
+
+.editor-surface .editor-btn {
+  gap: 0.25rem;
+  padding: 0 0.5rem;
+  border-color: transparent;
+  background: transparent;
+  color: inherit;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.editor-surface .editor-btn svg,
+.editor-save svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.editor-surface .editor-btn[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.editor-surface .editor-btn[aria-pressed="true"] {
+  border-color: var(--ground);
+}
+
+.editor-surface .editor-btn:hover:not([aria-disabled="true"]) {
+  background: var(--ground);
+  color: var(--fg);
+}
+
+/* The one full fill, traded against the bar. */
+.editor-surface .editor-fill {
+  background: var(--ground);
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.editor-surface .editor-fill:hover:not([aria-disabled="true"]) {
+  background: var(--fg);
+  color: var(--ground);
+  border-color: var(--ground);
+}
+
+/* A disabled control fades its label and glyph, not its box, so the focus ring on it stays full strength. */
+.editor-surface .editor-btn[aria-disabled="true"] {
+  opacity: 1;
+  color: color-mix(in srgb, var(--ground) 40%, transparent);
+}
+
+/* Disabled, Publish drops its fill: its label at 40 percent inside a 1px outline, so no mid-grey slab. */
+.editor-surface .editor-fill[aria-disabled="true"] {
+  background: transparent;
+  color: color-mix(in srgb, var(--ground) 40%, transparent);
+  border-color: var(--ground);
+  opacity: 1;
+}
+
+.editor-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  white-space: nowrap;
+}
+
+/* The global ring is --fg, the bar's own fill, so on the bar it is --ground and drawn inside the control.
+   Where a control's fill is Poured grey (hovered, or Publish) the ring is Ink. */
+.editor-surface :focus-visible {
+  outline-color: var(--ground);
+  outline-offset: calc(var(--rule-outline) * -1);
+}
+
+.editor-surface .editor-btn:hover:not([aria-disabled="true"]):focus-visible,
+.editor-surface .editor-fill:not([aria-disabled="true"]):focus-visible {
+  outline-color: var(--fg);
+}
+
+.editor-surface .editor-fill:hover:not([aria-disabled="true"]):focus-visible {
+  outline-color: var(--ground);
+}
+
+/* The slot under the bar: a layer the parent passes in (the page menu) hangs under it, right edges aligned. */
+.editor-layer {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: max-content;
+  max-width: 100%;
+}
+
+@media (max-width: 767px) {
+  .editor-bar-wrap {
+    width: auto;
+  }
+
+  .editor-bar {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editor-bar {
+    transition: none;
+  }
+}
