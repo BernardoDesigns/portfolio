@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { arrowFocus, onEscape, useReturnFocus } from "./keys";
+import { arrowFocus, onEscape, trapTab, useReturnFocus } from "./keys";
 
 export type PageMenuItem = "duplicate" | "history" | "settings" | "all" | "exit";
 
@@ -29,16 +29,32 @@ export function PageMenu({ title, onAction, onDelete, onClose, startConfirming =
 
   if (view === "confirm") {
     return (
-      <div key="confirm" role="alertdialog" aria-labelledby={question} className="editor-surface editor-menu" onKeyDown={onEscape(() => setView("returned"))}>
+      <div
+        key="confirm"
+        role="alertdialog"
+        aria-labelledby={question}
+        className="editor-surface editor-menu"
+        onKeyDown={(event) => {
+          onEscape(() => setView("returned"))(event);
+          // A dialog waiting for an answer keeps focus between its two buttons.
+          trapTab(event);
+        }}
+      >
         <p id={question}>{`Delete "${title}"? This cannot be undone.`}</p>
         <div className="editor-group">
-          <button type="button" className="editor-btn" autoFocus onClick={() => setView("returned")}>Keep it</button>
-          <button type="button" className="editor-btn" onClick={onDelete}>Delete case study</button>
+          <button type="button" className="editor-btn" autoFocus onClick={() => setView("returned")}>
+            Keep it
+          </button>
+          <button type="button" className="editor-btn" onClick={onDelete}>
+            Delete case study
+          </button>
         </div>
       </div>
     );
   }
 
+  // Focus enters on the first item (or Delete, coming back) and the arrows move it. Tab leaves and closes the menu,
+  // so nothing is left open behind the person. The items are not Tab stops themselves.
   return (
     <div
       key="menu"
@@ -48,18 +64,34 @@ export function PageMenu({ title, onAction, onDelete, onClose, startConfirming =
       onKeyDown={(event) => {
         onEscape(onClose)(event);
         arrowFocus(event, '[role="menuitem"]');
+        if (event.key === "Tab") onClose();
       }}
     >
       {ITEMS.map(([id, label], index) => (
-        <button key={id} type="button" role="menuitem" className="editor-btn" autoFocus={view === "menu" && index === 0} onClick={() => onAction(id)}>
+        <button
+          key={id}
+          type="button"
+          role="menuitem"
+          tabIndex={-1}
+          className="editor-btn"
+          autoFocus={view === "menu" && index === 0}
+          onClick={() => onAction(id)}
+        >
           {label}
         </button>
       ))}
       <hr />
-      <button type="button" role="menuitem" className="editor-btn" autoFocus={view === "returned"} onClick={() => setView("confirm")}>
+      <button
+        type="button"
+        role="menuitem"
+        tabIndex={-1}
+        className="editor-btn"
+        autoFocus={view === "returned"}
+        onClick={() => setView("confirm")}
+      >
         Delete case study…
       </button>
-      <button type="button" role="menuitem" className="editor-btn" onClick={() => onAction("exit")}>
+      <button type="button" role="menuitem" tabIndex={-1} className="editor-btn" onClick={() => onAction("exit")}>
         Exit edit mode · Esc
       </button>
     </div>

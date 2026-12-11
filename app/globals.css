@@ -1153,13 +1153,19 @@ main > ol > li > a > span:not([class])::before {
   border: var(--rule-divider) solid var(--ground);
 }
 
-/* FloatingBar sets --bar-width from its track, so a change of mode moves the width over the pour. */
+/* FloatingBar sets --bar-width from what it holds, so a change of mode moves the width over the pour.
+   The strip scrolls and the pinned end sits beside it, so nothing is ever drawn under the pinned part. */
 .editor-bar {
+  display: flex;
   width: var(--bar-width, max-content);
   max-width: 100%;
+  transition: width var(--duration-pour) var(--ease-pour);
+}
+
+.editor-scroll {
+  min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
-  transition: width var(--duration-pour) var(--ease-pour);
 }
 
 .editor-track {
@@ -1177,12 +1183,16 @@ main > ol > li > a > span:not([class])::before {
   border-left: var(--rule-divider) solid var(--ground);
 }
 
-/* Done and Publish stay at the right end when the controls scroll. The wrapper is opaque,
-   so a disabled button at 40 percent opacity does not show the controls under it. */
-.editor-pin {
-  position: sticky;
-  right: 0;
-  background: var(--fg);
+/* The end that stays readable when the strip scrolls: Done, or the save status and Publish. */
+.editor-pinned {
+  display: flex;
+  flex: none;
+  align-items: center;
+  border-left: var(--rule-divider) solid var(--ground);
+}
+
+.editor-pinned > * + * {
+  border-left: var(--rule-divider) solid var(--ground);
 }
 
 .editor-surface .editor-btn {
@@ -1228,6 +1238,14 @@ main > ol > li > a > span:not([class])::before {
   border-color: var(--ground);
 }
 
+/* Disabled, Publish drops its fill: its label at 40 percent inside a 1px outline, so no mid-grey slab. */
+.editor-surface .editor-fill[aria-disabled="true"] {
+  background: transparent;
+  color: color-mix(in srgb, var(--ground) 40%, transparent);
+  border-color: var(--ground);
+  opacity: 1;
+}
+
 .editor-save {
   display: inline-flex;
   align-items: center;
@@ -1245,7 +1263,7 @@ main > ol > li > a > span:not([class])::before {
 }
 
 .editor-surface .editor-btn:hover:not([aria-disabled="true"]):focus-visible,
-.editor-surface .editor-fill:focus-visible {
+.editor-surface .editor-fill:not([aria-disabled="true"]):focus-visible {
   outline-color: var(--fg);
 }
 
@@ -1266,16 +1284,18 @@ main > ol > li > a > span:not([class])::before {
 
 .editor-menu .editor-btn {
   justify-content: flex-start;
+  padding: 0 0.75rem;
 }
 
 .editor-menu hr {
-  margin: 0.25rem 0.5rem;
+  margin: 0.25rem 0.75rem;
   border: 0;
   border-top: var(--rule-divider) solid var(--ground);
 }
 
+/* The question has the menu items' side padding and a clear gap above its two buttons. */
 .editor-menu p {
-  padding: 0.75rem 0.5rem 0.25rem;
+  padding: 0.75rem 0.75rem 1rem;
 }
 
 @media (max-width: 767px) {
@@ -1285,6 +1305,11 @@ main > ol > li > a > span:not([class])::before {
 
   .editor-bar {
     width: 100%;
+  }
+
+  /* The strip takes what the pinned end leaves, so the pinned end stays at the right. */
+  .editor-scroll {
+    flex: 1 1 auto;
   }
 }
 

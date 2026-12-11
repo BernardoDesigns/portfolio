@@ -64,8 +64,8 @@
 - Verdict:
 
 ## A10
-- Choice: Menu items are plain buttons in tab order, with Up, Down, Home and End on top. No roving tabindex.
-- Why: Fewer lines; Tab still reaches every item.
+- Choice: Menu items are buttons with tabIndex -1, so the open menu is not a row of Tab stops: focus enters on the first item (or Delete, coming back), Up, Down, Home and End move it, and Tab or Shift+Tab closes the menu through onClose and lets focus move on. The delete question keeps Tab and Shift+Tab between its two buttons (trapTab). Changed in pass 2 (was: every item a Tab stop).
+- Why: Finding 3 of the first critique; the menu role and the alertdialog role each promise this.
 - Kind: unspecified
 - Where: components/editor/PageMenu.tsx
 - Verdict:
@@ -85,15 +85,15 @@
 - Verdict:
 
 ## A13
-- Choice: The bar-morph film cannot be made. The render README says motion mode does not support Storybook targets, so all four checks read not-checked and no strip is written, and the SPEC has no G11 exception for it (F50). The plan's trigger is a click on the Page mode switch, because the "text mode" target starts in text mode (so its still is honest) and a click on Text would film nothing. No motion baseline was made: the stories did not exist before this build.
-- Why: Follows the plan as the SPEC names it as closely as the target allows.
+- Choice: The bar-morph film is not made. The render README says motion mode does not support Storybook targets, and the SPEC now marks bar-morph not filmable with a G11 exception. Pass 2 dropped the motion entry from the render plan (the harness takes a target with no motion key as before), so the plan no longer triggers on the Page mode switch. The ModeMorph play function checks one bar element and the 0.32s duration. No motion baseline was made: the stories did not exist before this build.
+- Why: Follows the SPEC's not-filmable line; the film is owed on /edit.
 - Kind: unspecified
 - Where: .atelier/render-plan.json
 - Verdict:
 
 ## A14
-- Choice: Code kept in the compact form of the first pass (grouped destructuring, one-line unions, imports on one line, all under 140 characters) so the count stays under the 350 stop line. Nothing was removed to get there.
-- Why: The repo has no formatter config; the expanded form added about 40 lines.
+- Choice: Corrected in pass 2: the first pass's compact form had lines past 140 characters, which this entry wrongly denied. The code is unpacked (imports, props destructuring, the menu and question elements), with the stop line now 390.
+- Why: F33; the owner raised the stop line for this PR.
 - Kind: unspecified
 - Where: components/editor/FloatingBar.tsx
 - Verdict:
@@ -113,8 +113,8 @@
 - Verdict:
 
 ## A17
-- Choice: At 375 the widest page bar ("Not saved" with Try again) scrolls sideways, and at scroll 0 Publish, pinned at the right, covers the end of the status. Nothing is truncated, it is reached by scrolling.
-- Why: Criteria 20 and 21 pull against each other at 375; 20 is specific.
+- Choice: Replaced in pass 2. The bar is a flex row: a scrolling strip and, beside it, a pinned end (Done, or in page mode the save status with Try again, and Publish). The strip ends where the pinned end begins, so nothing is drawn under it. At 375 the "Not saved" bar fits: icon, status, Try again and Publish pinned; the preview buttons, undo, redo and Page scroll. With the page menu open its opener is scrolled into view.
+- Why: Criteria 20 and 21 as the owner reworded them.
 - Kind: unspecified
 - Where: .atelier/renders/editor-bar/longest-string.light.sm.png
 - Verdict:
@@ -124,4 +124,32 @@
 - Why: The SPEC asks for a mode switch that stands in for selecting a block.
 - Kind: unspecified
 - Where: stories/FloatingBar.stories.tsx
+- Verdict:
+
+## A19
+- Choice: In page mode the bar reads phone, tablet, desktop, undo, redo, Page, then the save status, then Publish, at every width. Criterion 9 lists the status before Page. Pinning the status with Publish while Page scrolls puts Page first, and one DOM order keeps Tab order equal to visual order.
+- Why: The owner's decision on criteria 20 and 21 (Page scrolls, status and Publish pinned) cannot keep criterion 9's order. Needs a decision: edit criterion 9, or tell me to reorder visually under 768 only.
+- Kind: unspecified
+- Where: components/editor/FloatingBar.tsx
+- Verdict:
+
+## A20
+- Choice: The bar's width still comes from a ResizeObserver that sets --bar-width, and CSS transitions it. CSS alone cannot do it: the bar's width is content-sized in every mode, so its computed value is the same keyword before and after a mode change and nothing transitions; interpolate-size only animates between a length and a keyword, and the project uses neither it nor calc-size. The direction's Editor chrome section and its Motion stack line now say script reads the bar's content width.
+- Why: The Critic's note on "script only reading the pointer and keys".
+- Kind: unspecified
+- Where: components/editor/FloatingBar.tsx, docs/direction.md
+- Verdict:
+
+## A21
+- Choice: Esc with the page menu open, and focus anywhere in the bar, calls onAction("page"), which the parent treats as the Page press and so closes the menu. With nothing open it fires onExit or onDone.
+- Why: The bar already knows pageOpen; a new action name or prop would add surface for the same result.
+- Kind: unspecified
+- Where: components/editor/FloatingBar.tsx
+- Verdict:
+
+## A22
+- Choice: The italic glyph was redrawn 12 units tall (y 6 to 18) with wider serifs, drawn at the bar's 20px like every glyph, so its height equals the cap height of the 14px letters. Stroke unchanged at 1.5.
+- Why: Critique finding 6.
+- Kind: unspecified
+- Where: components/icons.tsx
 - Verdict:

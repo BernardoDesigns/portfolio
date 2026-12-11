@@ -83,6 +83,37 @@ export const Keyboard: Story = {
   },
 };
 
+// Tab and Shift+Tab leave the open menu, which asks its parent to close it.
+export const TabLeavesMenu: Story = {
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.tab();
+    await expect(args.onClose).toHaveBeenCalledTimes(1);
+    canvas.getAllByRole("menuitem")[0].focus();
+    await userEvent.tab({ shift: true });
+    await expect(args.onClose).toHaveBeenCalledTimes(2);
+  },
+};
+
+// The question keeps focus between its two buttons, in both directions, and deletes nothing on the way.
+export const DeleteQuestionTab: Story = {
+  args: { startConfirming: true },
+  play: async ({ canvas, userEvent, args }) => {
+    const keep = canvas.getByRole("button", { name: "Keep it" });
+    const remove = canvas.getByRole("button", { name: "Delete case study" });
+    await expect(keep).toHaveFocus();
+    await userEvent.tab();
+    await expect(remove).toHaveFocus();
+    await userEvent.tab();
+    await expect(keep).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect(remove).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect(keep).toHaveFocus();
+    await expect(args.onDelete).not.toHaveBeenCalled();
+    await expect(args.onClose).not.toHaveBeenCalled();
+  },
+};
+
 // Delete swaps the menu in place for the question. Esc and "Keep it" go back with focus on Delete.
 // Only the second button deletes.
 export const DeleteFlow: Story = {

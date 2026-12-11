@@ -10,14 +10,7 @@
     { "state": "error", "scale": 2, "url": "/iframe.html?id=editor-floatingbar--error-state&viewMode=story" },
     { "state": "waiting", "url": "/iframe.html?id=editor-floatingbar--waiting&viewMode=story" },
     { "state": "page mode", "scale": 2, "url": "/iframe.html?id=editor-floatingbar--page-mode&viewMode=story" },
-    {
-      "state": "text mode",
-      "scale": 2,
-      "url": "/iframe.html?id=editor-floatingbar--text-mode&viewMode=story",
-      "motion": {
-        "transitions": [{ "name": "bar-morph", "trigger": [{ "click": "[data-switch=\"page\"]" }], "windowMs": 800 }]
-      }
-    },
+    { "state": "text mode", "scale": 2, "url": "/iframe.html?id=editor-floatingbar--text-mode&viewMode=story" },
     { "state": "text mode heading block", "url": "/iframe.html?id=editor-floatingbar--text-mode-heading-block&viewMode=story" },
     { "state": "image mode", "scale": 2, "url": "/iframe.html?id=editor-floatingbar--image-mode&viewMode=story" },
     { "state": "block mode", "url": "/iframe.html?id=editor-floatingbar--block-mode&viewMode=story" },

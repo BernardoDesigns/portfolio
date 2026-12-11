@@ -99,8 +99,9 @@ export const DownGlyph = glyph(<path d="M12 5v14M6 13l6 6 6-6" />);
 
 export const CaretGlyph = glyph(<path d="M7 10l5 5 5-5" />);
 
-// A slanted I with its two serifs, drawn as a glyph so no italic type is used.
-export const ItalicGlyph = glyph(<path d="M10 5h6M8 19h6M13.5 5l-3 14" />);
+// A slanted I with its two serifs, drawn as a glyph so no italic type is used. It stands 12 units tall,
+// which at the bar's 20px drawing is the cap height of its letters (10px at 14px type).
+export const ItalicGlyph = glyph(<path d="M9.5 6h6.5M8 18h6.5M13.5 6l-3 12" />);
 
 export const EmailGlyph = glyph(
   <>

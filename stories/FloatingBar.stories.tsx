@@ -132,8 +132,20 @@ export const Disabled: Story = {
 export const ErrorState: Story = {
   name: "Error",
   args: { status: "error", canUndo: true },
-  play: async ({ canvas, userEvent, args }) => {
+  play: async ({ canvas, canvasElement, userEvent, args }) => {
     await expect(canvas.getByRole("status")).toHaveTextContent("Not saved");
+    // The pinned end holds the status, Try again and Publish whole inside the bar, with the strip ending where it begins.
+    // Read again until the bar's width has settled.
+    await waitFor(() => {
+      const rect = (selector: string) => canvasElement.querySelector(selector)!.getBoundingClientRect();
+      const [bar, pinned] = [rect(".editor-bar"), rect(".editor-pinned")];
+      expect(rect(".editor-scroll").right).toBeLessThanOrEqual(pinned.left + 1);
+      const parts = [canvas.getByRole("status"), canvas.getByRole("button", { name: "Try again" }), canvas.getByRole("button", { name: "Publish" })];
+      for (const part of parts) {
+        expect(part.getBoundingClientRect().left).toBeGreaterThanOrEqual(pinned.left - 1);
+        expect(part.getBoundingClientRect().right).toBeLessThanOrEqual(bar.right + 1);
+      }
+    });
     await userEvent.click(canvas.getByRole("button", { name: "Try again" }));
     await expect(args.onAction).toHaveBeenCalledWith("retry");
   },
@@ -198,7 +210,12 @@ export const ImageMode: Story = {
     for (const button of canvas.getAllByRole("button")) expect(button.getBoundingClientRect().height).toBeLessThan(60);
     // The bar's width follows its track, so it may still be moving to a font that has just loaded.
     if (window.innerWidth >= 768) await waitFor(() => expect(bar.scrollWidth).toBeLessThanOrEqual(bar.clientWidth));
-    else await expect(canvas.getByRole("button", { name: "Done" }).getBoundingClientRect().right).toBeLessThanOrEqual(bar.getBoundingClientRect().right + 1);
+    else {
+      const done = canvas.getByRole("button", { name: "Done" }).getBoundingClientRect();
+      await expect(done.right).toBeLessThanOrEqual(bar.getBoundingClientRect().right + 1);
+      // Nothing is drawn under Done: the strip ends where the pinned end begins.
+      await expect(canvasElement.querySelector(".editor-scroll")!.getBoundingClientRect().right).toBeLessThanOrEqual(done.left + 1);
+    }
     await expect(canvas.getByRole("button", { name: "Wide" })).toHaveAttribute("aria-pressed", "true");
     await expect(canvas.getByRole("button", { name: "Inline" })).toHaveAttribute("aria-pressed", "false");
   },
@@ -238,6 +255,43 @@ export const ModeMorph: Story = {
     await expect(canvas.getByRole("group", { name: "Text tools" })).toBe(bar);
     await expect(canvasElement.querySelector("[aria-live=polite]")).toHaveTextContent("Text tools");
     await expect(getComputedStyle(bar!).transitionDuration).toBe("0.32s");
+  },
+};
+
+// With the page menu open, Esc closes it and nothing else: from the menu, and from a bar control the focus has moved to.
+export const EscapeClosesMenu: Story = {
+  args: { status: "unpublished" },
+  render: (args) => <Stateful {...args} />,
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Page" }));
+    await expect(canvas.getByRole("menu", { name: "Page menu" })).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.queryByRole("menu")).toBeNull();
+    await expect(canvas.getByRole("button", { name: "Page" })).toHaveFocus();
+    await userEvent.click(canvas.getByRole("button", { name: "Page" }));
+    canvas.getByRole("button", { name: "Publish" }).focus();
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.queryByRole("menu")).toBeNull();
+    await expect(args.onExit).not.toHaveBeenCalled();
+    // With nothing open, Esc leaves.
+    await userEvent.keyboard("{Escape}");
+    await expect(args.onExit).toHaveBeenCalledTimes(1);
+  },
+};
+
+// Tab out of the open menu closes it and lets focus move on.
+export const TabClosesMenu: Story = {
+  args: { status: "unpublished" },
+  render: (args) => <Stateful {...args} />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Page" }));
+    await userEvent.tab();
+    await expect(canvas.queryByRole("menu")).toBeNull();
+    await expect(canvas.getByRole("button", { name: "Publish" })).toHaveFocus();
+    await userEvent.click(canvas.getByRole("button", { name: "Page" }));
+    await userEvent.tab({ shift: true });
+    await expect(canvas.queryByRole("menu")).toBeNull();
+    await expect(canvas.getByRole("button", { name: "Redo" })).toHaveFocus();
   },
 };
 

@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { FloatingBar } from "../../components/editor/FloatingBar";
 import { PageMenu } from "../../components/editor/PageMenu";
 import { SignInDialog } from "../../components/editor/SignInDialog";
-import { arrowFocus, onEscape } from "../../components/editor/keys";
+import { arrowFocus, onEscape, trapTab } from "../../components/editor/keys";
 
 const root = path.resolve(__dirname, "../..");
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
@@ -73,8 +73,19 @@ describe("kit rules", () => {
 
   it("fixes the bar top center, scrolls its controls under 768px and pins Done and Publish", () => {
     expect(kitCss).toMatch(/\.editor-bar-wrap\s*{[^}]*position: fixed;[^}]*top: 16px;[^}]*margin-inline: auto;/);
-    expect(kitCss).toMatch(/\.editor-bar\s*{[^}]*overflow-x: auto;/);
-    expect(kitCss).toMatch(/\.editor-pin\s*{[^}]*position: sticky;[^}]*right: 0;/);
+    // The strip scrolls and the pinned end is its sibling, so nothing is drawn under it (no sticky overlay).
+    expect(kitCss).toMatch(/\.editor-scroll\s*{[^}]*overflow-x: auto;/);
+    expect(kitCss).toMatch(/\.editor-pinned\s*{[^}]*flex: none;/);
+    expect(kitCss).not.toMatch(/sticky/);
+  });
+
+  it("drops a disabled Publish's fill for a 1px outline and a 40 percent label, and fades no other fill", () => {
+    const rule = kitCss.match(/\.editor-fill\[aria-disabled="true"\]\s*{([^}]*)}/)![1];
+    expect(rule).toMatch(/background: transparent;/);
+    expect(rule).toMatch(/color: color-mix\(in srgb, var\(--ground\) 40%, transparent\);/);
+    expect(rule).toMatch(/border-color: var\(--ground\);/);
+    expect(rule).toMatch(/opacity: 1;/);
+    expect(kitCss.match(/\.editor-surface \.editor-btn\s*{[^}]*background: transparent;/)).not.toBeNull();
     expect(kitCss).toMatch(/max-width: 767px\)\s*{\s*\.editor-bar-wrap\s*{\s*width: calc\(100% - 2 \* var\(--editor-margin\)\);/);
   });
 
@@ -167,6 +178,22 @@ describe("arrow keys", () => {
   it("leaves every other key alone", () => {
     expect(press("a", 0)).toEqual({ focused: -1, prevented: 0 });
   });
+
+  it("keeps Tab and Shift+Tab inside the items, wrapping both ways", () => {
+    const tab = (at: number, shiftKey: boolean, key = "Tab") => {
+      const items = [0, 1].map(() => ({ focus: vi.fn() }));
+      vi.stubGlobal("document", { activeElement: items[at] });
+      const event = { key, shiftKey, currentTarget: { querySelectorAll: () => items }, preventDefault: vi.fn() };
+      trapTab(event as never);
+      vi.unstubAllGlobals();
+      return { focused: items.findIndex((item) => item.focus.mock.calls.length), prevented: event.preventDefault.mock.calls.length };
+    };
+    expect(tab(0, false)).toEqual({ focused: 1, prevented: 1 });
+    expect(tab(1, false).focused).toBe(0);
+    expect(tab(0, true).focused).toBe(1);
+    expect(tab(1, true).focused).toBe(0);
+    expect(tab(0, false, "a")).toEqual({ focused: -1, prevented: 0 });
+  });
 });
 
 describe("floating bar", () => {
@@ -243,14 +270,20 @@ describe("floating bar", () => {
     }
   });
 
-  it("pins Done and Publish at the right end, last in the track", () => {
-    expect(bar({ mode: "text" })).toMatch(/<div class="editor-pin"><button[^>]*>Done<\/button><\/div><\/div>/);
-    expect(bar()).toMatch(/<div class="editor-pin"><button[^>]*editor-fill[^>]*>Publish<\/button><\/div><\/div>/);
+  it("pins Done, or the save status with Try again and Publish, beside the strip and not in it", () => {
+    expect(bar({ mode: "text" })).toMatch(/<div class="editor-pinned"><button[^>]*>Done<\/button><\/div><\/div>/);
+    const page = bar({ status: "error" });
+    const [strip, pinned] = page.split('<div class="editor-pinned">');
+    expect(strip).toContain(">Page<");
+    expect(strip).not.toMatch(/role="status"|Publish|Try again/);
+    expect(pinned).toMatch(/role="status"[\s\S]*Try again<\/button>[\s\S]*editor-fill[^>]*>Publish<\/button>/);
+    expect(pinned).not.toContain(">Page<");
   });
 
-  it("sends Esc to Done in the tool modes and Exit in page mode, and holds the page menu as a child", () => {
+  it("sends Esc to the open page menu first, else to Done in the tool modes and Exit in page mode, and holds the menu as a child", () => {
     const src = read("components/editor/FloatingBar.tsx");
-    expect(src).toContain('onKeyDown={onEscape(mode === "page" ? onExit : onDone)}');
+    expect(src).toContain("onKeyDown={onEscape(escape)}");
+    expect(src).toMatch(/let escape = mode === "page" \? onExit : onDone;\s*if \(pageOpen\) escape = act\("page"\);/);
     expect(src).toMatch(/{children}\s*<p className="sr-only"/);
     expect(bar({ pageOpen: true })).toMatch(/aria-haspopup="menu"[^>]*aria-expanded="true"/);
   });
@@ -273,9 +306,14 @@ describe("page menu", () => {
     const id = out.match(/aria-labelledby="([^"]+)"/)![1];
     expect(out).toContain(`<p id="${id}">`);
     const src = read("components/editor/PageMenu.tsx");
-    expect(src).toMatch(/onClick=\{\(\) => setView\("returned"\)\}>Keep it/);
+    expect(src).toMatch(/onClick=\{\(\) => setView\("returned"\)\}>\s*Keep it/);
     expect(src.match(/onClick=\{onDelete\}/g)).toHaveLength(1);
-    expect(src).toMatch(/onEscape\(\(\) => setView\("returned"\)\)/);
+    expect(src).toMatch(/onEscape\(\(\) => setView\("returned"\)\)\(event\);\s*\/\/[^\n]*\n\s*trapTab\(event\);/);
+  });
+
+  it("makes the items no Tab stops, and closes the menu on Tab or Shift+Tab", () => {
+    expect(menu().match(/tabindex="-1"/g)).toHaveLength(6);
+    expect(read("components/editor/PageMenu.tsx")).toMatch(/if \(event\.key === "Tab"\) onClose\(\);/);
   });
 });
 

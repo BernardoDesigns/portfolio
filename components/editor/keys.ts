@@ -24,6 +24,16 @@ export function arrowFocus(event: KeyboardEvent<HTMLElement>, selector: string) 
   items[next].focus();
 }
 
+// Tab and Shift+Tab move focus around the matching items inside the handler's element and never out of it.
+export function trapTab(event: KeyboardEvent<HTMLElement>, selector = "button") {
+  if (event.key !== "Tab") return;
+  const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(selector));
+  const at = items.indexOf(document.activeElement as HTMLElement);
+  const step = event.shiftKey ? -1 : 1;
+  event.preventDefault();
+  items[(at + step + items.length) % items.length].focus();
+}
+
 // A layer takes focus when it opens and gives it back to the control that was focused before it opened.
 export function useReturnFocus() {
   const [opener] = useState(() => (typeof document === "undefined" ? null : document.activeElement));

@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { CaretGlyph, DesktopGlyph, DownGlyph, ErrorGlyph, ItalicGlyph, PhoneGlyph, RedoGlyph, TabletGlyph, UndoGlyph, UpGlyph } from "../icons";
+import {
+  CaretGlyph, DesktopGlyph, DownGlyph, ErrorGlyph, ItalicGlyph,
+  PhoneGlyph, RedoGlyph, TabletGlyph, UndoGlyph, UpGlyph,
+} from "../icons";
 import { onEscape } from "./keys";
 
 export type BarMode = "page" | "text" | "image" | "block";
@@ -95,28 +98,52 @@ type Props = {
 };
 
 // One bar, fixed at the top. The mode swaps what it holds and its width follows, so it changes in place.
+// Its controls scroll in a strip. The end that must stay readable (Done, or the save status and Publish)
+// sits beside the strip, never over it.
 export function FloatingBar({
-  mode, onAction, onDone, onExit, status = "saved", publishing = false, device = "desktop", canUndo = false, canRedo = false,
-  pageOpen = false, marks = [], activeMarks = [], size = "", canMoveUp = true, canMoveDown = true, children,
+  mode,
+  onAction,
+  onDone,
+  onExit,
+  status = "saved",
+  publishing = false,
+  device = "desktop",
+  canUndo = false,
+  canRedo = false,
+  pageOpen = false,
+  marks = [],
+  activeMarks = [],
+  size = "",
+  canMoveUp = true,
+  canMoveDown = true,
+  children,
 }: Props) {
   const bar = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
+  const pinned = useRef<HTMLDivElement>(null);
 
-  // The track is as wide as its controls. The bar takes that width, and the stylesheet moves it there over the pour duration.
+  // The bar is as wide as its strip's controls plus its pinned end. The stylesheet moves it there over the pour duration.
   useEffect(() => {
-    const watch = new ResizeObserver(([entry]) => {
-      bar.current?.style.setProperty("--bar-width", `${entry.borderBoxSize[0].inlineSize + BORDER_PX}px`);
+    const widthOf = (element: HTMLElement | null) => element?.getBoundingClientRect().width ?? 0;
+    const watch = new ResizeObserver(() => {
+      const width = Math.ceil(widthOf(track.current) + widthOf(pinned.current)) + BORDER_PX;
+      bar.current?.style.setProperty("--bar-width", `${width}px`);
     });
     watch.observe(track.current!);
+    watch.observe(pinned.current!);
     return () => watch.disconnect();
   }, []);
 
+  // On a phone the strip scrolls, so the Page button may be past its edge: bring it into view when its menu opens.
+  useEffect(() => {
+    if (pageOpen) bar.current?.querySelector('[aria-expanded="true"]')?.scrollIntoView({ inline: "nearest", block: "nearest" });
+  }, [pageOpen]);
+
   const act = (action: BarAction) => () => onAction(action);
-  const done = (
-    <div className="editor-pin">
-      <Tool label="Done" onPress={onDone} />
-    </div>
-  );
+  // Esc closes the top layer only: the page menu while it is open, otherwise the bar leaves its mode.
+  let escape = mode === "page" ? onExit : onDone;
+  if (pageOpen) escape = act("page");
+
   const edit = (
     <>
       <Tool label={<UpGlyph />} name="Move up" disabled={!canMoveUp} onPress={act("up")} />
@@ -127,20 +154,61 @@ export function FloatingBar({
   );
 
   return (
-    <div className="editor-bar-wrap" onKeyDown={onEscape(mode === "page" ? onExit : onDone)}>
+    <div className="editor-bar-wrap" onKeyDown={onEscape(escape)}>
       <div ref={bar} className="editor-surface editor-bar" role="group" aria-label={ANNOUNCE[mode]}>
-        <div ref={track} className="editor-track">
-          {mode === "page" && (
-            <>
+        <div className="editor-scroll">
+          <div ref={track} className="editor-track">
+            {mode === "page" && (
+              <>
+                <Group>
+                  {DEVICES.map(([id, name, icon]) => (
+                    <Tool key={id} label={icon} name={name} pressed={device === id} onPress={act(id)} />
+                  ))}
+                </Group>
+                <Group>
+                  <Tool label={<UndoGlyph />} name="Undo" disabled={!canUndo} onPress={act("undo")} />
+                  <Tool label={<RedoGlyph />} name="Redo" disabled={!canRedo} onPress={act("redo")} />
+                </Group>
+                <Group>
+                  <Tool label={<>Page<CaretGlyph /></>} open={pageOpen} onPress={act("page")} />
+                </Group>
+              </>
+            )}
+            {mode === "text" && (
               <Group>
-                {DEVICES.map(([id, name, icon]) => (
-                  <Tool key={id} label={icon} name={name} pressed={device === id} onPress={act(id)} />
+                {MARKS.filter(([mark]) => marks.includes(mark)).map(([mark, label, name]) => (
+                  <Tool key={mark} label={label} name={name} pressed={activeMarks.includes(mark)} onPress={act(mark)} />
                 ))}
               </Group>
-              <Group>
-                <Tool label={<UndoGlyph />} name="Undo" disabled={!canUndo} onPress={act("undo")} />
-                <Tool label={<RedoGlyph />} name="Redo" disabled={!canRedo} onPress={act("redo")} />
-              </Group>
+            )}
+            {mode === "image" && (
+              <>
+                <Group>
+                  <Tool label="Replace image" onPress={act("replace")} />
+                  <Tool label="Alt text" onPress={act("alt")} />
+                  <Tool label="Caption" onPress={act("caption")} />
+                </Group>
+                <Group>
+                  {SIZES.map(([id, label]) => (
+                    <Tool key={id} label={label} pressed={size === id} onPress={act(id)} />
+                  ))}
+                </Group>
+                <Group>{edit}</Group>
+              </>
+            )}
+            {mode === "block" && (
+              <>
+                <Group>
+                  <Tool label="Settings" onPress={act("settings")} />
+                </Group>
+                <Group>{edit}</Group>
+              </>
+            )}
+          </div>
+        </div>
+        <div ref={pinned} className="editor-pinned">
+          {mode === "page" ? (
+            <>
               <Group>
                 <span role="status" className="editor-save">
                   {status === "error" && <ErrorGlyph />}
@@ -148,53 +216,15 @@ export function FloatingBar({
                 </span>
                 {status === "error" && <Tool label="Try again" onPress={act("retry")} />}
               </Group>
-              <Group>
-                <Tool label={<>Page<CaretGlyph /></>} open={pageOpen} onPress={act("page")} />
-              </Group>
-              <div className="editor-pin">
-                <Tool
-                  label={publishing ? "Publishing" : "Publish"}
-                  disabled={publishing || status === "live"}
-                  onPress={act("publish")}
-                  className="editor-fill"
-                />
-              </div>
+              <Tool
+                label={publishing ? "Publishing" : "Publish"}
+                disabled={publishing || status === "live"}
+                onPress={act("publish")}
+                className="editor-fill"
+              />
             </>
-          )}
-          {mode === "text" && (
-            <>
-              <Group>
-                {MARKS.filter(([mark]) => marks.includes(mark)).map(([mark, label, name]) => (
-                  <Tool key={mark} label={label} name={name} pressed={activeMarks.includes(mark)} onPress={act(mark)} />
-                ))}
-              </Group>
-              {done}
-            </>
-          )}
-          {mode === "image" && (
-            <>
-              <Group>
-                <Tool label="Replace image" onPress={act("replace")} />
-                <Tool label="Alt text" onPress={act("alt")} />
-                <Tool label="Caption" onPress={act("caption")} />
-              </Group>
-              <Group>
-                {SIZES.map(([id, label]) => (
-                  <Tool key={id} label={label} pressed={size === id} onPress={act(id)} />
-                ))}
-              </Group>
-              <Group>{edit}</Group>
-              {done}
-            </>
-          )}
-          {mode === "block" && (
-            <>
-              <Group>
-                <Tool label="Settings" onPress={act("settings")} />
-              </Group>
-              <Group>{edit}</Group>
-              {done}
-            </>
+          ) : (
+            <Tool label="Done" onPress={onDone} />
           )}
         </div>
       </div>
