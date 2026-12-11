@@ -7,7 +7,7 @@ const PUBLISHED = "Front desks were booking by memory";
 async function signIn(page: Page) {
   await page.goto("/edit/sign-in");
   await page.getByLabel("Password").fill(TEST_PASSWORD);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
 }
 

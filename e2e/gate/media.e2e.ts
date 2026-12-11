@@ -10,7 +10,7 @@ const SLUG = "sample-field-notes";
 test("upload a cover (re-encoded, saved, private until published), then fill a Video from its Vimeo link", async ({ page, browser }) => {
   await page.goto("/edit/sign-in");
   await page.getByLabel("Password").fill(TEST_PASSWORD);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
   await page.goto(`/edit/work/${SLUG}`);
 

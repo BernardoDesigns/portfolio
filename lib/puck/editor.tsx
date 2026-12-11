@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { buildStatus, discardDraft, publishDraft, saveDraft, type PublishResult } from "../edit/actions";
 import { createAutosave, NO_ANSWER, type Status } from "../edit/autosave";
 import { pollBuild, type BuildLine } from "../edit/build-poll";
+import { isEditKey, isMac } from "../shortcut/edit-shortcut";
 import type { EditorData } from "./editor-data";
 import { editorConfig } from "./config";
 import { MediaSlug, withMediaFields } from "./media-fields";
@@ -46,10 +47,12 @@ type Props = {
   iframe: boolean;
   /** The public page on the production domain, linked once a publish is live. */
   liveUrl: string;
+  /** Where Cmd/Ctrl+Shift+E goes: the public page, or /edit if the public can't see this study. */
+  exitTo: string;
 };
 
 /** The iframe is off for walks (WALK=1), since the walker can't reach into frames. */
-export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe, liveUrl }: Props) {
+export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe, liveUrl, exitTo }: Props) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [discard, setDiscard] = useState<"idle" | "confirm" | "deleting" | "conflict" | "error">("idle");
   const [publish, setPublish] = useState<PublishResult | { ok: false; unsaved: true } | { ok: false; error: true } | "publishing" | null>(null);
@@ -75,6 +78,10 @@ export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe, li
   const [build, setBuild] = useState<BuildLine>("building");
   const stopBuild = useRef(() => {});
   useEffect(() => () => stopBuild.current(), []);
+  const busy = useRef(false);
+  useEffect(() => {
+    busy.current = publish === "publishing" || discard === "deleting";
+  }, [publish, discard]);
 
   /**
    * Publishes what's stored, so whatever is on screen is saved first: a save already running is waited out, then the
@@ -132,7 +139,23 @@ export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe, li
   }
 
   useEffect(() => {
+    const mac = isMac();
+    /** Cmd/Ctrl+Shift+E leaves edit mode once what's on screen is saved. A save that fails stays here and says so. */
+    const exit = async () => {
+      // Mid-publish or mid-discard autosave is stopped, so leaving would skip that answer: the key is ignored then.
+      if (busy.current) return;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      // Twice, as publish does: the first may only wait out a save already on its way with older text.
+      await autosave.save();
+      await autosave.save();
+      // Again: a publish started while this waited.
+      if (!autosave.unsaved() && !busy.current) location.assign(exitTo);
+    };
     onKey = (e) => {
+      if (isEditKey(e, mac)) {
+        e.preventDefault();
+        return void exit();
+      }
       if (!((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s")) return;
       e.preventDefault();
       // Puck's rich text hands over its last keystrokes up to 200ms late: wait them out, so the save has them.
@@ -140,7 +163,7 @@ export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe, li
     };
     window.addEventListener("keydown", forwardKey);
     return () => window.removeEventListener("keydown", forwardKey);
-  }, [autosave]);
+  }, [autosave, exitTo]);
 
   const line =
     status.kind === "dirty" ? "Not saved yet."

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EditShortcut } from "@/lib/shortcut/edit-shortcut";
 import { fontVariables } from "./fonts";
 import { themeScript } from "./theme-script";
 import "./globals.css";
@@ -14,7 +15,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <EditShortcut />
+        {children}
+      </body>
     </html>
   );
 }

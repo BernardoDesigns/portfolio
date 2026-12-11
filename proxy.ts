@@ -33,7 +33,10 @@ function gate(pathname: string, request: NextRequest) {
   }
   // A fetch from the editor can't use an HTML sign-in page, so the API gets a plain 401.
   if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  return NextResponse.redirect(new URL("/edit/sign-in", request.url));
+  // Sign-in lands back on the page asked for, and draws that study behind its dialog if the public can see it.
+  const signIn = new URL("/edit/sign-in", request.url);
+  signIn.searchParams.set("next", pathname);
+  return NextResponse.redirect(signIn);
 }
 
 export const config = { matcher: ["/work/:slug", "/edit", "/edit/:path*", "/api/edit(.*)"] };

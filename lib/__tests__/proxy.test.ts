@@ -46,10 +46,13 @@ describe("proxy: edit gate", () => {
     vi.stubEnv("EDIT_SESSION_SECRET", "p".repeat(32));
   });
 
-  it.each(["/edit", "/edit/some-slug"])("sends %s to sign-in when signed out", (path) => {
+  it.each([
+    ["/edit", "%2Fedit"],
+    ["/edit/work/digital-dividend", "%2Fedit%2Fwork%2Fdigital-dividend"],
+  ])("sends %s to sign-in when signed out, carrying it as next", (path, next) => {
     const response = run(path);
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe("http://localhost:3000/edit/sign-in");
+    expect(response.headers.get("location")).toBe(`http://localhost:3000/edit/sign-in?next=${next}`);
   });
 
   it("lets the sign-in page through, so there's no redirect loop", () => {

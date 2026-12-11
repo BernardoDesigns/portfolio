@@ -1,0 +1,81 @@
+import { expect, test, type Page } from "@playwright/test";
+import { TEST_PASSWORD } from "./playwright.config";
+
+const PUBLIC = "casetext-ai-research";
+const PUBLIC_TITLE = "From Hours To Minutes";
+const HIDDEN = "digital-dividend";
+const HIDDEN_TITLE = "Digital Dividend";
+
+/**
+ * Cmd on a Mac, Ctrl elsewhere: what the listener checks for. Off /edit, waits for the listener's marker first: a page
+ * can finish loading before it hydrates. In the editor, the caller waits for the canvas instead.
+ */
+async function shortcut(page: Page) {
+  if (!new URL(page.url()).pathname.startsWith("/edit")) await expect(page.locator("html[data-edit-key=on]")).toBeAttached();
+  await page.keyboard.press("ControlOrMeta+Shift+E");
+}
+const dialog = (page: Page) => page.getByRole("dialog", { name: "Edit mode" });
+// The status line is server-rendered; the canvas iframe only exists once the editor has hydrated and listens.
+const editorReady = (page: Page) => expect(page.frameLocator("iframe").locator("body")).not.toBeEmpty({ timeout: 10_000 });
+
+test("⌘⇧E on a public study: the dialog over it, Esc back, sign in lands in its editor, ⌘⇧E out again", async ({ page }) => {
+  await page.goto(`/work/${PUBLIC}`);
+  await shortcut(page);
+  await expect(page).toHaveURL(`/edit/sign-in?next=%2Fedit%2Fwork%2F${PUBLIC}`);
+  await expect(dialog(page)).toBeVisible();
+  await expect(dialog(page).getByLabel("Password")).toBeFocused();
+  // The published page is drawn behind the dialog.
+  await expect(page.getByRole("heading", { name: PUBLIC_TITLE })).toBeAttached();
+
+  // Esc leaves the typed password behind and goes back to the public page.
+  await dialog(page).getByLabel("Password").fill("half typed");
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(`/work/${PUBLIC}`);
+
+  await shortcut(page);
+  await dialog(page).getByLabel("Password").fill(TEST_PASSWORD);
+  await dialog(page).getByRole("button", { name: "Start editing" }).click();
+  await expect(page).toHaveURL(`/edit/work/${PUBLIC}`, { timeout: 10_000 });
+  await editorReady(page);
+
+  // Inside the editor the same key leaves, to the public page.
+  await shortcut(page);
+  await expect(page).toHaveURL(`/work/${PUBLIC}`);
+});
+
+test("⌘⇧E from home goes to the edit list; the backdrop goes home", async ({ page }) => {
+  await page.goto("/");
+  await shortcut(page);
+  await expect(page).toHaveURL("/edit/sign-in?next=%2Fedit");
+  // A press on the backdrop, in the page's corner, far from the dialog.
+  await expect(dialog(page)).toBeVisible();
+  await page.mouse.click(5, 5);
+  await expect(page).toHaveURL("/");
+});
+
+test("a hidden study: signed out it shows nothing behind the dialog, signed in ⌘⇧E hops to its editor", async ({ page }) => {
+  const notFound = await page.goto(`/work/${HIDDEN}`);
+  expect(notFound?.status()).toBe(404);
+  await shortcut(page);
+  await expect(page).toHaveURL(`/edit/sign-in?next=%2Fedit%2Fwork%2F${HIDDEN}`);
+  await expect(dialog(page)).toBeVisible();
+  // Privacy: a plain ground. Not the title, not the case study's main, not a word of its content.
+  await expect(page.locator("main")).toBeEmpty();
+  expect(await page.content()).not.toContain(HIDDEN_TITLE);
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL("/");
+
+  // Signed in, the 404 still answers the key and the editor opens straight away.
+  await page.goto(`/edit/sign-in?next=%2Fedit%2Fwork%2F${HIDDEN}`);
+  await dialog(page).getByLabel("Password").fill(TEST_PASSWORD);
+  await dialog(page).getByRole("button", { name: "Start editing" }).click();
+  await expect(page).toHaveURL(`/edit/work/${HIDDEN}`, { timeout: 10_000 });
+  expect((await page.goto(`/work/${HIDDEN}`))?.status()).toBe(404);
+  await shortcut(page);
+  await expect(page).toHaveURL(`/edit/work/${HIDDEN}`);
+
+  // It isn't public, so leaving goes to the edit list.
+  await editorReady(page);
+  await shortcut(page);
+  await expect(page).toHaveURL("/edit");
+});
