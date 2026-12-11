@@ -87,7 +87,6 @@
   --color-fg: var(--fg);
   --font-display: var(--font-anton);
   --font-sans: var(--font-archivo);
-  --font-sans-italic: var(--font-archivo-italic);
   --font-mono: var(--font-jetbrains);
 }
 
@@ -464,21 +463,14 @@ main > ol > li > a > span:not([class])::before {
 }
 
 :is(.rich-text, .case-header) strong {
-  font-style: normal;
   font-weight: 600;
 }
 
-/* Italic is a real file, Archivo Italic, for titles of works and terms. 600 is for emphasis. */
+/* Italic is a real file, Archivo Italic, for titles of works and terms, at the weight of the text
+   around it. The case study layout's main sets --font-archivo-italic. */
 :is(.rich-text, .case-header) em {
-  font-family: var(--font-sans-italic);
+  font-family: var(--font-archivo-italic);
   font-style: italic;
-  font-weight: 400;
-}
-
-:is(.rich-text, .case-header) :is(em strong, strong em) {
-  font-family: var(--font-sans-italic);
-  font-style: italic;
-  font-weight: 600;
 }
 
 :is(.rich-text, .case-header) a {

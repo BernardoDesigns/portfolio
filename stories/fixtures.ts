@@ -130,6 +130,6 @@ export const fullDoc: RichTextDoc = {
     heading(4, "A label heading"),
     { type: "bulletList", content: [item("Nobody trusted the shared calendar"), item("Rescheduling took four phone calls")] },
     { type: "orderedList", content: [item("Find the slot"), item("Confirm by message"), item("Close the loop")] },
-    { type: "blockquote", content: [para(text("Placeholder pull quote inside rich text."))] },
+    { type: "blockquote", content: [para(text("Placeholder pull quote inside rich text, with "), text("a title", [{ type: "italic" }]), text("."))] },
   ],
 };

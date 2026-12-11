@@ -25,7 +25,8 @@ export const Default: Story = {
   },
 };
 
-// Both marks side by side: strong is 600 upright, em is the Archivo Italic file at 400, and the two together are 600 italic.
+// Both marks side by side: strong is 600 upright, and em is the Archivo Italic file at the weight around it,
+// 400 in body copy and 600 inside a strong or a blockquote.
 export const Marks: Story = {
   play: async ({ canvasElement }) => {
     await document.fonts.ready;
@@ -35,6 +36,8 @@ export const Marks: Story = {
     expect([strong.fontStyle, strong.fontWeight]).toEqual(["normal", "600"]);
     expect([em.fontStyle, em.fontWeight]).toEqual(["italic", "400"]);
     expect([both.fontStyle, both.fontWeight]).toEqual(["italic", "600"]);
+    const quoted = getComputedStyle(canvasElement.querySelector("blockquote em")!);
+    expect([quoted.fontStyle, quoted.fontWeight]).toEqual(["italic", "600"]);
     expect(em.fontFamily).not.toBe(strong.fontFamily);
     expect(em.fontSynthesisStyle).toBe("none");
     expect([...document.fonts].some((face) => face.style === "italic" && face.status === "loaded")).toBe(true);
