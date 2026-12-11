@@ -182,6 +182,20 @@
 - Where: components/editor/FloatingBar.tsx, app/globals.css, stories/FloatingBar.stories.tsx
 - Verdict: none yet. Made in the wrap fixes, after the owner's verdict line; listed in the PR for the owner.
 
+## A28
+- Choice: Second wrap round, fix 3 only. A disabled bar control fades its label and glyph (color at 40 percent of --ground) and keeps opacity 1, so its focus ring is the full token. The rule is scoped to .editor-surface, so A1's sign-in waiting button, which keeps opacity 0.4 on its box, is unchanged and A1's dialog is not touched. Disabled Publish keeps its outline and 40 percent label (criterion 11).
+- Why: The owner's verdict on the Critic's finding 3.
+- Kind: unspecified
+- Where: app/globals.css, stories/FloatingBar.stories.tsx, tests/site/editor-kit.test.ts
+- Verdict:
+
+## A29
+- Choice: Second wrap round, fixes 1 and 2 NOT built. A26 still describes what is in the code (the script fit sizes the strip and rests its scroll), which the owner has now asked to remove. CSS alone cannot hold whole-or-out together with a closed gap; see the hand-back.
+- Why: The owner said to stop and hand back rather than pick one.
+- Kind: unspecified
+- Where: components/editor/FloatingBar.tsx
+- Verdict:
+
 ## A27
 - Choice: One line added to the direction's Editor chrome section: controls are grouped by 1px rules, each kind of mark its own group in text mode, and the strip shows a control whole or not at all.
 - Why: Fixes 2 and 3 change what the section says. The Motion stack line is untouched.

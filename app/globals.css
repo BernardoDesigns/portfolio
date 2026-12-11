@@ -1239,6 +1239,12 @@ main > ol > li > a > span:not([class])::before {
   border-color: var(--ground);
 }
 
+/* A disabled control fades its label and glyph, not its box, so the focus ring on it stays full strength. */
+.editor-surface .editor-btn[aria-disabled="true"] {
+  opacity: 1;
+  color: color-mix(in srgb, var(--ground) 40%, transparent);
+}
+
 /* Disabled, Publish drops its fill: its label at 40 percent inside a 1px outline, so no mid-grey slab. */
 .editor-surface .editor-fill[aria-disabled="true"] {
   background: transparent;

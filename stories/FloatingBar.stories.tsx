@@ -145,6 +145,9 @@ export const Disabled: Story = {
     await userEvent.click(up);
     await expect(args.onAction).not.toHaveBeenCalled();
     await expect(canvas.getByRole("button", { name: "Move down" })).not.toHaveAttribute("aria-disabled");
+    // The label fades, not the box, so a focus ring on it keeps full strength.
+    await expect(getComputedStyle(up).opacity).toBe("1");
+    await expect(getComputedStyle(up).color).not.toBe(getComputedStyle(canvas.getByRole("button", { name: "Move down" })).color);
   },
 };
 

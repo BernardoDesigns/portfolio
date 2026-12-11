@@ -82,6 +82,10 @@ describe("kit rules", () => {
     expect(rule).toMatch(/color: color-mix\(in srgb, var\(--ground\) 40%, transparent\);/);
     expect(rule).toMatch(/border-color: var\(--ground\);/);
     expect(rule).toMatch(/opacity: 1;/);
+    // Any disabled bar control fades its label and glyph and not its box, so a focus ring on it stays full strength.
+    const disabled = kitCss.match(/\.editor-surface \.editor-btn\[aria-disabled="true"\]\s*{([^}]*)}/)![1];
+    expect(disabled).toMatch(/opacity: 1;/);
+    expect(disabled).toMatch(/color: color-mix\(in srgb, var\(--ground\) 40%, transparent\);/);
     expect(kitCss.match(/\.editor-surface \.editor-btn\s*{[^}]*background: transparent;/)).not.toBeNull();
     expect(kitCss).toMatch(/max-width: 767px\)\s*{\s*\.editor-bar-wrap\s*{\s*width: auto;/);
     expect(kitCss).toMatch(/\.editor-bar-wrap\s*{[^}]*right: var\(--editor-margin\);\s*left: var\(--editor-margin\);/);
