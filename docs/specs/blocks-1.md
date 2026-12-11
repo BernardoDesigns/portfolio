@@ -38,7 +38,7 @@ Reading text
 
 - [ ] 5. RichText paragraphs and list items are Archivo, weight 400, `clamp(16px, 0.5vw + 14px, 22px)`, sentence case, flush left on the first seam.
 - [ ] 6. The reading column spans all 12 columns below 600px, 8 from 600px and 7 from 1024px, and at 375, 768, 1280 and 1920 no line of a paragraph holds more than 80 characters. If the two disagree, the 80 wins and the Builder says so. Reading text means RichText paragraphs, list items and blockquotes, Quote text and the header summary. The 16px floor and the 80-character line apply to all of them. Mono labels and captions are not reading text.
-- [ ] 7. `strong` is weight 600. `em` is also weight 600 and not italic.
+- [ ] 7. `strong` is weight 600, upright. `em` is Archivo Italic at weight 400, a real italic file and never a slanted upright. `strong` inside `em` is 600 italic. (Amended 2026-12-11 by `docs/specs/real-italics.md`; it read "`em` is also weight 600 and not italic".)
 - [ ] 8. Links are the foreground color with a 1px underline. Under the pointer the underline is 2px, with no transition. On keyboard focus they show the global 2px outline.
 - [ ] 9. `ul` items carry a square marker and `ol` items a number in JetBrains Mono, both in the foreground color. The marker starts on the seam and the item text is indented 1.5em.
 - [ ] 10. A RichText `h2` looks exactly like a SectionHeading title: slab above, Anton capitals. `h3` is Anton capitals at 36px with a slab. `h4` is JetBrains Mono 700 at 16px, capitals, no slab.

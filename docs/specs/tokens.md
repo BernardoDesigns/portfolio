@@ -41,7 +41,7 @@ Tokens and theme
 Type
 
 - [ ] 9. Anton, Archivo and JetBrains Mono are committed woff2 files, only the weights in criterion 10 and the Latin subset, loaded through `next/font/local` and used by both the site and Storybook. Each family's OFL license file is committed beside its font files. Neither the built site nor Storybook requests a font from another host.
-- [ ] 10. Three Latin-subset woff2 files load, no italic; Archivo and JetBrains Mono may be variable files limited by font-weight ranges 400-600 and 400-700.
+- [ ] 10. Three Latin-subset upright woff2 files load, plus Archivo Italic for `em` in reading text, which is never preloaded (amended 2026-12-11 by `docs/specs/real-italics.md`; it read "no italic"); Archivo and JetBrains Mono may be variable files limited by font-weight ranges 400-600 and 400-700.
 - [ ] 11. The type scale tokens carry the direction's limits. Anton: the mast at 13.5vw between 64px and 230px, headings at 36px or larger, line heights 0.82, 0.9 and 1. Archivo: 16px to 22px, and 22px to 32px for the home sentence. JetBrains Mono: 12px to 16px.
 
 Grain

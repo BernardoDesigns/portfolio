@@ -232,9 +232,14 @@ describe("reading text and headings", () => {
     expect(rule(".quote blockquote p,\n:is(.rich-text, .case-header) > blockquote p")).toMatch(/max-width: calc\(var\(--type-quote\) \* 30\);/);
   });
 
-  it("sets strong and em to 600 with no italic, links underlined 1px and 2px on hover, code never under 16px", () => {
+  it("sets strong to 600 upright and em to a real italic at 400, links underlined 1px and 2px on hover, code never under 16px", () => {
     const text = ":is(.rich-text, .case-header)";
-    expect(rule(`${text} strong,\n${text} em`)).toMatch(/font-style: normal; font-weight: 600;/);
+    expect(rule(`${text} strong`)).toMatch(/font-style: normal; font-weight: 600;/);
+    expect(rule(`${text} em`)).toMatch(/font-family: var\(--font-sans-italic\); font-style: italic; font-weight: 400;/);
+    expect(rule(`${text} :is(em strong, strong em)`)).toMatch(/font-family: var\(--font-sans-italic\); font-style: italic; font-weight: 600;/);
+    // The italic is the Archivo Italic file, and no browser may slant an upright one.
+    expect(css).toMatch(/--font-sans-italic: var\(--font-archivo-italic\);/);
+    expect(css).toMatch(/\nhtml {[^}]*font-synthesis-style: none;/);
     expect(rule(`${text} a`)).toMatch(/color: var\(--fg\); text-decoration: underline; text-decoration-thickness: 1px;/);
     expect(rule(`${text} a:hover`)).toMatch(/text-decoration-thickness: 2px;/);
     // List numbers are mono at 16px, inside the direction's 12 to 16px limit, and share a baseline with the item's text.

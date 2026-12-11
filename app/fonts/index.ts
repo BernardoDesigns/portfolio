@@ -1,7 +1,7 @@
 import localFont from "next/font/local";
 
-// Committed Latin-subset woff2 files, upright only. Archivo and JetBrains Mono
-// ship as one variable file each, declared for just the weights the direction allows.
+// Committed Latin-subset woff2 files. Archivo and JetBrains Mono ship as variable
+// files, declared for just the weights the direction allows. Only Archivo has an italic.
 export const anton = localFont({
   src: "./Anton-Latin.woff2",
   weight: "400",
@@ -16,6 +16,15 @@ export const archivo = localFont({
   variable: "--font-archivo",
 });
 
+// Its own family, so it is fetched only where an `em` is on the page and never preloaded.
+export const archivoItalic = localFont({
+  src: "./Archivo-Italic-Latin.woff2",
+  weight: "400 600",
+  style: "italic",
+  variable: "--font-archivo-italic",
+  preload: false,
+});
+
 export const jetbrains = localFont({
   src: "./JetBrainsMono-Latin.woff2",
   weight: "400 700",
@@ -23,4 +32,4 @@ export const jetbrains = localFont({
   variable: "--font-jetbrains",
 });
 
-export const fontVariables = `${anton.variable} ${archivo.variable} ${jetbrains.variable}`;
+export const fontVariables = `${anton.variable} ${archivo.variable} ${archivoItalic.variable} ${jetbrains.variable}`;

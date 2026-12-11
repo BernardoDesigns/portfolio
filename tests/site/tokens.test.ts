@@ -155,21 +155,26 @@ describe("atelier.motion.json", () => {
 });
 
 describe("type", () => {
-  it("loads only the allowed font files, no italic", () => {
+  it("loads only the allowed font files, with one italic, Archivo's, never preloaded", () => {
     const fonts = read("app/fonts/index.ts");
     expect(fonts).toMatch(/from "next\/font\/local"/);
     expect(fonts).not.toMatch(/next\/font\/google/);
     expect(fonts).toMatch(/src: "\.\/Anton-Latin\.woff2",\s*weight: "400"/);
     expect(fonts).toMatch(/src: "\.\/Archivo-Latin\.woff2",\s*weight: "400 600"/);
     expect(fonts).toMatch(/src: "\.\/JetBrainsMono-Latin\.woff2",\s*weight: "400 700"/);
-    expect(fonts).not.toMatch(/italic/);
+    expect(fonts).toMatch(
+      /src: "\.\/Archivo-Italic-Latin\.woff2",\s*weight: "400 600",\s*style: "italic",\s*variable: "--font-archivo-italic",\s*preload: false/,
+    );
+    expect(fonts.match(/style: "italic"/g)).toHaveLength(1);
     expect(fonts.match(/style: "normal"/g)).toHaveLength(3);
+    expect(fonts).toMatch(/\$\{archivoItalic\.variable\}/);
   });
 
-  it("commits one woff2 and one OFL license per family, and no other font file", () => {
+  it("commits one woff2 and one OFL license per family, Archivo's italic beside it, and no other font file", () => {
     const files = readdirSync(path.join(root, "app/fonts")).sort();
     expect(files).toEqual([
       "Anton-Latin.woff2",
+      "Archivo-Italic-Latin.woff2",
       "Archivo-Latin.woff2",
       "JetBrainsMono-Latin.woff2",
       "OFL-Anton.txt",
