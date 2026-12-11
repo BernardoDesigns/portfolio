@@ -119,7 +119,7 @@ Direction: docs/direction.md
 
 Out of scope:
 
-- Changes to SignInDialog, FloatingBar and PageMenu beyond what the whole-page story needs to mount them and what criterion 53 needs from the bar
+- Changes to SignInDialog, FloatingBar and PageMenu beyond what the whole-page story needs to mount them and what criteria 7 and 53 need from the bar, so it knows the settings popover and the block picker as layers
 - The ⌘⇧E listener and any global key listener
 - Mounting the kit on /edit, and hiding Puck's panels
 - Saving a block's width, and how `{ start, span }` is stored
