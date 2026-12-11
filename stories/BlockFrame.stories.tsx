@@ -13,7 +13,7 @@ import { loadAllImages } from "./measure";
 type Props = Omit<ComponentProps<typeof BlockFrame>, "children"> & { wall?: boolean; title?: string };
 
 // Stands in for the page that holds the frame: it keeps the selection and the columns the frame reports back.
-function Framed({ wall = false, title = sampleHeader.title, selected = false, start, span, onSelect, onResize, ...rest }: Props) {
+function Framed({ wall = false, title = sampleHeader.title, selected = false, start, span, onSelect, onDeselect, onResize, ...rest }: Props) {
   const [on, setOn] = useState(selected);
   const [columns, setColumns] = useState<Columns | undefined>(start && span ? { start, span } : undefined);
   return (
@@ -24,6 +24,10 @@ function Framed({ wall = false, title = sampleHeader.title, selected = false, st
       onSelect={() => {
         onSelect();
         setOn(true);
+      }}
+      onDeselect={() => {
+        onDeselect?.();
+        setOn(false);
       }}
       onResize={(next) => {
         onResize(next);
@@ -51,7 +55,7 @@ const meta = {
   component: Framed,
   parameters: { layout: "fullscreen" },
   decorators: [caseStudyFrame],
-  args: { onSelect: fn(), onResize: fn(), onMove: fn(), onDragStart: fn(), onDrag: fn(), onDragEnd: fn() },
+  args: { onSelect: fn(), onDeselect: fn(), onResize: fn(), onMove: fn(), onDragStart: fn(), onDrag: fn(), onDragEnd: fn() },
 } satisfies Meta<typeof Framed>;
 
 export default meta;
@@ -73,14 +77,45 @@ const edges = (root: HTMLElement) => {
 const expectOnSeams = (root: HTMLElement) => {
   for (const seam of edges(root)) expect(Math.abs(seam - Math.round(seam)) * grid(root).column).toBeLessThanOrEqual(1);
 };
-const announced = (root: HTMLElement) => root.querySelector(".editor-block > [role=status]")!.textContent;
+// The wrapper holds two status lines: the block's name and "selected", then the columns.
+const announced = (root: HTMLElement) => root.querySelectorAll(".editor-block > [role=status]")[1].textContent;
 
-// No frame: the block keeps its public layout until it is pressed.
+// No frame: the block keeps its public layout until it is pressed. Its one control is the frame's Tab stop.
 export const Default: Story = {
   play: async ({ canvasElement, canvas }) => {
     await loadAllImages(canvasElement);
     await expect(canvasElement.querySelector(".editor-frame")).toBeNull();
-    await expect(canvas.queryByRole("button")).toBeNull();
+    await expect(canvas.getAllByRole("button")).toHaveLength(1);
+    await expect(canvas.getByRole("button", { name: "Block" })).toHaveAttribute("aria-pressed", "false");
+  },
+};
+
+// Criterion 52: Tab reaches the frame, Enter selects the block and focus stays on the frame, Esc deselects it and focus is back
+// on the frame. The first Tab stop is the frame's, ahead of the points.
+export const KeyboardSelect: Story = {
+  play: async ({ canvasElement, canvas, userEvent, args }) => {
+    await loadAllImages(canvasElement);
+    await userEvent.tab();
+    const stop = canvas.getByRole("button", { name: "Block" });
+    await expectFocusRing(stop, stop, "--fg");
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onSelect).toHaveBeenCalledTimes(1);
+    await expect(canvasElement.querySelector(".editor-frame")).not.toBeNull();
+    await expect(stop).toHaveFocus();
+    await expect(stop).toHaveAttribute("aria-pressed", "true");
+    await expect(canvasElement.querySelectorAll(".editor-block > [role=status]")[0].textContent).toBe("Block selected");
+    if (WIDE()) {
+      await userEvent.tab();
+      await expect(canvas.getByRole("button", { name: "Move block" })).toHaveFocus();
+      await userEvent.tab({ shift: true });
+    }
+    await userEvent.keyboard("{Escape}");
+    await expect(args.onDeselect).toHaveBeenCalledTimes(1);
+    await expect(canvasElement.querySelector(".editor-frame")).toBeNull();
+    await expect(stop).toHaveFocus();
+    await userEvent.keyboard(" ");
+    await expect(args.onSelect).toHaveBeenCalledTimes(2);
+    await expect(canvasElement.querySelector(".editor-frame")).not.toBeNull();
   },
 };
 
@@ -115,7 +150,7 @@ export const Selected: Story = {
     const block = canvasElement.querySelector(".block-image")!.getBoundingClientRect();
     const box = frame.getBoundingClientRect();
     await expect([box.left + 2, box.top + 2, box.width - 4, box.height - 4]).toEqual([block.left, block.top, block.width, block.height]);
-    await expect(canvas.queryAllByRole("button")).toHaveLength(WIDE() ? 5 : 0);
+    await expect(canvas.queryAllByRole("button")).toHaveLength(WIDE() ? 6 : 1);
     if (WIDE()) await expect(canvas.getByRole("button", { name: "Move block" })).toBeVisible();
   },
 };
@@ -129,7 +164,7 @@ export const Stacked: Story = {
       await expect(edges(canvasElement).map(Math.round)).toEqual([1, 7]);
       return;
     }
-    await expect(canvas.queryAllByRole("button")).toHaveLength(0);
+    await expect(canvas.queryAllByRole("button")).toHaveLength(1);
     await expect(edges(canvasElement).map(Math.round)).toEqual([0, 12]);
   },
 };
@@ -157,10 +192,15 @@ export const Focus: Story = {
   args: { selected: true },
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
+    await expectFocusRing(canvas.getByRole("button", { name: "Block" }));
     if (!WIDE()) return;
+    await userEvent.tab();
     await expectFocusRing(canvas.getByRole("button", { name: "Move block" }));
     await userEvent.tab();
-    await expectFocusRing(canvas.getAllByRole("button", { name: "Resize left edge" })[0]);
+    const point = canvas.getAllByRole("button", { name: "Resize left edge" })[0];
+    await expectFocusRing(point);
+    // The block is at the top of the page: the focused top point and its ring (2px, 2px off) stay on the canvas.
+    await expect(point.getBoundingClientRect().top).toBeGreaterThanOrEqual(4);
   },
 };
 

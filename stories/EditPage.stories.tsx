@@ -77,8 +77,21 @@ const firstItems = (): Item[] => [
   ...["Video", "Before / after", "Divider", "Quote", "Metrics", "Spacer"].map((type, index) => ({ id: 9 + index, type, node: make(type) })),
 ];
 
+const HEADER = "Case study header";
+
 const fieldsFor = (type: string) =>
-  type === "Video" ? (
+  type === HEADER ? (
+    <>
+      <label>
+        Slug
+        <input type="text" defaultValue="the-new-case-study" />
+      </label>
+      <label>
+        <input type="checkbox" />
+        Hidden from the work page
+      </label>
+    </>
+  ) : type === "Video" ? (
     <>
       <label>
         Vimeo link
@@ -113,6 +126,8 @@ function EditPage({ stressed = false, start = null, kit = true }: Props) {
 
   const at = items.findIndex((item) => item.id === selected);
   const chosen = items[at];
+  // What the settings popover is about: the chosen block, or the header, which is not one of the items.
+  const named = chosen?.type ?? (selected === "header" ? HEADER : undefined);
   const change = (update: Item[]) => {
     setItems(update);
     setStatus("unpublished");
@@ -166,12 +181,14 @@ function EditPage({ stressed = false, start = null, kit = true }: Props) {
       {picking === where && <BlockPicker types={blockTypes} onPick={(type) => insertAfter(index, type)} onClose={() => setLayer(null)} />}
     </AddBlockLine>
   );
-  const frame = (id: number | "header", node: ReactNode, line: ReactNode, columns?: Columns) => (
+  const frame = (id: number | "header", name: string, node: ReactNode, line: ReactNode, columns?: Columns) => (
     <BlockFrame
       key={id}
       selected={selected === id}
+      label={name}
       {...columns}
       onSelect={() => select(id)}
+      onDeselect={() => (layer ? setLayer(null) : select(null))}
       onResize={(next) => typeof id === "number" && setColumns(id, next)}
       onMove={move}
       onDragStart={() => {}}
@@ -197,22 +214,23 @@ function EditPage({ stressed = false, start = null, kit = true }: Props) {
           canMoveUp={at > 0}
           canMoveDown={at >= 0 && at < items.length - 1}
           pageOpen={layer === "page"}
+          settingsOpen={layer === "settings"}
           onAction={act}
           onDone={() => select(null)}
           onExit={fn()}
         >
           {layer === "page" && <PageMenu title={title} onAction={() => setLayer(null)} onDelete={() => setLayer(null)} onClose={() => setLayer(null)} />}
-          {layer === "settings" && chosen && (
-            <SettingsPopover title={`${chosen.type} block · Settings`} onClose={() => setLayer(null)}>
-              {fieldsFor(chosen.type)}
+          {layer === "settings" && named && (
+            <SettingsPopover title={`${named} block · Settings`} onClose={() => setLayer(null)}>
+              {fieldsFor(named)}
             </SettingsPopover>
           )}
         </FloatingBar>
       )}
       <main className="seam case-study">
         <article>
-          {kit ? frame("header", header, picker("header", -1)) : header}
-          {items.map((item, index) => (kit ? frame(item.id, item.node, picker(item.id, index), item.columns) : <Fragment key={item.id}>{item.node}</Fragment>))}
+          {kit ? frame("header", HEADER, header, picker("header", -1)) : header}
+          {items.map((item, index) => (kit ? frame(item.id, item.type, item.node, picker(item.id, index), item.columns) : <Fragment key={item.id}>{item.node}</Fragment>))}
         </article>
       </main>
     </>
@@ -257,6 +275,69 @@ export const FirstPictureFull: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Done" }));
     await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
     await expect(canvas.getByText("Unpublished changes")).toBeVisible();
+  },
+};
+
+// Presses Tab (or Shift+Tab) until the focused control is the one `match` names. The page has about sixty stops, so it gives up at 150.
+const tabTo = async (userEvent: PlayContext["userEvent"], match: (el: Element) => boolean, shift = false) => {
+  for (let step = 0; step < 150 && !match(document.activeElement!); step++) await userEvent.keyboard(shift ? "{Shift>}{Tab}{/Shift}" : "{Tab}");
+  await expect(match(document.activeElement!)).toBe(true);
+};
+const called = (name: string) => (el: Element) => el.getAttribute("aria-label") === name || el.textContent === name;
+
+// The core task by keyboard alone: Tab to the first picture, Enter selects it (the bar reads Image tools), Full from the bar,
+// Done. Esc on the frame deselects and gives focus back to the frame.
+export const KeyboardOnly: Story = {
+  play: async ({ canvas, canvasElement, userEvent }: PlayContext) => {
+    await loadAllImages(canvasElement);
+    await tabTo(userEvent, (el) => el.getAttribute("aria-label") === "Image");
+    await expect(document.activeElement).toBe(canvasElement.querySelectorAll(".editor-pick")[3]);
+    await expect(document.activeElement).toHaveAttribute("aria-pressed", "false");
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.getByRole("group", { name: "Image tools" })).toBeVisible();
+    await expect(document.activeElement).toHaveAttribute("aria-pressed", "true");
+    await expect(canvas.getByText("Image selected")).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
+    await expect(document.activeElement).toBe(canvasElement.querySelectorAll(".editor-pick")[3]);
+    await userEvent.keyboard(" ");
+    await expect(canvas.getByRole("group", { name: "Image tools" })).toBeVisible();
+    await tabTo(userEvent, called("Full"), true);
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.getByRole("button", { name: "Full" })).toHaveAttribute("aria-pressed", "true");
+    await tabTo(userEvent, called("Done"));
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
+    await expect(canvas.getByText("Unpublished changes")).toBeVisible();
+  },
+};
+
+// The header's Settings opens its popover with the slug and the hidden box.
+export const HeaderSettings: Story = {
+  args: { start: "header" },
+  play: async ({ canvas, userEvent }: PlayContext) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Settings" }));
+    await expect(canvas.getByRole("dialog", { name: "Case study header block · Settings" })).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: "Slug" })).toHaveFocus();
+    await expect(canvas.getByRole("checkbox", { name: "Hidden from the work page" })).toBeVisible();
+  },
+};
+
+// Esc with focus on a bar control closes the popover first and returns focus to Settings; the block stays selected.
+// A second Esc runs Done.
+export const SettingsEsc: Story = {
+  args: { start: "header" },
+  play: async ({ canvas, userEvent }: PlayContext) => {
+    const settings = canvas.getByRole("button", { name: "Settings" });
+    await userEvent.click(settings);
+    await expect(canvas.getByRole("dialog")).toBeVisible();
+    canvas.getByRole("button", { name: "Done" }).focus();
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.queryByRole("dialog")).toBeNull();
+    await expect(settings).toHaveFocus();
+    await expect(canvas.getByRole("group", { name: "Block tools" })).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
   },
 };
 

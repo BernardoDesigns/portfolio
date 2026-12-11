@@ -91,6 +91,8 @@ type Props = {
   canRedo?: boolean;
   // Whether the page menu under the Page button is open.
   pageOpen?: boolean;
+  // Whether the settings popover under the bar is open.
+  settingsOpen?: boolean;
   marks?: Mark[];
   activeMarks?: Mark[];
   // The preset the image sits on, or empty for a custom span.
@@ -115,6 +117,7 @@ export function FloatingBar({
   canUndo = false,
   canRedo = false,
   pageOpen = false,
+  settingsOpen = false,
   marks = [],
   activeMarks = [],
   size = "",
@@ -183,9 +186,11 @@ export function FloatingBar({
   }, []);
 
   const act = (action: BarAction) => () => onAction(action);
-  // Esc closes the top layer only: the page menu while it is open, otherwise the bar leaves its mode.
+  // Esc closes the top layer only: the page menu or the settings popover while one is open, otherwise the bar leaves its mode.
+  // The popover gives focus back to the Settings button as it closes.
   let escape = mode === "page" ? onExit : onDone;
   if (pageOpen) escape = act("page");
+  if (settingsOpen) escape = act("settings");
 
   const edit = (
     <>

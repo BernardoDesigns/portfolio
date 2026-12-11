@@ -8,8 +8,8 @@
 - Verdict:
 
 ## A2
-- Choice: NEEDS THE OWNER'S RULING. The new pieces draw colour in places the two palette lines of docs/direction.md do not name, and I did not edit the direction (the SPEC does not list it). The places: (1) the add line's 2px --fg line and its "+" button, Ink fill with a Poured grey glyph and a 1px Poured grey line outside it; (2) the block picker's and the settings popover's surface, drawn like the page menu (Ink fill, Poured grey type, 1px Poured grey outline, via `editor-surface`), though the direction names only the bar's fill and "its page menu's"; (3) the picker's filter field (1px Poured grey line under it), the popover's text fields (1px Poured grey outline) and checkbox (1px Poured grey outline, Poured grey fill when checked, Ink focus ring when checked); (4) the picker's highlighted row, the two colours traded as a menu control under the pointer; (5) the popover's mono title in Poured grey on Ink. Still only --fg and --ground, no third colour.
-- Why: The direction's palette lines name places one by one. Each of these needs a place there, or a ruling that the page menu's places extend to the picker and the popover. Needs the owner.
+- Choice: Changed on the revise pass, now that the SPEC puts the two palette lines of docs/direction.md in scope. Added to the Poured grey line: the 1px line outside the add line's "+", the picker's and the settings popover's 1px outline, the picker's filter field's 1px underline, the popover text fields' 1px outline, the checkbox's 1px outline and its checked fill, the picker's highlighted row's fill, the 1px line at the edge of a block's focus ring, and "and on the picker's and the popover's fields" after the focus ring on the bar and its page menu. Added to the Ink line: the add line's 2px line, the add button's fill, the picker's and the settings popover's fill, type on the picker's highlighted row, a block's 2px focus ring inside its edge, and "and on the checked checkbox" after the focus ring on a bar or menu control that sits on Poured grey. Nothing else in the file changed. I re-read both lines against everything the pieces draw in both themes (frame, handle, points, the new focus ring on the block, add line, picker, popover, checkbox) and found no other place.
+- Why: The Critic's finding 4, and the SPEC's new line letting the direction's palette lines change where the pieces and the direction disagree.
 - Kind: unspecified
 - Where: app/globals.css (block frame, add line, picker and popover section); docs/direction.md (Palette)
 - Verdict:
@@ -29,8 +29,8 @@
 - Verdict:
 
 ## A5
-- Choice: BlockFrame selects its block on a pointer press inside the block (`onSelect`). The kit has no key for selecting a block: how a keyboard user picks one is not in the 47 criteria, so it is left to the page that mounts the kit.
-- Why: The promise says the keyboard does what the pointer does, but criteria 4, 19, 23, 32, 38 and 40, which hold it, do not name selection. Adding a Tab stop on every block would put 14 stops on a page. Needs the owner's eye.
+- Choice: Resolved by criterion 52 on the revise pass. BlockFrame draws a button (`editor-pick`) over the block's box, a Tab stop ahead of the points, named by a new optional `label` prop (default "Block"). Enter or Space (the browser's click) selects; an always-mounted status reads "<label> selected". Esc on the frame, a point or the handle calls a new optional `onDeselect` and puts focus back on the button. It takes no pointer events, and the pointer still selects by pressing the block.
+- Why: Criterion 52. The button is a toggle (`aria-pressed`), so it reads as pressed once the block is selected. A page with 15 blocks now has 15 more Tab stops, which the criterion asks for.
 - Kind: unspecified
 - Where: components/editor/BlockFrame.tsx
 - Verdict:
@@ -92,15 +92,15 @@
 - Verdict:
 
 ## A14
-- Choice: In the whole-page story, Duplicate, Delete, Replace image, Alt text, Caption, the device buttons, undo and redo, and the pointer drag of a block do nothing. Moving by the bar's arrows or the handle's keys, adding from the picker, the presets, resizing, the page menu, the settings popover and Publish do work.
+- Choice: In the whole-page story, Duplicate, Delete, Replace image, Alt text, Caption, the device buttons, undo and redo, and the pointer drag of a block do nothing. Moving by the bar's arrows or the handle's keys, adding from the picker, the presets, resizing, the page menu, the settings popover and Publish do work. Corrected on the revise pass: the settings popover first did nothing on the header block (the header is not one of the items). It now opens with the header's two fields, a Slug text field and a "Hidden from the work page" checkbox (criterion 35's slug and hidden). The slug and the box hold no state in the story: they are fields to look at.
 - Why: Delete and Duplicate would destroy or copy without the question in words, which belongs to the cms and the later PRs. Reordering by pointer is Puck's.
 - Kind: unspecified
 - Where: stories/EditPage.stories.tsx
 - Verdict:
 
 ## A15
-- Choice: Noticed, not done: FloatingBar knows the page menu as its one layer (`pageOpen`). With the settings popover open and focus on a bar control, Esc runs Done and deselects the block (closing the popover with it), not just the popover. With focus in the popover, Esc closes it alone, as criterion 7 says.
-- Why: Changing FloatingBar is out of scope for this PR.
+- Choice: Done on the revise pass, by criterion 53. FloatingBar has a new optional prop `settingsOpen` (default false), read next to `pageOpen`: while it is true, Esc runs the bar's `settings` action, which the page closes the popover with. Focus goes back to Settings by the popover's own return-focus on unmount. Nothing else in FloatingBar changed, and the cms lane's callers pass nothing new.
+- Why: Criterion 53 and the SPEC's out-of-scope line allowing what criterion 53 needs from the bar.
 - Kind: unspecified
 - Where: components/editor/FloatingBar.tsx
 - Verdict:
@@ -113,7 +113,7 @@
 - Verdict:
 
 ## A17
-- Choice: Every wrapper holds an always-mounted `role="status"` line (screen-reader only) that reads "Columns a to b of 12" while the block is selected and is empty otherwise, so there are 15 empty live regions on the whole page. It is a real box that takes no room, not `display: contents`.
+- Choice: Every wrapper holds two always-mounted `role="status"` lines (screen-reader only): one reads "<label> selected" while the block is selected, one reads "Columns a to b of 12" then, and both are empty otherwise, so there are 30 empty live regions on the whole page. It is a real box that takes no room, not `display: contents`.
 - Why: Failure F29 says a live region has to be mounted before it is filled for the announcement to be reliable.
 - Kind: unspecified
 - Where: components/editor/BlockFrame.tsx
@@ -131,4 +131,39 @@
 - Why: Criterion 4 says the global 2px focus outline, and Failure F-lessons ask the ring itself to be checked, which the stories do.
 - Kind: unspecified
 - Where: app/globals.css
+- Verdict:
+
+## A20
+- Choice: The frame's own focus ring (the `editor-pick` button) is drawn inside the block's edge: a 1px Poured grey border, then a 2px Ink ring just inside it. It is not the global ring outside the box. On the Ink header wall the Ink ring does not show and the Poured grey line does.
+- Why: A ring outside a block at the top of the page would be cut off the canvas, and one outline cannot show on both grounds. The inside draw follows the frame's own two-line rule.
+- Kind: unspecified
+- Where: app/globals.css (.editor-pick)
+- Verdict:
+
+## A21
+- Choice: In the whole-page story the frame's Esc is layer-aware: with a layer open it closes the layer and leaves the block selected, otherwise it deselects. Focus then goes to the frame, not to the Settings button, because the frame's Esc cannot know which button opened the layer. (The bar's Esc, from a bar control, does return focus to Settings.) Only the block's frame and the page menu or popover can hold focus when the popover is open, so this is the one case.
+- Why: Criterion 52 and 7: Esc closes the top layer only.
+- Kind: unspecified
+- Where: stories/EditPage.stories.tsx
+- Verdict:
+
+## A22
+- Choice: From the frame to the bar by keyboard is Shift+Tab through every earlier stop in the whole-page story, since the bar comes first in the page order. The KeyboardOnly play does it with a bounded loop of Tab presses (150 at most). No shortcut key was added: the SPEC puts a global key listener out of scope.
+- Why: The Core task has to be doable by keyboard alone, and it is, but it is long on a page of 15 blocks. Needs the owner's eye.
+- Kind: unspecified
+- Where: stories/EditPage.stories.tsx
+- Verdict:
+
+## A23
+- Choice: The top points of a block within 28px of the page top (the header wall) move down by 4px and draw their mark against the block's top edge, so the focused point and its ring stay on the canvas. A block's own state decides it (`data-flush` on the two top points). Which points are Tab stops is unchanged. The left point's ring still reaches 28px beyond a block's left edge, which is left alone with the hit-area overlap.
+- Why: The Critic's finding 5.
+- Kind: unspecified
+- Where: components/editor/BlockFrame.tsx, app/globals.css
+- Verdict:
+
+## A24
+- Choice: Storybook plays have no recorded pass in the harness manifest. The render harness marks a shot `error` when a play throws, so a clean manifest (no `error` shots) is the record that every play ran and held. The manifest lists shots, not plays, so no single play can be pointed to. What the DOM tests now cover: criteria 52 and 53, the tab order, Esc, the flush points. What still rests on plays alone: criterion 44's 0px layout check (LayoutUnchanged), the real-layout checks that each resize step lands on a seam (Resizing, KeyboardLimits, PointerDrag), the whole-page keyboard walk, pointer capture and grab and grabbing cursors in a real browser, and the focus ring colours.
+- Why: Finding 9 of the Critic's list.
+- Kind: unspecified
+- Where: .atelier/renders/editor-kit-b/manifest.json
 - Verdict:

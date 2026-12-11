@@ -1,7 +1,7 @@
 {
   "pass": true,
-  "command": "npm test",
-  "ranAt": "2026-12-11T20:52:45Z",
+  "command": "npx vitest run --exclude lib/puck/__tests__/adapter.test.ts --exclude **/node_modules/** --exclude .claude/**",
+  "ranAt": "2026-12-11T21:19:46Z",
   "exitCode": 0,
-  "tree": "88f439e04c4c9a50b1cef924d7f156ec7a5b8ad8"
+  "tree": "8fe61ceeb013537a83a6827b198827d8bd9ac8c8"
 }

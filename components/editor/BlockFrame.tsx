@@ -12,6 +12,8 @@ const MIN_SPAN = 2;
 const STACKED_BELOW_PX = 768;
 // The corners, top then bottom on each side. Only the top points are Tab stops: each bottom point moves the same edge.
 const CORNERS = ["tl", "bl", "tr", "br"] as const;
+// How far a top point's focus ring reaches above the block's top edge. A block nearer the page top than this tucks its top points in.
+const POINT_REACH_PX = 28;
 
 type Props = {
   children: ReactNode;
@@ -19,7 +21,11 @@ type Props = {
   // The columns the block was set to. Left out, the block keeps the public layout and the frame reads where it sits.
   start?: number;
   span?: number;
+  // The block's name, read when it is focused and when it is selected.
+  label?: string;
   onSelect: () => void;
+  // Esc on the frame or its points. Left out, Esc does nothing here.
+  onDeselect?: () => void;
   onResize: (columns: Columns) => void;
   onMove: (direction: "up" | "down") => void;
   onDragStart: () => void;
@@ -36,10 +42,11 @@ const capture = (event: PointerEvent<HTMLElement>) => {
 
 // Wraps one block. Selected, it draws a frame over the block's own box: a 2px outline outside it, a drag handle on its left
 // edge and four corner points. The frame sets only width and position (the columns), never a height.
-export function BlockFrame({ children, selected = false, start, span, onSelect, onResize, onMove, onDragStart, onDrag, onDragEnd }: Props) {
+export function BlockFrame({ children, selected = false, start, span, label = "Block", onSelect, onDeselect, onResize, onMove, onDragStart, onDrag, onDragEnd }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
+  const stop = useRef<HTMLButtonElement>(null);
   const origin = useRef(0);
-  const [box, setBox] = useState({ x: 0, y: 0, width: 0, height: 0, from: 0, to: COLUMNS });
+  const [box, setBox] = useState({ x: 0, y: 0, width: 0, height: 0, from: 0, to: COLUMNS, flush: false });
   const [stacked, setStacked] = useState(false);
 
   // The block's edges as seam numbers, 0 to 12, and the grid they are counted in.
@@ -57,7 +64,7 @@ export function BlockFrame({ children, selected = false, start, span, onSelect, 
     const read = () => {
       const { inner, from, to } = seams();
       const outer = wrap.current!.getBoundingClientRect();
-      setBox({ x: inner.left - outer.left, y: inner.top - outer.top, width: inner.width, height: inner.height, from, to });
+      setBox({ x: inner.left - outer.left, y: inner.top - outer.top, width: inner.width, height: inner.height, from, to, flush: inner.top + window.scrollY < POINT_REACH_PX });
       setStacked(document.documentElement.clientWidth < STACKED_BELOW_PX);
     };
     read();
@@ -84,9 +91,27 @@ export function BlockFrame({ children, selected = false, start, span, onSelect, 
   const custom = start !== undefined && span !== undefined;
   const style = custom ? ({ "--frame-start": start, "--frame-span": span } as React.CSSProperties) : undefined;
 
+  // Esc on the frame or anything drawn with it deselects, and focus comes back to the frame (a point may be gone by then).
+  const escape = (event: KeyboardEvent) => {
+    if (event.key !== "Escape" || !selected || !onDeselect || event.defaultPrevented) return;
+    if (event.target !== stop.current && !(event.target as Element).closest(".editor-frame")) return;
+    event.stopPropagation();
+    onDeselect();
+    stop.current!.focus();
+  };
+
   return (
-    <div ref={wrap} className="editor-block" data-span={custom || undefined} style={style} onClick={(event) => !selected && wrap.current!.firstElementChild!.contains(event.target as Node) && onSelect()}>
+    <div ref={wrap} className="editor-block" data-span={custom || undefined} style={style} onKeyDown={escape} onClick={(event) => !selected && wrap.current!.firstElementChild!.contains(event.target as Node) && onSelect()}>
       {children}
+      <button
+        ref={stop}
+        type="button"
+        className="editor-pick"
+        aria-label={label}
+        aria-pressed={selected}
+        style={{ left: box.x, top: box.y, width: box.width, height: box.height }}
+        onClick={() => !selected && onSelect()}
+      />
       {selected && (
         <div className="editor-frame" style={{ left: box.x, top: box.y, width: box.width, height: box.height }}>
           {!stacked && (
@@ -118,6 +143,7 @@ export function BlockFrame({ children, selected = false, start, span, onSelect, 
                     key={corner}
                     type="button"
                     data-corner={corner}
+                    data-flush={(box.flush && corner[0] === "t") || undefined}
                     className="editor-point"
                     aria-label={`Resize ${side} edge`}
                     tabIndex={corner[0] === "t" ? 0 : -1}
@@ -131,6 +157,7 @@ export function BlockFrame({ children, selected = false, start, span, onSelect, 
           )}
         </div>
       )}
+      <p className="sr-only" role="status">{selected ? `${label} selected` : ""}</p>
       <p className="sr-only" role="status">{selected && !stacked ? `Columns ${box.from + 1} to ${box.to} of ${COLUMNS}` : ""}</p>
     </div>
   );

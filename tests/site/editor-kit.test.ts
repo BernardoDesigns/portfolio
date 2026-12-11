@@ -69,11 +69,19 @@ describe("kit rules", () => {
     // The only outline rules are on the bar, where the global ring would be Ink on Ink, and the 1px --ground lines the block
     // frame, its handle, its points and the add button draw outside themselves, and the checked box's Ink ring.
     const outlines = kitCss.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]*{[^}]*(?<![-\w])outline[^}]*}/g)!;
-    const own = /^\s*(\.editor-surface |\.editor-frame \{|\.editor-handle::before \{|\.editor-point::after \{|\.editor-add-btn \{|\.editor-popover input\[type="checkbox"\]:checked:focus-visible \{)/;
+    const own = /^\s*(\.editor-surface |\.editor-frame \{|\.editor-pick:focus-visible \{|\.editor-handle::before \{|\.editor-point::after \{|\.editor-add-btn \{|\.editor-popover input\[type="checkbox"\]:checked:focus-visible \{)/;
     for (const rule of outlines) expect(rule).toMatch(own);
-    for (const rule of outlines.filter((r) => !/^\s*\.editor-surface |checkbox/.test(r))) expect(rule).toMatch(/outline: var\(--rule-divider\) solid var\(--ground\);/);
+    for (const rule of outlines.filter((r) => !/^\s*\.editor-surface |checkbox|\.editor-pick/.test(r))) expect(rule).toMatch(/outline: var\(--rule-divider\) solid var\(--ground\);/);
+    // The block's own focus ring lies inside the block: a 1px Poured grey border at its edge and a 2px Ink ring just inside it.
+    expect(kitCss).toMatch(/\.editor-pick:focus-visible\s*{\s*border-color: var\(--ground\);\s*outline: var\(--rule-outline\) solid var\(--fg\);\s*outline-offset: calc\(\(var\(--rule-divider\) \+ var\(--rule-outline\)\) \* -1\);/);
     expect(kitCss).toMatch(/\.editor-surface :focus-visible\s*{[^}]*outline-color: var\(--ground\);[^}]*outline-offset: calc\(var\(--rule-outline\) \* -1\);/);
     expect(kitCss).not.toMatch(/font-style/);
+  });
+
+  it("sets the picker and the popover in 12px, 14px from 1024, weight 400, with the popover's title at 400", () => {
+    expect(kitCss).toMatch(/\.editor-picker,\s*\.editor-popover\s*{[^}]*font-size: 12px;[^}]*font-weight: 400;/);
+    expect(kitCss).toMatch(/@media \(min-width: 1024px\)\s*{\s*\.editor-picker,\s*\.editor-popover\s*{\s*font-size: 14px;/);
+    expect(kitCss).toMatch(/\.editor-popover h2\s*{\s*font-weight: 400;/);
   });
 
   it("sets the bar in mono, 12px and 14px from 1024, and moves its width over the pour, with none under reduced motion", () => {
@@ -286,7 +294,7 @@ describe("floating bar", () => {
   it("sends Esc to an open layer first, else to Done in the tool modes and Exit in page mode, and holds the layer as a child", () => {
     const src = read("components/editor/FloatingBar.tsx");
     expect(src).toContain("onKeyDown={onEscape(escape)}");
-    expect(src).toMatch(/let escape = mode === "page" \? onExit : onDone;\s*if \(pageOpen\) escape = act\("page"\);/);
+    expect(src).toMatch(/let escape = mode === "page" \? onExit : onDone;\s*if \(pageOpen\) escape = act\("page"\);\s*if \(settingsOpen\) escape = act\("settings"\);/);
     expect(src).toMatch(/{children}\s*<p className="sr-only"/);
     expect(bar({ pageOpen: true })).toMatch(/aria-haspopup="menu"[^>]*aria-expanded="true"/);
   });
@@ -510,6 +518,55 @@ describe("page menu in the floating bar, in a DOM", () => {
     act(() => root.unmount());
     box.remove();
     vi.unstubAllGlobals();
+  });
+});
+
+describe("settings popover in the floating bar, in a DOM", () => {
+  it("sends Esc to the popover first wherever focus sits, with focus back on Settings, and runs Done only when nothing is open", () => {
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    const [onDone, onClose] = [vi.fn(), vi.fn()];
+    function Host() {
+      const [open, setOpen] = useState(false);
+      const close = () => {
+        onClose();
+        setOpen(false);
+      };
+      const onAction = (action: string) => action === "settings" && setOpen((was) => !was);
+      const popover = open && withKids(SettingsPopover, { title: "Video block · Settings", onClose: close }, createElement("input", { type: "text", "aria-label": "Link" }));
+      return createElement(FloatingBar, { mode: "block", settingsOpen: open, onAction, onDone, onExit: noop }, popover);
+    }
+    const { box, press, button, unmount } = mountTree(() => createElement(Host));
+    const open = () => {
+      button("Settings").focus();
+      act(() => button("Settings").click());
+    };
+
+    open();
+    expect(box.querySelector('[role="dialog"]')).not.toBeNull();
+    press("Escape");
+    expect(box.querySelector('[role="dialog"]')).toBeNull();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onDone).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(button("Settings"));
+
+    // Focus on a bar control: Esc still closes the popover through the bar, never runs Done, and focus lands on Settings.
+    open();
+    button("Duplicate").focus();
+    press("Escape");
+    expect(box.querySelector('[role="dialog"]')).toBeNull();
+    expect(onDone).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(button("Settings"));
+
+    press("Escape");
+    expect(onDone).toHaveBeenCalledTimes(1);
+    unmount();
+    vi.unstubAllGlobals();
+  });
+
+  it("leaves every existing caller as it was: no settingsOpen, no change to the page menu's Esc", () => {
+    expect(bar({ mode: "block" })).not.toMatch(/aria-expanded/);
+    expect(read("components/editor/FloatingBar.tsx")).toMatch(/settingsOpen\?: boolean;/);
+    expect(read("components/editor/FloatingBar.tsx")).toMatch(/settingsOpen = false,/);
   });
 });
 
@@ -738,10 +795,10 @@ describe("block frame in a DOM", () => {
       return (this.tagName === "ARTICLE" ? box(0, 1200) : box(0, 0)) as DOMRect;
     });
     Object.defineProperty(document.documentElement, "clientWidth", { configurable: true, value: width });
-    const spies = { onSelect: vi.fn(), onResize: vi.fn(), onMove: vi.fn(), onDragStart: vi.fn(), onDrag: vi.fn(), onDragEnd: vi.fn() };
+    const spies = { onSelect: vi.fn(), onDeselect: vi.fn(), onResize: vi.fn(), onMove: vi.fn(), onDragStart: vi.fn(), onDrag: vi.fn(), onDragEnd: vi.fn() };
     function Host() {
       const [columns, setColumns] = useState<{ start: number; span: number } | undefined>();
-      const props = { ...spies, selected, ...columns, onResize: (next: { start: number; span: number }) => {
+      const props = { ...spies, selected, label: "Image", ...columns, onResize: (next: { start: number; span: number }) => {
         spies.onResize(next);
         Object.assign(layout, { from: next.start - 1, to: next.start - 1 + next.span });
         setColumns(next);
@@ -751,10 +808,11 @@ describe("block frame in a DOM", () => {
     }
     const tree = mountTree(() => createElement(Host));
     const named = (name: string) => [...tree.box.querySelectorAll(`[aria-label="${name}"]`)] as HTMLButtonElement[];
-    const say = () => tree.box.querySelector('[role="status"]')!.textContent;
+    const statuses = () => [...tree.box.querySelectorAll('[role="status"]')].map((s) => s.textContent);
+    const say = () => statuses()[1];
     const pointer = (target: Element, type: string, init: PointerEventInit) =>
       act(() => void target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, ...init })));
-    return { ...tree, ...spies, named, say, pointer };
+    return { ...tree, ...spies, named, say, statuses, pointer };
   }
 
   afterEach(() => {
@@ -779,6 +837,71 @@ describe("block frame in a DOM", () => {
     expect(onSelect).not.toHaveBeenCalled();
     act(() => root.querySelector<HTMLElement>(".block-stand-in")!.click());
     expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it("makes the frame a Tab stop before the points, named for the block, that selects it when pressed", () => {
+    const { box: root, named, onSelect, statuses } = mount({ from: 0, to: 12 }, 1280, false);
+    const stop = named("Image")[0];
+    expect(stop.tagName).toBe("BUTTON");
+    expect(stop.tabIndex).toBe(0);
+    expect(stop.getAttribute("aria-pressed")).toBe("false");
+    // A native button turns Enter and Space into a click, so the click is what the frame hears.
+    act(() => stop.click());
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(statuses()[0]).toBe("");
+    expect(root.querySelector(".editor-pick")).toBe(stop);
+  });
+
+  it("puts the frame ahead of the points in Tab order, says the block is selected, and keeps focus on the frame", () => {
+    const { box: root, named, statuses } = mount();
+    const order = [...root.querySelectorAll<HTMLElement>("button")].filter((b) => b.tabIndex === 0).map((b) => b.getAttribute("aria-label"));
+    expect(order.slice(0, 2)).toEqual(["Image", "Move block"]);
+    const stop = named("Image")[0];
+    expect(stop.getAttribute("aria-pressed")).toBe("true");
+    expect(statuses()[0]).toBe("Image selected");
+    stop.focus();
+    act(() => stop.click());
+    expect(document.activeElement).toBe(stop);
+  });
+
+  it("deselects on Esc from the frame, a point or the handle, and puts focus back on the frame", () => {
+    const { named, press, onDeselect } = mount();
+    const stop = named("Image")[0];
+    stop.focus();
+    expect(press("Escape")).toBe(true);
+    expect(onDeselect).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(stop);
+    named("Resize right edge")[0].focus();
+    press("Escape");
+    expect(onDeselect).toHaveBeenCalledTimes(2);
+    expect(document.activeElement).toBe(stop);
+    named("Move block")[0].focus();
+    press("Escape");
+    expect(onDeselect).toHaveBeenCalledTimes(3);
+    expect(document.activeElement).toBe(stop);
+  });
+
+  it("leaves Esc alone in the block's own content and when nothing is selected", () => {
+    const { box: root, press, onDeselect } = mount();
+    const inside = root.querySelector<HTMLElement>(".elsewhere")!;
+    inside.tabIndex = 0;
+    inside.focus();
+    press("Escape");
+    expect(onDeselect).not.toHaveBeenCalled();
+  });
+
+  it("does nothing on Esc when the block is not selected", () => {
+    const { named, press, onDeselect } = mount({ from: 0, to: 12 }, 1280, false);
+    named("Image")[0].focus();
+    press("Escape");
+    expect(onDeselect).not.toHaveBeenCalled();
+  });
+
+  it("tucks the top points in below a block at the top of the page, and only the top ones", () => {
+    const { named } = mount();
+    expect(named("Resize left edge").map((b) => b.dataset.flush)).toEqual(["true", undefined]);
+    expect(named("Resize right edge").map((b) => b.dataset.flush)).toEqual(["true", undefined]);
+    expect(frameCss).toMatch(/\.editor-point\[data-flush\]\s*{\s*top: 4px;\s*bottom: auto;/);
   });
 
   it("moves the focused right edge one column with Left and Right, says where it is, and keeps focus on the point", () => {

@@ -1502,12 +1502,41 @@ main > ol > li > a > span:not([class])::before {
   top: 16px;
 }
 
+/* A block at the top of the page has no room above it: its top points move down so the focus ring stays on the canvas, and
+   the mark sits against the block's top edge. */
+.editor-point[data-flush] {
+  top: 4px;
+  bottom: auto;
+}
+
+.editor-point[data-flush]::after {
+  top: -4px;
+  bottom: auto;
+}
+
 .editor-point[data-corner$="l"]::after {
   right: 16px;
 }
 
 .editor-point[data-corner$="r"]::after {
   left: 16px;
+}
+
+/* The block's own Tab stop, drawn over the block's box and taking no clicks. Its focus ring lies inside the block: a 1px Poured
+   grey line at the edge and a 2px Ink ring inside it, so it reads on the page ground and on the Ink header wall. */
+.editor-pick {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 0;
+  border: var(--rule-divider) solid transparent;
+  background: transparent;
+  pointer-events: none;
+}
+
+.editor-pick:focus-visible {
+  border-color: var(--ground);
+  outline: var(--rule-outline) solid var(--fg);
+  outline-offset: calc((var(--rule-divider) + var(--rule-outline)) * -1);
 }
 
 /* The add line lies over the gap under a block and takes no room in the layout. Its line and "+" show on pointer hover of the
@@ -1566,9 +1595,16 @@ main > ol > li > a > span:not([class])::before {
 .editor-picker,
 .editor-popover {
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 1.2;
+}
+
+@media (min-width: 1024px) {
+  .editor-picker,
+  .editor-popover {
+    font-size: 14px;
+  }
 }
 
 .editor-picker {
@@ -1633,7 +1669,7 @@ main > ol > li > a > span:not([class])::before {
 }
 
 .editor-popover h2 {
-  font-weight: 700;
+  font-weight: 400;
   text-transform: uppercase;
 }
 
