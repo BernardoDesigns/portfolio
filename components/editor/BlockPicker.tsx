@@ -26,6 +26,7 @@ export function BlockPicker({ types, onPick, onClose }: Props) {
       role="dialog"
       aria-label="Add block"
       className="editor-surface editor-layer editor-picker"
+      tabIndex={-1}
       onKeyDown={(event) => {
         onEscape(onClose)(event);
         if (event.key === "Tab") onClose();

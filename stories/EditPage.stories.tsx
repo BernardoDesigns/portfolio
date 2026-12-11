@@ -152,6 +152,7 @@ function EditPage({ stressed = false, start = null, kit = true }: Props) {
   const toggle = (name: "page" | "settings") => setLayer((now) => (now === name ? null : name));
   const act = (action: BarAction) => {
     if (action === "page" || action === "settings") toggle(action);
+    else if (action === "picker") setLayer(null);
     else if (action === "up" || action === "down") move(action);
     else if ((action === "inline" || action === "wide" || action === "full") && chosen) setColumns(chosen.id, { start: 1, span: PRESETS[action] });
     else if (action === "publish") {
@@ -224,6 +225,7 @@ function EditPage({ stressed = false, start = null, kit = true }: Props) {
           canMoveDown={at >= 0 && at < items.length - 1}
           pageOpen={layer === "page"}
           settingsOpen={layer === "settings"}
+          pickerOpen={picking !== undefined}
           onAction={act}
           onDone={() => select(null)}
           onExit={fn()}
@@ -356,6 +358,45 @@ export const SettingsEscCanvas: Story = {
       await attempt(canvas.getByRole("button", { name: "Move block" }));
       await expect(settings).toHaveFocus();
     }
+  },
+};
+
+// With the picker open and focus on a bar control, Esc closes the picker, not Done: the block stays selected and focus is
+// back on the "+". A press on the picker's own padding keeps focus inside it, and Esc from there closes it too.
+export const PickerEscFromBar: Story = {
+  args: { start: "first" },
+  play: async ({ canvas, userEvent }: PlayContext) => {
+    const add = canvas.getAllByRole("button", { name: "Add block" })[1];
+    await userEvent.click(add);
+    await expect(canvas.getByRole("dialog", { name: "Add block" })).toBeVisible();
+    canvas.getByRole("button", { name: "Done" }).focus();
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.queryByRole("dialog")).toBeNull();
+    await expect(canvas.getByRole("group", { name: "Block tools" })).toBeVisible();
+    await expect(add).toHaveFocus();
+    await userEvent.click(add);
+    const dialog = canvas.getByRole("dialog", { name: "Add block" });
+    await userEvent.click(dialog);
+    await expect(dialog).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.queryByRole("dialog")).toBeNull();
+    await expect(add).toHaveFocus();
+  },
+};
+
+// The settings popover: a press on its title or padding keeps focus in the dialog, so Esc still closes it and focus is on Settings.
+export const SettingsPaddingEsc: Story = {
+  args: { start: "first" },
+  play: async ({ canvas, userEvent }: PlayContext) => {
+    const settings = canvas.getByRole("button", { name: "Settings" });
+    await userEvent.click(settings);
+    const dialog = canvas.getByRole("dialog");
+    await userEvent.click(canvas.getByRole("heading", { name: /Settings/ }));
+    await expect(dialog).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.queryByRole("dialog")).toBeNull();
+    await expect(settings).toHaveFocus();
+    await expect(canvas.getByRole("group", { name: "Block tools" })).toBeVisible();
   },
 };
 

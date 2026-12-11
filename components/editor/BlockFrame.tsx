@@ -19,17 +19,23 @@ type Props = {
   // The block, one element. The frame's Tab stop is drawn before it, so Tab reads the page in order: the frame, what is
   // inside the block, then (selected) the handle and points.
   children: ReactNode;
-  // What sits under the block and follows it in Tab order, after the handle and points: the add line.
+  // What sits under the block and follows it in Tab order, after the handle and points: pass the add line here, not as a
+  // child, or Tab drops to the "+" before the block's own handle and points.
   after?: ReactNode;
   selected?: boolean;
   // The columns the block was set to. Left out, the block keeps the public layout and the frame reads where it sits.
   start?: number;
   span?: number;
-  // The block's name, read when it is focused and when it is selected.
+  // The block's name ("Image", "Case study header"): it names the frame's Tab stop and is read as "<label> selected".
+  // Pass it on every block, or a screen reader hears "Block" fifteen times.
   label?: string;
   onSelect: () => void;
-  // Esc on the frame, a point or the handle. Left out, Esc does nothing here. Return false when the key closed a layer
-  // and the block stays selected: the frame then keeps its hands off focus, and the layer gives it back to its opener.
+  // Esc on the frame, a point or the handle. Left out, Esc does nothing here. The parent's job, because the kit holds no
+  // layer state and there is no global key listener: this callback must close the open layer first (the settings popover,
+  // the page menu, a picker) and return false, so the block stays selected and the frame does not take focus (the layer
+  // gives it back to its opener); with no layer open it deselects and returns nothing, and focus goes to the frame.
+  // The parent also puts one `onKeyDown` on its edit root that sends Esc to the open layer from any other canvas stop,
+  // and passes the bar `pageOpen`, `settingsOpen` or `pickerOpen` while a layer is open.
   onDeselect?: () => void | false;
   onResize: (columns: Columns) => void;
   onMove: (direction: "up" | "down") => void;

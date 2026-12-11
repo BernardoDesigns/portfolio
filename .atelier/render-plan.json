@@ -35,6 +35,8 @@
     { "state": "picker-escape-and-clear", "url": "/iframe.html?id=editor-blockpicker--escape-and-clear&viewMode=story" },
     { "state": "picker-pick-by-pointer", "url": "/iframe.html?id=editor-blockpicker--pick-by-pointer&viewMode=story" },
     { "state": "popover-escape-closes", "url": "/iframe.html?id=editor-settingspopover--escape-closes-popover&viewMode=story" },
+    { "state": "whole-page-picker-esc-from-bar", "url": "/iframe.html?id=editor-whole-page-in-edit-mode--picker-esc-from-bar&viewMode=story" },
+    { "state": "whole-page-settings-padding-esc", "url": "/iframe.html?id=editor-whole-page-in-edit-mode--settings-padding-esc&viewMode=story" },
     { "state": "frame-keyboard-select", "url": "/iframe.html?id=editor-blockframe--keyboard-select&viewMode=story", "scale": 2 },
     { "state": "frame-keyboard-limits", "url": "/iframe.html?id=editor-blockframe--keyboard-limits&viewMode=story" },
     { "state": "frame-pointer-drag", "url": "/iframe.html?id=editor-blockframe--pointer-drag&viewMode=story" },

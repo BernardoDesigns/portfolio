@@ -19,7 +19,7 @@ export function SettingsPopover({ title, onClose, children }: Props) {
   useEffect(() => box.current!.querySelector<HTMLElement>("input, select, textarea, button")?.focus(), []);
 
   return (
-    <div ref={box} role="dialog" aria-labelledby={heading} className="editor-surface editor-layer editor-popover" onKeyDown={onEscape(onClose)}>
+    <div ref={box} role="dialog" aria-labelledby={heading} className="editor-surface editor-layer editor-popover" tabIndex={-1} onKeyDown={onEscape(onClose)}>
       <h2 id={heading}>{title}</h2>
       {children}
     </div>

@@ -521,6 +521,38 @@ describe("page menu in the floating bar, in a DOM", () => {
   });
 });
 
+describe("block picker in the floating bar, in a DOM", () => {
+  it("sends Esc to the picker first from a bar control, with focus back on the plus, and runs Done only when nothing is open", () => {
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    const [onDone, onClose] = [vi.fn(), vi.fn()];
+    function Host() {
+      const [open, setOpen] = useState(false);
+      const close = () => {
+        onClose();
+        setOpen(false);
+      };
+      const picker = open && createElement(BlockPicker, { types: TYPES, onPick: noop, onClose: close });
+      return createElement("div", null,
+        createElement(FloatingBar, { mode: "block", pickerOpen: open, onAction: (a: string) => a === "picker" && close(), onDone, onExit: noop }),
+        createElement(AddBlockLine, { onAdd: () => setOpen((was) => !was), open }, picker));
+    }
+    const { box, press, button, unmount } = mountTree(() => createElement(Host));
+    button("Add block").focus();
+    act(() => button("Add block").click());
+    expect(box.querySelector('[role="dialog"]')).not.toBeNull();
+    button("Duplicate").focus();
+    press("Escape");
+    expect(box.querySelector('[role="dialog"]')).toBeNull();
+    expect(onDone).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(button("Add block"));
+    button("Duplicate").focus();
+    press("Escape");
+    expect(onDone).toHaveBeenCalledTimes(1);
+    unmount();
+    vi.unstubAllGlobals();
+  });
+});
+
 describe("settings popover in the floating bar, in a DOM", () => {
   it("sends Esc to the popover first wherever focus sits, with focus back on Settings, and runs Done only when nothing is open", () => {
     vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
@@ -646,6 +678,21 @@ describe("block picker in a DOM", () => {
     return { ...tree, plus, field, rows, lit, onPick, onClose };
   }
 
+  it("keeps focus in the dialog when its padding is pressed, and Esc from there closes it with focus back on the plus", () => {
+    const { box, plus, field, press, onClose, unmount } = mount();
+    const dialog = box.querySelector<HTMLElement>('[role="dialog"]')!;
+    expect(dialog.tabIndex).toBe(-1);
+    expect(document.activeElement).toBe(field());
+    // A press on the padding focuses the nearest focusable ancestor, which is the dialog.
+    dialog.focus();
+    expect(document.activeElement).toBe(dialog);
+    press("Escape");
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(box.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(plus);
+    unmount();
+  });
+
   it("opens as the dialog Add block with focus in the filter field and every type listed", () => {
     const { box, field, rows, lit, unmount } = mount();
     expect(box.querySelector('[role="dialog"]')!.getAttribute("aria-label")).toBe("Add block");
@@ -770,6 +817,20 @@ describe("settings popover in a DOM", () => {
     press("Escape");
     document.body.removeEventListener("keydown", heard);
     expect(heard).not.toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(box.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(opener);
+    unmount();
+  });
+
+  it("keeps focus in the dialog when its title or padding is pressed, and Esc from there closes it with focus back on the opener", () => {
+    const { box, opener, press, onClose, unmount } = mount(fields);
+    const popover = box.querySelector<HTMLElement>('[role="dialog"]')!;
+    expect(popover.tabIndex).toBe(-1);
+    expect(document.activeElement).toBe(popover.querySelector("input"));
+    popover.focus();
+    expect(document.activeElement).toBe(popover);
+    press("Escape");
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(box.querySelector('[role="dialog"]')).toBeNull();
     expect(document.activeElement).toBe(opener);
