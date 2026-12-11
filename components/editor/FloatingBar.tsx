@@ -21,6 +21,8 @@ export type BarAction =
 
 // The bar's 1px outline, once on each side, added to its content's width.
 const BORDER_PX = 2;
+// The room the strip leaves for the chevron cell when its controls do not all fit.
+const CHEVRON_PX = 32;
 
 const ANNOUNCE: Record<BarMode, string> = { page: "Page tools", text: "Text tools", image: "Image tools", block: "Block tools" };
 const STATUS: Record<SaveStatus, string> = {
@@ -125,28 +127,39 @@ export function FloatingBar({
   const track = useRef<HTMLDivElement>(null);
   const pinned = useRef<HTMLDivElement>(null);
 
-  // The strip shows whole controls only: it rests on a control's left edge and its width ends on a control's right edge.
-  // The bar is then as wide as the strip plus its pinned end, to the fraction, and the stylesheet moves it there over the pour.
+  // Script measures; CSS moves. The stylesheet snaps the strip's scroll to a control's left edge and never gets a scroll
+  // position from here. This reads the strip and its controls, and sets two things: the strip's width, so it ends on a
+  // control's right edge, and which way the chevron points (data-more on the bar). The bar's own width follows its content
+  // to the fraction, and the stylesheet moves it there over the pour.
   useEffect(() => {
     const widthOf = (element: HTMLElement | null) => element?.getBoundingClientRect().width ?? 0;
     const fit = () => {
       const box = strip.current!;
       const margin = parseFloat(getComputedStyle(bar.current!.parentElement!).left);
-      const room = document.documentElement.clientWidth - 2 * margin - BORDER_PX - widthOf(pinned.current);
+      const pinnedWidth = widthOf(pinned.current);
+      const room = document.documentElement.clientWidth - 2 * margin - BORDER_PX - pinnedWidth;
       const origin = track.current!.getBoundingClientRect().left;
       const edges = [...track.current!.querySelectorAll(".editor-btn")].map((control) => {
         const { left, right } = control.getBoundingClientRect();
         return [left - origin, right - origin];
       });
       if (!edges.length) return;
-      const last = edges[edges.length - 1];
-      const lastFit = edges.find(([from]) => last[1] - from <= room)?.[0] ?? last[0];
-      const nearest = edges.reduce((best, [from]) => (Math.abs(from - box.scrollLeft) < Math.abs(best - box.scrollLeft) ? from : best), 0);
-      const start = Math.min(nearest, lastFit);
-      const end = Math.max(edges[0][1], ...edges.map(([, to]) => to).filter((to) => to - start <= room));
-      box.style.width = `${end - start}px`;
-      bar.current?.style.setProperty("--bar-width", `${end - start + widthOf(pinned.current) + BORDER_PX}px`);
-      box.scrollLeft = start;
+      const content = edges[edges.length - 1][1];
+      const fits = content <= room;
+      // The strip leaves the chevron its cell. It ends on the last control edge that fits from where it now rests.
+      const rest = box.scrollLeft;
+      const reach = room - CHEVRON_PX;
+      const ends = edges.map(([, to]) => to).filter((to) => to > rest + 1);
+      // A control wider than the strip may rest part way across it (CSS lets a snap area bigger than the strip do so).
+      // The strip then takes that control's width, and the snap carries it to the control's left edge.
+      const across = edges.find(([from, to]) => from < rest - 1 && to > rest + 1);
+      const fitted = Math.max(ends[0] - rest, ...ends.filter((to) => to - rest <= reach).map((to) => to - rest));
+      const width = fits ? content : across ? across[1] - across[0] : fitted;
+      const more = fits ? "none" : ends.some((to) => to > rest + width + 1) ? "right" : rest > 1 ? "left" : "none";
+      box.style.width = `${width}px`;
+      bar.current!.dataset.more = more;
+      bar.current!.dataset.hint = room - width >= CHEVRON_PX ? "on" : "off";
+      bar.current!.style.setProperty("--bar-width", `${(fits ? content : room) + pinnedWidth + BORDER_PX}px`);
     };
     let settle = 0;
     const onScroll = () => {
@@ -158,11 +171,13 @@ export function FloatingBar({
     watch.observe(pinned.current!);
     const scroller = strip.current!;
     scroller.addEventListener("scroll", onScroll);
+    scroller.addEventListener("scrollend", fit);
     window.addEventListener("resize", fit);
     return () => {
       clearTimeout(settle);
       watch.disconnect();
       scroller.removeEventListener("scroll", onScroll);
+      scroller.removeEventListener("scrollend", fit);
       window.removeEventListener("resize", fit);
     };
   }, []);
@@ -245,6 +260,10 @@ export function FloatingBar({
             )}
           </div>
         </div>
+        {/* A hint, not a control: which way the strip has more. It fills what the strip leaves, against the pinned end. */}
+        <span className="editor-more" aria-hidden="true">
+          <CaretGlyph />
+        </span>
         <div ref={pinned} className="editor-pinned">
           {mode === "page" ? (
             <>

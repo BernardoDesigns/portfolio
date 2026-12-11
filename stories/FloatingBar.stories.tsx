@@ -24,23 +24,67 @@ type Story = StoryObj<typeof meta>;
 const names = (canvas: { getAllByRole: (role: string) => HTMLElement[] }) =>
   canvas.getAllByRole("button").map((button) => button.getAttribute("aria-label") ?? button.textContent);
 
-// No control in the strip is partly visible: each is whole inside it or fully out of it, at rest and after a scroll to the end.
+// The strip rests by CSS snap, shows each control whole or not at all, and hints at more with a chevron cell
+// that sits flush against the pinned end. The scroll here stands in for a thumb; the component writes none.
 async function expectWholeControls(canvasElement: HTMLElement) {
-  const strip = canvasElement.querySelector<HTMLElement>(".editor-scroll")!;
+  const find = (selector: string) => canvasElement.querySelector<HTMLElement>(selector)!;
+  const [strip, bar, cell, pinned] = [".editor-scroll", ".editor-bar", ".editor-more", ".editor-pinned"].map(find);
+  const chevron = () => getComputedStyle(cell.querySelector("svg")!).display !== "none";
   const check = () => {
     const box = strip.getBoundingClientRect();
     for (const control of strip.querySelectorAll(".editor-btn")) {
       const { left, right } = control.getBoundingClientRect();
       const whole = left >= box.left - 1 && right <= box.right + 1;
-      expect(whole || right <= box.left + 1 || left >= box.right - 1).toBe(true);
+      const label = control.getAttribute("aria-label") ?? control.textContent;
+      expect(whole || right <= box.left + 1 || left >= box.right - 1, `${label} ${left}-${right} in strip ${box.left}-${box.right} (${bar.dataset.more})`).toBe(true);
     }
   };
+  // The strip, the cell and the pinned end meet with no bare bar fill between them, and the cell holds the glyph.
+  const flush = () => {
+    expect(Math.abs(strip.getBoundingClientRect().right - cell.getBoundingClientRect().left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(cell.getBoundingClientRect().right - pinned.getBoundingClientRect().left)).toBeLessThanOrEqual(1);
+    // The glyph is drawn only where the cell is wide enough for it, never squeezed.
+    if (chevron()) expect(cell.getBoundingClientRect().width).toBeGreaterThanOrEqual(24);
+    else expect(cell.getBoundingClientRect().width).toBeLessThan(32);
+  };
+  const atControlEdge = () =>
+    expect(
+      [...strip.querySelectorAll(".editor-btn")].some((c) => Math.abs(c.getBoundingClientRect().left - strip.getBoundingClientRect().left) <= 1),
+      `scrolled to ${strip.scrollLeft}, no control starts at the strip's left`,
+    ).toBe(true);
+  await waitFor(() => expect(bar.dataset.more).toBeDefined());
   await waitFor(check);
+  await expect(getComputedStyle(strip).scrollSnapType).toContain("mandatory");
+  if (bar.dataset.more === "none") {
+    await expect(chevron()).toBe(false);
+    return;
+  }
+  // At the start there is more to the right, and a right-pointing chevron says so.
+  await waitFor(() => expect(bar.dataset.more).toBe("right"));
+  await expect(chevron()).toBe(true);
+  flush();
   strip.scrollLeft = strip.scrollWidth;
-  await waitFor(check, { timeout: 2000 });
-  // Back to rest, so the picture taken after is the bar at its start.
+  await waitFor(() => expect(bar.dataset.more).toBe("left"), { timeout: 2000 });
+  await waitFor(check);
+  atControlEdge();
+  flush();
   strip.scrollLeft = 0;
-  await waitFor(check, { timeout: 2000 });
+  await waitFor(() => expect(bar.dataset.more).toBe("right"), { timeout: 2000 });
+  await waitFor(check);
+  // Focus on a control that is out of view brings it in whole, by the browser's focus scroll and the snap.
+  const controls = [...strip.querySelectorAll<HTMLElement>(".editor-btn")];
+  controls[controls.length - 1].focus();
+  await waitFor(() => {
+    const [box, last] = [strip.getBoundingClientRect(), controls[controls.length - 1].getBoundingClientRect()];
+    expect(last.left).toBeGreaterThanOrEqual(box.left - 1);
+    expect(last.right).toBeLessThanOrEqual(box.right + 1);
+  }, { timeout: 2000 });
+  await waitFor(check);
+  // Back to rest, so the picture taken after is the bar at its start.
+  controls[controls.length - 1].blur();
+  strip.scrollLeft = 0;
+  await waitFor(() => expect(bar.dataset.more).toBe("right"), { timeout: 2000 });
+  await waitFor(check);
 }
 
 // Local state, so the walk and the morph can be tried: the buttons under the bar stand in for selecting a block,

@@ -35,7 +35,7 @@ A concrete elevation poured at poster scale, where block capitals carry the load
 - A before and after divider follows the pointer with no easing, and steps on a key with no travel.
 - Scroll-linked motion maps scroll position to progress linearly, with no easing curve and no smoothing library on top of the browser's own scroll.
 - Under prefers-reduced-motion nothing travels: a slab fill is an instant color trade, the moon changes ends with no slide and no crossfade, the case study opens with its header wall already in place, and a scroll-linked sequence shows each step whole with no in-between frames.
-- Motion stack: CSS transitions and CSS animations, CSS scroll-driven animations for scroll-linked sequences, and the View Transition API for the index row's lift into the header wall, confirmed against node_modules/next/dist/docs by the build session before use, with script only reading the pointer and keys, reading the editor bar's content width, and saving the theme | checked: CSS transitions, CSS animations | partly checked: CSS scroll-driven animations (easing yes, duration no) | filmed only: the View Transition API lift, until the motion audit is shown to read it
+- Motion stack: CSS transitions and CSS animations, CSS scroll-driven animations for scroll-linked sequences, and the View Transition API for the index row's lift into the header wall, confirmed against node_modules/next/dist/docs by the build session before use, with script only reading the pointer and keys, reading the editor bar's content width and its scrolling strip, and saving the theme | checked: CSS transitions, CSS animations | partly checked: CSS scroll-driven animations (easing yes, duration no) | filmed only: the View Transition API lift, until the motion audit is shown to read it
 
 ## Motifs
 
@@ -47,14 +47,14 @@ A concrete elevation poured at poster scale, where block capitals carry the load
 
 - One floating bar at a time, fixed at the top center of the viewport: an Ink fill, Poured grey type and a 1px outline in the other token, traded in dark. It has no shadow and no grain, and it is never joined by a second bar.
 - The bar has four modes: page, text, image and block. A change of mode changes the one bar in place, its width moving in 320ms on cubic-bezier(0.7, 0, 0.2, 1), and with no movement under prefers-reduced-motion.
-- Controls sit in groups divided by 1px Poured grey rules, and in text mode each kind of mark is its own group. Where the bar is too narrow the controls scroll, and the strip always shows a control whole or not at all, with the save status, Publish or Done pinned beside it.
+- Controls sit in groups divided by 1px Poured grey rules, and in text mode each kind of mark is its own group. Where the bar is too narrow the controls scroll and snap, the strip shows a control whole or not at all, and a small chevron in a solid cell between the strip and the pinned end (the save status, Publish or Done) points the way there is more, with no fade or gradient. The chevron is a hint and not a control.
 - Publish is the only control with a full traded fill. When it is disabled it drops the fill and shows its label at 40 percent inside a 1px Poured grey outline, so no control shows a faded fill. Every other control comes forward under the pointer by trading the two colors, and a mark that is on wears a 1px Poured grey outline.
 - On the bar the focus ring is Poured grey, drawn inside the control. Where a control's fill is Poured grey it is Ink.
 - The page menu hangs under the bar in the same Ink fill and outline, and asks in words before it deletes anything.
 - A selected block wears a frame: a 2px Ink outline outside its box, a drag handle on its left edge and four corner points, each with a 1px Poured grey line outside it, so the frame reads on the Ink header wall too. It sets only width and position and never covers the block's content.
 - Chrome type is JetBrains Mono at 12px, 14px from 1024px wide, weight 400, and 700 on Publish. Every control has a 44 by 44px hit area.
 - Under 768px the bar spans the viewport less the page margin, its controls scroll sideways in a strip, and the end beside the strip stays whole at the right: Done, or in page mode the save status with its Try again button and Publish. Nothing is drawn under that end.
-- The bar's width is the one thing script does in its motion: a script reads the width of what the bar holds and hands it to the stylesheet, which moves the bar there in 320ms. CSS alone cannot move a width between two content-sized values.
+- Script measures in the bar and never moves anything. It reads the width of what the bar holds and hands it to the stylesheet, which moves the bar there in 320ms, because CSS alone cannot move a width between two content-sized values. It also reads the strip's scroll position and its controls' edges to set the strip's width so it ends on a control's edge, and to say which way the chevron points. It never sets a scroll position: the stylesheet's scroll-snap rests the strip.
 - Esc closes the top layer only and never throws page edits away.
 
 ## Never

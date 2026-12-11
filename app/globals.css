@@ -1161,17 +1161,62 @@ main > ol > li > a > span:not([class])::before {
   transition: width var(--duration-pour) var(--ease-pour);
 }
 
-/* FloatingBar sets the strip's width and rests its scroll on a control's edge, so no control is ever cut. */
+/* CSS moves the strip: it rests with a control's left edge at its left. FloatingBar only sets its width, so it ends
+   on a control's right edge, and never sets a scroll position. */
 .editor-scroll {
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
+  scroll-snap-type: x mandatory;
 }
 
 .editor-track {
   display: flex;
   align-items: center;
   width: max-content;
+}
+
+.editor-track .editor-btn {
+  scroll-snap-align: start;
+}
+
+/* Under 768 the track ends in a screen's width of bar fill, so the last control can rest at the left edge too. */
+@media (max-width: 767px) {
+  .editor-bar:not([data-more="none"]) .editor-track::after {
+    flex: none;
+    width: 100vw;
+    content: "";
+  }
+}
+
+/* The chevron cell takes the room the strip leaves, flush against the pinned end. It is a hint, so its glyph is
+   drawn only when the strip has more that way, and it is blank bar fill otherwise. */
+.editor-more {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.editor-more svg {
+  display: none;
+  width: 20px;
+  height: 20px;
+}
+
+/* data-hint is off when the cell is too narrow for the glyph: a control wider than the room beside it. */
+.editor-bar[data-more="right"]:not([data-hint="off"]) .editor-more svg,
+.editor-bar[data-more="left"]:not([data-hint="off"]) .editor-more svg {
+  display: block;
+}
+
+.editor-bar[data-more="right"] .editor-more svg {
+  transform: rotate(-90deg);
+}
+
+.editor-bar[data-more="left"] .editor-more svg {
+  transform: rotate(90deg);
 }
 
 .editor-group {
@@ -1187,7 +1232,6 @@ main > ol > li > a > span:not([class])::before {
 .editor-pinned {
   display: flex;
   flex: none;
-  margin-left: auto;
   align-items: center;
   border-left: var(--rule-divider) solid var(--ground);
 }

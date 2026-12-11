@@ -216,10 +216,22 @@ describe("floating bar", () => {
     expect(groups([])).toEqual([]);
   });
 
-  it("sizes the bar to the fraction, and rests the strip on whole controls", () => {
+  it("sizes the bar to the fraction, and lets script measure the strip but never move it", () => {
     const src = read("components/editor/FloatingBar.tsx");
     expect(src).not.toMatch(/Math\.ceil/);
-    expect(src).toMatch(/box\.scrollLeft = start/);
+    // The only scroll call is the plain scrollIntoView on opening a layer; no scrollLeft write, scrollTo or scrollBy.
+    expect(src).not.toMatch(/scrollLeft\s*(=[^=]|\+=)|scrollTo\(|scrollBy\(|scrollTo\b\s*=/);
+    expect(src.match(/scrollIntoView/g)).toHaveLength(1);
+    expect(src).toMatch(/box\.style\.width/);
+  });
+
+  it("snaps the strip in CSS, with the chevron as a hidden hint cell against the pinned end", () => {
+    expect(kitCss).toMatch(/\.editor-scroll\s*{[^}]*scroll-snap-type: x mandatory;/);
+    expect(kitCss).toMatch(/\.editor-track \.editor-btn\s*{\s*scroll-snap-align: start;/);
+    expect(kitCss).toMatch(/\.editor-more\s*{[^}]*flex: 1 1 0;/);
+    const out = bar({});
+    expect(out).toMatch(/<span class="editor-more" aria-hidden="true"><svg[^>]*>[\s\S]*?<\/svg><\/span><div class="editor-pinned"/);
+    expect(buttons(out).map((b) => b.name)).not.toContain("");
   });
 
   it("draws italic as a glyph, so the mark is not an italic letter", () => {
