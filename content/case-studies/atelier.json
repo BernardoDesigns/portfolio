@@ -1,19 +1,46 @@
 {
   "schemaVersion": 1,
   "slug": "atelier",
-  "updatedAt": "2026-12-11T12:00:00Z",
+  "updatedAt": "2026-12-11T20:23:30.995Z",
   "root": {
     "props": {
-      "title": "Atelier",
+      "title": "ATELIER IS",
       "client": "",
       "role": "",
       "year": 2026,
-      "summary": { "type": "doc", "content": [{ "type": "paragraph" }] },
-      "cover": { "src": "/media/atelier/656080243087bb8946005b98.png", "alt": "Atelier case study cover, coming soon", "width": 1600, "height": 1000 },
+      "summary": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "blockquote",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "this is a test"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "cover": {
+        "src": "/media/atelier/656080243087bb8946005b98.png",
+        "alt": "Atelier case study cover, coming soon",
+        "width": 1600,
+        "height": 1000
+      },
       "tags": [],
       "order": 2,
       "hidden": false,
-      "seo": { "title": "", "description": "", "ogImage": null }
+      "seo": {
+        "title": "",
+        "description": "",
+        "ogImage": null
+      }
     }
   },
   "content": [
@@ -21,7 +48,20 @@
       "type": "RichText",
       "props": {
         "id": "rt-coming-soon",
-        "doc": { "type": "doc", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Case study coming soon." }] }] }
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Case study coming soon."
+                }
+              ]
+            }
+          ]
+        }
       }
     }
   ],
