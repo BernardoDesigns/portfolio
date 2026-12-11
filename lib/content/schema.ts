@@ -16,7 +16,7 @@ export { SAFE_URL_PROTOCOLS, isSafeHref, isSafeUrl } from "./urls";
 export const safeUrl = z.string().refine(isSafeUrl, { error: "must be an http, https or mailto URL", abort: true });
 
 /** Media is referenced by URL, never embedded: a site path, or a URL that passes the shared rule and is https. */
-const mediaSrc = z
+export const mediaSrc = z
   .string()
   .refine((src) => isSitePath(src) || (isSafeUrl(src) && protocolOf(src) === "https:"), {
     error: "must be an https URL or a site path, never embedded data",
@@ -43,6 +43,12 @@ const required = (mode: ValidationMode) =>
 /** An optional text field that, when filled, must match a pattern. An emptied field ("") is fine. */
 const optionalPattern = (pattern: RegExp, error: string) =>
   z.string().refine((value) => value === "" || pattern.test(value), { error }).optional();
+
+/**
+ * Plain text on one line. Empty is fine, so a half-written draft always saves. Refuses every line break a paste can
+ * bring: CR, LF, VT, FF, NEL, and Unicode's line and paragraph separators (Zl, Zp).
+ */
+const oneLine = z.string().refine((value) => !/[\r\n\v\f\x85\p{Zl}\p{Zp}]/u.test(value), { error: "must be one line" });
 
 const pixels = z.number().int().positive();
 
@@ -150,6 +156,8 @@ const block = (mode: ValidationMode) => {
     }),
     def("Metrics", {
       items: z.array(z.strictObject({ value: required(mode), label: required(mode) })).min(1),
+      /** A footnote on how the numbers were measured. */
+      method: z.string().optional(),
     }),
     def("Divider", { size }),
     def("Spacer", { size }),
@@ -174,6 +182,10 @@ const caseStudy = (mode: ValidationMode) => {
           tags: z.array(z.string()),
           order: z.number().int(),
           hidden: z.boolean(),
+          /** The header's promise, in two parts so it can be set two-tone. A part may be empty, even at publish. */
+          promise: z.strictObject({ lead: oneLine, rest: oneLine }).optional(),
+          /** The line shown when the study is hovered in a list. */
+          hoverLine: oneLine.optional(),
           seo: z.strictObject({
             title: z.string(),
             description: z.string(),
