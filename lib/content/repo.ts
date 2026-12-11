@@ -5,15 +5,32 @@ import { ContentError, parseCaseStudy, type CaseStudy } from "./schema";
 /** Published case studies, read from the repo at build time. Never fetched client-side. */
 const CASE_STUDIES_DIR = path.join(process.cwd(), "content", "case-studies");
 
+/**
+ * The JSON files in content/case-studies, or in `dir` (tests only). The default reads keep a static path, so the
+ * server trace takes content/case-studies alone. A dynamic path would trace the whole project, public/ included.
+ */
+function readJsonFiles(dir?: string): [file: string, text: string][] {
+  const json = (files: string[]) => files.filter((file) => file.endsWith(".json")).sort();
+  if (dir === undefined) {
+    return json(fs.readdirSync(path.join(process.cwd(), "content", "case-studies"))).map((file) => [
+      file,
+      fs.readFileSync(path.join(process.cwd(), "content", "case-studies", file), "utf8"),
+    ]);
+  }
+  return json(fs.readdirSync(/*turbopackIgnore: true*/ dir)).map((file) => [
+    file,
+    fs.readFileSync(/*turbopackIgnore: true*/ path.join(/*turbopackIgnore: true*/ dir, file), "utf8"),
+  ]);
+}
+
 /** Every case study, hidden ones included, validated at the publish bar. Throws once, listing every bad file. */
-export function loadAllCaseStudies(dir: string = CASE_STUDIES_DIR): CaseStudy[] {
-  const files = fs.readdirSync(dir).filter((file) => file.endsWith(".json")).sort();
+export function loadAllCaseStudies(dir?: string): CaseStudy[] {
   const studies: CaseStudy[] = [];
   const problems: string[] = [];
 
-  for (const file of files) {
+  for (const [file, text] of readJsonFiles(dir)) {
     try {
-      const raw: unknown = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8"));
+      const raw: unknown = JSON.parse(text);
       const study = parseCaseStudy(raw, { mode: "publish", source: file });
       if (`${study.slug}.json` !== file) {
         throw new ContentError(`${file} slug: must match the file name (got "${study.slug}")`);
@@ -25,7 +42,7 @@ export function loadAllCaseStudies(dir: string = CASE_STUDIES_DIR): CaseStudy[] 
   }
 
   if (problems.length) {
-    throw new ContentError(`Invalid case studies in ${dir}:\n${problems.join("\n")}`);
+    throw new ContentError(`Invalid case studies in ${dir ?? CASE_STUDIES_DIR}:\n${problems.join("\n")}`);
   }
   return studies;
 }
