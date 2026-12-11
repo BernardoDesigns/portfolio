@@ -94,10 +94,16 @@
       }
     },
     {
-      "type": "Spacer",
+      "type": "Image",
       "props": {
-        "id": "missing-8c92f7c71a8edd482d05e22939625116",
-        "size": "lg"
+        "id": "img-8c92f7c7",
+        "image": {
+          "src": "/media/gridspace-sift/d59a0cd6905986bcf51b7ab0.png",
+          "alt": "The legacy speech analytics tool: a dense table of keyword matches, a node graph and a bar chart",
+          "width": 862,
+          "height": 444
+        },
+        "size": "inline"
       }
     },
     {
@@ -380,10 +386,16 @@
       }
     },
     {
-      "type": "Spacer",
+      "type": "Image",
       "props": {
-        "id": "missing-10440b3e6cbab5b77ba39473a997402e",
-        "size": "lg"
+        "id": "img-10440b3e",
+        "image": {
+          "src": "/media/gridspace-sift/8ad80d1ac1928038c5ed0d74.png",
+          "alt": "A live call card tagged Very Negative showing agent Oscar Lewis and a member quote about calling for the third time about a billing issue",
+          "width": 927,
+          "height": 493
+        },
+        "size": "inline"
       }
     },
     {

@@ -44,6 +44,19 @@
   },
   "content": [
     {
+      "type": "Image",
+      "props": {
+        "id": "img-384b246e",
+        "image": {
+          "src": "/media/casetext-ai-research/27d73ae8a9e14b1f586c924a.webp",
+          "alt": "Reading glasses on papers beside a laptop and coffee mug at a desk overlooking a city",
+          "width": 1920,
+          "height": 1277
+        },
+        "size": "full"
+      }
+    },
+    {
       "type": "RichText",
       "props": {
         "id": "rt-1",
@@ -116,6 +129,19 @@
             }
           ]
         }
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-a664efba",
+        "image": {
+          "src": "/media/casetext-ai-research/9285c71ce1da7a5eb13c494f.webp",
+          "alt": "Three evenly spaced competitor screens: Westlaw and LexisNexis CaseMap on top, the Lexis jurisdiction filter below",
+          "width": 2208,
+          "height": 1553
+        },
+        "size": "wide"
       }
     },
     {
@@ -354,6 +380,19 @@
       }
     },
     {
+      "type": "Image",
+      "props": {
+        "id": "img-51db73ae",
+        "image": {
+          "src": "/media/casetext-ai-research/c455c9662ab6d306f90141ed.webp",
+          "alt": "CARA upload screen reading Hi, meet CARA, with a drag a brief here drop zone",
+          "width": 2000,
+          "height": 1158
+        },
+        "size": "wide"
+      }
+    },
+    {
       "type": "RichText",
       "props": {
         "id": "rt-5",
@@ -392,11 +431,37 @@
       }
     },
     {
+      "type": "Image",
+      "props": {
+        "id": "img-9487cbc1",
+        "image": {
+          "src": "/media/casetext-ai-research/0060946cebd00f69ef15cd0c.webp",
+          "alt": "CARA results with the filter side panel open",
+          "width": 2000,
+          "height": 1172
+        },
+        "size": "wide"
+      }
+    },
+    {
       "type": "SectionHeading",
       "props": {
         "id": "sh-5",
         "title": "Find the needle in the haystack",
         "eyebrow": "Understanding"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-7c2968f8",
+        "image": {
+          "src": "/media/casetext-ai-research/5e3b5375a16666d6d3b06672.webp",
+          "alt": "A Casetext case page with the CARA results bar showing case 3 of 117 with previous and next controls, summaries from subsequent cases, and insights and citing cases in the side panel",
+          "width": 2000,
+          "height": 1250
+        },
+        "size": "wide"
       }
     },
     {
@@ -700,6 +765,19 @@
         "id": "sh-11",
         "title": "The technology behind CoCounsel",
         "eyebrow": "The outcome"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-07fdd5a2",
+        "image": {
+          "src": "/media/casetext-ai-research/82efa5c9f6e47eb53c465a88.webp",
+          "alt": "CoCounsel reviewing a litigation complaint, with a task plan and chat on the left and a cited accuracy review document on the right",
+          "width": 1280,
+          "height": 720
+        },
+        "size": "inline"
       }
     },
     {
