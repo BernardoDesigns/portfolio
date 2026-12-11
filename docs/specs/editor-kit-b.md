@@ -2,14 +2,16 @@
 
 ## Goal
 
-Bernardo edits a case study on the page itself, with one floating bar that changes with what is selected. S9 ships the presentational kit in `components/editor/` in three PRs. This one, the third, ships the selected block's frame with its resize points and drag handle, the add line and block picker, and the settings popover, with a story for every state and one whole page in edit mode.
+Bernardo edits a case study on the page itself, with one floating bar that changes with what is selected. S9 ships the presentational kit in `components/editor/` in four PRs. This one, the fourth, ships the selected block's frame with its resize points and drag handle, the add line and block picker, and the settings popover, with a story for every state and one whole page in edit mode.
 
 Core task: Make the first picture span the full width, then say you are finished with it.
 Core task done when: "Unpublished changes"
 
 The walk runs on the "whole page in edit mode" story, which holds local state.
 
-The three specs: `docs/specs/editor-kit-a1.md` (key helpers and SignInDialog), `docs/specs/editor-kit-a2.md` (FloatingBar and PageMenu), `docs/specs/editor-kit-b.md` (this one). The criteria were agreed once as one list of 47 and keep their numbers and wording in all three files, so the numbers here have gaps.
+The four specs: `docs/specs/editor-kit-a1.md` (key helpers and SignInDialog), `docs/specs/editor-kit-a2.md` (FloatingBar), `docs/specs/editor-kit-a3.md` (PageMenu) and `docs/specs/editor-kit-b.md` (this one). The criteria were agreed once as one list of 47 and keep their numbers and wording in all four files, so the numbers here have gaps.
+
+This PR builds on A1, A2 and A3. It targets main once they are merged, and until then it stacks on the last of them that is not.
 
 Source of truth: `docs/direction.md` for every value, and the sketches `4-image-tools.png` and `5-add-block-settings.png` in `~/LocalDev/plans/portfolio-editor-sketches/` for layout and behavior only. Where the two disagree the direction wins: no third grey, no Archivo in chrome. Yellow notes in the sketches are commentary, not UI.
 
@@ -100,8 +102,8 @@ Criterion 42 is read for this PR's pieces. The bar over the header wall landed w
 
 ## Motion to cover
 
-- resize-drag | state: block resizing | starts: drag the right corner point
-- resize-key | state: block resizing | starts: press ArrowLeft on the right corner point
+- resize-drag | state: block resizing | starts: drag the right corner point | not filmable: the render harness films no Storybook target
+- resize-key | state: block resizing | starts: press ArrowLeft on the right corner point | not filmable: the render harness films no Storybook target
 
 ## Visual baseline
 
@@ -149,11 +151,11 @@ Quality gates, by ID and name (see `quality.md`):
 - G8 Readability
 - G9 PR hygiene | exception: nothing is on production until launch, only previews, so no flag is needed
 - G10 Taste
-- G11 Motion
+- G11 Motion | exception: tokens, reduced-motion, layout-shift and load-budget are not checked for resize-drag and resize-key, because the render harness films no Storybook target; a story play function checks that each step lands the outline on a seam with no transition, and the films are owed on /edit
 
 G9: about 290 source lines (290 x 1.0). Stop and ask past 350.
 
-The factor 1.0 is this project's own, from S3. The estimate is BlockFrame 130, BlockPicker 80, SettingsPopover 40, AddBlockLine 25, glyphs 15. PR A came in 24 percent over its estimate, so this one is watched: past 350 the Builder stops and proposes a split with BlockFrame first.
+The factor 1.0 is this project's own, from S3. The estimate is BlockFrame 130, BlockPicker 80, SettingsPopover 40, AddBlockLine 25, glyphs 15. PR A came in 24 percent over its estimate, so this one is watched: past 350 the Builder stops and proposes a split with BlockFrame first. The spec files arrive through main and do not count here.
 
 Hand checks:
 
