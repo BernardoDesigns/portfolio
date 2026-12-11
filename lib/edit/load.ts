@@ -10,13 +10,29 @@ async function signedIn() {
   if (!(await editorSession())) redirect("/edit/sign-in");
 }
 
-/** Every case study the editor can open: published ones, and drafts that were never published. */
-export async function listForEditing(stores?: Stores): Promise<{ slug: string; draft: boolean }[]> {
+export type Listed = { slug: string; title: string; hidden: boolean; status: "Draft" | "Unpublished changes" | "Published" };
+
+/**
+ * Every case study the editor can open, as the editor would open it: title and hidden from the draft if there is one.
+ * Draft: never published.
+ */
+export async function listForEditing(stores?: Stores): Promise<Listed[]> {
   await signedIn();
   const { drafts, published } = stores ?? getStores();
   const [slugs, withDraft] = await Promise.all([published.list(), drafts.list()]);
+  const live = new Set(slugs);
   const drafted = new Set(withDraft.map((d) => d.slug));
-  return [...new Set([...slugs, ...drafted])].sort().map((slug) => ({ slug, draft: drafted.has(slug) }));
+  const all = [...new Set([...slugs, ...drafted])].sort();
+  return Promise.all(
+    all.map(async (slug) => {
+      // A file that can't be read (or storage that doesn't answer) lists by its slug, unlabelled: the list is how
+      // you'd reach it, and nothing says it's hidden.
+      const draft = drafted.has(slug) ? await drafts.load(slug).catch(() => null) : null;
+      const doc = draft?.doc ?? (live.has(slug) ? (await published.read(slug).catch(() => null))?.doc : undefined);
+      const status = !live.has(slug) ? "Draft" : drafted.has(slug) ? "Unpublished changes" : "Published";
+      return { slug, title: doc?.root.props.title || slug, hidden: doc?.root.props.hidden ?? false, status } as const;
+    }),
+  );
 }
 
 /**

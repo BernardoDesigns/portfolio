@@ -50,6 +50,14 @@ export function blobMediaStore(): MediaStore {
       if (!found || found.statusCode !== 200) return null;
       return Buffer.from(await new Response(found.stream).arrayBuffer());
     },
+    async clear(slug) {
+      let cursor: string | undefined;
+      do {
+        const page = await list({ prefix: `media/${checkSlug(slug)}/`, cursor });
+        if (page.blobs.length) await del(page.blobs.map((blob) => blob.pathname));
+        cursor = page.hasMore ? page.cursor : undefined;
+      } while (cursor);
+    },
   };
 }
 

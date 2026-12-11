@@ -3,6 +3,7 @@ import {
   checkCommit,
   checkSlug,
   gitBlobSha,
+  mediaKey,
   MissingMediaError,
   parsePublished,
   PublishConflictError,
@@ -33,6 +34,33 @@ type FileEntry = { type?: string; encoding?: string; content?: string; sha?: str
 export function githubPublishedStore(config: GitHubConfig, fetcher: typeof fetch = fetch): PublishedStore {
   const api = calls(config, config.token, fetcher);
   const contents = <T>(path: string, ref: string = config.branch) => api<T>(`contents/${path}?ref=${encodeURIComponent(ref)}`);
+  type Calls = ReturnType<typeof calls>;
+  const mediaAt = async (gh: Calls, slug: string, head: string) => (await gh<FileEntry[]>(`contents/public/media/${slug}?ref=${head}`)) ?? [];
+
+  /**
+   * One commit on the branch under one fresh token: files(head) checks and lists the tree entries against that head,
+   * then the ref moves only as a fast-forward. If main moved meanwhile, it tries again from the new head.
+   */
+  async function land(message: string, files: (gh: Calls, head: string) => Promise<object[]>): Promise<string> {
+    const token = await config.token(true);
+    const gh = calls(config, async () => token, fetcher);
+    for (let attempt = 1; ; attempt++) {
+      const ref = await gh<{ object: { sha: string } }>(`git/ref/heads/${config.branch}`);
+      if (!ref) throw new Error(`GitHub: no branch ${config.branch} on ${config.owner}/${config.repo}`);
+      const head = ref.object.sha;
+      const tree = await files(gh, head);
+      const baseTree = (await gh<{ tree: { sha: string } }>(`git/commits/${head}`))!.tree.sha;
+      const made = await gh<{ sha: string }>("git/trees", { method: "POST", body: { base_tree: baseTree, tree } });
+      const commit = await gh<{ sha: string }>("git/commits", { method: "POST", body: { message, tree: made!.sha, parents: [head] } });
+      try {
+        await gh(`git/refs/heads/${config.branch}`, { method: "PATCH", body: { sha: commit!.sha, force: false } });
+        return commit!.sha;
+      } catch (error) {
+        // 422 (or 409): not a fast-forward, main moved. Anything else, or out of tries, is a real failure.
+        if (!(error instanceof GitHubError && [409, 422].includes(error.status)) || attempt === ATTEMPTS) throw error;
+      }
+    }
+  }
 
   return {
     async read(slug) {
@@ -55,39 +83,44 @@ export function githubPublishedStore(config: GitHubConfig, fetcher: typeof fetch
     async commit(commit) {
       const body = checkCommit(commit);
       const { slug, expect, media, readMedia } = commit;
-      // One fresh token for the whole publish.
-      const token = await config.token(true);
-      const gh = calls(config, async () => token, fetcher);
       const blobs = new Map<string, string>(); // media blob shas, kept across tries
-      for (let attempt = 1; ; attempt++) {
-        const ref = await gh<{ object: { sha: string } }>(`git/ref/heads/${config.branch}`);
-        if (!ref) throw new Error(`GitHub: no branch ${config.branch} on ${config.owner}/${config.repo}`);
-        const head = ref.object.sha;
-        // The check and the write share this head: if main moves after it, the ref update below fails and we re-check.
+      const made = await land(`publish: ${slug}`, async (gh, head) => {
+        // The check and the write share this head: if main moves after it, the ref update fails and we re-check.
         const current = await gh<FileEntry>(`contents/${DIR}/${slug}.json?ref=${head}`);
         if (expect !== "any" && (current?.sha ?? null) !== expect) throw new PublishConflictError(slug);
-        const published = new Set(((await gh<FileEntry[]>(`contents/public/media/${slug}?ref=${head}`)) ?? []).map((f) => f.name));
+        const published = new Set((await mediaAt(gh, slug, head)).map((f) => f.name));
         for (const name of media.filter((n) => !published.has(n) && !blobs.has(n))) {
           const bytes = await readMedia(name);
           if (!bytes) throw new MissingMediaError(slug, name);
           const blob = await gh<{ sha: string }>("git/blobs", { method: "POST", body: { content: bytes.toString("base64"), encoding: "base64" } });
           blobs.set(name, blob!.sha);
         }
-        const files = [
+        return [
           { path: `${DIR}/${slug}.json`, mode: "100644", type: "blob", content: body },
           ...media.filter((n) => !published.has(n)).map((n) => ({ path: `public/media/${slug}/${n}`, mode: "100644", type: "blob", sha: blobs.get(n) })),
         ];
-        const baseTree = (await gh<{ tree: { sha: string } }>(`git/commits/${head}`))!.tree.sha;
-        const tree = await gh<{ sha: string }>("git/trees", { method: "POST", body: { base_tree: baseTree, tree: files } });
-        const made = await gh<{ sha: string }>("git/commits", { method: "POST", body: { message: `publish: ${slug}`, tree: tree!.sha, parents: [head] } });
-        try {
-          await gh(`git/refs/heads/${config.branch}`, { method: "PATCH", body: { sha: made!.sha, force: false } });
-          return { sha: gitBlobSha(Buffer.from(body)), commit: made!.sha };
-        } catch (error) {
-          // 422 (or 409): not a fast-forward, main moved. Anything else, or out of tries, is a real failure.
-          if (!(error instanceof GitHubError && [409, 422].includes(error.status)) || attempt === ATTEMPTS) throw error;
-        }
-      }
+      });
+      return { sha: gitBlobSha(Buffer.from(body)), commit: made };
+    },
+    async remove(slug, expect) {
+      checkSlug(slug);
+      const commit = await land(`delete: ${slug}`, async (gh, head) => {
+        const current = await gh<FileEntry>(`contents/${DIR}/${slug}.json?ref=${head}`);
+        if (current?.sha !== expect) throw new PublishConflictError(slug);
+        // A null sha deletes the path from the tree.
+        const gone = (path: string) => ({ path, mode: "100644", type: "blob", sha: null });
+        return [gone(`${DIR}/${slug}.json`), ...(await mediaAt(gh, slug, head)).map((f) => gone(`public/media/${slug}/${f.name}`))];
+      });
+      return { commit };
+    },
+    async readMedia(slug, name) {
+      const path = `public/media/${mediaKey(slug, name)}`;
+      const file = await contents<FileEntry>(path);
+      if (!file?.sha) return null;
+      if (file.encoding === "base64" && file.content) return Buffer.from(file.content, "base64");
+      // Over 1 MB the contents API leaves the bytes out; the blob API has them.
+      const blob = await api<{ content: string }>(`git/blobs/${file.sha}`);
+      return blob ? Buffer.from(blob.content, "base64") : null;
     },
     /**
      * Vercel's GitHub integration posts a "Vercel" commit status for each deployment: pending while it builds, then

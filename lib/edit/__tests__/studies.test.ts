@@ -1,0 +1,149 @@
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { getPublicCaseStudy } from "../../content/repo";
+import { slugify, uniqueSlug } from "../slugs";
+
+const cookie = vi.hoisted(() => ({ value: undefined as string | undefined }));
+vi.mock("next/cache", () => ({ io: async () => {}, cacheLife: () => {} }));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: () => (cookie.value ? { value: cookie.value } : undefined) }),
+}));
+const { createStudy, duplicateStudy, deleteStudy } = await import("../studies");
+const { issueSession } = await import("../../auth/tokens");
+const { getStores, serialize } = await import("../../stores");
+
+const SLUG = "test-notes";
+const IMAGE = `${"c".repeat(24)}.webp`;
+const study = () => {
+  const doc = structuredClone({ ...getPublicCaseStudy("sample-field-notes")!, slug: SLUG });
+  doc.root.props.cover = { ...doc.root.props.cover, src: `/media/${SLUG}/${IMAGE}` };
+  return doc;
+};
+let dirs: Record<"published" | "publicMedia", string>;
+const exists = (file: string) => fs.access(file).then(() => true, () => false);
+
+beforeEach(async () => {
+  vi.stubEnv("EDIT_SESSION_SECRET", "k".repeat(32));
+  vi.stubEnv("STORE", "fs");
+  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "edit-studies-"));
+  dirs = { published: path.join(tmp, "published"), publicMedia: path.join(tmp, "public-media") };
+  vi.stubEnv("STORE_FS_DRAFTS_DIR", path.join(tmp, "drafts"));
+  vi.stubEnv("STORE_FS_MEDIA_DIR", path.join(tmp, "media"));
+  vi.stubEnv("STORE_FS_PUBLISHED_DIR", dirs.published);
+  vi.stubEnv("STORE_FS_PUBLIC_MEDIA_DIR", dirs.publicMedia);
+  await fs.cp(path.join(import.meta.dirname, "../../../content/case-studies"), dirs.published, { recursive: true });
+  cookie.value = issueSession();
+});
+
+/** Publishes test-notes with its image in public/media, as a real publish leaves it. */
+async function publishTestNotes() {
+  await fs.writeFile(path.join(dirs.published, `${SLUG}.json`), serialize(study()));
+  await fs.mkdir(path.join(dirs.publicMedia, SLUG), { recursive: true });
+  await fs.writeFile(path.join(dirs.publicMedia, SLUG, IMAGE), "published image");
+  return (await getStores().published.read(SLUG))!.sha;
+}
+
+describe("slugs", () => {
+  it("makes lowercase hyphenated words from a title, accents dropped", () => {
+    expect(slugify("  Café Menus: A Redesign!  ")).toBe("cafe-menus-a-redesign");
+    expect(slugify("¿?")).toBe("case-study");
+    expect(slugify("a".repeat(70))).toHaveLength(60);
+  });
+
+  it("numbers past a taken slug, and never takes a reserved one", () => {
+    expect(uniqueSlug("notes", ["notes", "notes-2"])).toBe("notes-3");
+    expect(uniqueSlug("new", [])).toBe("new-2");
+    expect(uniqueSlug("sample-field-notes", [])).toBe("sample-field-notes-2");
+  });
+});
+
+describe("createStudy", () => {
+  it("makes a hidden draft from the title, under a free slug, and opens it", async () => {
+    expect(await createStudy("   ")).toEqual({ ok: false, error: "Give it a title first." });
+    await publishTestNotes();
+    expect(await createStudy("Test Notes")).toEqual({ ok: true, to: "/edit/work/test-notes-2" });
+    const { doc } = (await getStores().drafts.load("test-notes-2"))!;
+    expect(doc.root.props).toMatchObject({ title: "Test Notes", hidden: true });
+    expect(doc.content).toHaveLength(1);
+    expect(await getStores().published.read("test-notes-2")).toBeNull();
+  });
+
+  it("refuses without a session", async () => {
+    cookie.value = undefined;
+    await expect(createStudy("Nope")).rejects.toThrow("Unauthorized");
+  });
+});
+
+describe("duplicateStudy", () => {
+  it("copies the draft to <slug>-copy as a hidden draft, with its images under the new slug", async () => {
+    const { drafts, media } = getStores();
+    await drafts.save(SLUG, { ...study(), baseSha: "a".repeat(40) });
+    await media.put(SLUG, IMAGE, Buffer.from("draft image"));
+    expect(await duplicateStudy(SLUG)).toEqual({ ok: true, to: `/edit/work/${SLUG}-copy` });
+    const { doc } = (await drafts.load(`${SLUG}-copy`))!;
+    expect(doc.root.props).toMatchObject({ title: `Copy of ${study().root.props.title}`, hidden: true });
+    expect(doc.root.props.cover.src).toBe(`/media/${SLUG}-copy/${IMAGE}`);
+    expect(doc.baseSha).toBeUndefined();
+    expect(String(await media.get(`${SLUG}-copy`, IMAGE))).toBe("draft image");
+    // Again: the next number. Nothing is published.
+    expect(await duplicateStudy(SLUG)).toEqual({ ok: true, to: `/edit/work/${SLUG}-copy-2` });
+    expect(await getStores().published.list()).not.toContain(`${SLUG}-copy`);
+  });
+
+  it("copies the published page when there's no draft, its images from public/media", async () => {
+    await publishTestNotes();
+    expect(await duplicateStudy(SLUG)).toMatchObject({ ok: true });
+    expect(String(await getStores().media.get(`${SLUG}-copy`, IMAGE))).toBe("published image");
+  });
+
+  it("copies nothing when an image can't be read", async () => {
+    await getStores().drafts.save(SLUG, study());
+    expect(await duplicateStudy(SLUG)).toEqual({ ok: false, error: `Couldn't copy the image /media/${SLUG}/${IMAGE}, so nothing was copied.` });
+    expect(await getStores().drafts.load(`${SLUG}-copy`)).toBeNull();
+  });
+});
+
+describe("deleteStudy", () => {
+  it("deletes a never-published study's draft and its uploads", async () => {
+    const { drafts, media } = getStores();
+    await drafts.save(SLUG, study());
+    await media.put(SLUG, IMAGE, Buffer.from("draft image"));
+    expect(await deleteStudy(SLUG, null)).toEqual({ ok: true, to: "/edit" });
+    expect(await drafts.load(SLUG)).toBeNull();
+    expect(await media.get(SLUG, IMAGE)).toBeNull();
+  });
+
+  it("removes a published study's file and public media, then its draft", async () => {
+    const sha = await publishTestNotes();
+    await getStores().drafts.save(SLUG, { ...study(), baseSha: sha });
+    expect(await deleteStudy(SLUG, sha)).toEqual({ ok: true, to: "/edit" });
+    expect(await getStores().published.read(SLUG)).toBeNull();
+    expect(await exists(path.join(dirs.publicMedia, SLUG))).toBe(false);
+    expect(await getStores().drafts.load(SLUG)).toBeNull();
+  });
+
+  it("answers changed on a stale sha, leaving everything in place, until the person deletes anyway", async () => {
+    await publishTestNotes();
+    await getStores().drafts.save(SLUG, study());
+    expect(await deleteStudy(SLUG, "b".repeat(40))).toEqual({ ok: false, changed: true });
+    expect(await getStores().published.read(SLUG)).not.toBeNull();
+    expect(await getStores().drafts.load(SLUG)).not.toBeNull();
+    expect(await deleteStudy(SLUG, "b".repeat(40), true)).toEqual({ ok: true, to: "/edit" });
+    expect(await getStores().published.read(SLUG)).toBeNull();
+  });
+
+  it("answers in words when the published file can't be read", async () => {
+    await fs.writeFile(path.join(dirs.published, `${SLUG}.json`), "{ not json");
+    expect(await deleteStudy(SLUG, null)).toMatchObject({ ok: false, error: expect.stringContaining("can't be read") });
+  });
+
+  it("never deletes a sample the tests read, though its copy is an ordinary study", async () => {
+    const sample = (await getStores().published.read("sample-field-notes"))!;
+    expect(await deleteStudy("sample-field-notes", sample.sha)).toMatchObject({ ok: false, error: expect.stringContaining("tests read them") });
+    expect(await getStores().published.read("sample-field-notes")).not.toBeNull();
+    expect(await duplicateStudy("sample-field-notes")).toEqual({ ok: true, to: "/edit/work/sample-field-notes-copy" });
+    expect(await deleteStudy("sample-field-notes-copy", null)).toEqual({ ok: true, to: "/edit" });
+  });
+});
