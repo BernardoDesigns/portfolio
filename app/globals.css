@@ -1368,3 +1368,301 @@ main > ol > li > a > span:not([class])::before {
     transition: none;
   }
 }
+
+/* ==== Editor kit: block frame, add line, block picker and settings popover ====
+   The same two colors. Nothing here moves: the frame steps from seam to seam and the add line shows with no fade. */
+
+/* The wrapper around a block. A block set to columns takes that width and starts on that seam from 768, and never gets a height.
+   Under 768 it is full width. Either way it fills them, whatever preset width it came with. */
+.editor-block {
+  position: relative;
+  display: flow-root;
+}
+
+.editor-block[data-span] > :first-child {
+  max-width: none;
+}
+
+/* A divider's room above and below replaces the block gap, through margins that go negative where the gap is bigger. The wrapper
+   holds the box that sits in the stack, so it takes those margins and the rule keeps none: the page lays out as it did. */
+.editor-block:has(> .divider-sm) {
+  margin-block: calc(24px - var(--block-gap));
+}
+
+.editor-block:has(> .divider-md) {
+  margin-block: calc(48px - var(--block-gap));
+}
+
+.editor-block:has(> .divider-lg) {
+  margin-block: calc(96px - var(--block-gap));
+}
+
+.editor-block > .divider {
+  margin-block: 0;
+}
+
+@media (min-width: 768px) {
+  .editor-block[data-span] {
+    width: calc(100% * var(--frame-span) / 12);
+    margin-left: calc(100% * (var(--frame-start) - 1) / 12);
+  }
+}
+
+/* The frame lies over the block's own box: its 2px outline sits outside it, with a 1px Poured grey line outside that, so it
+   reads on the page ground and on the Ink header wall. It takes no clicks; its handle and points do. */
+.editor-frame {
+  position: absolute;
+  box-sizing: content-box;
+  margin: calc(var(--rule-outline) * -1);
+  border: var(--rule-outline) solid var(--fg);
+  outline: var(--rule-divider) solid var(--ground);
+  pointer-events: none;
+}
+
+/* Each control keeps a 44 by 44px hit area. What shows is drawn beside the box, outside the block. */
+.editor-handle,
+.editor-point {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ground);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+/* The handle: an Ink tab, 24 by 36px, in the gutter left of the block edge, with its dots in Poured grey. */
+.editor-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  top: calc(50% - 22px);
+  right: calc(100% - 7px);
+  cursor: grab;
+}
+
+.editor-handle:active {
+  cursor: grabbing;
+}
+
+.editor-handle::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 10px;
+  width: 24px;
+  height: 36px;
+  background: var(--fg);
+  outline: var(--rule-divider) solid var(--ground);
+}
+
+.editor-handle svg {
+  position: relative;
+  width: 20px;
+  height: 20px;
+}
+
+/* A point is a 12px square just outside its corner. Its hit area is centered on it. */
+.editor-point {
+  cursor: ew-resize;
+}
+
+.editor-point::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: var(--fg);
+  outline: var(--rule-divider) solid var(--ground);
+}
+
+.editor-point[data-corner^="t"] {
+  bottom: calc(100% - 16px);
+}
+
+.editor-point[data-corner^="b"] {
+  top: calc(100% - 16px);
+}
+
+.editor-point[data-corner$="l"] {
+  right: calc(100% - 16px);
+}
+
+.editor-point[data-corner$="r"] {
+  left: calc(100% - 16px);
+}
+
+.editor-point[data-corner^="t"]::after {
+  bottom: 16px;
+}
+
+.editor-point[data-corner^="b"]::after {
+  top: 16px;
+}
+
+.editor-point[data-corner$="l"]::after {
+  right: 16px;
+}
+
+.editor-point[data-corner$="r"]::after {
+  left: 16px;
+}
+
+/* The add line lies over the gap under a block and takes no room in the layout. Its line and "+" show on pointer hover of the
+   gap and on keyboard focus of the "+", or while its picker is open or a block is dragged to it: shown, never faded. */
+.editor-add {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--block-gap);
+}
+
+.editor-add::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - var(--rule-outline) / 2);
+  right: 0;
+  left: 0;
+  border-top: var(--rule-outline) solid var(--fg);
+}
+
+.editor-add::before,
+.editor-add-btn {
+  opacity: 0;
+}
+
+.editor-add:is(:hover, :focus-within, [data-open], [data-drop])::before,
+.editor-add:is(:hover, :focus-within, [data-open]) .editor-add-btn {
+  opacity: 1;
+}
+
+.editor-add-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: var(--fg);
+  color: var(--ground);
+  outline: var(--rule-divider) solid var(--ground);
+  cursor: pointer;
+}
+
+.editor-add-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* The picker hangs under the "+", centered on it. */
+.editor-picker,
+.editor-popover {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.editor-picker {
+  top: calc(50% + 30px);
+  right: auto;
+  left: 50%;
+  width: 280px;
+  margin-left: -140px;
+}
+
+.editor-picker ul {
+  margin-top: 0.25rem;
+}
+
+.editor-picker li {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  cursor: pointer;
+}
+
+.editor-picker li[aria-selected="true"] {
+  background: var(--ground);
+  color: var(--fg);
+}
+
+.editor-empty {
+  padding: 0 0.75rem;
+}
+
+.editor-empty:not(:empty) {
+  padding-block: 0.75rem;
+}
+
+.editor-picker input,
+.editor-popover input:not([type="checkbox"]) {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: var(--rule-divider) solid var(--ground);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.editor-picker input::placeholder {
+  color: inherit;
+  opacity: 1;
+}
+
+.editor-picker input {
+  border-width: 0 0 var(--rule-divider);
+}
+
+/* The popover hangs under the bar in the bar's slot, with its title above its fields. */
+.editor-popover {
+  display: grid;
+  gap: 0.5rem;
+  width: 360px;
+  padding: 1rem;
+}
+
+.editor-popover h2 {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.editor-popover label {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.editor-popover label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.editor-popover input[type="checkbox"] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: var(--rule-divider) solid var(--ground);
+  background: transparent;
+  appearance: none;
+}
+
+.editor-popover input[type="checkbox"]:checked {
+  background: var(--ground);
+}
+
+/* Checked, the box is Poured grey, so its ring is Ink. */
+.editor-popover input[type="checkbox"]:checked:focus-visible {
+  outline-color: var(--fg);
+}

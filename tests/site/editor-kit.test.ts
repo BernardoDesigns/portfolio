@@ -5,7 +5,11 @@ import { act, createElement, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { AddBlockLine } from "../../components/editor/AddBlockLine";
+import { BlockFrame } from "../../components/editor/BlockFrame";
+import { BlockPicker } from "../../components/editor/BlockPicker";
 import { FloatingBar } from "../../components/editor/FloatingBar";
+import { SettingsPopover } from "../../components/editor/SettingsPopover";
 import { PageMenu } from "../../components/editor/PageMenu";
 import { SignInDialog } from "../../components/editor/SignInDialog";
 import { onEscape } from "../../components/editor/keys";
@@ -62,9 +66,12 @@ describe("kit rules", () => {
     expect(kitCss).toMatch(/\.editor-btn\s*{[^}]*min-width: 44px;[^}]*min-height: 44px;/);
     expect(kitCss).toMatch(/\.editor-dialog input\s*{[^}]*min-height: 44px;/);
     expect(kitCss).toMatch(/\.editor-save\s*{[^}]*min-height: 44px;/);
-    // The only outline rules are on the bar, where the global ring would be Ink on Ink.
-    const outlines = kitCss.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]*{[^}]*outline[^}]*}/g)!;
-    for (const rule of outlines) expect(rule).toMatch(/^\s*\.editor-surface /);
+    // The only outline rules are on the bar, where the global ring would be Ink on Ink, and the 1px --ground lines the block
+    // frame, its handle, its points and the add button draw outside themselves, and the checked box's Ink ring.
+    const outlines = kitCss.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]*{[^}]*(?<![-\w])outline[^}]*}/g)!;
+    const own = /^\s*(\.editor-surface |\.editor-frame \{|\.editor-handle::before \{|\.editor-point::after \{|\.editor-add-btn \{|\.editor-popover input\[type="checkbox"\]:checked:focus-visible \{)/;
+    for (const rule of outlines) expect(rule).toMatch(own);
+    for (const rule of outlines.filter((r) => !/^\s*\.editor-surface |checkbox/.test(r))) expect(rule).toMatch(/outline: var\(--rule-divider\) solid var\(--ground\);/);
     expect(kitCss).toMatch(/\.editor-surface :focus-visible\s*{[^}]*outline-color: var\(--ground\);[^}]*outline-offset: calc\(var\(--rule-outline\) \* -1\);/);
     expect(kitCss).not.toMatch(/font-style/);
   });
@@ -503,6 +510,401 @@ describe("page menu in the floating bar, in a DOM", () => {
     act(() => root.unmount());
     box.remove();
     vi.unstubAllGlobals();
+  });
+});
+
+// A component that needs children, made the way JSX does: the children as arguments after the props.
+const withKids = (component: unknown, props: object, ...kids: unknown[]) => createElement(component as never, props, ...(kids as never[]));
+const TYPES = ["Section heading", "Text", "Image", "Gallery", "Video", "Before / after", "Divider", "Quote", "Metrics", "Spacer"];
+const frameCss = css.slice(css.indexOf("/* ==== Editor kit: block frame"));
+
+// Mounts a tree in the document and gives back the box, the way to find things, and a key and a pointer to send at the focused
+// element. A key is dispatched on the focused element, so what React and the component do with it is what a browser would send.
+function mountTree(tree: () => ReturnType<typeof createElement>) {
+  const box = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(box);
+  act(() => root.render(tree()));
+  const press = (key: string, shiftKey = false) => {
+    let free = true;
+    act(() => {
+      free = document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true }));
+    });
+    return free;
+  };
+  const button = (name: string) => [...box.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") ?? b.textContent) === name)!;
+  const unmount = () => {
+    act(() => root.unmount());
+    box.remove();
+  };
+  return { box, press, button, unmount };
+}
+
+// A controlled text field's value is set through the native setter, so React sees the change as it does from the keyboard.
+function typeInto(input: HTMLInputElement, value: string) {
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+
+describe("add line", () => {
+  const line = (props: Partial<Parameters<typeof AddBlockLine>[0]> = {}) => renderToStaticMarkup(createElement(AddBlockLine, { onAdd: noop, ...props }));
+
+  it("draws a line with an Add block button, and says whether its picker is open", () => {
+    expect(line()).toMatch(/^<div class="editor-add"><button type="button" class="editor-add-btn" aria-label="Add block" aria-haspopup="dialog" aria-expanded="false"><svg/);
+    expect(line({ open: true })).toMatch(/data-open="true"[\s\S]*aria-expanded="true"/);
+  });
+
+  it("draws the line alone, with no button, as a drop target", () => {
+    const out = line({ dropTarget: true });
+    expect(out).toBe('<div class="editor-add" data-drop="true"></div>');
+  });
+
+  it("lies over the gap without taking room, and shows with no fade and no travel", () => {
+    expect(frameCss).toMatch(/\.editor-add\s*{[^}]*position: absolute;[^}]*top: 100%;/);
+    expect(frameCss).toMatch(/\.editor-add:is\(:hover, :focus-within, \[data-open\], \[data-drop\]\)::before/);
+    expect(frameCss.replace(/\/\*[\s\S]*?\*\//g, "")).not.toMatch(/transition|animation|translate|(^|[^-])transform:/);
+  });
+});
+
+describe("block picker in a DOM", () => {
+  function mount() {
+    const [onPick, onClose] = [vi.fn(), vi.fn()];
+    function Host() {
+      const [open, setOpen] = useState(false);
+      const close = () => {
+        onClose();
+        setOpen(false);
+      };
+      const opener = createElement("button", { type: "button", onClick: () => setOpen(true) }, "Add block");
+      return createElement("div", null, opener, open && createElement(BlockPicker, { types: TYPES, onPick, onClose: close }));
+    }
+    const tree = mountTree(() => createElement(Host));
+    const plus = tree.box.querySelector("button")!;
+    plus.focus();
+    act(() => plus.click());
+    const field = () => tree.box.querySelector("input")!;
+    const rows = () => [...tree.box.querySelectorAll('[role="option"]')].map((row) => row.textContent);
+    const lit = () => [...tree.box.querySelectorAll('[aria-selected="true"]')].map((row) => row.textContent);
+    return { ...tree, plus, field, rows, lit, onPick, onClose };
+  }
+
+  it("opens as the dialog Add block with focus in the filter field and every type listed", () => {
+    const { box, field, rows, lit, unmount } = mount();
+    expect(box.querySelector('[role="dialog"]')!.getAttribute("aria-label")).toBe("Add block");
+    expect(document.activeElement).toBe(field());
+    expect(rows()).toEqual(TYPES);
+    expect(lit()).toEqual(["Section heading"]);
+    unmount();
+  });
+
+  it("keeps the names that contain the typed text, whatever its case", () => {
+    const { field, rows, lit, unmount } = mount();
+    typeInto(field(), "TE");
+    expect(rows()).toEqual(["Text", "Before / after", "Quote"]);
+    expect(lit()).toEqual(["Text"]);
+    typeInto(field(), "gal");
+    expect(rows()).toEqual(["Gallery"]);
+    expect(document.activeElement).toBe(field());
+    unmount();
+  });
+
+  it("moves the highlight with Up and Down, wrapping, and keeps focus in the field", () => {
+    const { field, press, lit, unmount } = mount();
+    expect(press("ArrowDown")).toBe(false);
+    press("ArrowDown");
+    expect(lit()).toEqual(["Image"]);
+    for (let step = 0; step < 3; step++) press("ArrowUp");
+    expect(lit()).toEqual(["Spacer"]);
+    press("ArrowDown");
+    expect(lit()).toEqual(["Section heading"]);
+    expect(document.activeElement).toBe(field());
+    unmount();
+  });
+
+  it("picks the highlighted row on Enter, and the first row after typing narrows the list", () => {
+    const { field, press, onPick, unmount } = mount();
+    press("ArrowDown");
+    // The key is spent: the keypress after it would press "+", where focus goes once the picker closes.
+    expect(press("Enter")).toBe(false);
+    expect(onPick).toHaveBeenLastCalledWith("Text");
+    typeInto(field(), "e");
+    press("ArrowDown");
+    typeInto(field(), "ima");
+    press("Enter");
+    expect(onPick).toHaveBeenLastCalledWith("Image");
+    unmount();
+  });
+
+  it("reads No block called with the typed text when nothing matches, and Enter does nothing", () => {
+    const { box, field, rows, press, onPick, onClose, unmount } = mount();
+    typeInto(field(), "zzz");
+    expect(rows()).toEqual([]);
+    expect(box.querySelector('[role="status"]')!.textContent).toBe('No block called "zzz"');
+    expect(box.querySelector('[role="listbox"]')).toBeNull();
+    expect(field().getAttribute("aria-activedescendant")).toBeNull();
+    expect(field().getAttribute("aria-expanded")).toBe("false");
+    expect(press("Enter")).toBe(true);
+    expect(onPick).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    unmount();
+  });
+
+  it("closes on Esc with nothing above it hearing the key, gives focus back to Add block and forgets the text", () => {
+    const { box, plus, field, press, rows, onClose, unmount } = mount();
+    typeInto(field(), "gal");
+    const heard = vi.fn();
+    document.body.addEventListener("keydown", heard);
+    press("Escape");
+    document.body.removeEventListener("keydown", heard);
+    expect(heard).not.toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(box.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(plus);
+    act(() => plus.click());
+    expect(field().value).toBe("");
+    expect(rows()).toEqual(TYPES);
+    unmount();
+  });
+
+  it("closes on Tab so nothing is left open behind focus, and ties its ids to elements on the page", () => {
+    const { box, field, press, onClose, unmount } = mount();
+    const input = field();
+    for (const attribute of ["aria-controls", "aria-activedescendant"]) expect(box.querySelector(`#${CSS.escape(input.getAttribute(attribute)!)}`)).not.toBeNull();
+    expect(press("Tab")).toBe(true);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    unmount();
+  });
+});
+
+describe("settings popover in a DOM", () => {
+  function mount(fields: ReturnType<typeof createElement>) {
+    const onClose = vi.fn();
+    function Host() {
+      const [open, setOpen] = useState(false);
+      const opener = createElement("button", { type: "button", onClick: () => setOpen(true) }, "Settings");
+      const close = () => {
+        onClose();
+        setOpen(false);
+      };
+      return createElement("div", null, opener, open && withKids(SettingsPopover, { title: "Video block · Settings", onClose: close }, fields));
+    }
+    const tree = mountTree(() => createElement(Host));
+    const opener = tree.box.querySelector("button")!;
+    opener.focus();
+    act(() => opener.click());
+    return { ...tree, opener, onClose };
+  }
+  const fields = createElement("div", null, createElement("label", null, "Link", createElement("input", { type: "text" })), createElement("input", { type: "checkbox" }));
+
+  it("is named by its title, holds its children, and puts focus on the first field", () => {
+    const { box, unmount } = mount(fields);
+    const popover = box.querySelector('[role="dialog"]')!;
+    expect(box.querySelector(`#${CSS.escape(popover.getAttribute("aria-labelledby")!)}`)!.textContent).toBe("Video block · Settings");
+    expect(document.activeElement).toBe(popover.querySelector("input"));
+    expect(popover.querySelectorAll("input")).toHaveLength(2);
+    unmount();
+  });
+
+  it("closes on Esc alone and gives focus back to the control that opened it", () => {
+    const { box, opener, press, onClose, unmount } = mount(fields);
+    const heard = vi.fn();
+    document.body.addEventListener("keydown", heard);
+    press("Escape");
+    document.body.removeEventListener("keydown", heard);
+    expect(heard).not.toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(box.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(opener);
+    unmount();
+  });
+
+  it("holds no state of its own", () => {
+    expect(read("components/editor/SettingsPopover.tsx")).not.toMatch(/useState|useReducer/);
+  });
+});
+
+// The real frame in a DOM. happy-dom lays nothing out, so the boxes are set by the test: the article is 1200px wide (100px a
+// column) and the block's edges are the seams `from` and `to`. What a browser adds on top (real layout, pointer capture) is not here.
+describe("block frame in a DOM", () => {
+  const layout = { from: 0, to: 12, width: 1280 };
+  const box = (left: number, right: number) => ({ left, right, width: right - left, top: 0, bottom: 100, height: 100, x: left, y: 0, toJSON: noop });
+
+  function mount(initial: { from: number; to: number } = { from: 0, to: 12 }, width = 1280, selected = true) {
+    Object.assign(layout, initial, { width });
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      if (this.classList.contains("block-stand-in")) return box(layout.from * 100, layout.to * 100) as DOMRect;
+      return (this.tagName === "ARTICLE" ? box(0, 1200) : box(0, 0)) as DOMRect;
+    });
+    Object.defineProperty(document.documentElement, "clientWidth", { configurable: true, value: width });
+    const spies = { onSelect: vi.fn(), onResize: vi.fn(), onMove: vi.fn(), onDragStart: vi.fn(), onDrag: vi.fn(), onDragEnd: vi.fn() };
+    function Host() {
+      const [columns, setColumns] = useState<{ start: number; span: number } | undefined>();
+      const props = { ...spies, selected, ...columns, onResize: (next: { start: number; span: number }) => {
+        spies.onResize(next);
+        Object.assign(layout, { from: next.start - 1, to: next.start - 1 + next.span });
+        setColumns(next);
+      } };
+      const kids = [createElement("figure", { key: "block", className: "block-stand-in" }), createElement("p", { key: "line", className: "elsewhere" }, "Add")];
+      return createElement("article", null, withKids(BlockFrame, props, ...kids));
+    }
+    const tree = mountTree(() => createElement(Host));
+    const named = (name: string) => [...tree.box.querySelectorAll(`[aria-label="${name}"]`)] as HTMLButtonElement[];
+    const say = () => tree.box.querySelector('[role="status"]')!.textContent;
+    const pointer = (target: Element, type: string, init: PointerEventInit) =>
+      act(() => void target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, ...init })));
+    return { ...tree, ...spies, named, say, pointer };
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    document.body.replaceChildren();
+  });
+
+  it("draws the outline, the handle and four points on a selected block, and only the first two points are Tab stops", () => {
+    const { box: root, named, say } = mount();
+    expect(root.querySelector(".editor-frame")).not.toBeNull();
+    expect(named("Move block")).toHaveLength(1);
+    expect(named("Resize left edge").map((b) => b.tabIndex)).toEqual([0, -1]);
+    expect(named("Resize right edge").map((b) => b.tabIndex)).toEqual([0, -1]);
+    expect(say()).toBe("Columns 1 to 12 of 12");
+  });
+
+  it("draws nothing for a block that is not selected, and selects it when the block is pressed but not when the add line is", () => {
+    const { box: root, onSelect } = mount({ from: 0, to: 12 }, 1280, false);
+    expect(root.querySelector(".editor-frame")).toBeNull();
+    act(() => root.querySelector<HTMLElement>(".elsewhere")!.click());
+    expect(onSelect).not.toHaveBeenCalled();
+    act(() => root.querySelector<HTMLElement>(".block-stand-in")!.click());
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it("moves the focused right edge one column with Left and Right, says where it is, and keeps focus on the point", () => {
+    const { named, press, say, onResize } = mount({ from: 0, to: 10 });
+    const point = named("Resize right edge")[0];
+    point.focus();
+    expect(press("ArrowLeft")).toBe(false);
+    expect(onResize).toHaveBeenLastCalledWith({ start: 1, span: 9 });
+    expect(say()).toBe("Columns 1 to 9 of 12");
+    expect(document.activeElement).toBe(point);
+    press("ArrowRight");
+    press("ArrowRight");
+    expect(onResize).toHaveBeenLastCalledWith({ start: 1, span: 11 });
+    expect(say()).toBe("Columns 1 to 11 of 12");
+  });
+
+  it("moves the left edge, with Left and Right and each way the other edge stays", () => {
+    const { named, press, say, onResize } = mount({ from: 2, to: 10 });
+    named("Resize left edge")[0].focus();
+    press("ArrowLeft");
+    expect(onResize).toHaveBeenLastCalledWith({ start: 2, span: 9 });
+    press("ArrowRight");
+    press("ArrowRight");
+    expect(onResize).toHaveBeenLastCalledWith({ start: 4, span: 7 });
+    expect(say()).toBe("Columns 4 to 10 of 12");
+  });
+
+  it("never goes under 2 columns and never past the grid, and fires nothing when the edge cannot move", () => {
+    const { named, press, say, onResize } = mount({ from: 0, to: 3 });
+    named("Resize left edge")[0].focus();
+    press("ArrowLeft");
+    expect(onResize).not.toHaveBeenCalled();
+    press("ArrowRight");
+    expect(onResize).toHaveBeenCalledTimes(1);
+    press("ArrowRight");
+    expect(onResize).toHaveBeenCalledTimes(1);
+    expect(say()).toBe("Columns 2 to 3 of 12");
+    named("Resize right edge")[0].focus();
+    press("ArrowLeft");
+    expect(onResize).toHaveBeenCalledTimes(1);
+    for (let step = 0; step < 12; step++) press("ArrowRight");
+    expect(say()).toBe("Columns 2 to 12 of 12");
+    expect(onResize).toHaveBeenCalledTimes(10);
+  });
+
+  it("leaves every other key alone", () => {
+    const { named, press, onResize, onMove } = mount({ from: 0, to: 10 });
+    named("Resize right edge")[0].focus();
+    for (const key of ["a", "Enter", " ", "ArrowUp"]) expect(press(key)).toBe(true);
+    named("Move block")[0].focus();
+    for (const key of ["a", "Enter", "ArrowLeft"]) expect(press(key)).toBe(true);
+    expect(onResize).not.toHaveBeenCalled();
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it("sends Up and Down on the handle to onMove", () => {
+    const { named, press, onMove } = mount();
+    named("Move block")[0].focus();
+    expect(press("ArrowUp")).toBe(false);
+    press("ArrowDown");
+    expect(onMove.mock.calls).toEqual([["up"], ["down"]]);
+  });
+
+  it("steps the edge to the seam nearest the pointer while a point is dragged, and never past the limits", () => {
+    const { named, pointer, onResize } = mount();
+    const point = named("Resize right edge")[1];
+    pointer(point, "pointerdown", { clientX: 1200, buttons: 1 });
+    pointer(point, "pointermove", { clientX: 640, buttons: 1 });
+    expect(onResize).toHaveBeenLastCalledWith({ start: 1, span: 6 });
+    pointer(point, "pointermove", { clientX: 10, buttons: 1 });
+    expect(onResize).toHaveBeenLastCalledWith({ start: 1, span: 2 });
+    pointer(point, "pointermove", { clientX: 5000, buttons: 1 });
+    expect(onResize).toHaveBeenLastCalledWith({ start: 1, span: 12 });
+    const calls = onResize.mock.calls.length;
+    pointer(point, "pointermove", { clientX: 5000, buttons: 1 });
+    pointer(point, "pointermove", { clientX: 900, buttons: 0 });
+    expect(onResize).toHaveBeenCalledTimes(calls);
+    const left = named("Resize left edge")[1];
+    pointer(left, "pointermove", { clientX: 340, buttons: 1 });
+    expect(onResize).toHaveBeenLastCalledWith({ start: 4, span: 9 });
+  });
+
+  it("reports a drag on the handle: start, the vertical distance on each move, and end", () => {
+    const { named, pointer, onDragStart, onDrag, onDragEnd } = mount();
+    const handle = named("Move block")[0];
+    pointer(handle, "pointerdown", { clientY: 100, buttons: 1 });
+    expect(onDragStart).toHaveBeenCalledTimes(1);
+    pointer(handle, "pointermove", { clientY: 140, buttons: 1 });
+    pointer(handle, "pointermove", { clientY: 70, buttons: 1 });
+    expect(onDrag.mock.calls).toEqual([[40], [-30]]);
+    pointer(handle, "pointerup", { clientY: 70 });
+    expect(onDragEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it("draws no points and no handle under 768px, and says nothing", () => {
+    const { box: root, say } = mount({ from: 0, to: 12 }, 375);
+    expect(root.querySelector(".editor-frame")).not.toBeNull();
+    expect(root.querySelectorAll(".editor-frame button")).toHaveLength(0);
+    expect(say()).toBe("");
+  });
+
+  it("sets the columns on the wrapper as two custom properties only, and nothing when it has none", () => {
+    const { box: root, named, press } = mount();
+    const wrapper = root.querySelector<HTMLElement>(".editor-block")!;
+    expect(wrapper.hasAttribute("data-span")).toBe(false);
+    expect(wrapper.getAttribute("style")).toBeNull();
+    named("Resize right edge")[0].focus();
+    press("ArrowLeft");
+    expect(wrapper.getAttribute("data-span")).toBe("true");
+    expect(wrapper.getAttribute("style")).toBe("--frame-start: 1; --frame-span: 11;");
+  });
+
+  it("sets no height on a block: the stylesheet gives the wrapper a width and a margin and no height", () => {
+    const rule = frameCss.match(/\.editor-block\[data-span\]\s*{([^}]*)}/)![1];
+    expect(rule).toMatch(/width: calc\(100% \* var\(--frame-span\) \/ 12\);/);
+    expect(rule).toMatch(/margin-left: calc\(100% \* \(var\(--frame-start\) - 1\) \/ 12\);/);
+    expect(frameCss.match(/\.editor-block[^{]*{[^}]*}/g)!.join("")).not.toMatch(/height/);
+  });
+
+  it("shows grab at rest and grabbing while held on the handle, and keeps its 44 by 44px hit area", () => {
+    expect(frameCss).toMatch(/\.editor-handle\s*{[^}]*cursor: grab;/);
+    expect(frameCss).toMatch(/\.editor-handle:active\s*{\s*cursor: grabbing;/);
+    expect(frameCss).toMatch(/\.editor-handle,\s*\.editor-point\s*{[^}]*width: 44px;\s*height: 44px;/);
+    expect(frameCss).toMatch(/\.editor-add-btn\s*{[^}]*width: 44px;\s*height: 44px;/);
+    expect(frameCss).toMatch(/\.editor-picker li\s*{[^}]*min-height: 44px;/);
+    expect(frameCss).toMatch(/\.editor-picker input,\s*\.editor-popover input:not\(\[type="checkbox"\]\)\s*{[^}]*min-height: 44px;/);
   });
 });
 

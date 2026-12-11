@@ -1,0 +1,258 @@
+import { useState, type ComponentProps } from "react";
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, fn, waitFor } from "storybook/test";
+import { CaseStudyHeader } from "@/components/blocks/CaseStudyHeader";
+import { Image as ImageBlock } from "@/components/blocks/Image";
+import { BlockFrame, type Columns } from "@/components/editor/BlockFrame";
+import { renderRichText } from "@/lib/puck/rich-text";
+import { sampleHeader, sampleImage, stress } from "./fixtures";
+import { caseStudyFrame } from "./frame";
+import { expectFocusRing } from "./focus-ring";
+import { loadAllImages } from "./measure";
+
+type Props = Omit<ComponentProps<typeof BlockFrame>, "children"> & { wall?: boolean; title?: string };
+
+// Stands in for the page that holds the frame: it keeps the selection and the columns the frame reports back.
+function Framed({ wall = false, title = sampleHeader.title, selected = false, start, span, onSelect, onResize, ...rest }: Props) {
+  const [on, setOn] = useState(selected);
+  const [columns, setColumns] = useState<Columns | undefined>(start && span ? { start, span } : undefined);
+  return (
+    <BlockFrame
+      {...rest}
+      {...columns}
+      selected={on}
+      onSelect={() => {
+        onSelect();
+        setOn(true);
+      }}
+      onResize={(next) => {
+        onResize(next);
+        setColumns(next);
+      }}
+    >
+      {wall ? (
+        <CaseStudyHeader
+          title={title}
+          client={sampleHeader.client}
+          role={sampleHeader.role}
+          year={sampleHeader.year}
+          summary={renderRichText(sampleHeader.summary)}
+          cover={sampleHeader.cover}
+        />
+      ) : (
+        <ImageBlock {...sampleImage} size="wide" />
+      )}
+    </BlockFrame>
+  );
+}
+
+const meta = {
+  title: "Editor/BlockFrame",
+  component: Framed,
+  parameters: { layout: "fullscreen" },
+  decorators: [caseStudyFrame],
+  args: { onSelect: fn(), onResize: fn(), onMove: fn(), onDragStart: fn(), onDrag: fn(), onDragEnd: fn() },
+} satisfies Meta<typeof Framed>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const WIDE = () => window.innerWidth >= 768;
+
+// The article is the 12 columns: an edge is on a seam when it is a whole number of columns from its left.
+const grid = (root: HTMLElement) => {
+  const article = root.querySelector("article")!.getBoundingClientRect();
+  return { left: article.left, column: article.width / 12 };
+};
+const seamOf = (root: HTMLElement, x: number) => (x - grid(root).left) / grid(root).column;
+// The frame's border box is 2px outside the block, so its padding box is the block's own.
+const edges = (root: HTMLElement) => {
+  const box = root.querySelector(".editor-frame")!.getBoundingClientRect();
+  return [seamOf(root, box.left + 2), seamOf(root, box.right - 2)];
+};
+const expectOnSeams = (root: HTMLElement) => {
+  for (const seam of edges(root)) expect(Math.abs(seam - Math.round(seam)) * grid(root).column).toBeLessThanOrEqual(1);
+};
+const announced = (root: HTMLElement) => root.querySelector(".editor-block > [role=status]")!.textContent;
+
+// No frame: the block keeps its public layout until it is pressed.
+export const Default: Story = {
+  play: async ({ canvasElement, canvas }) => {
+    await loadAllImages(canvasElement);
+    await expect(canvasElement.querySelector(".editor-frame")).toBeNull();
+    await expect(canvas.queryByRole("button")).toBeNull();
+  },
+};
+
+// Pressing the block selects it. A press anywhere else on the wrapper does not.
+export const SelectByClick: Story = {
+  play: async ({ canvasElement, canvas, userEvent, args }) => {
+    await loadAllImages(canvasElement);
+    await userEvent.click(canvas.getByRole("img"));
+    await expect(args.onSelect).toHaveBeenCalledTimes(1);
+    await expect(canvasElement.querySelector(".editor-frame")).not.toBeNull();
+  },
+};
+
+// A selected block: a 2px --fg outline outside it with a 1px --ground line outside that, a handle on its left edge and four
+// corner points. Under 768 only the outline shows: the block is full width and the handle and points are not rendered.
+export const Selected: Story = {
+  args: { selected: true },
+  play: async ({ canvasElement, canvas }) => {
+    await loadAllImages(canvasElement);
+    const frame = canvasElement.querySelector<HTMLElement>(".editor-frame")!;
+    const style = getComputedStyle(frame);
+    const probe = (token: string) => {
+      const span = document.body.appendChild(document.createElement("span"));
+      span.style.color = `var(${token})`;
+      const { color } = getComputedStyle(span);
+      span.remove();
+      return color;
+    };
+    await expect([style.borderTopWidth, style.borderTopStyle, style.borderTopColor]).toEqual(["2px", "solid", probe("--fg")]);
+    await expect([style.outlineWidth, style.outlineStyle, style.outlineColor]).toEqual(["1px", "solid", probe("--ground")]);
+    // The frame's padding box is the block's own box, and it sets no height of its own.
+    const block = canvasElement.querySelector(".block-image")!.getBoundingClientRect();
+    const box = frame.getBoundingClientRect();
+    await expect([box.left + 2, box.top + 2, box.width - 4, box.height - 4]).toEqual([block.left, block.top, block.width, block.height]);
+    await expect(canvas.queryAllByRole("button")).toHaveLength(WIDE() ? 5 : 0);
+    if (WIDE()) await expect(canvas.getByRole("button", { name: "Move block" })).toBeVisible();
+  },
+};
+
+// Under 768 the block is full width with no points and no handle, even when it was set to fewer columns.
+export const Stacked: Story = {
+  args: { selected: true, start: 2, span: 6 },
+  play: async ({ canvasElement, canvas }) => {
+    await loadAllImages(canvasElement);
+    if (WIDE()) {
+      await expect(edges(canvasElement).map(Math.round)).toEqual([1, 7]);
+      return;
+    }
+    await expect(canvas.queryAllByRole("button")).toHaveLength(0);
+    await expect(edges(canvasElement).map(Math.round)).toEqual([0, 12]);
+  },
+};
+
+export const OnHeaderWall: Story = {
+  args: { selected: true, wall: true },
+  play: async ({ canvasElement }) => {
+    await loadAllImages(canvasElement);
+    const wall = canvasElement.querySelector("h1")!.getBoundingClientRect();
+    const frame = canvasElement.querySelector(".editor-frame")!.getBoundingClientRect();
+    // The outline is outside the wall and never covers its title.
+    await expect(frame.left + 2).toBeLessThanOrEqual(wall.left + 1);
+    await expect(frame.right - 2).toBeGreaterThanOrEqual(wall.right - 1);
+  },
+};
+
+// A real pointer on the block. The frame has no look of its own under the pointer (the points and the handle are marks, not
+// controls that trade colors), so this shows the frame as it is. Under 768 it has no points, so the block takes the pointer.
+export const Hover: Story = {
+  args: { selected: true },
+  parameters: { harness: { hover: ".block-image" } },
+};
+
+export const Focus: Story = {
+  args: { selected: true },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    if (!WIDE()) return;
+    await expectFocusRing(canvas.getByRole("button", { name: "Move block" }));
+    await userEvent.tab();
+    await expectFocusRing(canvas.getAllByRole("button", { name: "Resize left edge" })[0]);
+  },
+};
+
+// A point held down. It has no pressed look: the frame is what it was, and nothing fires until the pointer moves.
+export const Active: Story = {
+  args: { selected: true },
+  parameters: { harness: { hover: false } },
+  play: async ({ canvas, userEvent, args }) => {
+    if (!WIDE()) return;
+    await userEvent.pointer({ keys: "[MouseLeft>]", target: canvas.getAllByRole("button", { name: "Resize right edge" })[0] });
+    await expect(args.onResize).not.toHaveBeenCalled();
+  },
+};
+
+// The right point stepped by the keyboard: the outline moves one column at a time, from seam to seam.
+export const Resizing: Story = {
+  args: { selected: true },
+  play: async ({ canvasElement, canvas, userEvent, args }) => {
+    await loadAllImages(canvasElement);
+    if (!WIDE()) return;
+    const right = canvas.getAllByRole("button", { name: "Resize right edge" })[0];
+    right.focus();
+    const before = edges(canvasElement);
+    await userEvent.keyboard("{ArrowLeft}");
+    await waitFor(() => expect(args.onResize).toHaveBeenCalledWith({ start: 1, span: Math.round(before[1] - before[0]) - 1 }));
+    // The outline now ends one seam in, and the point keeps focus.
+    await waitFor(() => expect(Math.round(edges(canvasElement)[1])).toBe(Math.round(before[1]) - 1));
+    expectOnSeams(canvasElement);
+    await expect(right).toHaveFocus();
+    await expect(announced(canvasElement)).toBe(`Columns 1 to ${Math.round(before[1]) - 1} of 12`);
+  },
+};
+
+// Left and Right move the focused edge one column and say where it is now. Never under 2 columns, never past the grid.
+export const KeyboardLimits: Story = {
+  args: { selected: true, start: 1, span: 3 },
+  play: async ({ canvasElement, canvas, userEvent, args }) => {
+    await loadAllImages(canvasElement);
+    if (!WIDE()) return;
+    const [left, right] = [canvas.getAllByRole("button", { name: "Resize left edge" })[0], canvas.getAllByRole("button", { name: "Resize right edge" })[0]];
+    left.focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(args.onResize).not.toHaveBeenCalled();
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() => expect(announced(canvasElement)).toBe("Columns 2 to 3 of 12"));
+    await expect(args.onResize).toHaveBeenLastCalledWith({ start: 2, span: 2 });
+    // At 2 columns the left edge goes no further.
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(args.onResize).toHaveBeenCalledTimes(1);
+    right.focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(args.onResize).toHaveBeenCalledTimes(1);
+    for (let step = 0; step < 12; step++) await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() => expect(announced(canvasElement)).toBe("Columns 2 to 12 of 12"));
+    expectOnSeams(canvasElement);
+  },
+};
+
+// A pointer drag on a point steps the outline to the seam nearest the pointer, and the handle reports the drag.
+export const PointerDrag: Story = {
+  args: { selected: true },
+  play: async ({ canvasElement, canvas, userEvent, args }) => {
+    await loadAllImages(canvasElement);
+    if (!WIDE()) return;
+    const { left, column } = grid(canvasElement);
+    const point = canvas.getAllByRole("button", { name: "Resize right edge" })[0];
+    await userEvent.pointer([{ keys: "[MouseLeft>]", target: point }, { target: point, coords: { clientX: left + column * 6.4, clientY: 60 } }]);
+    await waitFor(() => expect(args.onResize).toHaveBeenLastCalledWith({ start: 1, span: 6 }));
+    expectOnSeams(canvasElement);
+    await userEvent.pointer({ keys: "[/MouseLeft]" });
+    const handle = canvas.getByRole("button", { name: "Move block" });
+    const at = handle.getBoundingClientRect();
+    await userEvent.pointer([{ keys: "[MouseLeft>]", target: handle }, { target: handle, coords: { clientX: at.left + 5, clientY: at.top + 80 } }, { keys: "[/MouseLeft]" }]);
+    await expect(args.onDragStart).toHaveBeenCalledTimes(1);
+    await expect(args.onDrag).toHaveBeenCalled();
+    await expect(args.onDragEnd).toHaveBeenCalledTimes(1);
+  },
+};
+
+// On the handle, Up and Down ask to move the block.
+export const HandleKeys: Story = {
+  args: { selected: true },
+  play: async ({ canvas, userEvent, args }) => {
+    if (!WIDE()) return;
+    canvas.getByRole("button", { name: "Move block" }).focus();
+    await userEvent.keyboard("{ArrowUp}{ArrowDown}");
+    await expect(args.onMove).toHaveBeenNthCalledWith(1, "up");
+    await expect(args.onMove).toHaveBeenNthCalledWith(2, "down");
+  },
+};
+
+// The 71-character title on the wall, selected: the outline wraps the wall as it grows.
+export const LongestString: Story = {
+  args: { selected: true, wall: true, title: stress.title },
+};

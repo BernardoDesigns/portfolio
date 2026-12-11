@@ -1,113 +1,134 @@
 # Assumptions
 
 ## A1
-- Choice: New component PageMenu: the menu under the bar's Page button and, swapped in its place, the delete question. Taken from the parked code on wip/editor-kit-a3 and fitted to the bar as it is now: its root carries the bar's generic slot class editor-layer (position) beside editor-surface and its own editor-menu (column layout, items, divider, question). FloatingBar.tsx is unchanged.
-- Why: The SPEC asks for it; no manifest exists (G1 exception in the SPEC) and nothing in the system covers it.
+- Choice: Four new components in `components/editor/` (BlockFrame, AddBlockLine, BlockPicker, SettingsPopover), two glyphs in `components/icons.tsx` (PlusGlyph, HandleGlyph), and these classes in `app/globals.css`: editor-block, editor-frame, editor-handle, editor-point, editor-add, editor-add-btn, editor-picker, editor-popover, editor-empty. All reuse FloatingBar's `editor-surface` and `editor-layer`, PageMenu's `useReturnFocus`, `onEscape` and the existing global focus ring. No manifest exists, so each is logged.
+- Why: The SPEC asks for these pieces by name and the system has nothing like them.
 - Kind: invented-component
-- Where: components/editor/PageMenu.tsx, app/globals.css
-- Verdict: right
+- Where: components/editor/BlockFrame.tsx, AddBlockLine.tsx, BlockPicker.tsx, SettingsPopover.tsx, components/icons.tsx, app/globals.css
+- Verdict:
 
 ## A2
-- Choice: New class editor-menu, with rules for its items (left aligned, 0.75rem side padding), its 1px divider (--ground, 0.25rem above and below, 0.75rem in from each side) and the question (editor-menu p). The items reuse editor-btn. Every color is --fg or --ground.
-- Why: G1 exception, no manifest; the sketch draws the four items, a divider, then Delete and Exit.
-- Kind: invented-component
-- Where: app/globals.css
-- Verdict: right
+- Choice: NEEDS THE OWNER'S RULING. The new pieces draw colour in places the two palette lines of docs/direction.md do not name, and I did not edit the direction (the SPEC does not list it). The places: (1) the add line's 2px --fg line and its "+" button, Ink fill with a Poured grey glyph and a 1px Poured grey line outside it; (2) the block picker's and the settings popover's surface, drawn like the page menu (Ink fill, Poured grey type, 1px Poured grey outline, via `editor-surface`), though the direction names only the bar's fill and "its page menu's"; (3) the picker's filter field (1px Poured grey line under it), the popover's text fields (1px Poured grey outline) and checkbox (1px Poured grey outline, Poured grey fill when checked, Ink focus ring when checked); (4) the picker's highlighted row, the two colours traded as a menu control under the pointer; (5) the popover's mono title in Poured grey on Ink. Still only --fg and --ground, no third colour.
+- Why: The direction's palette lines name places one by one. Each of these needs a place there, or a ruling that the page menu's places extend to the picker and the popover. Needs the owner.
+- Kind: unspecified
+- Where: app/globals.css (block frame, add line, picker and popover section); docs/direction.md (Palette)
+- Verdict:
 
 ## A3
-- Choice: Menu items are buttons with tabIndex -1, so the open menu is one Tab stop and not a row of them: focus enters on the first item (or on Delete, coming back from the question), Up, Down, Home and End move it, and Tab or Shift+Tab calls onClose and lets focus move on. The parent closes the menu, focus returns to the Page button, and the browser's Tab then moves from there.
-- Why: The Critic's first pass on A2 (finding 3); the menu role promises this. Criterion 23 and the SPEC's Goal list.
+- Choice: The corner points and the handle each keep a 44 by 44px hit area centred on the 12px point (or on the handle's 24 by 36px tab), so about 16px of each point's invisible area lies over the block's corner, and the handle's hit area reaches 8px into the block. The handle's tab sits in the page gutter at the block's left edge. Between 768px and about 1100px the gutter (4vw of padding, 31px at 768) is narrower than the handle's hit area (about 36px outside the edge), so a few pixels of it fall outside the viewport.
+- Why: Criterion 4 asks for 44px hit areas and criterion 36 says the outline and points never cover the block's content, so the hit area is invisible and the marks stay outside. The gutter is the only room that does not cover content.
 - Kind: unspecified
-- Where: components/editor/PageMenu.tsx
-- Verdict: right
+- Where: app/globals.css (.editor-handle, .editor-point)
+- Verdict:
 
 ## A4
-- Choice: In the delete question Tab and Shift+Tab cycle between "Keep it" and "Delete case study" (trapTab) and never leave the question. Esc still goes back to the menu.
-- Why: A question waiting for an answer keeps focus; the alertdialog role promises it. The SPEC's Goal list.
+- Choice: Only the two top corner points are Tab stops (`tabindex` 0). The two bottom points are `tabindex` -1: a pointer can still use them and a screen reader can still name them, but Tab skips them, since each one moves the same edge as the top point on its side.
+- Why: A selected block would otherwise cost five Tab stops, and the bottom pair does nothing the top pair does not.
 - Kind: unspecified
-- Where: components/editor/PageMenu.tsx, components/editor/keys.ts
-- Verdict: right
+- Where: components/editor/BlockFrame.tsx
+- Verdict:
 
 ## A5
-- Choice: The question has the menu items' side padding (0.75rem) and a 1rem gap under its words, above the two buttons (padding 0.75rem 0.75rem 1rem on the paragraph). The buttons keep the items' 0.75rem side padding, so the text lines up.
-- Why: The SPEC's Goal list; the Critic's first pass on A2.
+- Choice: BlockFrame selects its block on a pointer press inside the block (`onSelect`). The kit has no key for selecting a block: how a keyboard user picks one is not in the 47 criteria, so it is left to the page that mounts the kit.
+- Why: The promise says the keyboard does what the pointer does, but criteria 4, 19, 23, 32, 38 and 40, which hold it, do not name selection. Adding a Tab stop on every block would put 14 stops on a page. Needs the owner's eye.
 - Kind: unspecified
-- Where: app/globals.css
-- Verdict: right
+- Where: components/editor/BlockFrame.tsx
+- Verdict:
 
 ## A6
-- Choice: The menu knows three views: menu, confirm and returned (the menu again after the question, with focus on Delete case study… and not on the first item). startConfirming opens it on the question, for the story and the 71-character title.
-- Why: Criterion 24: "Keep it" or Esc returns with focus on Delete case study….
+- Choice: The picker closes on Tab, as the page menu does, so nothing is left open behind focus. The settings popover does not: it has several fields that Tab has to walk through, and only Esc closes it. Neither traps focus.
+- Why: The SPEC says only that Esc closes the top layer and returns focus. The page menu set the precedent for the picker; a form needs Tab.
 - Kind: unspecified
-- Where: components/editor/PageMenu.tsx
-- Verdict: right
+- Where: components/editor/BlockPicker.tsx, SettingsPopover.tsx
+- Verdict:
 
 ## A7
-- Choice: Esc inside the open menu calls onClose and stops there. Esc with focus elsewhere in the bar goes through the bar's own routing (onAction("page")), which the parent treats as the Page press. Esc in the question goes back to the menu and does not call onClose. The menu takes focus back to whatever had it before it opened (useReturnFocus, A1's).
-- Why: Criterion 7: Esc closes the top layer only, and focus returns to the opener.
+- Choice: The picker takes plain strings for the block types and `onPick` gives one back. The ten names in the stories are the schema's ten types, named in words ("Section heading", "Text", "Image", "Gallery", "Video", "Before / after", "Divider", "Quote", "Metrics", "Spacer"), kept in `stories/fixtures.ts`.
+- Why: The kit may not import from `lib/`, so the schema's names cannot be read there. The labels follow the sketch's list.
 - Kind: unspecified
-- Where: components/editor/PageMenu.tsx
-- Verdict: right
+- Where: components/editor/BlockPicker.tsx, stories/fixtures.ts
+- Verdict:
 
 ## A8
-- Choice: arrowFocus and trapTab are two new helpers in keys.ts, beside A1's onEscape and useReturnFocus, which are untouched. arrowFocus takes a selector and moves between the matching items; trapTab takes a selector (default button) and cycles inside the handler's element.
-- Why: Criterion 23; the SPEC names the arrow-key helper.
-- Kind: invented-component
-- Where: components/editor/keys.ts
-- Verdict: right
+- Choice: The add line is a child of the block's wrapper (BlockFrame's children, after the block) and lies over the gap under it, as wide as the wrapper, with the same height as the gap (`--block-gap`). Pointer hover anywhere in the gap shows the line and the "+". The header wall has its own line under it. The line ends the page too, under the last block.
+- Why: A line that is absolute inside a wrapper takes no layout space and needs no measuring. The sketch draws it as a seam line over the full width.
+- Kind: unspecified
+- Where: components/editor/AddBlockLine.tsx, app/globals.css (.editor-add)
+- Verdict:
 
 ## A9
-- Choice: Story states for the menu piece: default is the bar at rest with the menu closed (the stateful story the walk starts on, Page opens the menu); page menu open, hover (the second item, under a real pointer from the harness), focus (an arrow key moves the keyboard ring onto it), active (Delete case study… held down: a real pointer on it from the harness, and the play presses it without letting go, so nothing fires), delete confirm and longest string (the 71-character title in the question, under the Not saved bar). Changed in pass 2: active was the menu back after Keep it, which repeated focus. Active is the held item, and its shot looks the same as Hover: the two colors traded, with the focus ring on it. No separate pressed look exists in the bar or the menu (no :active rule), and I invented none: whether a press should look different is the owner's design decision. The harness cannot hold a real button. Plays without a shot of their own: OpenFromBar, Keyboard, EscapeClosesMenu, TabClosesMenu, DeleteQuestionTab, DeleteFlow.
-- Why: The SPEC's States to cover has no definition of active for a menu; a pressed item has no style of its own.
+- Choice: The "+" is a 44px square, with no rounding. The sketch shows a circle.
+- Why: Nothing in the direction rounds a corner, and the page is built of squares and rules.
 - Kind: unspecified
-- Where: stories/PageMenu.stories.tsx
-- Verdict: right
+- Where: app/globals.css (.editor-add-btn)
+- Verdict:
 
 ## A10
-- Choice: The stateful story's item and delete callbacks only close the menu: they stand in for a parent that would act on them. The title in it is the sample case study's (stories/fixtures.ts, sampleHeader.title); the other stories use "Atlas" and the 71-character stress title.
-- Why: Nothing real to duplicate or delete in Storybook; the fixture source is the SPEC's.
+- Choice: BlockFrame takes the first element child as the block, measures it (a ResizeObserver, read in a layout effect, set to the wide case on the server) and reads the columns from where it sits. `start` and `span` are optional: left out, the block keeps its public layout and the frame hugs it; given, the wrapper takes that width and starts on that seam from 768 and the block fills it. The wrapper is `display: flow-root` and `position: relative`.
+- Why: A block set by a preset (an inline picture is 7 columns wide) has no `start` or `span`, and the frame must still hug it. How a span is stored is the cms window's open question.
 - Kind: unspecified
-- Where: stories/PageMenu.stories.tsx
-- Verdict: right
+- Where: components/editor/BlockFrame.tsx, app/globals.css (.editor-block)
+- Verdict:
 
 ## A11
-- Choice: Corrected in pass 2 (it said the bar's one scrollIntoView was untouched and awaited a ruling). The owner ruled on A2 and the call was removed there, so after the merge no script in the bar or the kit sets or asks for a scroll position. This PR adds none and does not touch FloatingBar.tsx. At 375 Page may rest past the strip's edge; a person reaches it by scrolling the strip or by Tab (the browser's focus scroll and the CSS snap).
-- Why: The owner's rule on A2: script never sets a scroll position. Finding 5 of the critique (F55).
+- Choice: Conventions C22 to C24 are met with a named constant (`STACKED_BELOW_PX`), a ResizeObserver and a plain `useLayoutEffect`, not an isomorphic wrapper. React 19 no longer warns about a layout effect on the server, so there is nothing to wrap.
+- Why: No isomorphic layout effect exists in the repo and one use does not need one.
 - Kind: unspecified
-- Where: components/editor/FloatingBar.tsx
-- Verdict: right
+- Where: components/editor/BlockFrame.tsx
+- Verdict:
 
 ## A12
-- Choice: Corrected in pass 2 (it said the palette places agree with the build; they did not). docs/direction.md gains one place on each palette line and nothing else: Poured grey "a bar or menu control's fill under the pointer", and on the Ink line "type on Publish's fill and on a bar or menu control's fill under the pointer". Pass 3 adds two more words for the focus ring: Poured grey "the focus ring on the editor bar and its page menu" (was "the focus ring on the editor bar") and Ink "the focus ring on a bar or menu control that sits on Poured grey" (was "a bar control"). I read both lines against everything the menu and the question draw (Ink fill, Poured grey outline and divider, Poured grey type on Ink, the traded fill and its Ink type under the pointer, the ring in each of its two colors); nothing else was missing. The Editor chrome line "On the bar the focus ring is Poured grey..." still says "On the bar" and is not a palette line, so I left it for the owner. The menu's page-menu sentence and the other Editor chrome lines are unchanged.
-- Why: A hovered item trades the two colors, as the bar's controls already do on main and as the Editor chrome line asks; the palette had no place for it. Critique finding 1; the SPEC allows direction.md edits where the build and the direction disagree.
+- Choice: BlockFrame takes pointer capture in a try and ignores the refusal. A browser refuses to capture a pointer a script made, which is what Storybook's `userEvent.pointer` makes, and the drag still tracks moves over the control.
+- Why: Without it the pointer-drag story and test throw before they reach the code under test. A real pointer is captured, so the drag holds outside the control.
 - Kind: unspecified
-- Where: docs/direction.md
-- Verdict: right
+- Where: components/editor/BlockFrame.tsx
+- Verdict:
 
 ## A13
-- Choice: Keyboard tests for the menu now render the real PageMenu in a DOM (happy-dom, set by a docblock at the top of tests/site/editor-kit.test.ts, so the whole file runs in it) with a Page button standing in for the bar's, and dispatch key events on the focused element. They replace two source-text regex checks. A shared Vitest environment change for one file, no config edit and no new dependency (happy-dom is already in package.json).
-- Why: Critique finding 2. A browser's own Tab move, scroll and paint are not simulated, so those stay a hand check.
+- Choice: In the whole-page story the three presets are Inline 7, Wide 10 and Full 12 columns, from 1, and "Full" is exactly 12. At 600 to 1023px the public layout's Inline is 8 columns and under 600 it is 12, so a preset button gives a span that differs from the public one there. The bar's preset buttons show the preset whose span matches, or none.
+- Why: The SPEC leaves the storage and the preset mapping to the cms window.
 - Kind: unspecified
-- Where: tests/site/editor-kit.test.ts
-- Verdict: right
+- Where: stories/EditPage.stories.tsx
+- Verdict:
 
 ## A14
-- Choice: The open-state stories (page menu open, hover, focus, active, delete confirm, longest string) now mount the bar at rest and reach the menu as a person does at a narrow width: wait for fonts and a steady strip width, focus Page (the browser's own focus scroll and the CSS snap bring it into view), assert it is whole in its strip, press Enter. Set-up only: the play waits for the strip to settle, because pressing in the first 250ms, before the fonts have re-measured the bar, left the strip resting on Redo. No script scroll in the component or the kit, and the plays set no scroll position. The question stories open on the question through a startConfirming prop passed by the story's host.
-- Why: Critique finding 3; the sm shots should show Page in view with the menu under it.
+- Choice: In the whole-page story, Duplicate, Delete, Replace image, Alt text, Caption, the device buttons, undo and redo, and the pointer drag of a block do nothing. Moving by the bar's arrows or the handle's keys, adding from the picker, the presets, resizing, the page menu, the settings popover and Publish do work.
+- Why: Delete and Duplicate would destroy or copy without the question in words, which belongs to the cms and the later PRs. Reordering by pointer is Puck's.
 - Kind: unspecified
-- Where: stories/PageMenu.stories.tsx
-- Verdict: right
+- Where: stories/EditPage.stories.tsx
+- Verdict:
 
 ## A15
-- Choice: At 375 the menu hangs from the bar's right edge, under the chevron and the status, and not under the Page button, which sits at the strip's left. That is the bar's own editor-layer slot (right: 0 on the bar wrapper), already on main from A2. I did not change it: the menu stays inside the viewport and under the bar in both themes. If the owner wants it under Page at narrow widths, the fix is in the bar's slot (its anchor), not in the menu.
-- Why: The owner rules on the bar's slot; this PR does not touch FloatingBar.tsx or the slot's rules.
+- Choice: Noticed, not done: FloatingBar knows the page menu as its one layer (`pageOpen`). With the settings popover open and focus on a bar control, Esc runs Done and deselects the block (closing the popover with it), not just the popover. With focus in the popover, Esc closes it alone, as criterion 7 says.
+- Why: Changing FloatingBar is out of scope for this PR.
 - Kind: unspecified
-- Where: app/globals.css (.editor-layer), components/editor/FloatingBar.tsx
-- Verdict: right
+- Where: components/editor/FloatingBar.tsx
+- Verdict:
 
 ## A16
-- Choice: Pass 3 tests: the older arrow-key block that drove arrowFocus and trapTab with stand-in objects and a stubbed document is removed; the real-DOM block proves the same moves, and the two cases only the old block held (other keys left alone) moved into it, now also with Enter and Space left to the browser (happy-dom does not turn a key into a button press, so the key is checked to be free, not to fire). A new DOM test mounts the real FloatingBar with the real PageMenu as its child (ResizeObserver stubbed as a no-op, which happy-dom lacks) and proves Esc routing: the menu first, from the menu and from a bar control, and the bar's exit only when nothing is open.
-- Why: Critique findings 2 and the owner's list of behaviours without a run.
+- Choice: In the whole-page story the first picture is the first Image block (an Inline one). The header's cover is part of the header block, which is selectable as a whole and has no preset buttons.
+- Why: The header is one block on the wall, and the Core task names a picture to make full width.
 - Kind: unspecified
-- Where: tests/site/editor-kit.test.ts
-- Verdict: right
+- Where: stories/EditPage.stories.tsx
+- Verdict:
+
+## A17
+- Choice: Every wrapper holds an always-mounted `role="status"` line (screen-reader only) that reads "Columns a to b of 12" while the block is selected and is empty otherwise, so there are 15 empty live regions on the whole page. It is a real box that takes no room, not `display: contents`.
+- Why: Failure F29 says a live region has to be mounted before it is filled for the announcement to be reliable.
+- Kind: unspecified
+- Where: components/editor/BlockFrame.tsx
+- Verdict:
+
+## A18
+- Choice: The render plan has 36 targets, the 19 states and 17 extra stories (the other settings popovers, the picker's hover, focus and long label, the add line's focus, the whole page with a block selected, the core task pressed through, the layout check, one layer, add a block, the frame's keyboard limits and pointer drag, and the frame on the longest title). It has no motion block: both transitions are marked not filmable in the SPEC, so there is no motion baseline either. `--motion-tokens atelier.motion.json` and `--spec` are on the command.
+- Why: The SPEC names states, not stories. The extras are the stories whose play functions hold the criteria, and the harness runs them.
+- Kind: unspecified
+- Where: .atelier/render-plan.json
+- Verdict:
+
+## A19
+- Choice: The two points on a side and the handle show the global focus ring (2px --fg, 2px offset) around their 44 by 44px box, not around the 12px mark.
+- Why: Criterion 4 says the global 2px focus outline, and Failure F-lessons ask the ring itself to be checked, which the stories do.
+- Kind: unspecified
+- Where: app/globals.css
+- Verdict:

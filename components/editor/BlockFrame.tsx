@@ -1,0 +1,137 @@
+"use client";
+
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { HandleGlyph } from "../icons";
+
+export type Columns = { start: number; span: number };
+
+// The grid has 12 columns, and a block is never narrower than 2 of them.
+const COLUMNS = 12;
+const MIN_SPAN = 2;
+// Under this viewport width the block is full width and the frame draws no points and no handle.
+const STACKED_BELOW_PX = 768;
+// The corners, top then bottom on each side. Only the top points are Tab stops: each bottom point moves the same edge.
+const CORNERS = ["tl", "bl", "tr", "br"] as const;
+
+type Props = {
+  children: ReactNode;
+  selected?: boolean;
+  // The columns the block was set to. Left out, the block keeps the public layout and the frame reads where it sits.
+  start?: number;
+  span?: number;
+  onSelect: () => void;
+  onResize: (columns: Columns) => void;
+  onMove: (direction: "up" | "down") => void;
+  onDragStart: () => void;
+  onDrag: (distance: number) => void;
+  onDragEnd: () => void;
+};
+
+// A pointer a script made is not live, and the browser refuses to capture it. The drag still follows moves over the control.
+const capture = (event: PointerEvent<HTMLElement>) => {
+  try {
+    event.currentTarget.setPointerCapture(event.pointerId);
+  } catch {}
+};
+
+// Wraps one block. Selected, it draws a frame over the block's own box: a 2px outline outside it, a drag handle on its left
+// edge and four corner points. The frame sets only width and position (the columns), never a height.
+export function BlockFrame({ children, selected = false, start, span, onSelect, onResize, onMove, onDragStart, onDrag, onDragEnd }: Props) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const origin = useRef(0);
+  const [box, setBox] = useState({ x: 0, y: 0, width: 0, height: 0, from: 0, to: COLUMNS });
+  const [stacked, setStacked] = useState(false);
+
+  // The block's edges as seam numbers, 0 to 12, and the grid they are counted in.
+  const seams = () => {
+    const grid = wrap.current!.parentElement!.getBoundingClientRect();
+    const inner = wrap.current!.firstElementChild!.getBoundingClientRect();
+    const column = grid.width / COLUMNS;
+    return { grid, column, inner, from: Math.round((inner.left - grid.left) / column), to: Math.round((inner.right - grid.left) / column) };
+  };
+
+  // Script measures and never moves: where the block sits in its wrapper, and whether the viewport is narrow.
+  // The server render takes the wide case, and this settles it before paint.
+  useLayoutEffect(() => {
+    const block = wrap.current!.firstElementChild!;
+    const read = () => {
+      const { inner, from, to } = seams();
+      const outer = wrap.current!.getBoundingClientRect();
+      setBox({ x: inner.left - outer.left, y: inner.top - outer.top, width: inner.width, height: inner.height, from, to });
+      setStacked(document.documentElement.clientWidth < STACKED_BELOW_PX);
+    };
+    read();
+    const watch = new ResizeObserver(read);
+    watch.observe(block);
+    watch.observe(wrap.current!.parentElement!);
+    return () => watch.disconnect();
+  }, [selected, start, span]);
+
+  // Moves one edge to a seam. Never under 2 columns, never past the grid, and says nothing when the edge is already there.
+  const setEdge = (side: "left" | "right", seam: number) => {
+    const now = seams();
+    const edges = side === "left" ? [Math.max(0, Math.min(seam, now.to - MIN_SPAN)), now.to] : [now.from, Math.min(COLUMNS, Math.max(seam, now.from + MIN_SPAN))];
+    if (edges[0] !== now.from || edges[1] !== now.to) onResize({ start: edges[0] + 1, span: edges[1] - edges[0] });
+  };
+
+  const pointKeys = (side: "left" | "right") => (event: KeyboardEvent) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const now = seams();
+    setEdge(side, (side === "left" ? now.from : now.to) + (event.key === "ArrowLeft" ? -1 : 1));
+  };
+
+  const custom = start !== undefined && span !== undefined;
+  const style = custom ? ({ "--frame-start": start, "--frame-span": span } as React.CSSProperties) : undefined;
+
+  return (
+    <div ref={wrap} className="editor-block" data-span={custom || undefined} style={style} onClick={(event) => !selected && wrap.current!.firstElementChild!.contains(event.target as Node) && onSelect()}>
+      {children}
+      {selected && (
+        <div className="editor-frame" style={{ left: box.x, top: box.y, width: box.width, height: box.height }}>
+          {!stacked && (
+            <>
+              <button
+                type="button"
+                className="editor-handle"
+                aria-label="Move block"
+                onKeyDown={(event) => {
+                  if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+                  event.preventDefault();
+                  onMove(event.key === "ArrowUp" ? "up" : "down");
+                }}
+                onPointerDown={(event) => {
+                  capture(event);
+                  origin.current = event.clientY;
+                  onDragStart();
+                }}
+                onPointerMove={(event) => event.buttons === 1 && onDrag(event.clientY - origin.current)}
+                onPointerUp={onDragEnd}
+                onPointerCancel={onDragEnd}
+              >
+                <HandleGlyph />
+              </button>
+              {CORNERS.map((corner) => {
+                const side = corner[1] === "l" ? "left" : "right";
+                return (
+                  <button
+                    key={corner}
+                    type="button"
+                    data-corner={corner}
+                    className="editor-point"
+                    aria-label={`Resize ${side} edge`}
+                    tabIndex={corner[0] === "t" ? 0 : -1}
+                    onKeyDown={pointKeys(side)}
+                    onPointerDown={capture}
+                    onPointerMove={(event) => event.buttons === 1 && setEdge(side, Math.round((event.clientX - seams().grid.left) / seams().column))}
+                  />
+                );
+              })}
+            </>
+          )}
+        </div>
+      )}
+      <p className="sr-only" role="status">{selected && !stacked ? `Columns ${box.from + 1} to ${box.to} of ${COLUMNS}` : ""}</p>
+    </div>
+  );
+}
