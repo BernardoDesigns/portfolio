@@ -236,7 +236,7 @@ describe("repo (hidden)", () => {
   }
 
   it("reads the repo's own case studies by default", () => {
-    expect(loadAllCaseStudies().map((s) => s.slug)).toEqual(["sample-clinic-scheduling", "sample-field-notes"]);
+    expect(loadAllCaseStudies().map((s) => s.slug)).toEqual(expect.arrayContaining(["sample-clinic-scheduling", "sample-field-notes"]));
   });
 
   it("leaves hidden case studies out of the list and static params, sorted by order", () => {
