@@ -44,6 +44,25 @@ export function expectReadingLines(root: ParentNode) {
   }
 }
 
+/** The content box of the case study frame: the 12 columns, from the first seam to the last. */
+function columns(main: HTMLElement) {
+  const box = getComputedStyle(main);
+  const left = main.getBoundingClientRect().left + parseFloat(box.paddingLeft);
+  return { left, right: main.getBoundingClientRect().right - parseFloat(box.paddingRight) };
+}
+
+/** Every element matching `selector` spans all 12 columns, both edges on seams. */
+export function expectSpansColumns(main: HTMLElement, selector: string) {
+  const { left, right } = columns(main);
+  const boxes = [...main.querySelectorAll(selector)];
+  expect(boxes.length).toBeGreaterThan(0);
+  for (const box of boxes) {
+    const rect = box.getBoundingClientRect();
+    expect(Math.abs(rect.left - left)).toBeLessThanOrEqual(TOLERANCE);
+    expect(Math.abs(rect.right - right)).toBeLessThanOrEqual(TOLERANCE);
+  }
+}
+
 /** Criterion 17: both edges of every image sit on a seam, or half a gap off one inside a gallery. */
 export function expectImagesOnSeams(main: HTMLElement) {
   const box = getComputedStyle(main);

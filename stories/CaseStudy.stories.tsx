@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { BeforeAfter } from "@/components/blocks/BeforeAfter";
 import { CaseStudyHeader } from "@/components/blocks/CaseStudyHeader";
 import { Divider } from "@/components/blocks/Divider";
 import { Gallery } from "@/components/blocks/Gallery";
@@ -8,6 +9,7 @@ import { Quote } from "@/components/blocks/Quote";
 import { RichText } from "@/components/blocks/RichText";
 import { SectionHeading } from "@/components/blocks/SectionHeading";
 import { Spacer } from "@/components/blocks/Spacer";
+import { Video } from "@/components/blocks/Video";
 import { renderRichText } from "@/lib/puck/rich-text";
 import {
   fullDoc,
@@ -15,15 +17,18 @@ import {
   manyMetrics,
   sampleDivider,
   sampleGallery,
+  sampleBeforeAfter,
   sampleHeader,
   sampleImage,
   sampleMetrics,
   sampleQuote,
   sampleSectionHeading,
   sampleSpacer,
+  sampleVideo,
   stress,
+  stressLabels,
 } from "./fixtures";
-import { expectImagesOnSeams, expectReadingLines, loadAllImages } from "./measure";
+import { expectImagesOnSeams, expectReadingLines, expectSpansColumns, loadAllImages } from "./measure";
 
 const { title, client, role, year, summary, cover } = sampleHeader;
 
@@ -48,6 +53,8 @@ function CaseStudy({ stressed }: { stressed: boolean }) {
         <Gallery {...sampleGallery} columns={2} images={manyImages.slice(0, 4)} />
         <Gallery {...sampleGallery} columns={3} />
         <Gallery {...sampleGallery} columns={4} images={manyImages.slice(0, 8)} />
+        <Video {...sampleVideo} caption={stressed ? stress.caption : sampleVideo.caption} />
+        <BeforeAfter {...sampleBeforeAfter} labels={stressed ? stressLabels : sampleBeforeAfter.labels} />
         <Divider {...sampleDivider} />
         <Quote
           {...sampleQuote}
@@ -72,6 +79,7 @@ const meta = {
     await loadAllImages(canvasElement);
     expectReadingLines(canvasElement);
     expectImagesOnSeams(canvasElement.querySelector("main")!);
+    expectSpansColumns(canvasElement.querySelector("main")!, ".video-box, .ba-box");
   },
 } satisfies Meta<typeof CaseStudy>;
 

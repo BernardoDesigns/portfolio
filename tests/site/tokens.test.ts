@@ -212,7 +212,9 @@ describe("grain", () => {
     const painters = files.filter((f) => /\bbg-ground\b|background(-color)?:\s*var\(--ground\)/.test(read(f)));
     expect(painters).toEqual(["app/globals.css"]);
     // Selected text is not a box: a ::selection rule may trade the two colors, as the header wall's does.
-    const boxes = css.replace(/[^{}]*::selection\s*{[^}]*}/g, "");
+    // Nor are the video button's and the before and after grip's fills: small Poured grey controls laid over a picture,
+    // named in the direction's palette, that hide no grain the page ground shows.
+    const boxes = css.replace(/[^{}]*::selection\s*{[^}]*}/g, "").replace(/\.(?:video-box \.btn|ba-grip)\s*{[^}]*}/g, "");
     expect(boxes.match(/background(-color)?:\s*var\(--ground\)/g)).toHaveLength(1);
   });
 

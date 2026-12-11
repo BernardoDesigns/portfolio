@@ -1,6 +1,7 @@
 import type { IndexEntry } from "@/components/IndexRow";
 import { siteConfig, type SocialEntry } from "@/app/(site)/site-config";
 import sampleJson from "@/content/case-studies/sample-clinic-scheduling.json";
+import notesJson from "@/content/case-studies/sample-field-notes.json";
 import { parseCaseStudy, type BlockProps, type BlockType } from "@/lib/content/schema";
 import type { RichTextDoc } from "@/lib/puck/rich-text";
 
@@ -39,6 +40,26 @@ export const socialCounts: Record<"zero" | "one" | "three" | "four", SocialEntry
 // publish schema so the shape is the cms's own.
 const sample = parseCaseStudy(sampleJson, { mode: "publish", source: "sample-clinic-scheduling.json" });
 const sampleBlock = <T extends BlockType>(type: T) => sample.content.find((b) => b.type === type)!.props as BlockProps<T>;
+
+// The media blocks come from the field notes sample, which stands in as a placeholder on the owner's word.
+const notes = parseCaseStudy(notesJson, { mode: "publish", source: "sample-field-notes.json" });
+const notesBlock = <T extends BlockType>(type: T) => notes.content.find((b) => b.type === type)!.props as BlockProps<T>;
+
+export const sampleVideo = notesBlock("Video");
+/** The same video as a loop. */
+export const loopVideo: BlockProps<"Video"> = { ...sampleVideo, mode: "loop" };
+export const sampleBeforeAfter = notesBlock("BeforeAfter");
+
+/** A different shape for the after image (16 by 9 against the before's 3 by 2), from an existing sample file. */
+export const mismatchedAfter: BlockProps<"BeforeAfter">["after"] = {
+  src: "/samples/clinic-detail.png",
+  alt: "Placeholder detail screen standing in for an after image of another shape",
+  width: 1600,
+  height: 900,
+};
+
+/** A marked stand-in pair of about 30 characters each, on the owner's say-so, until the C10 import brings real labels. */
+export const stressLabels = { before: "Before the redesign, March 2023", after: "After the redesign, June 2023" };
 
 export const sampleHeader = sample.root.props;
 export const sampleSectionHeading = sampleBlock("SectionHeading");

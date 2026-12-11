@@ -1,7 +1,7 @@
 {
   "pass": true,
-  "command": "npm --prefix /Users/bernardo/LocalDev/portfolio run test",
-  "ranAt": "2026-12-10T18:01:19Z",
+  "command": "npx vitest run",
+  "ranAt": "2026-12-10T21:43:50Z",
   "exitCode": 0,
-  "tree": "b473e6c84b330615e1e44b3ecc9542a6f2bbedba"
+  "tree": "6755d48d4415d7fcd02c80215f3a55699de530f1"
 }
