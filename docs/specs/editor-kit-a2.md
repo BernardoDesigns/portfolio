@@ -108,7 +108,7 @@ Criterion 42 is read for this PR's pieces: the bar and the page menu. The block 
 
 ## Motion to cover
 
-- bar-morph | state: text mode | starts: click on the Text mode switch
+- bar-morph | state: text mode | starts: click on the Text mode switch | not filmable: the render harness films no Storybook target
 
 ## Visual baseline
 
