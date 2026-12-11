@@ -76,6 +76,8 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   const [publish, setPublish] = useState<Publish>(null);
   const [canvas, setCanvas] = useState<Document>();
   const [menu, setMenu] = useState(false);
+  // The block whose add line has its picker open. One layer at a time: the picker and the page menu shut each other.
+  const [picker, setPicker] = useState<string | null>(null);
   const [note, setNote] = useState<PageNote>(null);
   const [{ autosave, rebase, sha }] = useState(() => {
     // The sha each save records: the loaded one, then each publish's new one.
@@ -305,7 +307,13 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
             onPage={() => {
               if (busy.current) return;
               setNote((shown) => (shown === "duplicating" || shown === "deleting" ? shown : null));
+              setPicker(null);
               setMenu((open) => !open);
+            }}
+            picker={picker}
+            onPicker={(id) => {
+              if (id !== null) setMenu(false);
+              setPicker(id);
             }}
             layer={layer}
           />

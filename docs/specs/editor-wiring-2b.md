@@ -34,6 +34,19 @@ The header is not a block in Puck's data: it gets its frame in C, with the study
 
 Proof: unit tests for the reorder maths and the config wrap; `bar.e2e.ts` gains frame selection by keyboard, Esc, and handle reorder by keys and by drag.
 
-## B, C, D
+## B: criteria
+
+1. Every block has the kit's AddBlockLine under it, passed as BlockFrame's `after`. "+" opens the BlockPicker there; the picked type goes in just after that block, is selected, and its frame takes focus.
+2. A new block starts empty (one set of defaults per type, `lib/puck/new-blocks.ts`), and every type saves as a draft. Publish asks for the rest, as before.
+3. An empty page keeps one add line at the top of its blocks, so the last block can be deleted and the page filled again.
+4. Esc in the picker closes it, adds nothing, and focus goes back to "+". Tab closes it too. The bar gets `pickerOpen`, so Esc from the bar closes the picker first.
+5. One layer at a time: opening the picker shuts the page menu, and the page menu shuts the picker. The edit-root Esc closes whichever is open.
+6. Backspace and Delete keep Puck's delete hotkey on a selected block whose frame or handle has focus (undoable; owner's call), and never fire while the caret is in text or in the picker's field.
+7. On the canvas each block after the first keeps the page's block gap, so the add line sits on a seam as it does in the kit.
+8. `bar.e2e.ts`'s Redo flake is found and fixed.
+
+Proof: a unit test that a fresh block of every type saves as a draft; `picker.e2e.ts` for 1, 3 to 6; the gate repeated for 8.
+
+## C, D
 
 Written as each slice starts, in this file.
