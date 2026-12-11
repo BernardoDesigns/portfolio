@@ -12,10 +12,11 @@ import { isEditKey, isMac } from "../shortcut/edit-shortcut";
 import { Chrome } from "./chrome";
 import type { EditorData } from "./editor-data";
 import { editorConfig } from "./config";
+import { withFrames } from "./frames";
 import { EditorLayer, KEEP_MINE, type Discard, type PageNote, type Publish } from "./layer";
 import { MediaSlug, withMediaFields } from "./media-fields";
 
-const config = withMediaFields(editorConfig);
+const config = withFrames(withMediaFields(editorConfig));
 
 /** Cmd/Ctrl-S. Keys typed in Puck's iframe don't reach the page, so the iframe override listens there too. */
 let onKey: (e: KeyboardEvent) => void = () => {};

@@ -39,13 +39,14 @@ describe("the Puck adapter", () => {
     }
   });
 
-  // The chrome (the one bar around Puck's canvas) is part of the editor's client mount: only editor.tsx imports it.
+  // The chrome (the one bar around Puck's canvas) and the block frames are part of the editor's client mount: only
+  // editor.tsx and chrome.tsx import them.
   it("is, with the editor's client mount, the only file that imports @puckeditor/core", () => {
     const importers = sourceFiles(ROOT)
       .filter((file) => !/__tests__|\.test\./.test(file) && PUCK_IMPORT.test(fs.readFileSync(file, "utf8")))
       .map((file) => path.relative(ROOT, file))
       .sort();
-    expect(importers).toEqual(["lib/puck/adapter.ts", "lib/puck/chrome.tsx", "lib/puck/editor.tsx"]);
+    expect(importers).toEqual(["lib/puck/adapter.ts", "lib/puck/chrome.tsx", "lib/puck/editor.tsx", "lib/puck/frames.tsx"]);
   });
 
   it("has one client component in components/blocks: Video, which needs a click and the motion query", () => {

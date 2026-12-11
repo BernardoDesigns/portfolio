@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import { FloatingBar, type BarAction, type BarMode, type Mark, type SaveStatus } from "../../components/editor/FloatingBar";
 import { isSafeHref } from "../content/urls";
 import { deviceOf, VIEWPORTS } from "../edit/bar-state";
+import { OpenLayer } from "./frames";
 import { activeMarks, applyMark, RICH_MARKS, useCaretField, useFieldEditor } from "./text-mode";
 
 type Props = {
@@ -86,15 +87,24 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
     }
     if (!selector) return;
     const { index, zone } = selector;
-    if (action === "up" && index > 0) dispatch({ type: "move", sourceIndex: index, sourceZone: zone, destinationIndex: index - 1, destinationZone: zone });
-    if (action === "down" && index < last) dispatch({ type: "move", sourceIndex: index, sourceZone: zone, destinationIndex: index + 1, destinationZone: zone });
+    const to = action === "up" && index > 0 ? index - 1 : action === "down" && index < last ? index + 1 : null;
+    if (to !== null) {
+      dispatch({ type: "move", sourceIndex: index, sourceZone: zone, destinationIndex: to, destinationZone: zone });
+      // Puck's selection is a place, not a block: it follows the block to where it went.
+      dispatch({ type: "setUi", ui: { itemSelector: { index: to, zone } }, recordHistory: false });
+    }
     if (action === "duplicate") dispatch({ type: "duplicate", sourceIndex: index, sourceZone: zone });
     if (action === "delete") dispatch({ type: "remove", index, zone });
     // Replace, alt text, caption, settings and the size presets wait for part 2: a press does nothing yet.
   };
 
+  // The one layer under the bar, as the canvas's frames see it. In page mode only, as the bar shows it.
+  const open = { open: mode === "page" && pageOpen, close: onPage };
+
+  // The edit root: Esc from a canvas stop the bar can't hear (another block's frame, a link in a block) closes the open
+  // layer. The bar, the layers and the selected frame use their own Esc and stop it before it gets here.
   return (
-    <>
+    <div onKeyDown={(event) => event.key === "Escape" && open.open && open.close()}>
       <div
         onMouseDown={(event) => event.preventDefault()}
         onFocus={() => setBarFocused(true)}
@@ -139,9 +149,11 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
       </div>
       {/* Puck's own canvas applies the viewport; composed, the preview takes the width from here. */}
       <div style={{ width, maxWidth: "100%", marginInline: "auto", height: "100dvh" }}>
-        <Puck.Preview />
+        <OpenLayer value={open}>
+          <Puck.Preview />
+        </OpenLayer>
       </div>
-    </>
+    </div>
   );
 }
 
