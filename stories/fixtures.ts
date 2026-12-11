@@ -95,6 +95,9 @@ export const manyMetrics: BlockProps<"Metrics">["items"] = [
   ...Array.from({ length: 6 }, (_, i) => ({ value: `${(i + 2) * 7}%`, label: `Sample measure ${i + 3}` })),
 ];
 
+/** The ten block types of the schema (lib/content/schema.ts), named as the picker lists them. */
+export const blockTypes = ["Section heading", "Text", "Image", "Gallery", "Video", "Before / after", "Divider", "Quote", "Metrics", "Spacer"];
+
 /** An empty rich text doc: renders nothing, so no gap. */
 export const emptyDoc: RichTextDoc = { type: "doc", content: [] };
 

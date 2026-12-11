@@ -1,0 +1,178 @@
+"use client";
+
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { HandleGlyph } from "../icons";
+
+export type Columns = { start: number; span: number };
+
+// The grid has 12 columns, and a block is never narrower than 2 of them.
+const COLUMNS = 12;
+const MIN_SPAN = 2;
+// Under this viewport width the block is full width and the frame draws no points and no handle.
+const STACKED_BELOW_PX = 768;
+// The corners, top then bottom on each side. Only the top points are Tab stops: each bottom point moves the same edge.
+const CORNERS = ["tl", "bl", "tr", "br"] as const;
+// How far a top point's focus ring reaches above the block's top edge. A block nearer the page top than this tucks its top points in.
+const POINT_REACH_PX = 28;
+
+type Props = {
+  // The block, one element. The frame's Tab stop is drawn before it, so Tab reads the page in order: the frame, what is
+  // inside the block, then (selected) the handle and points.
+  children: ReactNode;
+  // What sits under the block and follows it in Tab order, after the handle and points: pass the add line here, not as a
+  // child, or Tab drops to the "+" before the block's own handle and points.
+  after?: ReactNode;
+  selected?: boolean;
+  // The columns the block was set to. Left out, the block keeps the public layout and the frame reads where it sits.
+  start?: number;
+  span?: number;
+  // The block's name ("Image", "Case study header"): it names the frame's Tab stop and is read as "<label> selected".
+  // Pass it on every block, or a screen reader hears "Block" fifteen times.
+  label?: string;
+  onSelect: () => void;
+  // Esc on the frame, a point or the handle. Left out, Esc does nothing here. The parent's job, because the kit holds no
+  // layer state and there is no global key listener: this callback must close the open layer first (the settings popover,
+  // the page menu, a picker) and return false, so the block stays selected and the frame does not take focus (the layer
+  // gives it back to its opener); with no layer open it deselects and returns nothing, and focus goes to the frame.
+  // The parent also puts one `onKeyDown` on its edit root that sends Esc to the open layer from any other canvas stop,
+  // and passes the bar `pageOpen`, `settingsOpen` or `pickerOpen` while a layer is open.
+  onDeselect?: () => void | false;
+  onResize: (columns: Columns) => void;
+  onMove: (direction: "up" | "down") => void;
+  onDragStart: () => void;
+  onDrag: (distance: number) => void;
+  onDragEnd: () => void;
+};
+
+// A pointer a script made is not live, and the browser refuses to capture it. The drag still follows moves over the control.
+const capture = (event: PointerEvent<HTMLElement>) => {
+  try {
+    event.currentTarget.setPointerCapture(event.pointerId);
+  } catch {}
+};
+
+// Wraps one block. Selected, it draws a frame over the block's own box: a 2px outline outside it, a drag handle on its left
+// edge and four corner points. The frame sets only width and position (the columns), never a height.
+export function BlockFrame({ children, after, selected = false, start, span, label = "Block", onSelect, onDeselect, onResize, onMove, onDragStart, onDrag, onDragEnd }: Props) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const stop = useRef<HTMLButtonElement>(null);
+  const origin = useRef(0);
+  const [box, setBox] = useState({ x: 0, y: 0, width: 0, height: 0, from: 0, to: COLUMNS, flush: false });
+  const [stacked, setStacked] = useState(false);
+
+  // The block is the wrapper's second element, after the frame's Tab stop.
+  const block = (): Element => wrap.current!.children[1];
+
+  // The block's edges as seam numbers, 0 to 12, and the grid they are counted in.
+  const seams = () => {
+    const grid = wrap.current!.parentElement!.getBoundingClientRect();
+    const inner = wrap.current!.children[1].getBoundingClientRect();
+    const column = grid.width / COLUMNS;
+    return { grid, column, inner, from: Math.round((inner.left - grid.left) / column), to: Math.round((inner.right - grid.left) / column) };
+  };
+
+  // Script measures and never moves: where the block sits in its wrapper, and whether the viewport is narrow.
+  // The server render takes the wide case, and this settles it before paint.
+  useLayoutEffect(() => {
+    const watched = wrap.current!.children[1];
+    const read = () => {
+      const { inner, from, to } = seams();
+      const outer = wrap.current!.getBoundingClientRect();
+      setBox({ x: inner.left - outer.left, y: inner.top - outer.top, width: inner.width, height: inner.height, from, to, flush: inner.top + window.scrollY < POINT_REACH_PX });
+      setStacked(document.documentElement.clientWidth < STACKED_BELOW_PX);
+    };
+    read();
+    const watch = new ResizeObserver(read);
+    watch.observe(watched);
+    watch.observe(wrap.current!.parentElement!);
+    return () => watch.disconnect();
+  }, [selected, start, span]);
+
+  // Moves one edge to a seam. Never under 2 columns, never past the grid, and says nothing when the edge is already there.
+  const setEdge = (side: "left" | "right", seam: number) => {
+    const now = seams();
+    const edges = side === "left" ? [Math.max(0, Math.min(seam, now.to - MIN_SPAN)), now.to] : [now.from, Math.min(COLUMNS, Math.max(seam, now.from + MIN_SPAN))];
+    if (edges[0] !== now.from || edges[1] !== now.to) onResize({ start: edges[0] + 1, span: edges[1] - edges[0] });
+  };
+
+  const pointKeys = (side: "left" | "right") => (event: KeyboardEvent) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const now = seams();
+    setEdge(side, (side === "left" ? now.from : now.to) + (event.key === "ArrowLeft" ? -1 : 1));
+  };
+
+  const custom = start !== undefined && span !== undefined;
+  const style = custom ? ({ "--frame-start": start, "--frame-span": span } as React.CSSProperties) : undefined;
+
+  // Esc on the frame or anything drawn with it deselects, and focus comes back to the frame (a point may be gone by then).
+  // When the parent used the key to close a layer instead, focus is the layer's to give back.
+  const escape = (event: KeyboardEvent) => {
+    if (event.key !== "Escape" || !selected || !onDeselect || event.defaultPrevented) return;
+    if (event.target !== stop.current && !(event.target as Element).closest(".editor-frame")) return;
+    event.stopPropagation();
+    if (onDeselect() !== false) stop.current!.focus();
+  };
+
+  return (
+    <div ref={wrap} className="editor-block" data-span={custom || undefined} style={style} onKeyDown={escape} onClick={(event) => !selected && block().contains(event.target as Node) && onSelect()}>
+      <button
+        ref={stop}
+        type="button"
+        className="editor-pick"
+        aria-label={label}
+        style={{ left: box.x, top: box.y, width: box.width, height: box.height }}
+        onClick={() => !selected && onSelect()}
+      />
+      {children}
+      {selected && (
+        <div className="editor-frame" style={{ left: box.x, top: box.y, width: box.width, height: box.height }}>
+          {!stacked && (
+            <>
+              <button
+                type="button"
+                className="editor-handle"
+                aria-label="Move block"
+                onKeyDown={(event) => {
+                  if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+                  event.preventDefault();
+                  onMove(event.key === "ArrowUp" ? "up" : "down");
+                }}
+                onPointerDown={(event) => {
+                  capture(event);
+                  origin.current = event.clientY;
+                  onDragStart();
+                }}
+                onPointerMove={(event) => event.buttons === 1 && onDrag(event.clientY - origin.current)}
+                onPointerUp={onDragEnd}
+                onPointerCancel={onDragEnd}
+              >
+                <HandleGlyph />
+              </button>
+              {CORNERS.map((corner) => {
+                const side = corner[1] === "l" ? "left" : "right";
+                return (
+                  <button
+                    key={corner}
+                    type="button"
+                    data-corner={corner}
+                    data-flush={(box.flush && corner[0] === "t") || undefined}
+                    className="editor-point"
+                    aria-label={`Resize ${side} edge`}
+                    tabIndex={corner[0] === "t" ? 0 : -1}
+                    onKeyDown={pointKeys(side)}
+                    onPointerDown={capture}
+                    onPointerMove={(event) => event.buttons === 1 && setEdge(side, Math.round((event.clientX - seams().grid.left) / seams().column))}
+                  />
+                );
+              })}
+            </>
+          )}
+        </div>
+      )}
+      {after}
+      <p className="sr-only" role="status">{selected ? `${label} selected` : ""}</p>
+      <p className="sr-only" role="status">{selected && !stacked ? `Columns ${box.from + 1} to ${box.to} of ${COLUMNS}` : ""}</p>
+    </div>
+  );
+}

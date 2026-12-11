@@ -17,7 +17,9 @@ export type BarAction =
   | ImageSize
   | Device
   | "undo" | "redo" | "retry" | "publish" | "page"
-  | "replace" | "alt" | "caption" | "settings" | "up" | "down" | "duplicate" | "delete";
+  | "replace" | "alt" | "caption" | "settings" | "up" | "down" | "duplicate" | "delete"
+  // Sent by Esc while `pickerOpen` is set: close the block picker.
+  | "picker";
 
 // The bar's 1px outline, once on each side, added to its content's width.
 const BORDER_PX = 2;
@@ -89,8 +91,18 @@ type Props = {
   device?: Device;
   canUndo?: boolean;
   canRedo?: boolean;
+  // The bar's layer props. Esc closes the top layer only, so while a layer is open Esc on any bar control sends the bar's
+  // own action for that layer ("page", "settings", "picker") to `onAction` and never runs Done or Exit. The parent must
+  // pass the prop for as long as the layer is open, and close the layer when it gets that action. Focus goes back to the
+  // control that opened the layer, by the layer's own return-focus. Only one layer is open at a time.
+  // The parent also owns Esc from the canvas, where the bar cannot hear it: its `onDeselect` (BlockFrame) closes the open
+  // layer first and returns false, and one `onKeyDown` on its edit root sends Esc to the open layer from any other stop.
   // Whether the page menu under the Page button is open.
   pageOpen?: boolean;
+  // Whether the settings popover under the bar is open.
+  settingsOpen?: boolean;
+  // Whether a block picker (under an add line, on the canvas) is open.
+  pickerOpen?: boolean;
   marks?: Mark[];
   activeMarks?: Mark[];
   // The preset the image sits on, or empty for a custom span.
@@ -115,6 +127,8 @@ export function FloatingBar({
   canUndo = false,
   canRedo = false,
   pageOpen = false,
+  settingsOpen = false,
+  pickerOpen = false,
   marks = [],
   activeMarks = [],
   size = "",
@@ -183,9 +197,12 @@ export function FloatingBar({
   }, []);
 
   const act = (action: BarAction) => () => onAction(action);
-  // Esc closes the top layer only: the page menu while it is open, otherwise the bar leaves its mode.
+  // Esc closes the top layer only: the page menu or the settings popover while one is open, otherwise the bar leaves its mode.
+  // The popover gives focus back to the Settings button as it closes.
   let escape = mode === "page" ? onExit : onDone;
   if (pageOpen) escape = act("page");
+  if (settingsOpen) escape = act("settings");
+  if (pickerOpen) escape = act("picker");
 
   const edit = (
     <>

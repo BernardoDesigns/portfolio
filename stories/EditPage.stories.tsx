@@ -1,0 +1,535 @@
+import { Fragment, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, fn, waitFor } from "storybook/test";
+import { BeforeAfter } from "@/components/blocks/BeforeAfter";
+import { CaseStudyHeader } from "@/components/blocks/CaseStudyHeader";
+import { Divider } from "@/components/blocks/Divider";
+import { Gallery } from "@/components/blocks/Gallery";
+import { Image as ImageBlock } from "@/components/blocks/Image";
+import { Metrics } from "@/components/blocks/Metrics";
+import { Quote } from "@/components/blocks/Quote";
+import { RichText } from "@/components/blocks/RichText";
+import { SectionHeading } from "@/components/blocks/SectionHeading";
+import { Spacer } from "@/components/blocks/Spacer";
+import { Video } from "@/components/blocks/Video";
+import { AddBlockLine } from "@/components/editor/AddBlockLine";
+import { BlockFrame, type Columns } from "@/components/editor/BlockFrame";
+import { BlockPicker } from "@/components/editor/BlockPicker";
+import { FloatingBar, type BarAction, type ImageSize, type SaveStatus } from "@/components/editor/FloatingBar";
+import { PageMenu } from "@/components/editor/PageMenu";
+import { SettingsPopover } from "@/components/editor/SettingsPopover";
+import { renderRichText } from "@/lib/puck/rich-text";
+import {
+  blockTypes,
+  fullDoc,
+  manyImages,
+  sampleBeforeAfter,
+  sampleDivider,
+  sampleGallery,
+  sampleHeader,
+  sampleImage,
+  sampleMetrics,
+  sampleQuote,
+  sampleSectionHeading,
+  sampleSpacer,
+  sampleVideo,
+  stress,
+} from "./fixtures";
+import { loadAllImages } from "./measure";
+
+// A block on the page: what it is called in the picker, what it draws, and the columns it was set to (none: the public layout).
+type Item = { id: number; type: string; node: ReactNode; size?: ImageSize; columns?: Columns };
+type Layer = "page" | "settings" | { picker: number | "header" } | null;
+type Start = "header" | "first" | "image" | null;
+
+// The columns each preset stands for in this story. How a span is stored, and how the presets map to it, is the cms window's.
+const PRESETS: Record<ImageSize, number> = { inline: 7, wide: 10, full: 12 };
+
+const make = (type: string): ReactNode =>
+  ({
+    "Section heading": <SectionHeading {...sampleSectionHeading} />,
+    Text: <RichText doc={fullDoc} />,
+    Image: <ImageBlock {...sampleImage} size="inline" />,
+    Gallery: <Gallery {...sampleGallery} columns={3} />,
+    Video: <Video {...sampleVideo} />,
+    "Before / after": <BeforeAfter {...sampleBeforeAfter} />,
+    Divider: <Divider {...sampleDivider} />,
+    Quote: <Quote {...sampleQuote} />,
+    Metrics: <Metrics {...sampleMetrics} />,
+    Spacer: <Spacer {...sampleSpacer} />,
+  })[type];
+
+// The same blocks, in the same order, as the CaseStudy story.
+const firstItems = (): Item[] => [
+  { id: 1, type: "Section heading", node: make("Section heading") },
+  { id: 2, type: "Text", node: make("Text") },
+  ...(["inline", "wide", "full"] as const).map((size, index) => ({
+    id: 3 + index,
+    type: "Image",
+    size,
+    node: <ImageBlock {...sampleImage} size={size} />,
+  })),
+  { id: 6, type: "Gallery", node: <Gallery {...sampleGallery} columns={2} images={manyImages.slice(0, 4)} /> },
+  { id: 7, type: "Gallery", node: make("Gallery") },
+  { id: 8, type: "Gallery", node: <Gallery {...sampleGallery} columns={4} images={manyImages.slice(0, 8)} /> },
+  ...["Video", "Before / after", "Divider", "Quote", "Metrics", "Spacer"].map((type, index) => ({ id: 9 + index, type, node: make(type) })),
+];
+
+const HEADER = "Case study header";
+
+const fieldsFor = (type: string) =>
+  type === HEADER ? (
+    <>
+      <label>
+        Slug
+        <input type="text" defaultValue="the-new-case-study" />
+      </label>
+      <label>
+        <input type="checkbox" />
+        Hidden from the work page
+      </label>
+    </>
+  ) : type === "Video" ? (
+    <>
+      <label>
+        Vimeo link
+        <input type="text" defaultValue={sampleVideo.vimeoUrl} />
+      </label>
+      <label>
+        <input type="checkbox" defaultChecked />
+        Loop quietly (plays on scroll in)
+      </label>
+    </>
+  ) : (
+    <label>
+      Link
+      <input type="text" defaultValue="https://example.com/" />
+    </label>
+  );
+
+type Props = { stressed?: boolean; start?: Start; kit?: boolean };
+
+// The CaseStudy fixture with the kit over it, and the state a page would keep: what is selected, which layer is open, the columns
+// each block was set to and the save status. Selecting a block changes the bar's mode, and any change says "Unpublished changes".
+// With `kit` off it is the same article with nothing mounted, which the layout check measures against.
+function EditPage({ stressed = false, start = null, kit = true }: Props) {
+  const [items, setItems] = useState(firstItems);
+  const [selected, setSelected] = useState<number | "header" | null>(() =>
+    start === "first" ? 1 : start === "image" ? 3 : start === "header" ? "header" : null,
+  );
+  const [layer, setLayer] = useState<Layer>(null);
+  const [status, setStatus] = useState<SaveStatus>("saved");
+  const [publishing, setPublishing] = useState(false);
+  const next = useRef(100);
+
+  const at = items.findIndex((item) => item.id === selected);
+  const chosen = items[at];
+  // What the settings popover is about: the chosen block, or the header, which is not one of the items.
+  const named = chosen?.type ?? (selected === "header" ? HEADER : undefined);
+  const change = (update: Item[]) => {
+    setItems(update);
+    setStatus("unpublished");
+  };
+  const select = (id: number | "header" | null) => {
+    setSelected(id);
+    setLayer(null);
+  };
+  const setColumns = (id: number, columns: Columns) => change(items.map((item) => (item.id === id ? { ...item, columns } : item)));
+  const move = (direction: "up" | "down") => {
+    const to = at + (direction === "up" ? -1 : 1);
+    if (!chosen || to < 0 || to >= items.length) return;
+    const moved = [...items];
+    [moved[at], moved[to]] = [moved[to], moved[at]];
+    change(moved);
+  };
+  const insertAfter = (index: number, type: string) => {
+    const id = next.current++;
+    change(items.toSpliced(index + 1, 0, { id, type, size: type === "Image" ? "inline" : undefined, node: make(type) }));
+    select(id);
+  };
+  const toggle = (name: "page" | "settings") => setLayer((now) => (now === name ? null : name));
+  const act = (action: BarAction) => {
+    if (action === "page" || action === "settings") toggle(action);
+    else if (action === "picker") setLayer(null);
+    else if (action === "up" || action === "down") move(action);
+    else if ((action === "inline" || action === "wide" || action === "full") && chosen) setColumns(chosen.id, { start: 1, span: PRESETS[action] });
+    else if (action === "publish") {
+      setPublishing(true);
+      setTimeout(() => {
+        setPublishing(false);
+        setStatus("live");
+      }, 600);
+    }
+  };
+
+  const title = stressed ? stress.title : sampleHeader.title;
+  const header = (
+    <CaseStudyHeader
+      title={title}
+      client={sampleHeader.client}
+      role={sampleHeader.role}
+      year={sampleHeader.year}
+      summary={renderRichText(sampleHeader.summary)}
+      cover={sampleHeader.cover}
+    />
+  );
+  // The add line under a block, and the picker it opens: only the line whose picker is the open layer shows it.
+  const picking = typeof layer === "object" && layer ? layer.picker : undefined;
+  const picker = (where: number | "header", index: number) => (
+    <AddBlockLine onAdd={() => setLayer(picking === where ? null : { picker: where })} open={picking === where}>
+      {picking === where && <BlockPicker types={blockTypes} onPick={(type) => insertAfter(index, type)} onClose={() => setLayer(null)} />}
+    </AddBlockLine>
+  );
+  // Esc closes the open layer first, and only with none open does it deselect. A layer closed this way leaves the block selected.
+  const closeOrDeselect = () => {
+    if (!layer) return select(null);
+    setLayer(null);
+    return false as const;
+  };
+  const frame = (id: number | "header", name: string, node: ReactNode, line: ReactNode, columns?: Columns) => (
+    <BlockFrame
+      key={id}
+      selected={selected === id}
+      after={line}
+      label={name}
+      {...columns}
+      onSelect={() => select(id)}
+      onDeselect={closeOrDeselect}
+      onResize={(next) => typeof id === "number" && setColumns(id, next)}
+      onMove={move}
+      onDragStart={() => {}}
+      onDrag={() => {}}
+      onDragEnd={() => {}}
+    >
+      {node}
+    </BlockFrame>
+  );
+
+  // The preset the image sits on: the one it was drawn with, or the one its columns match, or none for a custom span.
+  const matching = (Object.keys(PRESETS) as ImageSize[]).find((key) => chosen?.columns?.start === 1 && chosen.columns.span === PRESETS[key]) ?? "";
+  const size = chosen?.columns ? matching : chosen?.size;
+  // The page's edit root: the kit holds no layer state and there is no global key listener, so this element routes Esc from any
+  // canvas stop (a "+", another block's frame, a control inside a block) to the open layer, as the bar does from its controls.
+  // A key that a layer, the bar or a frame already used has stopped before it gets here.
+  return (
+    <div onKeyDown={(event) => event.key === "Escape" && layer && setLayer(null)}>
+      {kit && (
+        <FloatingBar
+          mode={chosen?.type === "Image" ? "image" : selected === null ? "page" : "block"}
+          status={status}
+          publishing={publishing}
+          size={size}
+          canMoveUp={at > 0}
+          canMoveDown={at >= 0 && at < items.length - 1}
+          pageOpen={layer === "page"}
+          settingsOpen={layer === "settings"}
+          pickerOpen={picking !== undefined}
+          onAction={act}
+          onDone={() => select(null)}
+          onExit={fn()}
+        >
+          {layer === "page" && <PageMenu title={title} onAction={() => setLayer(null)} onDelete={() => setLayer(null)} onClose={() => setLayer(null)} />}
+          {layer === "settings" && named && (
+            <SettingsPopover title={`${named} block · Settings`} onClose={() => setLayer(null)}>
+              {fieldsFor(named)}
+            </SettingsPopover>
+          )}
+        </FloatingBar>
+      )}
+      <main className="seam case-study">
+        <article>
+          {kit ? frame("header", HEADER, header, picker("header", -1)) : header}
+          {items.map((item, index) => (kit ? frame(item.id, item.type, item.node, picker(item.id, index), item.columns) : <Fragment key={item.id}>{item.node}</Fragment>))}
+        </article>
+      </main>
+    </div>
+  );
+}
+
+const meta = {
+  title: "Editor/Whole page in edit mode",
+  component: EditPage,
+  parameters: { layout: "fullscreen" },
+} satisfies Meta<typeof EditPage>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+type PlayContext = Parameters<NonNullable<Story["play"]>>[0];
+
+const WIDE = () => window.innerWidth >= 768;
+const firstImage = (canvasElement: HTMLElement) => canvasElement.querySelector<HTMLElement>(".block-image")!;
+
+// The walk starts here: the page as a visitor sees it, with the bar over it in page mode and nothing selected.
+export const WholePage: Story = {
+  play: async ({ canvas, canvasElement }) => {
+    await loadAllImages(canvasElement);
+    await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
+    await expect(canvasElement.querySelector(".editor-frame")).toBeNull();
+    await expect(canvasElement.querySelectorAll(".editor-bar")).toHaveLength(1);
+  },
+};
+
+// The core task, pressed through: the first captioned image to the full width, then Done. The bar says "Unpublished changes".
+export const FirstPictureFull: Story = {
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await loadAllImages(canvasElement);
+    await userEvent.click(firstImage(canvasElement).querySelector("img")!);
+    await expect(canvas.getByRole("group", { name: "Image tools" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Inline" })).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(canvas.getByRole("button", { name: "Full" }));
+    await expect(canvas.getByRole("button", { name: "Full" })).toHaveAttribute("aria-pressed", "true");
+    const article = canvasElement.querySelector("article")!.getBoundingClientRect();
+    await waitFor(() => expect(Math.abs(firstImage(canvasElement).getBoundingClientRect().width - article.width)).toBeLessThanOrEqual(1));
+    await userEvent.click(canvas.getByRole("button", { name: "Done" }));
+    await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
+    await expect(canvas.getByText("Unpublished changes")).toBeVisible();
+  },
+};
+
+// Presses Tab (or Shift+Tab) until the focused control is the one `match` names. The page has about sixty stops, so it gives up at 150.
+const tabTo = async (userEvent: PlayContext["userEvent"], match: (el: Element) => boolean, shift = false) => {
+  for (let step = 0; step < 150 && !match(document.activeElement!); step++) await userEvent.keyboard(shift ? "{Shift>}{Tab}{/Shift}" : "{Tab}");
+  await expect(match(document.activeElement!)).toBe(true);
+};
+const called = (name: string) => (el: Element) => el.getAttribute("aria-label") === name || el.textContent === name;
+
+// The core task by keyboard alone: Tab to the first captioned image, Enter selects it (the bar reads Image tools), Full from the bar,
+// Done. Esc on the frame deselects and gives focus back to the frame.
+export const KeyboardOnly: Story = {
+  play: async ({ canvas, canvasElement, userEvent }: PlayContext) => {
+    await loadAllImages(canvasElement);
+    // Tab follows the page: from the bar's last control, the header's frame, the "+" under it, the next block's frame, its "+",
+    // then a block's frame ahead of the link inside it.
+    canvas.getByRole("button", { name: "Publish" }).focus();
+    const stops: string[] = [];
+    for (let step = 0; step < 6; step++) {
+      await userEvent.tab();
+      stops.push(document.activeElement!.getAttribute("aria-label") ?? document.activeElement!.textContent!);
+    }
+    await expect(stops).toEqual(["Case study header", "Add block", "Section heading", "Add block", "Text", "link"]);
+    await tabTo(userEvent, (el) => el.getAttribute("aria-label") === "Image");
+    await expect(document.activeElement).toBe(canvasElement.querySelectorAll(".editor-pick")[3]);
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.getByRole("group", { name: "Image tools" })).toBeVisible();
+    await expect(canvas.getByText("Image selected")).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
+    await expect(document.activeElement).toBe(canvasElement.querySelectorAll(".editor-pick")[3]);
+    await userEvent.keyboard(" ");
+    await expect(canvas.getByRole("group", { name: "Image tools" })).toBeVisible();
+    await tabTo(userEvent, called("Full"), true);
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.getByRole("button", { name: "Full" })).toHaveAttribute("aria-pressed", "true");
+    await tabTo(userEvent, called("Done"));
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
+    await expect(canvas.getByText("Unpublished changes")).toBeVisible();
+  },
+};
+
+// Esc with the settings popover open, from the canvas: from the selected block's frame, from another block's frame, from a "+"
+// and from a control inside a block. Each closes the popover alone, the block stays selected, and focus is on Settings
+// for the frame's own Esc and for the popover's own return (the one that opened it).
+export const SettingsEscCanvas: Story = {
+  args: { start: "first" },
+  play: async ({ canvas, canvasElement, userEvent }: PlayContext) => {
+    const settings = canvas.getByRole("button", { name: "Settings" });
+    const picks = canvasElement.querySelectorAll<HTMLElement>(".editor-pick");
+    const attempt = async (from: HTMLElement) => {
+      await userEvent.click(settings);
+      await expect(canvas.getByRole("dialog")).toBeVisible();
+      from.focus();
+      await userEvent.keyboard("{Escape}");
+      await expect(canvas.queryByRole("dialog")).toBeNull();
+      await expect(canvas.getByRole("group", { name: "Block tools" })).toBeVisible();
+    };
+    await attempt(picks[1]);
+    await expect(settings).toHaveFocus();
+    await attempt(canvas.getAllByRole("button", { name: "Add block" })[0]);
+    await expect(settings).toHaveFocus();
+    await attempt(picks[3]);
+    await attempt(canvasElement.querySelector<HTMLElement>(".rich-text a")!);
+    if (WIDE()) {
+      await attempt(canvas.getAllByRole("button", { name: "Resize left edge" })[0]);
+      await expect(settings).toHaveFocus();
+      await attempt(canvas.getByRole("button", { name: "Move block" }));
+      await expect(settings).toHaveFocus();
+    }
+  },
+};
+
+// With the picker open and focus on a bar control, Esc closes the picker, not Done: the block stays selected and focus is
+// back on the "+". A press on the picker's own padding keeps focus inside it, and Esc from there closes it too.
+export const PickerEscFromBar: Story = {
+  args: { start: "first" },
+  play: async ({ canvas, userEvent }: PlayContext) => {
+    const add = canvas.getAllByRole("button", { name: "Add block" })[1];
+    await userEvent.click(add);
+    await expect(canvas.getByRole("dialog", { name: "Add block" })).toBeVisible();
+    canvas.getByRole("button", { name: "Done" }).focus();
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.queryByRole("dialog")).toBeNull();
+    await expect(canvas.getByRole("group", { name: "Block tools" })).toBeVisible();
+    await expect(add).toHaveFocus();
+    await userEvent.click(add);
+    const dialog = canvas.getByRole("dialog", { name: "Add block" });
+    await userEvent.click(dialog);
+    await expect(dialog).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.queryByRole("dialog")).toBeNull();
+    await expect(add).toHaveFocus();
+  },
+};
+
+// The settings popover: a press on its title or padding keeps focus in the dialog, so Esc still closes it and focus is on Settings.
+export const SettingsPaddingEsc: Story = {
+  args: { start: "first" },
+  play: async ({ canvas, userEvent }: PlayContext) => {
+    const settings = canvas.getByRole("button", { name: "Settings" });
+    await userEvent.click(settings);
+    const dialog = canvas.getByRole("dialog");
+    await userEvent.click(canvas.getByRole("heading", { name: /Settings/ }));
+    await expect(dialog).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.queryByRole("dialog")).toBeNull();
+    await expect(settings).toHaveFocus();
+    await expect(canvas.getByRole("group", { name: "Block tools" })).toBeVisible();
+  },
+};
+
+// The header's Settings opens its popover with the slug and the hidden box.
+export const HeaderSettings: Story = {
+  args: { start: "header" },
+  play: async ({ canvas, userEvent }: PlayContext) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Settings" }));
+    await expect(canvas.getByRole("dialog", { name: "Case study header block · Settings" })).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: "Slug" })).toHaveFocus();
+    await expect(canvas.getByRole("checkbox", { name: "Hidden from the work page" })).toBeVisible();
+  },
+};
+
+// Esc with focus on a bar control closes the popover first and returns focus to Settings; the block stays selected.
+// A second Esc runs Done.
+export const SettingsEsc: Story = {
+  args: { start: "header" },
+  play: async ({ canvas, userEvent }: PlayContext) => {
+    const settings = canvas.getByRole("button", { name: "Settings" });
+    await userEvent.click(settings);
+    await expect(canvas.getByRole("dialog")).toBeVisible();
+    canvas.getByRole("button", { name: "Done" }).focus();
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.queryByRole("dialog")).toBeNull();
+    await expect(settings).toHaveFocus();
+    await expect(canvas.getByRole("group", { name: "Block tools" })).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
+  },
+};
+
+// Selecting a block changes the one bar in place.
+export const BlockSelected: Story = {
+  args: { start: "image" },
+  play: async ({ canvas, canvasElement }) => {
+    await loadAllImages(canvasElement);
+    await expect(canvas.getByRole("group", { name: "Image tools" })).toBeVisible();
+    await expect(canvasElement.querySelectorAll(".editor-bar")).toHaveLength(1);
+    await expect(canvasElement.querySelectorAll(".editor-frame")).toHaveLength(1);
+  },
+};
+
+// The first block cannot move up: the bar's Move up reads disabled and does nothing.
+export const Disabled: Story = {
+  args: { start: "first" },
+  play: async ({ canvas, userEvent }) => {
+    const up = canvas.getByRole("button", { name: "Move up" });
+    await expect(canvas.getByRole("group", { name: "Block tools" })).toBeVisible();
+    await expect(up).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(up);
+    await expect(canvas.getByRole("button", { name: "Move down" })).not.toHaveAttribute("aria-disabled");
+  },
+};
+
+// The case study title at its longest (71 characters) on the wall, with the wall selected: the frame wraps the wall.
+export const LongestString: Story = {
+  args: { stressed: true, start: "header" },
+  play: async ({ canvasElement }) => {
+    await loadAllImages(canvasElement);
+    const wall = canvasElement.querySelector("h1")!.getBoundingClientRect();
+    const frame = canvasElement.querySelector(".editor-frame")!.getBoundingClientRect();
+    await expect(frame.right - 2).toBeGreaterThanOrEqual(wall.right - 1);
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth);
+  },
+};
+
+// Criterion 44: every block's box is the same with the kit mounted as without it. The same page is drawn again with nothing
+// mounted, in the same width, and each block is measured from its own article's top left. A block is selected, so its frame is on.
+export const LayoutUnchanged: Story = {
+  args: { start: "image" },
+  play: async ({ canvasElement }) => {
+    const main = canvasElement.querySelector("main")!;
+    await loadAllImages(main);
+    const host = canvasElement.appendChild(document.createElement("div"));
+    const plain = createRoot(host);
+    flushSync(() => plain.render(<EditPage kit={false} />));
+    const bare = host.querySelector("main")!;
+    await loadAllImages(bare);
+    const boxes = (root: Element, selector: string) => {
+      const origin = root.querySelector("article")!.getBoundingClientRect();
+      return [...root.querySelectorAll(selector)].map((el) => {
+        const box = el.getBoundingClientRect();
+        return [box.left - origin.left, box.top - origin.top, box.width, box.height].map((n) => Math.round(n * 100) / 100);
+      });
+    };
+    const [kit, without] = [boxes(main, "article > .editor-block > .editor-pick + *"), boxes(bare, "article > *")];
+    plain.unmount();
+    host.remove();
+    await expect(kit).toHaveLength(15);
+    // Name each block that moved, so a miss says which one and by how much.
+    const moved = kit.flatMap((box, index) => (box.join() === without[index].join() ? [] : [`block ${index}: ${box.join(" ")} against ${without[index].join(" ")}`]));
+    expect(moved, moved.join("; ")).toEqual([]);
+  },
+};
+
+// Only one layer at a time: opening the page menu, the settings popover or the picker closes the one that was open.
+export const OneLayer: Story = {
+  args: { start: "first" },
+  play: async ({ canvas, canvasElement, userEvent }: PlayContext) => {
+    const layers = () => canvasElement.querySelectorAll('[role="menu"], [role="dialog"]').length;
+    await userEvent.click(canvas.getByRole("button", { name: "Settings" }));
+    await expect(canvas.getByRole("dialog", { name: "Section heading block · Settings" })).toBeVisible();
+    await expect(layers()).toBe(1);
+    await userEvent.click(canvas.getAllByRole("button", { name: "Add block" })[1]);
+    await expect(canvas.getByRole("dialog", { name: "Add block" })).toBeVisible();
+    await expect(layers()).toBe(1);
+    await userEvent.keyboard("{Escape}");
+    await expect(layers()).toBe(0);
+  },
+};
+
+// Adding a block: "+" on a seam, a pick, and the new block is selected with the status changed.
+export const AddABlock: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getAllByRole("button", { name: "Add block" })[0]);
+    await userEvent.type(canvas.getByRole("combobox"), "quote");
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.queryByRole("dialog")).toBeNull();
+    await expect(canvas.getByRole("group", { name: "Block tools" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Done" }));
+    await expect(canvas.getByText("Unpublished changes")).toBeVisible();
+  },
+};
+
+// Moving a block with the handle's keys moves it one place and changes the status.
+export const MoveWithHandle: Story = {
+  args: { start: "image" },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    if (!WIDE()) return;
+    const before = canvasElement.querySelector(".editor-block .block-image")!.closest(".editor-block")!.previousElementSibling;
+    canvas.getByRole("button", { name: "Move block" }).focus();
+    await userEvent.keyboard("{ArrowUp}");
+    await waitFor(() => expect(canvasElement.querySelector(".editor-block .block-image")!.closest(".editor-block")!.nextElementSibling).toBe(before));
+  },
+};
