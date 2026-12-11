@@ -40,4 +40,37 @@ GitHub: `land()` holds the head, check, tree, commit and fast-forward loop, shar
 
 ## PR B, `feat/page-menu`
 
-Written when PR B is.
+1. Page opens the kit's PageMenu in the bar's layer slot, one layer at a time. Esc closes it and stays in edit mode, and each item closes it.
+   - **Duplicate case study:** saves what's on screen first, as Publish does, copies it, and opens the copy. Unsaved changes stop it in words.
+   - **History** and **Settings:** one plain line each, with Done. Esc dismisses.
+     - History: "Undo and redo cover this session. Past versions come after launch."
+     - Settings: "Slug, hidden and order move here in the next step."
+   - **All case studies:** saves, then goes to `/edit`.
+   - **Exit edit mode:** saves, then goes to the public page, or home (`/`) when the study is hidden or unpublished. That's /edit's public side, so the exit never lands on a 404. The session stays signed in, so the shortcut on any public study goes straight into its editor.
+   - **Delete:** the kit asks; `deleteStudy` acts. Autosave stops first, so no save can bring the draft back, and it starts again only if nothing was deleted.
+     - On success it goes to `/edit`.
+     - `changed` gives "Delete anyway" or Cancel.
+     - A failure shows its words in the slot.
+2. Preview and Discard draft aren't in the kit's menu yet (the user's call: keep them, and ask site to add them). They sit in a group under the menu, outside its role.
+   - Forward Tab from the menu reaches them with the menu still open. Shift+Tab and Esc close it.
+   - The group measures the menu to hang 8px under it, because the kit's CSS puts every layer in the same spot.
+3. Never two at once: while a publish, copy or delete runs, Page doesn't open the menu, and the menu's actions refuse too. (Without that, a delete under a running publish could find no published file, delete the draft, and then the publish would land.)
+   - A copy saves this study's edits made while it ran before leaving, or stays and says so.
+   - Focus leaving both the menu and its group closes the menu.
+4. Layer buttons take focus in an effect, not with `autoFocus`. The bar cancels mousedown, so the menu's opener is often the canvas, and the kit's `useReturnFocus` hands focus back there in its cleanup, after `autoFocus` has already run.
+
+**Owed by the site lane (kit):**
+- `canPublish`
+- disabled states for Replace, Alt, Caption, Settings and the sizes
+- Preview and Discard draft as PageMenu items
+- a way to disable a PageMenu item, for History and Settings until they're built
+- a rule for a second surface in the layer slot, or the items above, so the measuring goes
+
+e2e: `studies.e2e.ts` runs the whole life on its own throwaway (random slug):
+- new, then the menu (Esc, History, Settings, Tab to Preview, Shift+Tab out)
+- duplicate, with an edit made just before it in the copy
+- the list in both directions
+- exit from a hidden study, then from a public one, then the shortcut hop
+- delete the copy, then the throwaway: the throwaway right after an edit, still gone after autosave's wait and a reload
+
+Deleting a published study, and its `changed` / Delete anyway answer, are proved in the unit tests, not here: a new study can't pass publish's checks without uploads.

@@ -20,8 +20,8 @@ type Props = {
   /** The Page button's layer. */
   pageOpen: boolean;
   onPage: () => void;
-  /** The one layer under the bar, if any, given whether the bar is in page mode. */
-  layer: (pageMode: boolean) => ReactNode;
+  /** The one layer under the bar, if any, given whether the bar is in page mode and the title as it stands. */
+  layer: (pageMode: boolean, title: string) => ReactNode;
 };
 
 const ROOT_ZONE = "root:default-zone";
@@ -133,7 +133,7 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
               }}
             />
           ) : (
-            layer(mode === "page")
+            layer(mode === "page", String(appState.data.root.props?.title ?? ""))
           )}
         </FloatingBar>
       </div>
