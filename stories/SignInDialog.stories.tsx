@@ -40,14 +40,14 @@ export const Focus: Story = {
 export const Disabled: Story = {
   args: { waiting: true },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("button")).toBeDisabled();
+    await expect(canvas.getByRole("button")).toHaveAttribute("aria-disabled", "true");
   },
 };
 
 export const Waiting: Story = {
   args: { waiting: true },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: "Checking…" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Checking…" })).toHaveAttribute("aria-disabled", "true");
     await expect(canvas.getByLabelText("Password")).toHaveAttribute("readonly");
   },
 };
@@ -86,7 +86,7 @@ function WrongPassword(args: React.ComponentProps<typeof SignInDialog>) {
         setTimeout(() => {
           setWaiting(false);
           setError(WRONG);
-        }, 800);
+        }, 400);
       }}
     />
   );
@@ -101,7 +101,9 @@ export const WrongPasswordFlow: Story = {
     await userEvent.type(canvas.getByLabelText("Password"), "wrong");
     await userEvent.click(canvas.getByRole("button", { name: "Start editing" }));
     await expect(args.onSubmit).toHaveBeenCalledWith("wrong");
-    await expect(canvas.getByRole("button", { name: "Checking…" })).toBeDisabled();
+    const button = canvas.getByRole("button", { name: "Checking…" });
+    await expect(button).toHaveAttribute("aria-disabled", "true");
+    await expect(button).toHaveFocus();
     await waitFor(() => expect(canvas.getByRole("alert")).toHaveTextContent(WRONG));
     await waitFor(() => expect(canvas.getByLabelText("Password")).toHaveFocus());
   },

@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { SignInDialog } from "../../components/editor/SignInDialog";
-import { arrowFocus, onEscape } from "../../components/editor/keys";
+import { onEscape } from "../../components/editor/keys";
 
 const root = path.resolve(__dirname, "../..");
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
@@ -60,28 +60,6 @@ describe("key helpers", () => {
     expect(close).toHaveBeenCalledTimes(1);
     expect(stop).toHaveBeenCalledTimes(1);
   });
-
-  it("moves focus with Up, Down, Home and End, wrapping at the ends", () => {
-    const items = [0, 1, 2].map(() => ({ focus: vi.fn() }));
-    const active = { current: items[2] as unknown };
-    vi.stubGlobal("document", { get activeElement() { return active.current; } });
-    const press = (key: string) => {
-      const preventDefault = vi.fn();
-      arrowFocus({ key, preventDefault, currentTarget: { querySelectorAll: () => items } } as never, "button");
-      return preventDefault;
-    };
-    expect(press("ArrowDown")).toHaveBeenCalled();
-    expect(items[0].focus).toHaveBeenCalledTimes(1);
-    active.current = items[0];
-    press("ArrowUp");
-    expect(items[2].focus).toHaveBeenCalledTimes(1);
-    press("End");
-    expect(items[2].focus).toHaveBeenCalledTimes(2);
-    press("Home");
-    expect(items[0].focus).toHaveBeenCalledTimes(2);
-    expect(press("a")).not.toHaveBeenCalled();
-    vi.unstubAllGlobals();
-  });
 });
 
 describe("sign-in dialog", () => {
@@ -100,9 +78,15 @@ describe("sign-in dialog", () => {
     expect(out).not.toMatch(/disabled|readOnly/);
   });
 
+  it("draws the two key marks as glyphs and keeps the shortcut as text for a screen reader", () => {
+    const out = html();
+    expect(out).toMatch(/class="editor-keys"><span aria-hidden="true"><svg[\s\S]*<\/svg><svg[\s\S]*<\/svg>E<\/span><span>⌘ ⇧ E<\/span>/);
+  });
+
   it("reads Checking…, disables the button and makes the field read-only while waiting", () => {
     const out = html({ waiting: true });
-    expect(out).toMatch(/<button[^>]*disabled=""[^>]*>Checking…<\/button>/);
+    expect(out).toMatch(/<button[^>]*aria-disabled="true"[^>]*>Checking…<\/button>/);
+    expect(out).not.toMatch(/<button[^>]* disabled/);
     expect(out).toMatch(/<input[^>]*readOnly=""/);
   });
 

@@ -1,7 +1,7 @@
 # Assumptions
 
 ## A1
-- Choice: New component SignInDialog, plus the helpers onEscape, arrowFocus and useReturnFocus in keys.ts. arrowFocus and onEscape are unused until A2; they ship here because the SPEC names the shared key helpers in this PR.
+- Choice: New component SignInDialog, plus the helpers onEscape and useReturnFocus in keys.ts (criterion 7). arrowFocus moved out: it ships with A2, where criterion 23 lives. onEscape is unused until A2.
 - Why: The SPEC asks for them; no manifest exists (G1 exception in the SPEC) and nothing in the system covers them.
 - Kind: invented-component
 - Where: components/editor/SignInDialog.tsx, components/editor/keys.ts
@@ -36,17 +36,31 @@
 - Verdict:
 
 ## A6
-- Choice: Chrome type in the dialog is 14px, between the direction's 12 and 16; the title and the password text are 16px.
+- Choice: Chrome type in the dialog is 14px, between the direction's 12 and 16; only the title is 16px. The password text inherits the 14px.
 - Why: Criterion 3 asks for 12 to 16px and does not name one size.
 - Kind: unspecified
 - Where: app/globals.css
 - Verdict:
 
 ## A7
-- Choice: While waiting the submit button is natively disabled (the `disabled` attribute), the field read-only.
-- Why: Criterion 26 says "disabled". Focus drops from the button on submit by click; the dialog stays modal and the error returns focus to the field.
+- Choice: While waiting the submit button is `aria-disabled` (not the native attribute) at 40 percent opacity, ignores activation, keeps focus, and carries aria-live="polite" so "Checking…" is announced. The field is read-only.
+- Why: Criterion 26 says "disabled". Native disabled dropped focus to the document and announced nothing (Critic pass 1). The 40 percent look is the owner's call, now listed in the direction (criterion 48).
 - Kind: unspecified
 - Where: components/editor/SignInDialog.tsx
+- Verdict:
+
+## A10
+- Choice: The "⌘ ⇧ E" shortcut is drawn as two new glyphs (CommandGlyph, ShiftGlyph) and an E in mono, with the text "⌘ ⇧ E" kept visually hidden for screen readers.
+- Why: The Latin-subset JetBrains Mono has neither mark; each fell back to a different face and the shift arrow looked lighter and lower. Adding to the font files is outside this PR. The text stays so criterion 25's text is on the page.
+- Kind: invented-component
+- Where: components/icons.tsx, components/editor/SignInDialog.tsx, app/globals.css
+- Verdict:
+
+## A11
+- Choice: The dialog is anchored from the top (margin-top max(16px, 20vh)) instead of centred. The error line is 20px line height with the icon at the start of its first line. The walked story waits 400ms, not 800.
+- Why: The title and field must not move when the error shows; the walker's step shot missed a longer wait.
+- Kind: unspecified
+- Where: app/globals.css, stories/SignInDialog.stories.tsx
 - Verdict:
 
 ## A8

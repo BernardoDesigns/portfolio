@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, type FormEvent } from "react";
-import { ErrorGlyph } from "../icons";
+import { CommandGlyph, ErrorGlyph, ShiftGlyph } from "../icons";
 import { useReturnFocus } from "./keys";
 
 type Props = {
@@ -53,7 +53,13 @@ export function SignInDialog({ onSubmit, onClose, waiting = false, error }: Prop
       <form onSubmit={submit}>
         <header>
           <h2 id={heading}>Edit mode</h2>
-          <span>⌘ ⇧ E</span>
+          <span className="editor-keys">
+            <span aria-hidden="true">
+              <CommandGlyph />
+              <ShiftGlyph />E
+            </span>
+            <span>⌘ ⇧ E</span>
+          </span>
         </header>
         <label>
           Password
@@ -73,7 +79,8 @@ export function SignInDialog({ onSubmit, onClose, waiting = false, error }: Prop
             {error}
           </p>
         )}
-        <button type="submit" className="editor-btn editor-fill" disabled={waiting}>
+        {/* aria-disabled, not disabled, so focus stays on the button and the live region can say "Checking…". */}
+        <button type="submit" className="editor-btn editor-fill" aria-disabled={waiting || undefined} aria-live="polite">
           {waiting ? "Checking…" : "Start editing"}
         </button>
         <p>You stay on this case study. Esc closes this and nothing changes.</p>

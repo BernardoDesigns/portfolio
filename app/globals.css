@@ -1009,7 +1009,8 @@ main > ol > li > a > span:not([class])::before {
 /* A native dialog, so the page behind it is inert. */
 .editor-dialog {
   width: min(400px, calc(100% - 2 * clamp(16px, 4vw, 48px)));
-  margin: auto;
+  /* Anchored from the top, so the title and field stay put when the error line arrives. */
+  margin: max(16px, 20vh) auto auto;
   padding: 0;
   border: var(--rule-divider) solid var(--fg);
   background: var(--ground);
@@ -1033,7 +1034,7 @@ main > ol > li > a > span:not([class])::before {
 
 .editor-dialog header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
 }
 
@@ -1074,20 +1075,43 @@ main > ol > li > a > span:not([class])::before {
   color: var(--ground);
 }
 
-.editor-fill:hover:not(:disabled) {
+.editor-fill:hover:not([aria-disabled="true"]) {
   background: var(--ground);
   color: var(--fg);
 }
 
-.editor-btn:disabled {
+.editor-btn[aria-disabled="true"] {
   opacity: 0.4;
   cursor: default;
 }
 
+/* The shortcut: two drawn key marks and the E on one line; the text version is for a screen reader only. */
+.editor-keys > :first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.editor-keys svg {
+  width: 20px;
+  height: 20px;
+}
+
+.editor-keys > :last-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The icon sits at the start of the first line, which is 20px tall like the icon. */
 .editor-error {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.5rem;
+  line-height: 20px;
 }
 
 .editor-error svg {

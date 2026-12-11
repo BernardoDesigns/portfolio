@@ -60,6 +60,13 @@ export const ErrorGlyph = glyph(
   </>,
 );
 
+// The Command and Shift keys, drawn because the Latin-subset mono face has neither mark and two fallbacks looked uneven.
+export const CommandGlyph = glyph(
+  <path d="M15 9V6.5A2.5 2.5 0 1 1 17.5 9H15v6h2.5a2.5 2.5 0 1 1-2.5 2.5V15H9v2.5A2.5 2.5 0 1 1 6.5 15H9V9H6.5A2.5 2.5 0 1 1 9 6.5V9z" />,
+);
+
+export const ShiftGlyph = glyph(<path d="M12 4.5l7 7.5h-4v7.5H9V12H5z" />);
+
 export const EmailGlyph = glyph(
   <>
     <rect x="3" y="5" width="18" height="14" rx="2" />
