@@ -23,10 +23,10 @@
         ]
       },
       "cover": {
-        "src": "/media/humblebundle/588d214ec1b06e414016bb50.webp",
-        "alt": "Humble Bundle logo over a wall of game cover art",
-        "width": 1910,
-        "height": 1064
+        "src": "/media/humblebundle/d1bd074053739258855e14cd.webp",
+        "alt": "The redesigned Humble Bundle nav with the Bundles menu open, showing every live bundle as a tile",
+        "width": 2000,
+        "height": 1126
       },
       "tags": [
         "Design systems",
@@ -43,6 +43,19 @@
     }
   },
   "content": [
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-1",
+        "image": {
+          "src": "/media/humblebundle/588d214ec1b06e414016bb50.webp",
+          "alt": "Humble Bundle logo over a wall of game cover art",
+          "width": 1910,
+          "height": 1064
+        },
+        "size": "full"
+      }
+    },
     {
       "type": "RichText",
       "props": {
@@ -92,7 +105,7 @@
     {
       "type": "Image",
       "props": {
-        "id": "img-1",
+        "id": "img-2",
         "image": {
           "src": "/media/humblebundle/8b4c324625c7643ac23cf095.webp",
           "alt": "Transit style map of the Humble Bundle product: four journey lines, Bundles, Monthly, Store and Account, each running through discover, decide, pay and keep screens, beside the shared nav and account menu",
@@ -142,7 +155,7 @@
     {
       "type": "Image",
       "props": {
-        "id": "img-2",
+        "id": "img-3",
         "image": {
           "src": "/media/humblebundle/ff8395e83b9e4d2bcb271f67.webp",
           "alt": "The previous bundle page, annotated to show tab navigation, a cross promotion banner, and a single product layout",
@@ -155,7 +168,7 @@
     {
       "type": "Image",
       "props": {
-        "id": "img-3",
+        "id": "img-4",
         "image": {
           "src": "/media/humblebundle/c34cd57ae215731d6e47e0a2.webp",
           "alt": "The old top navigation, annotated to point out that the Book Bundles tab and the second bundle sub tab were easy to miss",
@@ -252,7 +265,7 @@
     {
       "type": "Image",
       "props": {
-        "id": "img-4",
+        "id": "img-5",
         "image": {
           "src": "/media/humblebundle/d1bd074053739258855e14cd.webp",
           "alt": "The redesigned nav with the 5 Bundles dropdown open, showing tiles for the Yogscast Jingle Jam, Riverdale and Archie comics, Codemasters Racing, Stellar Sci-Fi and Fantasy, and Java by O'Reilly bundles",
@@ -427,7 +440,7 @@
     {
       "type": "Image",
       "props": {
-        "id": "img-5",
+        "id": "img-6",
         "image": {
           "src": "/media/humblebundle/b70690dec73f5495b360fb17.webp",
           "alt": "Banner map on the column grid showing all four templates: a green alert bar, a small text banner, a medium banner with a Subscribe Now button, and a large DiRT 4 banner with logo, headline, copy, and button",
@@ -667,7 +680,7 @@
     {
       "type": "Image",
       "props": {
-        "id": "img-6",
+        "id": "img-7",
         "image": {
           "src": "/media/humblebundle/3dae8dc74e90bbc60b74d5c1.png",
           "alt": "Twelve circular bundle stamps for games, books, audio, comics, mobile, software, mixed, Trove, Originals, and Monthly",
@@ -810,7 +823,7 @@
     {
       "type": "Image",
       "props": {
-        "id": "img-7",
+        "id": "img-8",
         "image": {
           "src": "/media/humblebundle/fa3376a32f09cdd728b39149.webp",
           "alt": "Scene construction diagram showing background, detail, content, and foreground layers of an animated Humble Monthly scene",
