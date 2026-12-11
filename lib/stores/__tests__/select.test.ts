@@ -41,16 +41,15 @@ describe("picking the stores", () => {
     expect(() => getPublishedStore(env)).toThrow(/^GITHUB_APP_PRIVATE_KEY isn't a PEM private key$/);
   });
 
-  it("reads published content with GitHub alone: no Blob credentials, as on Production", async () => {
+  it("reads published content with GitHub alone, and edits drafts on Production once Blob is connected", async () => {
     const production = { VERCEL_ENV: "production", ...github };
     expect(missingPublishedEnv(production)).toEqual([]);
     expect(() => getPublishedStore(production)).not.toThrow();
-    // Drafts there are refused up front, and the words say where they live.
-    expect(() => getDraftStores(production)).toThrow(
-      "STORE=remote needs BLOB_STORE_ID or BLOB_READ_WRITE_TOKEN (see .env.example). Drafts live on Preview deployments, not Production.",
-    );
+    // Without Blob, drafts are refused up front by naming what is missing, the same on every deployment.
+    expect(() => getDraftStores(production)).toThrow(/^STORE=remote needs BLOB_STORE_ID or BLOB_READ_WRITE_TOKEN \(see \.env\.example\)\.$/);
+    // The editor opens on the live site: with the store connected, Production reads drafts.
+    expect(() => getDraftStores({ ...production, BLOB_STORE_ID: "s" })).not.toThrow();
     expect(() => getPublishedStore({ STORE: "remote", BLOB_STORE_ID: "s" })).toThrow(APP_VARS.join(", "));
-    // Missing GitHub on Production is about GitHub: no word about drafts.
     expect(() => getPublishedStore({ VERCEL_ENV: "production" })).toThrow(/\(see \.env\.example\)\.$/);
     expect(() => getDraftStores({ STORE: "remote", BLOB_STORE_ID: "s" })).not.toThrow();
   });

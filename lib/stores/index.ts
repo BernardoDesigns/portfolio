@@ -21,7 +21,7 @@ export function storeMode(env: Env = process.env): StoreMode {
   return env.VERCEL_ENV === "preview" || env.VERCEL_ENV === "production" ? "remote" : "fs";
 }
 
-/** What remote published reads lack, by name: GitHub only, so Production needs no Blob credentials. */
+/** What remote published reads lack, by name: GitHub only, so public pages need no Blob credentials. */
 export const missingPublishedEnv = (env: Env = process.env) =>
   ["GITHUB_REPO_OWNER", "GITHUB_REPO_NAME", "GITHUB_APP_ID", "GITHUB_APP_INSTALLATION_ID", "GITHUB_APP_PRIVATE_KEY"].filter((name) => !env[name]);
 
@@ -31,12 +31,9 @@ export const missingDraftEnv = (env: Env = process.env) =>
 
 export const missingRemoteEnv = (env: Env = process.env) => [...missingPublishedEnv(env), ...missingDraftEnv(env)];
 
-function assertEnv(missing: string[], env: Env) {
+function assertEnv(missing: string[]) {
   if (!missing.length) return;
-  // Blob is connected to Preview and Development only: on Production there are no drafts to edit.
-  const blobless = missingDraftEnv(env).some((name) => missing.includes(name));
-  const where = blobless && env.VERCEL_ENV === "production" ? " Drafts live on Preview deployments, not Production." : "";
-  throw new Error(`STORE=remote needs ${missing.join(", ")} (see .env.example).${where}`);
+  throw new Error(`STORE=remote needs ${missing.join(", ")} (see .env.example).`);
 }
 
 type DraftStores = { drafts: DraftStore; media: MediaStore };
@@ -50,7 +47,7 @@ export function getDraftStores(env: Env = process.env, root: string = process.cw
       media: fsMediaStore(env.STORE_FS_MEDIA_DIR || path.join(root, ".data/media")),
     };
   }
-  assertEnv(missingDraftEnv(env), env);
+  assertEnv(missingDraftEnv(env));
   return { drafts: blobDraftStore(), media: blobMediaStore() };
 }
 
@@ -62,7 +59,7 @@ export function getPublishedStore(env: Env = process.env, root: string = process
       env.STORE_FS_PUBLIC_MEDIA_DIR || path.join(root, "public/media"),
     );
   }
-  assertEnv(missingPublishedEnv(env), env);
+  assertEnv(missingPublishedEnv(env));
   const app = { appId: env.GITHUB_APP_ID!, installationId: env.GITHUB_APP_INSTALLATION_ID!, privateKey: env.GITHUB_APP_PRIVATE_KEY!, repo: env.GITHUB_REPO_NAME! };
   // One token source per App and installation, so reads reuse a token across requests on this instance.
   const id = `${app.appId}/${app.installationId}/${app.repo}`;
@@ -75,6 +72,6 @@ const tokenSources = new Map<string, [TokenSource, TokenSource]>();
 
 /** Both, for the editor. Remote checks every variable first, so one error names all that are missing. */
 export function getStores(env: Env = process.env, root: string = process.cwd()): Stores {
-  if (storeMode(env) === "remote") assertEnv(missingRemoteEnv(env), env);
+  if (storeMode(env) === "remote") assertEnv(missingRemoteEnv(env));
   return { ...getDraftStores(env, root), published: getPublishedStore(env, root) };
 }
