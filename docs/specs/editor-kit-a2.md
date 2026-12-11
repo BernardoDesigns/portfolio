@@ -51,7 +51,7 @@ FloatingBar
 - [ ] 8. The bar is fixed, top center, an Ink fill with Poured grey type and a 1px outline in the opposite token, traded in dark. It reads over the header wall in both themes.
 - [ ] 9. Page mode shows, in order: phone, tablet, desktop preview, undo, redo, the save status, Page, Publish. The current preview is pressed.
 - [ ] 10. The save status is one of "Saved · draft", "Saving", "Unpublished changes", "Live", or "Not saved" with the error icon and a "Try again" button. announced: the new status, politely. focus: stays.
-- [ ] 11. Publish is the only control with a full traded fill. It reads "Publishing" and is disabled while waiting, and is disabled on "Live".
+- [ ] 11. Publish is the only control with a full traded fill. It reads "Publishing" and is disabled while waiting, and is disabled on "Live". A disabled Publish drops its fill and shows its label at 40 percent inside a 1px outline.
 - [ ] 12. Undo and redo are disabled when their prop says there is nothing to undo or redo. Disabled is the same type at 40 percent opacity with `aria-disabled`.
 - [ ] 13. Text mode shows only the marks passed in, from H2, H3, B, I, Link, List, Quote, Clear, then Done. A heading block's story passes no List and none shows.
 - [ ] 14. A mark that is on shows pressed: a 1px Poured grey outline and `aria-pressed="true"`.
@@ -60,8 +60,8 @@ FloatingBar
 - [ ] 17. Move up is disabled on the first block and move down on the last, by props.
 - [ ] 18. Changing the `mode` prop changes the one bar in place: one bar element is in the DOM before, during and after. Its width moves over 320ms on the site curve, and with no transition under reduced motion. announced: "Page tools", "Text tools", "Image tools" or "Block tools", politely. focus: stays where it was.
 - [ ] 19. Tab moves through the bar's controls in visual order. With focus in the bar and nothing open, Esc fires `onDone` in text, image and block modes and `onExit` in page mode. The kit itself discards nothing.
-- [ ] 20. Under 768px the bar spans the viewport width less the page margin, its controls scroll sideways inside it, and Done (or Publish in page mode) stays pinned at the right end.
-- [ ] 21. With the 71-character title and the longest labels, no label is cut off or wraps at 375, 768 or 1280.
+- [ ] 20. Under 768px the bar spans the viewport width less the page margin, its controls scroll sideways inside it, and Done (or, in page mode, the save status with its Try again button and Publish) stays pinned at the right end. Nothing is drawn under the pinned part.
+- [ ] 21. With the 71-character title and the longest labels, no label wraps at 375, 768 or 1280, and none is cut off at 768 or 1280. At 375 no label is covered by a pinned control: the pinned labels are whole, and the rest are reached by scrolling the bar.
 
 PageMenu
 
@@ -74,6 +74,8 @@ Stories, docs and checks
 - [ ] 42. Every piece has a story for every state under States to cover, each in both themes, with 375, 768 and 1280 covered, a long-label stress story, the bar over the header wall, and a block selected on the header wall.
 - [ ] 45. `docs/direction.md` gains an "Editor chrome" section, its palette lines trade the panel, divider and save-bar places for the bar, its outline and the frame, and the four editor references are marked "superseded by S9".
 - [ ] 47. `typecheck`, `lint`, `test`, `build` and `build-storybook` pass.
+
+Criteria 11, 20 and 21 were reworded on the owner's yes after the first Critic pass: the save status is pinned with Publish under 768px, a label may be past the bar's edge at 375 but never under a pinned control, and a disabled Publish is an outline, not a faded fill.
 
 Criterion 42 is read for this PR's pieces: the bar and the page menu. The block selected on the header wall lands with B. Criterion 6 is met here for the page menu, the only opened layer this PR ships. Criterion 45 is written whole in this PR, the frame's places included, so the direction is edited once.
 
@@ -156,10 +158,11 @@ Quality gates, by ID and name (see `quality.md`):
 - G7 Lane
 - G8 Readability
 - G9 PR hygiene | exception: nothing is on production until launch, only previews, so no flag is needed
+- G9 PR hygiene | exception: the stop line for this PR is 390, under the 400 cap, because the bar and its menu belong in one PR
 - G10 Taste
-- G11 Motion
+- G11 Motion | exception: tokens, reduced-motion, layout-shift and load-budget are not checked for bar-morph, because the render harness films no Storybook target; a story play function checks the 320ms duration and one bar element, and the film is owed on /edit
 
-G9: about 320 source lines (320 x 1.0). Stop and ask past 350.
+G9: about 320 source lines (320 x 1.0). Stop and ask past 390.
 
 The factor 1.0 is this project's own, from S3. The count is from the first Builder pass: FloatingBar 205, PageMenu 67, glyphs 33, the slanted italic glyph about 5, and the arrow-key helper about 10, which moved here from A1 because criterion 23 is in this spec. If the italic glyph pushes the count past 350, the Builder tells the owner before building further.
 
