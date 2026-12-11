@@ -1,7 +1,7 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { signOut } from "@/lib/auth/actions";
 import { listForEditing } from "@/lib/edit/load";
+import { NewStudy } from "@/lib/edit/new-study";
 
 /** Bare until site styles it (S9/S10). Proxy gates this route; listForEditing checks again. */
 export default function EditHome() {
@@ -19,11 +19,13 @@ async function CaseStudies() {
   const studies = await listForEditing();
   return (
     <>
-      <ul>
-        {studies.map(({ slug, draft }) => (
+      <NewStudy />
+      <ul aria-label="Case studies">
+        {studies.map(({ slug, title, hidden, status }) => (
           <li key={slug}>
-            <Link href={`/edit/work/${slug}`}>{slug}</Link>
-            {draft ? " (draft)" : null}
+            {/* A full load: the editor reads its study fresh, never from a client cache. */}
+            <a href={`/edit/work/${slug}`}>{title}</a> <code>{slug}</code>
+            {hidden ? " · Hidden" : null} · {status}
           </li>
         ))}
       </ul>

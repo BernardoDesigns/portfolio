@@ -95,6 +95,7 @@ export function fsMediaStore(dir: string): MediaStore {
       await fs.rename(tmp, file);
     },
     get: (slug, name) => readIfThere(path.join(dir, mediaKey(slug, name))),
+    clear: (slug) => fs.rm(path.join(dir, checkSlug(slug)), { recursive: true, force: true }),
   };
 }
 
@@ -137,6 +138,19 @@ export function fsPublishedStore(dir: string, mediaDir = path.join(dir, "../../p
       queue = run.catch(() => {});
       return run;
     },
+    async remove(slug, expect) {
+      const run = queue.then(async () => {
+        const current = await readIfThere(path.join(dir, `${checkSlug(slug)}.json`));
+        if (!current || gitBlobSha(current) !== expect) throw new PublishConflictError(slug);
+        // The JSON first, as GitHub's one commit would leave it: a failure after it only leaves unreferenced files.
+        await fs.rm(path.join(dir, `${slug}.json`));
+        await fs.rm(path.join(mediaDir, slug), { recursive: true, force: true });
+        return { commit: expect };
+      });
+      queue = run.catch(() => {});
+      return run;
+    },
+    readMedia: (slug, name) => readIfThere(path.join(mediaDir, mediaKey(slug, name))),
     // Nothing builds locally: the files are already what the site reads.
     build: async () => "live",
     async read(slug) {

@@ -12,9 +12,10 @@ vi.mock("next/headers", () => ({
 }));
 const { saveDraft, discardDraft, publishDraft, buildStatus } = await import("../actions");
 const { issueSession } = await import("../../auth/tokens");
-const { getStores } = await import("../../stores");
+const { getStores, serialize } = await import("../../stores");
 
-const study = getPublicCaseStudy("sample-field-notes")!;
+// Its own study, copied from a sample: the editor refuses to publish over sample-*.json.
+const study = { ...getPublicCaseStudy("sample-field-notes")!, slug: "test-field-notes" };
 const data = toEditorData(study);
 const slug = study.slug;
 
@@ -27,6 +28,7 @@ beforeEach(async () => {
   // Published content is a copy, so publishing never writes the repo.
   await fs.cp(path.join(import.meta.dirname, "../../../content/case-studies"), path.join(tmp, "published"), { recursive: true });
   vi.stubEnv("STORE_FS_PUBLISHED_DIR", path.join(tmp, "published"));
+  await fs.writeFile(path.join(tmp, "published", `${slug}.json`), serialize(study));
   vi.stubEnv("STORE_FS_PUBLIC_MEDIA_DIR", path.join(tmp, "public-media"));
   cookie.value = issueSession();
 });
@@ -134,7 +136,7 @@ describe("publishDraft (GitHub faked by the fs store)", () => {
       await fs.chmod(dir, 0o755);
     }
     expect((await readPublished()).root.props.title).toBe("Published anyway");
-    expect(logged).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(/^publish sample-field-notes: the draft wasn't deleted: /));
+    expect(logged).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(/^publish test-field-notes: the draft wasn't deleted: /));
     // The stray draft still has the old baseSha: publishing it again asks first.
     expect(await publishDraft(slug, saved.etag)).toEqual({ ok: false, changed: true });
     // The tab saves it over, unchanged, with the new sha (restamp): then it publishes without asking.

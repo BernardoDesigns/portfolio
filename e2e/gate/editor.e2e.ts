@@ -39,7 +39,7 @@ const layer = (page: Page) => page.locator(".editor-layer");
 
 test("type → autosave → reload → a second tab conflicts → preview shows the draft, signed out doesn't → discard",async ({ page, browser, context }) => {
   await signIn(page);
-  await page.getByRole("link", { name: SLUG }).click();
+  await page.getByRole("listitem").filter({ hasText: SLUG }).getByRole("link").click();
   // Chromeless: the bar and the canvas, none of Puck's panels.
   await expect(page.getByRole("group", { name: "Page tools" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Toggle left sidebar" })).toHaveCount(0);
