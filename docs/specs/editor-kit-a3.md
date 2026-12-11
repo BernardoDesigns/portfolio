@@ -7,7 +7,7 @@ Bernardo edits a case study on the page itself, with one floating bar that chang
 Core task: Find where you would delete this case study, and read what it asks.
 Core task done when: "This cannot be undone."
 
-The walk runs on a story that holds local state: the bar in page mode, whose Page button opens the menu under it.
+The owner confirmed the Core task line and its done-when as drafted. The walk runs on a story that holds local state: the bar in page mode, whose Page button opens the menu under it.
 
 The four specs: `docs/specs/editor-kit-a1.md` (key helpers and SignInDialog), `docs/specs/editor-kit-a2.md` (FloatingBar), `docs/specs/editor-kit-a3.md` (this one) and `docs/specs/editor-kit-b.md` (BlockFrame, AddBlockLine, BlockPicker, SettingsPopover). The criteria were agreed once as one list of 47 and keep their numbers and wording in all four files, so the numbers here have gaps.
 
@@ -151,5 +151,4 @@ Build-session artefacts the PR gate checks:
 
 ## Open questions
 
-- The Core task line and its done-when were written by the build session when the menu was split out of A2, and are not confirmed. Owner: Bernardo.
 - Real longest values against the stand-ins: checked at the C10 import. Owner: Bernardo.

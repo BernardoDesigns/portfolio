@@ -1,0 +1,986 @@
+{
+  "schemaVersion": 1,
+  "slug": "gridspace-sift",
+  "updatedAt": "2026-12-11T12:00:00Z",
+  "root": {
+    "props": {
+      "title": "A Crystal Ball For Call Centers",
+      "client": "Gridspace",
+      "role": "Principal Designer",
+      "year": 2022,
+      "summary": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "How Sift Live helped leaders stay ahead of the fire instead of watching it spread."
+              }
+            ]
+          }
+        ]
+      },
+      "cover": {
+        "src": "/media/gridspace-sift/c448997af99fb4d444aa241c.png",
+        "alt": "Sift dashboard with a site score of 63, call resolution and handle time charts, live negative calls and trending topics",
+        "width": 2560,
+        "height": 1674
+      },
+      "tags": [
+        "AI",
+        "Analytics",
+        "Product design"
+      ],
+      "order": 6,
+      "hidden": false,
+      "seo": {
+        "title": "Gridspace Sift: a crystal ball for call centers",
+        "description": "Sift Live turned call center AI into a live early warning system. In a 12 week USAA pilot, first call resolution rose 12.7% and handle time fell 21.8%.",
+        "ogImage": null
+      }
+    }
+  },
+  "content": [
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-1",
+        "image": {
+          "src": "/media/gridspace-sift/9f52cfb29214b284d8378b94.webp",
+          "alt": "A stressed call center agent in a headset rubbing her temple, with the Gridspace logo",
+          "width": 1910,
+          "height": 1064
+        },
+        "size": "full"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-1",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Call centers are high pressure places. Agents handle hundreds of calls a day under strict compliance and performance rules."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Gridspace already had the AI. It could hear every call. What leaders lacked was a way to act on it while it still mattered. Sift Live was that layer: a live view of the whole floor, so problems show up while you can still do something about them."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-1",
+        "title": "Problems only showed up after they spread",
+        "eyebrow": "Discovery"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-8c92f7c7",
+        "image": {
+          "src": "/media/gridspace-sift/d59a0cd6905986bcf51b7ab0.png",
+          "alt": "The legacy speech analytics tool: a dense table of keyword matches, a node graph and a bar chart",
+          "width": 862,
+          "height": 444
+        },
+        "size": "inline"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-2",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Customer satisfaction scores were the main measure of success, for the site and for every agent. With the existing tools, finding one live negative call meant filtering a queue, opening a record, and reading a score that was calculated after the call was already over."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Isolating one recurring theme meant listening to 60, 70, 80 calls before you could even name the pattern. By the time a manager understood a problem, the calls that caused it were long gone. Emerging issues only became visible after they had already spread across teams."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "So coaching stayed retrospective, agents burned out, and churn pulled managers into constant retraining."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-2",
+        "title": "Four principles turned raw AI into something managers could act on",
+        "eyebrow": "The approach"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-3",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The goal: a dynamic view of daily contact center performance that surfaces live critical issues and recurring trends, so managers and executives can act in time and better support their teams. Four principles came out of the research."
+                }
+              ]
+            },
+            {
+              "type": "orderedList",
+              "content": [
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Easy to use.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " It works once the data is processed, and you can read it without digging through menus."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Live alerts.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " Critical issues are displayed prominently so someone can act on them immediately."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Performance metrics.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " A baseline of common call center metrics, an overall site score, and a library of new speech metrics giving hourly snapshots."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Data reporting.",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " Anything you see can be investigated further and exported for reporting."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-3",
+        "title": "Research gave us critiques of the old paradigm. Observation gave us a new one.",
+        "eyebrow": "The paradigm shift"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-4",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "This is the turning point of the project. Interviews were useful, but people critiqued the tools they already had. They asked for better filters and faster scores, improvements inside the paradigm they were in."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Sitting with managers and watching them work is what showed the bigger gap: everything they had was backward looking. That observation reframed the product. Instead of a better report card, Sift became a live early warning system."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-4",
+        "title": "The live analytics dashboard",
+        "eyebrow": "Seeing it live"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-2",
+        "image": {
+          "src": "/media/gridspace-sift/c448997af99fb4d444aa241c.png",
+          "alt": "Sift dashboard with a site score of 63, call resolution and handle time charts, live negative calls and trending topics",
+          "width": 2560,
+          "height": 1674
+        },
+        "size": "wide"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-5",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "This is the home base. Sift flags negative calls and trends in real time so leadership stays ahead of emerging issues. The site score rolls handle time, resolution and emotion into one number, with today compared against yesterday."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Alongside it: call resolution, cross talk and average handle time, a mix of familiar call center metrics and new speech metrics only Gridspace could measure. You can glance at this and know if the floor is healthy, then go straight to the calls that need you."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "See the prototype",
+                  "marks": [
+                    {
+                      "type": "link",
+                      "attrs": {
+                        "href": "https://embed.figma.com/proto/zlmNUanukvLI4Tz0BxIzQF/Sift-Live-Analytics?node-id=557-31735&starting-point-node-id=557%3A31735&page-id=120%3A8542&scaling=min-zoom&content-scaling=fixed&embed-host=share"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-5",
+        "title": "Negative calls, while they're still live",
+        "eyebrow": "Seeing it live"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-10440b3e",
+        "image": {
+          "src": "/media/gridspace-sift/8ad80d1ac1928038c5ed0d74.png",
+          "alt": "A live call card tagged Very Negative showing agent Oscar Lewis and a member quote about calling for the third time about a billing issue",
+          "width": 927,
+          "height": 493
+        },
+        "size": "inline"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-6",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The heart of the product is this card. Compare it to the old way: filter a queue, open a record, read a score from after the call ended."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Here the AI flags the call as very negative while it's happening, with the agent, how long it's been going, and the line that tipped it. One click opens the live transcript and audio, and from there the full call details. "
+                },
+                {
+                  "type": "text",
+                  "text": "View the prototype",
+                  "marks": [
+                    {
+                      "type": "link",
+                      "attrs": {
+                        "href": "https://slip-sound-10198083.figma.site/"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-6",
+        "title": "Call intercept, coaching in the moment",
+        "eyebrow": "Seeing it live"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-3",
+        "image": {
+          "src": "/media/gridspace-sift/49b3fa660b3b392e98df26e3.png",
+          "alt": "Live call view with a scrolling transcript, negative member lines highlighted in red, and a Message Agent button",
+          "width": 2560,
+          "height": 1674
+        },
+        "size": "wide"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-7",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Seeing a bad call is only half of it. The other half is doing something while it's still happening. A supervisor can listen in, follow the live transcript with the negative moments highlighted, and message the agent directly."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "That turns coaching from a weekly review of what went wrong into help in the moment, which is where agents actually need it. This is the \"stay ahead of the fire\" idea in its most literal form."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-7",
+        "title": "Smart defaults, easy configuration",
+        "eyebrow": "Making it yours"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-4",
+        "image": {
+          "src": "/media/gridspace-sift/46925798d7a474db9b2f38ff.png",
+          "alt": "Settings panel for site score weights, a donut chart split across handle time, resolution and emotion with an add metric option",
+          "width": 2560,
+          "height": 1674
+        },
+        "size": "wide"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-8",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "\"Easy to use\" meant Sift had to be useful the moment the data was processed, so it ships with smart defaults. But every call center measures success a little differently. Some care most about handle time, others about resolution or emotion."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "So managers can add or remove metrics and drag the weights to match their own KPIs, and the site score updates to match. No setup project required, but nothing is locked either. "
+                },
+                {
+                  "type": "text",
+                  "text": "View the prototype",
+                  "marks": [
+                    {
+                      "type": "link",
+                      "attrs": {
+                        "href": "https://ballet-humid-98724370.figma.site/"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-8",
+        "title": "A deep dive into speech metrics",
+        "eyebrow": "Making it yours"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-5",
+        "image": {
+          "src": "/media/gridspace-sift/e6b13a1a11d34165ba08846d.png",
+          "alt": "Metric detail view with a large line graph comparing today and yesterday across the day",
+          "width": 2560,
+          "height": 1674
+        },
+        "size": "wide"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-9",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Every number on the dashboard is a doorway. Click into one and you get the full graph, and scrub across the day to see exactly when something changed, compared against yesterday."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "This is also where the data reporting principle lives: anything you can see, you can investigate further and export. The summary never becomes a dead end."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-9",
+        "title": "Surface real-time trends",
+        "eyebrow": "Finding the why"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-6",
+        "image": {
+          "src": "/media/gridspace-sift/ea6e1a4f4df7983c6b4d940c.png",
+          "alt": "Trending topics view with trend cards, live call counts and trendlines",
+          "width": 2560,
+          "height": 1674
+        },
+        "size": "wide"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-10",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Remember the 60, 70, 80 calls it took to name one pattern? This is the answer to that. Sift groups calls into trends as they emerge, like \"Identity Theft,\" with the related topics and how many calls are live right now."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Managers can see something building before it spreads across teams, and work back to the root cause instead of guessing."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-10",
+        "title": "Hear what's behind every trend",
+        "eyebrow": "Finding the why"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-7",
+        "image": {
+          "src": "/media/gridspace-sift/c8d365ef91ff34bad2efe9bf.png",
+          "alt": "Identity Theft trend detail with a list of live conversations and key segments beside a trendline comparing today and yesterday",
+          "width": 2560,
+          "height": 1674
+        },
+        "size": "wide"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-11",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "A trend is just a label until you hear it. Click into a trend card and you get every conversation behind it, with the key segment pulled out, so you can play one after another. The trendline shows today against yesterday and highlights where the difference is significant."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Managers went from \"something's off with billing\" to actually hearing the issue in a couple of minutes, not after a day of listening to recordings."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-11",
+        "title": "Turn negatives into positives",
+        "eyebrow": "Finding the why"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-8",
+        "image": {
+          "src": "/media/gridspace-sift/d0b5f56abb83cc04093e6fcd.png",
+          "alt": "Negative calls list with a selected call showing its summary and an emotion graph across the conversation",
+          "width": 2560,
+          "height": 1674
+        },
+        "size": "wide"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-12",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Sift finds the negative calls on its own. The question becomes what to learn from them. Each call gets a summary and an emotion graph, so you can see exactly where and when the conversation turned negative."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "That makes coaching specific. Instead of \"be more empathetic,\" it's \"here's the moment at minute three, let's talk about what happened there.\" This is how the negative calls become better calls next time."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-12",
+        "title": "What changed in 12 weeks",
+        "eyebrow": "The results · USAA pilot"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-13",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "We ran a 12 week pilot with USAA to gather enough data to evaluate efficiency, risk, compliance and member experience."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "Metrics",
+      "props": {
+        "id": "met-1",
+        "items": [
+          {
+            "value": "+12.7%",
+            "label": "First call resolution"
+          },
+          {
+            "value": "+18.1%",
+            "label": "Positive emotion lift"
+          },
+          {
+            "value": "-21.8%",
+            "label": "Average handle time"
+          }
+        ]
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-14",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "bulletList",
+              "content": [
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "First call resolution up 12.7%:",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " more members got their issue solved on the first try, which means fewer repeat calls, less frustration and more trust in USAA's service."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Positive emotion up 18.1%:",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " a bigger share of calls ended with members feeling better, which points to stronger empathy, clearer communication and better de-escalation from agents."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Average handle time down 21.8%:",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "text": " members waited less, which means faster service, lower abandonment and a smoother experience overall."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-13",
+        "title": "Ahead of the fire",
+        "eyebrow": "The outcome"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-15",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Sift Live gave call center leaders a way to see problems while they could still fix them, and gave agents help when it mattered most. Leadership stopped watching the fire spread and started getting ahead of it."
+                }
+              ]
+            },
+            {
+              "type": "orderedList",
+              "content": [
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Real-time visibility."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Coaching in the moment."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Root causes, not guesses."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Better calls for members."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "zones": {}
+}
