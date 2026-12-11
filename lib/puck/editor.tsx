@@ -3,17 +3,18 @@
 import { Puck, type Data } from "@puckeditor/core";
 import "@puckeditor/core/no-external.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { buildStatus, discardDraft, publishDraft, saveDraft, type PublishResult } from "../edit/actions";
-import { createAutosave, NO_ANSWER, type Status } from "../edit/autosave";
+import { saveStatus, VIEWPORTS, type PublishPhase } from "../edit/bar-state";
+import { buildStatus, discardDraft, publishDraft, saveDraft } from "../edit/actions";
+import { createAutosave, type Status } from "../edit/autosave";
 import { pollBuild, type BuildLine } from "../edit/build-poll";
 import { isEditKey, isMac } from "../shortcut/edit-shortcut";
+import { Chrome } from "./chrome";
 import type { EditorData } from "./editor-data";
 import { editorConfig } from "./config";
+import { EditorLayer, KEEP_MINE, type Discard, type Publish } from "./layer";
 import { MediaSlug, withMediaFields } from "./media-fields";
 
 const config = withMediaFields(editorConfig);
-
-const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
 /** Cmd/Ctrl-S. Keys typed in Puck's iframe don't reach the page, so the iframe override listens there too. */
 let onKey: (e: KeyboardEvent) => void = () => {};
@@ -25,15 +26,24 @@ const forwardKey = (e: KeyboardEvent) => onKey(e);
  */
 function Frame({ children, document: frame }: { children: ReactNode; document?: Document }) {
   useEffect(() => {
-    frame?.documentElement.classList.add(...document.documentElement.classList);
-    frame?.addEventListener("keydown", forwardKey);
-    return () => frame?.removeEventListener("keydown", forwardKey);
+    if (!frame) return;
+    frame.documentElement.classList.add(...document.documentElement.classList);
+    frame.addEventListener("keydown", forwardKey);
+    return () => frame.removeEventListener("keydown", forwardKey);
   }, [frame]);
   return <>{children}</>;
 }
 
-/** Saving is automatic, so Puck's Publish button would be a second, different save. Ours is above the canvas. */
-const NoActions = () => <></>;
+/** Puck's per-block action bar and its inline text menu: never shown. The one bar is ours. */
+const NoActionBar = () => <></>;
+
+const PREVIEWS = [
+  { width: VIEWPORTS.desktop, label: "Desktop" },
+  { width: VIEWPORTS.tablet, label: "Tablet" },
+  { width: VIEWPORTS.phone, label: "Phone" },
+];
+/** Opens at desktop, the full window. Puck's own default is a narrow viewport. */
+const UI = { viewports: { current: { width: VIEWPORTS.desktop, height: "auto" as const }, controlsVisible: false, options: PREVIEWS } };
 
 type Props = {
   slug: string;
@@ -41,9 +51,10 @@ type Props = {
   etag: string | null;
   /** The published sha the draft began from, saved with it for publish's conflict check. */
   baseSha: string | null;
-  source: "draft" | "published";
   /** A draft exists, readable or not: Discard is the way out of an unreadable one. */
   hasDraft: boolean;
+  /** The stored draft couldn't be read, so this opened the published page: a notice under the bar says so. */
+  unreadable: boolean;
   iframe: boolean;
   /** The public page on the production domain, linked once a publish is live. */
   liveUrl: string;
@@ -52,10 +63,11 @@ type Props = {
 };
 
 /** The iframe is off for walks (WALK=1), since the walker can't reach into frames. */
-export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe, liveUrl, exitTo }: Props) {
+export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe, liveUrl, exitTo }: Props) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
-  const [discard, setDiscard] = useState<"idle" | "confirm" | "deleting" | "conflict" | "error">("idle");
-  const [publish, setPublish] = useState<PublishResult | { ok: false; unsaved: true } | { ok: false; error: true } | "publishing" | null>(null);
+  const [discard, setDiscard] = useState<Discard>("idle");
+  const [publish, setPublish] = useState<Publish>(null);
+  const [menu, setMenu] = useState(false);
   const [{ autosave, rebase }] = useState(() => {
     // The sha each save records: the loaded one, then each publish's new one.
     let sha = baseSha;
@@ -138,9 +150,12 @@ export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe, li
     autosave.start();
   }
 
+  /** Cmd/Ctrl+Shift+E, and Esc in page mode, land here. */
+  const leave = useRef(() => {});
+
   useEffect(() => {
     const mac = isMac();
-    /** Cmd/Ctrl+Shift+E leaves edit mode once what's on screen is saved. A save that fails stays here and says so. */
+    /** Leaves edit mode once what's on screen is saved. A save that fails stays here and the bar says so. */
     const exit = async () => {
       // Mid-publish or mid-discard autosave is stopped, so leaving would skip that answer: the key is ignored then.
       if (busy.current) return;
@@ -151,6 +166,7 @@ export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe, li
       // Again: a publish started while this waited.
       if (!autosave.unsaved() && !busy.current) location.assign(exitTo);
     };
+    leave.current = () => void exit();
     onKey = (e) => {
       if (isEditKey(e, mac)) {
         e.preventDefault();
@@ -165,97 +181,66 @@ export function Editor({ slug, data, etag, baseSha, source, hasDraft, iframe, li
     return () => window.removeEventListener("keydown", forwardKey);
   }, [autosave, exitTo]);
 
-  const line =
-    status.kind === "dirty" ? "Not saved yet."
-    : status.kind === "saving" ? "Saving…"
-    : status.kind === "saved" ? `Saved at ${time(status.at)}.`
-    : status.kind === "error" ? `Couldn't save: ${status.message}`
-    : status.kind === "conflict" ? "The stored draft changed since this page opened, maybe in another tab. Nothing was overwritten."
-    : `No changes yet. Opened from the ${source === "draft" ? "draft" : "published page"}.`;
-  // A failed "Keep mine" leaves the conflict open, so the choice stays on screen.
+  const phase: PublishPhase = publish === "publishing" ? "publishing" : publish?.ok ? "published" : "none";
   const choosing = status.kind === "conflict" || (status.kind === "error" && status.conflict);
+  // A failed "Keep mine" leaves the conflict open, so the choice stays under the bar. The Page menu shows in page mode
+  // only, which the chrome knows: in a block or a field it isn't the page's, and its button is gone.
+  const layer = (pageMode: boolean) => (
+    <EditorLayer
+      status={status}
+      publish={publish}
+      build={build}
+      discard={discard}
+      unreadable={unreadable}
+      liveUrl={liveUrl}
+      menu={menu && pageMode}
+      drafted={drafted}
+      slug={slug}
+      on={{
+        reload: () => location.reload(),
+        keepMine: () => void autosave.save(true),
+        overwrite: () => void runPublish(true),
+        confirmDiscard: () => {
+          setMenu(false);
+          setDiscard("confirm");
+        },
+        discard: () => void runDiscard(),
+        cancelDiscard: () => setDiscard("idle"),
+        dismiss: () => setPublish(null),
+        closeMenu: () => setMenu(false),
+      }}
+    />
+  );
 
   return (
-    <>
-      <p id="publish-status">{drafted ? "Unpublished changes" : "Published"}</p>
-      <p role="status" id="save-status">{line}</p>
-      <div>
-        {drafted ? (
-          <button type="button" disabled={publish === "publishing"} onClick={() => void runPublish()}>Publish</button>
-        ) : null}
-        <div role="status" id="publish-check">
-          {publish === "publishing" ? "Publishing…"
-          : publish === null ? null
-          : publish.ok ? (
-            <>
-              {publish.draftLeft ? "Published, but the draft couldn't be deleted, so it still counts as unpublished changes. " : "Published. "}
-              {build === "building" ? "Building…"
-              : build === "live" ? <>Live. <a href={liveUrl} target="_blank" rel="noreferrer">Open the live page</a></>
-              : build === "failed" ? "The build failed or was canceled, so the site still shows the previous version. The commit is in GitHub; Vercel says why."
-              : build === "slow" ? "Still building. Check back later."
-              : "The build can't be checked from here. Vercel shows how it went."}
-            </>
-          )
-          : "problems" in publish ? (
-            <>
-              Can&apos;t publish yet. Fix these first:
-              <ul>{publish.problems.map((problem) => <li key={problem}>{problem}</li>)}</ul>
-            </>
-          )
-          : "changed" in publish ? (
-            <>
-              The published version changed since you started.{" "}
-              <button type="button" onClick={() => void runPublish(true)}>Overwrite</button>{" "}
-              <button type="button" onClick={() => setDiscard("confirm")}>Reload</button>
-            </>
-          )
-          : "conflict" in publish ? (
-            <>
-              The draft changed since this page opened, maybe in another tab, so nothing was published.{" "}
-              <button type="button" onClick={() => location.reload()}>Load the newer draft</button>
-            </>
-          )
-          : "unsaved" in publish ? "The latest changes aren't saved yet, so nothing was published. Save, then publish again."
-          : `Couldn't publish: ${NO_ANSWER}`}
-        </div>
-      </div>
-      {choosing ? (
-        <p>
-          <button type="button" onClick={() => location.reload()}>Load the newer draft</button>{" "}
-          <button type="button" onClick={() => void autosave.save(true)}>Keep mine</button>
-        </p>
-      ) : null}
-      <p>
-        <a href={`/api/edit/preview?slug=${slug}`} target="_blank" rel="noreferrer">Preview</a> (shows the last save){" "}
-        {discard === "confirm" ? (
-          <>
-            Delete the draft? You&apos;ll be back at the published version, or at the list if this was never published.
-            This can&apos;t be undone.{" "}
-            <button type="button" onClick={() => void runDiscard()}>Delete draft</button>{" "}
-            <button type="button" onClick={() => setDiscard("idle")}>Cancel</button>
-          </>
-        ) : discard === "deleting" ? (
-          <>Deleting the draft…</>
-        ) : discard === "conflict" ? (
-          <>
-            The draft changed since this page opened, maybe in another tab, so nothing was deleted.{" "}
-            <button type="button" onClick={() => location.reload()}>Load the newer draft</button>
-          </>
-        ) : discard === "error" ? (
-          <>Couldn&apos;t delete the draft: {NO_ANSWER}</>
-        ) : drafted ? (
-          <button type="button" onClick={() => setDiscard("confirm")}>Discard draft</button>
-        ) : null}
-      </p>
-      <MediaSlug value={slug}>
-        <Puck
-          config={config}
-          data={data as Data}
-          onChange={change}
-          iframe={{ enabled: iframe }}
-          overrides={{ iframe: Frame, headerActions: NoActions }}
+    <MediaSlug value={slug}>
+      <Puck
+        config={config}
+        data={data as Data}
+        onChange={change}
+        iframe={{ enabled: iframe }}
+        viewports={PREVIEWS}
+        ui={UI}
+        overrides={{ iframe: Frame, actionBar: NoActionBar }}
+      >
+        <Chrome
+          status={saveStatus(status, drafted, phase, build)}
+          publishing={phase === "publishing" || (phase === "published" && build === "building")}
+          // Nothing drafted is nothing to publish: the kit has no way to disable Publish short of Live (site lane).
+          // A publish answers in the layer, so the menu makes way for it.
+          onPublish={() => {
+            if (!drafted) return;
+            setMenu(false);
+            void runPublish();
+          }}
+          // A plain retry can't pass a conflict (autosave waits for a choice), so Try again points at the choice.
+          onRetry={() => (choosing ? document.getElementById(KEEP_MINE)?.focus() : void autosave.save())}
+          onExit={() => leave.current()}
+          pageOpen={menu}
+          onPage={() => setMenu((open) => !open)}
+          layer={layer}
         />
-      </MediaSlug>
-    </>
+      </Puck>
+    </MediaSlug>
   );
 }

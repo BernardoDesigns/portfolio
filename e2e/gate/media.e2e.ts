@@ -2,12 +2,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
-import { PUBLISH_ROOT, TEST_PASSWORD } from "./playwright.config";
+import { PUBLISH_ROOT, TEST_PASSWORD, THROWAWAY } from "./playwright.config";
 
-// Not the slug editor.e2e.ts edits: the two files run side by side against one drafts folder.
-const SLUG = "sample-field-notes";
+// Not the slug editor.e2e.ts edits: the two files run side by side against one drafts folder. A throwaway, since this
+// test publishes.
+const SLUG = THROWAWAY.media;
 
-test("upload a cover (re-encoded, saved, private until published), then fill a Video from its Vimeo link", async ({ page, browser }) => {
+// The cover upload and the Vimeo link live in Puck's field panel, which the chromeless editor (W1 part 1) removes. Part
+// 2's settings popover and click-to-replace bring them back; this test moves onto those then. The upload, re-encode and
+// lookup mechanisms stay covered by lib/media and lib/puck unit tests meanwhile.
+test.fixme("upload a cover (re-encoded, saved, private until published), then fill a Video from its Vimeo link", async ({ page, browser }) => {
   await page.goto("/edit/sign-in");
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();

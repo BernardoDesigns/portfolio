@@ -134,5 +134,10 @@ export const puckConfig: Config<{
 export const editorConfig: typeof puckConfig = {
   ...puckConfig,
   components: { ...puckConfig.components, RichText: { ...puckConfig.components.RichText, fields: { doc: richtext } } },
-  root: { ...puckConfig.root, fields: { ...puckConfig.root!.fields!, summary: richtext } },
+  root: {
+    ...puckConfig.root,
+    fields: { ...puckConfig.root!.fields!, summary: richtext },
+    // The canvas keeps the public layout: app/(site)/work/[slug]/layout.tsx's <main>, with its seams and gutters.
+    render: (props) => <main className="seam case-study">{puckConfig.root!.render!(props)}</main>,
+  },
 };

@@ -53,9 +53,43 @@ Known: Esc from a dialog opened on `/work` or on a 404 goes home, as the ticket 
     - a publish failure
     - the discard confirm
     - the unreadable draft notice
-11. Text mode: a caret in an inline or rich text field shows only the marks that field allows. The marks are wired to Tiptap commands, and their pressed state comes from the editor. Done returns to page mode.
-12. Kept: Cmd/Ctrl+S, autosave, ETag conflicts, WALK=1, and the font class copy into the iframe.
-13. Block mode: selecting a block wires move up, move down, duplicate and delete. Replace, alt text, caption and settings stay disabled until part 2.
+11. Kept: Cmd/Ctrl+S, autosave, ETag conflicts, WALK=1, and the font class copy into the iframe.
+12. Block mode: selecting a block wires move up, move down, duplicate and delete. Replace, alt text, caption and settings stay inert until part 2.
+
+**Split.** With text mode in, PR 2 measured 465 counted lines, past the 400 cap. Text mode moved to PR 3, stacked on PR 2.
+
+How it came out:
+- The bar sits outside the iframe and reads Puck's store with `usePuck`. Mode comes from the selection: page, or block (image for an Image) when a block is selected.
+- A history step deselects afterwards (`setUi` with `recordHistory: false`, as Puck's own canvas does), so Undo stays under the pointer.
+- Layer order: a conflict's choice, then what the person opened (the discard flow, the Page menu), then a publish's answer, then passive trouble the bar already flags. Esc inside a layer never leaves edit mode: it cancels or dismisses where there's a way out.
+- Try again during a conflict moves focus to Keep mine, since a plain retry can't pass it.
+- **Stopgaps until part 2's PageMenu:** the Page button opens a layer with Preview and Discard draft. Publish is ignored when nothing is drafted.
+- **Owed by the site lane (kit):** a `canPublish` prop, so Publish can look disabled after a failed build; disabled props for Replace, Alt text, Caption, Settings and the sizes, which press to nothing for now; and a saved-at time, which the bar can't show.
+- `media.e2e.ts` is `fixme` until part 2: the cover upload and the Vimeo link lived in Puck's field panel, which is gone.
+- Every e2e publish goes to a throwaway study (`e2e-throwaway-*`, copied into the temp published folder only).
+
+Size: 350 counted lines. Critic: three passes, the last a pass.
+
+## PR 3, `feat/editor-text-mode`
+
+13. Text mode: a caret in an inline or rich text field switches the bar to text mode. A rich text field shows the marks its schema allows (H2, H3, Bold, Italic, Link, List, Quote, Clear), wired to Tiptap commands, with pressed state from the editor. A plain inline field shows none. Done steps back one mode.
+14. Link asks for the address in the bar's layer: http(s), mailto or a site path, refused in words otherwise. In a link it opens prefilled, with Remove link. With nothing selected, the address goes in as its own linked text.
+
+**How selection state crosses the iframe:**
+- The `iframe` override hands the canvas document up through a context.
+- `useCaretField` listens there for selectionchange, focusin, focusout, pointerdown and keydown. A field counts while it holds both the selection and focus.
+- The field's Tiptap editor hangs on its root element (`dom.editor`). A `transaction` listener re-renders the bar, so pressed marks follow the caret.
+- The bar's wrapper cancels mousedown, so a mouse press keeps the caret.
+- Focus moving into the bar by keyboard keeps the field it came from (`held`), so the marks stay reachable without a mouse.
+- No second floating menu: Puck's action bar override renders nothing.
+
+Fixes on the way:
+- Puck's inline fields can take the selecting click without focus. A press that moves the caret into a field now focuses it.
+- Esc in a field leaves it, as Done does.
+
+The URL rules moved to the zod-free `lib/content/urls.ts`, so the editor's client code doesn't load the schema. Rich text links now also accept site paths, and an empty href still saves in a draft.
+
+Size: 303 counted lines. Critic: three passes, the last a pass.
 
 ## Out of scope
 
