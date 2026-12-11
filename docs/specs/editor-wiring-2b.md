@@ -47,6 +47,19 @@ Proof: unit tests for the reorder maths and the config wrap; `bar.e2e.ts` gains 
 
 Proof: a unit test that a fresh block of every type saves as a draft; `picker.e2e.ts` for 1, 3 to 6; the gate repeated for 8.
 
-## C, D
+## C1: criteria
+
+C is split: C1 is the study's settings and the header's frame, C2 the block settings.
+
+1. Page > Settings opens the kit's SettingsPopover, "Case study · Settings", in place of the placeholder line. It is one layer: it shuts the page menu and the picker, and they shut it. Esc from the popover, the bar or the canvas closes it.
+2. Fields: slug, hidden, order, promise (first and second part), hover line. Each change is a root change, so it autosaves and undoes like any edit.
+3. The slug is read only, with a one-line note. No store can rename a study yet (the draft, the published file and its media all key on it), so renaming is a follow-up, not part of this slice.
+4. Empty optional values never block a draft save: an empty hover line, or both promise parts empty, leave the field out. Order lands only as a whole number; a half-typed one keeps the last.
+5. The header sits in a BlockFrame, "Case study header". Selecting it (press, or Enter or Space on its Tab stop) puts the bar in block mode with Move up and Move down disabled; Duplicate and Delete do nothing. Its Settings open the study's popover. Esc, Done, a press elsewhere on the canvas or selecting a block let it go.
+6. The header has the add line under it, which puts a block first. It replaces B's empty-page line.
+
+Proof: `settings.e2e.ts` (set, save, reload, empty fields, the header's frame and line); `studies.e2e.ts` opens the popover from the menu.
+
+## C2, D
 
 Written as each slice starts, in this file.

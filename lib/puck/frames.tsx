@@ -6,7 +6,7 @@ import { AddBlockLine } from "../../components/editor/AddBlockLine";
 import { BlockFrame } from "../../components/editor/BlockFrame";
 import { BlockPicker } from "../../components/editor/BlockPicker";
 import type { BlockType } from "../content/schema";
-import type { editorConfig } from "./config";
+import { EDITOR_MAIN, studyArticle, type editorConfig } from "./config";
 import { NEW_BLOCKS } from "./new-blocks";
 import { dropIndex } from "./reorder";
 
@@ -50,9 +50,9 @@ type Place = { index: number; zone: string };
 const noResize = () => {};
 
 /**
- * The add line under a block (or alone on an empty page), with its picker. A pick goes in just after the line, selected,
+ * The add line under a block or the header, with its picker. A pick goes in just after the line, selected,
  * and its frame takes focus. Puck fills the new block's props from NEW_BLOCKS. `owner` names the line for the one
- * picker that may be open; `at` is the place the line sits after (null: the top of the page).
+ * picker that may be open; `at` is the place the line sits after (null: the header, so the top of the blocks).
  */
 function AddLine({ owner, at, after }: { owner: string; at: () => Place | null | undefined; after: RefObject<HTMLElement | null> }) {
   const dispatch = usePuck((s) => s.dispatch);
@@ -82,7 +82,7 @@ function AddLine({ owner, at, after }: { owner: string; at: () => Place | null |
     layer.onPicker(null);
     if (!type || from === undefined) return;
     const to = { index: from ? from.index + 1 : 0, zone: from?.zone ?? ROOT_ZONE };
-    // The blocks' zone, found now: an empty page's line is gone once the block is in.
+    // The blocks' zone: the line's own, or, under the header, the one beside it.
     const here = after.current;
     const blocks = here?.closest("[data-puck-dropzone]") ?? here?.parentElement?.querySelector("[data-puck-dropzone]");
     dispatch({ type: "insert", componentType: type, destinationIndex: to.index, destinationZone: to.zone, recordHistory: false });
@@ -110,17 +110,55 @@ function AddLine({ owner, at, after }: { owner: string; at: () => Place | null |
   );
 }
 
-/** An empty page's one add line: with no block to hang it under, it sits at the top of the blocks. */
-function EmptyLine() {
-  const empty = usePuck((s) => s.appState.data.content.length === 0);
-  const here = useRef<HTMLDivElement>(null);
-  if (!empty) return null;
+/** Whether the study's header is selected, and how to set it. The header isn't a Puck item, so the chrome keeps this. */
+export const HeaderState = createContext<{ selected: boolean; select: (on: boolean) => void }>({ selected: false, select: () => {} });
+
+const nothing = () => {};
+
+/**
+ * The study's header in a frame, with the add line under it that puts a block first (an empty page's one way in). It
+ * doesn't move or resize: the handle and points draw but do nothing (a kit ask). A press anywhere else on the canvas lets
+ * it go; selecting a block does too, in the chrome.
+ */
+function HeaderFrame({ children }: { children: ReactNode }) {
+  const header = use(HeaderState);
+  const layer = use(OpenLayer);
+  const wrap = useRef<HTMLDivElement>(null);
+  const { selected, select } = header;
+  useEffect(() => {
+    if (!selected) return;
+    const doc = wrap.current?.ownerDocument;
+    // With the iframe off (walks) the canvas is this page: the bar and its layers aren't "elsewhere".
+    const away = (event: PointerEvent) => {
+      const target = event.target as Element;
+      if (!wrap.current?.contains(target) && !target.closest?.(".editor-bar-wrap")) select(false);
+    };
+    doc?.addEventListener("pointerdown", away);
+    return () => doc?.removeEventListener("pointerdown", away);
+  }, [selected, select]);
   return (
-    // Its clicks stop here, as a block's do in Framed: Puck's preview would deselect the block a pick has just selected.
-    <div ref={here} style={{ position: "relative", height: "var(--block-gap)" }} onClick={(event) => event.stopPropagation()}>
-      {/* Puck keeps an empty zone open as a drop target: with no drag here, the line sits at the top instead. */}
+    <div ref={wrap} onClick={(event) => event.stopPropagation()}>
+      {/* Puck keeps an empty zone open as a drop target. Nothing drops here (blocks move by their handles), so the
+          blocks start right under the header's add line. */}
       <style>{"[data-puck-dropzone][data-puck-dropzone] { min-height: 0; }"}</style>
-      <AddLine owner="" at={() => null} after={here} />
+      <BlockFrame
+        selected={selected}
+        label="Case study header"
+        after={<AddLine owner="header" at={() => null} after={wrap} />}
+        onSelect={() => select(true)}
+        onDeselect={() => {
+          if (!layer.open) return select(false);
+          layer.close();
+          return false;
+        }}
+        onResize={noResize}
+        onMove={nothing}
+        onDragStart={nothing}
+        onDrag={nothing}
+        onDragEnd={nothing}
+      >
+        {children}
+      </BlockFrame>
     </div>
   );
 }
@@ -224,7 +262,12 @@ export function withFrames(config: EditorConfig): EditorConfig {
   // Each block's own props pass through untouched, so the loop can treat them alike.
   const blocks = Object.entries(config.components as Record<BlockType, ComponentConfig>);
   const components = Object.fromEntries(blocks.map(([type, component]) => [type, framed(type as BlockType, component)]));
-  const Root = config.root!.render!;
-  const root = { ...config.root, render: (props: Parameters<typeof Root>[0]) => <Root {...props}>{props.children}<EmptyLine /></Root> };
+  type RootRender = NonNullable<NonNullable<EditorConfig["root"]>["render"]>;
+  const root = {
+    ...config.root,
+    render: (props: Parameters<RootRender>[0]) => (
+      <main className={EDITOR_MAIN}>{studyArticle(props, (header) => <HeaderFrame>{header}</HeaderFrame>)}</main>
+    ),
+  };
   return { ...config, root, components: components as unknown as EditorConfig["components"] };
 }

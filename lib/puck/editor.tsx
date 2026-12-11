@@ -2,7 +2,7 @@
 
 import { Puck, type Data } from "@puckeditor/core";
 import "@puckeditor/core/no-external.css";
-import { createContext, use, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, use, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { saveStatus, VIEWPORTS, type PublishPhase } from "../edit/bar-state";
 import { buildStatus, discardDraft, publishDraft, saveDraft } from "../edit/actions";
 import { deleteStudy, duplicateStudy } from "../edit/studies";
@@ -78,6 +78,15 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   const [menu, setMenu] = useState(false);
   // The block whose add line has its picker open. One layer at a time: the picker and the page menu shut each other.
   const [picker, setPicker] = useState<string | null>(null);
+  const [settings, setSettings] = useState(false);
+  // Stable: the chrome closes settings from an effect.
+  const onSettings = useCallback((open: boolean) => {
+    if (open) {
+      setMenu(false);
+      setPicker(null);
+    }
+    setSettings(open);
+  }, []);
   const [note, setNote] = useState<PageNote>(null);
   const [{ autosave, rebase, sha }] = useState(() => {
     // The sha each save records: the loaded one, then each publish's new one.
@@ -263,8 +272,9 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
         // Each item closes the menu; its answer, if any, takes the slot.
         item: (item) => {
           setMenu(false);
-          if (busy.current && item !== "history" && item !== "settings") return;
-          if (item === "history" || item === "settings") return setNote(item);
+          if (item === "settings") return onSettings(true);
+          if (busy.current && item !== "history") return;
+          if (item === "history") return setNote(item);
           if (item === "duplicate") return void runDuplicate();
           leave.current(item === "all" ? "/edit" : undefined);
         },
@@ -307,14 +317,30 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
             onPage={() => {
               if (busy.current) return;
               setNote((shown) => (shown === "duplicating" || shown === "deleting" ? shown : null));
-              setPicker(null);
+              setSettings(false);
+              // One layer at a time, one frame apart: the kit's picker gives focus back as it goes, which would blur the menu
+              // shut, so the menu waits a frame.
+              if (picker !== null) {
+                setPicker(null);
+                requestAnimationFrame(() => setMenu(true));
+                return;
+              }
               setMenu((open) => !open);
             }}
             picker={picker}
             onPicker={(id) => {
-              if (id !== null) setMenu(false);
+              if (id !== null) setSettings(false);
+              // The other way round too: the menu's focus return would land after the picker took focus.
+              if (id !== null && menu) {
+                setMenu(false);
+                requestAnimationFrame(() => setPicker(id));
+                return;
+              }
               setPicker(id);
             }}
+            settingsOpen={settings}
+            onSettings={onSettings}
+            slug={slug}
             layer={layer}
           />
         </Puck>

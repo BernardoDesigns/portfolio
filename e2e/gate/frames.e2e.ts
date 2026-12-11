@@ -12,9 +12,9 @@ test.use({ viewport: { width: 1280, height: 800 } });
 
 const bar = (page: Page) => page.locator(".editor-bar");
 const canvas = (page: Page) => page.frameLocator("iframe");
-const frames = (page: Page) => canvas(page).locator(".editor-block");
+const frames = (page: Page) => canvas(page).locator("[data-puck-dropzone] .editor-block");
 /** The text of each block, in page order. */
-const order = (page: Page) => canvas(page).locator(".editor-block .ProseMirror").allInnerTexts();
+const order = (page: Page) => canvas(page).locator("[data-puck-dropzone] .editor-block .ProseMirror").allInnerTexts();
 /** Done steps back one mode at a time: text, then the block, then the page. */
 async function toPage(page: Page) {
   const done = bar(page).getByRole("button", { name: "Done" });
@@ -40,7 +40,7 @@ test("frames: select by keyboard, Esc, block mode, reorder by the handle's keys 
   // One text block, in its frame and none of Puck's own wrapper.
   await expect(frames(page)).toHaveCount(1, { timeout: 20_000 });
   await expect(canvas(page).locator("[data-puck-component]")).toHaveCount(0);
-  await canvas(page).locator(".editor-block .ProseMirror[contenteditable=true]").click();
+  await canvas(page).locator("[data-puck-dropzone] .editor-block .ProseMirror[contenteditable=true]").click();
   await page.keyboard.type("Alpha");
   await toPage(page);
 
@@ -60,7 +60,7 @@ test("frames: select by keyboard, Esc, block mode, reorder by the handle's keys 
   await bar(page).getByRole("button", { name: "Duplicate" }).click();
   await expect(frames(page)).toHaveCount(2);
   await toPage(page);
-  await canvas(page).locator(".editor-block .ProseMirror[contenteditable=true]").nth(1).click();
+  await canvas(page).locator("[data-puck-dropzone] .editor-block .ProseMirror[contenteditable=true]").nth(1).click();
   await page.keyboard.press("End");
   await page.keyboard.type(" Beta");
   await toPage(page);
