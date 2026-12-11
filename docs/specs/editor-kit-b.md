@@ -4,7 +4,7 @@
 
 Bernardo edits a case study on the page itself, with one floating bar that changes with what is selected. S9 ships the presentational kit in `components/editor/` in four PRs. This one, the fourth, ships the selected block's frame with its resize points and drag handle, the add line and block picker, and the settings popover, with a story for every state and one whole page in edit mode.
 
-Core task: Make the first picture span the full width, then say you are finished with it.
+Core task: Make the first captioned image span the full width, then say you are finished with it.
 Core task done when: "Unpublished changes"
 
 The walk runs on the "whole page in edit mode" story, which holds local state.
