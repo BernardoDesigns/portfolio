@@ -1,22 +1,24 @@
-# SPEC: The editor kit, PR A2: FloatingBar and PageMenu (S9)
+# SPEC: The editor kit, PR A2: FloatingBar (S9)
 
 ## Goal
 
-Bernardo edits a case study on the page itself, with one floating bar that changes with what is selected. S9 ships the presentational kit in `components/editor/` in three PRs. This one, the second, ships the bar with its four modes and the page menu it opens, with a story for every state.
+Bernardo edits a case study on the page itself, with one floating bar that changes with what is selected. S9 ships the presentational kit in `components/editor/` in four PRs. This one, the second, ships the bar with its four modes, with a story for every state. The page menu the bar opens ships next, in A3.
 
 Core task: Put this case study live.
 Core task done when: "Live"
 
 The walk runs on a FloatingBar story that holds local state: it opens on "Unpublished changes", and a publish shows "Publishing", then "Live". The same story carries a mode switch, which stands in for selecting a block until PR B's whole-page story exists.
 
-The three specs: `docs/specs/editor-kit-a1.md` (key helpers and SignInDialog), `docs/specs/editor-kit-a2.md` (this one), `docs/specs/editor-kit-b.md` (BlockFrame, AddBlockLine, BlockPicker, SettingsPopover). The criteria were agreed once as one list of 47 and keep their numbers and wording in all three files, so the numbers here have gaps.
+The four specs: `docs/specs/editor-kit-a1.md` (key helpers and SignInDialog), `docs/specs/editor-kit-a2.md` (this one), `docs/specs/editor-kit-a3.md` (PageMenu) and `docs/specs/editor-kit-b.md` (BlockFrame, AddBlockLine, BlockPicker, SettingsPopover). The criteria were agreed once as one list of 47 and keep their numbers and wording in all four files, so the numbers here have gaps.
+
+This PR was first specced with the page menu in it. After the second Builder pass it counted 412 source lines, past the 400 cap, and the owner split the menu out to A3: criteria 22, 23 and 24 moved there unchanged.
 
 Source of truth: `docs/direction.md` for every value, and the sketches `2-page-bar.png`, `3-text-format.png`, `4-image-tools.png` and `6-page-menu.png` in `~/LocalDev/plans/portfolio-editor-sketches/` for layout and behavior only. Where the two disagree the direction wins: no shadow on the bar, no third grey. Yellow notes in the sketches are commentary, not UI.
 
 Agreed on the first Builder pass, on the owner's yes:
 
 - The bar takes one `onAction(action)` callback with a string union.
-- The parent holds the page menu's open state and passes `PageMenu` in as a child of the bar.
+- The parent holds the page menu's open state and passes `PageMenu` in as a child of the bar. In this PR the bar takes that child and a story passes a plain stand-in; the real menu is A3's.
 - The italic mark is a slanted I glyph in `components/icons.tsx`, on the 24px grid with a 1.5px stroke, labelled "Italic". It is not an upright letter.
 - The focus ring on a bar control is drawn in `--ground` inside the control, and the story focus-ring helper takes a token parameter.
 
@@ -49,7 +51,7 @@ Kit rules
 FloatingBar
 
 - [ ] 8. The bar is fixed, top center, an Ink fill with Poured grey type and a 1px outline in the opposite token, traded in dark. It reads over the header wall in both themes.
-- [ ] 9. Page mode shows, in order: phone, tablet, desktop preview, undo, redo, the save status, Page, Publish. The current preview is pressed.
+- [ ] 9. Page mode shows, in order: phone, tablet, desktop preview, undo, redo, Page, the save status, Publish. The current preview is pressed.
 - [ ] 10. The save status is one of "Saved · draft", "Saving", "Unpublished changes", "Live", or "Not saved" with the error icon and a "Try again" button. announced: the new status, politely. focus: stays.
 - [ ] 11. Publish is the only control with a full traded fill. It reads "Publishing" and is disabled while waiting, and is disabled on "Live". A disabled Publish drops its fill and shows its label at 40 percent inside a 1px outline.
 - [ ] 12. Undo and redo are disabled when their prop says there is nothing to undo or redo. Disabled is the same type at 40 percent opacity with `aria-disabled`.
@@ -63,21 +65,15 @@ FloatingBar
 - [ ] 20. Under 768px the bar spans the viewport width less the page margin, its controls scroll sideways inside it, and Done (or, in page mode, the save status with its Try again button and Publish) stays pinned at the right end. Nothing is drawn under the pinned part.
 - [ ] 21. With the 71-character title and the longest labels, no label wraps at 375, 768 or 1280, and none is cut off at 768 or 1280. At 375 no label is covered by a pinned control: the pinned labels are whole, and the rest are reached by scrolling the bar.
 
-PageMenu
-
-- [ ] 22. Pressing Page opens the menu under it: Duplicate case study, History, Settings (slug, hidden, order), All case studies, a 1px divider, Delete case study…, Exit edit mode · Esc. announced: "Page menu". focus: lands on the first item.
-- [ ] 23. Up and Down move between items and wrap, Home and End jump to the ends, Enter or Space fires the item's callback.
-- [ ] 24. Delete case study… swaps the menu in place to: "Delete "<title>"? This cannot be undone." with "Keep it" and "Delete case study". announced: the question. focus: lands on "Keep it". `onDelete` fires only from the second button. Esc or "Keep it" returns to the menu with focus on Delete case study….
-
 Stories, docs and checks
 
 - [ ] 42. Every piece has a story for every state under States to cover, each in both themes, with 375, 768 and 1280 covered, a long-label stress story, the bar over the header wall, and a block selected on the header wall.
 - [ ] 45. `docs/direction.md` gains an "Editor chrome" section, its palette lines trade the panel, divider and save-bar places for the bar, its outline and the frame, and the four editor references are marked "superseded by S9".
 - [ ] 47. `typecheck`, `lint`, `test`, `build` and `build-storybook` pass.
 
-Criteria 11, 20 and 21 were reworded on the owner's yes after the first Critic pass: the save status is pinned with Publish under 768px, a label may be past the bar's edge at 375 but never under a pinned control, and a disabled Publish is an outline, not a faded fill.
+Criteria 9, 11, 20 and 21 were reworded on the owner's yes after the Critic's first pass and the Builder's second: Page sits before the save status at every width, so the status can be pinned with Publish under 768px and Tab order still matches the screen; a label may be past the bar's edge at 375 but never under a pinned control; and a disabled Publish is an outline, not a faded fill.
 
-Criterion 42 is read for this PR's pieces: the bar and the page menu. The block selected on the header wall lands with B. Criterion 6 is met here for the page menu, the only opened layer this PR ships. Criterion 45 is written whole in this PR, the frame's places included, so the direction is edited once.
+Criterion 42 is read for this PR's piece, the bar. The block selected on the header wall lands with B. Criteria 6 and 7 are read here for the bar's side of them: the bar ships no opened layer of its own, and when its parent says one is open, Esc in the bar asks the parent to close that layer and does not fire `onExit` or `onDone`. Criterion 21's 71-character title shows only in A3's delete question, so here it is read for the longest labels. Criterion 45 is written whole in this PR, the menu's and the frame's places included, so the direction is edited once.
 
 ## States to cover
 
@@ -98,14 +94,12 @@ Criterion 42 is read for this PR's pieces: the bar and the page menu. The block 
 - unpublished changes
 - live
 - not saved
-- page menu open
-- delete confirm
 - bar over the header wall
 - longest string
 
 ## Data to cover
 
-- Longest realistic string: the case study title, 71 characters, the S5 stand-in ("Redesigning the end-to-end onboarding experience for enterprise clinics"), shown in the delete confirm
+- Longest realistic string: the widest page bar, the "Not saved" status with its "Try again" button beside Publish, and the widest bar of all, image mode with its eleven labels
 - Fixture source: `stories/fixtures.ts` over `lib/content/schema.ts`, a stand-in on the owner's say-so until the C10 import
 
 ## Motion to cover
@@ -122,6 +116,7 @@ Direction: docs/direction.md
 
 Out of scope:
 
+- PageMenu, the arrow-key helper and the delete question (PR A3)
 - BlockFrame, AddBlockLine, BlockPicker and SettingsPopover (PR B), and the whole-page story
 - The ⌘⇧E listener and any global key listener
 - Mounting the kit on /edit, and hiding Puck's panels
@@ -158,17 +153,16 @@ Quality gates, by ID and name (see `quality.md`):
 - G7 Lane
 - G8 Readability
 - G9 PR hygiene | exception: nothing is on production until launch, only previews, so no flag is needed
-- G9 PR hygiene | exception: the stop line for this PR is 390, under the 400 cap, because the bar and its menu belong in one PR
 - G10 Taste
 - G11 Motion | exception: tokens, reduced-motion, layout-shift and load-budget are not checked for bar-morph, because the render harness films no Storybook target; a story play function checks the 320ms duration and one bar element, and the film is owed on /edit
 
-G9: about 320 source lines (320 x 1.0). Stop and ask past 390.
+G9: about 275 source lines (275 x 1.0). Stop and ask past 350.
 
-The factor 1.0 is this project's own, from S3. The count is from the first Builder pass: FloatingBar 205, PageMenu 67, glyphs 33, the slanted italic glyph about 5, and the arrow-key helper about 10, which moved here from A1 because criterion 23 is in this spec. If the italic glyph pushes the count past 350, the Builder tells the owner before building further.
+The factor 1.0 is this project's own, from S3. The count is from the second Builder pass: FloatingBar 235 and the bar's glyphs 36, the slanted italic glyph included. The spec files live in the specs PR and do not count here.
 
 Hand checks:
 
-- Storybook: Bernardo starts it with `npm run storybook` (port 6006) and checks the bar morph between the four modes, and a keyboard pass through the bar and the page menu. It needs nothing new.
+- Storybook: Bernardo starts it with `npm run storybook` (port 6006) and checks the bar morph between the four modes, and a keyboard pass through the bar. It needs nothing new.
 - The Vercel preview from the PR: the public pages are unchanged. It needs the GitHub to Vercel hookup the repo already has, and no env key.
 
 Build-session artefacts the PR gate checks:
