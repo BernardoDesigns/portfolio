@@ -187,21 +187,21 @@
 - Why: The owner's verdict on the Critic's finding 3.
 - Kind: unspecified
 - Where: app/globals.css, stories/FloatingBar.stories.tsx, tests/site/editor-kit.test.ts
-- Verdict:
+- Verdict: none yet. Made in the wrap fixes, after the owner's verdict lines; listed in the PR for the owner.
 
 ## A29
 - Choice: The chevron cell and its edge cases. The cell (.editor-more, aria-hidden) sits between the strip and the pinned end and takes what the strip leaves (flex 1), so no bare bar fill sits between them while there is more to scroll. It reuses CaretGlyph (24px grid, 1.5px stroke) turned by CSS, right when there is more to the right and left when there is more only to the left (so at the end it points back), on solid bar fill with no fade, gradient or shadow. When nothing scrolls (everything fits) the cell is blank bar fill: at 768 and up it has no width, under 768 the bar is full width (criterion 20) so a blank stretch remains between the last control and the pinned end's rule, with no box or outline around it. Where the control that must show (Page beside "Not saved", Try again and Publish at 375) is wider than the room beside the pinned end less 32px, the cell is under 32px and the glyph is hidden (data-hint off) and not squeezed; the strip then shows that control alone. A control wider than the strip can rest part way across it, because CSS lets a snap area bigger than the port rest anywhere it covers it; the script then widens the strip to that control, and the snap carries it to the control's left edge, with no script scroll. Both left and right are not shown at once: one cell, one chevron.
 - Why: The owner's wording on the chevron, and "if the room is narrower than the chevron needs, handle it".
 - Kind: unspecified
 - Where: components/editor/FloatingBar.tsx, app/globals.css
-- Verdict:
+- Verdict: none yet. Made in the wrap fixes, after the owner's verdict lines; listed in the PR for the owner.
 
 ## A30
 - Choice: The existing scrollIntoView call in FloatingBar, on opening a layer (the page menu in A3), is still there, one plain call with inline and block "nearest". It writes a scroll position by the browser, from before the owner's decision. The snap and the strip's width script settle after it.
 - Why: The coordinator said to keep it if it is only that, and log it so the owner can rule on it.
 - Kind: unspecified
 - Where: components/editor/FloatingBar.tsx
-- Verdict:
+- Verdict: none yet. Made in the wrap fixes, after the owner's verdict lines; listed in the PR for the owner.
 
 ## A27
 - Choice: docs/direction.md: the Editor chrome section says controls are grouped by 1px rules and each mark kind is its own group; that the strip scrolls and snaps, shows a control whole or not at all, with a chevron cell as a hint; and that script measures and never moves anything (it sets the bar's width for the morph, the strip's width and the chevron's direction, and never a scroll position). The Motion stack line's "reading the editor bar's content width" now reads "reading the editor bar's content width and its scrolling strip", the only words changed there.
