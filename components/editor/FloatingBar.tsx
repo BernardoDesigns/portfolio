@@ -73,7 +73,8 @@ export function Tool({ label, onPress, name, pressed, disabled, open, className 
       aria-expanded={open}
       onClick={disabled ? undefined : onPress}
     >
-      {label}
+      {/* The label's own box: the hover underscore spans it, not the 44px cell. */}
+      <span className="editor-label">{label}</span>
     </button>
   );
 }

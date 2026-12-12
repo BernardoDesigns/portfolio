@@ -106,7 +106,7 @@ describe("kit rules", () => {
     expect(kitCss).toMatch(/\.editor-bar-wrap,\s*\.editor-pointer,\s*\.editor-chip-wrap\s*{[^}]*font-family: var\(--font-mono\);/);
     expect(kitCss).toMatch(/\.editor-bar\s*{[^}]*transition: width var\(--duration-pour\) var\(--ease-pour\);/);
     expect(css).toMatch(/--duration-pour: 320ms;/);
-    expect(kitCss).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*\.editor-bar,\s*\.editor-pointer,\s*\.editor-pointer > \.editor-bar,\s*:is\(\.editor-bar, \.editor-chip\) \.editor-btn\s*{\s*transition: none;/);
+    expect(kitCss).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*\.editor-bar,\s*\.editor-pointer,\s*\.editor-pointer > \.editor-bar,\s*:is\(\.editor-bar, \.editor-chip\) \.editor-label::after\s*{\s*transition: none;/);
   });
 
   it("fixes the bar top center, scrolls its controls under 768px and pins Done and Publish", () => {
@@ -213,7 +213,7 @@ describe("floating bar", () => {
     for (const [status, text] of Object.entries(words)) {
       expect(bar({ status: status as keyof typeof words })).toMatch(new RegExp(`<span role="status" class="editor-save">(<svg[\\s\\S]*?</svg>)?${text}</span>`));
     }
-    expect(bar({ status: "error" })).toMatch(/editor-save"><svg[\s\S]*<\/svg>Not saved<\/span>[\s\S]*>Try again<\/button>/);
+    expect(bar({ status: "error" })).toMatch(/editor-save"><svg[\s\S]*<\/svg>Not saved<\/span>[\s\S]*>Try again<\/span><\/button>/);
     expect(bar({ status: "live" })).not.toContain("Try again");
   });
 
@@ -314,7 +314,7 @@ describe("floating bar", () => {
 
   it("draws italic as a glyph, so the mark is not an italic letter", () => {
     const out = bar({ mode: "text", marks: ["italic"] });
-    expect(out).toMatch(/aria-label="Italic"[^>]*><svg[^>]*aria-hidden="true"[\s\S]*<\/svg><\/button>/);
+    expect(out).toMatch(/aria-label="Italic"[^>]*><span class="editor-label"><svg[^>]*aria-hidden="true"[\s\S]*<\/svg><\/span><\/button>/);
     expect(out).not.toMatch(/>I<|<em|<i>/);
   });
 
@@ -351,12 +351,12 @@ describe("floating bar", () => {
   });
 
   it("pins Done, or the save status with Try again and Publish, beside the strip and not in it", () => {
-    expect(bar({ mode: "text" })).toMatch(/<div class="editor-pinned"><button[^>]*>Done<\/button><\/div><\/div>/);
+    expect(bar({ mode: "text" })).toMatch(/<div class="editor-pinned"><button[^>]*><span class="editor-label">Done<\/span><\/button><\/div><\/div>/);
     const page = bar({ status: "error" });
     const [strip, pinned] = page.split('<div class="editor-pinned">');
     expect(strip).toContain(">Page<");
     expect(strip).not.toMatch(/role="status"|Publish|Try again/);
-    expect(pinned).toMatch(/role="status"[\s\S]*Try again<\/button>[\s\S]*editor-fill[^>]*>Publish<\/button>/);
+    expect(pinned).toMatch(/role="status"[\s\S]*Try again<\/span><\/button>[\s\S]*editor-fill[^>]*><span class="editor-label">Publish<\/span><\/button>/);
     expect(pinned).not.toContain(">Page<");
   });
 
@@ -1698,14 +1698,17 @@ describe("editor look, stylesheet", () => {
   });
 
   it("draws a 2px underscore under the pointer that grows from the label's centre over the pour, none when disabled or reduced", () => {
-    const line = rule(":is(.editor-bar, .editor-chip) .editor-btn::after");
-    expect(line).toMatch(/inset-inline: var\(--pad\);/);
+    const line = rule(":is(.editor-bar, .editor-chip) .editor-label::after");
+    expect(line).toMatch(/inset-inline: 0;/);
     expect(line).toMatch(/height: var\(--rule-outline\);/);
     expect(line).toMatch(/background: currentColor;/);
     expect(line).toMatch(/transform: scaleX\(0\);/);
     expect(line).toMatch(/transition: transform var\(--duration-pour\) var\(--ease-pour\);/);
-    expect(plain).toMatch(/@media \(hover: hover\)\s*{[^@]*:is\(\.editor-bar, \.editor-chip\) \.editor-btn:hover:not\(\[aria-disabled="true"\], \.editor-fill\)::after\s*{\s*transform: scaleX\(1\);/);
-    expect(plain).toMatch(/prefers-reduced-motion: reduce\)\s*{[^}]*:is\(\.editor-bar, \.editor-chip\) \.editor-btn\s*{\s*transition: none;/);
+    expect(plain).toMatch(/@media \(hover: hover\)\s*{[^@]*:is\(\.editor-bar, \.editor-chip\) \.editor-btn:hover:not\(\[aria-disabled="true"\], \.editor-fill\) \.editor-label::after\s*{\s*transform: scaleX\(1\);/);
+    // The transition lives on the ::after, so reduce turns off the ::after's own.
+    expect(plain).toMatch(/prefers-reduced-motion: reduce\)\s*{[^}]*:is\(\.editor-bar, \.editor-chip\) \.editor-label::after\s*{\s*transition: none;/);
+    // A pressed drawn glyph (Italic) is heavier by stroke.
+    expect(rule(':is(.editor-bar, .editor-chip) .editor-btn[aria-pressed="true"]:not(.editor-device) svg')).toMatch(/stroke-width: 2\.5;/);
     // No pill control takes a fill under the pointer: only the page menu's rows do.
     expect(plain).not.toMatch(/(?<!:not\()\.editor-surface \.editor-btn:hover/);
   });
@@ -1713,7 +1716,7 @@ describe("editor look, stylesheet", () => {
   it("shows the filled glyph on the selected preview and the outlined one on the others", () => {
     const filled = (device: "phone" | "tablet" | "desktop") => {
       const out = bar({ device });
-      return [...out.matchAll(/aria-label="(\w+) preview"[^>]*>(<svg[\s\S]*?<\/svg>)/g)].map(([, name, svg]) => [name, /fill="currentColor"/.test(svg)]);
+      return [...out.matchAll(/aria-label="(\w+) preview"[^>]*><span class="editor-label">(<svg[\s\S]*?<\/svg>)/g)].map(([, name, svg]) => [name, /fill="currentColor"/.test(svg)]);
     };
     expect(filled("tablet")).toEqual([["Phone", false], ["Tablet", true], ["Desktop", false]]);
     expect(filled("desktop")).toEqual([["Phone", false], ["Tablet", false], ["Desktop", true]]);

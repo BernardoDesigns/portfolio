@@ -1361,9 +1361,8 @@ main > ol > li > a > span:not([class])::before {
 }
 
 .editor-surface .editor-btn {
-  --pad: 0.5rem;
   gap: 0.25rem;
-  padding: 0 var(--pad);
+  padding: 0 0.5rem;
   border-color: transparent;
   background: transparent;
   color: inherit;
@@ -1401,17 +1400,27 @@ main > ol > li > a > span:not([class])::before {
   color: color-mix(in srgb, var(--ground) 62%, transparent);
 }
 
-/* Under the pointer a 2px underscore in the label's colour grows from the label's centre to its full width and shrinks back
-   on leave, over the pour. It sits inside the control's side padding (--pad), so it is always the label's width. */
-:is(.editor-bar, .editor-chip) .editor-btn {
-  position: relative;
+/* A pressed glyph label (Italic) is drawn, so weight can't reach it: its stroke goes from 1.5 to 2.5 units instead. */
+:is(.editor-bar, .editor-chip) .editor-btn[aria-pressed="true"]:not(.editor-device) svg {
+  stroke-width: 2.5;
 }
 
-:is(.editor-bar, .editor-chip) .editor-btn::after {
+/* Under the pointer a 2px underscore in the label's colour grows from the label's centre to the label's full width and
+   shrinks back on leave, over the pour. It hangs from the label's own box, a 20px band (a glyph's height) centred in the
+   cell, so it is the label's width and sits 3px under it on every control, text or glyph. */
+.editor-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  height: 20px;
+}
+
+:is(.editor-bar, .editor-chip) .editor-label::after {
   content: "";
   position: absolute;
-  inset-inline: var(--pad);
-  bottom: 9px;
+  inset-inline: 0;
+  bottom: -3px;
   height: var(--rule-outline);
   background: currentColor;
   transform: scaleX(0);
@@ -1425,7 +1434,7 @@ main > ol > li > a > span:not([class])::before {
   }
 
   /* Publish keeps its own fill trade and takes no underscore. */
-  :is(.editor-bar, .editor-chip) .editor-btn:hover:not([aria-disabled="true"], .editor-fill)::after {
+  :is(.editor-bar, .editor-chip) .editor-btn:hover:not([aria-disabled="true"], .editor-fill) .editor-label::after {
     transform: scaleX(1);
   }
 }
@@ -1638,8 +1647,7 @@ main > ol > li > a > span:not([class])::before {
 }
 
 .editor-chip .editor-btn {
-  --pad: 1rem;
-  padding: 0 var(--pad);
+  padding: 0 1rem;
   border-radius: min(var(--editor-radius-bar), 22px);
 }
 
@@ -1674,9 +1682,7 @@ main > ol > li > a > span:not([class])::before {
     left: 16px;
   }
 
-  /* The dot alone: the underscore spans the 44px cell's middle 20px. */
   .editor-chip .editor-btn {
-    --pad: 12px;
     padding: 0;
   }
 
@@ -1697,10 +1703,6 @@ main > ol > li > a > span:not([class])::before {
     --editor-margin: 8px;
   }
 
-  .editor-bar .editor-btn {
-    --pad: 6px;
-  }
-
   .editor-bar .editor-btn,
   .editor-save {
     padding-inline: 6px;
@@ -1711,7 +1713,7 @@ main > ol > li > a > span:not([class])::before {
   .editor-bar,
   .editor-pointer,
   .editor-pointer > .editor-bar,
-  :is(.editor-bar, .editor-chip) .editor-btn {
+  :is(.editor-bar, .editor-chip) .editor-label::after {
     transition: none;
   }
 }
