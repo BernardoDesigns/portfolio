@@ -4,6 +4,7 @@ import { createUsePuck, useGetPuck } from "@puckeditor/core";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SettingsPopover } from "../../components/editor/SettingsPopover";
 import type { BlockProps, CaseStudy } from "../content/schema";
+import { isSafeHref } from "../content/urls";
 import { BLOCK_NAMES } from "./frames";
 import { fillVideo, GalleryPicker, ImagePicker, VideoLink, type Picked } from "./media-fields";
 
@@ -79,6 +80,40 @@ export function StudySettings({ slug, onClose }: { slug: string; onClose: () => 
   );
 }
 
+/**
+ * Where the whole image goes when clicked. Only an address that passes the text link rule lands on the block; one that
+ * doesn't stays in the field with the reason in words, and the block keeps the link it had, so the draft still saves.
+ * Emptied, the link is left out: the image is no link.
+ */
+function ImageLink({ value, onChange }: { value: string; onChange: (link: string | undefined) => void }) {
+  const [typed, setTyped] = useState<string | null>(null);
+  const shown = typed ?? value;
+  const bad = shown.trim() !== "" && !isSafeHref(shown.trim());
+  return (
+    <>
+      <label>
+        Link
+        <input
+          data-field="link"
+          type="text"
+          inputMode="url"
+          value={shown}
+          aria-invalid={bad || undefined}
+          aria-describedby={bad ? "image-link-problem" : undefined}
+          onChange={(e) => {
+            setTyped(e.target.value);
+            const next = e.target.value.trim();
+            if (next === "" || isSafeHref(next)) onChange(next || undefined);
+          }}
+          // A good address is stored, so the field can show the block again (an undo included). A bad one stays put.
+          onBlur={() => !bad && setTyped(null)}
+        />
+      </label>
+      {bad ? <p id="image-link-problem" role="alert">Use an http or https address, a mailto: address, or a path on this site.</p> : null}
+    </>
+  );
+}
+
 type Block = { type: keyof typeof BLOCK_NAMES; props: Record<string, unknown> & { id: string } };
 /** Which field the bar asked for: image mode's Replace image, Alt text and Caption open this popover there. */
 export type FieldAsked = "replace" | "alt" | "caption" | undefined;
@@ -145,6 +180,7 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
           Caption
           <input data-field="caption" type="text" value={image.caption ?? ""} onChange={(e) => set({ caption: e.target.value || undefined })} />
         </label>
+        <ImageLink key={image.id} value={image.link ?? ""} onChange={(link) => set({ link })} />
       </>
     );
   }
