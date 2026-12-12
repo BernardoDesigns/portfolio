@@ -110,6 +110,15 @@ function richTextDoc(mode: ValidationMode) {
 }
 
 const size = z.enum(["sm", "md", "lg"]);
+/**
+ * Where a block sits on the 12-column grid. Left out, the block keeps its default placement. Not "layout": Gallery
+ * already has a prop of that name.
+ */
+const column = z.number().int().min(1).max(12);
+const placement = z
+  .strictObject({ start: column, span: column })
+  .refine((l) => l.start + l.span - 1 <= 12, { error: "must end by column 12" })
+  .optional();
 const blockId = z.string().min(1, { error: "is required" });
 
 const block = (mode: ValidationMode) => {
@@ -123,11 +132,12 @@ const block = (mode: ValidationMode) => {
       title: required(mode),
       anchor: optionalPattern(SLUG, "must be lowercase words joined by hyphens"),
     }),
-    def("RichText", { doc: richTextDoc(mode) }),
+    def("RichText", { doc: richTextDoc(mode), placement }),
     def("Image", {
       image,
       caption: z.string().optional(),
       size: z.enum(["inline", "wide", "full"]),
+      placement,
     }),
     def("Gallery", {
       layout: z.literal("grid"),
@@ -142,6 +152,7 @@ const block = (mode: ValidationMode) => {
       poster: z.strictObject({ src: orEmpty(mode, mediaSrc), width: pixels, height: pixels }),
       aspect: z.number().positive(),
       caption: z.string().optional(),
+      placement,
     }),
     def("BeforeAfter", {
       before: image,
