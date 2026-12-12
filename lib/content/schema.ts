@@ -138,6 +138,8 @@ const block = (mode: ValidationMode) => {
       caption: z.string().optional(),
       size: z.enum(["inline", "wide", "full"]),
       placement,
+      /** Where the whole image goes when clicked. Absent or empty: not a link. Never refused for being empty, in either mode. */
+      link: z.string().refine((value) => value === "" || isSafeHref(value), { error: "must be an http, https or mailto URL, or a path on this site" }).optional(),
     }),
     def("Gallery", {
       layout: z.literal("grid"),
