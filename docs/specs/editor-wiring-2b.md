@@ -72,6 +72,14 @@ Proof: `settings.e2e.ts` (set, save, reload, empty fields, the header's frame an
 
 Proof: `block-settings.e2e.ts` (each field, a refused Vimeo link, emptied fields, reload).
 
-## D
+## D: criteria
 
-Written as it starts, in this file.
+1. Image mode's Replace image opens the file chooser in the press itself, and the Image block's popover with it; the chosen file uploads through the popover's image field. The popover holds the image's file, its upload note and its alt text, then the caption.
+2. An upload goes to the media route under the study's slug, re-encoded there. It lands on the block as it is then: alt or caption typed meanwhile stays. Only the newest pick lands, and none once the popover is gone.
+3. The cover uploads from the study's settings (Page > Settings, or the header's Settings). A Gallery's settings hold its images: add, remove, upload, alt text each.
+4. Uploads are site paths (`/media/<slug>/…`), private until published, and published along with the study.
+5. Esc returns focus to Replace image when it opened the popover.
+6. Archivo Italic's variable is on the case study's `<main>` in the canvas, as on the public page. The sign-in view waits on the site lane: `tests/site/tokens.test.ts` allows only the case study layout to import the italic from `app/`.
+7. Resize stays unwired.
+
+Proof: `media.e2e.ts`, off fixme, on its throwaway copy (cover upload held while alt is typed, Replace image through the file chooser, reload, signed-out 401, publish carries both, the italic variable on the canvas).

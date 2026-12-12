@@ -27,7 +27,11 @@ export const studyArticle = (
   </article>
 );
 
-/** The canvas keeps the public layout: app/(site)/work/[slug]/layout.tsx's <main>, with its seams and gutters. */
+/**
+ * The canvas keeps the public layout: app/(site)/work/[slug]/layout.tsx's <main>, with its seams and gutters. Its
+ * italics (Archivo Italic's variable) are added where the canvas and sign-in render it: next/font can't load here, in
+ * unit tests and the public render.
+ */
 export const EDITOR_MAIN = "seam case-study";
 /** A block's props without the id, which Puck adds itself. */
 type Props<T extends BlockType> = Omit<BlockProps<T>, "id">;

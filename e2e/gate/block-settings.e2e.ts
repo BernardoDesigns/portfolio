@@ -90,7 +90,8 @@ test("block settings: Video link fills from Vimeo, Image alt and caption from im
   await canvas(page).getByRole("button", { name: "Image", exact: true }).focus();
   await page.keyboard.press("Enter");
   await bar(page).getByRole("button", { name: "Alt text" }).click();
-  await expect(popover(page, "Image")).toBeVisible();
+  // Settled first: the asked field takes focus a frame after the popover opens.
+  await expect(popover(page, "Image").getByLabel("Alt text")).toBeFocused();
   const video = canvas(page).getByRole("button", { name: "Video", exact: true });
   await video.focus();
   await page.keyboard.press("Enter");

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SettingsPopover } from "../../components/editor/SettingsPopover";
 import type { BlockProps, CaseStudy } from "../content/schema";
 import { BLOCK_NAMES } from "./frames";
-import { fillVideo, VideoLink } from "./media-fields";
+import { fillVideo, GalleryPicker, ImagePicker, VideoLink, type Picked } from "./media-fields";
 
 const usePuck = createUsePuck();
 type RootProps = CaseStudy["root"]["props"];
@@ -70,6 +70,7 @@ export function StudySettings({ slug, onClose }: { slug: string; onClose: () => 
         Promise, second part
         <input type="text" value={props.promise?.rest ?? ""} onChange={(e) => promise("rest", e.target.value)} />
       </label>
+      <ImagePicker value={props.cover} onChange={(cover) => set({ cover })} field={{ label: "Cover" }} />
       <label>
         Hover line
         <input type="text" value={props.hoverLine ?? ""} onChange={(e) => set({ hoverLine: e.target.value || undefined })} />
@@ -79,14 +80,14 @@ export function StudySettings({ slug, onClose }: { slug: string; onClose: () => 
 }
 
 type Block = { type: keyof typeof BLOCK_NAMES; props: Record<string, unknown> & { id: string } };
-/** Which field the bar asked for: image mode's Alt text and Caption open this popover there. */
-export type FieldAsked = "alt" | "caption" | undefined;
+/** Which field the bar asked for: image mode's Replace image, Alt text and Caption open this popover there. */
+export type FieldAsked = "replace" | "alt" | "caption" | undefined;
 
 /**
  * The selected block's settings, from the bar's Settings (block mode) or Alt text and Caption (image mode). A change
  * replaces the block in place, so it saves and undoes like any edit. An emptied optional field is left out.
  */
-export function BlockSettings({ asked, n, onClose }: { asked: FieldAsked; n: number; onClose: () => void }) {
+export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked; n: number; picked?: Picked; onClose: () => void }) {
   const block = usePuck((s) => s.selectedItem) as Block | null;
   const dispatch = usePuck((s) => s.dispatch);
   // Read fresh at the time of the change: a Vimeo answer lands after this render's snapshot.
@@ -97,7 +98,11 @@ export function BlockSettings({ asked, n, onClose }: { asked: FieldAsked; n: num
   const box = useRef<HTMLDivElement>(null);
   // The kit focuses the first field; the one the bar asked for takes it after.
   useEffect(() => {
-    if (asked) requestAnimationFrame(() => box.current?.querySelector<HTMLElement>(`[data-field=${asked}]`)?.focus());
+    if (!asked) return;
+    requestAnimationFrame(() => {
+      const field = box.current?.querySelector<HTMLElement>(`[data-field=${asked}]`);
+      field?.focus();
+    });
   }, [asked, n]);
   if (!block) return null;
 
@@ -134,16 +139,17 @@ export function BlockSettings({ asked, n, onClose }: { asked: FieldAsked; n: num
     const image = props as unknown as BlockProps<"Image">;
     fields = (
       <>
-        <label>
-          Alt text
-          <input data-field="alt" type="text" value={image.image.alt} onChange={(e) => set({ image: { ...image.image, alt: e.target.value } })} />
-        </label>
+        {/* The file, its upload note and the alt text. An upload keeps the alt and caption typed meanwhile. */}
+        <ImagePicker value={image.image} onChange={(next) => set({ image: next })} picked={picked} />
         <label>
           Caption
           <input data-field="caption" type="text" value={image.caption ?? ""} onChange={(e) => set({ caption: e.target.value || undefined })} />
         </label>
       </>
     );
+  }
+  if (block.type === "Gallery") {
+    fields = <GalleryPicker value={(props as unknown as BlockProps<"Gallery">).images} onChange={(images) => set({ images })} />;
   }
   if (block.type === "Metrics") {
     fields = (
