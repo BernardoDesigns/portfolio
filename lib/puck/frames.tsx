@@ -1,10 +1,11 @@
 "use client";
 
-import { createUsePuck, type ComponentConfig } from "@puckeditor/core";
+import { createUsePuck, useGetPuck, type ComponentConfig } from "@puckeditor/core";
 import { createContext, use, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { AddBlockLine } from "../../components/editor/AddBlockLine";
 import { BlockFrame } from "../../components/editor/BlockFrame";
 import { BlockPicker } from "../../components/editor/BlockPicker";
+import { RESIZABLE, type Placement } from "../content/layout";
 import type { BlockType } from "../content/schema";
 import { archivoItalic } from "../../app/fonts/italic";
 import { EDITOR_MAIN, studyArticle, type editorConfig } from "./config";
@@ -47,7 +48,7 @@ export const OpenLayer = createContext<{ open: boolean; close: () => void; picke
 
 type Place = { index: number; zone: string };
 
-// Resize waits for its storage (the next ticket): with no start and span the frame draws no change of width.
+// The header keeps its place: its points draw but set nothing.
 const noResize = () => {};
 
 /**
@@ -168,7 +169,7 @@ function HeaderFrame({ children }: { children: ReactNode }) {
  * One block in the kit's frame, selected through Puck. The outer div keeps the block's clicks from Puck's preview,
  * which deselects on any click that reaches it.
  */
-function Framed({ id, name, children }: { id: string; name: string; children: ReactNode }) {
+function Framed({ id, name, placement, resizable, children }: { id: string; name: string; placement?: Placement; resizable: boolean; children: ReactNode }) {
   const selected = usePuck((s) => s.selectedItem?.props.id === id);
   const count = usePuck((s) => s.appState.data.content.length);
   const first = usePuck((s) => s.getSelectorForId(id)?.index === 0);
@@ -180,6 +181,32 @@ function Framed({ id, name, children }: { id: string; name: string; children: Re
   // has always reached even when its render hasn't.
   const [lift, setLift] = useState<number | null>(null);
   const carried = useRef(0);
+  const getPuck = useGetPuck();
+  // A point held by the pointer: its moves write the columns as they go, and letting go makes them one step in history.
+  const resizing = useRef<"held" | "moved" | null>(null);
+
+  // Columns from a point: dragged (recorded when let go) or a key (a step each press). Only text, images and videos
+  // keep them: the schema has no room for the others.
+  const resize = (columns: Placement) => {
+    const at = selectorOf(id);
+    const block = at && getPuck().getItemBySelector(at);
+    if (!resizable || !at || !block) return;
+    if (resizing.current) resizing.current = "moved";
+    // Kept in the schema's range whatever the frame measured, so a draft always saves.
+    const start = Math.min(12, Math.max(1, Math.round(columns.start)));
+    const span = Math.min(13 - start, Math.max(1, Math.round(columns.span)));
+    dispatch({
+      type: "replace",
+      destinationIndex: at.index,
+      destinationZone: at.zone,
+      data: { ...block, props: { ...block.props, placement: { start, span } } },
+      recordHistory: !resizing.current,
+    });
+  };
+  const letGo = () => {
+    if (resizing.current === "moved") dispatch({ type: "setUi", ui: { itemSelector: selectorOf(id) }, recordHistory: true });
+    resizing.current = null;
+  };
 
   const moveTo = (to: number) => {
     const from = selectorOf(id);
@@ -209,12 +236,22 @@ function Framed({ id, name, children }: { id: string; name: string; children: Re
     <div
       ref={wrap}
       onClick={(event) => event.stopPropagation()}
+      // The drop zone's child: where the site's grid places the block on the canvas (docs/specs/resize.md).
+      data-start={placement?.start}
+      data-span={placement?.span}
+      onPointerDownCapture={(event) => void (resizing.current = (event.target as Element).closest(".editor-point") ? "held" : null)}
+      onPointerUpCapture={letGo}
+      onPointerCancelCapture={letGo}
+      // The point went (Esc mid-drag): the gesture ends there too.
+      onLostPointerCaptureCapture={letGo}
       // Puck's stylesheet hides a drop zone's children that aren't its own wrappers: this one is shown.
       style={lift === null ? look : { ...look, position: "relative", zIndex: 1, transform: `translateY(${lift}px)` }}
     >
       <BlockFrame
         selected={selected}
         label={name}
+        start={placement?.start}
+        span={placement?.span}
         after={<AddLine owner={id} at={() => selectorOf(id)} after={wrap} />}
         onSelect={() => dispatch({ type: "setUi", ui: { itemSelector: selectorOf(id) } })}
         // The kit's Esc contract: an open layer closes first and the block stays selected.
@@ -223,7 +260,7 @@ function Framed({ id, name, children }: { id: string; name: string; children: Re
           layer.close();
           return false;
         }}
-        onResize={noResize}
+        onResize={resize}
         onMove={(direction) => {
           moveTo((selectorOf(id)?.index ?? 0) + (direction === "up" ? -1 : 1));
           // A focused element the move carries through the DOM loses focus: the handle takes it back, so Up and Down
@@ -254,7 +291,7 @@ export function withFrames(config: EditorConfig): EditorConfig {
       defaultProps: NEW_BLOCKS[type],
       inline: true,
       render: (props: Parameters<typeof Render>[0]) => (
-        <Framed id={props.id} name={BLOCK_NAMES[type]}>
+        <Framed id={props.id} name={BLOCK_NAMES[type]} placement={(props as { placement?: Placement }).placement} resizable={(RESIZABLE as readonly string[]).includes(type)}>
           <Render {...props} />
         </Framed>
       ),

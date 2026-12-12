@@ -5,6 +5,8 @@ import type { Editor } from "@tiptap/core";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FloatingBar, type BarAction, type BarMode, type Mark, type SaveStatus } from "../../components/editor/FloatingBar";
 import { onEscape } from "../../components/editor/keys";
+import { PRESETS, presetOf } from "../content/layout";
+import type { BlockProps } from "../content/schema";
 import { isSafeHref } from "../content/urls";
 import { deviceOf, VIEWPORTS } from "../edit/bar-state";
 import { HeaderState, OpenLayer } from "./frames";
@@ -44,8 +46,6 @@ const ROOT_ZONE = "root:default-zone";
  */
 /** The image-mode control that asks for each field, by its text. */
 const OPENERS = { replace: "Replace image", alt: "Alt text", caption: "Caption" } as const;
-/** The size presets wait on resize: they read disabled until it's wired. */
-const NOT_WIRED: BarAction[] = ["inline", "wide", "full"];
 
 export function Chrome({ canvas, status, publishing, canPublish, onPublish, onRetry, onExit, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, layer }: Props) {
   const { appState, dispatch, history, selectedItem, getSelectorForId } = usePuck();
@@ -125,6 +125,7 @@ export function Chrome({ canvas, status, publishing, canPublish, onPublish, onRe
 
   const typing = field !== null || link !== null;
   const mode: BarMode = typing ? "text" : selector ? (selectedItem?.type === "Image" ? "image" : "block") : headerSelected ? "block" : "page";
+  const image = selector && selectedItem?.type === "Image" ? (selectedItem.props as BlockProps<"Image">) : null;
   // Marks only in rich text. A plain inline field (a title) gets none.
   const editor = fieldEditor ?? link?.editor ?? null;
 
@@ -173,6 +174,11 @@ export function Chrome({ canvas, status, publishing, canPublish, onPublish, onRe
     }
     if (!selector) return;
     const { index, zone } = selector;
+    // An Image size is a preset: it writes its columns too, so the frame and the page show it. One step in history.
+    if (image && selectedItem && (action === "inline" || action === "wide" || action === "full")) {
+      const props = { ...selectedItem.props, size: action, placement: PRESETS[action] };
+      return dispatch({ type: "replace", destinationIndex: index, destinationZone: zone, data: { ...selectedItem, props } });
+    }
     const to = action === "up" && index > 0 ? index - 1 : action === "down" && index < last ? index + 1 : null;
     if (to !== null) {
       // Puck's selection is a place, not a block: it follows the block, and the step is recorded with it moved.
@@ -215,7 +221,7 @@ export function Chrome({ canvas, status, publishing, canPublish, onPublish, onRe
           status={status}
           publishing={publishing}
           canPublish={canPublish}
-          disabled={NOT_WIRED}
+          size={image ? presetOf(image.size, image.placement) : ""}
           device={deviceOf(width)}
           canUndo={history.hasPast}
           canRedo={history.hasFuture}
