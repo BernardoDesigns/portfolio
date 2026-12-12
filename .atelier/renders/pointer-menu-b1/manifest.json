@@ -1,0 +1,441 @@
+{
+  "slug": "pointer-menu-b1",
+  "baseUrl": "http://fixture.test",
+  "generatedAt": "2026-12-12T19:52:56.526Z",
+  "shots": [
+    {
+      "state": "default",
+      "theme": "light",
+      "bp": "sm",
+      "path": "default.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "default.light.sm@2x.png"
+    },
+    {
+      "state": "text-mode",
+      "theme": "light",
+      "bp": "sm",
+      "path": "text-mode.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "text-mode.light.sm@2x.png"
+    },
+    {
+      "state": "selected",
+      "theme": "light",
+      "bp": "sm",
+      "path": "selected.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "selected.light.sm@2x.png"
+    },
+    {
+      "state": "focus",
+      "theme": "light",
+      "bp": "sm",
+      "path": "focus.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "focus.light.sm@2x.png"
+    },
+    {
+      "state": "disabled",
+      "theme": "light",
+      "bp": "sm",
+      "path": "disabled.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "disabled.light.sm@2x.png"
+    },
+    {
+      "state": "dark",
+      "theme": "light",
+      "bp": "sm",
+      "path": "dark.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "dark.light.sm@2x.png"
+    },
+    {
+      "state": "phone-width",
+      "theme": "light",
+      "bp": "sm",
+      "path": "phone-width.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "phone-width.light.sm@2x.png"
+    },
+    {
+      "state": "link-layer",
+      "theme": "light",
+      "bp": "sm",
+      "path": "link-layer.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default",
+      "theme": "light",
+      "bp": "md",
+      "path": "default.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "default.light.md@2x.png"
+    },
+    {
+      "state": "text-mode",
+      "theme": "light",
+      "bp": "md",
+      "path": "text-mode.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "text-mode.light.md@2x.png"
+    },
+    {
+      "state": "selected",
+      "theme": "light",
+      "bp": "md",
+      "path": "selected.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "selected.light.md@2x.png"
+    },
+    {
+      "state": "focus",
+      "theme": "light",
+      "bp": "md",
+      "path": "focus.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "focus.light.md@2x.png"
+    },
+    {
+      "state": "disabled",
+      "theme": "light",
+      "bp": "md",
+      "path": "disabled.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "disabled.light.md@2x.png"
+    },
+    {
+      "state": "dark",
+      "theme": "light",
+      "bp": "md",
+      "path": "dark.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "dark.light.md@2x.png"
+    },
+    {
+      "state": "phone-width",
+      "theme": "light",
+      "bp": "md",
+      "path": "phone-width.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "phone-width.light.md@2x.png"
+    },
+    {
+      "state": "link-layer",
+      "theme": "light",
+      "bp": "md",
+      "path": "link-layer.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default",
+      "theme": "light",
+      "bp": "lg",
+      "path": "default.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "default.light.lg@2x.png"
+    },
+    {
+      "state": "text-mode",
+      "theme": "light",
+      "bp": "lg",
+      "path": "text-mode.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "text-mode.light.lg@2x.png"
+    },
+    {
+      "state": "selected",
+      "theme": "light",
+      "bp": "lg",
+      "path": "selected.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "selected.light.lg@2x.png"
+    },
+    {
+      "state": "focus",
+      "theme": "light",
+      "bp": "lg",
+      "path": "focus.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "focus.light.lg@2x.png"
+    },
+    {
+      "state": "disabled",
+      "theme": "light",
+      "bp": "lg",
+      "path": "disabled.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "disabled.light.lg@2x.png"
+    },
+    {
+      "state": "dark",
+      "theme": "light",
+      "bp": "lg",
+      "path": "dark.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "dark.light.lg@2x.png"
+    },
+    {
+      "state": "phone-width",
+      "theme": "light",
+      "bp": "lg",
+      "path": "phone-width.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "phone-width.light.lg@2x.png"
+    },
+    {
+      "state": "link-layer",
+      "theme": "light",
+      "bp": "lg",
+      "path": "link-layer.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "default.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "default.dark.sm@2x.png"
+    },
+    {
+      "state": "text-mode",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "text-mode.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "text-mode.dark.sm@2x.png"
+    },
+    {
+      "state": "selected",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "selected.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "selected.dark.sm@2x.png"
+    },
+    {
+      "state": "focus",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "focus.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "focus.dark.sm@2x.png"
+    },
+    {
+      "state": "disabled",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "disabled.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "disabled.dark.sm@2x.png"
+    },
+    {
+      "state": "dark",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "dark.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "dark.dark.sm@2x.png"
+    },
+    {
+      "state": "phone-width",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "phone-width.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "phone-width.dark.sm@2x.png"
+    },
+    {
+      "state": "link-layer",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "link-layer.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default",
+      "theme": "dark",
+      "bp": "md",
+      "path": "default.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "default.dark.md@2x.png"
+    },
+    {
+      "state": "text-mode",
+      "theme": "dark",
+      "bp": "md",
+      "path": "text-mode.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "text-mode.dark.md@2x.png"
+    },
+    {
+      "state": "selected",
+      "theme": "dark",
+      "bp": "md",
+      "path": "selected.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "selected.dark.md@2x.png"
+    },
+    {
+      "state": "focus",
+      "theme": "dark",
+      "bp": "md",
+      "path": "focus.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "focus.dark.md@2x.png"
+    },
+    {
+      "state": "disabled",
+      "theme": "dark",
+      "bp": "md",
+      "path": "disabled.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "disabled.dark.md@2x.png"
+    },
+    {
+      "state": "dark",
+      "theme": "dark",
+      "bp": "md",
+      "path": "dark.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "dark.dark.md@2x.png"
+    },
+    {
+      "state": "phone-width",
+      "theme": "dark",
+      "bp": "md",
+      "path": "phone-width.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "phone-width.dark.md@2x.png"
+    },
+    {
+      "state": "link-layer",
+      "theme": "dark",
+      "bp": "md",
+      "path": "link-layer.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "default.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "default.dark.lg@2x.png"
+    },
+    {
+      "state": "text-mode",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "text-mode.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "text-mode.dark.lg@2x.png"
+    },
+    {
+      "state": "selected",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "selected.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "selected.dark.lg@2x.png"
+    },
+    {
+      "state": "focus",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "focus.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "focus.dark.lg@2x.png"
+    },
+    {
+      "state": "disabled",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "disabled.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "disabled.dark.lg@2x.png"
+    },
+    {
+      "state": "dark",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "dark.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "dark.dark.lg@2x.png"
+    },
+    {
+      "state": "phone-width",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "phone-width.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "phone-width.dark.lg@2x.png"
+    },
+    {
+      "state": "link-layer",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "link-layer.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    }
+  ],
+  "axe": {
+    "minor": 0,
+    "moderate": 144,
+    "serious": 0,
+    "critical": 0
+  },
+  "overflow": 0,
+  "crossState": "cross-state.md"
+}

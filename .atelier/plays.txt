@@ -1,6 +1,586 @@
-EditorLook story plays, static Storybook build, 2026-12-12T19:02Z
-Command: env WIDTHS=375,768,1280 node <scratchpad>/play.mjs storybook-static "^editor-editorlook"
-Result: 33 runs (11 stories x 3 widths), 33 ok, 0 failed.
-Stories: page-mode, text-mode (H2, Bold and Italic on), image-mode, block-mode, selected-hover, strip-scrolled,
-page-menu-layer, settings-layer, link-layer, picker-layer, sign-in-layer.
-Also run: every editor story except SignInDialog (a runner artifact that fails on main too) at 375, 768 and 1280: 0 failed.
+375 ok   editor-addblockline--default
+375 ok   editor-addblockline--add-line
+375 ok   editor-addblockline--hover
+375 ok   editor-addblockline--focus
+375 ok   editor-addblockline--active
+375 ok   editor-addblockline--pressing
+375 ok   editor-addblockline--drop-target
+375 ok   editor-blockframe--default
+375 ok   editor-blockframe--keyboard-select
+375 ok   editor-blockframe--select-by-click
+375 ok   editor-blockframe--selected
+375 ok   editor-blockframe--stacked
+375 ok   editor-blockframe--on-header-wall
+375 ok   editor-blockframe--hover
+375 ok   editor-blockframe--focus
+375 ok   editor-blockframe--active
+375 ok   editor-blockframe--resizing
+375 ok   editor-blockframe--keyboard-limits
+375 ok   editor-blockframe--pointer-drag
+375 ok   editor-blockframe--handle-keys
+375 ok   editor-blockframe--longest-string
+375 ok   editor-blockframe--short-block-selected
+375 ok   editor-blockframe--one-line-selected
+375 ok   editor-blockframe--one-line-resize
+375 ok   editor-blockframe--short-block-press
+375 ok   editor-blockpicker--picker-open
+375 ok   editor-blockpicker--many-items
+375 ok   editor-blockpicker--filtered
+375 ok   editor-blockpicker--one-item
+375 ok   editor-blockpicker--empty
+375 ok   editor-blockpicker--keyboard
+375 ok   editor-blockpicker--escape-and-clear
+375 ok   editor-blockpicker--pick-by-pointer
+375 ok   editor-blockpicker--hover
+375 ok   editor-blockpicker--focus
+375 ok   editor-blockpicker--active
+375 ok   editor-blockpicker--longest-string
+375 ok   editor-whole-page-in-edit-mode--whole-page
+375 ok   editor-whole-page-in-edit-mode--first-picture-full
+375 ok   editor-whole-page-in-edit-mode--keyboard-only
+375 ok   editor-whole-page-in-edit-mode--settings-esc-canvas
+375 ok   editor-whole-page-in-edit-mode--picker-esc-from-bar
+375 ok   editor-whole-page-in-edit-mode--settings-padding-esc
+375 ok   editor-whole-page-in-edit-mode--header-settings
+375 ok   editor-whole-page-in-edit-mode--settings-esc
+375 ok   editor-whole-page-in-edit-mode--block-selected
+375 ok   editor-whole-page-in-edit-mode--disabled
+375 ok   editor-whole-page-in-edit-mode--longest-string
+375 ok   editor-whole-page-in-edit-mode--layout-unchanged
+375 ok   editor-whole-page-in-edit-mode--one-layer
+375 ok   editor-whole-page-in-edit-mode--add-a-block
+375 ok   editor-whole-page-in-edit-mode--move-with-handle
+375 ok   editor-editorlook--page-mode
+375 ok   editor-editorlook--text-mode
+375 ok   editor-editorlook--image-mode
+375 ok   editor-editorlook--block-mode
+375 ok   editor-editorlook--selected-hover
+375 ok   editor-editorlook--strip-scrolled
+375 ok   editor-editorlook--page-menu-layer
+375 ok   editor-editorlook--settings-layer
+375 ok   editor-editorlook--link-layer
+375 ok   editor-editorlook--picker-layer
+375 ok   editor-editorlook--sign-in-layer
+375 ok   editor-floatingbar--default
+375 ok   editor-floatingbar--hover
+375 ok   editor-floatingbar--focus
+375 ok   editor-floatingbar--active
+375 ok   editor-floatingbar--disabled
+375 ok   editor-floatingbar--error-state
+375 ok   editor-floatingbar--not-saved
+375 ok   editor-floatingbar--waiting
+375 ok   editor-floatingbar--page-mode
+375 ok   editor-floatingbar--longest-string
+375 ok   editor-floatingbar--saved-draft
+375 ok   editor-floatingbar--saving
+375 ok   editor-floatingbar--unpublished-changes
+375 ok   editor-floatingbar--live
+375 ok   editor-floatingbar--text-mode
+375 ok   editor-floatingbar--text-mode-heading-block
+375 ok   editor-floatingbar--image-mode
+375 ok   editor-floatingbar--block-mode
+375 ok   editor-floatingbar--image-mode-disabled
+375 ok   editor-floatingbar--block-mode-disabled
+375 ok   editor-floatingbar--publish-blocked
+375 ok   editor-floatingbar--bar-over-header-wall
+375 ok   editor-floatingbar--mode-morph
+375 ok   editor-floatingbar--escape-closes-layer
+375 ok   editor-floatingbar--escape-in-text-mode
+375 ok   editor-floatingbar--escape-in-page-mode
+375 ok   editor-floatingbar--publish-flow
+375 ok   editor-floatingbar--publish-flow-steps
+375 ok   editor-floatingbar--page-menu-under-page
+375 ok   editor-floatingbar--phone-fit
+375 ok   editor-floatingbar--shadow-light
+375 ok   editor-floatingbar--shadow-dark
+375 ok   editor-pagemenu--default
+375 ok   editor-pagemenu--open-from-bar
+375 ok   editor-pagemenu--page-menu-open
+375 ok   editor-pagemenu--hover
+375 ok   editor-pagemenu--focus
+375 ok   editor-pagemenu--active
+375 ok   editor-pagemenu--delete-confirm
+375 ok   editor-pagemenu--discard-confirm
+375 ok   editor-pagemenu--item-disabled
+375 ok   editor-pagemenu--longest-string
+375 ok   editor-pagemenu--keyboard
+375 ok   editor-pagemenu--escape-closes-menu
+375 ok   editor-pagemenu--tab-closes-menu
+375 ok   editor-pagemenu--delete-question-tab
+375 ok   editor-pagemenu--discard-question-tab
+375 ok   editor-pagemenu--discard-flow
+375 ok   editor-pagemenu--delete-flow
+375 ok   editor-settingspopover--video-settings
+375 ok   editor-settingspopover--slug-and-hidden
+375 ok   editor-settingspopover--alt-text
+375 ok   editor-settingspopover--link
+375 ok   editor-settingspopover--longest-string
+375 ok   editor-settingspopover--focus
+375 ok   editor-settingspopover--escape-closes-popover
+375 ok   editor-settingspopover--upload-fields
+375 FAIL editor-signindialog--default :: play threw: Unable to find an accessible element with the role "dialog" and name "Edit mode"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+<div
+  id="storybook-ro
+375 ok   editor-signindialog--hover
+375 FAIL editor-signindialog--focus :: play threw: [2mexpect([22m[31melement[39m[2m).toHaveFocus()[22m
+
+Expected element with focus:
+  [32m<input
+  autocomplete="current-password"
+  name="password"
+  type="password"
+/>[39m
+Received element with focus:
+  [31m<body
+  class="sb-main-fullscreen sb-show-main"
+>········
+  <div
+    class="sb-preparing-story sb-wrapper"
+  >········
+    <div … />······
+  </div>·····
+  <div
+    class="s
+375 FAIL editor-signindialog--disabled :: play threw: Unable to find an accessible element with the role "button"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+<div
+  id="storybook-root"
+>
+  <div
+    aria
+375 FAIL editor-signindialog--waiting :: play threw: Unable to find an accessible element with the role "button" and name "Checking…"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+<div
+  id="storybook-ro
+375 FAIL editor-signindialog--error-state :: play threw: [2mexpect([22m[31melement[39m[2m).toHaveFocus()[22m
+
+Expected element with focus:
+  [32m<input
+  aria-describedby="_r_1_"
+  aria-invalid="true"
+  autocomplete="current-password"
+  name="password"
+  type="password"
+/>[39m
+Received element with focus:
+  [31m<body
+  class="sb-main-fullscreen sb-show-main"
+>········
+  <div
+    class="sb-preparing-story sb-wrapper"
+  >········
+    
+375 ok   editor-signindialog--long-error
+375 ok   editor-signindialog--sign-in-wrong-password
+375 ok   editor-signindialog--wrong-password-flow
+375 FAIL editor-signindialog--dismiss :: play threw: Unable to find an accessible element with the role "dialog"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+<div
+  id="storybook-root"
+>
+  <div
+    aria
+768 ok   editor-addblockline--default
+768 ok   editor-addblockline--add-line
+768 ok   editor-addblockline--hover
+768 ok   editor-addblockline--focus
+768 ok   editor-addblockline--active
+768 ok   editor-addblockline--pressing
+768 ok   editor-addblockline--drop-target
+768 ok   editor-blockframe--default
+768 ok   editor-blockframe--keyboard-select
+768 ok   editor-blockframe--select-by-click
+768 ok   editor-blockframe--selected
+768 ok   editor-blockframe--stacked
+768 ok   editor-blockframe--on-header-wall
+768 ok   editor-blockframe--hover
+768 ok   editor-blockframe--focus
+768 ok   editor-blockframe--active
+768 ok   editor-blockframe--resizing
+768 ok   editor-blockframe--keyboard-limits
+768 ok   editor-blockframe--pointer-drag
+768 ok   editor-blockframe--handle-keys
+768 ok   editor-blockframe--longest-string
+768 ok   editor-blockframe--short-block-selected
+768 ok   editor-blockframe--one-line-selected
+768 ok   editor-blockframe--one-line-resize
+768 ok   editor-blockframe--short-block-press
+768 ok   editor-blockpicker--picker-open
+768 ok   editor-blockpicker--many-items
+768 ok   editor-blockpicker--filtered
+768 ok   editor-blockpicker--one-item
+768 ok   editor-blockpicker--empty
+768 ok   editor-blockpicker--keyboard
+768 ok   editor-blockpicker--escape-and-clear
+768 ok   editor-blockpicker--pick-by-pointer
+768 ok   editor-blockpicker--hover
+768 ok   editor-blockpicker--focus
+768 ok   editor-blockpicker--active
+768 ok   editor-blockpicker--longest-string
+768 ok   editor-whole-page-in-edit-mode--whole-page
+768 ok   editor-whole-page-in-edit-mode--first-picture-full
+768 ok   editor-whole-page-in-edit-mode--keyboard-only
+768 ok   editor-whole-page-in-edit-mode--settings-esc-canvas
+768 ok   editor-whole-page-in-edit-mode--picker-esc-from-bar
+768 ok   editor-whole-page-in-edit-mode--settings-padding-esc
+768 ok   editor-whole-page-in-edit-mode--header-settings
+768 ok   editor-whole-page-in-edit-mode--settings-esc
+768 ok   editor-whole-page-in-edit-mode--block-selected
+768 ok   editor-whole-page-in-edit-mode--disabled
+768 ok   editor-whole-page-in-edit-mode--longest-string
+768 ok   editor-whole-page-in-edit-mode--layout-unchanged
+768 ok   editor-whole-page-in-edit-mode--one-layer
+768 ok   editor-whole-page-in-edit-mode--add-a-block
+768 ok   editor-whole-page-in-edit-mode--move-with-handle
+768 ok   editor-editorlook--page-mode
+768 ok   editor-editorlook--text-mode
+768 ok   editor-editorlook--image-mode
+768 ok   editor-editorlook--block-mode
+768 ok   editor-editorlook--selected-hover
+768 ok   editor-editorlook--strip-scrolled
+768 ok   editor-editorlook--page-menu-layer
+768 ok   editor-editorlook--settings-layer
+768 ok   editor-editorlook--link-layer
+768 ok   editor-editorlook--picker-layer
+768 ok   editor-editorlook--sign-in-layer
+768 ok   editor-floatingbar--default
+768 ok   editor-floatingbar--hover
+768 ok   editor-floatingbar--focus
+768 ok   editor-floatingbar--active
+768 ok   editor-floatingbar--disabled
+768 ok   editor-floatingbar--error-state
+768 ok   editor-floatingbar--not-saved
+768 ok   editor-floatingbar--waiting
+768 ok   editor-floatingbar--page-mode
+768 ok   editor-floatingbar--longest-string
+768 ok   editor-floatingbar--saved-draft
+768 ok   editor-floatingbar--saving
+768 ok   editor-floatingbar--unpublished-changes
+768 ok   editor-floatingbar--live
+768 ok   editor-floatingbar--text-mode
+768 ok   editor-floatingbar--text-mode-heading-block
+768 ok   editor-floatingbar--image-mode
+768 ok   editor-floatingbar--block-mode
+768 ok   editor-floatingbar--image-mode-disabled
+768 ok   editor-floatingbar--block-mode-disabled
+768 ok   editor-floatingbar--publish-blocked
+768 ok   editor-floatingbar--bar-over-header-wall
+768 ok   editor-floatingbar--mode-morph
+768 ok   editor-floatingbar--escape-closes-layer
+768 ok   editor-floatingbar--escape-in-text-mode
+768 ok   editor-floatingbar--escape-in-page-mode
+768 ok   editor-floatingbar--publish-flow
+768 ok   editor-floatingbar--publish-flow-steps
+768 ok   editor-floatingbar--page-menu-under-page
+768 ok   editor-floatingbar--phone-fit
+768 ok   editor-floatingbar--shadow-light
+768 ok   editor-floatingbar--shadow-dark
+768 ok   editor-pagemenu--default
+768 ok   editor-pagemenu--open-from-bar
+768 ok   editor-pagemenu--page-menu-open
+768 ok   editor-pagemenu--hover
+768 ok   editor-pagemenu--focus
+768 ok   editor-pagemenu--active
+768 ok   editor-pagemenu--delete-confirm
+768 ok   editor-pagemenu--discard-confirm
+768 ok   editor-pagemenu--item-disabled
+768 ok   editor-pagemenu--longest-string
+768 ok   editor-pagemenu--keyboard
+768 ok   editor-pagemenu--escape-closes-menu
+768 ok   editor-pagemenu--tab-closes-menu
+768 ok   editor-pagemenu--delete-question-tab
+768 ok   editor-pagemenu--discard-question-tab
+768 ok   editor-pagemenu--discard-flow
+768 ok   editor-pagemenu--delete-flow
+768 ok   editor-settingspopover--video-settings
+768 ok   editor-settingspopover--slug-and-hidden
+768 ok   editor-settingspopover--alt-text
+768 ok   editor-settingspopover--link
+768 ok   editor-settingspopover--longest-string
+768 ok   editor-settingspopover--focus
+768 ok   editor-settingspopover--escape-closes-popover
+768 ok   editor-settingspopover--upload-fields
+768 FAIL editor-signindialog--default :: play threw: Unable to find an accessible element with the role "dialog" and name "Edit mode"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+<div
+  id="storybook-ro
+768 ok   editor-signindialog--hover
+768 FAIL editor-signindialog--focus :: play threw: [2mexpect([22m[31melement[39m[2m).toHaveFocus()[22m
+
+Expected element with focus:
+  [32m<input
+  autocomplete="current-password"
+  name="password"
+  type="password"
+/>[39m
+Received element with focus:
+  [31m<body
+  class="sb-main-fullscreen sb-show-main"
+>········
+  <div
+    class="sb-preparing-story sb-wrapper"
+  >········
+    <div … />······
+  </div>·····
+  <div
+    class="s
+768 FAIL editor-signindialog--disabled :: play threw: Unable to find an accessible element with the role "button"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+<div
+  id="storybook-root"
+>
+  <div
+    aria
+768 FAIL editor-signindialog--waiting :: play threw: Unable to find an accessible element with the role "button" and name "Checking…"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+<div
+  id="storybook-ro
+768 FAIL editor-signindialog--error-state :: play threw: [2mexpect([22m[31melement[39m[2m).toHaveFocus()[22m
+
+Expected element with focus:
+  [32m<input
+  aria-describedby="_r_1_"
+  aria-invalid="true"
+  autocomplete="current-password"
+  name="password"
+  type="password"
+/>[39m
+Received element with focus:
+  [31m<body
+  class="sb-main-fullscreen sb-show-main"
+>········
+  <div
+    class="sb-preparing-story sb-wrapper"
+  >········
+    
+768 ok   editor-signindialog--long-error
+768 ok   editor-signindialog--sign-in-wrong-password
+768 ok   editor-signindialog--wrong-password-flow
+768 FAIL editor-signindialog--dismiss :: play threw: Unable to find an accessible element with the role "dialog"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+<div
+  id="storybook-root"
+>
+  <div
+    aria
+1280 ok   editor-addblockline--default
+1280 ok   editor-addblockline--add-line
+1280 ok   editor-addblockline--hover
+1280 ok   editor-addblockline--focus
+1280 ok   editor-addblockline--active
+1280 ok   editor-addblockline--pressing
+1280 ok   editor-addblockline--drop-target
+1280 ok   editor-blockframe--default
+1280 ok   editor-blockframe--keyboard-select
+1280 ok   editor-blockframe--select-by-click
+1280 ok   editor-blockframe--selected
+1280 ok   editor-blockframe--stacked
+1280 ok   editor-blockframe--on-header-wall
+1280 ok   editor-blockframe--hover
+1280 ok   editor-blockframe--focus
+1280 ok   editor-blockframe--active
+1280 ok   editor-blockframe--resizing
+1280 ok   editor-blockframe--keyboard-limits
+1280 ok   editor-blockframe--pointer-drag
+1280 ok   editor-blockframe--handle-keys
+1280 ok   editor-blockframe--longest-string
+1280 ok   editor-blockframe--short-block-selected
+1280 ok   editor-blockframe--one-line-selected
+1280 ok   editor-blockframe--one-line-resize
+1280 ok   editor-blockframe--short-block-press
+1280 ok   editor-blockpicker--picker-open
+1280 ok   editor-blockpicker--many-items
+1280 ok   editor-blockpicker--filtered
+1280 ok   editor-blockpicker--one-item
+1280 ok   editor-blockpicker--empty
+1280 ok   editor-blockpicker--keyboard
+1280 ok   editor-blockpicker--escape-and-clear
+1280 ok   editor-blockpicker--pick-by-pointer
+1280 ok   editor-blockpicker--hover
+1280 ok   editor-blockpicker--focus
+1280 ok   editor-blockpicker--active
+1280 ok   editor-blockpicker--longest-string
+1280 ok   editor-whole-page-in-edit-mode--whole-page
+1280 ok   editor-whole-page-in-edit-mode--first-picture-full
+1280 ok   editor-whole-page-in-edit-mode--keyboard-only
+1280 ok   editor-whole-page-in-edit-mode--settings-esc-canvas
+1280 ok   editor-whole-page-in-edit-mode--picker-esc-from-bar
+1280 ok   editor-whole-page-in-edit-mode--settings-padding-esc
+1280 ok   editor-whole-page-in-edit-mode--header-settings
+1280 ok   editor-whole-page-in-edit-mode--settings-esc
+1280 ok   editor-whole-page-in-edit-mode--block-selected
+1280 ok   editor-whole-page-in-edit-mode--disabled
+1280 ok   editor-whole-page-in-edit-mode--longest-string
+1280 ok   editor-whole-page-in-edit-mode--layout-unchanged
+1280 ok   editor-whole-page-in-edit-mode--one-layer
+1280 ok   editor-whole-page-in-edit-mode--add-a-block
+1280 ok   editor-whole-page-in-edit-mode--move-with-handle
+1280 ok   editor-editorlook--page-mode
+1280 ok   editor-editorlook--text-mode
+1280 ok   editor-editorlook--image-mode
+1280 ok   editor-editorlook--block-mode
+1280 ok   editor-editorlook--selected-hover
+1280 ok   editor-editorlook--strip-scrolled
+1280 ok   editor-editorlook--page-menu-layer
+1280 ok   editor-editorlook--settings-layer
+1280 ok   editor-editorlook--link-layer
+1280 ok   editor-editorlook--picker-layer
+1280 ok   editor-editorlook--sign-in-layer
+1280 ok   editor-floatingbar--default
+1280 ok   editor-floatingbar--hover
+1280 ok   editor-floatingbar--focus
+1280 ok   editor-floatingbar--active
+1280 ok   editor-floatingbar--disabled
+1280 ok   editor-floatingbar--error-state
+1280 ok   editor-floatingbar--not-saved
+1280 ok   editor-floatingbar--waiting
+1280 ok   editor-floatingbar--page-mode
+1280 ok   editor-floatingbar--longest-string
+1280 ok   editor-floatingbar--saved-draft
+1280 ok   editor-floatingbar--saving
+1280 ok   editor-floatingbar--unpublished-changes
+1280 ok   editor-floatingbar--live
+1280 ok   editor-floatingbar--text-mode
+1280 ok   editor-floatingbar--text-mode-heading-block
+1280 ok   editor-floatingbar--image-mode
+1280 ok   editor-floatingbar--block-mode
+1280 ok   editor-floatingbar--image-mode-disabled
+1280 ok   editor-floatingbar--block-mode-disabled
+1280 ok   editor-floatingbar--publish-blocked
+1280 ok   editor-floatingbar--bar-over-header-wall
+1280 ok   editor-floatingbar--mode-morph
+1280 ok   editor-floatingbar--escape-closes-layer
+1280 ok   editor-floatingbar--escape-in-text-mode
+1280 ok   editor-floatingbar--escape-in-page-mode
+1280 ok   editor-floatingbar--publish-flow
+1280 ok   editor-floatingbar--publish-flow-steps
+1280 ok   editor-floatingbar--page-menu-under-page
+1280 ok   editor-floatingbar--phone-fit
+1280 ok   editor-floatingbar--shadow-light
+1280 ok   editor-floatingbar--shadow-dark
+1280 ok   editor-pagemenu--default
+1280 ok   editor-pagemenu--open-from-bar
+1280 ok   editor-pagemenu--page-menu-open
+1280 ok   editor-pagemenu--hover
+1280 ok   editor-pagemenu--focus
+1280 ok   editor-pagemenu--active
+1280 ok   editor-pagemenu--delete-confirm
+1280 ok   editor-pagemenu--discard-confirm
+1280 ok   editor-pagemenu--item-disabled
+1280 ok   editor-pagemenu--longest-string
+1280 ok   editor-pagemenu--keyboard
+1280 ok   editor-pagemenu--escape-closes-menu
+1280 ok   editor-pagemenu--tab-closes-menu
+1280 ok   editor-pagemenu--delete-question-tab
+1280 ok   editor-pagemenu--discard-question-tab
+1280 ok   editor-pagemenu--discard-flow
+1280 ok   editor-pagemenu--delete-flow
+1280 ok   editor-settingspopover--video-settings
+1280 ok   editor-settingspopover--slug-and-hidden
+1280 ok   editor-settingspopover--alt-text
+1280 ok   editor-settingspopover--link
+1280 ok   editor-settingspopover--longest-string
+1280 ok   editor-settingspopover--focus
+1280 ok   editor-settingspopover--escape-closes-popover
+1280 ok   editor-settingspopover--upload-fields
+1280 FAIL editor-signindialog--default :: play threw: Unable to find an accessible element with the role "dialog" and name "Edit mode"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+<div
+  id="storybook-ro
+1280 ok   editor-signindialog--hover
+1280 FAIL editor-signindialog--focus :: play threw: [2mexpect([22m[31melement[39m[2m).toHaveFocus()[22m
+
+Expected element with focus:
+  [32m<input
+  autocomplete="current-password"
+  name="password"
+  type="password"
+/>[39m
+Received element with focus:
+  [31m<body
+  class="sb-main-fullscreen sb-show-main"
+>········
+  <div
+    class="sb-preparing-story sb-wrapper"
+  >········
+    <div … />······
+  </div>·····
+  <div
+    class="s
+1280 FAIL editor-signindialog--disabled :: play threw: Unable to find an accessible element with the role "button"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+<div
+  id="storybook-root"
+>
+  <div
+    aria
+1280 FAIL editor-signindialog--waiting :: play threw: Unable to find an accessible element with the role "button" and name "Checking…"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+<div
+  id="storybook-ro
+1280 FAIL editor-signindialog--error-state :: play threw: [2mexpect([22m[31melement[39m[2m).toHaveFocus()[22m
+
+Expected element with focus:
+  [32m<input
+  aria-describedby="_r_1_"
+  aria-invalid="true"
+  autocomplete="current-password"
+  name="password"
+  type="password"
+/>[39m
+Received element with focus:
+  [31m<body
+  class="sb-main-fullscreen sb-show-main"
+>········
+  <div
+    class="sb-preparing-story sb-wrapper"
+  >········
+    
+1280 ok   editor-signindialog--long-error
+1280 ok   editor-signindialog--sign-in-wrong-password
+1280 ok   editor-signindialog--wrong-password-flow
+1280 FAIL editor-signindialog--dismiss :: play threw: Unable to find an accessible element with the role "dialog"
+
+There are no accessible roles. But there might be some inaccessible roles. If you wish to access them, then set the `hidden` option to `true`. Learn more about this here: https://testing-library.com/docs/dom-testing-library/api-queries#byrole
+
+Ignored nodes: comments, script, style
+<div
+  id="storybook-root"
+>
+  <div
+    aria
+18 failed
