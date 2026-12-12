@@ -1,4 +1,7 @@
-PointerMenu story plays, static Storybook build, 2026-12-12
-Command: env WIDTHS=375,768,1280 node <scratchpad>/play.mjs storybook-static "^editor-pointermenu-"
-Result: 90 runs (30 stories x 3 widths), 90 ok, 0 failed.
-Also run: every other editor story (FloatingBar, EditorLook, PageMenu, SettingsPopover, BlockFrame, BlockPicker, AddBlockLine, whole page) at 375, 768 and 1280: ok. Only the SignInDialog stories fail (a runner artifact that fails on main too, 18 runs).
+PointerMenu, FloatingBar and EditorLook story plays, static Storybook build, 2026-12-12, after merging B1 into claude/pointer-menu
+Command: env WIDTHS=375,768,1280 node <scratchpad>/play.mjs storybook-static "^editor-(pointermenu|floatingbar|editorlook)-"
+Result: 219 runs (73 stories x 3 widths), 219 ok, 0 failed.
+- editor-pointermenu: 30 stories x 3 widths, all ok
+- editor-floatingbar: 32 stories x 3 widths, all ok
+- editor-editorlook: 11 stories x 3 widths, all ok
+The other editor stories passed in the B1 run (.atelier/archive/20261212T200230Z-claude-pointer-menu-b1/), except SignInDialog, which fails through the runner on main too.
