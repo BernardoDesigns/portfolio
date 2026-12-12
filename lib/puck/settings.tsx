@@ -1,12 +1,23 @@
 "use client";
 
-import { createUsePuck } from "@puckeditor/core";
-import { useState } from "react";
+import { createUsePuck, useGetPuck } from "@puckeditor/core";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SettingsPopover } from "../../components/editor/SettingsPopover";
-import type { CaseStudy } from "../content/schema";
+import type { BlockProps, CaseStudy } from "../content/schema";
+import { BLOCK_NAMES } from "./frames";
+import { fillVideo, VideoLink } from "./media-fields";
 
 const usePuck = createUsePuck();
 type RootProps = CaseStudy["root"]["props"];
+
+/** The kit's popover. The bar holds presses so the canvas keeps its selection; a field here needs its press to focus. */
+const Popover = ({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) => (
+  <div style={{ display: "contents" }} onMouseDown={(event) => event.stopPropagation()}>
+    <SettingsPopover title={title} onClose={onClose}>
+      {children}
+    </SettingsPopover>
+  </div>
+);
 
 /**
  * The study's settings, from Page > Settings or the header's Settings. Each change is a root change, so it saves and
@@ -26,46 +37,127 @@ export function StudySettings({ slug, onClose }: { slug: string; onClose: () => 
   };
 
   return (
-    // The bar holds presses so the canvas keeps its selection; a field here needs its press to take focus.
-    <div style={{ display: "contents" }} onMouseDown={(event) => event.stopPropagation()}>
-      <SettingsPopover title="Case study · Settings" onClose={onClose}>
+    <Popover title="Case study · Settings" onClose={onClose}>
+      <label>
+        Slug
+        {/* Renaming moves the draft, the live page and its media: that's its own piece of work, after this. */}
+        <input type="text" value={slug} readOnly aria-describedby="slug-note" />
+      </label>
+      <p id="slug-note">Set when the study was made. Renaming comes later.</p>
+      <label>
+        <input type="checkbox" checked={props.hidden ?? false} onChange={(e) => set({ hidden: e.target.checked })} />
+        Hidden from the work page
+      </label>
+      <label>
+        Order on the work page
+        <input
+          type="text"
+          inputMode="numeric"
+          value={typed ?? String(props.order ?? 0)}
+          onChange={(e) => {
+            setTyped(e.target.value);
+            const order = Number(e.target.value);
+            if (/^-?\d+$/.test(e.target.value.trim()) && Number.isSafeInteger(order)) set({ order });
+          }}
+          onBlur={() => setTyped(null)}
+        />
+      </label>
+      <label>
+        Promise, first part
+        <input type="text" value={props.promise?.lead ?? ""} onChange={(e) => promise("lead", e.target.value)} />
+      </label>
+      <label>
+        Promise, second part
+        <input type="text" value={props.promise?.rest ?? ""} onChange={(e) => promise("rest", e.target.value)} />
+      </label>
+      <label>
+        Hover line
+        <input type="text" value={props.hoverLine ?? ""} onChange={(e) => set({ hoverLine: e.target.value || undefined })} />
+      </label>
+    </Popover>
+  );
+}
+
+type Block = { type: keyof typeof BLOCK_NAMES; props: Record<string, unknown> & { id: string } };
+/** Which field the bar asked for: image mode's Alt text and Caption open this popover there. */
+export type FieldAsked = "alt" | "caption" | undefined;
+
+/**
+ * The selected block's settings, from the bar's Settings (block mode) or Alt text and Caption (image mode). A change
+ * replaces the block in place, so it saves and undoes like any edit. An emptied optional field is left out.
+ */
+export function BlockSettings({ asked, n, onClose }: { asked: FieldAsked; n: number; onClose: () => void }) {
+  const block = usePuck((s) => s.selectedItem) as Block | null;
+  const dispatch = usePuck((s) => s.dispatch);
+  // Read fresh at the time of the change: a Vimeo answer lands after this render's snapshot.
+  const getPuck = useGetPuck();
+  // A Vimeo lookup answers later: it lands on the block as it is then.
+  const latest = useRef(block);
+  useEffect(() => void (latest.current = block));
+  const box = useRef<HTMLDivElement>(null);
+  // The kit focuses the first field; the one the bar asked for takes it after.
+  useEffect(() => {
+    if (asked) requestAnimationFrame(() => box.current?.querySelector<HTMLElement>(`[data-field=${asked}]`)?.focus());
+  }, [asked, n]);
+  if (!block) return null;
+
+  const set = (change: Record<string, unknown>) => {
+    const now = latest.current!;
+    const at = getPuck().getSelectorForId(now.props.id);
+    if (!at) return;
+    dispatch({ type: "replace", destinationIndex: at.index, destinationZone: at.zone, data: { ...now, props: { ...now.props, ...change } } });
+  };
+  const props = block.props;
+
+  let fields: ReactNode = <p>Nothing to set for this block yet.</p>;
+  if (block.type === "Video") {
+    const video = props as unknown as BlockProps<"Video">;
+    fields = (
+      <>
+        {/* A found link fills the id, hash, size and poster from Vimeo, as the side panel's field did. */}
+        <VideoLink
+          value={video.vimeoUrl}
+          onChange={async (link) => {
+            const { props: found } = await fillVideo({ props: { ...video, vimeoUrl: link } }, { changed: { vimeoUrl: true }, trigger: "replace" });
+            // Only what the link decides: a change made while it was looked up stays.
+            set({ vimeoUrl: found.vimeoUrl, videoId: found.videoId, hash: found.hash, aspect: found.aspect, poster: found.poster });
+          }}
+        />
         <label>
-          Slug
-          {/* Renaming moves the draft, the live page and its media: that's its own piece of work, after this. */}
-          <input type="text" value={slug} readOnly aria-describedby="slug-note" />
+          <input type="checkbox" checked={video.mode === "loop"} onChange={(e) => set({ mode: e.target.checked ? "loop" : "player" })} />
+          Loop quietly (plays on scroll in)
         </label>
-        <p id="slug-note">Set when the study was made. Renaming comes later.</p>
+      </>
+    );
+  }
+  if (block.type === "Image") {
+    const image = props as unknown as BlockProps<"Image">;
+    fields = (
+      <>
         <label>
-          <input type="checkbox" checked={props.hidden ?? false} onChange={(e) => set({ hidden: e.target.checked })} />
-          Hidden from the work page
-        </label>
-        <label>
-          Order on the work page
-          <input
-            type="text"
-            inputMode="numeric"
-            value={typed ?? String(props.order ?? 0)}
-            onChange={(e) => {
-              setTyped(e.target.value);
-              const order = Number(e.target.value);
-              if (/^-?\d+$/.test(e.target.value.trim()) && Number.isSafeInteger(order)) set({ order });
-            }}
-            onBlur={() => setTyped(null)}
-          />
+          Alt text
+          <input data-field="alt" type="text" value={image.image.alt} onChange={(e) => set({ image: { ...image.image, alt: e.target.value } })} />
         </label>
         <label>
-          Promise, first part
-          <input type="text" value={props.promise?.lead ?? ""} onChange={(e) => promise("lead", e.target.value)} />
+          Caption
+          <input data-field="caption" type="text" value={image.caption ?? ""} onChange={(e) => set({ caption: e.target.value || undefined })} />
         </label>
-        <label>
-          Promise, second part
-          <input type="text" value={props.promise?.rest ?? ""} onChange={(e) => promise("rest", e.target.value)} />
-        </label>
-        <label>
-          Hover line
-          <input type="text" value={props.hoverLine ?? ""} onChange={(e) => set({ hoverLine: e.target.value || undefined })} />
-        </label>
-      </SettingsPopover>
+      </>
+    );
+  }
+  if (block.type === "Metrics") {
+    fields = (
+      <label>
+        How these were measured
+        <input type="text" value={String(props.method ?? "")} onChange={(e) => set({ method: e.target.value || undefined })} />
+      </label>
+    );
+  }
+  return (
+    <div ref={box} style={{ display: "contents" }}>
+      <Popover title={`${BLOCK_NAMES[block.type]} block · Settings`} onClose={onClose}>
+        {fields}
+      </Popover>
     </div>
   );
 }

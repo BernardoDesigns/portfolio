@@ -2,12 +2,12 @@
 
 import { Puck, usePuck } from "@puckeditor/core";
 import type { Editor } from "@tiptap/core";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FloatingBar, type BarAction, type BarMode, type Mark, type SaveStatus } from "../../components/editor/FloatingBar";
 import { isSafeHref } from "../content/urls";
 import { deviceOf, VIEWPORTS } from "../edit/bar-state";
 import { HeaderState, OpenLayer } from "./frames";
-import { StudySettings } from "./settings";
+import { BlockSettings, StudySettings, type FieldAsked } from "./settings";
 import { activeMarks, applyMark, RICH_MARKS, useCaretField, useFieldEditor } from "./text-mode";
 
 type Props = {
@@ -25,9 +25,9 @@ type Props = {
   /** The block whose add line has its picker open, if any; onPicker opens one there, or with null closes it. */
   picker: string | null;
   onPicker: (id: string | null) => void;
-  /** The settings popover: the study's, from Page > Settings or the selected header's Settings. */
-  settingsOpen: boolean;
-  onSettings: (open: boolean) => void;
+  /** The settings popover, if open, and what it's about: a block's id, or "study" (page mode or the header). */
+  settings: string | null;
+  onSettings: (about: string | null) => void;
   slug: string;
   /** The one layer under the bar, if any, given whether the bar is in page mode and the title as it stands. */
   layer: (pageMode: boolean, title: string) => ReactNode;
@@ -39,7 +39,7 @@ const ROOT_ZONE = "root:default-zone";
  * Everything inside <Puck>: the one bar and the canvas. The bar sits outside the iframe; its wrapper cancels mousedown,
  * so a press on a control leaves the canvas selection (and with it text mode) where it was.
  */
-export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit, pageOpen, onPage, picker, onPicker, settingsOpen, onSettings, slug, layer }: Props) {
+export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, layer }: Props) {
   const { appState, dispatch, history, selectedItem, getSelectorForId } = usePuck();
   const caret = useCaretField(canvas);
   // Focus in the bar (Tab from a field, or the link layer) keeps the field it came from: the marks stay reachable.
@@ -68,25 +68,48 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
     [headerSelected, dispatch],
   );
 
-  // Focus after the popover: the kit gives it back to what opened it, which is gone when that was the page menu's
-  // item. Then it goes to the Page button.
+  // What the popover is about: a block's id, or the study (page mode or the header; the page menu opens it so).
+  const chosen = selectedItem?.props.id as string | undefined;
+  const subject = chosen ?? "study";
+  const shown = settings === subject;
+  // The field the bar asked for, with a count, so asking again (Alt text pressed twice) still moves focus there.
+  const [asked, setAsked] = useState<{ field: FieldAsked; n: number }>({ field: undefined, n: 0 });
+  // The bar control that opened the popover, by its text: none when the page menu did.
+  const opener = useRef<string | null>(null);
+  const openSettings = (field: FieldAsked) => {
+    setAsked(({ n }) => ({ field, n: n + 1 }));
+    opener.current = field === "alt" ? "Alt text" : field === "caption" ? "Caption" : "Settings";
+    onSettings(subject);
+  };
+  const putAway = () => {
+    opener.current = null;
+    onSettings(null);
+  };
+  // Focus goes back to what opened the popover. The kit's own return can't: the bar holds presses, so its controls
+  // never take focus from a click, and the page menu's item is gone. Page stands in for the menu.
   const closeSettings = () => {
-    onSettings(false);
+    const name = opener.current;
+    putAway();
     requestAnimationFrame(() => {
-      if (document.activeElement === document.body) document.querySelector<HTMLElement>(".editor-bar [aria-haspopup=menu]")?.focus();
+      const controls = [...document.querySelectorAll<HTMLElement>(".editor-bar button")];
+      const back = name ? controls.find((control) => control.textContent === name) : document.querySelector<HTMLElement>(".editor-bar [aria-haspopup=menu]");
+      back?.focus();
     });
   };
-  // The study's settings are about the page: selecting a block puts them away, and focus stays on the block's frame
-  // (the kit's return would send it up to the bar's Settings).
-  const chosen = selectedItem?.props.id as string | undefined;
+  // The selection moved off what the popover is about (another block, the header, Done, a delete): it goes, drawn
+  // for nothing in between, and focus stays where the person put it (the kit's return would send it to the bar).
   useEffect(() => {
-    if (!chosen || !settingsOpen) return;
+    if (settings === null || shown) return;
+    // A block chosen keeps focus on its frame. The popover's own return (to the canvas, in the host page) can drop the
+    // canvas's focus to its body first, so the frame is found, not remembered.
     const held = canvas?.activeElement as HTMLElement | null | undefined;
-    onSettings(false);
-    requestAnimationFrame(() => held?.focus?.());
-    // Only a block chosen counts, not the popover opening.
+    putAway();
+    requestAnimationFrame(() => {
+      const frame = chosen ? canvas?.querySelector(".editor-frame")?.parentElement?.querySelector<HTMLElement>(":scope > .editor-pick") : null;
+      (frame ?? held)?.focus?.();
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chosen]);
+  }, [settings, shown]);
 
   const typing = field !== null || link !== null;
   const mode: BarMode = typing ? "text" : selector ? (selectedItem?.type === "Image" ? "image" : "block") : headerSelected ? "block" : "page";
@@ -127,7 +150,9 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
     if (action === "page") return onPage();
     if (action === "picker") return onPicker(null);
     // Settings for the header (the study's); a block's own come next.
-    if (action === "settings") return settingsOpen ? closeSettings() : headerSelected && onSettings(true);
+    if (action === "settings") return shown ? closeSettings() : (headerSelected || selector) && openSettings(undefined);
+    // Image mode's Alt text and Caption: the block's popover, at that field.
+    if (action === "alt" || action === "caption") return openSettings(action);
     if (editor && (RICH_MARKS as string[]).includes(action)) {
       if (action !== "link") return applyMark(editor, action as Exclude<Mark, "link">);
       // In a link, Link opens its address to edit or remove; elsewhere it asks for a new one.
@@ -143,7 +168,7 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
     }
     if (action === "duplicate") dispatch({ type: "duplicate", sourceIndex: index, sourceZone: zone });
     if (action === "delete") dispatch({ type: "remove", index, zone });
-    // Replace, alt text, caption, a block's settings and the size presets come in the next slices: a press does nothing yet.
+    // Replace and the size presets come in the next slice: a press does nothing yet.
   };
 
   // The one open layer, as the canvas's frames see it: the page menu (in page mode only, as the bar shows it) or a picker.
@@ -152,8 +177,8 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
   const blocks = appState.data.content;
   const pickerOpen = picker === "header" || (picker !== null && blocks.some((block) => block.props.id === picker));
   const open = {
-    open: menuOpen || pickerOpen || settingsOpen,
-    close: () => (pickerOpen ? onPicker(null) : settingsOpen ? closeSettings() : onPage()),
+    open: menuOpen || pickerOpen || shown,
+    close: () => (pickerOpen ? onPicker(null) : shown ? closeSettings() : onPage()),
     picker: pickerOpen ? picker : null,
     onPicker,
   };
@@ -185,7 +210,7 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
           canMoveDown={selector !== undefined && selector.index < last}
           pageOpen={menuOpen}
           pickerOpen={pickerOpen}
-          settingsOpen={settingsOpen}
+          settingsOpen={shown}
         >
           {link ? (
             <LinkLayer
@@ -201,7 +226,9 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
                 setLink(null);
               }}
             />
-          ) : settingsOpen ? (
+          ) : shown && chosen ? (
+            <BlockSettings key={chosen} asked={asked.field} n={asked.n} onClose={closeSettings} />
+          ) : shown ? (
             <StudySettings slug={slug} onClose={closeSettings} />
           ) : (
             layer(mode === "page", String(appState.data.root.props?.title ?? ""))

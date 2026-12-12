@@ -60,6 +60,18 @@ C is split: C1 is the study's settings and the header's frame, C2 the block sett
 
 Proof: `settings.e2e.ts` (set, save, reload, empty fields, the header's frame and line); `studies.e2e.ts` opens the popover from the menu.
 
-## C2, D
+## C2: criteria
 
-Written as each slice starts, in this file.
+1. The bar's Settings, in block mode, opens "<Block> block · Settings" for the selected block. Image mode has no Settings button: its Alt text and Caption open the same popover with that field focused.
+2. Video: the Vimeo link, looked up on Enter or leaving the field. A found link is stored in full and fills the id, hash, aspect and poster. A refused one stays in the field only, with Vimeo's reason, and the block is left as it was. Plus Loop quietly (the block's mode).
+3. Image: alt text and caption. Metrics: the method footnote.
+4. A block with nothing here says "Nothing to set for this block yet."
+5. Each change replaces the block in place, so it autosaves and undoes like any edit. An emptied caption or method is left out, so it never blocks a draft save.
+6. Esc closes the popover and focus goes back to the bar control that opened it (Settings, Alt text or Caption), or to Page when the page menu did. Choosing another block puts the popover away and focus stays on that block.
+7. No link field: no block's data has a link (see the PR). Image replace and in-place alt and caption are D.
+
+Proof: `block-settings.e2e.ts` (each field, a refused Vimeo link, emptied fields, reload).
+
+## D
+
+Written as it starts, in this file.

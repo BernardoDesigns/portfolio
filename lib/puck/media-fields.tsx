@@ -144,7 +144,7 @@ const canonical = ({ id, hash }: { id: string; hash: string }) => `https://vimeo
  * it's stored: a found one is stored in full (a bare id fails the schema), a refused one stays only in the field, so
  * the block is left as it was. A stored link is only ever read, so selecting a block never changes it.
  */
-function VideoLink({ value = "", onChange }: { value?: string; onChange: (next: string) => void }) {
+export function VideoLink({ value = "", onChange }: { value?: string; onChange: (next: string) => void }) {
   const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
   const [note, setNote] = useState<{ link: string; text: string }>();
@@ -196,7 +196,7 @@ function VideoLink({ value = "", onChange }: { value?: string; onChange: (next: 
 type VideoData = { props: BlockProps<"Video"> };
 
 /** A new link fills the id, hash, aspect and poster from Vimeo. Not on load: a poster set by hand stays. */
-async function fillVideo(data: VideoData, { changed, trigger }: { changed: { vimeoUrl?: boolean }; trigger: string }) {
+export async function fillVideo(data: VideoData, { changed, trigger }: { changed: { vimeoUrl?: boolean }; trigger: string }) {
   const link = data.props.vimeoUrl;
   if (trigger === "load" || !changed.vimeoUrl || !link) return data;
   const found = await lookup(link);
