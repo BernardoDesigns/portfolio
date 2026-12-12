@@ -1,7 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
-import { arrowFocus, onEscape, trapTab, useReturnFocus } from "./keys";
+import { useId, useRef, useState } from "react";
+import { arrowFocus, onEscape, onTabOut, pageButton, trapTab, useReturnFocus } from "./keys";
 
 export type PageMenuItem = "preview" | "duplicate" | "history" | "settings" | "all" | "exit";
 // The two items that swap the menu for a question.
@@ -36,7 +36,9 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
   const [ask, setAsk] = useState<Ask | null>(startConfirming === "discard" ? "discard" : startConfirming ? "delete" : null);
   const [back, setBack] = useState<Ask | null>(null);
   const question = useId();
-  useReturnFocus();
+  const box = useRef<HTMLDivElement>(null);
+  // Page opened it, though a pointer press may have left focus on the body (Safari): name Page, not what was focused.
+  useReturnFocus({ opener: () => pageButton(box.current) });
 
   if (ask) {
     const [words, yes, fire] =
@@ -46,6 +48,7 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
     const keep = () => (setBack(ask), setAsk(null));
     return (
       <div
+        ref={box}
         key="confirm"
         role="alertdialog"
         aria-labelledby={question}
@@ -70,9 +73,12 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
   }
 
   // Focus enters on the first item (or the one that asked, coming back) and the arrows move it. Tab leaves and closes the
-  // menu, so nothing is left open behind the person. The items are not Tab stops themselves.
+  // menu, so nothing is left open behind the person, and focus moves on from Page. The items are not Tab stops themselves.
+  // Enter fires an item as it goes down and Space as it comes up, each once, and the key is spent here: an item that closes
+  // the menu sends focus back to Page, which must not get the rest of the press.
   return (
     <div
+      ref={box}
       key="menu"
       role="menu"
       aria-label="Page menu"
@@ -80,7 +86,16 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
       onKeyDown={(event) => {
         onEscape(onClose)(event);
         arrowFocus(event, '[role="menuitem"]');
-        if (event.key === "Tab") onClose();
+        onTabOut(onClose)(event);
+        // Space goes down natively, so the item shows its held look; its keyup is the one that fires.
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        if (!event.repeat) (event.target as HTMLElement).click();
+      }}
+      onKeyUp={(event) => {
+        if (event.key !== " ") return;
+        event.preventDefault();
+        (event.target as HTMLElement).click();
       }}
     >
       {GROUPS.map((group, at) => [

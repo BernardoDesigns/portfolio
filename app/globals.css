@@ -47,6 +47,9 @@
   --ground: var(--color-poured);
   --fg: var(--color-ink);
   --color-seam: color-mix(in srgb, var(--fg) 9%, transparent);
+  /* The one shadow: the editor's floating chrome lifts off the page. Ink in both themes, so it never glows in dark. */
+  --editor-shadow: 0 2px 4px color-mix(in srgb, var(--color-ink) 18%, transparent),
+    0 12px 32px color-mix(in srgb, var(--color-ink) 28%, transparent);
   --grain-blend: multiply;
   --grain-opacity: var(--grain-light-opacity);
   --moon-shift: 0;
@@ -1011,13 +1014,14 @@ main > ol > li > a > span:not([class])::before {
 .ba-p100 { --ba-pos: 100; }
 
 /* ==== Editor kit: sign-in ====
-   Every color here is --fg or --ground. No shadow, blur, glow or gradient. All type is mono. */
+   Every color here is --fg or --ground. The bar and its layers take the one --editor-shadow; nothing else has a shadow,
+   and nothing has a blur, glow or gradient. All type is mono. */
 
 /* A native dialog, so the page behind it is inert. */
 .editor-dialog {
   width: min(400px, calc(100% - 2 * clamp(16px, 4vw, 48px)));
-  /* Anchored from the top, so the title and field stay put when the error line arrives. */
-  margin: max(16px, 20vh) auto auto;
+  /* Centred in the viewport: the error line, when it arrives, grows the dialog from its centre. */
+  margin: auto;
   padding: 0;
   border: var(--rule-divider) solid var(--fg);
   background: var(--ground);
@@ -1153,10 +1157,12 @@ main > ol > li > a > span:not([class])::before {
   }
 }
 
+/* The bar and every layer that hangs from it: they float over the page, so they lift off it. */
 .editor-surface {
   background: var(--fg);
   color: var(--ground);
   border: var(--rule-divider) solid var(--ground);
+  box-shadow: var(--editor-shadow);
 }
 
 /* FloatingBar sets --bar-width from what it holds, so a change of mode moves the width over the pour.
@@ -1290,6 +1296,21 @@ main > ol > li > a > span:not([class])::before {
   border-color: var(--ground);
 }
 
+/* Held down, by the pointer or by Space, a control keeps its traded look and draws a 2px ring inside it in its type's
+   color, so the press reads before the release. */
+.editor-surface .editor-btn:active:not([aria-disabled="true"]),
+.editor-surface li:active {
+  background: var(--ground);
+  color: var(--fg);
+  outline: var(--rule-outline) solid currentColor;
+  outline-offset: -4px;
+}
+
+.editor-surface .editor-fill:active:not([aria-disabled="true"]) {
+  background: var(--fg);
+  color: var(--ground);
+}
+
 /* A disabled control fades its label and glyph, not its box, so the focus ring on it stays full strength. */
 .editor-surface .editor-btn[aria-disabled="true"] {
   opacity: 1;
@@ -1344,6 +1365,12 @@ main > ol > li > a > span:not([class])::before {
   flex-direction: column;
 }
 
+/* Under Page: FloatingBar sets where, from Page's left edge and the menu's width. */
+.editor-bar ~ .editor-menu {
+  right: auto;
+  left: var(--menu-left, 0px);
+}
+
 .editor-menu .editor-btn {
   justify-content: flex-start;
   padding: 0 0.75rem;
@@ -1367,6 +1394,19 @@ main > ol > li > a > span:not([class])::before {
 
   .editor-bar {
     width: 100%;
+  }
+}
+
+/* At phone width the pinned end takes most of the bar: a narrower margin and tighter controls leave the strip room for a
+   whole control beside "Unpublished changes", or beside "Not saved" and Try again. */
+@media (max-width: 479px) {
+  .editor-bar-wrap {
+    --editor-margin: 8px;
+  }
+
+  .editor-bar .editor-btn,
+  .editor-save {
+    padding-inline: 6px;
   }
 }
 
@@ -1447,6 +1487,9 @@ main > ol > li > a > span:not([class])::before {
   justify-content: center;
   top: calc(50% - 22px);
   right: calc(100% - 7px);
+  /* The handle wins: on a block under 76px tall the left points' hit areas reach into the handle's, and the handle lies over
+     them there, all but the column the points' dots stand in (below). The points keep the rest of their hit areas, and their keys. */
+  z-index: 1;
   cursor: grab;
 }
 
@@ -1497,6 +1540,19 @@ main > ol > li > a > span:not([class])::before {
   right: calc(100% - 16px);
 }
 
+/* A left point keeps the column its dot stands in, from the dot's left edge (12px out from the block edge) to its hit area's
+   right edge, over the handle (2 against 1): on a short block a press on the dot resizes, the rest of the tab still grabs.
+   The point makes no stacking context, so this patch stacks against the handle; a press on it is a press on the point. */
+.editor-point[data-corner$="l"]::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 28px;
+}
+
 .editor-point[data-corner$="r"] {
   left: calc(100% - 16px);
 }
@@ -1540,6 +1596,16 @@ main > ol > li > a > span:not([class])::before {
   pointer-events: none;
 }
 
+/* A divider is a 6px rule, too thin to press or to show a ring around: its Tab stop is a 44px band centred on the rule, and
+   a press on the band selects it. The band reaches into the add lines above and below the rule, so it lies over their gaps
+   (2 against their auto), but a "+", shown or not, always lies over the band (3): the band takes the rest. */
+.editor-block:has(> .divider) > .editor-pick {
+  z-index: 2;
+  min-height: 44px;
+  margin-top: calc(var(--rule-slab) / 2 - 22px);
+  pointer-events: auto;
+}
+
 .editor-pick:focus-visible {
   border-color: var(--ground);
   outline: var(--rule-outline) solid var(--fg);
@@ -1547,10 +1613,11 @@ main > ol > li > a > span:not([class])::before {
 }
 
 /* The add line lies over the gap under a block and takes no room in the layout. Its line and "+" show on pointer hover of the
-   gap and on keyboard focus of the "+", or while its picker is open or a block is dragged to it: shown, never faded. */
+   gap and on keyboard focus of the "+", or while its picker is open or a block is dragged to it: shown, never faded.
+   It sets no z-index of its own, so its "+" and picker can stack against the blocks around it: the gap lies under a
+   divider's press band, the "+" over it, and the open picker over everything on the canvas. */
 .editor-add {
   position: absolute;
-  z-index: 1;
   top: 100%;
   right: 0;
   left: 0;
@@ -1581,12 +1648,13 @@ main > ol > li > a > span:not([class])::before {
 
 .editor-add-btn {
   position: relative;
+  z-index: 3;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 0;
+  border: var(--rule-divider) solid transparent;
   background: var(--fg);
   color: var(--ground);
   outline: var(--rule-divider) solid var(--ground);
@@ -1596,6 +1664,19 @@ main > ol > li > a > span:not([class])::before {
 .editor-add-btn svg {
   width: 20px;
   height: 20px;
+}
+
+/* Under the pointer the "+" trades its two colors, as a bar control does, with a 1px Ink edge so it still reads on the page
+   ground, and held it draws the bar's ring inside. */
+.editor-add-btn:is(:hover, :active) {
+  border-color: var(--fg);
+  background: var(--ground);
+  color: var(--fg);
+}
+
+.editor-add-btn:active {
+  outline: var(--rule-outline) solid currentColor;
+  outline-offset: -4px;
 }
 
 /* The picker hangs under the "+", centered on it. */
@@ -1615,6 +1696,7 @@ main > ol > li > a > span:not([class])::before {
 }
 
 .editor-picker {
+  z-index: 4;
   top: calc(50% + 30px);
   right: auto;
   left: 50%;
@@ -1705,7 +1787,71 @@ main > ol > li > a > span:not([class])::before {
   background: var(--ground);
 }
 
+/* The tick: an Ink check drawn on the Poured grey fill, two 2px strokes of a turned corner. */
+.editor-popover input[type="checkbox"]:checked::after {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 11px;
+  margin: 2px 0 0 6px;
+  border: solid var(--fg);
+  border-width: 0 var(--rule-outline) var(--rule-outline) 0;
+  transform: rotate(45deg);
+}
+
 /* Checked, the box is Poured grey, so its ring is Ink. */
 .editor-popover input[type="checkbox"]:checked:focus-visible {
   outline-color: var(--fg);
+}
+
+/* Fields built in pieces rather than inside one label (an upload: its label, file control, status line, alt text and
+   hint) stack in an .editor-field with the label's own gap. A group of them, as a gallery's images, sits in a fieldset. */
+.editor-field,
+.editor-popover fieldset {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.editor-popover fieldset {
+  padding: 0.75rem;
+  border: var(--rule-divider) solid var(--ground);
+}
+
+.editor-popover legend {
+  padding-inline: 0.25rem;
+}
+
+/* A control in a popover is drawn as a box, so "Add an image" or "Remove image 2" never reads as a line of text. */
+.editor-popover .editor-btn {
+  justify-self: start;
+  border-color: var(--ground);
+}
+
+/* The file control's button is a popover control too; the chosen file's name follows it. */
+.editor-popover input[type="file"] {
+  padding-left: 0;
+}
+
+.editor-popover input[type="file"]::file-selector-button {
+  min-height: 42px;
+  margin-right: 0.75rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-right: var(--rule-divider) solid var(--ground);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.editor-popover input[type="file"]:hover::file-selector-button {
+  background: var(--ground);
+  color: var(--fg);
+}
+
+/* ==== Editor kit: the canvas ====
+   On the editor canvas the blocks sit in the editor's drop zone, outside the article's flex gap, so each block after the
+   first keeps the gap as a margin. A divider's negative margins fold into it as they do into the gap on the public page. */
+.case-study [data-puck-dropzone] > * + * {
+  margin-top: var(--block-gap);
 }

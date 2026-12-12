@@ -11,14 +11,7 @@ import { fillVideo, GalleryPicker, ImagePicker, VideoLink, type Picked } from ".
 const usePuck = createUsePuck();
 type RootProps = CaseStudy["root"]["props"];
 
-/** The kit's popover. The bar holds presses so the canvas keeps its selection; a field here needs its press to focus. */
-const Popover = ({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) => (
-  <div style={{ display: "contents" }} onMouseDown={(event) => event.stopPropagation()}>
-    <SettingsPopover title={title} onClose={onClose}>
-      {children}
-    </SettingsPopover>
-  </div>
-);
+const Popover = SettingsPopover;
 
 /**
  * The study's settings, from Page > Settings or the header's Settings. Each change is a root change, so it saves and

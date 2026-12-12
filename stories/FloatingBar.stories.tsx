@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, waitFor } from "storybook/test";
 import { CaseStudyHeader } from "@/components/blocks/CaseStudyHeader";
 import { FloatingBar, type BarAction, type BarMode, type Mark } from "@/components/editor/FloatingBar";
+import { PageMenu } from "@/components/editor/PageMenu";
 import { renderRichText } from "@/lib/puck/rich-text";
 import { sampleHeader } from "./fixtures";
 import { caseStudyFrame } from "./frame";
@@ -388,9 +389,12 @@ export const EscapeClosesLayer: Story = {
     await userEvent.click(page);
     await expect(layer()).toBeVisible();
     if (window.innerWidth < 768) {
-      const strip = canvasElement.querySelector(".editor-scroll")!.getBoundingClientRect();
-      await waitFor(() => expect(page.getBoundingClientRect().right).toBeLessThanOrEqual(strip.right + 1));
-      await expect(page.getBoundingClientRect().left).toBeGreaterThanOrEqual(strip.left - 1);
+      // Read the strip inside the wait too: its width is still pouring (or the font still landing) on the first frames.
+      const strip = () => canvasElement.querySelector(".editor-scroll")!.getBoundingClientRect();
+      await waitFor(() => {
+        expect(page.getBoundingClientRect().right).toBeLessThanOrEqual(strip().right + 1);
+        expect(page.getBoundingClientRect().left).toBeGreaterThanOrEqual(strip().left - 1);
+      });
     }
     await userEvent.keyboard("{Escape}");
     await expect(layer()).toBeNull();
@@ -441,4 +445,105 @@ export const PublishFlowSteps: Story = {
     await waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent("Live"));
     await expect(canvas.getByRole("button", { name: "Publish" })).toHaveAttribute("aria-disabled", "true");
   },
+};
+
+// Editor polish 1. The page menu hangs under Page, its left edge at Page's, pulled left only as far as keeps it inside the
+// bar. (Its keys are in the PageMenu stories.)
+function WithMenu(args: React.ComponentProps<typeof FloatingBar>) {
+  const [open, setOpen] = useState(true);
+  return (
+    <FloatingBar {...args} pageOpen={open} onAction={(action) => action === "page" && setOpen((was) => !was)}>
+      {open && <PageMenu title={sampleHeader.title} onAction={() => setOpen(false)} onDelete={() => setOpen(false)} onClose={() => setOpen(false)} />}
+    </FloatingBar>
+  );
+}
+
+export const PageMenuUnderPage: Story = {
+  args: { status: "unpublished", canUndo: true },
+  render: (args) => <WithMenu {...args} />,
+  play: async ({ canvas, canvasElement }) => {
+    const menu = canvas.getByRole("menu", { name: "Page menu" });
+    const page = canvas.getByRole("button", { name: "Page" });
+    const placed = () => {
+      const wrap = canvasElement.querySelector(".editor-bar-wrap")!.getBoundingClientRect();
+      const [at, under] = [menu.getBoundingClientRect(), page.getBoundingClientRect()];
+      // Under Page, or as near as the bar's width allows, and never past the bar's right edge or the screen's.
+      const fits = Math.abs(at.left - under.left) <= 1 || Math.abs(at.right - wrap.right) <= 1;
+      expect(fits, `menu ${at.left}-${at.right}, Page at ${under.left}, bar ends ${wrap.right}`).toBe(true);
+      expect(at.left).toBeGreaterThanOrEqual(wrap.left - 1);
+      expect(at.right).toBeLessThanOrEqual(wrap.right + 1);
+      expect(at.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
+    };
+    await waitFor(placed);
+    // And it stays placed once the bar's width has poured and the strip has settled.
+    await new Promise((done) => setTimeout(done, 600));
+    placed();
+  },
+};
+
+// At phone width (the 375 shot) the pinned end, with the longest status, leaves the strip room for at least one whole control.
+export const PhoneFit: Story = {
+  args: { status: "error", canUndo: true },
+  play: async ({ canvasElement }) => {
+    const strip = canvasElement.querySelector(".editor-scroll")!;
+    await waitFor(() => expect(strip.getBoundingClientRect().width).toBeGreaterThanOrEqual(44));
+    const bar = canvasElement.querySelector(".editor-bar")!.getBoundingClientRect();
+    await expect(bar.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
+    for (const label of canvasElement.querySelectorAll(".editor-pinned .editor-btn, .editor-save")) {
+      await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth + 1);
+    }
+  },
+};
+
+// Editor polish 1, criterion 16. The bar and the menu hanging from it lift off the page on the one shadow, over the case
+// study title it would otherwise sit flat on. Ink in both themes: in dark it still darkens, it never glows.
+const INK = [17, 17, 16];
+
+// A computed color, as rgb()/rgba() or as color(srgb r g b / a) from color-mix, back to its 0-255 channels.
+const channels = (color: string) =>
+  color.includes("srgb")
+    ? color.slice(color.indexOf("srgb") + 5).split(/[\s/)]+/).slice(0, 3).map((v) => Math.round(Number(v) * 255))
+    : color.slice(color.indexOf("(") + 1).split(/[,\s)]+/).slice(0, 3).map(Number);
+
+function OverTitle(args: React.ComponentProps<typeof FloatingBar>) {
+  return (
+    <>
+      <WithMenu {...args} />
+      <CaseStudyHeader
+        title={sampleHeader.title}
+        client={sampleHeader.client}
+        role={sampleHeader.role}
+        year={sampleHeader.year}
+        summary={renderRichText(sampleHeader.summary)}
+        cover={sampleHeader.cover}
+      />
+    </>
+  );
+}
+
+const expectShadow = async (canvasElement: HTMLElement) => {
+  for (const surface of canvasElement.querySelectorAll(".editor-bar, .editor-menu")) {
+    const shadow = getComputedStyle(surface).boxShadow;
+    await expect(shadow, surface.className).not.toBe("none");
+    // Every layer of it is Ink at some alpha, and nothing else.
+    const colors = shadow.match(/(?:rgba?|color)\([^)]*\)/g) ?? [];
+    await expect(colors, shadow).toHaveLength(2);
+    for (const color of colors) await expect(channels(color), color).toEqual(INK);
+  }
+};
+
+export const ShadowLight: Story = {
+  decorators: [caseStudyFrame],
+  globals: { theme: "light" },
+  args: { status: "unpublished", canUndo: true },
+  render: (args) => <OverTitle {...args} />,
+  play: ({ canvasElement }) => expectShadow(canvasElement),
+};
+
+export const ShadowDark: Story = {
+  decorators: [caseStudyFrame],
+  globals: { theme: "dark" },
+  args: { status: "unpublished", canUndo: true },
+  render: (args) => <OverTitle {...args} />,
+  play: ({ canvasElement }) => expectShadow(canvasElement),
 };

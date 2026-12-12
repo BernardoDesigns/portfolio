@@ -126,6 +126,8 @@ test("block settings: Video link fills from Vimeo, Image alt and caption from im
   await canvas(page).getByRole("button", { name: "Image", exact: true }).focus();
   await page.keyboard.press("Enter");
   await bar(page).getByRole("button", { name: "Alt text" }).click();
+  // Settled first, as above: a fill that starts before the asked field takes focus lands in that field.
+  await expect(popover(page, "Image").getByLabel("Alt text")).toBeFocused();
   await expect(popover(page, "Image").getByLabel("Alt text")).toHaveValue("A sketch of the flow");
   // Emptied optional values never block a draft save.
   await popover(page, "Image").getByLabel("Caption").fill("");

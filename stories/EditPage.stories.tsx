@@ -315,7 +315,7 @@ export const KeyboardOnly: Story = {
     await expect(document.activeElement).toBe(canvasElement.querySelectorAll(".editor-pick")[3]);
     await userEvent.keyboard("{Enter}");
     await expect(canvas.getByRole("group", { name: "Image tools" })).toBeVisible();
-    await expect(canvas.getByText("Image selected")).toBeInTheDocument();
+    await waitFor(() => expect(canvas.getByText("Image selected")).toBeInTheDocument());
     await userEvent.keyboard("{Escape}");
     await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
     await expect(document.activeElement).toBe(canvasElement.querySelectorAll(".editor-pick")[3]);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   CaretGlyph, DesktopGlyph, DownGlyph, ErrorGlyph, ItalicGlyph,
   PhoneGlyph, RedoGlyph, TabletGlyph, UndoGlyph, UpGlyph,
@@ -205,6 +205,45 @@ export function FloatingBar({
     };
   }, []);
 
+  // The page menu hangs under Page: its left edge at Page's, pulled left only as far as keeps it inside the bar's width.
+  // Script measures and hands the place to the stylesheet. It reads again whenever one of the three can have moved: the menu
+  // swaps for a question or changes width, the bar's width pours, or the strip scrolls Page along.
+  useLayoutEffect(() => {
+    if (!pageOpen) return;
+    const wrap = bar.current!.parentElement!;
+    const scroller = strip.current!;
+    const sizes = new ResizeObserver(() => anchor());
+    const anchor = () => {
+      const menu = wrap.querySelector(":scope > .editor-menu");
+      const page = track.current!.querySelector('[aria-haspopup="menu"]');
+      if (!menu || !page) return;
+      sizes.observe(menu);
+      const room = wrap.getBoundingClientRect();
+      const left = Math.min(page.getBoundingClientRect().left - room.left, room.width - menu.getBoundingClientRect().width);
+      wrap.style.setProperty("--menu-left", `${Math.max(0, left)}px`);
+    };
+    anchor();
+    sizes.observe(bar.current!);
+    const swaps = new MutationObserver(anchor);
+    swaps.observe(wrap, { childList: true });
+    scroller.addEventListener("scroll", anchor);
+    window.addEventListener("resize", anchor);
+    return () => {
+      sizes.disconnect();
+      swaps.disconnect();
+      scroller.removeEventListener("scroll", anchor);
+      window.removeEventListener("resize", anchor);
+    };
+  }, [pageOpen]);
+
+  // The mode is said when it changes, and not when the bar first shows: nothing has changed then.
+  const [lastMode, setLastMode] = useState(mode);
+  const [said, setSaid] = useState("");
+  if (mode !== lastMode) {
+    setLastMode(mode);
+    setSaid(ANNOUNCE[mode]);
+  }
+
   const act = (action: BarAction) => () => onAction(action);
   const off = (action: BarAction) => disabled.includes(action);
   // Esc closes the top layer only: the page menu or the settings popover while one is open, otherwise the bar leaves its mode.
@@ -309,7 +348,7 @@ export function FloatingBar({
         </div>
       </div>
       {children}
-      <p className="sr-only" aria-live="polite">{ANNOUNCE[mode]}</p>
+      <p className="sr-only" aria-live="polite">{said}</p>
     </div>
   );
 }

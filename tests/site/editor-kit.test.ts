@@ -45,12 +45,25 @@ describe("kit rules", () => {
     expect(bad).toEqual([]);
   });
 
-  it("uses only --fg and --ground for color, and no shadow, blur, glow or gradient", () => {
+  it("uses only --fg and --ground for color, one shadow token on the floating surfaces, and no blur, glow or gradient", () => {
     const colors = [...kitCss.matchAll(/(?:^|\s)(?:color|background|border(?:-\w+)?|outline(?:-color)?):\s*([^;]+);/g)].map((m) => m[1]);
     expect(colors.length).toBeGreaterThan(0);
     // The one veil behind the dialog is the foreground token mixed with nothing.
     for (const value of colors) expect(value.replace(/color-mix\(in srgb, /, "(").replace(/var\(--(fg|ground|rule-\w+)\)/g, "")).not.toMatch(/#|rgb|hsl|[a-z]{4,}\(/);
-    expect(kitCss.replace(/^[\s\S]*?\*\//, "").replace(/\/\*[\s\S]*?\*\//g, "")).not.toMatch(/shadow|blur|glow|gradient/i);
+    const rules = kitCss.replace(/^[\s\S]*?\*\//, "").replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(rules).not.toMatch(/blur|glow|gradient/i);
+    // The one shadow is the token, set once, on .editor-surface: the bar and the layers that hang from it.
+    const shadows = [...rules.matchAll(/([^{}]*){[^}]*shadow[^}]*}/gi)];
+    expect(shadows.map((m) => m[1].trim())).toEqual([".editor-surface"]);
+    expect(rules).toMatch(/\.editor-surface\s*{[^}]*box-shadow: var\(--editor-shadow\);/);
+  });
+
+  it("builds the shadow token from Ink alone, so it never glows in dark", () => {
+    const css = read("app/globals.css");
+    const token = css.match(/--editor-shadow:([^;]+);/)?.[1] ?? "";
+    expect(token).toMatch(/var\(--color-ink\)/);
+    expect(token.replace(/color-mix\(in srgb, var\(--color-ink\) \d+%, transparent\)/g, "")).not.toMatch(/#|rgb|hsl|var\(/);
+    expect(css.match(/--editor-shadow:/g)).toHaveLength(1);
   });
 
   it("sets chrome in mono, 12 to 16px, weight 400 or 700", () => {
@@ -66,11 +79,15 @@ describe("kit rules", () => {
     expect(kitCss).toMatch(/\.editor-dialog input\s*{[^}]*min-height: 44px;/);
     expect(kitCss).toMatch(/\.editor-save\s*{[^}]*min-height: 44px;/);
     // The only outline rules are on the bar, where the global ring would be Ink on Ink, and the 1px --ground lines the block
-    // frame, its handle, its points and the add button draw outside themselves, and the checked box's Ink ring.
+    // frame, its handle, its points and the add button draw outside themselves, the checked box's Ink ring, and the 2px ring
+    // a held control draws inside itself in its type's color.
     const outlines = kitCss.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]*{[^}]*(?<![-\w])outline[^}]*}/g)!;
-    const own = /^\s*(\.editor-surface |\.editor-frame \{|\.editor-pick:focus-visible \{|\.editor-handle::before \{|\.editor-point::after \{|\.editor-add-btn \{|\.editor-popover input\[type="checkbox"\]:checked:focus-visible \{)/;
+    const own = /^\s*(\.editor-surface |\.editor-frame \{|\.editor-pick:focus-visible \{|\.editor-handle::before \{|\.editor-point::after \{|\.editor-add-btn \{|\.editor-add-btn:active \{|\.editor-popover input\[type="checkbox"\]:checked:focus-visible \{)/;
     for (const rule of outlines) expect(rule).toMatch(own);
-    for (const rule of outlines.filter((r) => !/^\s*\.editor-surface |checkbox|\.editor-pick/.test(r))) expect(rule).toMatch(/outline: var\(--rule-divider\) solid var\(--ground\);/);
+    const held = outlines.filter((r) => /:active/.test(r));
+    expect(held).toHaveLength(2);
+    for (const rule of held) expect(rule).toMatch(/outline: var\(--rule-outline\) solid currentColor;\s*outline-offset: -4px;/);
+    for (const rule of outlines.filter((r) => !/^\s*\.editor-surface |checkbox|\.editor-pick|:active/.test(r))) expect(rule).toMatch(/outline: var\(--rule-divider\) solid var\(--ground\);/);
     // The block's own focus ring lies inside the block: a 1px Poured grey border at its edge and a 2px Ink ring just inside it.
     expect(kitCss).toMatch(/\.editor-pick:focus-visible\s*{\s*border-color: var\(--ground\);\s*outline: var\(--rule-outline\) solid var\(--fg\);\s*outline-offset: calc\(\(var\(--rule-divider\) \+ var\(--rule-outline\)\) \* -1\);/);
     expect(kitCss).toMatch(/\.editor-surface :focus-visible\s*{[^}]*outline-color: var\(--ground\);[^}]*outline-offset: calc\(var\(--rule-outline\) \* -1\);/);
@@ -309,12 +326,26 @@ describe("floating bar", () => {
     expect(bar({ mode: "image" })).not.toContain('aria-pressed="true"');
   });
 
-  it("shows block mode, and announces the mode in a polite live region", () => {
+  it("shows block mode, and says the mode in a polite live region only when it changes", () => {
     expect(buttons(bar({ mode: "block" })).map((b) => b.name)).toEqual(["Settings", "Move up", "Move down", "Duplicate", "Delete", "Done"]);
-    const words = { page: "Page tools", text: "Text tools", image: "Image tools", block: "Block tools" } as const;
+    // Nothing has changed when the bar first shows.
+    expect(bar({ mode: "page" })).toContain('<p class="sr-only" aria-live="polite"></p>');
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    const box = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(box);
+    const render = (mode: Parameters<typeof FloatingBar>[0]["mode"]) =>
+      act(() => root.render(createElement(FloatingBar, { mode, onAction: noop, onDone: noop, onExit: noop })));
+    const said = () => box.querySelector('[aria-live="polite"]')!.textContent;
+    render("page");
+    expect(said()).toBe("");
+    const words = { text: "Text tools", image: "Image tools", block: "Block tools", page: "Page tools" } as const;
     for (const [mode, text] of Object.entries(words)) {
-      expect(bar({ mode: mode as keyof typeof words })).toContain(`<p class="sr-only" aria-live="polite">${text}</p>`);
+      render(mode as keyof typeof words);
+      expect(said()).toBe(text);
     }
+    act(() => root.unmount());
+    box.remove();
+    vi.unstubAllGlobals();
   });
 
   it("pins Done, or the save status with Try again and Publish, beside the strip and not in it", () => {
@@ -417,23 +448,26 @@ describe("page menu in a DOM", () => {
       };
       const opener = createElement("button", { type: "button", onClick: () => setOpen(true) }, "Page");
       const menu = createElement(PageMenu, { title: "Atlas", onAction, onDelete, onDiscard, onClose: close, ...extra });
-      return createElement("div", null, opener, open && menu);
+      // The bar's controls either side of Page, so a Tab out of the menu has somewhere to go.
+      const before = createElement("button", { type: "button" }, "Redo");
+      const after = createElement("button", { type: "button" }, "Publish");
+      return createElement("div", null, before, opener, after, open && menu);
     }
     const box = document.body.appendChild(document.createElement("div"));
     const root = createRoot(box);
     roots.push({ unmount: () => root.unmount(), box });
     act(() => root.render(createElement(Host)));
-    const page = box.querySelector("button")!;
+    const find = (name: string) => [...box.querySelectorAll("button")].find((b) => b.textContent === name)!;
+    const page = find("Page");
     page.focus();
     act(() => page.click());
-    const press = (key: string, shiftKey = false) => {
+    const press = (key: string, shiftKey = false, type = "keydown") => {
       let free = true;
       act(() => {
-        free = document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true }));
+        free = document.activeElement!.dispatchEvent(new KeyboardEvent(type, { key, shiftKey, bubbles: true, cancelable: true }));
       });
       return free;
     };
-    const find = (name: string) => [...box.querySelectorAll("button")].find((b) => b.textContent === name)!;
     return { box, page, press, find, onAction, onDelete, onDiscard, onClose };
   }
 
@@ -453,13 +487,22 @@ describe("page menu in a DOM", () => {
     expect(document.activeElement).toBe(items[0]);
   });
 
-  it("leaves every other key alone, and leaves Enter and Space to the browser to press the item", () => {
-    const { box, press, find } = mount();
+  it("fires an item once on Enter as it goes down and on Space as it comes up, spends Enter and Space's keyup, and leaves the rest alone", () => {
+    const { box, press, find, onAction } = mount();
     const first = document.activeElement;
-    for (const key of ["a", "Enter", " "]) {
-      expect(press(key)).toBe(true);
-      expect(document.activeElement).toBe(first);
-    }
+    expect(press("a")).toBe(true);
+    expect(document.activeElement).toBe(first);
+    expect(press("Enter")).toBe(false);
+    expect(onAction.mock.calls).toEqual([["preview"]]);
+    // Held, Enter repeats; the repeats fire nothing.
+    act(() => void document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", repeat: true, bubbles: true, cancelable: true })));
+    expect(onAction).toHaveBeenCalledTimes(1);
+    press("ArrowDown");
+    // Space goes down natively, so the item draws its held look (criterion 2), and fires nothing yet.
+    expect(press(" ")).toBe(true);
+    expect(onAction).toHaveBeenCalledTimes(1);
+    expect(press(" ", false, "keyup")).toBe(false);
+    expect(onAction.mock.calls[1]).toEqual(["duplicate"]);
     // In the question too: only Tab is held there.
     act(() => find("Delete case study…").click());
     const keep = find("Keep it");
@@ -476,13 +519,13 @@ describe("page menu in a DOM", () => {
     expect(onAction).toHaveBeenCalledWith("history");
   });
 
-  it("closes on Tab and on Shift+Tab, hands focus back to Page and leaves the key to the browser", () => {
-    for (const shift of [false, true]) {
-      const { box, page, press, onClose } = mount();
-      expect(press("Tab", shift)).toBe(true);
+  it("closes on Tab and on Shift+Tab, and focus moves on from Page: to the control after it, or the one before", () => {
+    for (const [shift, lands] of [[false, "Publish"], [true, "Redo"]] as const) {
+      const { box, press, find, onClose } = mount();
+      expect(press("Tab", shift)).toBe(false);
       expect(onClose).toHaveBeenCalledTimes(1);
       expect(box.querySelector('[role="menu"]')).toBeNull();
-      expect(document.activeElement).toBe(page);
+      expect(document.activeElement).toBe(find(lands));
     }
   });
 
@@ -713,7 +756,7 @@ describe("return of focus on Esc, with no act()", () => {
     }
   }
 
-  it("returns focus to the opener on Esc pressed on a bar control with the menu open", async () => {
+  it("returns focus to Page on Esc pressed on a bar control with the menu open", async () => {
     const { menu, focus, opener } = await run(
       (close, open) =>
         createElement(FloatingBar, { mode: "page", pageOpen: open, onAction: (a: string) => a === "page" && close(), onDone: noop, onExit: noop },
@@ -721,7 +764,10 @@ describe("return of focus on Esc, with no act()", () => {
       '.editor-bar [aria-label="Undo"]',
     );
     expect(menu).toBeNull();
-    expect(focus).toBe(opener);
+    // Beside a bar the menu names Page as its opener, whatever held focus as it opened (Safari leaves a pressed button
+    // unfocused), so focus goes to Page and not to the stand-in that opened it here.
+    expect(focus).not.toBe(opener);
+    expect((focus as Element).getAttribute("aria-haspopup")).toBe("menu");
   });
 
   it("returns focus to the opener on Esc through a parent's root handler, from a canvas control", async () => {
@@ -920,7 +966,9 @@ describe("add line", () => {
   it("lies over the gap without taking room, and shows with no fade and no travel", () => {
     expect(frameCss).toMatch(/\.editor-add\s*{[^}]*position: absolute;[^}]*top: 100%;/);
     expect(frameCss).toMatch(/\.editor-add:is\(:hover, :focus-within, \[data-open\], \[data-drop\]\)::before/);
-    expect(frameCss.replace(/\/\*[\s\S]*?\*\//g, "")).not.toMatch(/transition|animation|translate|(^|[^-])transform:/);
+    // The one transform is the checkbox tick, turned once and never moved.
+    const still = frameCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/transform: rotate\(45deg\);/, "");
+    expect(still).not.toMatch(/transition|animation|translate|(^|[^-])transform:/);
   });
 });
 
@@ -933,11 +981,15 @@ describe("block picker in a DOM", () => {
         onClose();
         setOpen(false);
       };
-      const opener = createElement("button", { type: "button", onClick: () => setOpen(true) }, "Add block");
-      return createElement("div", null, opener, open && createElement(BlockPicker, { types: TYPES, onPick, onClose: close }));
+      // The picker hangs under its add line, as on the canvas, between two other stops.
+      const picker = open && createElement(BlockPicker, { types: TYPES, onPick, onClose: close });
+      const line = createElement(AddBlockLine, { onAdd: () => (open ? close() : setOpen(true)), open }, picker);
+      const before = createElement("button", { type: "button" }, "Block above");
+      const after = createElement("button", { type: "button" }, "Block below");
+      return createElement("div", null, before, line, after);
     }
     const tree = mountTree(() => createElement(Host));
-    const plus = tree.box.querySelector("button")!;
+    const plus = tree.box.querySelector<HTMLButtonElement>(".editor-add-btn")!;
     plus.focus();
     act(() => plus.click());
     const field = () => tree.box.querySelector("input")!;
@@ -1043,8 +1095,33 @@ describe("block picker in a DOM", () => {
     const { box, field, press, onClose, unmount } = mount();
     const input = field();
     for (const attribute of ["aria-controls", "aria-activedescendant"]) expect(box.querySelector(`#${CSS.escape(input.getAttribute(attribute)!)}`)).not.toBeNull();
-    expect(press("Tab")).toBe(true);
+    expect(press("Tab")).toBe(false);
     expect(onClose).toHaveBeenCalledTimes(1);
+    unmount();
+  });
+
+  it("moves on from its plus on Tab and Shift+Tab: to the stop after it, or the one before", () => {
+    for (const [shift, lands] of [[false, "Block below"], [true, "Block above"]] as const) {
+      const { box, press, unmount } = mount();
+      press("Tab", shift);
+      expect(box.querySelector('[role="dialog"]')).toBeNull();
+      expect(document.activeElement!.textContent).toBe(lands);
+      unmount();
+    }
+  });
+
+  it("closes on a press outside it and its plus, and leaves focus where the press put it; a press inside keeps it open", () => {
+    const { box, field, onClose, unmount } = mount();
+    const down = (target: Element) => act(() => void target.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })));
+    down(field());
+    down(box.querySelector(".editor-add-btn")!);
+    expect(onClose).not.toHaveBeenCalled();
+    const below = [...box.querySelectorAll("button")].find((b) => b.textContent === "Block below")!;
+    down(below);
+    below.focus();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(box.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(below);
     unmount();
   });
 });
@@ -1108,6 +1185,36 @@ describe("settings popover in a DOM", () => {
   it("holds no state of its own", () => {
     expect(read("components/editor/SettingsPopover.tsx")).not.toMatch(/useState|useReducer/);
   });
+
+  it("gives focus to Page when what opened it is gone, as a page menu item is", () => {
+    const onClose = vi.fn();
+    function Host() {
+      const [layer, setLayer] = useState<"menu" | "popover" | null>("menu");
+      const page = createElement("button", { type: "button", "aria-haspopup": "menu" }, "Page");
+      const bar = createElement("div", { className: "editor-bar" }, page);
+      const item = createElement("button", { type: "button", onClick: () => setLayer("popover") }, "Settings (slug, hidden, order)");
+      const popover = withKids(SettingsPopover, { title: "Case study · Settings", onClose: () => (onClose(), setLayer(null)) }, fields);
+      return createElement("div", { className: "editor-bar-wrap" }, bar, layer === "menu" && item, layer === "popover" && popover);
+    }
+    const { box, press, unmount } = mountTree(() => createElement(Host));
+    const item = [...box.querySelectorAll("button")].find((b) => b.textContent!.startsWith("Settings"))!;
+    item.focus();
+    act(() => item.click());
+    press("Escape");
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(document.activeElement!.textContent).toBe("Page");
+    unmount();
+  });
+
+  it("keeps a mousedown inside it from reaching the bar, which holds presses for the canvas", () => {
+    const held = vi.fn((event: MouseEvent) => event.preventDefault());
+    const { box, unmount } = mount(fields);
+    document.body.addEventListener("mousedown", held);
+    act(() => void box.querySelector("input")!.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true })));
+    document.body.removeEventListener("mousedown", held);
+    expect(held).not.toHaveBeenCalled();
+    unmount();
+  });
 });
 
 // The real frame in a DOM. happy-dom lays nothing out, so the boxes are set by the test: the article is 1200px wide (100px a
@@ -1160,7 +1267,8 @@ describe("block frame in a DOM", () => {
     expect(named("Move block")).toHaveLength(1);
     expect(named("Resize left edge").map((b) => b.tabIndex)).toEqual([0, -1]);
     expect(named("Resize right edge").map((b) => b.tabIndex)).toEqual([0, -1]);
-    expect(say()).toBe("Columns 1 to 12 of 12");
+    // The columns line is mounted with the frame and says nothing until a point moves an edge.
+    expect(say()).toBe("");
   });
 
   it("draws nothing for a block that is not selected, and selects it when the block is pressed but not when the add line is", () => {
@@ -1182,16 +1290,20 @@ describe("block frame in a DOM", () => {
     // A native button turns Enter and Space into a click, so the click is what the frame hears.
     act(() => stop.click());
     expect(onSelect).toHaveBeenCalledTimes(1);
-    expect(statuses()[0]).toBe("");
+    // An unselected block has no live lines at all.
+    expect(statuses()).toEqual([]);
     expect(root.querySelector(".editor-pick")).toBe(stop);
   });
 
-  it("puts the frame ahead of the points in Tab order, says the block is selected, and keeps focus on the frame", () => {
+  it("puts the frame ahead of the points in Tab order, says the block is selected, and keeps focus on the frame", async () => {
     const { box: root, named, statuses, onSelect } = mount();
     const order = [...root.querySelectorAll<HTMLElement>("button")].filter((b) => b.tabIndex === 0).map((b) => b.getAttribute("aria-label"));
     expect(order.slice(0, 2)).toEqual(["Image", "Move block"]);
     const stop = named("Image")[0];
     expect(stop.hasAttribute("aria-pressed")).toBe(false);
+    // The line mounts empty with the frame and is filled a frame later, so a screen reader hears it arrive.
+    expect(statuses()[0]).toBe("");
+    await act(() => new Promise<void>((done) => requestAnimationFrame(() => done())));
     expect(statuses()[0]).toBe("Image selected");
     stop.focus();
     act(() => stop.click());
@@ -1404,7 +1516,9 @@ describe("block frame in a DOM", () => {
     const rule = frameCss.match(/\.editor-block\[data-span\]\s*{([^}]*)}/)![1];
     expect(rule).toMatch(/width: calc\(100% \* var\(--frame-span\) \/ 12\);/);
     expect(rule).toMatch(/margin-left: calc\(100% \* \(var\(--frame-start\) - 1\) \/ 12\);/);
-    expect(frameCss.match(/\.editor-block[^{]*{[^}]*}/g)!.join("")).not.toMatch(/height/);
+    // The one height is the divider's Tab stop, a 44px band over its rule; the block itself gets none.
+    const rules = frameCss.match(/\.editor-block[^{]*{[^}]*}/g)!.filter((rule) => !rule.includes("> .editor-pick {"));
+    expect(rules.join("")).not.toMatch(/height/);
   });
 
   it("shows grab at rest and grabbing while held on the handle, and keeps its 44 by 44px hit area", () => {
@@ -1432,5 +1546,80 @@ describe("direction", () => {
     const refs = direction.split("\n").filter((line) => line.includes("(editor chrome)"));
     expect(refs).toHaveLength(4);
     for (const line of refs) expect(line).toContain("superseded by S9");
+  });
+});
+
+// Editor polish 1 (docs/specs/editor-polish-1.md): the stylesheet's share of the polish.
+describe("editor polish 1, stylesheet", () => {
+  const plain = kitCss.replace(/\/\*[\s\S]*?\*\//g, "");
+  // The declarations of the rule whose whole selector is `selector`.
+  const rule = (selector: string) => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return plain.match(new RegExp(`(?:^|[}\\n])\\s*${escaped}\\s*{([^}]*)}`))?.[1] ?? "";
+  };
+
+  it("lays the handle over the points, but a left point keeps its dot's column over the handle", () => {
+    expect(rule(".editor-handle")).toMatch(/z-index: 1;/);
+    // The point itself makes no stacking context, so its patch stacks against the handle.
+    expect(plain).not.toMatch(/\.editor-point(\[[^\]]*\])*\s*{[^}]*z-index/);
+    const patch = rule('.editor-point[data-corner$="l"]::before');
+    expect(patch).toMatch(/z-index: 2;/);
+    // From the dot's left edge (12px out from the block edge) to the hit area's right edge (16px in): 28px, full height.
+    expect(patch).toMatch(/top: 0;\s*right: 0;\s*bottom: 0;\s*width: 28px;/);
+  });
+
+  it("centres the sign-in dialog in the viewport", () => {
+    expect(rule(".editor-dialog")).toMatch(/margin: auto;/);
+  });
+
+  it("hangs the page menu from the left edge FloatingBar measures under Page, and only beside a bar", () => {
+    expect(rule(".editor-bar ~ .editor-menu")).toMatch(/right: auto;\s*left: var\(--menu-left, 0px\);/);
+    expect(read("components/editor/FloatingBar.tsx")).toMatch(/setProperty\("--menu-left"/);
+  });
+
+  it("narrows the bar's margin and its controls' padding under 480px", () => {
+    const phone = plain.match(/@media \(max-width: 479px\) {([\s\S]*?)\n}/)![1];
+    expect(phone).toMatch(/\.editor-bar-wrap\s*{\s*--editor-margin: 8px;/);
+    expect(phone).toMatch(/\.editor-bar \.editor-btn,\s*\.editor-save\s*{\s*padding-inline: 6px;/);
+  });
+
+  it("trades the plus's colors under the pointer, with an Ink edge", () => {
+    expect(rule(".editor-add-btn:is(:hover, :active)")).toMatch(/border-color: var\(--fg\);\s*background: var\(--ground\);\s*color: var\(--fg\);/);
+  });
+
+  it("gives a divider a 44px Tab stop centred on its 6px rule, which takes a press", () => {
+    const band = rule(".editor-block:has(> .divider) > .editor-pick");
+    expect(band).toMatch(/min-height: 44px;/);
+    expect(band).toMatch(/margin-top: calc\(var\(--rule-slab\) \/ 2 - 22px\);/);
+    expect(band).toMatch(/pointer-events: auto;/);
+  });
+
+  it("stacks the divider's band over the add lines' gaps, a shown plus over the band, and the picker over all", () => {
+    // The z-index a selector's own rules set (a selector can head more than one rule).
+    const z = (selector: string) => {
+      const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const sets = [...plain.matchAll(new RegExp(`(?:^|[}\\n])\\s*${escaped}\\s*{([^}]*)}`, "g"))].map((m) => m[1].match(/z-index: (\d+);/)?.[1]);
+      return Number(sets.find(Boolean) ?? NaN);
+    };
+    // The add line sets no z-index, so its gap, its plus and its picker each stack against the blocks around it.
+    expect(rule(".editor-add")).not.toMatch(/z-index/);
+    expect(z(".editor-block:has(> .divider) > .editor-pick")).toBe(2);
+    // A plus, shown or not, always lies over the band, and nothing raises or lowers it by state.
+    expect(z(".editor-add-btn")).toBe(3);
+    expect(z(".editor-add-btn")).toBeGreaterThan(z(".editor-block:has(> .divider) > .editor-pick"));
+    expect(plain).not.toMatch(/\.editor-add[^{,]*\.editor-add-btn\s*{[^}]*z-index/);
+    expect(z(".editor-picker")).toBe(4);
+  });
+
+  it("draws an Ink tick on a checked box", () => {
+    const tick = rule('.editor-popover input[type="checkbox"]:checked::after');
+    expect(tick).toMatch(/border: solid var\(--fg\);/);
+    expect(tick).toMatch(/border-width: 0 var\(--rule-outline\) var\(--rule-outline\) 0;/);
+  });
+
+  it("styles fields built in pieces, and keeps the canvas's block gap in the stylesheet", () => {
+    expect(rule(".editor-field,\n.editor-popover fieldset")).toMatch(/display: grid;\s*gap: 0\.5rem;/);
+    expect(rule('.editor-popover input[type="file"]::file-selector-button')).toMatch(/min-height: 42px;/);
+    expect(rule(".case-study [data-puck-dropzone] > * + *")).toMatch(/margin-top: var\(--block-gap\);/);
   });
 });

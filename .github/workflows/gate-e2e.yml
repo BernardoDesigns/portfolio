@@ -44,3 +44,11 @@ jobs:
             e2e/gate/test-results/
           if-no-files-found: ignore
           retention-days: 7
+      # The artifact can't be read from every place this repo is worked on, so the snapshots go in the log too.
+      - name: Print the failure snapshots
+        if: failure()
+        run: |
+          find test-results e2e/gate/test-results -name error-context.md 2>/dev/null | while read -r file; do
+            echo "== $file"
+            sed -n '/^# Page snapshot/,$p' "$file"
+          done

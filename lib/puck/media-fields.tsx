@@ -69,7 +69,7 @@ export function ImagePicker({ value, onChange, field, picked }: PickerProps) {
   }
 
   return (
-    <div>
+    <div className="editor-field">
       <label htmlFor={`${id}-file`}>{label}</label>{" "}
       <input
         id={`${id}-file`}
@@ -122,10 +122,10 @@ export function GalleryPicker({ value = [], onChange }: { value?: ImageRef[]; on
         <fieldset key={ids[i] ?? `new-${i}`}>
           <legend>Image {i + 1}</legend>
           <ImagePicker value={image} onChange={(next) => onChange(value.map((old, j) => (j === i ? next : old)))} />
-          <button type="button" onClick={() => remove(i)}>Remove image {i + 1}</button>
+          <button type="button" className="editor-btn" onClick={() => remove(i)}>Remove image {i + 1}</button>
         </fieldset>
       ))}
-      <button type="button" onClick={add}>Add an image</button>
+      <button type="button" className="editor-btn" onClick={add}>Add an image</button>
     </div>
   );
 }
@@ -191,7 +191,7 @@ export function VideoLink({ value = "", onChange }: { value?: string; onChange: 
   const shown = (draft ?? value).trim();
   const status = note?.link === shown ? note.text : draft !== null ? "Press Enter to look it up." : "Looking it up…";
   return (
-    <div>
+    <div className="editor-field">
       <label htmlFor={id}>Vimeo link</label>{" "}
       <input
         id={id}
