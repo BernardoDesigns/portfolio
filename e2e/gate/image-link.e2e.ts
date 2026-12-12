@@ -69,6 +69,17 @@ test("image link: a bad address is refused in words and never stored; a good one
   await openImage(page);
   await expect(link(page)).toHaveValue("/work/elsewhere");
 
+  // A bad address typed over a good link: refused, and the block keeps the link it had.
+  await link(page).fill("//other.site/x");
+  await expect(refusal(page)).toBeVisible();
+  // Nothing changed on the block, so nothing new to save: the status settles on the draft as it was.
+  await toPage(page);
+  await page.waitForTimeout(2_500);
+  await expect(status(page)).toHaveText(/^(Saved · draft|Unpublished changes)$/, { timeout: 15_000 });
+  await page.reload();
+  await openImage(page);
+  await expect(link(page)).toHaveValue("/work/elsewhere");
+
   // Emptied: the image is no link again, after a reload too.
   await link(page).fill("");
   await saved(page);
