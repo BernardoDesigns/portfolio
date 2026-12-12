@@ -1364,36 +1364,38 @@ main > ol > li > a > span:not([class])::before {
 /* Selected is a fill, never a heavier border. An icon control shows its filled glyph (FloatingBar swaps it). A text control
    shows its label on a Poured grey chip, inset 6px in its 44px cell. Under the pointer the cell takes the full trade and the
    chip turns Ink, so on, hover and on under hover read as three looks. */
-.editor-surface .editor-btn[aria-pressed="true"]:not(:has(svg)) {
+.editor-surface .editor-btn[aria-pressed="true"]:not(.editor-device) {
   position: relative;
   isolation: isolate;
   color: var(--fg);
 }
 
-.editor-surface .editor-btn[aria-pressed="true"]:not(:has(svg))::before {
+.editor-surface .editor-btn[aria-pressed="true"]:not(.editor-device)::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 6px;
+  inset: 6px 2px;
   border-radius: var(--editor-radius);
   background: var(--ground);
 }
 
-.editor-surface .editor-btn[aria-pressed="true"]:not(:has(svg)):hover:not([aria-disabled="true"]) {
+.editor-surface .editor-btn[aria-pressed="true"]:not(.editor-device):hover:not([aria-disabled="true"]) {
   color: var(--ground);
 }
 
-.editor-surface .editor-btn[aria-pressed="true"]:not(:has(svg)):hover:not([aria-disabled="true"])::before {
+.editor-surface .editor-btn[aria-pressed="true"]:not(.editor-device):hover:not([aria-disabled="true"])::before {
   background: var(--fg);
 }
 
-/* A disabled size that matches stays legible: Ink type on a chip at 40 percent. */
-.editor-surface .editor-btn[aria-pressed="true"][aria-disabled="true"]:not(:has(svg)) {
-  color: var(--fg);
+/* A disabled size that matches shows its chip as a 1px Poured grey outline around its label, as disabled Publish does, so
+   no control shows a faded fill. The label keeps the disabled 40 percent. */
+.editor-surface .editor-btn[aria-pressed="true"][aria-disabled="true"]:not(.editor-device) {
+  color: inherit;
 }
 
-.editor-surface .editor-btn[aria-pressed="true"][aria-disabled="true"]:not(:has(svg))::before {
-  opacity: 0.4;
+.editor-surface .editor-btn[aria-pressed="true"][aria-disabled="true"]:not(.editor-device)::before {
+  border: var(--rule-divider) solid var(--ground);
+  background: transparent;
 }
 
 /* The bar's two ends take the pill's curve on their outer side, so a hover, a held look and a ring follow it. 22px is half the
@@ -1845,11 +1847,8 @@ main > ol > li > a > span:not([class])::before {
   align-items: center;
   min-height: 44px;
   padding: 0 0.75rem;
-  cursor: pointer;
-}
-
-.editor-picker li {
   border-radius: var(--editor-radius);
+  cursor: pointer;
 }
 
 .editor-picker li[aria-selected="true"] {

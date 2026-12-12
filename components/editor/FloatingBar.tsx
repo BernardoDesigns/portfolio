@@ -272,7 +272,7 @@ export function FloatingBar({
               <>
                 <Group>
                   {DEVICES.map(([id, name, icon, filled]) => (
-                    <Tool key={id} label={device === id ? filled : icon} name={name} pressed={device === id} onPress={act(id)} />
+                    <Tool key={id} label={device === id ? filled : icon} name={name} pressed={device === id} onPress={act(id)} className="editor-device" />
                   ))}
                 </Group>
                 <Group>

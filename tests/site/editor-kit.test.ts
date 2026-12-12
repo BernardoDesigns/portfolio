@@ -1672,8 +1672,8 @@ describe("editor look, stylesheet", () => {
 
   it("shows selected by a fill and not a border, and no bar control has a border at rest", () => {
     expect(plain).not.toMatch(/aria-pressed="true"\]\s*{[^}]*border-color/);
-    expect(rule('.editor-surface .editor-btn[aria-pressed="true"]:not(:has(svg))::before')).toMatch(/inset: 6px;[^}]*border-radius: var\(--editor-radius\);\s*background: var\(--ground\);/);
-    expect(rule('.editor-surface .editor-btn[aria-pressed="true"]:not(:has(svg))')).toMatch(/color: var\(--fg\);/);
+    expect(rule('.editor-surface .editor-btn[aria-pressed="true"]:not(.editor-device)::before')).toMatch(/inset: 6px 2px;[^}]*border-radius: var\(--editor-radius\);\s*background: var\(--ground\);/);
+    expect(rule('.editor-surface .editor-btn[aria-pressed="true"]:not(.editor-device)')).toMatch(/color: var\(--fg\);/);
     expect(rule(".editor-surface .editor-btn")).toMatch(/border-color: transparent;/);
   });
 

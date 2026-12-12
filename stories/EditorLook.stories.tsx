@@ -53,8 +53,9 @@ async function expectFilledSelected(canvasElement: HTMLElement) {
   await expect(on.length).toBeGreaterThan(0);
   for (const control of on) {
     const label = control.getAttribute("aria-label") ?? control.textContent ?? "";
+    // A device preview shows its filled glyph; every other toggle (Italic's drawn glyph included) sits on a chip.
     const svg = control.querySelector("svg");
-    if (svg) {
+    if (control.matches(".editor-device") && svg) {
       await expect(svg.querySelector('[fill="currentColor"]'), label).not.toBeNull();
     } else {
       const chip = getComputedStyle(control, "::before");
@@ -66,7 +67,7 @@ async function expectFilledSelected(canvasElement: HTMLElement) {
     await expect(getComputedStyle(control).borderTopColor.endsWith(", 0)"), label).toBe(true);
   }
   // The unselected previews keep the outlined glyph.
-  for (const control of canvasElement.querySelectorAll('.editor-bar [aria-pressed=false] svg')) {
+  for (const control of canvasElement.querySelectorAll('.editor-bar .editor-device[aria-pressed=false] svg')) {
     await expect(control.querySelector('[fill="currentColor"]')).toBeNull();
   }
 }
@@ -81,7 +82,7 @@ const look = (args: Story["args"]): Story => ({
   },
 });
 
-const text: Story["args"] = { mode: "text", marks: ALL_MARKS, activeMarks: ["h2", "bold"] };
+const text: Story["args"] = { mode: "text", marks: ALL_MARKS, activeMarks: ["h2", "bold", "italic"] };
 const image: Story["args"] = { mode: "image", size: "wide" };
 const block: Story["args"] = { mode: "block" };
 const page: Story["args"] = { mode: "page", device: "tablet", canUndo: true, status: "unpublished" };
