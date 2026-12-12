@@ -592,6 +592,12 @@ export const StartsBottomCentre: Story = {
     await expect(canvasElement.querySelector(".editor-bar button")).toBe(gripOf(canvasElement));
   },
 };
+// The hand check: drag the bar or move it by key, reload, and it is where you left it. No play, and the preview keeps the
+// spot here (barSpot "kept"), as /edit does.
+export const Spots: Story = {
+  args: { status: "unpublished", canUndo: true },
+  parameters: { barSpot: "kept" },
+};
 export const TopLeft = spotStory("top", "left");
 export const TopCentre = spotStory("top", "centre");
 export const TopRight = spotStory("top", "right");

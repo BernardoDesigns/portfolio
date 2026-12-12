@@ -45,6 +45,23 @@ describe("spots", () => {
     stop();
     vi.unstubAllGlobals();
     expect(serverSpot()).toBe("bottom centre");
+    // Once a move lands in storage again, storage is the source again.
+    keepSpot(START);
+    expect(spotSnapshot()).toBe("bottom centre");
+  });
+
+  it("still moves when storage takes reads but refuses writes", () => {
+    const stored = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => stored.get(key) ?? null,
+      setItem: () => {
+        throw new Error("quota");
+      },
+    });
+    keepSpot({ row: "top", column: "left" });
+    expect(spotSnapshot()).toBe("top left");
+    vi.unstubAllGlobals();
+    keepSpot(START);
   });
 
   it("settles at the nearest spot by the bar's centre: the window's halves, the closest column centre, one column when narrow", () => {
@@ -152,6 +169,15 @@ describe("the grip", () => {
     key("ArrowUp");
     expect(said()).toBe("Bar moved to top right");
     expect(wrap().dataset.row).toBe("top");
+    // Back down and up again: the same words, said again.
+    key("ArrowDown");
+    key("ArrowDown");
+    key("ArrowUp");
+    expect(said()).toBe("Bar moved to top right");
+    // A drag back down says nothing, so the next key move repeats the last words: still said.
+    act(() => keepSpot({ row: "bottom", column: "right" }));
+    key("ArrowUp");
+    expect(said()).toBe("Bar moved to top right ");
     // Esc with no drag keeps the contract: block mode's Esc is Done.
     key("Escape");
     expect(onDone).toHaveBeenCalledTimes(1);

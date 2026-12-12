@@ -264,7 +264,9 @@ const WIDE = () => window.innerWidth >= 768;
 const firstImage = (canvasElement: HTMLElement) => canvasElement.querySelector<HTMLElement>(".block-image")!;
 
 // The walk starts here: the page as a visitor sees it, with the bar over it in page mode and nothing selected.
+// The preview keeps the bar's spot here (barSpot "kept"), so a reload shows it where it was left: the hand check.
 export const WholePage: Story = {
+  parameters: { barSpot: "kept" },
   play: async ({ canvas, canvasElement }) => {
     await loadAllImages(canvasElement);
     await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();

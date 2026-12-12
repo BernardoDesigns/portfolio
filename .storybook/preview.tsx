@@ -6,8 +6,9 @@ import { Grain } from "../components/Grain";
 const preview: Preview = {
   // The editor bar keeps its spot in local storage. Each story starts it afresh at the start spot, bottom centre, so a
   // story that moves the bar never moves it in the next one. A story that needs another spot sets it in its own beforeEach.
-  beforeEach: () => {
-    localStorage.removeItem("editor-bar-spot");
+  // The hand-check stories (parameters.barSpot "kept") skip it, so a reload there shows the spot kept, as /edit does.
+  beforeEach: ({ parameters }) => {
+    if (parameters.barSpot !== "kept") localStorage.removeItem("editor-bar-spot");
   },
   initialGlobals: { theme: "light", grain: "on" },
   globalTypes: {

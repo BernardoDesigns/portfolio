@@ -358,7 +358,9 @@ export function FloatingBar({
     const next = step(spot, event.key, narrow());
     if (!next) return;
     moveTo(next);
-    setSaid(`Bar moved to ${spotName(next)}`);
+    // A no-break space tells a repeat of the last words apart, so a move back to a spot said before is said again.
+    const words = `Bar moved to ${spotName(next)}`;
+    setSaid((was) => (was === words ? `${words} ` : words));
   };
 
   // The mode is said when it changes, and not when the bar first shows: nothing has changed then.

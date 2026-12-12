@@ -30,6 +30,8 @@ export function saveSpot(spot: Spot) {
 
 // The spot as a store the bar reads with useSyncExternalStore: the server and the first paint have the start, then the
 // kept spot. A move saves it and tells the bar. Where storage throws, the spot lives in memory for this page.
+// Storage that throws on reads, or takes reads but refuses writes (a full quota), counts as unavailable once a move
+// fails to land in it.
 const listeners = new Set<() => void>();
 let unkept: string | null = null;
 export const subscribeSpot = (listener: () => void) => {
@@ -37,17 +39,22 @@ export const subscribeSpot = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 export function spotSnapshot() {
+  if (unkept) return unkept;
   try {
     localStorage.getItem(KEY);
   } catch {
-    return unkept ?? spotName(START);
+    return spotName(START);
   }
   return spotName(readSpot());
 }
 export const serverSpot = () => spotName(START);
 export function keepSpot(spot: Spot) {
-  unkept = spotName(spot);
   saveSpot(spot);
+  let landed = false;
+  try {
+    landed = localStorage.getItem(KEY) === spotName(spot);
+  } catch {}
+  unkept = landed ? null : spotName(spot);
   for (const listener of listeners) listener();
 }
 export const spotFrom = (name: string): Spot => {
