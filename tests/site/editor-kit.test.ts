@@ -54,7 +54,7 @@ describe("kit rules", () => {
     expect(rules).not.toMatch(/blur|glow|gradient/i);
     // The one shadow is the token, set once, on .editor-surface: the bar and the layers that hang from it.
     const shadows = [...rules.matchAll(/([^{}]*){[^}]*shadow[^}]*}/gi)];
-    expect(shadows.map((m) => m[1].trim())).toEqual([".editor-surface"]);
+    expect(shadows.map((m) => m[1].trim())).toEqual([".editor-surface", ".pointer-dot"]);
     expect(rules).toMatch(/\.editor-surface\s*{[^}]*box-shadow: var\(--editor-shadow\);/);
   });
 
@@ -82,12 +82,12 @@ describe("kit rules", () => {
     // frame, its handle, its points and the add button draw outside themselves, the checked box's Ink ring, and the 2px ring
     // a held control draws inside itself in its type's color.
     const outlines = kitCss.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]*{[^}]*(?<![-\w])outline[^}]*}/g)!;
-    const own = /^\s*(\.editor-surface |\.editor-frame \{|\.editor-pick:focus-visible \{|\.editor-handle::before \{|\.editor-point::after \{|\.editor-add-btn \{|\.editor-add-btn:active \{|\.editor-popover input\[type="checkbox"\]:checked:focus-visible \{)/;
+    const own = /^\s*(\.editor-surface |\.editor-frame \{|\.editor-pick:focus-visible \{|\.editor-handle::before \{|\.editor-point::after \{|\.editor-add-btn \{|\.editor-add-btn:active \{|\.editor-popover input\[type="checkbox"\]:checked:focus-visible \{|\[data-edit-canvas\] \[data-edit-hover\] \{)/;
     for (const rule of outlines) expect(rule).toMatch(own);
     const held = outlines.filter((r) => /:active/.test(r));
     expect(held).toHaveLength(2);
     for (const rule of held) expect(rule).toMatch(/outline: var\(--rule-outline\) solid currentColor;\s*outline-offset: -4px;/);
-    for (const rule of outlines.filter((r) => !/^\s*\.editor-surface |checkbox|\.editor-pick|:active/.test(r))) expect(rule).toMatch(/outline: var\(--rule-divider\) solid var\(--ground\);/);
+    for (const rule of outlines.filter((r) => !/^\s*\.editor-surface |checkbox|\.editor-pick|:active|^\s*\[data-edit-canvas\] \[data-edit-hover\] \{/.test(r))) expect(rule).toMatch(/outline: var\(--rule-divider\) solid var\(--ground\);/);
     // The block's own focus ring lies inside the block: a 1px Poured grey border at its edge and a 2px Ink ring just inside it.
     expect(kitCss).toMatch(/\.editor-pick:focus-visible\s*{\s*border-color: var\(--ground\);\s*outline: var\(--rule-outline\) solid var\(--fg\);\s*outline-offset: calc\(\(var\(--rule-divider\) \+ var\(--rule-outline\)\) \* -1\);/);
     expect(kitCss).toMatch(/\.editor-surface :focus-visible\s*{[^}]*outline-color: var\(--ground\);[^}]*outline-offset: calc\(var\(--rule-outline\) \* -1\);/);

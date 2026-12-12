@@ -1,23 +1,21 @@
 {
   "baseUrl": "http://localhost:6006",
-  "slug": "page-menu",
+  "slug": "pointer-dot",
   "targets": [
-    { "state": "default", "url": "/iframe.html?id=editor-pagemenu--default&viewMode=story" },
-    { "state": "hover", "url": "/iframe.html?id=editor-pagemenu--hover&viewMode=story" },
-    { "state": "focus", "scale": 2, "url": "/iframe.html?id=editor-pagemenu--focus&viewMode=story" },
-    { "state": "active", "url": "/iframe.html?id=editor-pagemenu--active&viewMode=story" },
-    { "state": "page menu open", "scale": 2, "url": "/iframe.html?id=editor-pagemenu--page-menu-open&viewMode=story" },
-    { "state": "delete confirm", "scale": 2, "url": "/iframe.html?id=editor-pagemenu--delete-confirm&viewMode=story" },
-    { "state": "discard confirm", "scale": 2, "url": "/iframe.html?id=editor-pagemenu--discard-confirm&viewMode=story" },
-    { "state": "item disabled", "scale": 2, "url": "/iframe.html?id=editor-pagemenu--item-disabled&viewMode=story" },
-    { "state": "longest string", "scale": 2, "url": "/iframe.html?id=editor-pagemenu--longest-string&viewMode=story" },
-    { "state": "image mode disabled", "scale": 2, "url": "/iframe.html?id=editor-floatingbar--image-mode-disabled&viewMode=story" },
-    { "state": "block mode disabled", "scale": 2, "url": "/iframe.html?id=editor-floatingbar--block-mode-disabled&viewMode=story" },
-    { "state": "publish blocked", "scale": 2, "url": "/iframe.html?id=editor-floatingbar--publish-blocked&viewMode=story" },
-    { "state": "whole page settings esc", "url": "/iframe.html?id=editor-whole-page-in-edit-mode--settings-esc&viewMode=story" },
-    { "state": "whole page settings esc canvas", "url": "/iframe.html?id=editor-whole-page-in-edit-mode--settings-esc-canvas&viewMode=story" },
-    { "state": "whole page picker esc from bar", "url": "/iframe.html?id=editor-whole-page-in-edit-mode--picker-esc-from-bar&viewMode=story" },
-    { "state": "whole page settings padding esc", "url": "/iframe.html?id=editor-whole-page-in-edit-mode--settings-padding-esc&viewMode=story" },
-    { "state": "whole page keyboard only", "url": "/iframe.html?id=editor-whole-page-in-edit-mode--keyboard-only&viewMode=story" }
+    {
+      "state": "default",
+      "scale": 2,
+      "url": "/iframe.html?id=editor-pointerdot--default&viewMode=story",
+      "motion": {
+        "shots": [{ "theme": "light", "bp": "lg" }],
+        "transitions": [{ "name": "follow", "trigger": { "pointer": "#pointer-scene" } }]
+      }
+    },
+    { "state": "hover", "scale": 2, "url": "/iframe.html?id=editor-pointerdot--hover&viewMode=story" },
+    { "state": "hover on the header wall", "scale": 2, "url": "/iframe.html?id=editor-pointerdot--hover-on-the-header-wall&viewMode=story" },
+    { "state": "hidden", "url": "/iframe.html?id=editor-pointerdot--hidden&viewMode=story" },
+    { "state": "open field", "url": "/iframe.html?id=editor-pointerdot--open-field&viewMode=story" },
+    { "state": "reduced motion", "scale": 2, "url": "/iframe.html?id=editor-pointerdot--reduced-motion&viewMode=story" },
+    { "state": "no hover device", "url": "/iframe.html?id=editor-pointerdot--no-hover-device&viewMode=story" }
   ]
 }

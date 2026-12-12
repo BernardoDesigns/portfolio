@@ -1,0 +1,114 @@
+# SPEC: Pointer dot: the cursor is the edit dot
+
+## Goal
+
+In edit mode the mouse wears a dot with a pencil in it, and the thing a click would grab wears a dashed outline. This is the first half of "pointer menu part 2": the dot and the outline only, as a presentational piece of the kit that the cms window wires to the real pointer later.
+
+Core task: none, visual-only
+Proof: `npx vitest run tests/site/pointer-dot.test.ts` passes and the PointerDot stories render in every state below
+
+Source of truth: `docs/direction.md` for every value, and artboard 12 of the sketch for the look. Bernardo approved the criteria on 2026-12-12, with the dot at 32px.
+
+Servers: the Builder never starts Storybook or any other server. The owner starts them from the commands the Builder gives him.
+
+## User and core tension
+
+Bernardo, editing his own case studies with a mouse. The tension: the dot replaces the cursor, so it has to feel like his hand, but it must never get between his hand and the page. It trails for one pour and then it is simply where the pointer is.
+
+Promises:
+
+- It never takes a click or a selection.
+- Touch, pen and keyboard get no dot.
+- Inside an open field, and over menus and layers, the normal cursor shows.
+
+## Acceptance criteria
+
+- [ ] 1. `components/editor/PointerDot.tsx` draws a 32px Ink dot with a pencil glyph and no label, centred on the pointer, with a 1px Poured grey outline so it reads on the Ink header wall, and the `--editor-shadow` token. It is aria-hidden and has pointer-events none, so it never takes a click or a selection. announced: nothing. focus: stays.
+- [ ] 2. It follows a `point: { x, y } | null` prop in top-window coordinates (null hides it), with the motion-lab curve and 320ms, as one pour per move: the dot reaches the pointer within 320ms of the first move, then sits on it each frame until the pointer rests. It is moved by translate only, one update per frame, and no frame is scheduled while the pointer is still. A dot that was hidden appears on the pointer with no pour.
+- [ ] 3. It shows only for (hover: hover) and (pointer: fine). Touch, pen and keyboard get no dot.
+- [ ] 4. Reduced motion: the dot sits exactly on the pointer, no trailing.
+- [ ] 5. Hover outline: a dashed 1px Ink outline for `[data-edit-hover]` on the canvas, Poured grey on the Ink header wall.
+- [ ] 6. cursor: none over the canvas (whatever carries `data-edit-canvas`) outside open text fields, where an open field is a contenteditable, input or textarea that has focus. Inside an open field, and over menus and layers, the normal cursor shows. The block frame's handle and points and the add line's "+" keep their own cursors.
+- [ ] 7. The kit exports `pointFromEvent(event, frame?)`: it returns null for a touch or pen pointer, and for a mouse the point in top-window coordinates, adding the iframe's offset when a frame is passed.
+
+## States to cover
+
+- default
+- hover
+- hover on the header wall
+- hidden
+- open field
+- reduced motion
+- no hover device
+
+## Data to cover
+
+none, not data-driven
+
+## Motion to cover
+
+- follow | state: default | starts: pointer over the canvas
+
+## Visual baseline
+
+https://claude.ai/artifact/JjsFQY1Ea42wL8SHwa4Tbk (artboard 12, "The cursor is the edit dot", panel 1; the dot is 32px, not the sketch's 30)
+
+Direction: docs/direction.md
+
+## Out of scope and protected paths
+
+Out of scope:
+
+- The glide from the dot into the menu, and the menu itself (the second half of the ticket)
+- `components/editor/FloatingBar.tsx`, the `.editor-bar` styles and every existing rule in `app/globals.css`: all of this build's CSS is one new block at the very end of the file
+- The cms lane: `lib/`, `app/api/`, `app/edit/`, `content/`, `proxy.ts`, `e2e/`, and everything under `tests/` except `tests/site/`. The wiring forwards the pointer later, from the "For the cms window" list in the PR body.
+- `tests/site/editor-kit.test.ts`, except one new entry in its outline allow-list and one in its shadow allow-list
+- `docs/direction.md`, except one new line for the pointer follower and the new places in its two palette lines: the Ink dot fill, its Poured grey outline, and the dashed hover outline (Ink, Poured grey on the header wall). Its motion-lab reference line stays as it is and is listed as owed in the PR.
+- `package.json` and the lockfile: no new dependency
+
+Protected paths:
+
+- `auth/`
+- `api/`
+- `payments/`
+- `lib/shared/`
+- `lib/auth/`
+- `app/api/edit/`
+- `app/edit/`
+
+## Definition of done
+
+Quality gates, by ID and name (see `quality.md`):
+
+- G1 System fidelity | exception: no manifest exists yet, every new class and token is listed in the assumptions log
+- G2 Types
+- G3 Lint/format
+- G4 Tests | exception: Vitest under tests/site and Storybook play functions only, e2e is the cms lane's
+- G5 Accessibility
+- G6 Visual
+- G7 Lane
+- G8 Readability
+- G9 PR hygiene | exception: nothing is on production until launch, only previews, so no flag is needed
+- G10 Taste
+- G11 Motion
+
+G9: about 85 source lines (85 x 1.0). Stop and ask past 350.
+
+The factor 1.0 is this project's own, from S3. CSS, stories, tests and specs do not count.
+
+Hand checks:
+
+- Storybook: Bernardo starts it with `npm run storybook` (port 6006) and moves a real mouse over the PointerDot Follow story: the dot pours to the pointer once, then rides it, and rests when the hand rests. It needs nothing new.
+
+Build-session artefacts the PR gate checks:
+
+- Screenshots rendered for every state under States to cover
+- A frame strip for every transition under Motion to cover
+- The assumptions log, `.atelier/assumptions.md`, reviewed at /wrap
+- A passing test run, recorded in `.atelier/tests.json`
+- A reviewed critique, `.atelier/critique.md`, ending in a `Verdict:` line
+
+## Open questions
+
+- Whether the pour at the start of every move feels like his hand or like lag. Owner: Bernardo, on the Follow story.
+- The direction's motion-lab reference still says "not: the cursor follower section". Owner: Bernardo, once the bar rewrite in the other session has landed.

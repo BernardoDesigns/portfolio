@@ -108,6 +108,9 @@ export const HandleGlyph = glyph(<path d="M9 7h.01M15 7h.01M9 12h.01M15 12h.01M9
 // which at the bar's 20px drawing is the cap height of its letters (10px at 14px type).
 export const ItalicGlyph = glyph(<path d="M9.5 6h6.5M8 18h6.5M13.5 6l-3 12" />);
 
+// A pencil with its line under the tip: the edit dot's mark.
+export const PencilGlyph = glyph(<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />);
+
 export const EmailGlyph = glyph(
   <>
     <rect x="3" y="5" width="18" height="14" rx="2" />
