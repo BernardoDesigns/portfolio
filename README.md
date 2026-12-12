@@ -1,2 +1,2 @@
-Bernardo's portfolio, built with Atelier.
-Live at www.bellwetherdesigns.io.
+Bernardo's new portfolio, built with Atelier.
+Current portfolio is at www.bellwetherdesigns.io.
