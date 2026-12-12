@@ -1240,6 +1240,9 @@ main > ol > li > a > span:not([class])::before {
    ring or a control scrolling out of the strip never shows a square corner past the curve, wherever the bar is placed. */
 .editor-bar {
   overflow: hidden;
+  /* The pill's Ink is painted by its pieces (below), so none lies under an enabled Publish: its fill meets the outline with no
+     Ink between the two curves. */
+  background: none;
   border-radius: var(--editor-radius-bar);
   display: flex;
   width: var(--bar-width, max-content);
@@ -1335,6 +1338,18 @@ main > ol > li > a > span:not([class])::before {
   align-items: center;
 }
 
+.editor-scroll,
+.editor-more,
+.editor-pinned,
+.editor-pinned > .editor-group {
+  background: var(--fg);
+}
+
+/* An enabled Publish is a Poured grey fill of its own, so nothing under it. */
+.editor-pinned:has(> .editor-fill:not([aria-disabled="true"])) {
+  background: none;
+}
+
 .editor-surface .editor-btn {
   gap: 0.25rem;
   padding: 0 0.5rem;
@@ -1410,6 +1425,11 @@ main > ol > li > a > span:not([class])::before {
   border-end-end-radius: min(var(--editor-radius-bar), 22px);
 }
 
+/* A selected chip on the first control would meet the pill's left curve at its corners: it sits 9px in from each side there. */
+.editor-bar .editor-track > :first-child > :first-child[aria-pressed="true"]:not(.editor-device)::before {
+  inset-inline: 9px;
+}
+
 /* The one full fill, traded against the bar. */
 .editor-surface .editor-fill {
   background: var(--ground);
@@ -1466,6 +1486,11 @@ main > ol > li > a > span:not([class])::before {
 .editor-surface :focus-visible {
   outline-color: var(--ground);
   outline-offset: calc(var(--rule-outline) * -1);
+}
+
+/* On a pill the ring sits 4px inside its control, as the held ring does, so it is never a full-height box against the curve. */
+.editor-bar .editor-btn:focus-visible {
+  outline-offset: -4px;
 }
 
 .editor-surface .editor-btn:hover:not([aria-disabled="true"]):focus-visible,
@@ -1864,8 +1889,10 @@ main > ol > li > a > span:not([class])::before {
   padding-block: 0.75rem;
 }
 
+/* .editor-input is the same field for a text input that sits outside a popover or picker (the link layer's). */
 .editor-picker input,
-.editor-popover input:not([type="checkbox"]) {
+.editor-popover input:not([type="checkbox"]),
+.editor-input {
   width: 100%;
   min-height: 44px;
   padding: 0 0.75rem;
