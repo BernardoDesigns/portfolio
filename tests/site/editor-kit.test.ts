@@ -13,7 +13,6 @@ import { SettingsPopover } from "../../components/editor/SettingsPopover";
 import { PageMenu } from "../../components/editor/PageMenu";
 import { SignInDialog } from "../../components/editor/SignInDialog";
 import { onEscape } from "../../components/editor/keys";
-
 // Tells React that act() wraps the renders in the DOM tests below.
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -220,6 +219,43 @@ describe("floating bar", () => {
     for (const mode of ["page", "text", "image", "block"] as const) expect(bar({ mode, canMoveUp: false })).not.toMatch(/<button[^>]* disabled/);
   });
 
+  it("disables Publish with canPublish false and fires nothing from it, and the image and block controls named in disabled", () => {
+    expect(byName(bar({ canPublish: false, status: "unpublished" }), "Publish")!.attrs).toContain('aria-disabled="true"');
+    expect(byName(bar({ status: "unpublished" }), "Publish")!.attrs).not.toContain("aria-disabled");
+    const image = bar({ mode: "image", size: "wide", disabled: ["replace", "alt", "caption", "inline", "wide", "full"] });
+    for (const name of ["Replace image", "Alt text", "Caption", "Inline", "Wide", "Full"]) expect(byName(image, name)!.attrs).toContain('aria-disabled="true"');
+    // A disabled size button that matches `size` still shows pressed; Duplicate is not named, so it stays live.
+    expect(byName(image, "Wide")!.attrs).toContain('aria-pressed="true"');
+    expect(byName(image, "Duplicate")!.attrs).not.toContain("aria-disabled");
+    expect(byName(bar({ mode: "block", disabled: ["settings"] }), "Settings")!.attrs).toContain('aria-disabled="true"');
+    expect(bar({ mode: "image", disabled: ["replace", "wide"] })).not.toMatch(/<button[^>]* disabled/);
+    expect(bar({ mode: "image" })).not.toContain("aria-disabled");
+  });
+
+  it("fires nothing when a disabled control is pressed, Publish with canPublish false included", () => {
+    class Watch {
+      observe() {}
+      disconnect() {}
+    }
+    vi.stubGlobal("ResizeObserver", Watch);
+    const onAction = vi.fn();
+    const box = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(box);
+    const press = (name: string) => act(() => [...box.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") ?? b.textContent) === name)!.click());
+    act(() => root.render(createElement(FloatingBar, { mode: "page", status: "unpublished", canPublish: false, onAction, onDone: noop, onExit: noop })));
+    press("Publish");
+    expect(onAction).not.toHaveBeenCalled();
+    act(() => root.render(createElement(FloatingBar, { mode: "image", disabled: ["replace", "full"], onAction, onDone: noop, onExit: noop })));
+    press("Replace image");
+    press("Full");
+    expect(onAction).not.toHaveBeenCalled();
+    press("Caption");
+    expect(onAction).toHaveBeenCalledWith("caption");
+    act(() => root.unmount());
+    box.remove();
+    vi.unstubAllGlobals();
+  });
+
   it("shows only the marks passed in, in order, with a mark that is on pressed", () => {
     const names = (marks: readonly (typeof MARKS)[number][]) => buttons(bar({ mode: "text", marks: [...marks] })).map((b) => b.name);
     expect(names(MARKS)).toEqual(["H2", "H3", "Bold", "Italic", "Link", "List", "Quote", "Clear", "Done"]);
@@ -301,14 +337,38 @@ describe("floating bar", () => {
 });
 
 describe("page menu", () => {
-  it("lists the menu in order with a divider before Delete, in the bar's slot", () => {
+  it("lists the menu in order with two dividers, in the bar's slot", () => {
     const out = menu();
     expect(out).toMatch(/^<div role="menu" aria-label="Page menu" class="editor-surface editor-layer editor-menu">/);
     expect(buttons(out).map((b) => b.name)).toEqual([
-      "Duplicate case study", "History", "Settings (slug, hidden, order)", "All case studies", "Delete case study…", "Exit edit mode · Esc",
+      "Preview", "Duplicate case study", "History", "Settings (slug, hidden, order)",
+      "All case studies", "Exit edit mode · Esc", "Discard draft…", "Delete case study…",
     ]);
-    expect(out).toMatch(/All case studies<\/button><hr\/><button[^>]*>Delete case study…/);
-    expect(out.match(/<hr/g)).toHaveLength(1);
+    expect(out).toMatch(/Settings \(slug, hidden, order\)<\/button><hr\/><button[^>]*>All case studies/);
+    expect(out).toMatch(/Exit edit mode · Esc<\/button><hr\/><button[^>]*>Discard draft…/);
+    expect(out.match(/<hr/g)).toHaveLength(2);
+  });
+
+  it("asks about the draft in words that never say it cannot be undone", () => {
+    const out = menu({ title: "Atlas", startConfirming: "discard" });
+    expect(out).toContain("Discard the draft of &quot;Atlas&quot;? Your unpublished changes will be lost.");
+    expect(out).not.toContain("cannot be undone");
+    expect(buttons(out).map((b) => b.name)).toEqual(["Keep it", "Discard draft"]);
+  });
+
+  it("disables Discard draft… with canDiscard false and any item in disabledItems, with aria-disabled and never the attribute", () => {
+    const out = menu({ canDiscard: false, disabledItems: ["preview", "history"] });
+    for (const name of ["Discard draft…", "Preview", "History"]) expect(byName(out, name)!.attrs).toContain('aria-disabled="true"');
+    expect(byName(out, "Duplicate case study")!.attrs).not.toContain("aria-disabled");
+    expect(menu({ onDiscard: noop })).not.toContain("aria-disabled");
+    expect(out).not.toMatch(/<button[^>]* disabled/);
+  });
+
+  it("reads Discard draft… disabled until onDiscard is passed, and canDiscard false still disables it with onDiscard passed", () => {
+    expect(byName(menu(), "Discard draft…")!.attrs).toContain('aria-disabled="true"');
+    expect(byName(menu({ onDiscard: noop }), "Discard draft…")!.attrs).not.toContain("aria-disabled");
+    expect(byName(menu({ onDiscard: noop, canDiscard: false }), "Discard draft…")!.attrs).toContain('aria-disabled="true"');
+    expect(byName(menu({ canDiscard: true }), "Discard draft…")!.attrs).not.toContain("aria-disabled");
   });
 
   it("asks in words, with Keep it first and the delete on the second button only", () => {
@@ -326,7 +386,7 @@ describe("page menu", () => {
   });
 
   it("makes the items no Tab stops", () => {
-    expect(menu().match(/tabindex="-1"/g)).toHaveLength(6);
+    expect(menu().match(/tabindex="-1"/g)).toHaveLength(8);
   });
 
   it("gives the question the items' side padding and a clear gap above its buttons", () => {
@@ -347,8 +407,8 @@ describe("page menu in a DOM", () => {
     }
   });
 
-  function mount() {
-    const [onAction, onDelete, onClose] = [vi.fn(), vi.fn(), vi.fn()];
+  function mount(extra: Partial<Parameters<typeof PageMenu>[0]> = {}) {
+    const [onAction, onDelete, onDiscard, onClose] = [vi.fn(), vi.fn(), vi.fn(), vi.fn()];
     function Host() {
       const [open, setOpen] = useState(false);
       const close = () => {
@@ -356,7 +416,8 @@ describe("page menu in a DOM", () => {
         setOpen(false);
       };
       const opener = createElement("button", { type: "button", onClick: () => setOpen(true) }, "Page");
-      return createElement("div", null, opener, open && createElement(PageMenu, { title: "Atlas", onAction, onDelete, onClose: close }));
+      const menu = createElement(PageMenu, { title: "Atlas", onAction, onDelete, onDiscard, onClose: close, ...extra });
+      return createElement("div", null, opener, open && menu);
     }
     const box = document.body.appendChild(document.createElement("div"));
     const root = createRoot(box);
@@ -373,20 +434,21 @@ describe("page menu in a DOM", () => {
       return free;
     };
     const find = (name: string) => [...box.querySelectorAll("button")].find((b) => b.textContent === name)!;
-    return { box, page, press, find, onAction, onDelete, onClose };
+    return { box, page, press, find, onAction, onDelete, onDiscard, onClose };
   }
 
   it("opens with focus on the first item, and the arrows, Home and End move it, wrapping", () => {
     const { box, press } = mount();
     const items = [...box.querySelectorAll<HTMLElement>('[role="menuitem"]')];
     expect(box.querySelector('[role="menu"]')!.getAttribute("aria-label")).toBe("Page menu");
+    expect(items[0].textContent).toBe("Preview");
     expect(document.activeElement).toBe(items[0]);
     press("ArrowUp");
-    expect(document.activeElement).toBe(items[5]);
+    expect(document.activeElement).toBe(items[7]);
     press("ArrowDown");
     expect(document.activeElement).toBe(items[0]);
     press("End");
-    expect(document.activeElement).toBe(items[5]);
+    expect(document.activeElement).toBe(items[7]);
     press("Home");
     expect(document.activeElement).toBe(items[0]);
   });
@@ -466,6 +528,212 @@ describe("page menu in a DOM", () => {
     back();
     expect(onClose).not.toHaveBeenCalled();
     expect(onDelete).not.toHaveBeenCalled();
+  });
+
+  it("fires Preview as its own item", () => {
+    const { find, onAction } = mount();
+    act(() => find("Preview").click());
+    expect(onAction).toHaveBeenCalledWith("preview");
+  });
+
+  it("asks before discarding: Keep it holds focus, Tab cycles the two buttons, and only the second discards", () => {
+    const { box, press, find, onDiscard, onDelete, onClose } = mount();
+    act(() => find("Discard draft…").click());
+    const [keep, discard] = [find("Keep it"), find("Discard draft")];
+    expect(box.querySelector('[role="alertdialog"]')!.textContent).toContain('Discard the draft of "Atlas"? Your unpublished changes will be lost.');
+    expect(document.activeElement).toBe(keep);
+    for (const [shift, at] of [[false, discard], [false, keep], [true, discard], [true, keep]] as const) {
+      expect(press("Tab", shift)).toBe(false);
+      expect(document.activeElement).toBe(at);
+    }
+    expect(onDiscard).not.toHaveBeenCalled();
+    act(() => discard.click());
+    expect([onDiscard.mock.calls.length, onDelete.mock.calls.length, onClose.mock.calls.length]).toEqual([1, 0, 0]);
+  });
+
+  it("goes back from the discard question with focus on Discard draft…, from Keep it and from Esc, without closing", () => {
+    const { box, press, find, onClose, onDiscard } = mount();
+    act(() => find("Discard draft…").click());
+    act(() => find("Keep it").click());
+    expect(box.querySelector('[role="menu"]')).not.toBeNull();
+    expect(document.activeElement).toBe(find("Discard draft…"));
+    act(() => find("Discard draft…").click());
+    press("Escape");
+    expect(box.querySelector('[role="menu"]')).not.toBeNull();
+    expect(document.activeElement).toBe(find("Discard draft…"));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onDiscard).not.toHaveBeenCalled();
+  });
+
+  it("opens no question from Discard draft… with canDiscard false, and fires nothing from a disabled item", () => {
+    const { box, press, find, onAction, onDiscard } = mount({ canDiscard: false, disabledItems: ["history", "preview"] });
+    const items = [...box.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+    // A disabled item is still reached by the arrow keys, and a press on it, by key or pointer, does nothing.
+    expect(document.activeElement).toBe(items[0]);
+    expect(items[0].getAttribute("aria-disabled")).toBe("true");
+    press("ArrowDown");
+    press("ArrowDown");
+    expect(document.activeElement).toBe(items[2]);
+    for (const item of [items[0], items[2], find("Discard draft…")]) {
+      expect(item.getAttribute("aria-disabled")).toBe("true");
+      act(() => item.click());
+    }
+    expect(box.querySelector('[role="alertdialog"]')).toBeNull();
+    expect(onAction).not.toHaveBeenCalled();
+    expect(onDiscard).not.toHaveBeenCalled();
+    act(() => find("Duplicate case study").click());
+    expect(onAction).toHaveBeenCalledWith("duplicate");
+  });
+});
+
+// A layer gives focus back to its opener only when focus was inside it or nowhere as it closed.
+describe("return of focus", () => {
+  function mountLayer() {
+    function Host() {
+      const [open, setOpen] = useState(false);
+      // The wrapper stands in for the bar: Esc on any control in it closes the layer, through the kit's own onEscape.
+      const wrapper = createElement(
+        "div",
+        { onKeyDown: (event: React.KeyboardEvent) => open && onEscape(() => setOpen(false))(event) },
+        createElement("button", { id: "opener", type: "button", onClick: () => setOpen(true) }, "Opener"),
+        createElement("button", { id: "other", type: "button" }, "Other"),
+        // The parent shuts the layer: a click does not move focus, so focus is wherever the test left it.
+        createElement("button", { id: "shut", type: "button", onClick: () => setOpen(false) }, "Shut"),
+        open && createElement(PageMenu, { title: "Atlas", onAction: noop, onDelete: noop, onClose: () => setOpen(false) }),
+      );
+      // A text field on the page, outside the kit.
+      return createElement("div", null, wrapper, createElement("input", { id: "field", type: "text" }));
+    }
+    const box = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(box);
+    act(() => root.render(createElement(Host)));
+    const get = (id: string) => box.querySelector<HTMLElement>(`#${id}`)!;
+    get("opener").focus();
+    act(() => get("opener").click());
+    const shut = () => act(() => get("shut").click());
+    const press = (key: string) => act(() => void document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })));
+    const find = (name: string) => [...box.querySelectorAll("button")].find((b) => b.textContent === name)!;
+    return { get, shut, press, find, box, done: () => (act(() => root.unmount()), box.remove()) };
+  }
+
+  it("returns focus to the opener when focus was inside the layer as it closed", () => {
+    const { get, shut, box, done } = mountLayer();
+    expect(box.querySelector('[role="menu"]')!.contains(document.activeElement)).toBe(true);
+    shut();
+    expect(box.querySelector('[role="menu"]')).toBeNull();
+    expect(document.activeElement).toBe(get("opener"));
+    done();
+  });
+
+  it("returns focus to the opener when focus was nowhere as it closed", () => {
+    const { get, shut, done } = mountLayer();
+    (document.activeElement as HTMLElement).blur();
+    expect(document.activeElement).toBe(document.body);
+    shut();
+    expect(document.activeElement).toBe(get("opener"));
+    done();
+  });
+
+  it("leaves focus where it is when it already sits on another control as the layer closes", () => {
+    const { get, shut, done } = mountLayer();
+    get("other").focus();
+    shut();
+    expect(document.activeElement).toBe(get("other"));
+    done();
+  });
+
+  it("returns focus to the opener on an Esc close, with focus on another control", () => {
+    const { get, press, box, done } = mountLayer();
+    get("other").focus();
+    press("Escape");
+    expect(box.querySelector('[role="menu"]')).toBeNull();
+    expect(document.activeElement).toBe(get("opener"));
+    done();
+  });
+
+  it("does not let Esc typed in a page text field make a later pointer close pull focus to the opener", async () => {
+    const { get, shut, press, done } = mountLayer();
+    get("field").focus();
+    press("Escape");
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    get("other").focus();
+    shut();
+    expect(document.activeElement).toBe(get("other"));
+    done();
+  });
+
+  it("does not let an Esc that closed no layer make a later pointer close pull focus to the opener", async () => {
+    const { get, shut, press, find, done } = mountLayer();
+    // Esc in the question goes back to the menu and closes nothing.
+    act(() => find("Delete case study…").click());
+    press("Escape");
+    expect(document.activeElement).toBe(find("Delete case study…"));
+    // A later task: the mark is gone by then.
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    get("other").focus();
+    shut();
+    expect(document.activeElement).toBe(get("other"));
+    done();
+  });
+});
+
+// No act() and no harness flush: a real root, a real key event, and the tasks left to settle, as in a browser. React flushes
+// a discrete event's update and the layer's cleanup in a microtask after the handler, so the Esc mark has to outlive that.
+describe("return of focus on Esc, with no act()", () => {
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 30));
+  const flag = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+
+  async function run(tree: (close: () => void, open: boolean) => ReturnType<typeof createElement>, from: string) {
+    flag.IS_REACT_ACT_ENVIRONMENT = false;
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    function Host() {
+      const [open, setOpen] = useState(false);
+      return createElement("div", null, createElement("button", { id: "opener", type: "button", onClick: () => setOpen(true) }, "Opener"), tree(() => setOpen(false), open));
+    }
+    const box = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(box);
+    // The finally puts the harness back even when the menu never opens, so one failure here cannot spread to later tests.
+    try {
+      root.render(createElement(Host));
+      await settle();
+      const opener = box.querySelector<HTMLElement>("#opener")!;
+      opener.focus();
+      opener.click();
+      await settle();
+      expect(box.querySelector('[role="menu"]')).not.toBeNull();
+      box.querySelector<HTMLElement>(from)!.focus();
+      document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+      await settle();
+      return { menu: box.querySelector('[role="menu"]'), focus: document.activeElement, opener };
+    } finally {
+      root.unmount();
+      box.remove();
+      vi.unstubAllGlobals();
+      flag.IS_REACT_ACT_ENVIRONMENT = true;
+    }
+  }
+
+  it("returns focus to the opener on Esc pressed on a bar control with the menu open", async () => {
+    const { menu, focus, opener } = await run(
+      (close, open) =>
+        createElement(FloatingBar, { mode: "page", pageOpen: open, onAction: (a: string) => a === "page" && close(), onDone: noop, onExit: noop },
+          open && createElement(PageMenu, { title: "Atlas", onAction: noop, onDelete: noop, onClose: close })),
+      '.editor-bar [aria-label="Undo"]',
+    );
+    expect(menu).toBeNull();
+    expect(focus).toBe(opener);
+  });
+
+  it("returns focus to the opener on Esc through a parent's root handler, from a canvas control", async () => {
+    const { menu, focus, opener } = await run(
+      (close, open) =>
+        createElement("div", { onKeyDown: (event: React.KeyboardEvent) => open && onEscape(close)(event) },
+          createElement("button", { id: "canvas", type: "button" }, "Canvas"),
+          open && createElement(PageMenu, { title: "Atlas", onAction: noop, onDelete: noop, onClose: close })),
+      "#canvas",
+    );
+    expect(menu).toBeNull();
+    expect(focus).toBe(opener);
   });
 });
 

@@ -9,19 +9,21 @@ import { expectFocusRing } from "./focus-ring";
 // Stands in for the bar's parent: the menu is a child of the bar and hangs under its Page button.
 const onExit = fn();
 const ITEM_LABELS = [
+  "Preview",
   "Duplicate case study",
   "History",
   "Settings (slug, hidden, order)",
   "All case studies",
-  "Delete case study…",
   "Exit edit mode · Esc",
+  "Discard draft…",
+  "Delete case study…",
 ];
 
 const meta = {
   title: "Editor/PageMenu",
   component: PageMenu,
   parameters: { layout: "fullscreen" },
-  args: { title: shortestTitle.title, onAction: fn(), onDelete: fn(), onClose: fn() },
+  args: { title: shortestTitle.title, onAction: fn(), onDelete: fn(), onDiscard: fn(), onClose: fn() },
   render: (args) => (
     <FloatingBar mode="page" status="unpublished" pageOpen onAction={fn()} onDone={fn()} onExit={onExit}>
       <PageMenu {...args} />
@@ -34,7 +36,11 @@ type Story = StoryObj<typeof meta>;
 
 // Local state, so the bar's Page button opens the menu under it and the menu's own close, delete and item calls shut it.
 // The menu opens on the question when `confirm` is set, for the shots of the question.
-function Stateful({ title, status = "unpublished", confirm = false }: { title: string; status?: SaveStatus; confirm?: boolean }) {
+type StatefulProps = Pick<React.ComponentProps<typeof PageMenu>, "title" | "canDiscard" | "disabledItems"> & {
+  status?: SaveStatus;
+  confirm?: boolean | "discard";
+};
+function Stateful({ title, status = "unpublished", confirm = false, canDiscard, disabledItems }: StatefulProps) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const act = (action: BarAction) => {
@@ -42,7 +48,18 @@ function Stateful({ title, status = "unpublished", confirm = false }: { title: s
   };
   return (
     <FloatingBar mode="page" status={status} pageOpen={open} onAction={act} onDone={fn()} onExit={onExit}>
-      {open && <PageMenu title={title} startConfirming={confirm} onAction={close} onDelete={close} onClose={close} />}
+      {open && (
+        <PageMenu
+          title={title}
+          startConfirming={confirm}
+          canDiscard={canDiscard}
+          disabledItems={disabledItems}
+          onAction={close}
+          onDelete={close}
+          onDiscard={close}
+          onClose={close}
+        />
+      )}
     </FloatingBar>
   );
 }
@@ -116,12 +133,14 @@ export const PageMenuOpen: Story = {
     await expect(canvas.getByRole("menu", { name: "Page menu" })).toBeVisible();
     await expect(canvas.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(ITEM_LABELS);
     await expect(canvas.getByRole("menuitem", { name: ITEM_LABELS[0] })).toHaveFocus();
-    // A 1px divider sits between "All case studies" and "Delete case study…", and nowhere else.
+    // A 1px divider sits before "All case studies" and before "Discard draft…", and nowhere else.
     const rules = canvasElement.querySelectorAll(".editor-menu hr");
-    await expect(rules).toHaveLength(1);
-    await expect(rules[0].previousElementSibling).toHaveTextContent("All case studies");
-    await expect(rules[0].nextElementSibling).toHaveTextContent("Delete case study…");
-    await expect(getComputedStyle(rules[0]).borderTopWidth).toBe("1px");
+    await expect(rules).toHaveLength(2);
+    await expect(rules[0].previousElementSibling).toHaveTextContent("Settings (slug, hidden, order)");
+    await expect(rules[0].nextElementSibling).toHaveTextContent("All case studies");
+    await expect(rules[1].previousElementSibling).toHaveTextContent("Exit edit mode · Esc");
+    await expect(rules[1].nextElementSibling).toHaveTextContent("Discard draft…");
+    for (const rule of rules) await expect(getComputedStyle(rule).borderTopWidth).toBe("1px");
   },
 };
 
@@ -138,7 +157,7 @@ export const Focus: Story = {
   play: async (context) => {
     await reachMenu(context);
     await context.userEvent.keyboard("{ArrowDown}");
-    expectFocusRing(context.canvas.getByRole("menuitem", { name: "History" }), undefined, "--ground");
+    expectFocusRing(context.canvas.getByRole("menuitem", { name: "Duplicate case study" }), undefined, "--ground");
   },
 };
 
@@ -147,7 +166,7 @@ export const Focus: Story = {
 // the play presses it without letting go, so nothing fires yet.
 export const Active: Story = {
   render: renderStateful,
-  parameters: { harness: { hover: '[role="menuitem"]:nth-child(6)' } },
+  parameters: { harness: { hover: '[role="menuitem"]:nth-child(10)' } },
   play: async (context) => {
     await reachMenu(context);
     const remove = context.canvas.getByRole("menuitem", { name: "Delete case study…" });
@@ -169,6 +188,45 @@ export const DeleteConfirm: Story = {
     const words = getComputedStyle(question.querySelector("p")!);
     await expect([words.paddingLeft, words.paddingRight, words.paddingBottom]).toEqual(["12px", "12px", "16px"]);
     await expect(getComputedStyle(canvas.getByRole("button", { name: "Keep it" })).paddingLeft).toBe("12px");
+  },
+};
+
+// The discard question: its own words, which never say "This cannot be undone.", and Keep it holds focus.
+export const DiscardConfirm: Story = {
+  render: () => <Stateful title={shortestTitle.title} confirm="discard" />,
+  play: async (context) => {
+    const { canvas } = context;
+    await reachMenu(context);
+    const words = `Discard the draft of "${shortestTitle.title}"? Your unpublished changes will be lost.`;
+    const question = canvas.getByRole("alertdialog", { name: words });
+    await expect(question).toBeVisible();
+    await expect(question).not.toHaveTextContent("This cannot be undone.");
+    await expect(canvas.getByRole("button", { name: "Keep it" })).toHaveFocus();
+    await expect(canvas.getByRole("button", { name: "Discard draft" })).toBeVisible();
+  },
+};
+
+// A disabled item is its label at 40 percent with no outline, still reached by the arrows, and fires nothing.
+// History is named in disabledItems and there is no draft to discard.
+export const ItemDisabled: Story = {
+  render: () => <Stateful title={sampleHeader.title} disabledItems={["history"]} canDiscard={false} />,
+  play: async (context) => {
+    const { canvas, userEvent } = context;
+    await reachMenu(context);
+    const history = canvas.getByRole("menuitem", { name: "History" });
+    const discard = canvas.getByRole("menuitem", { name: "Discard draft…" });
+    const live = canvas.getByRole("menuitem", { name: "Duplicate case study" });
+    for (const item of [history, discard]) {
+      await expect(item).toHaveAttribute("aria-disabled", "true");
+      await expect(getComputedStyle(item).color).not.toBe(getComputedStyle(live).color);
+      await expect(getComputedStyle(item).outlineStyle).toBe("none");
+    }
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+    await expect(history).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.click(discard);
+    await expect(canvas.getByRole("menu")).toBeVisible();
+    await expect(canvas.queryByRole("alertdialog")).toBeNull();
   },
 };
 
@@ -201,11 +259,11 @@ export const Keyboard: Story = {
     await userEvent.keyboard("{Home}");
     await expect(first).toHaveFocus();
     await userEvent.keyboard("{Enter}");
-    await expect(args.onAction).toHaveBeenLastCalledWith("duplicate");
+    await expect(args.onAction).toHaveBeenLastCalledWith("preview");
     await userEvent.keyboard("{ArrowDown}");
     await expect(second).toHaveFocus();
     await userEvent.keyboard(" ");
-    await expect(args.onAction).toHaveBeenLastCalledWith("history");
+    await expect(args.onAction).toHaveBeenLastCalledWith("duplicate");
     await userEvent.keyboard("{Escape}");
     await expect(args.onClose).toHaveBeenCalledTimes(1);
     await expect(onExit).not.toHaveBeenCalled();
@@ -262,6 +320,44 @@ export const DeleteQuestionTab: Story = {
     await expect(keep).toHaveFocus();
     await expect(args.onDelete).not.toHaveBeenCalled();
     await expect(args.onClose).not.toHaveBeenCalled();
+  },
+};
+
+// The discard question keeps focus between its two buttons, in both directions, and discards nothing on the way.
+export const DiscardQuestionTab: Story = {
+  args: { startConfirming: "discard" },
+  play: async ({ canvas, userEvent, args }) => {
+    const keep = canvas.getByRole("button", { name: "Keep it" });
+    const discard = canvas.getByRole("button", { name: "Discard draft" });
+    await expect(keep).toHaveFocus();
+    await userEvent.tab();
+    await expect(discard).toHaveFocus();
+    await userEvent.tab();
+    await expect(keep).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect(discard).toHaveFocus();
+    await expect(args.onDiscard).not.toHaveBeenCalled();
+    await expect(args.onClose).not.toHaveBeenCalled();
+  },
+};
+
+// Discard draft… swaps the menu in place for its question. Esc and "Keep it" go back with focus on Discard draft….
+// Only the second button discards.
+export const DiscardFlow: Story = {
+  play: async ({ canvas, userEvent, args }) => {
+    const discard = () => canvas.getByRole("menuitem", { name: "Discard draft…" });
+    await userEvent.click(discard());
+    await expect(canvas.getByRole("alertdialog")).toHaveTextContent(`Discard the draft of "${args.title}"?`);
+    await userEvent.click(canvas.getByRole("button", { name: "Keep it" }));
+    await expect(discard()).toHaveFocus();
+    await userEvent.click(discard());
+    await userEvent.keyboard("{Escape}");
+    await expect(discard()).toHaveFocus();
+    await expect(args.onClose).not.toHaveBeenCalled();
+    await expect(args.onDiscard).not.toHaveBeenCalled();
+    await userEvent.click(discard());
+    await userEvent.click(canvas.getByRole("button", { name: "Discard draft" }));
+    await expect(args.onDiscard).toHaveBeenCalledTimes(1);
   },
 };
 

@@ -37,6 +37,7 @@ Kit rules
 - [ ] 4. Every control has a hit area of at least 44 by 44px and shows the global 2px focus outline on keyboard focus.
 - [ ] 5. No dialog, menu, picker or popover renders through a portal. Sign-in is a native `<dialog>`; the rest render inline, anchored to their opener.
 - [ ] 7. Esc closes the top layer only. announced: nothing. focus: returns to the control that opened it.
+- [ ] 60. When a layer closes, focus returns to its opener only if focus was inside the layer or nowhere. If focus already sits on another control, it stays there, except on a close by Esc, which returns focus to the opener as criteria 7 and 53 say. A test covers each case.
 
 SignInDialog
 
@@ -51,6 +52,8 @@ Stories, docs and checks
 - [ ] 46. `docs/atelier-status.md` moves its Next line on and records the split.
 - [ ] 47. `typecheck`, `lint`, `test`, `build` and `build-storybook` pass.
 - [ ] 48. `docs/direction.md`'s Ink line gains three places: the sign-in dialog's backdrop veil at 40 percent opacity, the sign-in button's fill at rest, and a disabled or waiting editor control at 40 percent opacity.
+
+Criterion 60 was added on the owner's yes on 2026-12-11, after the cms window mounted the kit on /edit. It is built on the branch `feat/editor-kit-asks`, in the build session opened on `docs/specs/editor-kit-a3.md`.
 
 Criterion 42 is read for this PR's pieces: the dialog. The bar and the block stories land with A2 and B.
 

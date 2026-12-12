@@ -20,6 +20,7 @@ import { BlockPicker } from "@/components/editor/BlockPicker";
 import { FloatingBar, type BarAction, type ImageSize, type SaveStatus } from "@/components/editor/FloatingBar";
 import { PageMenu } from "@/components/editor/PageMenu";
 import { SettingsPopover } from "@/components/editor/SettingsPopover";
+import { onEscape } from "@/components/editor/keys";
 import { renderRichText } from "@/lib/puck/rich-text";
 import {
   blockTypes,
@@ -214,7 +215,7 @@ function EditPage({ stressed = false, start = null, kit = true }: Props) {
   // canvas stop (a "+", another block's frame, a control inside a block) to the open layer, as the bar does from its controls.
   // A key that a layer, the bar or a frame already used has stopped before it gets here.
   return (
-    <div onKeyDown={(event) => event.key === "Escape" && layer && setLayer(null)}>
+    <div onKeyDown={(event) => layer && onEscape(() => setLayer(null))(event)}>
       {kit && (
         <FloatingBar
           mode={chosen?.type === "Image" ? "image" : selected === null ? "page" : "block"}
