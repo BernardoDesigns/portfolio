@@ -192,11 +192,14 @@ function Framed({ id, name, placement, resizable, children }: { id: string; name
     const block = at && getPuck().getItemBySelector(at);
     if (!resizable || !at || !block) return;
     if (resizing.current) resizing.current = "moved";
+    // Kept in the schema's range whatever the frame measured, so a draft always saves.
+    const start = Math.min(12, Math.max(1, Math.round(columns.start)));
+    const span = Math.min(13 - start, Math.max(1, Math.round(columns.span)));
     dispatch({
       type: "replace",
       destinationIndex: at.index,
       destinationZone: at.zone,
-      data: { ...block, props: { ...block.props, placement: columns } },
+      data: { ...block, props: { ...block.props, placement: { start, span } } },
       recordHistory: !resizing.current,
     });
   };
@@ -239,6 +242,8 @@ function Framed({ id, name, placement, resizable, children }: { id: string; name
       onPointerDownCapture={(event) => void (resizing.current = (event.target as Element).closest(".editor-point") ? "held" : null)}
       onPointerUpCapture={letGo}
       onPointerCancelCapture={letGo}
+      // The point went (Esc mid-drag): the gesture ends there too.
+      onLostPointerCaptureCapture={letGo}
       // Puck's stylesheet hides a drop zone's children that aren't its own wrappers: this one is shown.
       style={lift === null ? look : { ...look, position: "relative", zIndex: 1, transform: `translateY(${lift}px)` }}
     >

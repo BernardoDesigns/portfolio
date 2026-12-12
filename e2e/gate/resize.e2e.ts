@@ -53,10 +53,15 @@ test("resize: a point's key and a point's drag write the columns, one undo step 
   const [x, y] = [point.x + point.width / 2, point.y + point.height / 2];
   await page.mouse.move(x, y);
   await page.mouse.down();
-  for (const part of [0.5, 1, 1.5, 2]) await page.mouse.move(x + (zone.width / 12) * part, y);
+  // Each move further apart than Puck's 250ms: were every move its own step, Undo would land on start 2.
+  for (const part of [1, 2]) {
+    await page.mouse.move(x + (zone.width / 12) * part, y);
+    await expect(placed(page, 0)).toHaveAttribute("data-start", String(1 + part));
+    await page.waitForTimeout(400);
+  }
   await page.mouse.up();
-  await expect(placed(page, 0)).toHaveAttribute("data-start", "3");
   await expect(placed(page, 0)).toHaveAttribute("data-span", String(end - 3));
+  await page.waitForTimeout(400);
   await toPage(page);
   await bar(page).getByRole("button", { name: "Undo" }).click();
   await expect(placed(page, 0)).toHaveAttribute("data-start", "1");
