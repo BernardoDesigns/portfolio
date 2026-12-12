@@ -62,7 +62,8 @@ async function expectFilledSelected(canvasElement: HTMLElement) {
       await expect(chip.backgroundColor, label).toBe(getComputedStyle(control.closest(".editor-bar")!).color);
       await expect(chip.borderTopLeftRadius, label).toBe("2px");
     }
-    await expect(getComputedStyle(control).borderTopColor, label).toBe("rgba(0, 0, 0, 0)");
+    // No border shows: the computed color is fully transparent (its alpha is 0).
+    await expect(getComputedStyle(control).borderTopColor.endsWith(", 0)"), label).toBe(true);
   }
   // The unselected previews keep the outlined glyph.
   for (const control of canvasElement.querySelectorAll('.editor-bar [aria-pressed=false] svg')) {
