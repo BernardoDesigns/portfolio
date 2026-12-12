@@ -1337,6 +1337,8 @@ main > ol > li > a > span:not([class])::before {
   height: 20px;
   background: var(--ground);
   transform: translateY(-50%);
+  /* Over the pinned group's own Ink fill, so the hairline that sets the pinned end apart still shows. */
+  z-index: 1;
 }
 
 /* The end that stays readable when the strip scrolls: Done, or the save status and Publish. */

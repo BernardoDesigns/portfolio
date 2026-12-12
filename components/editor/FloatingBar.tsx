@@ -214,13 +214,22 @@ export function Pill({ label, margin, end, children }: PillProps) {
   );
 }
 
-export type ElementToolsProps =Pick<Props, "marks" | "activeMarks" | "size" | "canMoveUp" | "canMoveDown" | "disabled"> & {
+export type ElementToolsProps = Pick<Props, "marks" | "activeMarks" | "size" | "canMoveUp" | "canMoveDown" | "disabled"> & {
   mode: Exclude<BarMode, "page">;
   onAction: (action: BarAction) => void;
 };
 
 // The tools of a selected element: the bar's text, image and block modes, and the pointer menu's.
-export function ElementTools({ mode, onAction, marks = [], activeMarks = [], size = "", canMoveUp = true, canMoveDown = true, disabled = [] }: ElementToolsProps) {
+export function ElementTools({
+  mode,
+  onAction,
+  marks = [],
+  activeMarks = [],
+  size = "",
+  canMoveUp = true,
+  canMoveDown = true,
+  disabled = [],
+}: ElementToolsProps) {
   const act = (action: BarAction) => () => onAction(action);
   const off = (action: BarAction) => disabled.includes(action);
   const edit = (

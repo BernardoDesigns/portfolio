@@ -38,7 +38,7 @@ The menu
 The status chip
 
 - [ ] 7. One chip parked 16px from the bottom right of the window: a dot, then the status words as the cms wiring passes them ("Saved · draft", "Saving", "Unpublished changes", "Live", "Not saved"). It is the only parked thing on the page and it never moves. A polite live region says a change of status once.
-- [ ] 8. A press on the chip opens the page tools above it: previews, undo, redo, Page, Publish. An outside press or Esc closes them. focus: back on the chip. announced: "Page tools" on open.
+- [ ] 8. A press on the chip opens the page tools above it: previews, undo, redo, Page, Publish, and Try again beside Publish when a save failed (added Dec 12 on the coordinator's word, as the bar has it). An outside press or Esc closes them. focus: back on the chip. announced: "Page tools" on open.
 - [ ] 9. Exit edit mode stays in the Page menu (Esc never leaves the editor, as decided Dec 11).
 - [ ] 10. Under 768px the chip shows only its dot, with the status words as its accessible name. The page tools span the window less the margin, scroll as today's strip does, and open above the chip.
 
@@ -84,9 +84,6 @@ Bernardo approved criteria 1 to 21 on Dec 12, 2026 ("Approve both"), with the do
 - focus
 - disabled
 - reduced motion
-- dot
-- hover outline
-- dot on header wall
 
 ## Data to cover
 
@@ -97,7 +94,6 @@ none, not data-driven
 - glide | state: text menu under | starts: click on the case study title | not filmable: the press lands inside the canvas iframe, which the render harness cannot drive
 - unfold | state: text menu under | starts: click on the case study title | not filmable: the press lands inside the canvas iframe, which the render harness cannot drive
 - fold | state: folded | starts: click on the page ground | not filmable: the press lands inside the canvas iframe, which the render harness cannot drive
-- follow | state: dot | starts: pointer over the whole-page story
 
 ## Visual baseline
 
@@ -166,5 +162,5 @@ Build-session artefacts the PR gate checks:
 
 ## Open questions
 
-- PR 2's states (dot, hover outline, dot on header wall) and the follow transition are rendered with PR 2, not PR 1. Owner: the Builder.
+- The dot's states and its follow transition are rendered in the pointer dot's own PR (`docs/specs/pointer-dot.md`). Owner: Bernardo's site window.
 - The core task needs the cms wiring to run end to end; until it lands, PR 1's walk runs on the whole-page story with stand-in wiring. Owner: the coordinator.
