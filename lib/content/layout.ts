@@ -7,11 +7,11 @@ export type ImageSize = "inline" | "wide" | "full";
 export const RESIZABLE = ["RichText", "Image", "Video"] as const;
 
 /**
- * An Image size is a preset that writes a placement: the columns its class gives it on a wide screen (reading width 7,
- * wide 10, full 12), from the first column.
+ * An Image size is a preset that writes a placement: the columns its class gives it on a wide screen. Inline keeps the
+ * reading columns 2 to 9, wide 1 to 10, full 1 to 12 (the "Poured wall" layout in app/globals.css).
  */
 export const PRESETS: Record<ImageSize, Placement> = {
-  inline: { start: 1, span: 7 },
+  inline: { start: 2, span: 8 },
   wide: { start: 1, span: 10 },
   full: { start: 1, span: 12 },
 };

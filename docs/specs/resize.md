@@ -16,7 +16,7 @@ Bernardo's calls (Dec 12): a block resizes by its corner points, which snap to t
 
      | Preset | start | span | Matches the class on a wide screen |
      | --- | --- | --- | --- |
-     | Inline | 1 | 7 | reading width |
+     | Inline | 2 | 8 | reading columns, 2 to 9 |
      | Wide | 1 | 10 | wide |
      | Full | 1 | 12 | full |
 
