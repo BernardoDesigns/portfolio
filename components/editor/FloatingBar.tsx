@@ -248,7 +248,7 @@ export function ElementTools({
           .map((shown) => (
             <Group key={shown[0]}>
               {shown.map((mark) => (
-                <Tool key={mark} label={MARKS[mark][0]} name={MARKS[mark][1]} pressed={activeMarks.includes(mark)} onPress={act(mark)} />
+                <Tool key={mark} label={MARKS[mark][0]} name={MARKS[mark][1]} pressed={activeMarks.includes(mark)} disabled={off(mark)} onPress={act(mark)} />
               ))}
             </Group>
           ))}

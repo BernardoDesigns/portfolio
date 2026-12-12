@@ -4,4 +4,5 @@ Result: 219 runs (73 stories x 3 widths), 219 ok, 0 failed.
 - editor-pointermenu: 30 stories x 3 widths, all ok
 - editor-floatingbar: 32 stories x 3 widths, all ok
 - editor-editorlook: 11 stories x 3 widths, all ok
+After the Bold-disabled addition: env WIDTHS=375,768,1280 node <scratchpad>/play.mjs storybook-static "^editor-(pointermenu|floatingbar)-": 189 runs (31 PointerMenu + 32 FloatingBar stories x 3 widths), 189 ok, TitleBoldDisabled included.
 The other editor stories passed in the B1 run (.atelier/archive/20261212T200230Z-claude-pointer-menu-b1/), except SignInDialog, which fails through the runner on main too.

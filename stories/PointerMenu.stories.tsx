@@ -422,6 +422,20 @@ export const MenuDisabled: Story = {
   },
 };
 
+// The title is set in Anton, which has one weight, so the cms window passes disabled: ["bold"]. Bold stays in its place,
+// faded like any disabled control, a Tab stop that fires nothing.
+export const TitleBoldDisabled: Story = {
+  args: { layout: "page", start: "text", disabled: ["bold"] },
+  play: async ({ canvas, userEvent }) => {
+    const bold = canvas.getByRole("button", { name: "Bold" });
+    await expect(bold).toHaveAttribute("aria-disabled", "true");
+    await expect(bold).not.toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(bold);
+    await expect(bold).not.toHaveAttribute("aria-pressed", "true");
+    await expect(canvas.getByRole("button", { name: "Italic" })).not.toHaveAttribute("aria-disabled", "true");
+  },
+};
+
 // The chip: parked 16px from the bottom right, never moving, with the words at 768 and up and its dot alone under.
 async function expectParked(canvas: Parameters<NonNullable<Story["play"]>>[0]["canvas"], canvasElement: HTMLElement, words: string) {
   const chip = rect(chipOf(canvasElement));
