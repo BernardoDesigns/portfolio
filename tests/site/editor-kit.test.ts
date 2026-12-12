@@ -692,22 +692,25 @@ describe("return of focus on Esc, with no act()", () => {
     }
     const box = document.body.appendChild(document.createElement("div"));
     const root = createRoot(box);
-    root.render(createElement(Host));
-    await settle();
-    const opener = box.querySelector<HTMLElement>("#opener")!;
-    opener.focus();
-    opener.click();
-    await settle();
-    expect(box.querySelector('[role="menu"]')).not.toBeNull();
-    box.querySelector<HTMLElement>(from)!.focus();
-    document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
-    await settle();
-    const result = { menu: box.querySelector('[role="menu"]'), focus: document.activeElement, opener };
-    root.unmount();
-    box.remove();
-    vi.unstubAllGlobals();
-    flag.IS_REACT_ACT_ENVIRONMENT = true;
-    return result;
+    // The finally puts the harness back even when the menu never opens, so one failure here cannot spread to later tests.
+    try {
+      root.render(createElement(Host));
+      await settle();
+      const opener = box.querySelector<HTMLElement>("#opener")!;
+      opener.focus();
+      opener.click();
+      await settle();
+      expect(box.querySelector('[role="menu"]')).not.toBeNull();
+      box.querySelector<HTMLElement>(from)!.focus();
+      document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+      await settle();
+      return { menu: box.querySelector('[role="menu"]'), focus: document.activeElement, opener };
+    } finally {
+      root.unmount();
+      box.remove();
+      vi.unstubAllGlobals();
+      flag.IS_REACT_ACT_ENVIRONMENT = true;
+    }
   }
 
   it("returns focus to the opener on Esc pressed on a bar control with the menu open", async () => {
