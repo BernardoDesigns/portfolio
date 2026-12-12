@@ -2,8 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
-  CaretGlyph, DesktopGlyph, DownGlyph, ErrorGlyph, ItalicGlyph,
-  PhoneGlyph, RedoGlyph, TabletGlyph, UndoGlyph, UpGlyph,
+  CaretGlyph, DesktopFilledGlyph, DesktopGlyph, DownGlyph, ErrorGlyph, ItalicGlyph, PhoneFilledGlyph,
+  PhoneGlyph, RedoGlyph, TabletFilledGlyph, TabletGlyph, UndoGlyph, UpGlyph,
 } from "../icons";
 import { onEscape } from "./keys";
 
@@ -34,10 +34,11 @@ const STATUS: Record<SaveStatus, string> = {
   live: "Live",
   error: "Not saved",
 };
-const DEVICES: [Device, string, ReactNode][] = [
-  ["phone", "Phone preview", <PhoneGlyph key="phone" />],
-  ["tablet", "Tablet preview", <TabletGlyph key="tablet" />],
-  ["desktop", "Desktop preview", <DesktopGlyph key="desktop" />],
+// Each preview has an outlined glyph, and a filled one for the selected preview.
+const DEVICES: [Device, string, ReactNode, ReactNode][] = [
+  ["phone", "Phone preview", <PhoneGlyph key="phone" />, <PhoneFilledGlyph key="phone" />],
+  ["tablet", "Tablet preview", <TabletGlyph key="tablet" />, <TabletFilledGlyph key="tablet" />],
+  ["desktop", "Desktop preview", <DesktopGlyph key="desktop" />, <DesktopFilledGlyph key="desktop" />],
 ];
 // Bold shows a letter and italic a drawn glyph, so both carry their name for a screen reader.
 const MARKS: Record<Mark, [ReactNode, string?]> = {
@@ -270,8 +271,8 @@ export function FloatingBar({
             {mode === "page" && (
               <>
                 <Group>
-                  {DEVICES.map(([id, name, icon]) => (
-                    <Tool key={id} label={icon} name={name} pressed={device === id} onPress={act(id)} />
+                  {DEVICES.map(([id, name, icon, filled]) => (
+                    <Tool key={id} label={device === id ? filled : icon} name={name} pressed={device === id} onPress={act(id)} />
                   ))}
                 </Group>
                 <Group>

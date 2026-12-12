@@ -89,6 +89,22 @@ export const DesktopGlyph = glyph(
   </>,
 );
 
+// The filled versions, shown on the selected preview. The body is solid and the phone's and tablet's home bar is cut out of it
+// (an even-odd hole), so the cut shows whatever is behind the glyph and no second color is needed.
+const HOME_BAR = "M11 17.25h2a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5z";
+const solid = (d: string) => <path d={d + HOME_BAR} fill="currentColor" fillRule="evenodd" stroke="none" />;
+
+export const PhoneFilledGlyph = glyph(solid("M9 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"));
+
+export const TabletFilledGlyph = glyph(solid("M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"));
+
+export const DesktopFilledGlyph = glyph(
+  <>
+    <rect x="3" y="4.5" width="18" height="12" rx="2" fill="currentColor" stroke="none" />
+    <path d="M9 20h6M12 16.5V20" />
+  </>,
+);
+
 export const UndoGlyph = glyph(<path d="M9 6L4.5 10.5 9 15M5 10.5h8.5a5 5 0 010 10H10" />);
 
 export const RedoGlyph = glyph(<path d="M15 6l4.5 4.5L15 15M19 10.5h-8.5a5 5 0 000 10H14" />);

@@ -1089,6 +1089,7 @@ main > ol > li > a > span:not([class])::before {
   margin: auto;
   padding: 0;
   border: var(--rule-divider) solid var(--fg);
+  border-radius: var(--editor-radius);
   background: var(--ground);
   color: var(--fg);
   font-family: var(--font-mono);
@@ -1128,6 +1129,7 @@ main > ol > li > a > span:not([class])::before {
   min-height: 44px;
   padding: 0 0.75rem;
   border: var(--rule-divider) solid var(--fg);
+  border-radius: var(--editor-radius);
   background: var(--ground);
   color: inherit;
   font: inherit;
@@ -1141,6 +1143,7 @@ main > ol > li > a > span:not([class])::before {
   min-height: 44px;
   padding: 0 0.75rem;
   border: var(--rule-divider) solid var(--fg);
+  border-radius: var(--editor-radius);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -1227,12 +1230,17 @@ main > ol > li > a > span:not([class])::before {
   background: var(--fg);
   color: var(--ground);
   border: var(--rule-divider) solid var(--ground);
+  border-radius: var(--editor-radius);
   box-shadow: var(--editor-shadow);
 }
 
 /* FloatingBar sets --bar-width from what it holds, so a change of mode moves the width over the pour.
-   The strip scrolls and the pinned end sits beside it, so nothing is ever drawn under the pinned part. */
+   The strip scrolls and the pinned end sits beside it, so nothing is ever drawn under the pinned part.
+   The look lives here, not on the wrap: the bar is a pill and clips what is in it to that shape, so a hover, a held look, a
+   ring or a control scrolling out of the strip never shows a square corner past the curve, wherever the bar is placed. */
 .editor-bar {
+  overflow: hidden;
+  border-radius: var(--editor-radius-bar);
   display: flex;
   width: var(--bar-width, max-content);
   max-width: 100%;
@@ -1302,8 +1310,22 @@ main > ol > li > a > span:not([class])::before {
   align-items: center;
 }
 
-.editor-track > * + * {
-  border-left: var(--rule-divider) solid var(--ground);
+/* Groups, and the pinned end, are set apart by a short hairline: 20px tall, centred, never touching the bar's edges. */
+.editor-group,
+.editor-pinned {
+  position: relative;
+}
+
+.editor-track > * + *::before,
+.editor-pinned::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--rule-divider);
+  height: 20px;
+  background: var(--ground);
+  transform: translateY(-50%);
 }
 
 /* The end that stays readable when the strip scrolls: Done, or the save status and Publish. */
@@ -1311,11 +1333,6 @@ main > ol > li > a > span:not([class])::before {
   display: flex;
   flex: none;
   align-items: center;
-  border-left: var(--rule-divider) solid var(--ground);
-}
-
-.editor-pinned > * + * {
-  border-left: var(--rule-divider) solid var(--ground);
 }
 
 .editor-surface .editor-btn {
@@ -1339,13 +1356,56 @@ main > ol > li > a > span:not([class])::before {
   transform: rotate(180deg);
 }
 
-.editor-surface .editor-btn[aria-pressed="true"] {
-  border-color: var(--ground);
-}
-
 .editor-surface .editor-btn:hover:not([aria-disabled="true"]) {
   background: var(--ground);
   color: var(--fg);
+}
+
+/* Selected is a fill, never a heavier border. An icon control shows its filled glyph (FloatingBar swaps it). A text control
+   shows its label on a Poured grey chip, inset 6px in its 44px cell. Under the pointer the cell takes the full trade and the
+   chip turns Ink, so on, hover and on under hover read as three looks. */
+.editor-surface .editor-btn[aria-pressed="true"]:not(:has(svg)) {
+  position: relative;
+  isolation: isolate;
+  color: var(--fg);
+}
+
+.editor-surface .editor-btn[aria-pressed="true"]:not(:has(svg))::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 6px;
+  border-radius: var(--editor-radius);
+  background: var(--ground);
+}
+
+.editor-surface .editor-btn[aria-pressed="true"]:not(:has(svg)):hover:not([aria-disabled="true"]) {
+  color: var(--ground);
+}
+
+.editor-surface .editor-btn[aria-pressed="true"]:not(:has(svg)):hover:not([aria-disabled="true"])::before {
+  background: var(--fg);
+}
+
+/* A disabled size that matches stays legible: Ink type on a chip at 40 percent. */
+.editor-surface .editor-btn[aria-pressed="true"][aria-disabled="true"]:not(:has(svg)) {
+  color: var(--fg);
+}
+
+.editor-surface .editor-btn[aria-pressed="true"][aria-disabled="true"]:not(:has(svg))::before {
+  opacity: 0.4;
+}
+
+/* The bar's two ends take the pill's curve on their outer side, so a hover, a held look and a ring follow it. 22px is half the
+   44px target, what the pill's radius comes to; a 999px corner would shrink the inner 2px corners to nothing. */
+.editor-bar .editor-track > :first-child > :first-child {
+  border-start-start-radius: min(var(--editor-radius-bar), 22px);
+  border-end-start-radius: min(var(--editor-radius-bar), 22px);
+}
+
+.editor-bar .editor-pinned > :last-child {
+  border-start-end-radius: min(var(--editor-radius-bar), 22px);
+  border-end-end-radius: min(var(--editor-radius-bar), 22px);
 }
 
 /* The one full fill, traded against the bar. */
@@ -1575,6 +1635,7 @@ main > ol > li > a > span:not([class])::before {
   width: 24px;
   height: 36px;
   background: var(--fg);
+  border-radius: var(--editor-radius);
   outline: var(--rule-divider) solid var(--ground);
 }
 
@@ -1725,6 +1786,7 @@ main > ol > li > a > span:not([class])::before {
   height: 44px;
   padding: 0;
   border: var(--rule-divider) solid transparent;
+  border-radius: var(--editor-radius);
   background: var(--fg);
   color: var(--ground);
   outline: var(--rule-divider) solid var(--ground);
@@ -1786,6 +1848,10 @@ main > ol > li > a > span:not([class])::before {
   cursor: pointer;
 }
 
+.editor-picker li {
+  border-radius: var(--editor-radius);
+}
+
 .editor-picker li[aria-selected="true"] {
   background: var(--ground);
   color: var(--fg);
@@ -1805,6 +1871,7 @@ main > ol > li > a > span:not([class])::before {
   min-height: 44px;
   padding: 0 0.75rem;
   border: var(--rule-divider) solid var(--ground);
+  border-radius: var(--editor-radius);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -1849,6 +1916,7 @@ main > ol > li > a > span:not([class])::before {
   height: 20px;
   margin: 0;
   border: var(--rule-divider) solid var(--ground);
+  border-radius: var(--editor-radius);
   background: transparent;
   appearance: none;
 }
