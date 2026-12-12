@@ -15,8 +15,8 @@
 - Verdict:
 
 ## A3
-- Choice: The hover outline is one rule that reads `--hover-edge` and `--hover-inset`; the header wall rule only sets those two custom properties (Poured grey, -4px inside the edge). The wall rule keys on the `h1` itself carrying data-edit-hover.
-- Why: One outline rule means one allow-list entry. An outline outside the wall would be Poured grey on Poured grey, so on the wall it sits 4px inside. The 4px is my choice.
+- Choice: The hover outline is one rule that reads `--hover-edge` and `--hover-inset`; the header wall rule only sets those two custom properties (Poured grey, offset -1px, the line's own width, so it is the wall's outermost pixel inside it). Off the wall the offset is 4px outside. The wall rule keys on the `h1` itself carrying data-edit-hover.
+- Why: One outline rule means one allow-list entry. An outline outside the wall would be Poured grey on Poured grey, so on the wall it sits inside; at 375 the title is flush to the wall's edge, so a deeper inset ran through the letters (Critic finding 1). 4px of air off the wall follows the sketch (finding 2).
 - Kind: unspecified
 - Where: app/globals.css
 - Verdict:

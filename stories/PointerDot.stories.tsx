@@ -85,16 +85,17 @@ export const Hover: Story = {
   play: async ({ canvasElement }) => {
     const style = getComputedStyle(canvasElement.querySelector("[data-edit-hover]")!);
     await expect([style.outlineStyle, style.outlineWidth]).toEqual(["dashed", "1px"]);
+    await expect(style.outlineOffset).toBe("4px");
   },
 };
 
-// On the Ink header wall the outline is Poured grey and drawn just inside the edge, where it shows.
+// On the Ink header wall the outline is Poured grey and drawn on the wall's outermost pixel, clear of the type.
 export const HoverOnTheHeaderWall: Story = {
   render: (args) => <Scene point={args.point} over="wall" />,
   play: async ({ canvasElement }) => {
     const wall = canvasElement.querySelector("h1")!;
     const style = getComputedStyle(wall);
-    await expect([style.outlineStyle, style.outlineWidth, style.outlineOffset]).toEqual(["dashed", "1px", "-4px"]);
+    await expect([style.outlineStyle, style.outlineWidth, style.outlineOffset]).toEqual(["dashed", "1px", "-1px"]);
     await expect(style.outlineColor).toBe(style.color);
   },
 };

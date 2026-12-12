@@ -47,7 +47,7 @@ none, not data-driven
 
 ## Motion to cover
 
-- follow | state: default | starts: pointer over the canvas
+- follow | state: default | starts: pointer over the canvas | not filmable: the render harness's motion mode does not support Storybook targets yet
 
 ## Visual baseline
 

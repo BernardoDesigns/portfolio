@@ -219,10 +219,10 @@ describe("the stylesheet", () => {
   it("outlines what a click would grab with a dashed 1px Ink line, Poured grey and inside the edge on the header wall", () => {
     const hover = rule("[data-edit-canvas] [data-edit-hover]");
     expect(hover).toMatch(/outline: var\(--rule-divider\) dashed var\(--hover-edge, var\(--fg\)\);/);
-    expect(hover).toMatch(/outline-offset: var\(--hover-inset, 0px\);/);
+    expect(hover).toMatch(/outline-offset: var\(--hover-inset, 4px\);/);
     const wall = rule("[data-edit-canvas] .case-header h1[data-edit-hover]");
     expect(wall).toMatch(/--hover-edge: var\(--ground\);/);
-    expect(wall).toMatch(/--hover-inset: -4px;/);
+    expect(wall).toMatch(/--hover-inset: calc\(var\(--rule-divider\) \* -1\);/);
     // One outline rule, so the kit test's allow-list holds it with one entry.
     expect(plain.match(/(?<![-\w])outline\s*:/g)).toHaveLength(1);
   });

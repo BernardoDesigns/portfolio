@@ -1961,16 +1961,16 @@ main > ol > li > a > span:not([class])::before {
   }
 }
 
-/* What a click would grab wears a dashed 1px Ink outline. On the Ink header wall it is Poured grey and drawn 4px inside
-   the wall's edge, where it can be seen. */
+/* What a click would grab wears a dashed 1px Ink outline. On the Ink header wall it is Poured grey and drawn on the
+   wall's outermost pixel, inside it, where it shows and stays clear of the type. Off the wall it stands 4px outside. */
 [data-edit-canvas] [data-edit-hover] {
   outline: var(--rule-divider) dashed var(--hover-edge, var(--fg));
-  outline-offset: var(--hover-inset, 0px);
+  outline-offset: var(--hover-inset, 4px);
 }
 
 [data-edit-canvas] .case-header h1[data-edit-hover] {
   --hover-edge: var(--ground);
-  --hover-inset: -4px;
+  --hover-inset: calc(var(--rule-divider) * -1);
 }
 
 /* The dot is the cursor over the canvas. It is not over an open field (a field with focus that takes text), over the
