@@ -58,8 +58,8 @@ describe("placement (start and span on the 12 columns)", () => {
 });
 
 describe("Image size presets", () => {
-  it("write the columns each size had on a wide screen, from the first column", () => {
-    expect(PRESETS).toEqual({ inline: { start: 1, span: 7 }, wide: { start: 1, span: 10 }, full: { start: 1, span: 12 } });
+  it("write the columns each size's class gives it on a wide screen", () => {
+    expect(PRESETS).toEqual({ inline: { start: 2, span: 8 }, wide: { start: 1, span: 10 }, full: { start: 1, span: 12 } });
   });
 
   it("read back as pressed: the size with no layout, the matching preset with one, none for any other span", () => {
