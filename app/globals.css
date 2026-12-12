@@ -390,9 +390,10 @@ main > ol > li > a > span:not([class])::before {
 
 /* From 700px type keeps columns 2 to 9: the title type on the wall, client, role and year, reading text, section
    titles and inline images. A quote keeps 3 to 9 and a wide image 1 to 10. Everything else, and everything under
-   700px, spans 1 to 12. */
+   700px, spans 1 to 12. Only a block's root is moved, the child of the article or of the editor's frame: Puck's own
+   editor markup has a .rich-text inside ours, and a class alone would step that one in a second time. */
 @media (min-width: 700px) {
-  :is(.rich-text, .section-heading, .block-image-inline),
+  :is(article, .editor-block) > :is(.rich-text, .section-heading, .block-image-inline),
   .case-header > :not(h1, img) {
     margin-inline: var(--col) calc(var(--col) * 3);
   }
@@ -401,11 +402,11 @@ main > ol > li > a > span:not([class])::before {
     padding-inline: var(--col) calc(var(--col) * 3);
   }
 
-  .quote {
+  :is(article, .editor-block) > .quote {
     margin-inline: calc(var(--col) * 2) calc(var(--col) * 3);
   }
 
-  .block-image-wide {
+  :is(article, .editor-block) > .block-image-wide {
     margin-right: calc(var(--col) * 2);
   }
 }

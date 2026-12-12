@@ -76,14 +76,17 @@ describe("page frame", () => {
   });
 
   it("keeps type on columns 2 to 9, a quote on 3 to 9 and a wide image on 1 to 10 from 700px, and everything on 1 to 12 under it", () => {
-    const from700 = squash(section.match(/@media \(min-width: 700px\) {\n  :is\(\.rich-text[\s\S]*?\n}\n/)?.[0] ?? "");
+    const from700 = squash(section.match(/@media \(min-width: 700px\) {\n  :is\(article, \.editor-block\) > :is\(\.rich-text[\s\S]*?\n}\n/)?.[0] ?? "");
+    // Only a block's root: the editor's own markup has a .rich-text inside the block's, which must not step in again.
+    const root = ":is(article, .editor-block) > ";
     expect(from700).toContain(
-      ":is(.rich-text, .section-heading, .block-image-inline), .case-header > :not(h1, img) { margin-inline: var(--col) calc(var(--col) * 3); }",
+      `${root}:is(.rich-text, .section-heading, .block-image-inline), .case-header > :not(h1, img) { margin-inline: var(--col) calc(var(--col) * 3); }`,
     );
     // The wall keeps all 12 columns and its title type keeps 2 to 9.
     expect(from700).toContain(".case-header h1 { padding-inline: var(--col) calc(var(--col) * 3); }");
-    expect(from700).toContain(".quote { margin-inline: calc(var(--col) * 2) calc(var(--col) * 3); }");
-    expect(from700).toContain(".block-image-wide { margin-right: calc(var(--col) * 2); }");
+    expect(from700).toContain(`${root}.quote { margin-inline: calc(var(--col) * 2) calc(var(--col) * 3); }`);
+    expect(from700).toContain(`${root}.block-image-wide { margin-right: calc(var(--col) * 2); }`);
+    expect(from700.match(/margin-(?:left|right|inline)/g)).toHaveLength(3);
     // No block is moved off the first column anywhere else, so under 700px all of them span 1 to 12.
     const elsewhere = squash(section).replace(from700, "").replace(/\.editor-[^{]*{[^}]*}/g, "");
     expect(elsewhere.match(/margin-(?:left|right|inline):[^;]*;/g)).toEqual(["margin-inline: 0;"]);
