@@ -55,6 +55,9 @@
   /* The one shadow: the editor's floating chrome lifts off the page. Ink in both themes, so it never glows in dark. */
   --editor-shadow: 0 2px 4px color-mix(in srgb, var(--color-ink) 18%, transparent),
     0 12px 32px color-mix(in srgb, var(--color-ink) 28%, transparent);
+  /* The editor's corners: 2px on every surface, a full pill on the bar. Only editor kit rules read them. */
+  --editor-radius: 2px;
+  --editor-radius-bar: 999px;
   --grain-blend: multiply;
   --grain-opacity: var(--grain-light-opacity);
   --moon-shift: 0;
