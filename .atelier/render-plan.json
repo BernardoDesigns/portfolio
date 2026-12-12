@@ -1,21 +1,15 @@
 {
   "baseUrl": "http://localhost:6006",
-  "slug": "pointer-dot",
+  "slug": "image-link-render",
   "targets": [
-    {
-      "state": "default",
-      "scale": 2,
-      "url": "/iframe.html?id=editor-pointerdot--default&viewMode=story",
-      "motion": {
-        "shots": [{ "theme": "light", "bp": "lg" }],
-        "transitions": [{ "name": "follow", "trigger": { "pointer": "#pointer-scene" } }]
-      }
-    },
-    { "state": "hover", "scale": 2, "url": "/iframe.html?id=editor-pointerdot--hover&viewMode=story" },
-    { "state": "hover on the header wall", "scale": 2, "url": "/iframe.html?id=editor-pointerdot--hover-on-the-header-wall&viewMode=story" },
-    { "state": "hidden", "url": "/iframe.html?id=editor-pointerdot--hidden&viewMode=story" },
-    { "state": "open field", "url": "/iframe.html?id=editor-pointerdot--open-field&viewMode=story" },
-    { "state": "reduced motion", "scale": 2, "url": "/iframe.html?id=editor-pointerdot--reduced-motion&viewMode=story" },
-    { "state": "no hover device", "url": "/iframe.html?id=editor-pointerdot--no-hover-device&viewMode=story" }
+    { "state": "default", "url": "/iframe.html?id=blocks-image--inline&viewMode=story" },
+    { "state": "linked", "url": "/iframe.html?id=blocks-image--linked&viewMode=story" },
+    { "state": "linked web address", "url": "/iframe.html?id=blocks-image--linked-web-address&viewMode=story" },
+    { "state": "hover", "scale": 2, "url": "/iframe.html?id=blocks-image--hover&viewMode=story" },
+    { "state": "focus", "scale": 2, "url": "/iframe.html?id=blocks-image--focus&viewMode=story" },
+    { "state": "hover and focus", "scale": 2, "url": "/iframe.html?id=blocks-image--hover-and-focus&viewMode=story" },
+    { "state": "on the editor canvas", "url": "/iframe.html?id=blocks-image--on-the-editor-canvas&viewMode=story" },
+    { "state": "longest string", "url": "/iframe.html?id=blocks-image--longest-string&viewMode=story" },
+    { "state": "missing optional fields", "url": "/iframe.html?id=blocks-image--missing-optional-fields&viewMode=story" }
   ]
 }

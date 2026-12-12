@@ -1,14 +1,8 @@
-EditorLook story plays, static Storybook build, 2026-12-12T19:02Z
-Command: env WIDTHS=375,768,1280 node <scratchpad>/play.mjs storybook-static "^editor-editorlook"
-Result: 33 runs (11 stories x 3 widths), 33 ok, 0 failed.
-Stories: page-mode, text-mode (H2, Bold and Italic on), image-mode, block-mode, selected-hover, strip-scrolled,
-page-menu-layer, settings-layer, link-layer, picker-layer, sign-in-layer.
-Also run: every editor story except SignInDialog (a runner artifact that fails on main too) at 375, 768 and 1280: 0 failed.
-Story play functions for editor-pointerdot, re-run 2026-12-12 (revise pass 3) through the render harness against the Storybook already up at http://localhost:6006:
+Story play functions for blocks-image, run 2026-12-12 through the render harness against the Storybook already up at http://localhost:6006 (final run, after the last code change):
 
-  node ~/.claude/atelier/render/cli.mjs --plan .atelier/render-plan.json --motion-tokens atelier.motion.json --spec docs/specs/pointer-dot.md
+  node ~/.claude/atelier/render/cli.mjs --plan .atelier/render-plan.json --spec docs/specs/image-link-render.md
 
-The harness waits for each story's play function to finish and marks the shot error when one throws. There is no test-storybook script in the repo.
-Result: 42 shots, ok 42, error 0, across 7 stories x 2 themes x 3 breakpoints.
-Plays that ran and passed: Default, Hover (outline offset 4px), HoverOnTheHeaderWall (offset -1px), Hidden, OpenField, ReducedMotion, NoHoverDevice (Follow has no play function and was not rendered).
-Manifest: .atelier/renders/pointer-dot/manifest.json
+The harness loads every story at 375, 768 and 1280 (sm, md, lg) in light and dark, waits for each play function to finish and marks the shot error when one throws. There is no test-storybook script in the repo.
+Result: 54 shots, ok 54, error 0 (9 stories x 3 widths x 2 themes).
+Plays that ran and passed at 375, 768 and 1280: Inline (meta play: images load, on the seams), Linked, Linked web address, Hover (meta play), Focus (one link in the canvas, ring 2px solid in --fg, outline-offset 2px), Hover and focus (focus ring's own 2px offset with the pointer on the link), On the editor canvas (no anchor), LongestString, MissingOptionalFields.
+Manifest: .atelier/renders/image-link-render/manifest.json

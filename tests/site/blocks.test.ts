@@ -130,6 +130,50 @@ describe("image and gallery", () => {
     expect(html).toContain('width="1200" height="800" loading="lazy" decoding="async"');
   });
 
+  it("wraps the image alone in one plain anchor, with the caption outside it", () => {
+    const html = render(createElement(Image, { id: "i", image: img, caption: "C", size: "wide", link: "/work/x" }));
+    expect(html.match(/<a /g)).toHaveLength(1);
+    expect(html).toMatch(/<a href="\/work\/x"><img [^>]*\/><\/a><figcaption>C<\/figcaption>/);
+    expect(html).not.toMatch(/<a [^>]*(?:onclick|style)/i);
+  });
+
+  it("names the link by the alt, or with no alt by the caption, or by where it goes", () => {
+    const bare = { ...img, alt: "" };
+    const name = (props: object) => render(createElement(Image, { id: "i", size: "wide", image: bare, ...props })).match(/<a [^>]*aria-label="([^"]*)"/)?.[1];
+    expect(render(createElement(Image, { id: "i", image: img, caption: "C", size: "wide", link: "/work/x" }))).not.toContain("aria-label");
+    expect(name({ caption: "The caption", link: "/work/x" })).toBe("The caption");
+    expect(name({ link: "https://example.com/a/b?c=1" })).toBe("Open example.com");
+    expect(name({ link: "/work/x" })).toBe("Open /work/x");
+    expect(name({ link: "mailto:hi@example.com" })).toBe("Open hi@example.com");
+    expect(render(createElement(Image, { id: "i", image: bare, size: "wide", link: "/work/x" }))).toContain('alt=""');
+  });
+
+  it("opens a site path and a mailto: in this tab, and an http or https address in a new one", () => {
+    for (const link of ["/work/x#top", "mailto:hi@example.com"]) {
+      const html = render(createElement(Image, { id: "i", image: img, size: "wide", link }));
+      expect(html).not.toMatch(/target=|rel=/);
+    }
+    for (const link of ["http://example.com/a", "https://example.com/a"]) {
+      const html = render(createElement(Image, { id: "i", image: img, size: "wide", link }));
+      expect(html).toContain(`<a href="${link}" target="_blank" rel="noreferrer">`);
+    }
+  });
+
+  it("draws no anchor on the editor canvas, and today's figure with no link or an empty one", () => {
+    const plain = render(createElement(Image, { id: "i", image: img, caption: "C", size: "wide" }));
+    const canvas = render(createElement(Image, { id: "i", image: img, caption: "C", size: "wide", link: "/work/x", puck: { isEditing: true } }));
+    expect(canvas).toBe(plain);
+    expect(render(createElement(Image, { id: "i", image: img, caption: "C", size: "wide", link: "" }))).toBe(plain);
+    expect(plain).not.toContain("<a");
+  });
+
+  it("sizes the anchor to the image, outlines it under the pointer and keeps the ring's offset on focus", () => {
+    expect(rule(".block-image a")).toMatch(/display: block;/);
+    const hover = rule(".block-image a:hover:not(:focus-visible)");
+    expect(hover).toMatch(/outline: var\(--rule-outline\) solid var\(--fg\); outline-offset: 0;/);
+    expect(hover).not.toMatch(/transition|border/);
+  });
+
   it("lays a gallery out in 2, 3 or 4 columns by class, and in 2 below 600px", () => {
     for (const columns of [2, 3, 4] as const) {
       expect(render(createElement(Gallery, { id: "g", layout: "grid", columns, images: [img] }))).toContain(`class="gallery gallery-${columns}"`);

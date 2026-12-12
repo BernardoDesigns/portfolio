@@ -1,78 +1,55 @@
 # Assumptions
 
 ## A1
-- Choice: The dot's 1px Poured grey edge is a `border` on a border-box 32px dot, not an `outline`.
-- Why: An outline would draw outside and make the dot 34px, and it would add a second outline rule to the kit test's allow-list.
+- Choice: New CSS for G1, all in app/globals.css beside `.block-image img`: `.block-image a` (display: block), `.block-image a:hover:not(:focus-visible)` (2px `--fg` outline, offset 0). A focused link therefore keeps the global ring and its 2px offset whatever the pointer does, with no second `:focus-visible` rule (tokens.test.ts demands exactly one). No new token, class name or component.
+- Why: The anchor must be a block the size of the image for the ring to sit around the picture. The hover outline reuses `--rule-outline` and `--fg`, which trades in dark.
 - Kind: unspecified
-- Where: app/globals.css (.pointer-dot)
-- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
+- Where: app/globals.css
 
 ## A2
-- Choice: tests/site/editor-kit.test.ts got three one-token edits, not two: the shadow allow-list entry, the `own` outline allow-list entry, and the same selector added to the exclusion in the line that demands every other outline be `solid var(--ground)`.
-- Why: The dashed hover outline cannot pass that line otherwise, and the SPEC allows no other change to the file. Flagged for the owner.
+- Choice: `Image` widens its own props with `{ puck?: { isEditing?: boolean } }` and skips the anchor when `puck.isEditing` is true. Nothing in lib/ changed.
+- Why: Puck passes `puck` to every render at runtime; `BlockProps<"Image">` does not carry it.
 - Kind: unspecified
-- Where: tests/site/editor-kit.test.ts
-- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
+- Where: components/blocks/Image.tsx
 
 ## A3
-- Choice: The hover outline is one rule that reads `--hover-edge` and `--hover-inset`; the header wall rule only sets those two custom properties (Poured grey, offset -1px, the line's own width, so it is the wall's outermost pixel inside it). Off the wall the offset is 4px outside. The wall rule keys on the `h1` itself carrying data-edit-hover.
-- Why: One outline rule means one allow-list entry. An outline outside the wall would be Poured grey on Poured grey, so on the wall it sits inside; at 375 the title is flush to the wall's edge, so a deeper inset ran through the letters (Critic finding 1). 4px of air off the wall follows the sketch (finding 2).
+- Choice: A web address is `/^https?:/i`; anything else that has a link (path, `mailto:`) gets no target or rel. The component does not re-check `isSafeHref`: the schema already refuses unsafe links.
+- Why: Criterion 2, and the cms contract says the schema owns the rule.
 - Kind: unspecified
-- Where: app/globals.css
-- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
+- Where: components/blocks/Image.tsx
 
 ## A4
-- Choice: New classes and custom properties, listed for G1: `.pointer-dot`, `--hover-edge`, `--hover-inset`, `PencilGlyph` in components/icons.tsx. z-index 100 on the dot, above the bar's 50.
-- Why: The SPEC's G1 exception asks for every new class and token to be listed.
-- Kind: invented-component
-- Where: app/globals.css, components/icons.tsx, components/editor/PointerDot.tsx
-- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
+- Choice: Story fixtures: the linked stories use the site path `/work/elsewhere` (the same one the cms e2e uses) and the web-address story `https://example.com/`, set as args over `sampleImage`.
+- Why: The SPEC names `sampleImage` as the source; the link is the only field it lacks.
+- Kind: unspecified
+- Where: stories/Image.stories.tsx
 
 ## A5
-- Choice: The pour starts timing at the first frame after the first point, not at the point's own time, and a point that arrives while the loop runs only moves the target.
-- Why: It avoids a jump on the first frame and keeps one loop per move.
+- Choice: Hover and focus together is pixel-identical to focus alone in the render, as intended: the ring's 2px offset wins, so the hover outline is hidden behind the ring's position. Hover alone is flush at offset 0. The warning list in the render also names linked, linked web address and on the editor canvas as identical to default or linked, which is by design (an anchor adds no visual of its own at rest, and the canvas draws today's figure).
+- Why: Criteria 5 and 6 ask for the two to read as different things; the offset is what differs.
 - Kind: unspecified
-- Where: components/editor/PointerDot.tsx
-- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
-
-## A6
-- Choice: pointFromEvent adds the iframe's border (clientLeft, clientTop) to its box offset.
-- Why: Content starts inside the frame's border, so the box offset alone is off by the border width.
-- Kind: unspecified
-- Where: components/editor/PointerDot.tsx
-- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
-
-## A7
-- Choice: No motion baseline was made, and the render harness does not film Storybook targets ("motion mode does not support Storybook targets yet"), so the follow transition has no frame strip.
-- Why: The story did not exist before this build, and the manifest marks all four motion checks not-checked for it.
-- Kind: unspecified
-- Where: .atelier/render-plan.json
-- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
-
-## A8
-- Choice: Story play functions were run by the render harness, which fails a shot when a play function throws. There is no test-storybook script.
-- Why: See .atelier/plays.txt.
-- Kind: unspecified
-- Where: .atelier/plays.txt
-- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
+- Where: .atelier/renders/image-link-render/manifest.json
 
 ## A9
-- Choice: The Default story follows the real pointer (so the motion plan can target state default), starting from a fixed point at x 240 so it shows at 375px wide. The Hover stories set `parameters.harness.hover: false` at meta level because state names with "hover" otherwise make the harness hover the first control.
-- Why: Needed for the render plan.
+- Choice: With an empty alt the anchor gets `aria-label`: the caption, else "Open " plus the host (http/https), or the link as written for a site path (hash included), or the address without `mailto:` and any `?query`. With an alt there is no aria-label.
+- Why: Criterion 1 as amended. The exact path form (as written, not just pathname) is my reading of "its path".
 - Kind: unspecified
-- Where: stories/PointerDot.stories.tsx
-- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
+- Where: components/blocks/Image.tsx
 
-## A10
-- Choice: Palette lines in docs/direction.md: Ink gets the dot's fill and the dashed hover outline off the wall; Poured grey gets the dot's outline and the dashed hover outline on the wall. The pencil glyph is not added, since "type and icons that sit on an Ink fill" already covers it.
-- Why: The SPEC's owner-approved scope for those lines.
+## A6
+- Choice: The SPEC's "default" state renders the existing `Inline` story (blocks-image--inline), as there is no story named Default. An extra "linked web address" story shows target and rel.
+- Why: Existing Image stories are Inline, Wide and Full.
+- Kind: unspecified
+- Where: .atelier/render-plan.json, stories/Image.stories.tsx
+
+## A7
+- Choice: docs/direction.md: the Ink palette line gets "a linked image's solid 2px hover outline, flush on its outer edge", appended after the dashed block hover outline. No other line touched.
+- Why: Criterion 8.
 - Kind: unspecified
 - Where: docs/direction.md
-- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
 
-## A11
-- Choice: Noticed and not done: the kit's other cursor rules (grab, pointer) on the canvas are overridden by `cursor: none` where they are not in the four exceptions; the `.editor-pick` focus buttons are in the canvas and get no cursor either.
-- Why: That is what "the dot replaces the cursor" asks; logged for the cms wiring to check.
+## A8
+- Choice: Story plays were run by the render harness. See .atelier/plays.txt. No walk plan was written: the SPEC's Core task is "none, visual-only". No motion baseline: no motion.
+- Why: There is no test-storybook script.
 - Kind: unspecified
-- Where: app/globals.css
-- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
+- Where: .atelier/plays.txt
