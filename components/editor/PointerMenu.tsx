@@ -71,12 +71,3 @@ export function StatusChip(props: StatusChipProps): ReactNode {
   void props;
   return null;
 }
-
-// Part 2 (its own PR): the 32px pencil dot that follows the pointer. Listed here so the cms window can plan the wiring.
-export type PointerDotProps = {
-  // The pointer in top-window coordinates, or null when it is off the page. Over the canvas iframe the kit cannot see
-  // pointer events, so lib/puck forwards pointermove, pointerenter and pointerleave from the canvas document, adding the
-  // iframe's offset, at most once per frame. lib/puck also sets data-edit-hover on the hovered editable element; the kit's
-  // canvas CSS draws the dashed outline and hides the cursor outside open fields.
-  pointer: { x: number; y: number } | null;
-};

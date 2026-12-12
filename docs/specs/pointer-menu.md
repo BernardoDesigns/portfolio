@@ -54,7 +54,7 @@ Look and limits
 - [ ] 15. Under reduced motion the menu appears in place and folds with no movement.
 - [ ] 16. At 375, 768 and 1280 the menu never covers the selected element, the chip never covers the case study title at scroll top, and the menu and chip never overlap: where they would meet, the menu sits above the element.
 
-PR 2: the dot and the glide (criteria 17 to 21)
+PR 2: the dot and the glide (criteria 17 to 21). The dot itself (17, 18, 20, 21) is built in its own PR on `claude/pointer-dot` (`docs/specs/pointer-dot.md`, `components/editor/PointerDot.tsx`). This ticket's PR 2 keeps only the glide and unfold (19).
 
 - [ ] 17. In /edit with a mouse or trackpad ((hover: hover) and (pointer: fine)), the pointer over the page is a 32px Ink dot with a pencil glyph and no label. It trails the pointer with the motion-lab cursor follower's 320ms pour ease and rests when the pointer rests. It never takes a press or a selection, and it is aria-hidden. Over the chip, menus and layers the normal pointer shows.
 - [ ] 18. Hovering an editable element gives it a dashed 1px Ink outline, Poured grey on the header wall. That outline says what a press will select.
