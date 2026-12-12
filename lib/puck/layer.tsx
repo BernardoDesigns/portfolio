@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { PageMenu, type PageMenuItem } from "../../components/editor/PageMenu";
 import type { PublishResult } from "../edit/actions";
 import { NO_ANSWER, type Status } from "../edit/autosave";
@@ -20,7 +20,6 @@ export type LayerProps = {
   /** The Page button's layer is open. */
   menu: boolean;
   drafted: boolean;
-  slug: string;
   /** The study's title as it stands, for the delete question. */
   title: string;
   note: PageNote;
@@ -73,7 +72,7 @@ export const KEEP_MINE = "keep-mine";
  * (the discard flow, the Page menu), then what a publish said, then passive trouble the bar already flags. The wording
  * is the editor's from before the bar.
  */
-export function EditorLayer({ status, publish, build, discard, unreadable, liveUrl, menu, drafted, slug, title, note, on }: LayerProps): ReactNode {
+export function EditorLayer({ status, publish, build, discard, unreadable, liveUrl, menu, drafted, title, note, on }: LayerProps): ReactNode {
   if (status.kind === "conflict" || (status.kind === "error" && status.conflict)) {
     return (
       <Layer alert>
@@ -108,7 +107,7 @@ export function EditorLayer({ status, publish, build, discard, unreadable, liveU
     );
   }
 
-  if (menu) return <Menu title={title} drafted={drafted} slug={slug} on={on} />;
+  if (menu) return <Menu title={title} drafted={drafted} on={on} />;
   if (note === "duplicating") return <Layer>Copying the case study…</Layer>;
   if (note === "deleting") return <Layer>Deleting the case study…</Layer>;
   if (note === "changed") {
@@ -197,50 +196,22 @@ export function EditorLayer({ status, publish, build, discard, unreadable, liveU
 }
 
 /**
- * The kit's PageMenu, then Preview and Discard draft, which it doesn't have yet (asked of the site lane). They sit in
- * their own group, outside the menu's role. The menu closes on Tab; forward Tab goes on to them instead.
+ * The kit's PageMenu. It closes itself on Esc and Tab; focus leaving it any other way closes it too, so nothing stays
+ * open behind the person. Checked once focus has settled, since the menu swapping in place for a question drops focus
+ * for a moment.
  */
-function Menu({ title, drafted, slug, on }: Pick<LayerProps, "title" | "drafted" | "slug" | "on">) {
-  const forward = useRef(false);
-  // Both hang in the slot under the bar, where the kit's CSS puts every layer: the group goes 8px below the menu,
-  // which swaps in place for its delete question, so its height is followed.
+function Menu({ title, drafted, on }: Pick<LayerProps, "title" | "drafted" | "on">) {
   const wrap = useRef<HTMLDivElement>(null);
-  const [below, setBelow] = useState(0);
-  useLayoutEffect(() => {
-    const el = wrap.current!;
-    const measure = () => setBelow((el.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0);
-    const sizes = new ResizeObserver(measure);
-    const watch = () => {
-      measure(); // before paint, so the group never draws over the menu
-      sizes.disconnect();
-      if (el.firstElementChild) sizes.observe(el.firstElementChild);
-    };
-    const swaps = new MutationObserver(watch);
-    swaps.observe(el, { childList: true });
-    watch();
-    return () => (sizes.disconnect(), swaps.disconnect());
-  }, []);
   return (
     <div
       ref={wrap}
-      onKeyDownCapture={(event) => (forward.current = event.key === "Tab" && !event.shiftKey)}
-      // Nothing stays open behind the person: focus leaving both closes the menu. Checked once focus has settled, since
-      // the menu swapping in place for its question drops focus for a moment.
-      // The kit's menu hands focus back to its opener as it closes: put it back where the person moved it.
       onBlur={() =>
         setTimeout(() => {
-          const moved = document.activeElement as HTMLElement | null;
-          if (!wrap.current || wrap.current.contains(moved)) return;
-          on.closeMenu();
-          requestAnimationFrame(() => moved?.focus());
+          if (wrap.current && !wrap.current.contains(document.activeElement)) on.closeMenu();
         })
       }
     >
-      <PageMenu title={title} onAction={on.item} onDelete={() => on.deleteStudy()} onClose={() => (forward.current ? undefined : on.closeMenu())} />
-      <div role="group" aria-label="Draft" className="editor-layer editor-surface" style={{ top: `calc(100% + ${below + 16}px)` }} onKeyDown={onEscape(on.closeMenu)}>
-        <a className="editor-btn" href={`/api/edit/preview?slug=${slug}`} target="_blank" rel="noreferrer">Preview</a> (shows the last save){" "}
-        {drafted ? <Btn onClick={on.confirmDiscard}>Discard draft</Btn> : null}
-      </div>
+      <PageMenu title={title} onAction={on.item} onDelete={() => on.deleteStudy()} onDiscard={on.discard} canDiscard={drafted} onClose={on.closeMenu} />
     </div>
   );
 }

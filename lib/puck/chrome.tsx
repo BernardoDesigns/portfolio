@@ -4,6 +4,7 @@ import { Puck, usePuck } from "@puckeditor/core";
 import type { Editor } from "@tiptap/core";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { FloatingBar, type BarAction, type BarMode, type Mark, type SaveStatus } from "../../components/editor/FloatingBar";
+import { onEscape } from "../../components/editor/keys";
 import { isSafeHref } from "../content/urls";
 import { deviceOf, VIEWPORTS } from "../edit/bar-state";
 import { HeaderState, OpenLayer } from "./frames";
@@ -15,6 +16,8 @@ type Props = {
   canvas: Document | undefined;
   status: SaveStatus;
   publishing: boolean;
+  /** False with nothing drafted: Publish reads disabled. */
+  canPublish: boolean;
   onPublish: () => void;
   onRetry: () => void;
   /** Esc in page mode: leave edit mode, the way Cmd/Ctrl+Shift+E does. */
@@ -41,8 +44,10 @@ const ROOT_ZONE = "root:default-zone";
  */
 /** The image-mode control that asks for each field, by its text. */
 const OPENERS = { replace: "Replace image", alt: "Alt text", caption: "Caption" } as const;
+/** The size presets wait on resize: they read disabled until it's wired. */
+const NOT_WIRED: BarAction[] = ["inline", "wide", "full"];
 
-export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, layer }: Props) {
+export function Chrome({ canvas, status, publishing, canPublish, onPublish, onRetry, onExit, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, layer }: Props) {
   const { appState, dispatch, history, selectedItem, getSelectorForId } = usePuck();
   const caret = useCaretField(canvas);
   // Focus in the bar (Tab from a field, or the link layer) keeps the field it came from: the marks stay reachable.
@@ -176,7 +181,6 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
     }
     if (action === "duplicate") dispatch({ type: "duplicate", sourceIndex: index, sourceZone: zone });
     if (action === "delete") dispatch({ type: "remove", index, zone });
-    // The size presets (resize) aren't wired: a press does nothing yet.
   };
 
   // The one open layer, as the canvas's frames see it: the page menu (in page mode only, as the bar shows it) or a picker.
@@ -192,9 +196,10 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
   };
 
   // The edit root: Esc from a canvas stop the bar can't hear (another block's frame, a link in a block) closes the open
-  // layer. The bar, the layers and the selected frame use their own Esc and stop it before it gets here.
+  // layer. The bar, the layers and the selected frame use their own Esc and stop it before it gets here. The kit's
+  // onEscape marks the close as an Esc close, so focus goes back to what opened the layer; the close is in the handler.
   return (
-    <div onKeyDown={(event) => event.key === "Escape" && open.open && open.close()}>
+    <div onKeyDown={(event) => void (open.open && onEscape(open.close)(event))}>
       <div
         onMouseDown={(event) => event.preventDefault()}
         onFocus={() => setBarFocused(true)}
@@ -209,6 +214,8 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
           onExit={onExit}
           status={status}
           publishing={publishing}
+          canPublish={canPublish}
+          disabled={NOT_WIRED}
           device={deviceOf(width)}
           canUndo={history.hasPast}
           canRedo={history.hasFuture}

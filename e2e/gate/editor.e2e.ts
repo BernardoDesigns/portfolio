@@ -97,7 +97,10 @@ test("type → autosave → reload → a second tab conflicts → preview shows 
 
   // Preview, from the Page button: the public page, in Draft Mode, shows the saved draft; one link leaves it.
   await page.getByRole("button", { name: "Page" }).click();
-  const [preview] = await Promise.all([context.waitForEvent("page"), layer(page).getByRole("link", { name: "Preview" }).click()]);
+  const [preview] = await Promise.all([context.waitForEvent("page"), layer(page).getByRole("menuitem", { name: "Preview" }).click()]);
+  // Preview opens its own tab and closes the menu; edit mode stays.
+  await expect(layer(page)).toHaveCount(0);
+  await expect(page).toHaveURL(`/edit/work/${SLUG}`);
   await expect(preview).toHaveURL(`/work/${SLUG}`);
   await expect(preview.getByText("Draft preview.")).toBeVisible();
   await expect(preview.locator("h2", { hasText: "Saved by the other tab" })).toBeVisible();
@@ -107,6 +110,8 @@ test("type → autosave → reload → a second tab conflicts → preview shows 
   await expect(preview.locator("h2", { hasText: PUBLISHED })).toBeVisible();
   await expect(preview.getByText("Draft preview.")).toHaveCount(0);
   // The menu is the page's: selecting a block hides it, and Page closes it.
+  await page.getByRole("button", { name: "Page" }).click();
+  await expect(layer(page).getByRole("menuitem", { name: "Preview" })).toBeVisible();
   await heading(page, "Saved by the other tab").click();
   await expect(layer(page)).toHaveCount(0);
   await toPage(page);
@@ -128,15 +133,14 @@ test("type → autosave → reload → a second tab conflicts → preview shows 
   await retype(page, "Saved by the other tab", "Typed just before discarding");
   await toPage(page);
   await page.getByRole("button", { name: "Page" }).click();
-  await layer(page).getByRole("button", { name: "Discard draft" }).click();
-  // Esc on the confirm cancels it rather than leaving edit mode.
+  await layer(page).getByRole("menuitem", { name: "Discard draft…" }).click();
+  await expect(layer(page)).toContainText("Your unpublished changes will be lost.");
+  // Esc on the question goes back to the menu, on the item that asked, rather than leaving edit mode.
   await page.keyboard.press("Escape");
-  await expect(layer(page)).toHaveCount(0);
+  await expect(layer(page).getByRole("menuitem", { name: "Discard draft…" })).toBeFocused();
   await expect(page).toHaveURL(`/edit/work/${SLUG}`);
-  await page.getByRole("button", { name: "Page" }).click();
-  await layer(page).getByRole("button", { name: "Discard draft" }).click();
-  await expect(layer(page)).toContainText("Delete the draft?");
-  await layer(page).getByRole("button", { name: "Delete draft" }).click();
+  await page.keyboard.press("Enter");
+  await layer(page).getByRole("button", { name: "Discard draft", exact: true }).click();
   await expect(heading(page, PUBLISHED)).toBeVisible({ timeout: 20_000 });
   await expect(status(page)).toHaveText("Live", { timeout: 15_000 });
   await page.waitForTimeout(3000); // past the autosave delay: the draft is still gone (the mechanism is unit-tested)
