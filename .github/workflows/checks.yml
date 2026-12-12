@@ -6,14 +6,20 @@
 # Checks: typecheck, lint, test, build, storybook, e2e
 # Left out: nothing
 #
+# Hand-edited Dec 12 2026 to save Actions minutes (private repo, 2,000 min/month): the six checks run as steps of
+# one job instead of a six-job matrix, because GitHub bills every job rounded up to a whole minute and each job paid
+# for its own npm ci. Docs-only pushes skip CI. Re-running the installer would undo this: bring it back by hand.
+#
 # "checks ok" is the one check to require. Vercel previews come from Vercel's
 # GitHub app, not from this workflow.
 name: Checks
 
 on:
   pull_request:
+    paths-ignore: ["docs/**", "**/*.md"]
   push:
     branches: [main]
+    paths-ignore: ["docs/**", "**/*.md"]
 
 concurrency:
   group: checks-${{ github.ref }}
@@ -24,28 +30,12 @@ permissions:
 
 jobs:
   check:
-    name: ${{ matrix.name }}
+    # The one check to read before merging. Each step runs even if an earlier one failed (!cancelled()), so a
+    # red run still shows every failing check, like the old matrix did.
+    name: checks ok
     runs-on: ubuntu-latest
     # Only a guard against a hung job, never a pass bar.
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: typecheck
-            run: npm run typecheck
-          - name: lint
-            run: npm run lint
-          - name: test
-            run: npm run test
-            browser: true
-          - name: build
-            run: npm run build
-          - name: storybook
-            run: npm run build-storybook
-          - name: e2e
-            run: npx playwright test --config e2e/frozen/playwright.config.ts
-            browser: true
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -55,43 +45,37 @@ jobs:
       - run: npm ci
       - name: Playwright version
         id: pw
-        if: matrix.browser
         run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v4
         id: pw-cache
-        if: matrix.browser
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium
       # The runner image already has Chrome's system libraries: no --with-deps.
       - name: Install Chromium
-        if: matrix.browser && steps.pw-cache.outputs.cache-hit != 'true'
+        if: steps.pw-cache.outputs.cache-hit != 'true'
         run: npx playwright install chromium
       - uses: actions/cache@v4
-        if: matrix.name == 'build'
         with:
           path: .next/cache
           key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
           restore-keys: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
-      - name: ${{ matrix.name }}
-        run: ${{ matrix.run }}
-
-  # ---- Frozen walks (N5) -------------------------------------------------
-  # Frozen walk replays in e2e/frozen/ run as the "e2e" row of the check job
-  # above, so "checks ok" covers them. The row is there only when that folder
-  # has replays: re-run the installer after the first freeze.
-  # ------------------------------------------------------------------------
-
-  checks-ok:
-    name: checks ok
-    needs: [check]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Every check passed
-        env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
-        run: |
-          echo "results: $RESULTS"
-          for r in $RESULTS; do [ "$r" = success ] || exit 1; done
+      - name: typecheck
+        if: ${{ !cancelled() }}
+        run: npm run typecheck
+      - name: lint
+        if: ${{ !cancelled() }}
+        run: npm run lint
+      - name: test
+        if: ${{ !cancelled() }}
+        run: npm run test
+      - name: build
+        if: ${{ !cancelled() }}
+        run: npm run build
+      - name: storybook
+        if: ${{ !cancelled() }}
+        run: npm run build-storybook
+      # Frozen walk replays (N5) in e2e/frozen/.
+      - name: e2e
+        if: ${{ !cancelled() }}
+        run: npx playwright test --config e2e/frozen/playwright.config.ts
