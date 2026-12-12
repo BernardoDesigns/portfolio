@@ -146,7 +146,7 @@ export const LinkLayer: Story = {
   render: (args) => (
     <FloatingBar {...args} pageOpen={false}>
       <form className="editor-layer editor-surface">
-        <label>Link address<input defaultValue="https://example.com" /></label>
+        <label>Link address<input className="editor-input" defaultValue="https://example.com" /></label>
         <button type="submit" className="editor-btn">Set link</button>
         <button type="button" className="editor-btn">Cancel</button>
       </form>

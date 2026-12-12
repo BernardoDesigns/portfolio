@@ -176,19 +176,23 @@
 | button "Try again" | 79x44 | 223,17 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | phone-width.dark.sm.png |
 | button "Try again" | 83x44 | 508,17 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | phone-width.dark.md.png |
 | button "Try again" | 94x44 | 762,17 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | phone-width.dark.lg.png |
-| label "Link address" | 235x16 | 9,85 | #d8d7d1 | transparent | none | 12px/400 font-ad3d2c | link-layer.light.sm.png +1 |
-| label "Link address" | 275x18 | 437,84 | #d8d7d1 | transparent | none | 14px/400 font-ad3d2c | link-layer.light.lg.png |
-| label "Link address" | 235x16 | 9,85 | #111110 | transparent | none | 12px/400 font-ad3d2c | link-layer.dark.sm.png +1 |
-| label "Link address" | 275x18 | 437,84 | #111110 | transparent | none | 14px/400 font-ad3d2c | link-layer.dark.lg.png |
-| textbox "Link address" | 149x14 | 95,86 | #d8d7d1 | transparent | none | 12px/400 font-ad3d2c | link-layer.light.sm.png +1 |
-| textbox "Link address" | 174x17 | 538,85 | #d8d7d1 | transparent | none | 14px/400 font-ad3d2c | link-layer.light.lg.png |
-| textbox "Link address" | 149x14 | 95,86 | #111110 | transparent | none | 12px/400 font-ad3d2c | link-layer.dark.sm.png +1 |
-| textbox "Link address" | 174x17 | 538,85 | #111110 | transparent | none | 14px/400 font-ad3d2c | link-layer.dark.lg.png |
-| button "Set link" | 76x44 | 244,71 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | link-layer.light.sm.png +1 |
-| button "Set link" | 85x44 | 712,71 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | link-layer.light.lg.png |
-| button "Set link" | 76x44 | 244,71 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | link-layer.dark.sm.png +1 |
-| button "Set link" | 85x44 | 712,71 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | link-layer.dark.lg.png |
-| button "Cancel" | 61x44 | 9,115 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | link-layer.light.sm.png +1 |
-| button "Cancel" | 68x44 | 797,71 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | link-layer.light.lg.png |
-| button "Cancel" | 61x44 | 9,115 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | link-layer.dark.sm.png +1 |
-| button "Cancel" | 68x44 | 797,71 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | link-layer.dark.lg.png |
+| label "Link address" | 357x45 | 9,70 | #d8d7d1 | transparent | none | 12px/400 font-ad3d2c | link-layer.light.sm.png |
+| label "Link address" | 398x45 | 198,70 | #d8d7d1 | transparent | none | 12px/400 font-ad3d2c | link-layer.light.md.png |
+| label "Link address" | 451x48 | 415,70 | #d8d7d1 | transparent | none | 14px/400 font-ad3d2c | link-layer.light.lg.png |
+| label "Link address" | 357x45 | 9,70 | #111110 | transparent | none | 12px/400 font-ad3d2c | link-layer.dark.sm.png |
+| label "Link address" | 398x45 | 198,70 | #111110 | transparent | none | 12px/400 font-ad3d2c | link-layer.dark.md.png |
+| label "Link address" | 451x48 | 415,70 | #111110 | transparent | none | 14px/400 font-ad3d2c | link-layer.dark.lg.png |
+| textbox "Link address" | 357x44 | 9,85 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ad3d2c | link-layer.light.sm.png |
+| textbox "Link address" | 398x44 | 198,85 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ad3d2c | link-layer.light.md.png |
+| textbox "Link address" | 451x44 | 415,88 | #d8d7d1 | transparent | #d8d7d1 | 14px/400 font-ad3d2c | link-layer.light.lg.png |
+| textbox "Link address" | 357x44 | 9,85 | #111110 | transparent | #111110 | 12px/400 font-ad3d2c | link-layer.dark.sm.png |
+| textbox "Link address" | 398x44 | 198,85 | #111110 | transparent | #111110 | 12px/400 font-ad3d2c | link-layer.dark.md.png |
+| textbox "Link address" | 451x44 | 415,88 | #111110 | transparent | #111110 | 14px/400 font-ad3d2c | link-layer.dark.lg.png |
+| button "Set link" | 76x44 | 9,129 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | link-layer.light.sm.png +1 |
+| button "Set link" | 85x44 | 415,132 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | link-layer.light.lg.png |
+| button "Set link" | 76x44 | 9,129 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | link-layer.dark.sm.png +1 |
+| button "Set link" | 85x44 | 415,132 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | link-layer.dark.lg.png |
+| button "Cancel" | 61x44 | 85,129 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | link-layer.light.sm.png +1 |
+| button "Cancel" | 68x44 | 500,132 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | link-layer.light.lg.png |
+| button "Cancel" | 61x44 | 85,129 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | link-layer.dark.sm.png +1 |
+| button "Cancel" | 68x44 | 500,132 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | link-layer.dark.lg.png |
