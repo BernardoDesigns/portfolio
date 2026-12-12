@@ -3,8 +3,10 @@
 import { Puck, usePuck } from "@puckeditor/core";
 import type { Editor } from "@tiptap/core";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { FloatingBar, type BarAction, type BarMode, type Mark, type SaveStatus } from "../../components/editor/FloatingBar";
+import type { BarAction, Mark, SaveStatus } from "../../components/editor/FloatingBar";
 import { onEscape } from "../../components/editor/keys";
+import { PointerDot, pointFromEvent, type Point } from "../../components/editor/PointerDot";
+import { PointerMenu, StatusChip, type Box, type ElementMode } from "../../components/editor/PointerMenu";
 import { PRESETS, presetOf } from "../content/layout";
 import type { BlockProps } from "../content/schema";
 import { isSafeHref } from "../content/urls";
@@ -22,8 +24,6 @@ type Props = {
   canPublish: boolean;
   onPublish: () => void;
   onRetry: () => void;
-  /** Esc in page mode: leave edit mode, the way Cmd/Ctrl+Shift+E does. */
-  onExit: () => void;
   /** The Page button's layer. */
   pageOpen: boolean;
   onPage: () => void;
@@ -34,20 +34,73 @@ type Props = {
   settings: string | null;
   onSettings: (about: string | null) => void;
   slug: string;
-  /** The one layer under the bar, if any, given whether the bar is in page mode and the title as it stands. */
-  layer: (pageMode: boolean, title: string) => ReactNode;
+  /** The one layer above the status chip, if any (the page menu, a message), given the title as it stands. */
+  layer: (title: string) => ReactNode;
 };
 
 const ROOT_ZONE = "root:default-zone";
 
 /**
- * Everything inside <Puck>: the one bar and the canvas. The bar sits outside the iframe; its wrapper cancels mousedown,
- * so a press on a control leaves the canvas selection (and with it text mode) where it was.
+ * Everything inside <Puck>: the pointer menu, the status chip, the edit dot and the canvas. The chrome sits outside the
+ * iframe; its wrapper cancels mousedown, so a press on a control leaves the canvas selection (and text mode) where it was.
  */
 /** The image-mode control that asks for each field, by its text. */
 const OPENERS = { replace: "Replace image", alt: "Alt text", caption: "Caption" } as const;
 
-export function Chrome({ canvas, status, publishing, canPublish, onPublish, onRetry, onExit, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, layer }: Props) {
+const EDITABLE = '[contenteditable]:not([contenteditable="false"])';
+/** The menu's height with its gap and the room it keeps from the window's edge. */
+const MENU_ROOM = 64;
+const CHROME = ".editor-pointer, .editor-chip-wrap";
+
+/** The canvas iframe's own offset in the window, or none when the canvas is this page (walks). */
+function offsetOf(canvas: Document) {
+  const host = canvas.defaultView?.frameElement as HTMLElement | null | undefined;
+  const box = host?.getBoundingClientRect();
+  return { host: host ?? null, left: box ? box.left + host!.clientLeft : 0, top: box ? box.top + host!.clientTop : 0 };
+}
+
+/**
+ * The edit dot on the mouse, and the dashed outline on what a click would grab: the title on the header wall, a field
+ * that takes text, or else the block. Its own component, so a pointer move redraws the dot and nothing else.
+ */
+function Pointer({ canvas }: { canvas: Document | undefined }) {
+  const [point, setPoint] = useState<Point | null>(null);
+  useEffect(() => {
+    if (!canvas) return;
+    const root = canvas.documentElement;
+    root.setAttribute("data-edit-canvas", "");
+    let hovered: Element | null = null;
+    const mark = (next: Element | null) => {
+      if (next === hovered) return;
+      hovered?.removeAttribute("data-edit-hover");
+      next?.setAttribute("data-edit-hover", "");
+      hovered = next;
+    };
+    const move = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      // The chrome, in this document only when walks turn the iframe off, keeps the real cursor.
+      if (target?.closest?.(CHROME)) return leave();
+      setPoint(pointFromEvent(event, offsetOf(canvas).host));
+      const grab = target?.closest?.(".case-header h1") ?? target?.closest?.(EDITABLE) ?? target?.closest?.(".editor-block") ?? null;
+      mark(grab === canvas.activeElement ? null : grab);
+    };
+    const leave = () => {
+      setPoint(null);
+      mark(null);
+    };
+    canvas.addEventListener("pointermove", move);
+    root.addEventListener("pointerleave", leave);
+    return () => {
+      canvas.removeEventListener("pointermove", move);
+      root.removeEventListener("pointerleave", leave);
+      root.removeAttribute("data-edit-canvas");
+      mark(null);
+    };
+  }, [canvas]);
+  return <PointerDot point={point} />;
+}
+
+export function Chrome({ canvas, status, publishing, canPublish, onPublish, onRetry, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, layer }: Props) {
   const { appState, dispatch, history, selectedItem, getSelectorForId } = usePuck();
   const caret = useCaretField(canvas);
   // Focus in the bar (Tab from a field, or the link layer) keeps the field it came from: the marks stay reachable.
@@ -103,8 +156,8 @@ export function Chrome({ canvas, status, publishing, canPublish, onPublish, onRe
     const name = opener.current;
     putAway();
     requestAnimationFrame(() => {
-      const controls = [...document.querySelectorAll<HTMLElement>(".editor-bar button")];
-      const back = name ? controls.find((control) => control.textContent === name) : document.querySelector<HTMLElement>(".editor-bar [aria-haspopup=menu]");
+      const controls = [...document.querySelectorAll<HTMLElement>(`:is(${CHROME}) button`)];
+      const back = name ? controls.find((control) => control.textContent === name) : document.querySelector<HTMLElement>(".editor-chip-wrap [aria-haspopup=menu]");
       back?.focus();
     });
   };
@@ -123,11 +176,47 @@ export function Chrome({ canvas, status, publishing, canPublish, onPublish, onRe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings, shown]);
 
-  const typing = field !== null || link !== null;
-  const mode: BarMode = typing ? "text" : selector ? (selectedItem?.type === "Image" ? "image" : "block") : headerSelected ? "block" : "page";
-  const image = selector && selectedItem?.type === "Image" ? (selectedItem.props as BlockProps<"Image">) : null;
-  // Marks only in rich text. A plain inline field (a title) gets none.
+  // Marks only in rich text. A plain inline field (a title) has none, so its block's tools stay up while it is typed in.
   const editor = fieldEditor ?? link?.editor ?? null;
+  const typing = editor !== null;
+  const mode: ElementMode | null = typing ? "text" : selector ? (selectedItem?.type === "Image" ? "image" : "block") : headerSelected || field ? "block" : null;
+  const image = selector && selectedItem?.type === "Image" ? (selectedItem.props as BlockProps<"Image">) : null;
+  // The menu keeps its last tools while it folds.
+  const [kept, setKept] = useState<ElementMode>("block");
+  if (mode && mode !== kept) setKept(mode);
+  // Anton has one weight: where the caret's text is set in it, Bold stays in place and does nothing.
+  const caretIn = typing && canvas ? canvas.getSelection()?.anchorNode : null;
+  const caretElement = caretIn?.nodeType === 1 ? (caretIn as Element) : caretIn?.parentElement;
+  const slab = !!caretElement && /anton/i.test(canvas!.defaultView!.getComputedStyle(caretElement).fontFamily);
+
+  // The selected element's box in the window, read once a frame while it is selected: the field typed in, or else the
+  // block's frame, which holds the whole block (caption and attribution too). A new box only when it moved.
+  const [anchor, setAnchor] = useState<Box | null>(null);
+  const textField = field ?? (typing ? (link?.editor.view.dom ?? null) : null);
+  useEffect(() => {
+    if (!mode || !canvas) return;
+    let frame = 0;
+    const measure = () => {
+      const element = textField ?? canvas.querySelector(".editor-frame");
+      if (element) {
+        const box = element.getBoundingClientRect();
+        const { left, top } = offsetOf(canvas);
+        let [from, to] = [box.top + top, box.bottom + top];
+        // An element with no room for the menu under it or over it (a tall header, a full image): the menu keeps to the
+        // part in view, over the element's foot, where the kit alone would follow the box out of the window.
+        const [roof, floor] = [Math.max(0, top), window.innerHeight];
+        if (from < floor && to > roof && to + MENU_ROOM > floor && from - MENU_ROOM < roof) {
+          to = floor - MENU_ROOM;
+          from = Math.min(Math.max(from, roof), to);
+        }
+        const next = { top: from, left: box.left + left, width: box.width, height: to - from };
+        setAnchor((last) => (last && last.top === next.top && last.left === next.left && last.width === next.width && last.height === next.height ? last : next));
+      }
+      frame = requestAnimationFrame(measure);
+    };
+    frame = requestAnimationFrame(measure);
+    return () => cancelAnimationFrame(frame);
+  }, [mode, canvas, textField, chosen, headerSelected]);
 
   /** As Puck's own canvas does it: a deselect is not a step in history. */
   const deselect = () => {
@@ -146,6 +235,34 @@ export function Chrome({ canvas, status, publishing, canPublish, onPublish, onRe
     canvas?.getSelection()?.removeAllRanges();
   };
 
+  // A press that is on no element, or Esc on the menu with no layer open: everything is let go and the menu folds. Edits
+  // are kept. Focus that was on the menu goes back to the element, which the kit can't reach inside the canvas.
+  const pressed = useRef<Element | null>(null);
+  useEffect(() => {
+    const note = (event: PointerEvent) => void (pressed.current = event.target as Element);
+    document.addEventListener("pointerdown", note, true);
+    return () => document.removeEventListener("pointerdown", note, true);
+  }, []);
+  const fold = () => {
+    const onMenu = !!document.activeElement?.closest(".editor-pointer");
+    // With the iframe off (walks) the canvas is this page, and a press on it is the canvas's own to answer.
+    if (!onMenu && canvas === document && pressed.current?.closest("main")) return;
+    const stop = canvas?.querySelector(".editor-frame")?.parentElement?.querySelector<HTMLElement>(":scope > .editor-pick");
+    if (field || link) leaveText();
+    deselect();
+    if (onMenu) requestAnimationFrame(() => stop?.focus());
+  };
+
+  // The page menu is the page's: an element chosen shuts it.
+  const chose = mode !== null;
+  useEffect(() => {
+    if (chose && pageOpen) onPage();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chose]);
+
+  // The page tools above the status chip. They stay as they are while elements come and go.
+  const [toolsOpen, setToolsOpen] = useState(false);
+
   const onAction = (action: BarAction) => {
     if (action === "phone" || action === "tablet" || action === "desktop") {
       const current = { width: VIEWPORTS[action], height: "auto" as const };
@@ -163,7 +280,7 @@ export function Chrome({ canvas, status, publishing, canPublish, onPublish, onRe
     if (action === "page") return onPage();
     if (action === "picker") return onPicker(null);
     // Settings for the header (the study's); a block's own come next.
-    if (action === "settings") return shown ? closeSettings() : (headerSelected || selector) && openSettings(undefined);
+    if (action === "settings") return shown ? closeSettings() : (headerSelected || selector || field?.closest(".case-header")) && openSettings(undefined);
     // Image mode's Replace image, Alt text and Caption: the block's popover, at that field.
     if (action === "replace") chooser.current?.click();
     if (action === "replace" || action === "alt" || action === "caption") return openSettings(action);
@@ -190,7 +307,7 @@ export function Chrome({ canvas, status, publishing, canPublish, onPublish, onRe
   };
 
   // The one open layer, as the canvas's frames see it: the page menu (in page mode only, as the bar shows it) or a picker.
-  const menuOpen = mode === "page" && pageOpen;
+  const menuOpen = pageOpen;
   // A picker whose block is gone (deleted, undone) draws nothing and is no layer. "header" is the header's line.
   const blocks = appState.data.content;
   const pickerOpen = picker === "header" || (picker !== null && blocks.some((block) => block.props.id === picker));
@@ -208,30 +325,30 @@ export function Chrome({ canvas, status, publishing, canPublish, onPublish, onRe
     <div onKeyDown={(event) => void (open.open && onEscape(open.close)(event))}>
       <div
         onMouseDown={(event) => event.preventDefault()}
+        // Layer first: Esc on the chip or its page tools closes the study's settings hung above them, not the tools.
+        onKeyDownCapture={(event) => {
+          const on = event.target as Element;
+          if (event.key !== "Escape" || !shown || mode || !on.closest(".editor-chip-wrap") || on.closest(".editor-layer")) return;
+          event.stopPropagation();
+          closeSettings();
+        }}
         onFocus={() => setBarFocused(true)}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setBarFocused(false);
         }}
       >
-        <FloatingBar
-          mode={mode}
+        <PointerMenu
+          mode={mode ?? kept}
+          anchor={mode ? anchor : null}
+          onOutside={fold}
           onAction={onAction}
-          onDone={mode === "text" ? leaveText : deselect}
-          onExit={onExit}
-          status={status}
-          publishing={publishing}
-          canPublish={canPublish}
+          settingsOpen={shown && mode !== null}
           size={image ? presetOf(image.size, image.placement) : ""}
-          device={deviceOf(width)}
-          canUndo={history.hasPast}
-          canRedo={history.hasFuture}
           marks={editor ? RICH_MARKS : []}
           activeMarks={editor ? activeMarks(editor) : []}
           canMoveUp={(selector?.index ?? 0) > 0}
           canMoveDown={selector !== undefined && selector.index < last}
-          pageOpen={menuOpen}
-          pickerOpen={pickerOpen}
-          settingsOpen={shown}
+          disabled={slab ? ["bold"] : []}
         >
           {link ? (
             <LinkLayer
@@ -249,12 +366,24 @@ export function Chrome({ canvas, status, publishing, canPublish, onPublish, onRe
             />
           ) : shown && chosen ? (
             <BlockSettings key={chosen} asked={asked.field} n={asked.n} picked={picked?.block === chosen ? picked : undefined} onClose={closeSettings} />
-          ) : shown ? (
+          ) : shown && mode ? (
             <StudySettings slug={slug} onClose={closeSettings} />
-          ) : (
-            layer(mode === "page", String(appState.data.root.props?.title ?? ""))
-          )}
-        </FloatingBar>
+          ) : null}
+        </PointerMenu>
+        <StatusChip
+          status={status}
+          publishing={publishing}
+          canPublish={canPublish}
+          canUndo={history.hasPast}
+          canRedo={history.hasFuture}
+          device={deviceOf(width)}
+          toolsOpen={toolsOpen}
+          pageOpen={menuOpen}
+          onAction={(action) => (action === "tools" ? setToolsOpen((open) => !open) : onAction(action))}
+        >
+          {/* The study's settings, opened from the page menu with nothing selected, hang here too. */}
+          {shown && !mode ? <StudySettings slug={slug} onClose={closeSettings} /> : layer(String(appState.data.root.props?.title ?? ""))}
+        </StatusChip>
         <input
           ref={chooser}
           type="file"
@@ -267,6 +396,7 @@ export function Chrome({ canvas, status, publishing, canPublish, onPublish, onRe
           }}
         />
       </div>
+      <Pointer canvas={canvas} />
       {/* Puck's own canvas applies the viewport; composed, the preview takes the width from here. */}
       <div style={{ width, maxWidth: "100%", marginInline: "auto", height: "100dvh" }}>
         <OpenLayer value={open}>

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
+import { fold, menu, pageTools, status } from "./chrome";
 
 /** Block settings in the kit's popover, on a throwaway made with the New button and deleted at the end. */
 const TITLE = `E2E block settings ${crypto.randomUUID().slice(0, 8)}`;
@@ -7,10 +8,9 @@ const SLUG = `e2e-block-settings-${TITLE.split(" ").at(-1)}`;
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
-const bar = (page: Page) => page.locator(".editor-bar");
+const bar = menu;
 const canvas = (page: Page) => page.frameLocator("iframe");
 const blocks = (page: Page) => canvas(page).locator("[data-puck-dropzone] .editor-block");
-const status = (page: Page) => page.locator(".editor-bar .editor-save");
 const popover = (page: Page, name: string) => page.getByRole("dialog", { name: `${name} block · Settings` });
 
 /** Adds a block of this type under the last one; it comes in selected. */
@@ -25,8 +25,8 @@ async function saved(page: Page) {
   await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
 }
 async function toPage(page: Page) {
-  await bar(page).getByRole("button", { name: "Done" }).click();
-  await expect(bar(page)).toHaveAttribute("aria-label", "Page tools");
+  await fold(page);
+  await expect(menu(page)).toHaveCount(0);
 }
 
 test("block settings: Video link fills from Vimeo, Image alt and caption from image mode, Metrics method; all saved", async ({ page }) => {
@@ -100,8 +100,8 @@ test("block settings: Video link fills from Vimeo, Image alt and caption from im
   await expect(video).toBeFocused();
   await bar(page).getByRole("button", { name: "Settings" }).click();
   await expect(popover(page, "Video")).toBeVisible();
-  await bar(page).getByRole("button", { name: "Done" }).click();
-  await expect(bar(page)).toHaveAttribute("aria-label", "Page tools");
+  await fold(page);
+  await expect(menu(page)).toHaveCount(0);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   // Metrics: the method footnote.
@@ -148,7 +148,7 @@ test("block settings: Video link fills from Vimeo, Image alt and caption from im
   await expect(canvas(page).getByText("Counted by hand")).toHaveCount(0);
 
   // Gone again: delete the throwaway.
-  await bar(page).getByRole("button", { name: "Page" }).click();
+  await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
   await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Delete case study…" }).click();
   await page.getByRole("button", { name: "Delete case study" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });

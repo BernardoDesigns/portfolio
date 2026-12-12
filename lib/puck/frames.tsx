@@ -115,7 +115,7 @@ function HeaderFrame({ children }: { children: ReactNode }) {
     // With the iframe off (walks) the canvas is this page: the bar and its layers aren't "elsewhere".
     const away = (event: PointerEvent) => {
       const target = event.target as Element;
-      if (!wrap.current?.contains(target) && !target.closest?.(".editor-bar-wrap")) select(false);
+      if (!wrap.current?.contains(target) && !target.closest?.(".editor-pointer, .editor-chip-wrap")) select(false);
     };
     doc?.addEventListener("pointerdown", away);
     return () => doc?.removeEventListener("pointerdown", away);

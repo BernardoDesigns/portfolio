@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
+import { fold, menu, pageTools, status } from "./chrome";
 
 /** An Image's link (docs/specs/image-link.md), on a throwaway made with the New button and deleted at the end. */
 const TITLE = `E2E image link ${crypto.randomUUID().slice(0, 8)}`;
@@ -7,9 +8,8 @@ const SLUG = `e2e-image-link-${TITLE.split(" ").at(-1)}`;
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
-const bar = (page: Page) => page.locator(".editor-bar");
+const bar = menu;
 const canvas = (page: Page) => page.frameLocator("iframe");
-const status = (page: Page) => page.locator(".editor-bar .editor-save");
 const popover = (page: Page) => page.getByRole("dialog", { name: "Image block · Settings" });
 const link = (page: Page) => popover(page).getByLabel("Link");
 const refusal = (page: Page) => popover(page).getByRole("alert");
@@ -25,9 +25,8 @@ async function saved(page: Page) {
 }
 async function toPage(page: Page) {
   if (await popover(page).isVisible()) await page.keyboard.press("Escape");
-  const done = bar(page).getByRole("button", { name: "Done" });
-  if (await done.isVisible()) await done.click();
-  await expect(bar(page)).toHaveAttribute("aria-label", "Page tools");
+  await fold(page);
+  await expect(menu(page)).toHaveCount(0);
 }
 /** The image's popover, from image mode's Caption. */
 async function openImage(page: Page) {
@@ -94,7 +93,7 @@ test("image link: a bad address is refused in words and never stored; a good one
 
   // Gone again: delete the throwaway.
   await toPage(page);
-  await bar(page).getByRole("button", { name: "Page" }).click();
+  await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
   await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Delete case study…" }).click();
   await page.getByRole("button", { name: "Delete case study" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });

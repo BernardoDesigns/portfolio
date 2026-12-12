@@ -201,17 +201,18 @@ export function EditorLayer({ status, publish, build, discard, unreadable, liveU
  * for a moment.
  */
 function Menu({ title, drafted, on }: Pick<LayerProps, "title" | "drafted" | "on">) {
-  const wrap = useRef<HTMLDivElement>(null);
-  return (
-    <div
-      ref={wrap}
-      onBlur={() =>
-        setTimeout(() => {
-          if (wrap.current && !wrap.current.contains(document.activeElement)) on.closeMenu();
-        })
-      }
-    >
-      <PageMenu title={title} onAction={on.item} onDelete={() => on.deleteStudy()} onDiscard={on.discard} canDiscard={drafted} onClose={on.closeMenu} />
-    </div>
-  );
+  // Focus leaving the menu closes it. Listened for on the document, not on a wrapper: the menu has to be the chip's own
+  // child to stack above it.
+  const close = on.closeMenu;
+  useEffect(() => {
+    const left = (event: FocusEvent) => {
+      if (!(event.target as Element).closest?.(".editor-menu")) return;
+      setTimeout(() => {
+        if (!document.activeElement?.closest(".editor-menu")) close();
+      });
+    };
+    document.addEventListener("focusout", left);
+    return () => document.removeEventListener("focusout", left);
+  }, [close]);
+  return <PageMenu title={title} onAction={on.item} onDelete={() => on.deleteStudy()} onDiscard={on.discard} canDiscard={drafted} onClose={on.closeMenu} />;
 }

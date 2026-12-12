@@ -13,7 +13,7 @@ const EDITABLE = '[contenteditable]:not([contenteditable="false"])';
 const elementOf = (node: Node | null | undefined) => (node?.nodeType === Node.ELEMENT_NODE ? (node as Element) : node?.parentElement);
 
 /** Inside the bar or its layer: only ever true when walks put the canvas in the bar's own document. */
-const onBar = (target: EventTarget | null) => !!elementOf(target as Node | null)?.closest(".editor-bar-wrap");
+const onBar = (target: EventTarget | null) => !!elementOf(target as Node | null)?.closest(".editor-pointer, .editor-chip-wrap");
 
 /**
  * The field typed on the canvas (inline text or rich text) that holds the caret, or null; and the last such field,
