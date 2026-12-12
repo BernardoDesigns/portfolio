@@ -39,6 +39,9 @@ const ROOT_ZONE = "root:default-zone";
  * Everything inside <Puck>: the one bar and the canvas. The bar sits outside the iframe; its wrapper cancels mousedown,
  * so a press on a control leaves the canvas selection (and with it text mode) where it was.
  */
+/** The image-mode control that asks for each field, by its text. */
+const OPENERS = { replace: "Replace image", alt: "Alt text", caption: "Caption" } as const;
+
 export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, layer }: Props) {
   const { appState, dispatch, history, selectedItem, getSelectorForId } = usePuck();
   const caret = useCaretField(canvas);
@@ -78,9 +81,13 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
   const opener = useRef<string | null>(null);
   const openSettings = (field: FieldAsked) => {
     setAsked(({ n }) => ({ field, n: n + 1 }));
-    opener.current = field === "alt" ? "Alt text" : field === "caption" ? "Caption" : "Settings";
+    opener.current = field ? OPENERS[field] : "Settings";
     onSettings(subject);
   };
+  // Replace image's file chooser opens in the press itself (a browser may refuse one opened later). The file goes to
+  // the popover's image field, which uploads it as if picked there.
+  const chooser = useRef<HTMLInputElement>(null);
+  const [picked, setPicked] = useState<{ file: File; n: number; block?: string }>();
   const putAway = () => {
     opener.current = null;
     onSettings(null);
@@ -151,8 +158,9 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
     if (action === "picker") return onPicker(null);
     // Settings for the header (the study's); a block's own come next.
     if (action === "settings") return shown ? closeSettings() : (headerSelected || selector) && openSettings(undefined);
-    // Image mode's Alt text and Caption: the block's popover, at that field.
-    if (action === "alt" || action === "caption") return openSettings(action);
+    // Image mode's Replace image, Alt text and Caption: the block's popover, at that field.
+    if (action === "replace") chooser.current?.click();
+    if (action === "replace" || action === "alt" || action === "caption") return openSettings(action);
     if (editor && (RICH_MARKS as string[]).includes(action)) {
       if (action !== "link") return applyMark(editor, action as Exclude<Mark, "link">);
       // In a link, Link opens its address to edit or remove; elsewhere it asks for a new one.
@@ -168,7 +176,7 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
     }
     if (action === "duplicate") dispatch({ type: "duplicate", sourceIndex: index, sourceZone: zone });
     if (action === "delete") dispatch({ type: "remove", index, zone });
-    // Replace and the size presets come in the next slice: a press does nothing yet.
+    // The size presets (resize) aren't wired: a press does nothing yet.
   };
 
   // The one open layer, as the canvas's frames see it: the page menu (in page mode only, as the bar shows it) or a picker.
@@ -227,13 +235,24 @@ export function Chrome({ canvas, status, publishing, onPublish, onRetry, onExit,
               }}
             />
           ) : shown && chosen ? (
-            <BlockSettings key={chosen} asked={asked.field} n={asked.n} onClose={closeSettings} />
+            <BlockSettings key={chosen} asked={asked.field} n={asked.n} picked={picked?.block === chosen ? picked : undefined} onClose={closeSettings} />
           ) : shown ? (
             <StudySettings slug={slug} onClose={closeSettings} />
           ) : (
             layer(mode === "page", String(appState.data.root.props?.title ?? ""))
           )}
         </FloatingBar>
+        <input
+          ref={chooser}
+          type="file"
+          hidden
+          accept="image/jpeg,image/png,image/webp,image/avif"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = ""; // the same file again still counts
+            if (file) setPicked((last) => ({ file, n: (last?.n ?? 0) + 1, block: chosen }));
+          }}
+        />
       </div>
       {/* Puck's own canvas applies the viewport; composed, the preview takes the width from here. */}
       <div style={{ width, maxWidth: "100%", marginInline: "auto", height: "100dvh" }}>

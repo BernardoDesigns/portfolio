@@ -6,8 +6,8 @@ import { MAX_UPLOAD_BYTES, tooBigMessage } from "../media/limits";
 import type { editorConfig } from "./config";
 
 /**
- * Upload controls for the editor's side panel. Bare HTML: the site lane styles them. Only editor.tsx imports this
- * file, so none of it reaches the public pages.
+ * Upload controls, in the settings popovers. Bare HTML: the site lane styles them. Only the editor's mount (editor.tsx,
+ * settings.tsx) imports this file, so none of it reaches the public pages.
  */
 type ImageRef = BlockProps<"Image">["image"];
 const EMPTY: ImageRef = { src: "", alt: "", width: 1, height: 1 };
@@ -31,9 +31,11 @@ async function upload(slug: string, file: File): Promise<{ src: string; width: n
   return "The upload didn't go through. Check you're signed in, then try again.";
 }
 
-type PickerProps = { value?: ImageRef; onChange: (next: ImageRef) => void; field?: { label?: string } };
+/** A file chosen elsewhere (the bar's Replace image), numbered so the same file chosen twice counts twice. */
+export type Picked = { file: File; n: number };
+type PickerProps = { value?: ImageRef; onChange: (next: ImageRef) => void; field?: { label?: string }; picked?: Picked };
 
-function ImagePicker({ value, onChange, field }: PickerProps) {
+export function ImagePicker({ value, onChange, field, picked }: PickerProps) {
   const label = field?.label ?? "Image";
   const slug = useContext(MediaSlug);
   const id = useId();
@@ -45,6 +47,15 @@ function ImagePicker({ value, onChange, field }: PickerProps) {
   const picks = useRef(0);
   useEffect(() => void (latest.current = { image, onChange }));
   useEffect(() => () => void picks.current++, []);
+  // Uploaded as if picked here (after this render, so its note isn't set mid-effect). Only one chosen while this field
+  // is up: a file from before it opened was already handled.
+  const seen = useRef(picked?.n);
+  useEffect(() => {
+    if (!picked || picked.n === seen.current) return;
+    seen.current = picked.n;
+    queueMicrotask(() => void pick(picked.file));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [picked?.n]);
 
   async function pick(file: File | undefined) {
     if (!file) return;
@@ -62,6 +73,7 @@ function ImagePicker({ value, onChange, field }: PickerProps) {
       <label htmlFor={`${id}-file`}>{label}</label>{" "}
       <input
         id={`${id}-file`}
+        data-field="replace"
         type="file"
         accept="image/jpeg,image/png,image/webp,image/avif"
         onChange={(e) => {
@@ -73,6 +85,7 @@ function ImagePicker({ value, onChange, field }: PickerProps) {
       <label htmlFor={`${id}-alt`}>Alt text</label>{" "}
       <input
         id={`${id}-alt`}
+        data-field="alt"
         type="text"
         value={image.alt}
         aria-required="true"
@@ -87,7 +100,7 @@ function ImagePicker({ value, onChange, field }: PickerProps) {
 let lastId = 0;
 const newId = () => ++lastId;
 
-function GalleryPicker({ value = [], onChange }: { value?: ImageRef[]; onChange: (next: ImageRef[]) => void }) {
+export function GalleryPicker({ value = [], onChange }: { value?: ImageRef[]; onChange: (next: ImageRef[]) => void }) {
   // Each slot keeps its own id, so a picker (its note, focus, an upload in flight) stays with its image: an upload
   // doesn't remount it, and removing one doesn't hand its picker to the next.
   const [ids, setIds] = useState(() => value.map(newId));

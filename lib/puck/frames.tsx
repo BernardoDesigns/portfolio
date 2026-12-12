@@ -6,6 +6,7 @@ import { AddBlockLine } from "../../components/editor/AddBlockLine";
 import { BlockFrame } from "../../components/editor/BlockFrame";
 import { BlockPicker } from "../../components/editor/BlockPicker";
 import type { BlockType } from "../content/schema";
+import { archivoItalic } from "../../app/fonts/italic";
 import { EDITOR_MAIN, studyArticle, type editorConfig } from "./config";
 import { NEW_BLOCKS } from "./new-blocks";
 import { dropIndex } from "./reorder";
@@ -266,7 +267,7 @@ export function withFrames(config: EditorConfig): EditorConfig {
   const root = {
     ...config.root,
     render: (props: Parameters<RootRender>[0]) => (
-      <main className={EDITOR_MAIN}>{studyArticle(props, (header) => <HeaderFrame>{header}</HeaderFrame>)}</main>
+      <main className={`${EDITOR_MAIN} ${archivoItalic.variable}`}>{studyArticle(props, (header) => <HeaderFrame>{header}</HeaderFrame>)}</main>
     ),
   };
   return { ...config, root, components: components as unknown as EditorConfig["components"] };
