@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { Seams } from "@/components/Seams";
 
 const label = "font-mono text-[length:var(--type-mono-min)]";
 const title = "slab pt-2 font-display uppercase";
@@ -74,7 +75,10 @@ function TokensPage({ theme, grain }: { theme: string; grain: string }) {
         <h2 className={title} style={titleSize}>
           Seams
         </h2>
-        <div className="seam mt-4 h-32" />
+        {/* A translated box holds a fixed layer, so the sample draws the seam layer at the box's own size. */}
+        <div className="mt-4 h-32 translate-x-0">
+          <Seams />
+        </div>
       </section>
 
       <section className="mt-8">

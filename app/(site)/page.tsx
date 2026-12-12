@@ -1,3 +1,7 @@
 export default function Home() {
-  return <p>Portfolio, in progress.</p>;
+  return (
+    <main>
+      <p>Portfolio, in progress.</p>
+    </main>
+  );
 }

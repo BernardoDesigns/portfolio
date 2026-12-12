@@ -105,14 +105,39 @@ describe("tokens and theme", () => {
     expect(css).toMatch(/--type-sentence-min: 22px;[\s\S]*--type-sentence-max: 32px;/);
     expect(css).toMatch(/--type-body-min: 16px;[\s\S]*--type-body-max: 22px;/);
     expect(css).toMatch(/--type-mono-min: 12px;[\s\S]*--type-mono-max: 16px;/);
-    expect(css).toMatch(/\.seam\s*{[^}]*calc\(100% \/ var\(--seam-columns\)\) 100%, var\(--rule-divider\) 100%;/);
+    expect(css).toMatch(/--content-max: 1280px;\s*--gutter: clamp\(20px, 6vw, 96px\);/);
   });
 
-  it("closes the right edge with a 13th seam", () => {
-    const seam = css.match(/\.seam\s*{[^}]*}/)?.[0] ?? "";
-    expect(seam).toMatch(/linear-gradient\(var\(--color-seam\), var\(--color-seam\)\)/);
-    expect(seam).toMatch(/background-position: left top, right top;/);
-    expect(seam).toMatch(/background-repeat: repeat-x, no-repeat;/);
+  it("frames every public main and the case study's with one rule: 1280px of content, centered, inside the gutter", () => {
+    const frames = css.match(/^\.site > main,\n\.case-study {[^}]*}/gm) ?? [];
+    expect(frames).toHaveLength(1);
+    expect(squash(frames[0] ?? "")).toMatch(/box-sizing: content-box; max-width: var\(--content-max\); margin-inline: auto; padding-inline: var\(--gutter\);/);
+    // No other rule sets the frame's width or its room at the sides.
+    expect(css.match(/var\(--content-max\)/g)).toHaveLength(2);
+    expect(css.match(/padding-inline: var\(--gutter\)/g)).toHaveLength(1);
+    expect(read("app/(site)/layout.tsx")).toContain('<div className="site">{children}</div>');
+    expect(read("app/(site)/page.tsx")).toMatch(/<main>/);
+  });
+
+  it("draws the seams on one fixed viewport layer, a column apart from the content's left edge out to both window edges", () => {
+    const seams = squash(css.match(/^\.seams,\n\.seam::before {[^}]*}/m)?.[0] ?? "");
+    expect(seams).toMatch(/position: fixed; inset: 0; z-index: -1; pointer-events: none;/);
+    // One line every twelfth of the content width, in a gradient --seam-reach content widths wide.
+    expect(seams).toMatch(/var\(--color-seam\) 0 var\(--rule-divider\), transparent var\(--rule-divider\) calc\(100% \/ \(var\(--seam-columns\) \* var\(--seam-reach\)\)\)/);
+    expect(seams).toMatch(/background-size: calc\(min\(var\(--content-max\), 100% - 2 \* var\(--gutter\)\) \* var\(--seam-reach\)\) 100%;/);
+    // Centered like the content, so a line lands on the content's left edge. An odd reach would put one mid-column.
+    expect(seams).toMatch(/background-position: center top; background-repeat: no-repeat;/);
+    expect(Number(css.match(/--seam-reach: (\d+);/)?.[1]) % 2).toBe(1);
+    // Nothing paints seams as a box's own background any more: that stopped them at the content's edge.
+    expect(css).not.toMatch(/background-(?:clip|origin)/);
+  });
+
+  it("mounts the seam layer in the (site) layout, after the grain, and nowhere else in the app", () => {
+    const layout = read("app/(site)/layout.tsx");
+    expect(layout.indexOf("<Seams />")).toBeGreaterThan(layout.indexOf("<Grain />"));
+    expect(read("components/Seams.tsx")).toContain('<div className="seams" aria-hidden="true" />');
+    const mounts = ["app", "components"].flatMap(filesUnder).filter((f) => /\.tsx$/.test(f) && /<Seams \/>/.test(read(f)));
+    expect(mounts).toEqual(["app/(site)/layout.tsx"]);
   });
 
   it("sets slab headings on the Tokens page at 0.9, and the mast at 0.82", () => {

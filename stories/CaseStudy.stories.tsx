@@ -8,6 +8,7 @@ import { Image as ImageBlock } from "@/components/blocks/Image";
 import { Metrics } from "@/components/blocks/Metrics";
 import { Quote } from "@/components/blocks/Quote";
 import { RichText } from "@/components/blocks/RichText";
+import { Seams } from "@/components/Seams";
 import { SectionHeading } from "@/components/blocks/SectionHeading";
 import { Spacer } from "@/components/blocks/Spacer";
 import { Video } from "@/components/blocks/Video";
@@ -36,7 +37,9 @@ const { title, client, role, year, summary, cover } = sampleHeader;
 // The same frame the layout draws, around the same article the cms renders: the header, then every block.
 function CaseStudy({ stressed }: { stressed: boolean }) {
   return (
-    <main className={`seam case-study ${archivoItalic.variable}`}>
+    <>
+    <Seams />
+    <main className={`case-study ${archivoItalic.variable}`}>
       <article>
         <CaseStudyHeader
           title={stressed ? stress.title : title}
@@ -67,6 +70,7 @@ function CaseStudy({ stressed }: { stressed: boolean }) {
         <Spacer {...sampleSpacer} />
       </article>
     </main>
+    </>
   );
 }
 

@@ -58,32 +58,64 @@ const blocks: [string, ReturnType<typeof createElement>][] = [
 ];
 
 describe("page frame", () => {
-  it("renders one main with the seams around the children, and /work keeps its own single main", () => {
-    expect(render(createElement(CaseStudyLayout, null, "x"))).toBe('<main class="seam case-study archivo-italic">x</main>');
+  it("renders one main around the children, and /work keeps its own single main", () => {
+    expect(render(createElement(CaseStudyLayout, null, "x"))).toBe('<main class="case-study archivo-italic">x</main>');
     expect(read("app/(site)/work/page.tsx").match(/<main[ >]/g)).toHaveLength(1);
   });
 
-  it("pads the sides clamp(16px, 4vw, 48px), caps at 1440px with the padding, centers, and sets the block gap", () => {
+  it("lays the article out as the 12 columns, one gap between rows, each block alone in its row", () => {
     const frame = rule(".case-study");
     expect(frame).toMatch(/--block-gap: clamp\(40px, 5vw, 72px\);/);
-    expect(frame).toMatch(/max-width: 1440px; margin-inline: auto; padding-inline: clamp\(16px, 4vw, 48px\);/);
-    expect(frame).toMatch(/background-origin: content-box; background-clip: content-box;/);
-    expect(rule(".case-study article")).toMatch(/display: flex; flex-direction: column; gap: var\(--block-gap\);/);
-    // The frame is the only rule with side margins: no block sets its own.
-    expect(section.match(/margin-(?:left|right|inline)/g)).toHaveLength(1);
+    expect(frame).toMatch(/--col: calc\(100% \/ var\(--seam-columns\)\);/);
+    // The frame's width and side room are the shared rule's (tokens.test.ts), not this section's.
+    expect(section).not.toMatch(/max-width: \d+px|padding-inline: clamp/);
+    expect(rule(".case-study article")).toMatch(
+      /display: grid; grid-template-columns: repeat\(var\(--seam-columns\), minmax\(0, 1fr\)\); row-gap: var\(--block-gap\); align-items: start;/,
+    );
+    expect(rule(".case-study article > *")).toMatch(/grid-column: 1 \/ -1; min-width: 0;/);
+  });
+
+  it("keeps type on columns 2 to 9, a quote on 3 to 9 and a wide image on 1 to 10 from 700px, and everything on 1 to 12 under it", () => {
+    const from700 = squash(section.match(/@media \(min-width: 700px\) {\n  :is\(\.rich-text[\s\S]*?\n}\n/)?.[0] ?? "");
+    expect(from700).toContain(
+      ":is(.rich-text, .section-heading, .block-image-inline), .case-header > :not(h1, img) { margin-inline: var(--col) calc(var(--col) * 3); }",
+    );
+    // The wall keeps all 12 columns and its title type keeps 2 to 9.
+    expect(from700).toContain(".case-header h1 { padding-inline: var(--col) calc(var(--col) * 3); }");
+    expect(from700).toContain(".quote { margin-inline: calc(var(--col) * 2) calc(var(--col) * 3); }");
+    expect(from700).toContain(".block-image-wide { margin-right: calc(var(--col) * 2); }");
+    // No block is moved off the first column anywhere else, so under 700px all of them span 1 to 12.
+    const elsewhere = squash(section).replace(from700, "").replace(/\.editor-[^{]*{[^}]*}/g, "");
+    expect(elsewhere.match(/margin-(?:left|right|inline):[^;]*;/g)).toEqual(["margin-inline: 0;"]);
+  });
+
+  it("places a block that carries data-start and data-span on its own columns from 768px, and fills them", () => {
+    const from768 = squash(section.match(/@media \(min-width: 768px\) {\n  \/\* Keyed on data-start[\s\S]*?\n}\n/)?.[0] ?? "");
+    expect(from768).toContain(".case-study article > [data-start] { margin-inline: 0; max-width: none; }");
+    for (let n = 1; n <= 12; n++) {
+      expect(from768).toContain(`.case-study article > [data-start="${n}"] { grid-column-start: ${n}; }`);
+      expect(from768).toContain(`.case-study article > [data-span="${n}"] { grid-column-end: span ${n}; }`);
+    }
+    // The attributes are on the block's root, only when it has a placement.
+    const placement = { start: 3, span: 6 };
+    const at = 'data-start="3" data-span="6"';
+    expect(render(createElement(RichText, { doc, placement }))).toContain(`<div class="rich-text" ${at}>`);
+    expect(render(createElement(Image, { id: "i", image: img, size: "wide", placement }))).toContain(`<figure class="block-image block-image-wide" ${at}>`);
+    expect(render(createElement(Video, { videoId: "1", mode: "player", poster, placement }))).toContain(`<figure class="video" ${at}>`);
+    expect(render(createElement(LoopFigure, { videoId: "1", mode: "loop", poster, placement, reduced: true, started: false, state: { playing: false, pausedByPerson: false } }))).toContain(
+      `<figure class="video" ${at}>`,
+    );
+    for (const [name, node] of blocks) expect(render(node), name).not.toMatch(/data-(?:start|span)/);
   });
 });
 
 describe("image and gallery", () => {
-  it("picks a class from the size, and the class spans whole seam columns from the first seam", () => {
+  it("picks a class from the size, which sets the whole seam columns the figure keeps", () => {
     for (const size of ["inline", "wide", "full"] as const) {
       expect(render(createElement(Image, { id: "i", image: img, size }))).toContain(`class="block-image block-image-${size}"`);
     }
-    expect(rule(".block-image-inline")).toMatch(/max-width: var\(--reading-width\);/);
-    expect(rule(".block-image-wide")).toMatch(/max-width: calc\(100% \* var\(--wide-cols\) \/ 12\);/);
-    expect(section).toMatch(/@media \(min-width: 600px\) {\s*\.case-study {\s*--reading-cols: 8;\s*--wide-cols: 10;/);
-    expect(section).toMatch(/@media \(min-width: 1024px\) {\s*\.case-study {\s*--reading-cols: 7;/);
-    expect(rule(".case-study")).toMatch(/--reading-cols: 12; --wide-cols: 12;/);
+    // The columns are set with the other blocks' (page frame, above): no size carries a width of its own.
+    expect(section).not.toMatch(/\.block-image-(?:inline|wide|full)\s*{[^}]*max-width/);
   });
 
   it("scales images to their column with no crop, filter, blend, tint or opacity, bar the one centered crop of the after image", () => {
@@ -226,14 +258,13 @@ describe("reading text and headings", () => {
     expect(rule(".quote blockquote p,\n:is(.rich-text, .case-header) > blockquote p")).toMatch(/font-size: var\(--type-quote\); font-weight: 600;/);
   });
 
-  it("keeps the reading column to 12, 8 and 7 seam columns", () => {
-    expect(rule(".rich-text > :not(h2, h3),\n.case-header > :is(p, ul, ol, blockquote, h4)")).toMatch(/max-width: var\(--reading-width\);/);
-    expect(rule(".case-study")).toMatch(/--reading-width: calc\(100% \* var\(--reading-cols\) \/ 12\);/);
+  it("keeps a line of reading text to 30 type sizes inside its columns, and steps a quote in the text in one column", () => {
     // Text is never wider than 30 type sizes, which is about 75 characters of Archivo. Images keep the seams.
-    expect(rule(".rich-text > :is(p, ul, ol, blockquote),\n.case-header > :is(p, ul, ol, blockquote)")).toMatch(
-      /max-width: min\(var\(--reading-width\), calc\(var\(--type-reading\) \* 30\)\);/,
-    );
+    expect(rule(".rich-text > :is(p, ul, ol, blockquote),\n.case-header > :is(p, ul, ol, blockquote)")).toMatch(/max-width: calc\(var\(--type-reading\) \* 30\);/);
     expect(rule(".quote blockquote p,\n:is(.rich-text, .case-header) > blockquote p")).toMatch(/max-width: calc\(var\(--type-quote\) \* 30\);/);
+    expect(section).not.toMatch(/--reading-|--wide-cols/);
+    // One column: an eighth of a text block's 8 columns, a twelfth of the header's 12.
+    expect(section).toMatch(/@media \(min-width: 700px\) {\s*\.rich-text > blockquote {\s*padding-left: calc\(100% \/ 8\);\s*}\s*\.case-header > blockquote {\s*padding-left: var\(--col\);/);
   });
 
   it("sets strong to 600 and em to a real italic at the weight around it, links underlined 1px and 2px on hover, code never under 16px", () => {
@@ -326,8 +357,10 @@ describe("stories", () => {
     for (const file of ["SectionHeading", "RichText", "Image", "Gallery", "Quote", "Metrics", "DividerSpacer", "CaseStudyHeader", "Video", "BeforeAfter"]) {
       expect(read(`stories/${file}.stories.tsx`)).toContain("caseStudyFrame");
     }
-    const frame = "className={`seam case-study ${archivoItalic.variable}`}";
+    const frame = "className={`case-study ${archivoItalic.variable}`}";
     for (const file of ["stories/frame.tsx", "stories/CaseStudy.stories.tsx", "app/(site)/work/[slug]/layout.tsx"]) expect(read(file)).toContain(frame);
+    // The two story frames draw the seam layer the site layout draws on the public page.
+    for (const file of ["stories/frame.tsx", "stories/CaseStudy.stories.tsx"]) expect(read(file)).toContain("<Seams />");
     expect(read("stories/SlabHeading.stories.tsx")).toContain('variant: "section"');
   });
 
