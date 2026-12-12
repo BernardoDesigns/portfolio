@@ -23,7 +23,7 @@ Bernardo asked for it on Dec 12: "i want the clickable image functionality".
 The contract. Nothing here is built in the site lane by this PR.
 
 - **Prop:** `components/blocks/Image.tsx` receives `link?: string` along with its other props, since `lib/puck/config.tsx` passes Image every prop. If Image ever becomes a client component, say so: the cms then passes `link` by name, as it does for Video. Absent or `""` means draw today's `figure` with no link.
-- **Markup:** with a link, the image (the `BlockImg`) is wrapped in one `<a href={link}>`. The caption stays outside it, so the link's name is the image's alt text alone. If the alt is empty (a draft), the link has no name. Publish requires alt text, so that can only happen in a draft.
+- **Markup:** with a link, the image (the `BlockImg`) is wrapped in one `<a href={link}>`. The caption stays outside it, so the link's name is the image's alt text alone. If the alt is empty (a draft), the link is named by the caption, or failing that by "Open" and its host, path or address (built in `docs/specs/image-link-render.md`). Publish requires alt text, so that can only happen in a draft.
 - **Where it opens:**
   - A site path (starts with `/`) opens in the same tab.
   - An http(s) address opens in a new tab with `target="_blank" rel="noreferrer"`.
