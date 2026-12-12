@@ -70,6 +70,9 @@ test("image link: a bad address is refused in words and never stored; a good one
   await page.reload();
   await openImage(page);
   await expect(link(page)).toHaveValue("/work/elsewhere");
+  // On the canvas a linked image draws no anchor, so a click selects the block and follows nothing.
+  await expect(canvas(page).locator("figure.block-image img")).toHaveCount(1);
+  await expect(canvas(page).locator("figure.block-image a")).toHaveCount(0);
 
   // A bad address typed over a good link: refused, and the block keeps the link it had.
   await link(page).fill("//other.site/x");

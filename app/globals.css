@@ -692,6 +692,18 @@ main > ol > li > a > span:not([class])::before {
   height: auto;
 }
 
+/* A linked image: the anchor is a block the size of the image, so the focus ring sits around the picture and not a line box.
+   Under the pointer a 2px Ink outline lies flush on the outer edge, instant, drawn with outline so no box or seam moves.
+   A focused link keeps the global ring (2px off), so the two read as different things when both apply. */
+.block-image a {
+  display: block;
+}
+
+.block-image a:hover:not(:focus-visible) {
+  outline: var(--rule-outline) solid var(--fg);
+  outline-offset: 0;
+}
+
 /* Gallery: a gap between cells that is centered on the seam it crosses. Cells take half
    the gap off each inner edge, so the outer edges of a row stay on seams. */
 .gallery {
