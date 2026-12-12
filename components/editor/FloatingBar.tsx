@@ -96,7 +96,9 @@ type Props = {
   // pass the prop for as long as the layer is open, and close the layer when it gets that action. Focus goes back to the
   // control that opened the layer, by the layer's own return-focus. Only one layer is open at a time.
   // The parent also owns Esc from the canvas, where the bar cannot hear it: its `onDeselect` (BlockFrame) closes the open
-  // layer first and returns false, and one `onKeyDown` on its edit root sends Esc to the open layer from any other stop.
+  // layer first and returns false, and one `onKeyDown` on its edit root, made with the kit's `onEscape`, sends Esc to the
+  // open layer from any other stop. The parent closes the layer inside the Esc handler itself, never after an await or a
+  // transition: a parent that closes late loses the return of focus to the opener.
   // Whether the page menu under the Page button is open.
   pageOpen?: boolean;
   // Whether the settings popover under the bar is open.

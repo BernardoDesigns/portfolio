@@ -1,15 +1,19 @@
 import { useEffect, useState, type KeyboardEvent } from "react";
 
-// The mark that a close in progress comes from Esc. It lives for the one turn of the key's own handling: React finishes a
-// key's updates, and a layer's cleanup reads the mark, before the microtask that clears it. An Esc that closes nothing
-// (Done, Exit, a question going back to its menu) leaves no mark behind for a later close.
+// The mark that a close in progress comes from Esc. React flushes a discrete event's update, and the closing layer's
+// cleanup, in a microtask after the handler, so the mark clears on a timer at the end of the task, which is after that
+// flush. An Esc that closes nothing (Done, Exit, a question going back to its menu) leaves no mark for a later task.
+// A parent must therefore close the layer inside the Esc handler itself, never after an await or a transition:
+// a parent that closes late loses the return of focus.
 let escClosing = false;
-export function noteEscape() {
+function noteEscape() {
   escClosing = true;
-  queueMicrotask(() => (escClosing = false));
+  setTimeout(() => (escClosing = false), 0);
 }
 
-// Esc closes the top layer only: the key stops here, so a bar or layer under it never sees it.
+// Esc closes the top layer only: the key stops here, so a bar or layer under it never sees it, and it marks the close
+// as an Esc close for `useReturnFocus`. Every Esc handler that closes a layer goes through it, a parent's handler on the
+// edit root included, and `close` must close the layer synchronously.
 export const onEscape = (close: () => void) => (event: KeyboardEvent) => {
   if (event.key !== "Escape") return;
   event.stopPropagation();
@@ -46,7 +50,8 @@ export function trapTab(event: KeyboardEvent<HTMLElement>, selector = "button") 
 
 // A layer takes focus when it opens and gives it back to the control that was focused before it opened, but only when
 // focus was inside the layer or nowhere as it closed. If focus already sits on another control, it stays there.
-// The one exception is a close by Esc, which returns focus wherever it sits (criteria 7 and 53): onEscape marks it.
+// The one exception is a close by Esc, which returns focus wherever it sits (criteria 7 and 53): onEscape marks it, and
+// the layer must close inside that Esc handler (see the mark above).
 export function useReturnFocus() {
   const [opener] = useState(() => (typeof document === "undefined" ? null : document.activeElement));
   useEffect(

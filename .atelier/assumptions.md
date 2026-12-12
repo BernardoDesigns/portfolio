@@ -22,8 +22,8 @@
 - Verdict:
 
 ## A4
-- Choice: (pass 2, replaces the pass 1 document listeners, which are gone) `onEscape` in keys.ts calls `noteEscape()`, which sets a module-level mark and clears it in a microtask. `useReturnFocus`'s cleanup reads the mark and clears it, and returns focus to the opener if the mark is set or focus is nowhere (body). No document listener. The mark cannot go stale: React finishes an Esc's state updates and runs the layer's cleanup within the key event's own turn, before the microtask. An Esc that closes nothing (Done, Exit, a question going back to its menu) has its mark cleared by that microtask before any later close. Esc typed in a page text field outside the kit never sets it.
-- Why: criterion 60 now excepts an Esc close (criteria 7 and 53), and the kit specs rule out a global key listener. Tests: "return of focus" in tests/site/editor-kit.test.ts, plus the existing picker, popover and block frame Esc tests.
+- Choice: (pass 2, replaces the pass 1 document listeners, which are gone) `onEscape` in keys.ts calls a private `noteEscape()`, which sets a module-level mark and clears it on `setTimeout(0)` (pass 3: it was a microtask, and React's own flush of the discrete event runs in a microtask, so the cleanup read an already cleared mark outside act()). `useReturnFocus`'s cleanup reads the mark and clears it, and returns focus to the opener if the mark is set or focus is nowhere (body). No document listener. Why it cannot go stale: the timer fires at the end of the Esc's own task, after React's flush; an Esc that closes nothing (Done, Exit, a question going back to its menu) has its mark cleared before any later task, so a later pointer close is not affected. Esc typed in a page text field outside the kit never sets it. I checked the scheduling by test, not by reading React: with a real createRoot and no act(), the microtask version failed both no-act tests (menu closed, focus left on the bar control or canvas button), and the timer version passes them.
+- Why: criterion 60 now excepts an Esc close (criteria 7 and 53), and the kit specs rule out a global key listener. Tests: "return of focus on Esc, with no act()" and "return of focus" in tests/site/editor-kit.test.ts, plus the existing picker, popover and block frame Esc tests, and the whole-page Esc plays in the render plan.
 - Kind: unspecified
 - Where: components/editor/keys.ts
 - Verdict:
@@ -57,10 +57,17 @@
 - Verdict:
 
 ## A10
-- Choice: BlockFrame's own Esc handler calls `noteEscape()` (one import and one line) before `onDeselect`.
-- Why: that handler closes an open settings popover through the parent without going through `onEscape`, and the existing test needs focus to land on Settings. Without the mark it would not return.
+- Choice: BlockFrame's Esc handler now runs its deselect through the kit's `onEscape` (pass 3; in pass 2 it called an exported `noteEscape()`, which is now private again).
+- Why: that handler closes an open settings popover through the parent's `onDeselect`, and the existing test needs focus to land on Settings; `onEscape` marks it as an Esc close. `noteEscape` no longer needs exporting.
 - Kind: unspecified
 - Where: components/editor/BlockFrame.tsx
+- Verdict:
+
+## A11
+- Choice: a new duty for the parent (cms lane). Its Esc handler on the edit root is made with the kit's `onEscape`, and it closes the layer synchronously inside that handler, never after an await or a transition. Documented in keys.ts, FloatingBar's layer props and BlockFrame's `onDeselect`. The whole-page story's root handler now uses `onEscape` instead of a bare key check.
+- Why: the Esc mark is set only by `onEscape` and lives to the end of that task, so a bare handler or a late close loses the return of focus to the opener.
+- Kind: unspecified
+- Where: components/editor/keys.ts, components/editor/FloatingBar.tsx, components/editor/BlockFrame.tsx, stories/EditPage.stories.tsx
 - Verdict:
 
 ## A9

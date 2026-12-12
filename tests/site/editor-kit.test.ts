@@ -655,7 +655,7 @@ describe("return of focus", () => {
     const { get, shut, press, done } = mountLayer();
     get("field").focus();
     press("Escape");
-    await Promise.resolve();
+    await new Promise((resolve) => setTimeout(resolve, 10));
     get("other").focus();
     shut();
     expect(document.activeElement).toBe(get("other"));
@@ -668,11 +668,69 @@ describe("return of focus", () => {
     act(() => find("Delete case study…").click());
     press("Escape");
     expect(document.activeElement).toBe(find("Delete case study…"));
-    await Promise.resolve();
+    // A later task: the mark is gone by then.
+    await new Promise((resolve) => setTimeout(resolve, 10));
     get("other").focus();
     shut();
     expect(document.activeElement).toBe(get("other"));
     done();
+  });
+});
+
+// No act() and no harness flush: a real root, a real key event, and the tasks left to settle, as in a browser. React flushes
+// a discrete event's update and the layer's cleanup in a microtask after the handler, so the Esc mark has to outlive that.
+describe("return of focus on Esc, with no act()", () => {
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 30));
+  const flag = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+
+  async function run(tree: (close: () => void, open: boolean) => ReturnType<typeof createElement>, from: string) {
+    flag.IS_REACT_ACT_ENVIRONMENT = false;
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    function Host() {
+      const [open, setOpen] = useState(false);
+      return createElement("div", null, createElement("button", { id: "opener", type: "button", onClick: () => setOpen(true) }, "Opener"), tree(() => setOpen(false), open));
+    }
+    const box = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(box);
+    root.render(createElement(Host));
+    await settle();
+    const opener = box.querySelector<HTMLElement>("#opener")!;
+    opener.focus();
+    opener.click();
+    await settle();
+    expect(box.querySelector('[role="menu"]')).not.toBeNull();
+    box.querySelector<HTMLElement>(from)!.focus();
+    document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await settle();
+    const result = { menu: box.querySelector('[role="menu"]'), focus: document.activeElement, opener };
+    root.unmount();
+    box.remove();
+    vi.unstubAllGlobals();
+    flag.IS_REACT_ACT_ENVIRONMENT = true;
+    return result;
+  }
+
+  it("returns focus to the opener on Esc pressed on a bar control with the menu open", async () => {
+    const { menu, focus, opener } = await run(
+      (close, open) =>
+        createElement(FloatingBar, { mode: "page", pageOpen: open, onAction: (a: string) => a === "page" && close(), onDone: noop, onExit: noop },
+          open && createElement(PageMenu, { title: "Atlas", onAction: noop, onDelete: noop, onClose: close })),
+      '.editor-bar [aria-label="Undo"]',
+    );
+    expect(menu).toBeNull();
+    expect(focus).toBe(opener);
+  });
+
+  it("returns focus to the opener on Esc through a parent's root handler, from a canvas control", async () => {
+    const { menu, focus, opener } = await run(
+      (close, open) =>
+        createElement("div", { onKeyDown: (event: React.KeyboardEvent) => open && onEscape(close)(event) },
+          createElement("button", { id: "canvas", type: "button" }, "Canvas"),
+          open && createElement(PageMenu, { title: "Atlas", onAction: noop, onDelete: noop, onClose: close })),
+      "#canvas",
+    );
+    expect(menu).toBeNull();
+    expect(focus).toBe(opener);
   });
 });
 
