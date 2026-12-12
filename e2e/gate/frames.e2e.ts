@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
+import { fold, menu, pageTools } from "./chrome";
 
 /**
  * Kit B's frames on the real canvas, on a throwaway made with the New button and deleted at the end. Random per run,
@@ -10,16 +11,14 @@ const SLUG = `e2e-frames-${TITLE.split(" ").at(-1)}`;
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
-const bar = (page: Page) => page.locator(".editor-bar");
+const bar = menu;
 const canvas = (page: Page) => page.frameLocator("iframe");
 const frames = (page: Page) => canvas(page).locator("[data-puck-dropzone] .editor-block");
 /** The text of each block, in page order. */
 const order = (page: Page) => canvas(page).locator("[data-puck-dropzone] .editor-block .ProseMirror").allInnerTexts();
-/** Done steps back one mode at a time: text, then the block, then the page. */
+/** Lets go of the text and its block, so nothing is selected. */
 async function toPage(page: Page) {
-  const done = bar(page).getByRole("button", { name: "Done" });
-  for (let step = 0; step < 2 && (await done.isVisible()); step++) await done.click();
-  await expect(bar(page)).toHaveAttribute("aria-label", "Page tools");
+  await fold(page);
 }
 /** Selects the nth block from its frame's Tab stop. (A press on a text block lands in its text: that's text mode.) */
 async function select(page: Page, n: number) {
@@ -72,7 +71,7 @@ test("frames: select by keyboard, Esc, block mode, reorder by the handle's keys 
   await page.keyboard.press("Space");
   await expect(bar(page)).toHaveAttribute("aria-label", "Block tools");
   await page.keyboard.press("Escape");
-  await expect(bar(page)).toHaveAttribute("aria-label", "Page tools");
+  await expect(menu(page)).toHaveCount(0);
   await expect(first).toBeFocused();
 
   // The handle's keys: Down moves the block one place, through Puck's move (so Undo takes it back).
@@ -86,7 +85,7 @@ test("frames: select by keyboard, Esc, block mode, reorder by the handle's keys 
   await expect.poll(() => order(page)).toEqual(["Alpha", "Alpha Beta"]);
   // Esc on the handle deselects too.
   await page.keyboard.press("Escape");
-  await expect(bar(page)).toHaveAttribute("aria-label", "Page tools");
+  await expect(menu(page)).toHaveCount(0);
 
   // The bar's Move down: the selection goes with the block too.
   await select(page, 0);
@@ -111,10 +110,10 @@ test("frames: select by keyboard, Esc, block mode, reorder by the handle's keys 
 
   // A click on the canvas outside any block (the page's side margin, level with a block) still deselects.
   await page.mouse.click(10, second.y + 10);
-  await expect(bar(page)).toHaveAttribute("aria-label", "Page tools");
+  await expect(menu(page)).toHaveCount(0);
 
   // Gone again: delete the throwaway.
-  await bar(page).getByRole("button", { name: "Page" }).click();
+  await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
   await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Delete case study…" }).click();
   await page.getByRole("button", { name: "Delete case study" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });

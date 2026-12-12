@@ -1,27 +1,28 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
+import { fold, menu, pageTools } from "./chrome";
 
 // Not a slug the other files edit, and nothing here publishes: it only leaves a draft in the test drafts folder.
 const SLUG = "sample-field-notes";
 
-// The bar morph film the site kit owes: page mode, text mode and back, recorded on every run.
+// The film the site kit owes: the menu opening on text, folding, and the page tools, recorded on every run.
 test.use({ video: { mode: "on", size: { width: 1280, height: 800 } }, viewport: { width: 1280, height: 800 } });
 
-const bar = (page: Page) => page.locator(".editor-bar");
+const bar = menu;
 const canvas = (page: Page) => page.frameLocator("iframe");
 
-test("one bar: page mode → text mode with the field's marks → Done → block mode → undo, redo, devices", async ({ page }) => {
+test("pointer menu: folded → text tools with the field's marks → a press on the ground folds it → block tools → undo, redo, devices", async ({ page }) => {
   await page.goto(`/edit/sign-in?next=%2Fedit%2Fwork%2F${SLUG}`);
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL(`/edit/work/${SLUG}`, { timeout: 10_000 });
   await expect(canvas(page).locator("body")).not.toBeEmpty({ timeout: 20_000 });
 
-  // Page mode, and nothing of Puck's own chrome: no header, no sidebars, no per-block action bar.
-  await expect(bar(page)).toHaveAttribute("aria-label", "Page tools");
+  // Nothing selected, and nothing of Puck's own chrome: no header, no sidebars, no per-block action bar.
+  await expect(menu(page)).toHaveCount(0);
   await expect(page.locator("header").filter({ visible: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Toggle left sidebar" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Undo" })).toHaveAttribute("aria-disabled", "true");
+  await expect((await pageTools(page)).getByRole("button", { name: "Undo" })).toHaveAttribute("aria-disabled", "true");
   await page.waitForTimeout(600);
 
   // A caret in rich text: text mode with the schema's marks, pressed state from the editor.
@@ -71,14 +72,14 @@ test("one bar: page mode → text mode with the field's marks → Done → block
   await page.keyboard.press("Enter");
   await expect(summary.locator("em")).not.toHaveCount(0);
   await expect(bar(page).getByRole("button", { name: "Italic" })).toHaveAttribute("aria-pressed", "true");
-  // Esc in the field leaves text mode, as Done does.
+  // Esc in the field leaves text mode: the text tools go (its block's tools take over, or the menu folds).
   await summary.click();
   await page.keyboard.press("Escape");
-  await expect(bar(page)).not.toHaveAttribute("aria-label", "Text tools");
+  await expect(page.getByRole("group", { name: "Text tools" })).toHaveCount(0);
 
-  // A plain inline field (the title) is text mode with no marks.
+  // A plain inline field (the title) has no marks: the header's own tools stay up while it is typed in.
   await canvas(page).locator("header h1 [contenteditable]").click();
-  await expect(bar(page)).toHaveAttribute("aria-label", "Text tools");
+  await expect(bar(page)).toHaveAttribute("aria-label", "Block tools");
   await expect(bar(page).getByRole("button", { name: "Bold" })).toHaveCount(0);
   // One click is a live caret: what's typed lands in the field.
   await page.keyboard.press("End");
@@ -86,9 +87,8 @@ test("one bar: page mode → text mode with the field's marks → Done → block
   await expect(canvas(page).locator("header h1")).toContainText("!");
   await page.waitForTimeout(400);
 
-  // Done: back to page mode, and the edits are undoable.
-  await bar(page).getByRole("button", { name: "Done" }).click();
-  await expect(bar(page)).toHaveAttribute("aria-label", "Page tools");
+  // A press outside every element folds the menu, and the edits are undoable.
+  await fold(page);
   await page.waitForTimeout(600);
 
   // Block mode: duplicate, then undo and redo it through Puck's history.
@@ -98,24 +98,26 @@ test("one bar: page mode → text mode with the field's marks → Done → block
   await expect(bar(page)).toHaveAttribute("aria-label", /^(Block|Image) tools$/);
   await bar(page).getByRole("button", { name: "Duplicate" }).click();
   await expect(blocks).toHaveCount(before + 1);
-  await bar(page).getByRole("button", { name: "Done" }).click();
+  // A click that lands on the canvas's ground, on no block, folds it too.
+  await canvas(page).locator("main").dispatchEvent("click");
+  await expect(menu(page)).toHaveCount(0);
   // Puck records a history step 250ms after the change. An Undo inside that window undoes the step before, and the late
   // record then lands on top and wipes Redo: that was this test's flake (1 in 4). Wait the step out, as a person does.
   await page.waitForTimeout(400);
-  await page.getByRole("button", { name: "Undo" }).click();
+  await (await pageTools(page)).getByRole("button", { name: "Undo" }).click();
   await expect(blocks).toHaveCount(before);
-  // Each history step leaves the bar in page mode, so the next press finds Undo where it was.
-  await page.getByRole("button", { name: "Redo" }).click();
+  // Each history step leaves nothing selected and the page tools up, so the next press finds Undo where it was.
+  await (await pageTools(page)).getByRole("button", { name: "Redo" }).click();
   await expect(blocks).toHaveCount(before + 1);
-  await expect(bar(page)).toHaveAttribute("aria-label", "Page tools");
-  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(menu(page)).toHaveCount(0);
+  await (await pageTools(page)).getByRole("button", { name: "Undo" }).click();
   await expect(blocks).toHaveCount(before);
 
   // Devices set Puck's viewport: the canvas narrows to a phone and back.
-  await page.getByRole("button", { name: "Phone preview" }).click();
+  await (await pageTools(page)).getByRole("button", { name: "Phone preview" }).click();
   await expect.poll(() => page.locator("iframe").evaluate((f) => Math.round(f.getBoundingClientRect().width))).toBe(375);
   await page.waitForTimeout(600);
-  await page.getByRole("button", { name: "Desktop preview" }).click();
+  await (await pageTools(page)).getByRole("button", { name: "Desktop preview" }).click();
   await expect.poll(() => page.locator("iframe").evaluate((f) => Math.round(f.getBoundingClientRect().width))).toBe(1280);
   await page.waitForTimeout(600);
 });

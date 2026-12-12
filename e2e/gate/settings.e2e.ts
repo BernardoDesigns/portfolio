@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
+import { fold, menu, pageTools, status } from "./chrome";
 
 /** The study's settings and the header's frame, on a throwaway made with the New button and deleted at the end. */
 const TITLE = `E2E settings ${crypto.randomUUID().slice(0, 8)}`;
@@ -7,15 +8,14 @@ const SLUG = `e2e-settings-${TITLE.split(" ").at(-1)}`;
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
-const bar = (page: Page) => page.locator(".editor-bar");
+const bar = menu;
 const canvas = (page: Page) => page.frameLocator("iframe");
 const blocks = (page: Page) => canvas(page).locator("[data-puck-dropzone] .editor-block");
 const popover = (page: Page) => page.getByRole("dialog", { name: "Case study · Settings" });
-const status = (page: Page) => page.locator(".editor-bar .editor-save");
 const field = (page: Page, name: string) => popover(page).getByLabel(name, { exact: true });
 
 async function openFromMenu(page: Page) {
-  await bar(page).getByRole("button", { name: "Page" }).click();
+  await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
   await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: /^Settings/ }).click();
   await expect(popover(page)).toBeVisible();
 }
@@ -47,11 +47,11 @@ test("study settings from Page > Settings and the header's frame: saved, reloade
   // opened it is gone).
   await page.keyboard.press("Escape");
   await expect(popover(page)).toHaveCount(0);
-  await expect(bar(page)).toHaveAttribute("aria-label", "Page tools");
-  await expect(bar(page).getByRole("button", { name: "Page" })).toBeFocused();
+  await expect(menu(page)).toHaveCount(0);
+  await expect((await pageTools(page)).getByRole("button", { name: "Page" })).toBeFocused();
   // Esc from a bar control closes it too.
   await openFromMenu(page);
-  await bar(page).getByRole("button", { name: "Desktop preview" }).focus();
+  await (await pageTools(page)).getByRole("button", { name: "Desktop preview" }).focus();
   await page.keyboard.press("Escape");
   await expect(popover(page)).toHaveCount(0);
   await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
@@ -89,7 +89,7 @@ test("study settings from Page > Settings and the header's frame: saved, reloade
   await expect(bar(page)).toHaveAttribute("aria-label", "Block tools");
   await canvas(page).getByRole("button", { name: "Case study header", exact: true }).focus();
   await page.keyboard.press("Escape");
-  await expect(bar(page)).toHaveAttribute("aria-label", "Page tools");
+  await expect(menu(page)).toHaveCount(0);
 
   // Selecting a block lets the header go.
   await canvas(page).getByRole("button", { name: "Case study header", exact: true }).focus();
@@ -98,17 +98,17 @@ test("study settings from Page > Settings and the header's frame: saved, reloade
   await page.keyboard.press("Enter");
   await expect(canvas(page).getByText("Text selected")).toBeAttached();
   await expect(canvas(page).getByText("Case study header selected")).toHaveCount(0);
-  await bar(page).getByRole("button", { name: "Done" }).click();
+  await fold(page);
 
   // The header's add line puts a block first.
   await canvas(page).getByRole("button", { name: "Add block" }).first().click();
   await canvas(page).getByRole("dialog", { name: "Add block" }).getByRole("option", { name: "Quote" }).click();
   await expect(blocks(page)).toHaveCount(2);
   await expect(blocks(page).first().locator("blockquote")).toBeAttached();
-  await bar(page).getByRole("button", { name: "Done" }).click();
+  await fold(page);
 
   // Gone again: delete the throwaway.
-  await bar(page).getByRole("button", { name: "Page" }).click();
+  await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
   await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Delete case study…" }).click();
   await page.getByRole("button", { name: "Delete case study" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });

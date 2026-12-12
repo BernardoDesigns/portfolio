@@ -1,0 +1,22 @@
+import { expect, type Locator, type Page } from "@playwright/test";
+
+/** The open pointer menu's pill. Its aria-label names its tools: "Text tools", "Image tools" or "Block tools". Folded, there is none. */
+export const menu = (page: Page) => page.locator(".editor-pointer:not([data-folded]) .editor-bar");
+/** The status chip at the bottom right, with whatever hangs above it: the page tools, the page menu, a message. */
+export const chip = (page: Page) => page.locator(".editor-chip-wrap");
+/** The save status, in the chip's own words. */
+export const status = (page: Page) => page.locator(".editor-chip-words");
+
+/** The page tools (previews, undo, redo, Page, Publish), opened from the chip if they aren't up. */
+export async function pageTools(page: Page): Promise<Locator> {
+  const tools = chip(page).getByRole("group", { name: "Page tools" });
+  if (!(await tools.isVisible())) await chip(page).locator(".editor-chip > button").click();
+  await expect(tools).toBeVisible();
+  return tools;
+}
+
+/** Lets go of whatever is selected, as a press on the page outside every element does: the menu folds, edits are kept. */
+export async function fold(page: Page) {
+  if (await menu(page).count()) await page.evaluate(() => document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })));
+  await expect(menu(page)).toHaveCount(0);
+}

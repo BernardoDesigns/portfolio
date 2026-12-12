@@ -1,3 +1,4 @@
+import { chip, fold, menu, pageTools, status } from "./chrome";
 import { expect, test, type Page } from "@playwright/test";
 import { THROWAWAY, TEST_PASSWORD } from "./playwright.config";
 
@@ -22,18 +23,15 @@ async function retype(page: Page, from: string, to: string) {
 
 const heading = (page: Page, text: string) => page.frameLocator("iframe").locator("h2", { hasText: text });
 /** The bar's save status: Saved · draft, Saving, Unpublished changes, Live, Not saved. */
-const status = (page: Page) => page.locator(".editor-bar .editor-save");
-/** The status shows in page mode only. Done steps back one mode: text, then the block it's in, then the page. */
+/** Lets go of the text and its block, so nothing is selected. */
 async function toPage(page: Page) {
-  const done = page.locator(".editor-bar").getByRole("button", { name: "Done" });
-  for (let step = 0; step < 2 && (await done.isVisible()); step++) await done.click();
-  await expect(page.locator(".editor-bar")).toHaveAttribute("aria-label", "Page tools");
+  await fold(page);
 }
 async function saved(page: Page) {
   await toPage(page);
   await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
 }
-const publishButton = (page: Page) => page.locator(".editor-bar").getByRole("button", { name: /^Publish(ing)?$/ });
+const publishButton = (page: Page) => chip(page).getByRole("button", { name: /^Publish(ing)?$/ });
 /** The one layer under the bar. */
 const layer = (page: Page) => page.locator(".editor-layer");
 
@@ -41,9 +39,10 @@ test("type → autosave → reload → a second tab conflicts → preview shows 
   await signIn(page);
   await page.getByRole("listitem").filter({ hasText: SLUG }).getByRole("link").click();
   // Chromeless: the bar and the canvas, none of Puck's panels.
-  await expect(page.getByRole("group", { name: "Page tools" })).toBeVisible();
+  await pageTools(page);
   await expect(page.getByRole("button", { name: "Toggle left sidebar" })).toHaveCount(0);
   await expect(status(page)).toHaveText("Live");
+  await pageTools(page);
   await expect(publishButton(page)).toHaveAttribute("aria-disabled", "true");
 
   // The next/font classes reach the iframe's <html>, so the canvas has the site's fonts.
@@ -70,6 +69,7 @@ test("type → autosave → reload → a second tab conflicts → preview shows 
   await Promise.all([page.waitForResponse((r) => r.request().method() === "POST" && r.url().endsWith(`/edit/work/${SLUG}`)), page.keyboard.press("ControlOrMeta+S")]);
   await saved(page);
   // Publishing itself is the loop test's: here the draft has more to do.
+  await pageTools(page);
   await expect(publishButton(page)).not.toHaveAttribute("aria-disabled");
 
   await page.reload();
@@ -90,13 +90,13 @@ test("type → autosave → reload → a second tab conflicts → preview shows 
   await expect(status(page)).toHaveText("Not saved");
   await expect(layer(page)).toHaveText(/^The stored draft changed since this page opened.*Nothing was overwritten\./);
   // A plain retry can't pass a conflict, so Try again points at the choice.
-  await page.locator(".editor-bar").getByRole("button", { name: "Try again" }).click();
+  await (await pageTools(page)).getByRole("button", { name: "Try again" }).click();
   await expect(layer(page).getByRole("button", { name: "Keep mine" })).toBeFocused();
   await layer(page).getByRole("button", { name: "Load the newer draft" }).click();
   await expect(heading(page, "Saved by the other tab")).toBeVisible({ timeout: 20_000 });
 
   // Preview, from the Page button: the public page, in Draft Mode, shows the saved draft; one link leaves it.
-  await page.getByRole("button", { name: "Page" }).click();
+  await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
   const [preview] = await Promise.all([context.waitForEvent("page"), layer(page).getByRole("menuitem", { name: "Preview" }).click()]);
   // Preview opens its own tab and closes the menu; edit mode stays.
   await expect(layer(page)).toHaveCount(0);
@@ -109,13 +109,15 @@ test("type → autosave → reload → a second tab conflicts → preview shows 
   await preview.getByRole("link", { name: "Exit preview" }).click();
   await expect(preview.locator("h2", { hasText: PUBLISHED })).toBeVisible();
   await expect(preview.getByText("Draft preview.")).toHaveCount(0);
-  // The menu is the page's: selecting a block hides it, and Page closes it.
-  await page.getByRole("button", { name: "Page" }).click();
+  // The menu is the page's: selecting a block shuts it, and Page opens and closes it.
+  await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
   await expect(layer(page).getByRole("menuitem", { name: "Preview" })).toBeVisible();
   await heading(page, "Saved by the other tab").click();
   await expect(layer(page)).toHaveCount(0);
   await toPage(page);
-  await page.getByRole("button", { name: "Page" }).click();
+  await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
+  await expect(layer(page).getByRole("menuitem", { name: "Preview" })).toBeVisible();
+  await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
   await expect(layer(page)).toHaveCount(0);
 
   // Signed out, even holding the Draft Mode cookie, the public page shows only what's published.
@@ -132,7 +134,7 @@ test("type → autosave → reload → a second tab conflicts → preview shows 
   await other.close();
   await retype(page, "Saved by the other tab", "Typed just before discarding");
   await toPage(page);
-  await page.getByRole("button", { name: "Page" }).click();
+  await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
   await layer(page).getByRole("menuitem", { name: "Discard draft…" }).click();
   await expect(layer(page)).toContainText("Your unpublished changes will be lost.");
   // Esc on the question goes back to the menu, on the item that asked, rather than leaving edit mode.
@@ -158,25 +160,29 @@ test("the whole loop: type inline → saved → reload keeps it → publish → 
   await stale.goto(`/edit/work/${LOOP}`);
   await expect(heading(stale, PUBLISHED)).toBeVisible({ timeout: 20_000 });
 
-  // Inline typing on the canvas: the heading is a contentEditable field, and the bar is in text mode with no marks.
+  // Inline typing on the canvas: the heading is a contentEditable field with no marks, so its block's tools stay up.
   await page.goto(`/edit/work/${LOOP}`);
   await retype(page, PUBLISHED, "Published by the loop");
-  await expect(page.getByRole("group", { name: "Text tools" })).toBeVisible();
+  await expect(menu(page)).toHaveAttribute("aria-label", "Block tools");
   await expect(page.getByRole("button", { name: "Bold" })).toHaveCount(0);
   await saved(page);
   await page.reload();
   await expect(heading(page, "Published by the loop")).toBeVisible({ timeout: 20_000 });
 
+  await pageTools(page);
   await publishButton(page).click();
+  await pageTools(page);
   await expect(publishButton(page)).toHaveText("Publishing");
   // The fs fake has nothing to build, so the first ask, 5 s on, says Live.
   await expect(status(page)).toHaveText("Live", { timeout: 25_000 });
   await expect(layer(page)).toContainText("Published. Live.");
   await expect(layer(page).getByRole("link", { name: "Open the live page" })).toHaveAttribute("href", `/work/${LOOP}`);
+  await pageTools(page);
   await expect(publishButton(page)).toHaveAttribute("aria-disabled", "true");
 
   await retype(stale, PUBLISHED, "Typed on a stale page");
   await saved(stale);
+  await pageTools(stale);
   await publishButton(stale).click();
   await expect(layer(stale)).toHaveText(/^The published version changed since you started\./, { timeout: 20_000 });
 });

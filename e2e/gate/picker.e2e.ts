@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
+import { fold, menu, pageTools, status } from "./chrome";
 
 /** Kit B's add line and picker on the real canvas, on a throwaway made with the New button and deleted at the end. */
 const TITLE = `E2E picker ${crypto.randomUUID().slice(0, 8)}`;
@@ -7,14 +8,13 @@ const SLUG = `e2e-picker-${TITLE.split(" ").at(-1)}`;
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
-const bar = (page: Page) => page.locator(".editor-bar");
+const bar = menu;
 const canvas = (page: Page) => page.frameLocator("iframe");
 const blocks = (page: Page) => canvas(page).locator("[data-puck-dropzone] .editor-block");
 const picker = (page: Page) => canvas(page).getByRole("dialog", { name: "Add block" });
 const filter = (page: Page) => picker(page).getByRole("combobox", { name: "Filter block types" });
 /** The "+" under the nth block. The header's own comes first: -1. */
 const plus = (page: Page, n = 0) => canvas(page).getByRole("button", { name: "Add block" }).nth(n + 1);
-const status = (page: Page) => page.locator(".editor-bar .editor-save");
 
 test("add line and picker: insert where asked, selected; Esc, Tab, one layer; Backspace only deletes a selected frame", async ({ page }) => {
   await page.goto("/edit/sign-in");
@@ -32,9 +32,9 @@ test("add line and picker: insert where asked, selected; Esc, Tab, one layer; Ba
   await page.keyboard.press("Backspace");
   await expect(canvas(page).locator("[data-puck-dropzone] .editor-block .ProseMirror")).toHaveText("One");
   await expect(blocks(page)).toHaveCount(1);
-  await bar(page).getByRole("button", { name: "Done" }).click();
-  await bar(page).getByRole("button", { name: "Done" }).click();
-  await expect(bar(page)).toHaveAttribute("aria-label", "Page tools");
+  await fold(page);
+  await fold(page);
+  await expect(menu(page)).toHaveCount(0);
 
   // "+" under the block opens the picker, focus in its filter. Backspace there edits the filter, not the page.
   await plus(page).focus();
@@ -54,7 +54,7 @@ test("add line and picker: insert where asked, selected; Esc, Tab, one layer; Ba
   await expect(canvas(page).getByText("Quote selected")).toBeAttached();
   await expect(canvas(page).getByRole("button", { name: "Quote", exact: true })).toBeFocused();
   // An empty Quote is a draft like any other: the save goes through.
-  await bar(page).getByRole("button", { name: "Done" }).click();
+  await fold(page);
   await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
 
   // Between the two: a pick lands at that seam. Click picks too.
@@ -63,7 +63,7 @@ test("add line and picker: insert where asked, selected; Esc, Tab, one layer; Ba
   await expect(blocks(page)).toHaveCount(3);
   await expect(blocks(page).nth(1).locator("hr")).toBeAttached();
   await expect(bar(page)).toHaveAttribute("aria-label", "Block tools");
-  await bar(page).getByRole("button", { name: "Done" }).click();
+  await fold(page);
 
   // Esc closes the picker and adds nothing; focus goes back to "+".
   await plus(page).focus();
@@ -72,7 +72,7 @@ test("add line and picker: insert where asked, selected; Esc, Tab, one layer; Ba
   await page.keyboard.press("Escape");
   await expect(picker(page)).toHaveCount(0);
   await expect(plus(page)).toBeFocused();
-  await expect(bar(page)).toHaveAttribute("aria-label", "Page tools");
+  await expect(menu(page)).toHaveCount(0);
   // Tab closes it too.
   await page.keyboard.press("Enter");
   await expect(filter(page)).toBeFocused();
@@ -83,7 +83,7 @@ test("add line and picker: insert where asked, selected; Esc, Tab, one layer; Ba
   // One layer at a time: the page menu shuts the picker, and "+" shuts the menu.
   await plus(page).click();
   await expect(picker(page)).toBeVisible();
-  await bar(page).getByRole("button", { name: "Page" }).click();
+  await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
   await expect(page.getByRole("menu", { name: "Page menu" })).toBeVisible();
   await expect(picker(page)).toHaveCount(0);
   await plus(page).click();
@@ -110,7 +110,7 @@ test("add line and picker: insert where asked, selected; Esc, Tab, one layer; Ba
   await page.keyboard.press("Enter");
   await expect(bar(page)).toHaveAttribute("aria-label", "Block tools");
   await page.keyboard.press("Escape");
-  await expect(bar(page)).toHaveAttribute("aria-label", "Page tools");
+  await expect(menu(page)).toHaveCount(0);
 
   // Backspace on a selected frame's Tab stop deletes that block (undoable): kept on purpose.
   await canvas(page).getByRole("button", { name: "Divider", exact: true }).focus();
@@ -137,10 +137,10 @@ test("add line and picker: insert where asked, selected; Esc, Tab, one layer; Ba
   await expect(blocks(page)).toHaveCount(1);
   await expect(canvas(page).getByRole("button", { name: "Text", exact: true })).toBeFocused();
   await expect(bar(page)).toHaveAttribute("aria-label", "Block tools");
-  await bar(page).getByRole("button", { name: "Done" }).click();
+  await fold(page);
 
   // Gone again: delete the throwaway.
-  await bar(page).getByRole("button", { name: "Page" }).click();
+  await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
   await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Delete case study…" }).click();
   await page.getByRole("button", { name: "Delete case study" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });

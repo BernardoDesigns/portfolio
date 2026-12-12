@@ -1,3 +1,4 @@
+import { chip, fold, menu, pageTools, status } from "./chrome";
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
@@ -10,17 +11,14 @@ const SLUG = THROWAWAY.media;
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
-const bar = (page: Page) => page.locator(".editor-bar");
+const bar = menu;
 const canvas = (page: Page) => page.frameLocator("iframe");
-const status = (page: Page) => page.locator(".editor-bar .editor-save");
 const study = (page: Page) => page.getByRole("dialog", { name: "Case study · Settings" });
 const imageBlock = (page: Page) => page.getByRole("dialog", { name: "Image block · Settings" });
-const publishButton = (page: Page) => bar(page).getByRole("button", { name: /^Publish(ing)?$/ });
+const publishButton = (page: Page) => chip(page).getByRole("button", { name: /^Publish(ing)?$/ });
 
 async function toPage(page: Page) {
-  const done = bar(page).getByRole("button", { name: "Done" });
-  for (let step = 0; step < 2 && (await done.isVisible()); step++) await done.click();
-  await expect(bar(page)).toHaveAttribute("aria-label", "Page tools");
+  await fold(page);
 }
 /** Autosave waits 2s after the last change: wait it out, then for the save, so a status left from before can't pass. */
 async function saved(page: Page) {
@@ -44,7 +42,7 @@ test("upload a cover and replace an image: re-encoded, saved, private until publ
 
   // The cover, from Page > Settings. A 3000px JPEG comes back capped at 2560 on the long edge, as WebP.
   const big = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: "#7a9e7e" } }).jpeg().toBuffer();
-  await bar(page).getByRole("button", { name: "Page" }).click();
+  await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
   await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: /^Settings/ }).click();
   // The upload is held until alt text is typed: what's typed meanwhile survives the upload landing.
   let typed!: () => void;
@@ -104,6 +102,7 @@ test("upload a cover and replace an image: re-encoded, saved, private until publ
   await stranger.close();
 
   // Publish, against the fake GitHub (fs, in a temp folder): the images go along.
+  await pageTools(page);
   await publishButton(page).click();
   await expect(status(page)).toHaveText("Live", { timeout: 25_000 });
   const published = JSON.parse(fs.readFileSync(path.join(PUBLISH_ROOT, "content", `${SLUG}.json`), "utf8"));

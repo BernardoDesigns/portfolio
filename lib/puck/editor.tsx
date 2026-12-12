@@ -238,7 +238,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   const choosing = status.kind === "conflict" || (status.kind === "error" && status.conflict);
   // A failed "Keep mine" leaves the conflict open, so the choice stays under the bar. The Page menu shows in page mode
   // only, which the chrome knows: in a block or a field it isn't the page's, and its button is gone.
-  const layer = (pageMode: boolean, title: string) => (
+  const layer = (title: string) => (
     <EditorLayer
       status={status}
       publish={publish}
@@ -246,7 +246,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       discard={discard}
       unreadable={unreadable}
       liveUrl={liveUrl}
-      menu={menu && pageMode}
+      menu={menu}
       drafted={drafted}
       title={title}
       note={note}
@@ -318,7 +318,6 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
             }}
             // A plain retry can't pass a conflict (autosave waits for a choice), so Try again points at the choice.
             onRetry={() => (choosing ? document.getElementById(KEEP_MINE)?.focus() : void autosave.save())}
-            onExit={() => leave.current()}
             pageOpen={menu}
             // While a publish, copy or delete runs, the menu stays shut: its answer is on its way.
             onPage={() => {
