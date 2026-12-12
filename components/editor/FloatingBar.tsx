@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import {
   CaretGlyph, DesktopGlyph, DownGlyph, ErrorGlyph, HandleGlyph, ItalicGlyph,
   PhoneGlyph, RedoGlyph, TabletGlyph, UndoGlyph, UpGlyph,
@@ -35,6 +35,14 @@ const narrow = () => !window.matchMedia("(min-width: 768px)").matches;
 const drawAt = (box: HTMLElement, x: number, y: number) => {
   box.style.setProperty("--drag-x", `${x}px`);
   box.style.setProperty("--drag-y", `${y}px`);
+};
+// A frame's document, when it is on this origin (the canvas is); null otherwise.
+const inside = (frame: HTMLIFrameElement) => {
+  try {
+    return frame.contentDocument;
+  } catch {
+    return null;
+  }
 };
 // Back to the spot, over the pour (the drag's no-easing rule comes off first).
 const glideHome = (box: HTMLElement) => {
@@ -163,6 +171,7 @@ export function FloatingBar({
   children,
 }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
+  const hint = useId();
   const bar = useRef<HTMLDivElement>(null);
   const grip = useRef<HTMLButtonElement>(null);
   const strip = useRef<HTMLDivElement>(null);
@@ -310,8 +319,11 @@ export function FloatingBar({
       key.stopPropagation();
       cancel();
     };
+    // A press on the grip may leave focus in the canvas frame (the editor holds presses so the canvas keeps its
+    // selection), so the Esc can land in that frame's document. Listen there too, ahead of the canvas's own keys.
+    const docs = [document, ...[...document.querySelectorAll("iframe")].map(inside)].filter((each): each is Document => !!each);
     window.addEventListener("blur", cancel);
-    document.addEventListener("keydown", escape, true);
+    for (const each of docs) each.addEventListener("keydown", escape, true);
     press.current = {
       x: event.clientX,
       y: event.clientY,
@@ -320,7 +332,7 @@ export function FloatingBar({
       moved: false,
       end: () => {
         window.removeEventListener("blur", cancel);
-        document.removeEventListener("keydown", escape, true);
+        for (const each of docs) each.removeEventListener("keydown", escape, true);
         if (target.hasPointerCapture(event.pointerId)) target.releasePointerCapture(event.pointerId);
       },
     };
@@ -383,6 +395,7 @@ export function FloatingBar({
           type="button"
           className="editor-btn editor-grip"
           aria-label={`Move bar, ${spotName(spot)}`}
+          aria-describedby={hint}
           onPointerDown={onGripDown}
           onPointerMove={onGripMove}
           onPointerUp={() => endPress(true)}
@@ -476,6 +489,9 @@ export function FloatingBar({
       </div>
       {children}
       <p className="sr-only" aria-live="polite">{said}</p>
+      <p id={hint} className="sr-only">
+        Drag, or use the arrow keys
+      </p>
     </div>
   );
 }

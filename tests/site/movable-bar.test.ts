@@ -95,7 +95,7 @@ describe("the bar's stylesheet", () => {
 
   it("opens the bar's layers above it at a bottom spot, lines them up at a left spot, and scrolls a tall one", () => {
     expect(rule('.editor-bar-wrap[data-row="bottom"] .editor-layer')).toMatch(/top: auto;\s*bottom: calc\(100% \+ 8px\);/);
-    expect(rule('.editor-bar-wrap[data-column="left"] .editor-layer')).toMatch(/right: auto;\s*left: 0;/);
+    expect(css).toMatch(/@media \(min-width: 768px\) {\s*\.editor-bar-wrap\[data-column="left"\] \.editor-layer\s*{\s*right: auto;\s*left: 0;/);
     expect(rule(".editor-bar-wrap .editor-layer")).toMatch(/max-height: calc\(100svh - 100% - 40px\);\s*overflow-y: auto;/);
     // The page menu stays under Page only at the centre, and at every spot under 768px.
     expect(css).not.toMatch(/\n\.editor-bar ~ \.editor-menu \{/);
@@ -172,6 +172,11 @@ describe("the grip", () => {
     expect(wrap().dataset.dragging).toBeUndefined();
     expect(wrap().style.getPropertyValue("--drag-y")).toBe("0px");
     expect(readSpot()).toEqual(START);
+  });
+
+  it("tells a screen reader how to move it", () => {
+    render();
+    expect(document.getElementById(grip().getAttribute("aria-describedby")!)?.textContent).toBe("Drag, or use the arrow keys");
   });
 
   it("leaves the bar where it is on a press that moves under 4px", () => {

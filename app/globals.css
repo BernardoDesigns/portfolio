@@ -1478,9 +1478,12 @@ main > ol > li > a > span:not([class])::before {
   bottom: calc(100% + 8px);
 }
 
-.editor-bar-wrap[data-column="left"] .editor-layer {
-  right: auto;
-  left: 0;
+/* From 768 only: under it the bar spans the window and left, centre and right look the same, layers included. */
+@media (min-width: 768px) {
+  .editor-bar-wrap[data-column="left"] .editor-layer {
+    right: auto;
+    left: 0;
+  }
 }
 
 /* The page menu fills that slot: items in a column, a 1px divider before Delete. */

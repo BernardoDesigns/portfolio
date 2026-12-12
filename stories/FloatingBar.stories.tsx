@@ -660,6 +660,35 @@ export const DragEscape: Story = {
   },
 };
 
+// Criterion 8 on /edit: the editor holds presses, so focus can stay in the canvas frame through a drag and the Esc lands
+// there. It still puts the bar back, and the canvas's own keys (Done, Exit) never see it.
+export const DragEscapeInCanvas: Story = {
+  args: { status: "unpublished", canUndo: true },
+  render: (args) => (
+    <>
+      <FloatingBar {...args} />
+      <iframe title="Canvas" srcDoc="<p contenteditable>Canvas text</p>" style={{ width: 300, height: 120, border: 0 }} />
+    </>
+  ),
+  play: async ({ canvasElement, userEvent }) => {
+    const frame = canvasElement.querySelector("iframe")!;
+    await waitFor(() => expect(frame.contentDocument?.querySelector("p")).toBeTruthy());
+    const inner = frame.contentDocument!;
+    const canvasKeys = fn();
+    inner.addEventListener("keydown", canvasKeys);
+    const grip = gripOf(canvasElement);
+    const at = grip.getBoundingClientRect();
+    const [x, y] = [at.left + at.width / 2, at.top + at.height / 2];
+    await userEvent.pointer([{ keys: "[MouseLeft>]", target: grip, coords: { clientX: x, clientY: y } }, { target: grip, coords: { clientX: x, clientY: 40 } }]);
+    await expect(wrapOf(canvasElement)).toHaveAttribute("data-dragging");
+    inner.querySelector("p")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await userEvent.pointer({ keys: "[/MouseLeft]" });
+    await expect(canvasKeys).not.toHaveBeenCalled();
+    await expectAt(canvasElement, "bottom", "centre");
+    await expect(localStorage.getItem("editor-bar-spot")).toBeNull();
+  },
+};
+
 // Criterion 7: the grip is the first Tab stop; arrows move a spot at a time and the spot is said once; at an edge, nothing.
 export const KeyboardSpots: Story = {
   args: { status: "unpublished", canUndo: true },

@@ -1,0 +1,7 @@
+{
+  "pass": true,
+  "command": "npm test",
+  "ranAt": "2026-12-12T17:23:38Z",
+  "exitCode": 0,
+  "tree": "b8515ea53a9fe82dc1a527df3421b9756de08cb9"
+}

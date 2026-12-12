@@ -21,10 +21,28 @@ Movable bar, PR 1 (docs/specs/movable-bar.md, criteria 1 to 15).
 - Where: components/editor/spot.ts, components/editor/FloatingBar.tsx
 
 ## A4
-- Choice: the grip uses the block handle's dot glyph (HandleGlyph) at 20px, and its 1px rule is its own right border in Poured grey.
+- Choice: the grip uses the block handle's dot glyph (HandleGlyph) at 20px, and its 1px rule is its own right border in Poured grey. New in the kit (G1 exception): the class `.editor-grip`; on `.editor-bar-wrap` the attributes `data-row`, `data-column` and `data-dragging`, and the custom properties `--drag-x` and `--drag-y` (the drawing offset, 0px by default); the grip's description "Drag, or use the arrow keys" (an sr-only line it names with aria-describedby) (after the Critic, finding 4). No new token and no new color.
 - Why: criterion 2 asks for "a dot glyph"; the kit already has one for "move this", so the bar's grip reads as the same verb as the block's handle.
 - Kind: unspecified
 - Where: components/editor/FloatingBar.tsx, app/globals.css
+
+## A9
+- Choice: on a server-rendered /edit page with a kept spot other than the start, the bar's first paint is at bottom centre and it then jumps (no glide) to its spot as it hydrates. Left as is.
+- Why: the server can't read local storage, and matching the server's markup on the first render is what keeps hydration clean. Hiding the bar until hydrated would trade a jump for a blink. Critic finding 5, minor.
+- Kind: unspecified
+- Where: components/editor/spot.ts (serverSpot), components/editor/FloatingBar.tsx
+
+## A10
+- Choice: Esc during a drag is also caught in every same-origin frame's document (the canvas), not only the host's (Critic finding 2). Checked in a real browser by the DragEscapeInCanvas story; happy-dom can't load frames.
+- Why: the editor holds presses so the canvas keeps its selection, so focus can stay in the canvas through a drag.
+- Kind: unspecified
+- Where: components/editor/FloatingBar.tsx (onGripDown)
+
+## A11
+- Choice: the left-spot layer rule applies from 768 only (Critic finding 6).
+- Why: under 768 the bar spans the window and criterion 11 says the columns look the same, layers included.
+- Kind: unspecified
+- Where: app/globals.css
 
 ## A5
 - Choice: at phone width the bar's controls go from 6px to 5px side padding.
