@@ -1,0 +1,8 @@
+{
+  "slug": "pointer-menu",
+  "baseUrl": "http://fixture.test",
+  "fixturesDir": "storybook-static",
+  "start": "/",
+  "task": "Make the case study title bold, then publish the page.",
+  "doneWhen": { "all": ["Live"] }
+}

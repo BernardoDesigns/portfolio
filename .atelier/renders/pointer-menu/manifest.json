@@ -1,0 +1,1087 @@
+{
+  "slug": "pointer-menu",
+  "baseUrl": "http://fixture.test",
+  "generatedAt": "2026-12-12T20:19:24.538Z",
+  "shots": [
+    {
+      "state": "text-menu-under",
+      "theme": "light",
+      "bp": "sm",
+      "path": "text-menu-under.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "text-menu-under.light.sm@2x.png"
+    },
+    {
+      "state": "text-menu-above",
+      "theme": "light",
+      "bp": "sm",
+      "path": "text-menu-above.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-menu-under",
+      "theme": "light",
+      "bp": "sm",
+      "path": "image-menu-under.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "block-menu-under",
+      "theme": "light",
+      "bp": "sm",
+      "path": "block-menu-under.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "menu-scrolled",
+      "theme": "light",
+      "bp": "sm",
+      "path": "menu-scrolled.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "folded",
+      "theme": "light",
+      "bp": "sm",
+      "path": "folded.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "chip-saved",
+      "theme": "light",
+      "bp": "sm",
+      "path": "chip-saved.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-saved.light.sm@2x.png"
+    },
+    {
+      "state": "chip-unpublished",
+      "theme": "light",
+      "bp": "sm",
+      "path": "chip-unpublished.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-unpublished.light.sm@2x.png"
+    },
+    {
+      "state": "chip-not-saved",
+      "theme": "light",
+      "bp": "sm",
+      "path": "chip-not-saved.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-not-saved.light.sm@2x.png"
+    },
+    {
+      "state": "page-tools-open",
+      "theme": "light",
+      "bp": "sm",
+      "path": "page-tools-open.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "page-tools-open.light.sm@2x.png"
+    },
+    {
+      "state": "page-menu-open",
+      "theme": "light",
+      "bp": "sm",
+      "path": "page-menu-open.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "settings-under-menu",
+      "theme": "light",
+      "bp": "sm",
+      "path": "settings-under-menu.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "link-layer-under-menu",
+      "theme": "light",
+      "bp": "sm",
+      "path": "link-layer-under-menu.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "phone-width",
+      "theme": "light",
+      "bp": "sm",
+      "path": "phone-width.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "phone-width.light.sm@2x.png"
+    },
+    {
+      "state": "selected-first",
+      "theme": "light",
+      "bp": "sm",
+      "path": "selected-first.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "selected-first.light.sm@2x.png"
+    },
+    {
+      "state": "hover",
+      "theme": "light",
+      "bp": "sm",
+      "path": "hover.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "hover.light.sm@2x.png"
+    },
+    {
+      "state": "focus",
+      "theme": "light",
+      "bp": "sm",
+      "path": "focus.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "focus.light.sm@2x.png"
+    },
+    {
+      "state": "chip-focus",
+      "theme": "light",
+      "bp": "sm",
+      "path": "chip-focus.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-focus.light.sm@2x.png"
+    },
+    {
+      "state": "disabled",
+      "theme": "light",
+      "bp": "sm",
+      "path": "disabled.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "light",
+      "bp": "sm",
+      "path": "reduced-motion.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "whole-page",
+      "theme": "light",
+      "bp": "sm",
+      "path": "whole-page.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "text-menu-under",
+      "theme": "light",
+      "bp": "md",
+      "path": "text-menu-under.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "text-menu-under.light.md@2x.png"
+    },
+    {
+      "state": "text-menu-above",
+      "theme": "light",
+      "bp": "md",
+      "path": "text-menu-above.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-menu-under",
+      "theme": "light",
+      "bp": "md",
+      "path": "image-menu-under.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "block-menu-under",
+      "theme": "light",
+      "bp": "md",
+      "path": "block-menu-under.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "menu-scrolled",
+      "theme": "light",
+      "bp": "md",
+      "path": "menu-scrolled.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "folded",
+      "theme": "light",
+      "bp": "md",
+      "path": "folded.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "chip-saved",
+      "theme": "light",
+      "bp": "md",
+      "path": "chip-saved.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-saved.light.md@2x.png"
+    },
+    {
+      "state": "chip-unpublished",
+      "theme": "light",
+      "bp": "md",
+      "path": "chip-unpublished.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-unpublished.light.md@2x.png"
+    },
+    {
+      "state": "chip-not-saved",
+      "theme": "light",
+      "bp": "md",
+      "path": "chip-not-saved.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-not-saved.light.md@2x.png"
+    },
+    {
+      "state": "page-tools-open",
+      "theme": "light",
+      "bp": "md",
+      "path": "page-tools-open.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "page-tools-open.light.md@2x.png"
+    },
+    {
+      "state": "page-menu-open",
+      "theme": "light",
+      "bp": "md",
+      "path": "page-menu-open.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "settings-under-menu",
+      "theme": "light",
+      "bp": "md",
+      "path": "settings-under-menu.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "link-layer-under-menu",
+      "theme": "light",
+      "bp": "md",
+      "path": "link-layer-under-menu.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "phone-width",
+      "theme": "light",
+      "bp": "md",
+      "path": "phone-width.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "phone-width.light.md@2x.png"
+    },
+    {
+      "state": "selected-first",
+      "theme": "light",
+      "bp": "md",
+      "path": "selected-first.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "selected-first.light.md@2x.png"
+    },
+    {
+      "state": "hover",
+      "theme": "light",
+      "bp": "md",
+      "path": "hover.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "hover.light.md@2x.png"
+    },
+    {
+      "state": "focus",
+      "theme": "light",
+      "bp": "md",
+      "path": "focus.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "focus.light.md@2x.png"
+    },
+    {
+      "state": "chip-focus",
+      "theme": "light",
+      "bp": "md",
+      "path": "chip-focus.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-focus.light.md@2x.png"
+    },
+    {
+      "state": "disabled",
+      "theme": "light",
+      "bp": "md",
+      "path": "disabled.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "light",
+      "bp": "md",
+      "path": "reduced-motion.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "whole-page",
+      "theme": "light",
+      "bp": "md",
+      "path": "whole-page.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "text-menu-under",
+      "theme": "light",
+      "bp": "lg",
+      "path": "text-menu-under.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "text-menu-under.light.lg@2x.png"
+    },
+    {
+      "state": "text-menu-above",
+      "theme": "light",
+      "bp": "lg",
+      "path": "text-menu-above.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-menu-under",
+      "theme": "light",
+      "bp": "lg",
+      "path": "image-menu-under.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "block-menu-under",
+      "theme": "light",
+      "bp": "lg",
+      "path": "block-menu-under.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "menu-scrolled",
+      "theme": "light",
+      "bp": "lg",
+      "path": "menu-scrolled.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "folded",
+      "theme": "light",
+      "bp": "lg",
+      "path": "folded.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "chip-saved",
+      "theme": "light",
+      "bp": "lg",
+      "path": "chip-saved.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-saved.light.lg@2x.png"
+    },
+    {
+      "state": "chip-unpublished",
+      "theme": "light",
+      "bp": "lg",
+      "path": "chip-unpublished.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-unpublished.light.lg@2x.png"
+    },
+    {
+      "state": "chip-not-saved",
+      "theme": "light",
+      "bp": "lg",
+      "path": "chip-not-saved.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-not-saved.light.lg@2x.png"
+    },
+    {
+      "state": "page-tools-open",
+      "theme": "light",
+      "bp": "lg",
+      "path": "page-tools-open.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "page-tools-open.light.lg@2x.png"
+    },
+    {
+      "state": "page-menu-open",
+      "theme": "light",
+      "bp": "lg",
+      "path": "page-menu-open.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "settings-under-menu",
+      "theme": "light",
+      "bp": "lg",
+      "path": "settings-under-menu.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "link-layer-under-menu",
+      "theme": "light",
+      "bp": "lg",
+      "path": "link-layer-under-menu.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "phone-width",
+      "theme": "light",
+      "bp": "lg",
+      "path": "phone-width.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "phone-width.light.lg@2x.png"
+    },
+    {
+      "state": "selected-first",
+      "theme": "light",
+      "bp": "lg",
+      "path": "selected-first.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "selected-first.light.lg@2x.png"
+    },
+    {
+      "state": "hover",
+      "theme": "light",
+      "bp": "lg",
+      "path": "hover.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "hover.light.lg@2x.png"
+    },
+    {
+      "state": "focus",
+      "theme": "light",
+      "bp": "lg",
+      "path": "focus.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "focus.light.lg@2x.png"
+    },
+    {
+      "state": "chip-focus",
+      "theme": "light",
+      "bp": "lg",
+      "path": "chip-focus.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-focus.light.lg@2x.png"
+    },
+    {
+      "state": "disabled",
+      "theme": "light",
+      "bp": "lg",
+      "path": "disabled.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "light",
+      "bp": "lg",
+      "path": "reduced-motion.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "whole-page",
+      "theme": "light",
+      "bp": "lg",
+      "path": "whole-page.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "text-menu-under",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "text-menu-under.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "text-menu-under.dark.sm@2x.png"
+    },
+    {
+      "state": "text-menu-above",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "text-menu-above.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-menu-under",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "image-menu-under.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "block-menu-under",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "block-menu-under.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "menu-scrolled",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "menu-scrolled.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "folded",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "folded.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "chip-saved",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "chip-saved.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-saved.dark.sm@2x.png"
+    },
+    {
+      "state": "chip-unpublished",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "chip-unpublished.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-unpublished.dark.sm@2x.png"
+    },
+    {
+      "state": "chip-not-saved",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "chip-not-saved.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-not-saved.dark.sm@2x.png"
+    },
+    {
+      "state": "page-tools-open",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "page-tools-open.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "page-tools-open.dark.sm@2x.png"
+    },
+    {
+      "state": "page-menu-open",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "page-menu-open.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "settings-under-menu",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "settings-under-menu.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "link-layer-under-menu",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "link-layer-under-menu.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "phone-width",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "phone-width.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "phone-width.dark.sm@2x.png"
+    },
+    {
+      "state": "selected-first",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "selected-first.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "selected-first.dark.sm@2x.png"
+    },
+    {
+      "state": "hover",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "hover.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "hover.dark.sm@2x.png"
+    },
+    {
+      "state": "focus",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "focus.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "focus.dark.sm@2x.png"
+    },
+    {
+      "state": "chip-focus",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "chip-focus.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-focus.dark.sm@2x.png"
+    },
+    {
+      "state": "disabled",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "disabled.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "reduced-motion.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "whole-page",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "whole-page.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "text-menu-under",
+      "theme": "dark",
+      "bp": "md",
+      "path": "text-menu-under.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "text-menu-under.dark.md@2x.png"
+    },
+    {
+      "state": "text-menu-above",
+      "theme": "dark",
+      "bp": "md",
+      "path": "text-menu-above.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-menu-under",
+      "theme": "dark",
+      "bp": "md",
+      "path": "image-menu-under.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "block-menu-under",
+      "theme": "dark",
+      "bp": "md",
+      "path": "block-menu-under.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "menu-scrolled",
+      "theme": "dark",
+      "bp": "md",
+      "path": "menu-scrolled.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "folded",
+      "theme": "dark",
+      "bp": "md",
+      "path": "folded.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "chip-saved",
+      "theme": "dark",
+      "bp": "md",
+      "path": "chip-saved.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-saved.dark.md@2x.png"
+    },
+    {
+      "state": "chip-unpublished",
+      "theme": "dark",
+      "bp": "md",
+      "path": "chip-unpublished.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-unpublished.dark.md@2x.png"
+    },
+    {
+      "state": "chip-not-saved",
+      "theme": "dark",
+      "bp": "md",
+      "path": "chip-not-saved.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-not-saved.dark.md@2x.png"
+    },
+    {
+      "state": "page-tools-open",
+      "theme": "dark",
+      "bp": "md",
+      "path": "page-tools-open.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "page-tools-open.dark.md@2x.png"
+    },
+    {
+      "state": "page-menu-open",
+      "theme": "dark",
+      "bp": "md",
+      "path": "page-menu-open.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "settings-under-menu",
+      "theme": "dark",
+      "bp": "md",
+      "path": "settings-under-menu.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "link-layer-under-menu",
+      "theme": "dark",
+      "bp": "md",
+      "path": "link-layer-under-menu.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "phone-width",
+      "theme": "dark",
+      "bp": "md",
+      "path": "phone-width.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "phone-width.dark.md@2x.png"
+    },
+    {
+      "state": "selected-first",
+      "theme": "dark",
+      "bp": "md",
+      "path": "selected-first.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "selected-first.dark.md@2x.png"
+    },
+    {
+      "state": "hover",
+      "theme": "dark",
+      "bp": "md",
+      "path": "hover.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "hover.dark.md@2x.png"
+    },
+    {
+      "state": "focus",
+      "theme": "dark",
+      "bp": "md",
+      "path": "focus.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "focus.dark.md@2x.png"
+    },
+    {
+      "state": "chip-focus",
+      "theme": "dark",
+      "bp": "md",
+      "path": "chip-focus.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-focus.dark.md@2x.png"
+    },
+    {
+      "state": "disabled",
+      "theme": "dark",
+      "bp": "md",
+      "path": "disabled.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "dark",
+      "bp": "md",
+      "path": "reduced-motion.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "whole-page",
+      "theme": "dark",
+      "bp": "md",
+      "path": "whole-page.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "text-menu-under",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "text-menu-under.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "text-menu-under.dark.lg@2x.png"
+    },
+    {
+      "state": "text-menu-above",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "text-menu-above.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-menu-under",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "image-menu-under.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "block-menu-under",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "block-menu-under.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "menu-scrolled",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "menu-scrolled.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "folded",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "folded.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "chip-saved",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "chip-saved.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-saved.dark.lg@2x.png"
+    },
+    {
+      "state": "chip-unpublished",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "chip-unpublished.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-unpublished.dark.lg@2x.png"
+    },
+    {
+      "state": "chip-not-saved",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "chip-not-saved.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-not-saved.dark.lg@2x.png"
+    },
+    {
+      "state": "page-tools-open",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "page-tools-open.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "page-tools-open.dark.lg@2x.png"
+    },
+    {
+      "state": "page-menu-open",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "page-menu-open.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "settings-under-menu",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "settings-under-menu.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "link-layer-under-menu",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "link-layer-under-menu.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "phone-width",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "phone-width.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "phone-width.dark.lg@2x.png"
+    },
+    {
+      "state": "selected-first",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "selected-first.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "selected-first.dark.lg@2x.png"
+    },
+    {
+      "state": "hover",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "hover.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "hover.dark.lg@2x.png"
+    },
+    {
+      "state": "focus",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "focus.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "focus.dark.lg@2x.png"
+    },
+    {
+      "state": "chip-focus",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "chip-focus.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "chip-focus.dark.lg@2x.png"
+    },
+    {
+      "state": "disabled",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "disabled.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "reduced-motion.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "whole-page",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "whole-page.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    }
+  ],
+  "axe": {
+    "minor": 0,
+    "moderate": 330,
+    "serious": 0,
+    "critical": 0
+  },
+  "overflow": 0,
+  "crossState": "cross-state.md",
+  "warnings": [
+    "chip-unpublished.light.sm.png is pixel-identical to chip-saved.light.sm.png: two states, one picture. Check that the setup of \"chip-unpublished\" took effect.",
+    "chip-unpublished.dark.sm.png is pixel-identical to chip-saved.dark.sm.png: two states, one picture. Check that the setup of \"chip-unpublished\" took effect."
+  ]
+}

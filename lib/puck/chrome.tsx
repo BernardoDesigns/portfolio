@@ -314,7 +314,7 @@ function LinkLayer({ initial, onDone, onRemove }: { initial: string; onDone: (hr
     >
       <label>
         Link address
-        <input autoFocus value={href} onChange={(event) => setHref(event.target.value)} aria-invalid={bad || undefined} aria-describedby={bad ? "link-problem" : undefined} />
+        <input className="editor-input" autoFocus value={href} onChange={(event) => setHref(event.target.value)} aria-invalid={bad || undefined} aria-describedby={bad ? "link-problem" : undefined} />
       </label>
       {bad ? <p id="link-problem" role="alert">Use an http or https address, a mailto: address, or a path on this site.</p> : null}
       <button type="submit" className="editor-btn">Set link</button>

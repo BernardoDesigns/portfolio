@@ -26,8 +26,8 @@ const BORDER_PX = 2;
 // The room the strip leaves for the chevron cell when its controls do not all fit: the 20px glyph, centred, with 2px each side.
 const CHEVRON_PX = 24;
 
-const ANNOUNCE: Record<BarMode, string> = { page: "Page tools", text: "Text tools", image: "Image tools", block: "Block tools" };
-const STATUS: Record<SaveStatus, string> = {
+export const ANNOUNCE: Record<BarMode, string> = { page: "Page tools", text: "Text tools", image: "Image tools", block: "Block tools" };
+export const STATUS: Record<SaveStatus, string> = {
   saved: "Saved · draft",
   saving: "Saving",
   unpublished: "Unpublished changes",
@@ -61,7 +61,7 @@ type ToolProps = {
 };
 
 // Disabled keeps focus and reads as 40 percent opacity, so it is aria-disabled and not the attribute.
-function Tool({ label, onPress, name, pressed, disabled, open, className = "" }: ToolProps) {
+export function Tool({ label, onPress, name, pressed, disabled, open, className = "" }: ToolProps) {
   return (
     <button
       type="button"
@@ -78,7 +78,7 @@ function Tool({ label, onPress, name, pressed, disabled, open, className = "" }:
   );
 }
 
-function Group({ children }: { children: ReactNode }) {
+export function Group({ children }: { children: ReactNode }) {
   return <div className="editor-group">{children}</div>;
 }
 
@@ -121,31 +121,19 @@ type Props = {
   children?: ReactNode;
 };
 
-// One bar, fixed at the top. The mode swaps what it holds and its width follows, so it changes in place.
-// Its controls scroll in a strip. The end that must stay readable (Done, or the save status and Publish)
-// sits beside the strip, never over it.
-export function FloatingBar({
-  mode,
-  onAction,
-  onDone,
-  onExit,
-  status = "saved",
-  publishing = false,
-  device = "desktop",
-  canUndo = false,
-  canRedo = false,
-  pageOpen = false,
-  settingsOpen = false,
-  pickerOpen = false,
-  marks = [],
-  activeMarks = [],
-  size = "",
-  canMoveUp = true,
-  canMoveDown = true,
-  canPublish = true,
-  disabled = [],
-  children,
-}: Props) {
+type PillProps = {
+  // The toolbar's accessible name.
+  label: string;
+  // The room the pill leaves the window at each side. Left out, it reads the margin from where its wrapper sits (the bar's).
+  margin?: number;
+  // The end that must stay readable, beside the strip: Done, or Publish.
+  end?: ReactNode;
+  children: ReactNode;
+};
+
+// The pill the bar, the pointer menu and the page tools share. Its controls scroll in a strip, and the end that must stay
+// readable sits beside the strip, never over it.
+export function Pill({ label, margin, end, children }: PillProps) {
   const bar = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -159,9 +147,9 @@ export function FloatingBar({
     const widthOf = (element: HTMLElement | null) => element?.getBoundingClientRect().width ?? 0;
     const fit = () => {
       const box = strip.current!;
-      const margin = parseFloat(getComputedStyle(bar.current!.parentElement!).left);
+      const gutter = margin ?? parseFloat(getComputedStyle(bar.current!.parentElement!).left);
       const pinnedWidth = widthOf(pinned.current);
-      const room = document.documentElement.clientWidth - 2 * margin - BORDER_PX - pinnedWidth;
+      const room = document.documentElement.clientWidth - 2 * gutter - BORDER_PX - pinnedWidth;
       const origin = track.current!.getBoundingClientRect().left;
       const edges = [...track.current!.querySelectorAll(".editor-btn")].map((control) => {
         const { left, right } = control.getBoundingClientRect();
@@ -192,7 +180,7 @@ export function FloatingBar({
     };
     const watch = new ResizeObserver(fit);
     watch.observe(track.current!);
-    watch.observe(pinned.current!);
+    if (pinned.current) watch.observe(pinned.current);
     const scroller = strip.current!;
     scroller.addEventListener("scroll", onScroll);
     scroller.addEventListener("scrollend", fit);
@@ -204,29 +192,176 @@ export function FloatingBar({
       scroller.removeEventListener("scrollend", fit);
       window.removeEventListener("resize", fit);
     };
-  }, []);
+  }, [margin]);
+
+  return (
+    <div ref={bar} className="editor-surface editor-bar" role="group" aria-label={label}>
+      <div ref={strip} className="editor-scroll">
+        <div ref={track} className="editor-track">
+          {children}
+        </div>
+      </div>
+      {/* A hint, not a control: which way the strip has more. It fills what the strip leaves, against the pinned end. */}
+      <span className="editor-more" aria-hidden="true">
+        <CaretGlyph />
+      </span>
+      {end && (
+        <div ref={pinned} className="editor-pinned">
+          {end}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export type ElementToolsProps = Pick<Props, "marks" | "activeMarks" | "size" | "canMoveUp" | "canMoveDown" | "disabled"> & {
+  mode: Exclude<BarMode, "page">;
+  onAction: (action: BarAction) => void;
+};
+
+// The tools of a selected element: the bar's text, image and block modes, and the pointer menu's.
+export function ElementTools({
+  mode,
+  onAction,
+  marks = [],
+  activeMarks = [],
+  size = "",
+  canMoveUp = true,
+  canMoveDown = true,
+  disabled = [],
+}: ElementToolsProps) {
+  const act = (action: BarAction) => () => onAction(action);
+  const off = (action: BarAction) => disabled.includes(action);
+  const edit = (
+    <>
+      <Tool label={<UpGlyph />} name="Move up" disabled={!canMoveUp} onPress={act("up")} />
+      <Tool label={<DownGlyph />} name="Move down" disabled={!canMoveDown} onPress={act("down")} />
+      <Tool label="Duplicate" onPress={act("duplicate")} />
+      <Tool label="Delete" onPress={act("delete")} />
+    </>
+  );
+  return (
+    <>
+      {mode === "text" &&
+        MARK_GROUPS.map((kinds) => kinds.filter((mark) => marks.includes(mark)))
+          .filter((shown) => shown.length)
+          .map((shown) => (
+            <Group key={shown[0]}>
+              {shown.map((mark) => (
+                <Tool key={mark} label={MARKS[mark][0]} name={MARKS[mark][1]} pressed={activeMarks.includes(mark)} disabled={off(mark)} onPress={act(mark)} />
+              ))}
+            </Group>
+          ))}
+      {mode === "image" && (
+        <>
+          <Group>
+            <Tool label="Replace image" disabled={off("replace")} onPress={act("replace")} />
+            <Tool label="Alt text" disabled={off("alt")} onPress={act("alt")} />
+            <Tool label="Caption" disabled={off("caption")} onPress={act("caption")} />
+          </Group>
+          <Group>
+            {SIZES.map(([id, label]) => (
+              <Tool key={id} label={label} pressed={size === id} disabled={off(id)} onPress={act(id)} />
+            ))}
+          </Group>
+          <Group>{edit}</Group>
+        </>
+      )}
+      {mode === "block" && (
+        <>
+          <Group>
+            <Tool label="Settings" disabled={off("settings")} onPress={act("settings")} />
+          </Group>
+          <Group>{edit}</Group>
+        </>
+      )}
+    </>
+  );
+}
+
+type PageToolsProps = Pick<Props, "device" | "canUndo" | "canRedo" | "pageOpen"> & { onAction: (action: BarAction) => void };
+
+// The page tools: the previews, undo and redo, and Page. Publish and the save status sit at the pinned end.
+export function PageTools({ onAction, device = "desktop", canUndo = false, canRedo = false, pageOpen = false }: PageToolsProps) {
+  const act = (action: BarAction) => () => onAction(action);
+  return (
+    <>
+      <Group>
+        {DEVICES.map(([id, name, icon, filled]) => (
+          <Tool key={id} label={device === id ? filled : icon} name={name} pressed={device === id} onPress={act(id)} className="editor-device" />
+        ))}
+      </Group>
+      <Group>
+        <Tool label={<UndoGlyph />} name="Undo" disabled={!canUndo} onPress={act("undo")} />
+        <Tool label={<RedoGlyph />} name="Redo" disabled={!canRedo} onPress={act("redo")} />
+      </Group>
+      <Group>
+        <Tool label={<>Page<CaretGlyph /></>} open={pageOpen} onPress={act("page")} />
+      </Group>
+    </>
+  );
+}
+
+type PublishToolProps = Pick<Props, "status" | "publishing" | "canPublish"> & { onAction: (action: BarAction) => void };
+
+// Publish, the one full fill. It is disabled while it waits, once the page is live, and when `canPublish` is false.
+export function PublishTool({ onAction, status = "saved", publishing = false, canPublish = true }: PublishToolProps) {
+  return (
+    <Tool
+      label={publishing ? "Publishing" : "Publish"}
+      disabled={publishing || status === "live" || !canPublish}
+      onPress={() => onAction("publish")}
+      className="editor-fill"
+    />
+  );
+}
+
+// One bar, fixed at the top. The mode swaps what it holds and its width follows, so it changes in place.
+export function FloatingBar({
+  mode,
+  onAction,
+  onDone,
+  onExit,
+  status = "saved",
+  publishing = false,
+  device = "desktop",
+  canUndo = false,
+  canRedo = false,
+  pageOpen = false,
+  settingsOpen = false,
+  pickerOpen = false,
+  marks = [],
+  activeMarks = [],
+  size = "",
+  canMoveUp = true,
+  canMoveDown = true,
+  canPublish = true,
+  disabled = [],
+  children,
+}: Props) {
+  const wrap = useRef<HTMLDivElement>(null);
 
   // The page menu hangs under Page: its left edge at Page's, pulled left only as far as keeps it inside the bar's width.
   // Script measures and hands the place to the stylesheet. It reads again whenever one of the three can have moved: the menu
   // swaps for a question or changes width, the bar's width pours, or the strip scrolls Page along.
   useLayoutEffect(() => {
     if (!pageOpen) return;
-    const wrap = bar.current!.parentElement!;
-    const scroller = strip.current!;
+    const box = wrap.current!;
+    const scroller = box.querySelector(".editor-scroll")!;
     const sizes = new ResizeObserver(() => anchor());
     const anchor = () => {
-      const menu = wrap.querySelector(":scope > .editor-menu");
-      const page = track.current!.querySelector('[aria-haspopup="menu"]');
+      const menu = box.querySelector(":scope > .editor-menu");
+      const page = box.querySelector('.editor-track [aria-haspopup="menu"]');
       if (!menu || !page) return;
       sizes.observe(menu);
-      const room = wrap.getBoundingClientRect();
+      const room = box.getBoundingClientRect();
       const left = Math.min(page.getBoundingClientRect().left - room.left, room.width - menu.getBoundingClientRect().width);
-      wrap.style.setProperty("--menu-left", `${Math.max(0, left)}px`);
+      box.style.setProperty("--menu-left", `${Math.max(0, left)}px`);
     };
     anchor();
-    sizes.observe(bar.current!);
+    sizes.observe(box.querySelector(".editor-bar")!);
     const swaps = new MutationObserver(anchor);
-    swaps.observe(wrap, { childList: true });
+    swaps.observe(box, { childList: true });
     scroller.addEventListener("scroll", anchor);
     window.addEventListener("resize", anchor);
     return () => {
@@ -246,7 +381,6 @@ export function FloatingBar({
   }
 
   const act = (action: BarAction) => () => onAction(action);
-  const off = (action: BarAction) => disabled.includes(action);
   // Esc closes the top layer only: the page menu or the settings popover while one is open, otherwise the bar leaves its mode.
   // The popover gives focus back to the Settings button as it closes.
   let escape = mode === "page" ? onExit : onDone;
@@ -254,80 +388,12 @@ export function FloatingBar({
   if (settingsOpen) escape = act("settings");
   if (pickerOpen) escape = act("picker");
 
-  const edit = (
-    <>
-      <Tool label={<UpGlyph />} name="Move up" disabled={!canMoveUp} onPress={act("up")} />
-      <Tool label={<DownGlyph />} name="Move down" disabled={!canMoveDown} onPress={act("down")} />
-      <Tool label="Duplicate" onPress={act("duplicate")} />
-      <Tool label="Delete" onPress={act("delete")} />
-    </>
-  );
-
   return (
-    <div className="editor-bar-wrap" onKeyDown={onEscape(escape)}>
-      <div ref={bar} className="editor-surface editor-bar" role="group" aria-label={ANNOUNCE[mode]}>
-        <div ref={strip} className="editor-scroll">
-          <div ref={track} className="editor-track">
-            {mode === "page" && (
-              <>
-                <Group>
-                  {DEVICES.map(([id, name, icon, filled]) => (
-                    <Tool key={id} label={device === id ? filled : icon} name={name} pressed={device === id} onPress={act(id)} className="editor-device" />
-                  ))}
-                </Group>
-                <Group>
-                  <Tool label={<UndoGlyph />} name="Undo" disabled={!canUndo} onPress={act("undo")} />
-                  <Tool label={<RedoGlyph />} name="Redo" disabled={!canRedo} onPress={act("redo")} />
-                </Group>
-                <Group>
-                  <Tool label={<>Page<CaretGlyph /></>} open={pageOpen} onPress={act("page")} />
-                </Group>
-              </>
-            )}
-            {mode === "text" && (
-              <>
-                {MARK_GROUPS.map((kinds) => kinds.filter((mark) => marks.includes(mark)))
-                  .filter((shown) => shown.length)
-                  .map((shown) => (
-                    <Group key={shown[0]}>
-                      {shown.map((mark) => (
-                        <Tool key={mark} label={MARKS[mark][0]} name={MARKS[mark][1]} pressed={activeMarks.includes(mark)} onPress={act(mark)} />
-                      ))}
-                    </Group>
-                  ))}
-              </>
-            )}
-            {mode === "image" && (
-              <>
-                <Group>
-                  <Tool label="Replace image" disabled={off("replace")} onPress={act("replace")} />
-                  <Tool label="Alt text" disabled={off("alt")} onPress={act("alt")} />
-                  <Tool label="Caption" disabled={off("caption")} onPress={act("caption")} />
-                </Group>
-                <Group>
-                  {SIZES.map(([id, label]) => (
-                    <Tool key={id} label={label} pressed={size === id} disabled={off(id)} onPress={act(id)} />
-                  ))}
-                </Group>
-                <Group>{edit}</Group>
-              </>
-            )}
-            {mode === "block" && (
-              <>
-                <Group>
-                  <Tool label="Settings" disabled={off("settings")} onPress={act("settings")} />
-                </Group>
-                <Group>{edit}</Group>
-              </>
-            )}
-          </div>
-        </div>
-        {/* A hint, not a control: which way the strip has more. It fills what the strip leaves, against the pinned end. */}
-        <span className="editor-more" aria-hidden="true">
-          <CaretGlyph />
-        </span>
-        <div ref={pinned} className="editor-pinned">
-          {mode === "page" ? (
+    <div ref={wrap} className="editor-bar-wrap" onKeyDown={onEscape(escape)}>
+      <Pill
+        label={ANNOUNCE[mode]}
+        end={
+          mode === "page" ? (
             <>
               <Group>
                 <span role="status" className="editor-save">
@@ -336,18 +402,28 @@ export function FloatingBar({
                 </span>
                 {status === "error" && <Tool label="Try again" onPress={act("retry")} />}
               </Group>
-              <Tool
-                label={publishing ? "Publishing" : "Publish"}
-                disabled={publishing || status === "live" || !canPublish}
-                onPress={act("publish")}
-                className="editor-fill"
-              />
+              <PublishTool status={status} publishing={publishing} canPublish={canPublish} onAction={onAction} />
             </>
           ) : (
             <Tool label="Done" onPress={onDone} />
-          )}
-        </div>
-      </div>
+          )
+        }
+      >
+        {mode === "page" ? (
+          <PageTools onAction={onAction} device={device} canUndo={canUndo} canRedo={canRedo} pageOpen={pageOpen} />
+        ) : (
+          <ElementTools
+            mode={mode}
+            onAction={onAction}
+            marks={marks}
+            activeMarks={activeMarks}
+            size={size}
+            canMoveUp={canMoveUp}
+            canMoveDown={canMoveDown}
+            disabled={disabled}
+          />
+        )}
+      </Pill>
       {children}
       <p className="sr-only" aria-live="polite">{said}</p>
     </div>

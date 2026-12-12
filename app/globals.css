@@ -1224,6 +1224,12 @@ main > ol > li > a > span:not([class])::before {
   left: var(--editor-margin);
   width: fit-content;
   margin-inline: auto;
+}
+
+/* The bar, the pointer menu and the status chip share one type. */
+.editor-bar-wrap,
+.editor-pointer,
+.editor-chip-wrap {
   font-family: var(--font-mono);
   /* 12px, so the widest bar (image mode) fits at 768; 14px from 1024. */
   font-size: 12px;
@@ -1232,7 +1238,9 @@ main > ol > li > a > span:not([class])::before {
 }
 
 @media (min-width: 1024px) {
-  .editor-bar-wrap {
+  .editor-bar-wrap,
+  .editor-pointer,
+  .editor-chip-wrap {
     font-size: 14px;
   }
 }
@@ -1252,6 +1260,9 @@ main > ol > li > a > span:not([class])::before {
    ring or a control scrolling out of the strip never shows a square corner past the curve, wherever the bar is placed. */
 .editor-bar {
   overflow: hidden;
+  /* The pill's Ink is painted by its pieces (below), so none lies under an enabled Publish: its fill meets the outline with no
+     Ink between the two curves. */
+  background: none;
   border-radius: var(--editor-radius-bar);
   display: flex;
   width: var(--bar-width, max-content);
@@ -1338,6 +1349,8 @@ main > ol > li > a > span:not([class])::before {
   height: 20px;
   background: var(--ground);
   transform: translateY(-50%);
+  /* Over the pinned group's own Ink fill, so the hairline that sets the pinned end apart still shows. */
+  z-index: 1;
 }
 
 /* The end that stays readable when the strip scrolls: Done, or the save status and Publish. */
@@ -1345,6 +1358,18 @@ main > ol > li > a > span:not([class])::before {
   display: flex;
   flex: none;
   align-items: center;
+}
+
+.editor-scroll,
+.editor-more,
+.editor-pinned,
+.editor-pinned > .editor-group {
+  background: var(--fg);
+}
+
+/* An enabled Publish is a Poured grey fill of its own, so nothing under it. */
+.editor-pinned:has(> .editor-fill:not([aria-disabled="true"])) {
+  background: none;
 }
 
 .editor-surface .editor-btn {
@@ -1422,6 +1447,17 @@ main > ol > li > a > span:not([class])::before {
   border-end-end-radius: min(var(--editor-radius-bar), 22px);
 }
 
+/* A pill with no pinned end (the pointer menu) ends on its last control when nothing is left to scroll to. */
+.editor-bar[data-more="none"]:not(:has(.editor-pinned)) .editor-track > :last-child > :last-child {
+  border-start-end-radius: min(var(--editor-radius-bar), 22px);
+  border-end-end-radius: min(var(--editor-radius-bar), 22px);
+}
+
+/* A selected chip on the first control would meet the pill's left curve at its corners: it sits 9px in from each side there. */
+.editor-bar .editor-track > :first-child > :first-child[aria-pressed="true"]:not(.editor-device)::before {
+  inset-inline: 9px;
+}
+
 /* The one full fill, traded against the bar. */
 .editor-surface .editor-fill {
   background: var(--ground);
@@ -1480,6 +1516,11 @@ main > ol > li > a > span:not([class])::before {
   outline-offset: calc(var(--rule-outline) * -1);
 }
 
+/* On a pill the ring sits 4px inside its control, as the held ring does, so it is never a full-height box against the curve. */
+:is(.editor-bar, .editor-chip) .editor-btn:focus-visible {
+  outline-offset: -4px;
+}
+
 .editor-surface .editor-btn:hover:not([aria-disabled="true"]):focus-visible,
 .editor-surface .editor-fill:not([aria-disabled="true"]):focus-visible {
   outline-color: var(--fg);
@@ -1526,13 +1567,133 @@ main > ol > li > a > span:not([class])::before {
   padding: 0.75rem 0.75rem 1rem;
 }
 
+/* The pointer menu: the same pill, placed by script (PointerMenu) at the element's box. It unfolds from the element's edge in
+   320ms on the pour, and folds back the same way. A layer hangs from it on the side away from the element. */
+.editor-pointer {
+  --bleed: 48px;
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  /* Visibility holds while the fold plays, then hides the menu from the pointer and the Tab order. */
+  transition: visibility var(--duration-pour) var(--ease-pour);
+}
+
+.editor-pointer > .editor-bar {
+  transition: width var(--duration-pour) var(--ease-pour), clip-path var(--duration-pour) var(--ease-pour);
+  clip-path: inset(calc(var(--bleed) * -1));
+}
+
+/* Folded, the pill is cut to the element's edge: its top under the element, its bottom over it. The shadow's room (--bleed)
+   stays so the cut is only ever the pill's own height. */
+.editor-pointer[data-folded] {
+  visibility: hidden;
+}
+
+.editor-pointer[data-folded] > .editor-bar {
+  clip-path: inset(calc(var(--bleed) * -1) calc(var(--bleed) * -1) calc(100% + var(--bleed)));
+}
+
+.editor-pointer[data-side="over"][data-folded] > .editor-bar {
+  clip-path: inset(calc(100% + var(--bleed)) calc(var(--bleed) * -1) calc(var(--bleed) * -1));
+}
+
+/* The first open unfolds from the element's edge too: PointerMenu sets data-side before the first paint. */
+@starting-style {
+  .editor-pointer > .editor-bar {
+    clip-path: inset(calc(var(--bleed) * -1) calc(var(--bleed) * -1) calc(100% + var(--bleed)));
+  }
+
+  .editor-pointer[data-side="over"] > .editor-bar {
+    clip-path: inset(calc(100% + var(--bleed)) calc(var(--bleed) * -1) calc(var(--bleed) * -1));
+  }
+}
+
+/* A layer starts at the menu's left edge, so its room is the window less that edge and 8px (--room, set by PointerMenu). */
+.editor-pointer > .editor-layer {
+  top: calc(100% + 8px);
+  right: auto;
+  left: 0;
+  max-width: var(--room, calc(100vw - 16px));
+}
+
+.editor-pointer[data-side="over"] > .editor-layer {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+/* The status chip: a pill with a dot and the status words, parked 16px from the bottom right. The page tools open above it
+   and the layers (the page menu, the messages) above them. Under 768 it is its dot alone and the words are for a reader. */
+.editor-chip-wrap {
+  position: fixed;
+  z-index: 50;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.editor-chip-wrap > * {
+  pointer-events: auto;
+}
+
+.editor-chip {
+  border-radius: var(--editor-radius-bar);
+  overflow: hidden;
+}
+
+.editor-chip .editor-btn {
+  padding: 0 1rem;
+  border-radius: min(var(--editor-radius-bar), 22px);
+}
+
+.editor-chip .editor-btn[aria-expanded="true"] svg {
+  transform: none;
+}
+
+.editor-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.editor-chip-wrap > .editor-layer {
+  position: static;
+  max-width: calc(100vw - 32px);
+}
+
 @media (max-width: 767px) {
   .editor-bar-wrap {
     width: auto;
   }
 
-  .editor-bar {
+  .editor-bar-wrap > .editor-bar,
+  .editor-chip-wrap > .editor-bar {
     width: 100%;
+  }
+
+  .editor-chip-wrap {
+    left: 16px;
+  }
+
+  .editor-chip .editor-btn {
+    padding: 0;
+  }
+
+  .editor-chip-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
@@ -1550,7 +1711,9 @@ main > ol > li > a > span:not([class])::before {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .editor-bar {
+  .editor-bar,
+  .editor-pointer,
+  .editor-pointer > .editor-bar {
     transition: none;
   }
 }
@@ -1876,8 +2039,10 @@ main > ol > li > a > span:not([class])::before {
   padding-block: 0.75rem;
 }
 
+/* .editor-input is the same field for a text input that sits outside a popover or picker (the link layer's). */
 .editor-picker input,
-.editor-popover input:not([type="checkbox"]) {
+.editor-popover input:not([type="checkbox"]),
+.editor-input {
   width: 100%;
   min-height: 44px;
   padding: 0 0.75rem;

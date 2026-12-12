@@ -1,0 +1,282 @@
+// @vitest-environment happy-dom
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { act, createElement, type ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { PointerMenu, StatusChip, type PointerMenuProps, type StatusChipProps } from "../../components/editor/PointerMenu";
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+const root = path.resolve(__dirname, "../..");
+const css = readFileSync(path.join(root, "app/globals.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const rule = (selector: string) => {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return css.match(new RegExp(`(?:^|[}\\n])\\s*${escaped}\\s*{([^}]*)}`))?.[1] ?? "";
+};
+
+// happy-dom lays nothing out: the menu is 400 by 46px, the window its default 1024 by 768.
+beforeAll(() => {
+  Object.defineProperty(HTMLElement.prototype, "offsetWidth", { configurable: true, get: () => 400 });
+  Object.defineProperty(HTMLElement.prototype, "offsetHeight", { configurable: true, get: () => 46 });
+  Object.defineProperty(document.documentElement, "clientWidth", { configurable: true, get: () => 1024 });
+});
+
+const noop = () => {};
+let mounted: { unmount: () => void; box: HTMLElement } | null = null;
+afterEach(() => {
+  act(() => mounted?.unmount());
+  mounted?.box.remove();
+  mounted = null;
+});
+
+function mount(element: ReactNode) {
+  const box = document.createElement("div");
+  document.body.append(box);
+  const tree = createRoot(box);
+  act(() => tree.render(element));
+  mounted = { unmount: () => tree.unmount(), box };
+  return box;
+}
+
+const menuProps = (props: Partial<PointerMenuProps> = {}): PointerMenuProps => ({
+  mode: "text",
+  anchor: { top: 100, left: 40, width: 200, height: 30 },
+  onOutside: noop,
+  onAction: noop,
+  marks: ["h2", "bold", "link"],
+  ...props,
+});
+const chipProps = (props: Partial<StatusChipProps> = {}): StatusChipProps => ({ status: "unpublished", onAction: noop, ...props });
+const press = (target: Element) => act(() => void target.dispatchEvent(new Event("pointerdown", { bubbles: true })));
+const keydown = (target: Element, key: string) => act(() => void target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true })));
+const names = (box: ParentNode) => [...box.querySelectorAll("button")].map((b) => b.getAttribute("aria-label") ?? b.textContent);
+
+describe("pointer menu", () => {
+  it("draws no toolbar while nothing is selected, and the one named for its mode when something is", () => {
+    const box = mount(createElement(PointerMenu, menuProps({ anchor: null })));
+    expect(box.querySelector(".editor-bar")).toBeNull();
+    for (const [mode, name] of [["text", "Text tools"], ["image", "Image tools"], ["block", "Block tools"]] as const) {
+      const shown = mount(createElement(PointerMenu, menuProps({ mode })));
+      expect(shown.querySelector(`[role="group"][aria-label="${name}"]`)).not.toBeNull();
+      act(() => mounted!.unmount());
+      shown.remove();
+    }
+  });
+
+  it("holds the old bar's controls for each mode and has no Done", () => {
+    const text = mount(createElement(PointerMenu, menuProps()));
+    expect(names(text)).toEqual(["H2", "Bold", "Link"]);
+    act(() => mounted!.unmount());
+    const image = mount(createElement(PointerMenu, menuProps({ mode: "image", size: "wide" })));
+    expect(names(image)).toEqual(["Replace image", "Alt text", "Caption", "Inline", "Wide", "Full", "Move up", "Move down", "Duplicate", "Delete"]);
+    const wide = [...image.querySelectorAll("button")].find((b) => b.textContent === "Wide");
+    expect(wide?.getAttribute("aria-pressed")).toBe("true");
+    act(() => mounted!.unmount());
+    const block = mount(createElement(PointerMenu, menuProps({ mode: "block" })));
+    expect(names(block)).toEqual(["Settings", "Move up", "Move down", "Duplicate", "Delete"]);
+    expect(names(block)).not.toContain("Done");
+  });
+
+  it("sits 8px under the box on its left edge, and 8px over it when there is no room under", () => {
+    const under = mount(createElement(PointerMenu, menuProps())).querySelector<HTMLElement>(".editor-pointer")!;
+    expect([under.style.left, under.style.top, under.dataset.side]).toEqual(["40px", "138px", "under"]);
+    act(() => mounted!.unmount());
+    const over = mount(createElement(PointerMenu, menuProps({ anchor: { top: 700, left: 40, width: 200, height: 30 } }))).querySelector<HTMLElement>(".editor-pointer")!;
+    // 700 - 8 - 46: it never covers the box.
+    expect([over.style.top, over.dataset.side]).toEqual(["646px", "over"]);
+  });
+
+  it("keeps the menu whole inside the window, and never pins it to an edge when the box is partly scrolled out", () => {
+    const pushed = mount(createElement(PointerMenu, menuProps({ anchor: { top: 100, left: 900, width: 100, height: 30 } }))).querySelector<HTMLElement>(".editor-pointer")!;
+    expect(pushed.style.left).toBe("616px");
+    act(() => mounted!.unmount());
+    const above = mount(createElement(PointerMenu, menuProps({ anchor: { top: -20, left: 40, width: 200, height: 30 } }))).querySelector<HTMLElement>(".editor-pointer")!;
+    expect(above.style.top).toBe("18px");
+  });
+
+  it("follows a new box, and folds where it stood when the anchor goes null", () => {
+    const box = document.createElement("div");
+    document.body.append(box);
+    const tree = createRoot(box);
+    const set = (props: PointerMenuProps) => act(() => tree.render(createElement(PointerMenu, props)));
+    mounted = { unmount: () => tree.unmount(), box };
+    const menu = () => box.querySelector<HTMLElement>(".editor-pointer")!;
+    set(menuProps());
+    expect(menu().style.top).toBe("138px");
+    set(menuProps({ anchor: { top: 160, left: 60, width: 200, height: 30 } }));
+    expect([menu().style.left, menu().style.top]).toEqual(["60px", "198px"]);
+    set(menuProps({ anchor: null }));
+    expect([menu().style.left, menu().style.top, menu().dataset.folded]).toEqual(["60px", "198px", ""]);
+  });
+
+  it("says the toolbar's name once when it opens and nothing when it folds", () => {
+    let set: (props: PointerMenuProps) => void = noop;
+    const box = document.createElement("div");
+    document.body.append(box);
+    const tree = createRoot(box);
+    set = (props) => act(() => tree.render(createElement(PointerMenu, props)));
+    mounted = { unmount: () => tree.unmount(), box };
+    set(menuProps({ anchor: null }));
+    const said = () => box.querySelector("[aria-live=polite]")!.textContent;
+    expect(said()).toBe("");
+    set(menuProps());
+    expect(said()).toBe("Text tools");
+    // A new box for the same element says nothing more, and a fold clears it.
+    set(menuProps({ anchor: { top: 120, left: 40, width: 200, height: 30 } }));
+    expect(said()).toBe("Text tools");
+    set(menuProps({ anchor: null }));
+    expect(said()).toBe("");
+    expect(box.querySelector<HTMLElement>(".editor-pointer")!.dataset.folded).toBe("");
+  });
+
+  it("answers a press outside the menu, the chip and its layers, and no other", () => {
+    const onOutside = vi.fn();
+    const box = mount(createElement("div", null, createElement(PointerMenu, menuProps({ onOutside })), createElement("div", { className: "editor-chip-wrap" }, createElement("button", { id: "chip" })), createElement("p", { id: "ground" })));
+    press(box.querySelector("[aria-label=Bold]")!);
+    press(box.querySelector("#chip")!);
+    expect(onOutside).not.toHaveBeenCalled();
+    press(box.querySelector("#ground")!);
+    expect(onOutside).toHaveBeenCalledTimes(1);
+  });
+
+  it("holds a press on the menu so the element keeps focus, and sends Esc to the layer first, then folds", () => {
+    const calls: string[] = [];
+    const mountWith = (props: Partial<PointerMenuProps>, layer?: ReactNode) =>
+      mount(createElement(PointerMenu, menuProps({ onAction: (a) => calls.push(a), onOutside: () => calls.push("fold"), ...props }), layer));
+    const bold = () => mounted!.box.querySelector("[aria-label=Bold]")!;
+    mountWith({});
+    const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    act(() => void bold().dispatchEvent(down));
+    expect(down.defaultPrevented).toBe(true);
+    keydown(bold(), "Escape");
+    act(() => mounted!.unmount());
+    mountWith({ settingsOpen: true }, createElement("div", { className: "editor-layer" }));
+    keydown(bold(), "Escape");
+    act(() => mounted!.unmount());
+    mountWith({}, [createElement("form", { key: "link", className: "editor-layer" }), false]);
+    keydown(bold(), "Escape");
+    act(() => mounted!.unmount());
+    mountWith({}, [false, null]);
+    keydown(bold(), "Escape");
+    expect(calls).toEqual(["fold", "settings", "link", "fold"]);
+  });
+
+  it("hangs a layer from the menu and takes it away with the fold", () => {
+    const box = mount(createElement(PointerMenu, menuProps(), createElement("div", { className: "editor-layer" }, "layer")));
+    expect(box.querySelector(".editor-pointer > .editor-layer")?.textContent).toBe("layer");
+    expect(rule(".editor-pointer > .editor-layer")).toMatch(/left: 0;/);
+    expect(rule('.editor-pointer[data-side="over"] > .editor-layer')).toMatch(/bottom: calc\(100% \+ 8px\);/);
+  });
+
+  it("unfolds in 320ms on the pour and folds back, with none under reduced motion", () => {
+    expect(rule(".editor-pointer > .editor-bar")).toMatch(/transition: width var\(--duration-pour\) var\(--ease-pour\), clip-path var\(--duration-pour\) var\(--ease-pour\);/);
+    expect(css).toMatch(/@starting-style\s*{\s*\.editor-pointer > \.editor-bar\s*{\s*clip-path:/);
+    expect(rule(".editor-pointer[data-folded]")).toMatch(/visibility: hidden;/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*{[^@]*\.editor-pointer > \.editor-bar\s*{\s*transition: none;/);
+  });
+});
+
+describe("status chip", () => {
+  it("says the words it is given at 768 and up, in a normal Tab stop named by them", () => {
+    const box = mount(createElement(StatusChip, chipProps({ statusText: "Saved · draft", status: "saved" })));
+    const button = box.querySelector<HTMLButtonElement>(".editor-chip button")!;
+    expect(button.textContent).toBe("Saved · draft");
+    expect(button.tabIndex).toBe(0);
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(box.querySelectorAll(".editor-chip")).toHaveLength(1);
+    // Under 768 only the dot shows and the words stay for a reader.
+    expect(css).toMatch(/max-width: 767px\)[\s\S]*\.editor-chip-words\s*{\s*position: absolute;\s*width: 1px;/);
+  });
+
+  it("falls back to the five status words, and draws the error glyph for Not saved", () => {
+    const words = (status: StatusChipProps["status"]) => {
+      const box = mount(createElement(StatusChip, chipProps({ status })));
+      const out = [box.querySelector(".editor-chip button")!.textContent, box.querySelector(".editor-chip svg") !== null];
+      act(() => mounted!.unmount());
+      return out;
+    };
+    expect(words("saved")).toEqual(["Saved · draft", false]);
+    expect(words("saving")).toEqual(["Saving", false]);
+    expect(words("unpublished")).toEqual(["Unpublished changes", false]);
+    expect(words("live")).toEqual(["Live", false]);
+    expect(words("error")).toEqual(["Not saved", true]);
+  });
+
+  it("says a change of status once in a polite live region, and the page tools when they open", () => {
+    const box = document.createElement("div");
+    document.body.append(box);
+    const tree = createRoot(box);
+    const set = (props: StatusChipProps) => act(() => tree.render(createElement(StatusChip, props)));
+    mounted = { unmount: () => tree.unmount(), box };
+    const said = () => box.querySelector("[aria-live=polite]")!.textContent;
+    set(chipProps({ status: "saving" }));
+    expect(said()).toBe("");
+    set(chipProps({ status: "saved", statusText: "Saved · draft" }));
+    expect(said()).toBe("Saved · draft");
+    set(chipProps({ status: "saved", statusText: "Saved · draft", toolsOpen: true }));
+    expect(said()).toBe("Page tools");
+  });
+
+  it("asks for the page tools with onAction('tools'), and draws them above the chip only while open", () => {
+    const onAction = vi.fn();
+    const closed = mount(createElement(StatusChip, chipProps({ onAction })));
+    expect(closed.querySelector(".editor-bar")).toBeNull();
+    act(() => void closed.querySelector<HTMLButtonElement>(".editor-chip button")!.click());
+    expect(onAction).toHaveBeenCalledWith("tools");
+    act(() => mounted!.unmount());
+    const open = mount(createElement(StatusChip, chipProps({ toolsOpen: true, canUndo: true })));
+    expect(open.querySelector('[role="group"]')?.getAttribute("aria-label")).toBe("Page tools");
+    // The chip first in the DOM, the tools after it (the tools sit above it by CSS), and every control keeps its name.
+    expect(names(open)).toEqual(["Unpublished changes", "Phone preview", "Tablet preview", "Desktop preview", "Undo", "Redo", "Page", "Publish"]);
+    expect(css).toMatch(/\.editor-chip-wrap\s*{[^}]*position: fixed;[^}]*right: 16px;[^}]*flex-direction: column-reverse;/);
+  });
+
+  it("closes the page tools on Esc and on an outside press, the page menu first when it is open", () => {
+    const calls: string[] = [];
+    const props = { toolsOpen: true, onAction: (a: string) => calls.push(a) };
+    const box = mount(createElement("div", null, createElement(StatusChip, chipProps(props)), createElement("p", { id: "ground" })));
+    keydown(box.querySelector("[aria-label=Undo]")!, "Escape");
+    press(box.querySelector("#ground")!);
+    press(box.querySelector("[aria-label=Undo]")!);
+    expect(calls).toEqual(["tools", "tools"]);
+    act(() => mounted!.unmount());
+    const open = mount(createElement("div", null, createElement(StatusChip, chipProps({ ...props, pageOpen: true }), createElement("div", { className: "editor-layer" }, "menu"))));
+    calls.length = 0;
+    keydown(open.querySelector("[aria-label=Undo]")!, "Escape");
+    expect(calls).toEqual(["page"]);
+  });
+
+  it("gives Publish its states, and Try again beside it after a failed save", () => {
+    const box = mount(createElement(StatusChip, chipProps({ toolsOpen: true, status: "error", canPublish: false })));
+    expect(names(box)).toContain("Try again");
+    expect(box.querySelector("[aria-label=Page]") === null).toBe(true);
+    const publish = [...box.querySelectorAll("button")].find((b) => b.textContent === "Publish")!;
+    expect(publish.getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it("hangs a layer above the chip in the same column, with no portal", () => {
+    const box = mount(createElement(StatusChip, chipProps(), createElement("div", { className: "editor-layer" }, "message")));
+    expect(box.querySelector(".editor-chip-wrap > .editor-layer")?.textContent).toBe("message");
+    expect(rule(".editor-chip-wrap > .editor-layer")).toMatch(/position: static;/);
+    expect(readFileSync(path.join(root, "components/editor/PointerMenu.tsx"), "utf8")).not.toMatch(/createPortal|react-dom"/);
+  });
+});
+
+describe("the look items carried from the editor look", () => {
+  it("paints the pill's Ink by its pieces, so none lies under an enabled Publish", () => {
+    expect(rule(".editor-bar")).toMatch(/background: none;/);
+    expect(css).toMatch(/\.editor-scroll,\s*\.editor-more,\s*\.editor-pinned,\s*\.editor-pinned > \.editor-group\s*{\s*background: var\(--fg\);/);
+    expect(rule('.editor-pinned:has(> .editor-fill:not([aria-disabled="true"]))')).toMatch(/background: none;/);
+  });
+
+  it("insets the focus ring 4px, as the held ring, and the selected chip on the first control clear of the curve", () => {
+    expect(rule(":is(.editor-bar, .editor-chip) .editor-btn:focus-visible")).toMatch(/outline-offset: -4px;/);
+    expect(rule('.editor-bar .editor-track > :first-child > :first-child[aria-pressed="true"]:not(.editor-device)::before')).toMatch(/inset-inline: 9px;/);
+  });
+
+  it("gives a text input outside a popover the kit field look", () => {
+    const field = rule(".editor-picker input,\n.editor-popover input:not([type=\"checkbox\"]),\n.editor-input");
+    expect(field).toMatch(/border-radius: var\(--editor-radius\);/);
+    expect(field).toMatch(/min-height: 44px;/);
+  });
+});

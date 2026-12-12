@@ -1,15 +1,27 @@
 {
-  "baseUrl": "http://localhost:6006",
-  "slug": "image-link-render",
+  "baseUrl": "http://fixture.test",
+  "slug": "pointer-menu",
   "targets": [
-    { "state": "default", "url": "/iframe.html?id=blocks-image--inline&viewMode=story" },
-    { "state": "linked", "url": "/iframe.html?id=blocks-image--linked&viewMode=story" },
-    { "state": "linked web address", "url": "/iframe.html?id=blocks-image--linked-web-address&viewMode=story" },
-    { "state": "hover", "scale": 2, "url": "/iframe.html?id=blocks-image--hover&viewMode=story" },
-    { "state": "focus", "scale": 2, "url": "/iframe.html?id=blocks-image--focus&viewMode=story" },
-    { "state": "hover and focus", "scale": 2, "url": "/iframe.html?id=blocks-image--hover-and-focus&viewMode=story" },
-    { "state": "on the editor canvas", "url": "/iframe.html?id=blocks-image--on-the-editor-canvas&viewMode=story" },
-    { "state": "longest string", "url": "/iframe.html?id=blocks-image--longest-string&viewMode=story" },
-    { "state": "missing optional fields", "url": "/iframe.html?id=blocks-image--missing-optional-fields&viewMode=story" }
+    { "state": "text-menu-under", "url": "/iframe.html?id=editor-pointermenu--text-menu-under&viewMode=story", "scale": 2 },
+    { "state": "text-menu-above", "url": "/iframe.html?id=editor-pointermenu--text-menu-above&viewMode=story" },
+    { "state": "image-menu-under", "url": "/iframe.html?id=editor-pointermenu--image-menu-under&viewMode=story" },
+    { "state": "block-menu-under", "url": "/iframe.html?id=editor-pointermenu--block-menu-under&viewMode=story" },
+    { "state": "menu-scrolled", "url": "/iframe.html?id=editor-pointermenu--menu-scrolled&viewMode=story" },
+    { "state": "folded", "url": "/iframe.html?id=editor-pointermenu--folded&viewMode=story" },
+    { "state": "chip-saved", "url": "/iframe.html?id=editor-pointermenu--chip-saved&viewMode=story", "scale": 2 },
+    { "state": "chip-unpublished", "url": "/iframe.html?id=editor-pointermenu--chip-unpublished&viewMode=story", "scale": 2 },
+    { "state": "chip-not-saved", "url": "/iframe.html?id=editor-pointermenu--chip-not-saved&viewMode=story", "scale": 2 },
+    { "state": "page-tools-open", "url": "/iframe.html?id=editor-pointermenu--page-tools-open&viewMode=story", "scale": 2 },
+    { "state": "page-menu-open", "url": "/iframe.html?id=editor-pointermenu--page-menu-open&viewMode=story" },
+    { "state": "settings-under-menu", "url": "/iframe.html?id=editor-pointermenu--settings-under-menu&viewMode=story" },
+    { "state": "link-layer-under-menu", "url": "/iframe.html?id=editor-pointermenu--link-layer-under-menu&viewMode=story" },
+    { "state": "phone-width", "url": "/iframe.html?id=editor-pointermenu--phone-width&viewMode=story", "scale": 2 },
+    { "state": "selected-first", "url": "/iframe.html?id=editor-pointermenu--selected-first&viewMode=story", "scale": 2 },
+    { "state": "hover", "url": "/iframe.html?id=editor-pointermenu--menu-hover&viewMode=story", "scale": 2 },
+    { "state": "focus", "url": "/iframe.html?id=editor-pointermenu--menu-focus&viewMode=story", "scale": 2 },
+    { "state": "chip-focus", "url": "/iframe.html?id=editor-pointermenu--chip-focus&viewMode=story", "scale": 2 },
+    { "state": "disabled", "url": "/iframe.html?id=editor-pointermenu--menu-disabled&viewMode=story" },
+    { "state": "reduced-motion", "url": "/iframe.html?id=editor-pointermenu--reduced-motion&viewMode=story" },
+    { "state": "whole-page", "url": "/iframe.html?id=editor-pointermenu--whole-page&viewMode=story" }
   ]
 }
