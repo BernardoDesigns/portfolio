@@ -1233,6 +1233,7 @@ describe("block frame in a DOM", () => {
     Object.defineProperty(document.documentElement, "clientWidth", { configurable: true, value: width });
   }
 
+  const mounted: (() => void)[] = [];
   function mount(initial: { from: number; to: number } = { from: 0, to: 12 }, width = 1280, selected = true) {
     stub(initial, width);
     const spies = { onSelect: vi.fn(), onDeselect: vi.fn(), onResize: vi.fn(), onMove: vi.fn(), onDragStart: vi.fn(), onDrag: vi.fn(), onDragEnd: vi.fn() };
@@ -1247,6 +1248,7 @@ describe("block frame in a DOM", () => {
       return createElement("article", null, withKids(BlockFrame, props, ...kids));
     }
     const tree = mountTree(() => createElement(Host));
+    mounted.push(tree.unmount);
     const named = (name: string) => [...tree.box.querySelectorAll(`[aria-label="${name}"]`)] as HTMLButtonElement[];
     const statuses = () => [...tree.box.querySelectorAll('[role="status"]')].map((s) => s.textContent);
     const say = () => statuses()[1];
@@ -1255,7 +1257,10 @@ describe("block frame in a DOM", () => {
     return { ...tree, ...spies, named, say, statuses, pointer };
   }
 
+  // Every frame mounted here is unmounted while the document still stands. A selected frame names itself a frame later, and
+  // a frame left mounted would do that after the last test, when the document is gone.
   afterEach(() => {
+    for (const unmount of mounted.splice(0)) unmount();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     document.body.replaceChildren();
