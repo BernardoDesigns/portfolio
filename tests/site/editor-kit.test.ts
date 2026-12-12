@@ -30,6 +30,8 @@ const bar = (props: Partial<Parameters<typeof FloatingBar>[0]> = {}) =>
 const menu = (props: Partial<Parameters<typeof PageMenu>[0]> = {}) =>
   renderToStaticMarkup(createElement(PageMenu, { title: "Atlas", onAction: noop, onDelete: noop, onClose: noop, ...props }));
 // Each button as { name, attrs }: the name is aria-label, else the text.
+// The grip leads every mode, named for the spot: bottom centre to start.
+const GRIP = "Move bar, bottom centre";
 const buttons = (out: string) =>
   [...out.matchAll(/<button ([^>]*)>([\s\S]*?)<\/button>/g)].map(([, attrs, inner]) => ({
     attrs,
@@ -104,11 +106,11 @@ describe("kit rules", () => {
     expect(kitCss).toMatch(/\.editor-bar-wrap\s*{[^}]*font-family: var\(--font-mono\);/);
     expect(kitCss).toMatch(/\.editor-bar\s*{[^}]*transition: width var\(--duration-pour\) var\(--ease-pour\);/);
     expect(css).toMatch(/--duration-pour: 320ms;/);
-    expect(kitCss).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*\.editor-bar\s*{\s*transition: none;/);
+    expect(kitCss).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*\.editor-bar,\s*\.editor-bar-wrap\s*{\s*transition: none;/);
   });
 
-  it("fixes the bar top center, scrolls its controls under 768px and pins Done and Publish", () => {
-    expect(kitCss).toMatch(/\.editor-bar-wrap\s*{[^}]*position: fixed;[^}]*top: 16px;[^}]*margin-inline: auto;/);
+  it("fixes the bar bottom centre to start, scrolls its controls under 768px and pins Done and Publish", () => {
+    expect(kitCss).toMatch(/\.editor-bar-wrap\s*{[^}]*position: fixed;[^}]*bottom: 16px;[^}]*margin-inline: auto;/);
     // The strip scrolls and the pinned end is its sibling, so nothing is drawn under it (no sticky overlay).
     expect(kitCss).toMatch(/\.editor-scroll\s*{[^}]*overflow-x: auto;/);
     expect(kitCss).toMatch(/\.editor-pinned\s*{[^}]*flex: none;/);
@@ -199,7 +201,7 @@ describe("sign-in dialog", () => {
 describe("floating bar", () => {
   it("shows page mode in order, with the current preview pressed", () => {
     const out = bar({ device: "tablet" });
-    expect(buttons(out).map((b) => b.name)).toEqual(["Phone preview", "Tablet preview", "Desktop preview", "Undo", "Redo", "Page", "Publish"]);
+    expect(buttons(out).map((b) => b.name)).toEqual([GRIP, "Phone preview", "Tablet preview", "Desktop preview", "Undo", "Redo", "Page", "Publish"]);
     expect(byName(out, "Tablet preview")!.attrs).toContain('aria-pressed="true"');
     expect(byName(out, "Phone preview")!.attrs).toContain('aria-pressed="false"');
     expect(out).toContain('aria-label="Page tools"');
@@ -275,9 +277,9 @@ describe("floating bar", () => {
 
   it("shows only the marks passed in, in order, with a mark that is on pressed", () => {
     const names = (marks: readonly (typeof MARKS)[number][]) => buttons(bar({ mode: "text", marks: [...marks] })).map((b) => b.name);
-    expect(names(MARKS)).toEqual(["H2", "H3", "Bold", "Italic", "Link", "List", "Quote", "Clear", "Done"]);
+    expect(names(MARKS)).toEqual([GRIP, "H2", "H3", "Bold", "Italic", "Link", "List", "Quote", "Clear", "Done"]);
     expect(names(["h2", "h3", "bold", "italic", "link", "quote", "clear"])).not.toContain("List");
-    expect(names([])).toEqual(["Done"]);
+    expect(names([])).toEqual([GRIP, "Done"]);
     const out = bar({ mode: "text", marks: [...MARKS], activeMarks: ["bold"] });
     expect(byName(out, "Bold")!.attrs).toContain('aria-pressed="true"');
     expect(byName(out, "Link")!.attrs).toContain('aria-pressed="false"');
@@ -319,7 +321,7 @@ describe("floating bar", () => {
   it("shows image mode with the matching size pressed, or none for a custom span", () => {
     const out = bar({ mode: "image", size: "wide" });
     expect(buttons(out).map((b) => b.name)).toEqual([
-      "Replace image", "Alt text", "Caption", "Inline", "Wide", "Full", "Move up", "Move down", "Duplicate", "Delete", "Done",
+      GRIP, "Replace image", "Alt text", "Caption", "Inline", "Wide", "Full", "Move up", "Move down", "Duplicate", "Delete", "Done",
     ]);
     expect(byName(out, "Wide")!.attrs).toContain('aria-pressed="true"');
     expect(byName(out, "Full")!.attrs).toContain('aria-pressed="false"');
@@ -327,7 +329,7 @@ describe("floating bar", () => {
   });
 
   it("shows block mode, and says the mode in a polite live region only when it changes", () => {
-    expect(buttons(bar({ mode: "block" })).map((b) => b.name)).toEqual(["Settings", "Move up", "Move down", "Duplicate", "Delete", "Done"]);
+    expect(buttons(bar({ mode: "block" })).map((b) => b.name)).toEqual([GRIP, "Settings", "Move up", "Move down", "Duplicate", "Delete", "Done"]);
     // Nothing has changed when the bar first shows.
     expect(bar({ mode: "page" })).toContain('<p class="sr-only" aria-live="polite"></p>');
     vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
@@ -1573,14 +1575,14 @@ describe("editor polish 1, stylesheet", () => {
   });
 
   it("hangs the page menu from the left edge FloatingBar measures under Page, and only beside a bar", () => {
-    expect(rule(".editor-bar ~ .editor-menu")).toMatch(/right: auto;\s*left: var\(--menu-left, 0px\);/);
+    expect(rule('.editor-bar-wrap[data-column="centre"] .editor-bar ~ .editor-menu')).toMatch(/right: auto;\s*left: var\(--menu-left, 0px\);/);
     expect(read("components/editor/FloatingBar.tsx")).toMatch(/setProperty\("--menu-left"/);
   });
 
   it("narrows the bar's margin and its controls' padding under 480px", () => {
     const phone = plain.match(/@media \(max-width: 479px\) {([\s\S]*?)\n}/)![1];
     expect(phone).toMatch(/\.editor-bar-wrap\s*{\s*--editor-margin: 8px;/);
-    expect(phone).toMatch(/\.editor-bar \.editor-btn,\s*\.editor-save\s*{\s*padding-inline: 6px;/);
+    expect(phone).toMatch(/\.editor-bar \.editor-btn,\s*\.editor-save\s*{\s*padding-inline: 5px;/);
   });
 
   it("trades the plus's colors under the pointer, with an Ink edge", () => {

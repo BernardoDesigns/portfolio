@@ -116,10 +116,11 @@ export const OpenFromBar: Story = {
     await reachMenu(context);
     await expect(canvas.getByRole("menu", { name: "Page menu" })).toBeVisible();
     await expect(canvas.getByRole("menuitem", { name: ITEM_LABELS[0] })).toHaveFocus();
-    // Page is still whole in its strip, and the menu hangs under the bar inside the viewport.
+    // Page is still whole in its strip, and the menu opens above the bar at its start spot, bottom centre, inside the viewport.
     const bar = canvasElement.querySelector(".editor-bar")!.getBoundingClientRect();
     const layer = canvas.getByRole("menu").getBoundingClientRect();
-    await expect(layer.top).toBeGreaterThanOrEqual(bar.bottom);
+    await expect(layer.bottom).toBeLessThanOrEqual(bar.top);
+    await expect(layer.top).toBeGreaterThanOrEqual(0);
     await expect(layer.left).toBeGreaterThanOrEqual(0);
     await expect(layer.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
   },

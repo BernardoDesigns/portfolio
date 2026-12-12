@@ -41,8 +41,9 @@ type Story = StoryObj<typeof meta>;
 
 type PlayContext = Parameters<NonNullable<Story["play"]>>[0];
 
-// Reached as a person does: Tab to the bar's first control, Settings, and Enter.
+// Reached as a person does: Tab past the grip to the bar's first tool, Settings, and Enter.
 async function open({ canvas, userEvent }: PlayContext) {
+  await userEvent.tab();
   await userEvent.tab();
   await expect(canvas.getByRole("button", { name: "Settings" })).toHaveFocus();
   await userEvent.keyboard("{Enter}");
@@ -72,8 +73,9 @@ export const VideoSettings: Story = {
     await expect(popover).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: "Vimeo link" })).toHaveFocus();
     await expect(canvas.getByRole("checkbox", { name: "Loop quietly (plays on scroll in)" })).toBeChecked();
-    // Hung under the bar, inside the viewport, and every field is a 44px control.
-    await expect(popover.getBoundingClientRect().top).toBeGreaterThanOrEqual(canvasElement.querySelector(".editor-bar")!.getBoundingClientRect().bottom);
+    // Above the bar at its start spot, bottom centre, inside the viewport, and every field is a 44px control.
+    await expect(popover.getBoundingClientRect().bottom).toBeLessThanOrEqual(canvasElement.querySelector(".editor-bar")!.getBoundingClientRect().top);
+    await expect(popover.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
     await expect(popover.getBoundingClientRect().left).toBeGreaterThanOrEqual(0);
     await expect(popover.getBoundingClientRect().right).toBeLessThanOrEqual(document.documentElement.clientWidth);
     await expect(canvas.getByRole("textbox").getBoundingClientRect().height).toBeGreaterThanOrEqual(44);

@@ -4,6 +4,7 @@ import { expect, fn, waitFor } from "storybook/test";
 import { CaseStudyHeader } from "@/components/blocks/CaseStudyHeader";
 import { FloatingBar, type BarAction, type BarMode, type Mark } from "@/components/editor/FloatingBar";
 import { PageMenu } from "@/components/editor/PageMenu";
+import { SettingsPopover } from "@/components/editor/SettingsPopover";
 import { renderRichText } from "@/lib/puck/rich-text";
 import { sampleHeader } from "./fixtures";
 import { caseStudyFrame } from "./frame";
@@ -151,7 +152,7 @@ export const Default: Story = {
     await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
     await expect(canvasElement.querySelectorAll(".editor-bar")).toHaveLength(1);
     // Tab order is this order, left to right.
-    await expect(names(canvas)).toEqual(["Phone preview", "Tablet preview", "Desktop preview", "Undo", "Redo", "Page", "Publish"]);
+    await expect(names(canvas)).toEqual(["Move bar, bottom centre", "Phone preview", "Tablet preview", "Desktop preview", "Undo", "Redo", "Page", "Publish"]);
     await expect(canvas.getByRole("status")).toHaveTextContent("Saved · draft");
     await expect(canvas.getByRole("button", { name: "Desktop preview" })).toHaveAttribute("aria-pressed", "true");
     await expect(canvas.getByRole("button", { name: "Tablet preview" })).toHaveAttribute("aria-pressed", "false");
@@ -161,9 +162,12 @@ export const Default: Story = {
 // The harness moves a real pointer onto the control: it trades the two colors.
 export const Hover: Story = { args: { canUndo: true }, parameters: { harness: { hover: '[aria-label="Tablet preview"]' } } };
 
-// Tab reaches the first control, ringed in --ground inside it. Publish is a Poured grey fill, so its ring is --fg.
+// Tab reaches the grip, then the first tool, each ringed in --ground inside it. Publish is a Poured grey fill, so its ring
+// is --fg.
 export const Focus: Story = {
   play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    expectFocusRing(canvas.getByRole("button", { name: "Move bar, bottom centre" }), undefined, "--ground");
     await userEvent.tab();
     expectFocusRing(canvas.getByRole("button", { name: "Phone preview" }), undefined, "--ground");
     for (let i = 0; i < 6; i++) await userEvent.tab();
@@ -258,8 +262,8 @@ export const TextMode: Story = {
   args: { mode: "text", marks: ALL_MARKS },
   render: (args) => <Stateful {...args} />,
   play: async ({ canvas, canvasElement }) => {
-    await expect(canvas.getAllByRole("button").slice(0, 8).map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual([
-      "H2", "H3", "Bold", "Italic", "Link", "List", "Quote", "Clear",
+    await expect(canvas.getAllByRole("button").slice(0, 9).map((b) => b.getAttribute("aria-label") ?? b.textContent)).toEqual([
+      "Move bar, bottom centre", "H2", "H3", "Bold", "Italic", "Link", "List", "Quote", "Clear",
     ]);
     await expect(canvas.getByRole("button", { name: "Done" })).toBeVisible();
     // Headings | bold, italic, link | list, quote | clear, then Done.
@@ -546,4 +550,228 @@ export const ShadowDark: Story = {
   args: { status: "unpublished", canUndo: true },
   render: (args) => <OverTitle {...args} />,
   play: ({ canvasElement }) => expectShadow(canvasElement),
+};
+
+// ==== Movable bar, PR 1 ====
+// The bar sits at one of six spots, bottom centre to start. Each story starts there (the preview clears the kept spot);
+// a spot story keeps its own spot first, as a reload would find it.
+const WIDE = () => window.innerWidth >= 768;
+const keep = (spot: string) => () => {
+  localStorage.setItem("editor-bar-spot", spot);
+};
+const wrapOf = (root: HTMLElement) => root.querySelector<HTMLElement>(".editor-bar-wrap")!;
+const gripOf = (root: HTMLElement) => root.querySelector<HTMLButtonElement>(".editor-grip")!;
+// The bar's box once any glide has ended.
+const settled = async (root: HTMLElement) => {
+  await waitFor(() => expect(getComputedStyle(wrapOf(root)).translate).toMatch(/^(none|0px( 0px)?)$/), { timeout: 2000 });
+  return wrapOf(root).getBoundingClientRect();
+};
+// Where a spot puts the bar: 16px from its window edge, at the margin on its side, or centred.
+const expectAt = async (root: HTMLElement, row: "top" | "bottom", column: "left" | "centre" | "right") => {
+  const box = await settled(root);
+  const { clientWidth, clientHeight } = document.documentElement;
+  if (row === "top") await expect(Math.round(box.top)).toBe(16);
+  else await expect(Math.round(clientHeight - box.bottom)).toBe(16);
+  const margin = parseFloat(getComputedStyle(wrapOf(root)).left);
+  if (!WIDE() || column === "centre") await expect(Math.abs(box.left - (clientWidth - box.right))).toBeLessThanOrEqual(1);
+  else if (column === "left") await expect(Math.round(box.left)).toBe(Math.round(margin));
+  else await expect(Math.round(clientWidth - box.right)).toBe(Math.round(margin));
+  await expect(gripOf(root)).toHaveAccessibleName(`Move bar, ${row} ${column}`);
+};
+const spotStory = (row: "top" | "bottom", column: "left" | "centre" | "right"): Story => ({
+  args: { status: "unpublished", canUndo: true },
+  beforeEach: keep(`${row} ${column}`),
+  play: ({ canvasElement }) => expectAt(canvasElement, row, column),
+});
+
+// Criterion 1: with no kept spot, bottom centre.
+export const StartsBottomCentre: Story = {
+  args: { status: "unpublished", canUndo: true },
+  play: async ({ canvasElement }) => {
+    await expectAt(canvasElement, "bottom", "centre");
+    await expect(canvasElement.querySelector(".editor-bar button")).toBe(gripOf(canvasElement));
+  },
+};
+export const TopLeft = spotStory("top", "left");
+export const TopCentre = spotStory("top", "centre");
+export const TopRight = spotStory("top", "right");
+export const BottomLeft = spotStory("bottom", "left");
+export const BottomRight = spotStory("bottom", "right");
+
+export const GripHover: Story = { parameters: { harness: { hover: ".editor-grip" } } };
+
+// On the bar the ring is Poured grey, drawn inside the grip.
+export const GripFocus: Story = {
+  play: async ({ canvasElement, userEvent }) => {
+    await userEvent.tab();
+    expectFocusRing(gripOf(canvasElement), undefined, "--ground");
+  },
+};
+
+// A drag held part way: the bar follows the pointer, with the grabbing cursor, and no easing.
+export const Dragging: Story = {
+  args: { status: "unpublished", canUndo: true },
+  play: async ({ canvasElement, userEvent }) => {
+    const grip = gripOf(canvasElement);
+    const at = grip.getBoundingClientRect();
+    const [x, y] = [at.left + at.width / 2, at.top + at.height / 2];
+    await userEvent.pointer([{ keys: "[MouseLeft>]", target: grip, coords: { clientX: x, clientY: y } }, { target: grip, coords: { clientX: x - 40, clientY: y - 200 } }]);
+    await expect(wrapOf(canvasElement)).toHaveAttribute("data-dragging");
+    await expect(getComputedStyle(grip).cursor).toBe("grabbing");
+    await expect(getComputedStyle(wrapOf(canvasElement)).transitionDuration).toBe("0s");
+    await expect(Math.round(grip.getBoundingClientRect().top)).toBe(Math.round(at.top - 200));
+  },
+};
+
+// Criteria 3, 4 and 6: a drag settles at the nearest spot and keeps it; a press that barely moves leaves the bar; a drag
+// past the window's edge keeps the bar whole inside it.
+export const DragToTopLeft: Story = {
+  args: { status: "unpublished", canUndo: true },
+  play: async ({ canvasElement, userEvent }) => {
+    const grip = gripOf(canvasElement);
+    const at = grip.getBoundingClientRect();
+    const [x, y] = [at.left + at.width / 2, at.top + at.height / 2];
+    await userEvent.pointer([{ keys: "[MouseLeft>]", target: grip, coords: { clientX: x, clientY: y } }, { target: grip, coords: { clientX: x + 2, clientY: y - 2 } }, { keys: "[/MouseLeft]" }]);
+    await expectAt(canvasElement, "bottom", "centre");
+    await expect(localStorage.getItem("editor-bar-spot")).toBeNull();
+    await userEvent.pointer([{ keys: "[MouseLeft>]", target: grip, coords: { clientX: x, clientY: y } }, { target: grip, coords: { clientX: -500, clientY: -500 } }]);
+    const held = wrapOf(canvasElement).getBoundingClientRect();
+    await expect(Math.round(held.left)).toBe(0);
+    await expect(Math.round(held.top)).toBe(0);
+    await userEvent.pointer({ keys: "[/MouseLeft]" });
+    await expectAt(canvasElement, "top", WIDE() ? "left" : "centre");
+    await expect(localStorage.getItem("editor-bar-spot")).toBe(`top ${WIDE() ? "left" : "centre"}`);
+  },
+};
+
+// Criterion 8: Esc during a drag puts the bar back and runs nothing else.
+export const DragEscape: Story = {
+  args: { status: "unpublished", canUndo: true },
+  play: async ({ canvasElement, userEvent, args }) => {
+    const grip = gripOf(canvasElement);
+    const at = grip.getBoundingClientRect();
+    const [x, y] = [at.left + at.width / 2, at.top + at.height / 2];
+    await userEvent.pointer([{ keys: "[MouseLeft>]", target: grip, coords: { clientX: x, clientY: y } }, { target: grip, coords: { clientX: x, clientY: 40 } }]);
+    await userEvent.keyboard("{Escape}");
+    await userEvent.pointer({ keys: "[/MouseLeft]" });
+    await expectAt(canvasElement, "bottom", "centre");
+    await expect(args.onExit).not.toHaveBeenCalled();
+    await expect(localStorage.getItem("editor-bar-spot")).toBeNull();
+  },
+};
+
+// Criterion 7: the grip is the first Tab stop; arrows move a spot at a time and the spot is said once; at an edge, nothing.
+export const KeyboardSpots: Story = {
+  args: { status: "unpublished", canUndo: true },
+  play: async ({ canvasElement, userEvent, args }) => {
+    const grip = gripOf(canvasElement);
+    const said = () => canvasElement.querySelector("[aria-live=polite]")!.textContent;
+    await userEvent.tab();
+    await expect(grip).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(said()).toBe("");
+    await userEvent.keyboard("{ArrowUp}");
+    await expectAt(canvasElement, "top", "centre");
+    await expect(said()).toBe("Bar moved to top centre");
+    await expect(grip).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
+    if (WIDE()) {
+      await expectAt(canvasElement, "top", "right");
+      await expect(said()).toBe("Bar moved to top right");
+      await userEvent.keyboard("{ArrowRight}");
+      await expectAt(canvasElement, "top", "right");
+    } else await expectAt(canvasElement, "top", "centre");
+    await expect(localStorage.getItem("editor-bar-spot")).toBe(WIDE() ? "top right" : "top centre");
+    // Esc on the grip, with no drag, keeps the Esc contract: page mode leaves.
+    await userEvent.keyboard("{Escape}");
+    await expect(args.onExit).toHaveBeenCalledTimes(1);
+  },
+};
+
+// Criterion 9: a layer that hangs from the bar stays inside the window and lines up with the bar's edge at its spot.
+const expectLayer = async (root: HTMLElement, layer: Element, row: "top" | "bottom", column: "left" | "centre" | "right") => {
+  const bar = (await settled(root)) && root.querySelector(".editor-bar")!.getBoundingClientRect();
+  const at = layer.getBoundingClientRect();
+  if (row === "bottom") await expect(Math.round(bar.top - at.bottom)).toBe(8);
+  else await expect(Math.round(at.top - bar.bottom)).toBe(8);
+  await expect(at.left).toBeGreaterThanOrEqual(0);
+  await expect(at.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
+  await expect(at.top).toBeGreaterThanOrEqual(0);
+  if (WIDE() && column === "left") await expect(Math.round(at.left)).toBe(Math.round(bar.left));
+  if (WIDE() && column === "right") await expect(Math.round(at.right)).toBe(Math.round(bar.right));
+};
+
+export const PageMenuAtBottom: Story = {
+  args: { status: "unpublished", canUndo: true },
+  render: (args) => <WithMenu {...args} />,
+  play: async ({ canvas, canvasElement }) => {
+    await expectLayer(canvasElement, canvas.getByRole("menu", { name: "Page menu" }), "bottom", "centre");
+  },
+};
+
+export const PageMenuAtTopLeft: Story = {
+  ...PageMenuAtBottom,
+  beforeEach: keep("top left"),
+  play: async ({ canvas, canvasElement }) => {
+    await expectLayer(canvasElement, canvas.getByRole("menu", { name: "Page menu" }), "top", "left");
+  },
+};
+
+// The settings popover at the bottom right: above the bar, its right edge on the bar's, inside the window.
+export const PopoverAtBottomRight: Story = {
+  args: { mode: "block", settingsOpen: true },
+  beforeEach: keep("bottom right"),
+  render: (args) => (
+    <FloatingBar {...args}>
+      <SettingsPopover title="Video block · Settings" onClose={() => {}}>
+        <label>
+          Video URL
+          <input defaultValue="https://vimeo.com/76979871" />
+        </label>
+        <label>
+          <input type="checkbox" defaultChecked />
+          Loop
+        </label>
+      </SettingsPopover>
+    </FloatingBar>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expectLayer(canvasElement, canvas.getByRole("dialog"), "bottom", "right");
+  },
+};
+
+// Criterion 10: text mode at the top left grows from the left edge; the bar's left edge stays put while its width pours.
+export const TextModeTopLeft: Story = {
+  args: { mode: "page", marks: ALL_MARKS },
+  beforeEach: keep("top left"),
+  render: (args) => <Stateful {...args} />,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const left = (await settled(canvasElement)).left;
+    await userEvent.click(canvas.getByRole("button", { name: "Text mode" }));
+    await waitFor(() => expect(canvas.getByRole("button", { name: "Done" })).toBeVisible());
+    await new Promise((done) => setTimeout(done, 100));
+    await expect(Math.round(wrapOf(canvasElement).getBoundingClientRect().left)).toBe(Math.round(left));
+    await expectAt(canvasElement, "top", "left");
+  },
+};
+
+// Criterion 12: an arrow move glides over the pour, or jumps under reduced motion.
+export const GlideOrJump: Story = {
+  play: async ({ canvasElement, userEvent }) => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    await expect(getComputedStyle(wrapOf(canvasElement)).transitionDuration).toBe(reduced ? "0s" : "0.32s");
+    gripOf(canvasElement).focus();
+    await userEvent.keyboard("{ArrowUp}");
+    await expectAt(canvasElement, "top", "centre");
+  },
+};
+
+// Criterion 13: a resize keeps the spot, because the stylesheet places the bar from the window's edges.
+export const ResizeKeepsSpot: Story = {
+  beforeEach: keep("bottom right"),
+  play: async ({ canvasElement }) => {
+    await expectAt(canvasElement, "bottom", "right");
+    window.dispatchEvent(new Event("resize"));
+    await expectAt(canvasElement, "bottom", "right");
+  },
 };

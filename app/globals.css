@@ -1201,7 +1201,7 @@ main > ol > li > a > span:not([class])::before {
   --editor-margin: clamp(16px, 4vw, 48px);
   position: fixed;
   z-index: 50;
-  top: 16px;
+  bottom: 16px;
   right: var(--editor-margin);
   left: var(--editor-margin);
   width: fit-content;
@@ -1211,6 +1211,50 @@ main > ol > li > a > span:not([class])::before {
   font-size: 12px;
   font-weight: 400;
   line-height: 1.2;
+  /* The bar's spot (FloatingBar sets data-row and data-column) places it; the offset is only how far it is drawn from
+     there. After a move the offset starts at the old place and glides to 0, so the bar moves to its spot over the pour. */
+  translate: var(--drag-x, 0px) var(--drag-y, 0px);
+  transition: translate var(--duration-pour) var(--ease-pour);
+}
+
+/* Bottom centre is the start. A left spot sits at the left margin and its width grows right; a right spot the reverse. */
+.editor-bar-wrap[data-row="top"] {
+  top: 16px;
+  bottom: auto;
+}
+
+.editor-bar-wrap[data-column="left"] {
+  margin-inline: 0 auto;
+}
+
+.editor-bar-wrap[data-column="right"] {
+  margin-inline: auto 0;
+}
+
+/* While the grip is dragged the bar follows the pointer with no easing. */
+.editor-bar-wrap[data-dragging] {
+  transition: none;
+  user-select: none;
+}
+
+/* The grip leads the bar: a 44px cell with the handle's dots, set apart by a 1px rule. Grab at rest, grabbing while
+   held, and the pointer stays captured to it until release. */
+.editor-grip {
+  flex: none;
+  padding: 0;
+  border-right-color: var(--ground);
+  cursor: grab;
+  touch-action: none;
+}
+
+.editor-grip:active,
+.editor-bar-wrap[data-dragging] .editor-grip {
+  cursor: grabbing;
+}
+
+.editor-grip svg {
+  width: 20px;
+  height: 20px;
 }
 
 @media (min-width: 1024px) {
@@ -1255,13 +1299,13 @@ main > ol > li > a > span:not([class])::before {
   scroll-snap-align: start;
 }
 
-/* Under 768 the track ends in a screen's width of bar fill, so the last control can rest at the left edge too. */
-@media (max-width: 767px) {
-  .editor-bar:not([data-more="none"]) .editor-track::after {
-    flex: none;
-    width: 100vw;
-    content: "";
-  }
+/* When the strip scrolls, the track ends in a screen's width of bar fill, so the last control can rest at the left edge
+   too. With the grip beside it the strip can scroll at any width, so this holds at every width. Only once FloatingBar has
+   measured the strip as scrolling: from 768 the bar is only as wide as it holds, and the fill would widen it. */
+.editor-bar:is([data-more="left"], [data-more="right"]) .editor-track::after {
+  flex: none;
+  width: 100vw;
+  content: "";
 }
 
 /* The chevron cell takes the room the strip leaves, flush against the pinned end. It is a hint, so its glyph is
@@ -1421,16 +1465,42 @@ main > ol > li > a > span:not([class])::before {
   max-width: 100%;
 }
 
+/* A layer that hangs from the bar opens away from the window edge the bar sits at: above it at a bottom spot, below at a
+   top one. At a left spot it lines up with the bar's left edge. It is never taller than the room on that side, the window
+   less the bar (100% of the wrap), its 16px edge gap, the 8px gap and 16px more, and scrolls inside itself past that. */
+.editor-bar-wrap .editor-layer {
+  max-height: calc(100svh - 100% - 40px);
+  overflow-y: auto;
+}
+
+.editor-bar-wrap[data-row="bottom"] .editor-layer {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+.editor-bar-wrap[data-column="left"] .editor-layer {
+  right: auto;
+  left: 0;
+}
+
 /* The page menu fills that slot: items in a column, a 1px divider before Delete. */
 .editor-menu {
   display: flex;
   flex-direction: column;
 }
 
-/* Under Page: FloatingBar sets where, from Page's left edge and the menu's width. */
-.editor-bar ~ .editor-menu {
+/* Under Page at the centre spots, and at every spot under 768px where the bar spans the window: FloatingBar sets where,
+   from Page's left edge and the menu's width. At a left or right spot it lines up with that edge of the bar instead. */
+.editor-bar-wrap[data-column="centre"] .editor-bar ~ .editor-menu {
   right: auto;
   left: var(--menu-left, 0px);
+}
+
+@media (max-width: 767px) {
+  .editor-bar-wrap[data-column] .editor-bar ~ .editor-menu {
+    right: auto;
+    left: var(--menu-left, 0px);
+  }
 }
 
 .editor-menu .editor-btn {
@@ -1459,8 +1529,8 @@ main > ol > li > a > span:not([class])::before {
   }
 }
 
-/* At phone width the pinned end takes most of the bar: a narrower margin and tighter controls leave the strip room for a
-   whole control beside "Unpublished changes", or beside "Not saved" and Try again. */
+/* At phone width the pinned end and the grip take most of the bar: a narrower margin and tighter controls leave the
+   strip room for a whole Page beside "Not saved" and Try again, and the chevron its cell. */
 @media (max-width: 479px) {
   .editor-bar-wrap {
     --editor-margin: 8px;
@@ -1468,12 +1538,13 @@ main > ol > li > a > span:not([class])::before {
 
   .editor-bar .editor-btn,
   .editor-save {
-    padding-inline: 6px;
+    padding-inline: 5px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .editor-bar {
+  .editor-bar,
+  .editor-bar-wrap {
     transition: none;
   }
 }

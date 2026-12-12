@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import {
-  CaretGlyph, DesktopGlyph, DownGlyph, ErrorGlyph, ItalicGlyph,
+  CaretGlyph, DesktopGlyph, DownGlyph, ErrorGlyph, HandleGlyph, ItalicGlyph,
   PhoneGlyph, RedoGlyph, TabletGlyph, UndoGlyph, UpGlyph,
 } from "../icons";
 import { onEscape } from "./keys";
+import { keepSpot, nearest, serverSpot, spotFrom, spotName, spotSnapshot, step, subscribeSpot, type Spot } from "./spot";
 
 export type BarMode = "page" | "text" | "image" | "block";
 export type SaveStatus = "saved" | "saving" | "unpublished" | "live" | "error";
@@ -25,6 +26,21 @@ export type BarAction =
 const BORDER_PX = 2;
 // The room the strip leaves for the chevron cell when its controls do not all fit: the 20px glyph, centred, with 2px each side.
 const CHEVRON_PX = 24;
+// A press on the grip that moves less than this is not a drag.
+const DRAG_PX = 4;
+// Under this width the bar spans the window, so it has one column.
+const narrow = () => !window.matchMedia("(min-width: 768px)").matches;
+// Script hands the stylesheet an offset, never a place: the spot's own rules place the bar, and the offset is how far it
+// is drawn from there.
+const drawAt = (box: HTMLElement, x: number, y: number) => {
+  box.style.setProperty("--drag-x", `${x}px`);
+  box.style.setProperty("--drag-y", `${y}px`);
+};
+// Back to the spot, over the pour (the drag's no-easing rule comes off first).
+const glideHome = (box: HTMLElement) => {
+  delete box.dataset.dragging;
+  drawAt(box, 0, 0);
+};
 
 const ANNOUNCE: Record<BarMode, string> = { page: "Page tools", text: "Text tools", image: "Image tools", block: "Block tools" };
 const STATUS: Record<SaveStatus, string> = {
@@ -120,7 +136,8 @@ type Props = {
   children?: ReactNode;
 };
 
-// One bar, fixed at the top. The mode swaps what it holds and its width follows, so it changes in place.
+// One bar, fixed at one of six spots, bottom centre to start. The grip moves it there by pointer or arrow keys, and the spot
+// is kept across reloads. The mode swaps what it holds and its width follows, so it changes in place.
 // Its controls scroll in a strip. The end that must stay readable (Done, or the save status and Publish)
 // sits beside the strip, never over it.
 export function FloatingBar({
@@ -145,7 +162,9 @@ export function FloatingBar({
   disabled = [],
   children,
 }: Props) {
+  const wrap = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
+  const grip = useRef<HTMLButtonElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const pinned = useRef<HTMLDivElement>(null);
@@ -159,7 +178,8 @@ export function FloatingBar({
     const fit = () => {
       const box = strip.current!;
       const margin = parseFloat(getComputedStyle(bar.current!.parentElement!).left);
-      const pinnedWidth = widthOf(pinned.current);
+      // The grip and the pinned end both sit beside the strip, so both count as the pinned part.
+      const pinnedWidth = widthOf(pinned.current) + widthOf(grip.current);
       const room = document.documentElement.clientWidth - 2 * margin - BORDER_PX - pinnedWidth;
       const origin = track.current!.getBoundingClientRect().left;
       const edges = [...track.current!.querySelectorAll(".editor-btn")].map((control) => {
@@ -236,6 +256,99 @@ export function FloatingBar({
     };
   }, [pageOpen]);
 
+  // The spot. The server and the first paint have the start; then the kept spot, with no glide.
+  const name = useSyncExternalStore(subscribeSpot, spotSnapshot, serverSpot);
+  const spot = spotFrom(name);
+  // Where the bar was drawn before a move, so the stylesheet can glide it from there to its new spot.
+  const from = useRef<DOMRect | null>(null);
+  // A press on the grip: where it started, and whether it has moved far enough to be a drag.
+  // box is where the bar was drawn at the press, and base the offset it was drawn at.
+  const press = useRef<{ x: number; y: number; box: DOMRect; base: number[]; moved: boolean; end: () => void } | null>(null);
+
+  // After a move the offset starts at the old place, with no transition, and the stylesheet glides it to 0.
+  useLayoutEffect(() => {
+    const was = from.current;
+    from.current = null;
+    if (!was) return;
+    const box = wrap.current!;
+    box.dataset.dragging = "";
+    drawAt(box, 0, 0);
+    const now = box.getBoundingClientRect();
+    drawAt(box, was.left - now.left, was.top - now.top);
+    void getComputedStyle(box).translate;
+    glideHome(box);
+  }, [name]);
+
+  const moveTo = (next: Spot) => {
+    from.current = wrap.current!.getBoundingClientRect();
+    keepSpot(next);
+  };
+
+  // A drag ends one of two ways: settled at the nearest spot on release, or put back where it started on Esc, a lost
+  // pointer or a window that loses focus.
+  const endPress = (settle: boolean) => {
+    const held = press.current;
+    if (!held) return;
+    press.current = null;
+    held.end();
+    if (!held.moved) return;
+    const { clientWidth, clientHeight } = document.documentElement;
+    const margin = parseFloat(getComputedStyle(wrap.current!).left);
+    const next = nearest(wrap.current!.getBoundingClientRect(), { width: clientWidth, height: clientHeight, margin }, spot, narrow());
+    if (settle && spotName(next) !== spotName(spot)) moveTo(next);
+    else glideHome(wrap.current!);
+  };
+  const onGripDown = (event: PointerEvent<HTMLButtonElement>) => {
+    if (event.button !== 0) return;
+    const target = event.currentTarget;
+    target.setPointerCapture(event.pointerId);
+    const cancel = () => endPress(false);
+    // Esc during a drag puts the bar back and goes no further: no Done, no Exit, no layer closes.
+    const escape = (key: globalThis.KeyboardEvent) => {
+      if (key.key !== "Escape") return;
+      key.preventDefault();
+      key.stopPropagation();
+      cancel();
+    };
+    window.addEventListener("blur", cancel);
+    document.addEventListener("keydown", escape, true);
+    press.current = {
+      x: event.clientX,
+      y: event.clientY,
+      box: wrap.current!.getBoundingClientRect(),
+      base: ["--drag-x", "--drag-y"].map((name) => parseFloat(wrap.current!.style.getPropertyValue(name)) || 0),
+      moved: false,
+      end: () => {
+        window.removeEventListener("blur", cancel);
+        document.removeEventListener("keydown", escape, true);
+        if (target.hasPointerCapture(event.pointerId)) target.releasePointerCapture(event.pointerId);
+      },
+    };
+  };
+  // The bar follows the pointer, kept whole inside the window.
+  const onGripMove = (event: PointerEvent<HTMLButtonElement>) => {
+    const held = press.current;
+    if (!held) return;
+    const [dx, dy] = [event.clientX - held.x, event.clientY - held.y];
+    if (!held.moved && Math.hypot(dx, dy) < DRAG_PX) return;
+    held.moved = true;
+    wrap.current!.dataset.dragging = "";
+    const { clientWidth, clientHeight } = document.documentElement;
+    const { box, base } = held;
+    const clamp = (d: number, before: number, after: number) => Math.min(Math.max(d, -before), after);
+    drawAt(wrap.current!, base[0] + clamp(dx, box.left, clientWidth - box.right), base[1] + clamp(dy, box.top, clientHeight - box.bottom));
+  };
+
+  // The grip's keys: arrows move the bar a spot at a time, and the new spot is said once. At an edge nothing happens.
+  const onGripKey = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (!event.key.startsWith("Arrow")) return;
+    event.preventDefault();
+    const next = step(spot, event.key, narrow());
+    if (!next) return;
+    moveTo(next);
+    setSaid(`Bar moved to ${spotName(next)}`);
+  };
+
   // The mode is said when it changes, and not when the bar first shows: nothing has changed then.
   const [lastMode, setLastMode] = useState(mode);
   const [said, setSaid] = useState("");
@@ -263,8 +376,22 @@ export function FloatingBar({
   );
 
   return (
-    <div className="editor-bar-wrap" onKeyDown={onEscape(escape)}>
+    <div ref={wrap} className="editor-bar-wrap" data-row={spot.row} data-column={spot.column} onKeyDown={onEscape(escape)}>
       <div ref={bar} className="editor-surface editor-bar" role="group" aria-label={ANNOUNCE[mode]}>
+        <button
+          ref={grip}
+          type="button"
+          className="editor-btn editor-grip"
+          aria-label={`Move bar, ${spotName(spot)}`}
+          onPointerDown={onGripDown}
+          onPointerMove={onGripMove}
+          onPointerUp={() => endPress(true)}
+          onPointerCancel={() => endPress(false)}
+          onLostPointerCapture={() => endPress(false)}
+          onKeyDown={onGripKey}
+        >
+          <HandleGlyph />
+        </button>
         <div ref={strip} className="editor-scroll">
           <div ref={track} className="editor-track">
             {mode === "page" && (
