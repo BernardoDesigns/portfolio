@@ -1,78 +1,57 @@
 # Assumptions
 
 ## A1
-- Choice: The dot's 1px Poured grey edge is a `border` on a border-box 32px dot, not an `outline`.
-- Why: An outline would draw outside and make the dot 34px, and it would add a second outline rule to the kit test's allow-list.
+- Choice: B1 is a hand split of commit bbf9922 (claude/pointer-menu): FloatingBar.tsx taken whole, plus only the globals.css rules the pieces need, the editor-kit test updates and direction.md's two lines. No PointerMenu, StatusChip, .editor-pointer or .editor-chip exists in B1 (grep over components, app/globals.css, stories, tests/site, direction.md found none).
+- Why: the full build ran about 606 source lines against the stop line; Bernardo approved the split on Dec 12 (option 1).
 - Kind: unspecified
-- Where: app/globals.css (.pointer-dot)
-- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
+- Where: components/editor/FloatingBar.tsx, app/globals.css
+- Verdict:
 
 ## A2
-- Choice: tests/site/editor-kit.test.ts got three one-token edits, not two: the shadow allow-list entry, the `own` outline allow-list entry, and the same selector added to the exclusion in the line that demands every other outline be `solid var(--ground)`.
-- Why: The dashed hover outline cannot pass that line otherwise, and the SPEC allows no other change to the file. Flagged for the owner.
+- Choice: The new class is named `.editor-input` and shares the existing field rule (`.editor-picker input`, `.editor-popover input`), so it gets the 2px corner, 44px height and 1px Poured grey outline from one rule.
+- Why: the SPEC names the class; sharing the rule keeps one field look instead of a copy.
 - Kind: unspecified
-- Where: tests/site/editor-kit.test.ts
-- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
+- Where: app/globals.css
+- Verdict:
 
 ## A3
-- Choice: The hover outline is one rule that reads `--hover-edge` and `--hover-inset`; the header wall rule only sets those two custom properties (Poured grey, offset -1px, the line's own width, so it is the wall's outermost pixel inside it). Off the wall the offset is 4px outside. The wall rule keys on the `h1` itself carrying data-edit-hover.
-- Why: One outline rule means one allow-list entry. An outline outside the wall would be Poured grey on Poured grey, so on the wall it sits inside; at 375 the title is flush to the wall's edge, so a deeper inset ran through the letters (Critic finding 1). 4px of air off the wall follows the sketch (finding 2).
+- Choice: The focus ring on the bar is `outline-offset: -4px` via `.editor-bar .editor-btn:focus-visible`; the first control's selected chip is `inset-inline: 9px` (the standard chip is 2px at the sides).
+- Why: 4px matches the held ring; 9px clears the pill's 22px left curve by the chip's corners.
 - Kind: unspecified
 - Where: app/globals.css
-- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
+- Verdict:
 
 ## A4
-- Choice: New classes and custom properties, listed for G1: `.pointer-dot`, `--hover-edge`, `--hover-inset`, `PencilGlyph` in components/icons.tsx. z-index 100 on the dot, above the bar's 50.
-- Why: The SPEC's G1 exception asks for every new class and token to be listed.
-- Kind: invented-component
-- Where: app/globals.css, components/icons.tsx, components/editor/PointerDot.tsx
-- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
-
-## A5
-- Choice: The pour starts timing at the first frame after the first point, not at the point's own time, and a point that arrives while the loop runs only moves the target.
-- Why: It avoids a jump on the first frame and keeps one loop per move.
-- Kind: unspecified
-- Where: components/editor/PointerDot.tsx
-- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
-
-## A6
-- Choice: pointFromEvent adds the iframe's border (clientLeft, clientTop) to its box offset.
-- Why: Content starts inside the frame's border, so the box offset alone is off by the border width.
-- Kind: unspecified
-- Where: components/editor/PointerDot.tsx
-- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
-
-## A7
-- Choice: No motion baseline was made, and the render harness does not film Storybook targets ("motion mode does not support Storybook targets yet"), so the follow transition has no frame strip.
-- Why: The story did not exist before this build, and the manifest marks all four motion checks not-checked for it.
-- Kind: unspecified
-- Where: .atelier/render-plan.json
-- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
-
-## A8
-- Choice: Story play functions were run by the render harness, which fails a shot when a play function throws. There is no test-storybook script.
-- Why: See .atelier/plays.txt.
-- Kind: unspecified
-- Where: .atelier/plays.txt
-- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
-
-## A9
-- Choice: The Default story follows the real pointer (so the motion plan can target state default), starting from a fixed point at x 240 so it shows at 375px wide. The Hover stories set `parameters.harness.hover: false` at meta level because state names with "hover" otherwise make the harness hover the first control.
-- Why: Needed for the render plan.
-- Kind: unspecified
-- Where: stories/PointerDot.stories.tsx
-- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
-
-## A10
-- Choice: Palette lines in docs/direction.md: Ink gets the dot's fill and the dashed hover outline off the wall; Poured grey gets the dot's outline and the dashed hover outline on the wall. The pencil glyph is not added, since "type and icons that sit on an Ink fill" already covers it.
-- Why: The SPEC's owner-approved scope for those lines.
-- Kind: unspecified
-- Where: docs/direction.md
-- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
-
-## A11
-- Choice: Noticed and not done: the kit's other cursor rules (grab, pointer) on the canvas are overridden by `cursor: none` where they are not in the four exceptions; the `.editor-pick` focus buttons are in the canvas and get no cursor either.
-- Why: That is what "the dot replaces the cursor" asks; logged for the cms wiring to check.
+- Choice: The Publish seam fix has the pieces paint the Ink (`.editor-scroll`, `.editor-more`, `.editor-pinned`, `.editor-pinned > .editor-group`) and `.editor-bar` gets `background: none`; an enabled Publish clears its pinned wrapper with `:has(> .editor-fill:not([aria-disabled="true"]))`.
+- Why: no Ink then lies under an enabled Publish, so its Poured grey fill meets the pill outline with no dark seam.
 - Kind: unspecified
 - Where: app/globals.css
-- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
+- Verdict:
+
+## A5
+- Choice: Pill, ElementTools, PageTools and PublishTool are new components inside FloatingBar.tsx, not new files; `Tool`, `Group`, `ANNOUNCE` and `STATUS` are also exported. Exports only B2 will use are kept.
+- Why: keeps the diff to one file and the bar's public API unchanged; B2 imports the pieces.
+- Kind: invented-component
+- Where: components/editor/FloatingBar.tsx
+- Verdict:
+
+## A6
+- Choice: Render plan states: default, text mode (EditorLook text-mode, first chip H2), selected (EditorLook page-mode), focus, disabled, phone width (phone-fit), plus the link layer. "dark" uses EditorLook block-mode: every target is shot in both themes, and the shadow-dark story forces dark so the harness reports a theme mismatch on its light shots.
+- Why: every state in the SPEC maps to an existing story; no new story added.
+- Kind: unspecified
+- Where: .atelier/render-plan.json
+- Verdict:
+
+## A7
+- Choice: SignInDialog plays (6 stories x 3 widths = 18) fail through the play runner, as on main; every other editor story passes at 375, 768 and 1280.
+- Why: noticed and not done: a runner limitation with the dialog's focus and role queries, outside this SPEC. Record in .atelier/plays.txt.
+- Kind: unspecified
+- Where: stories/SignInDialog.stories.tsx
+- Verdict:
+
+## A8
+- Choice: Size is counted against ec979e8 (the merge B1 stacks on), since local main lags it: 315 source lines, 474 total.
+- Why: a count against stale main would include the editor look's already merged work.
+- Kind: unspecified
+- Where: git diff
+- Verdict:
