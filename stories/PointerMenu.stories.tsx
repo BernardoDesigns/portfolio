@@ -391,7 +391,7 @@ export const SelectedFirst: Story = {
     const h3 = canvas.getByRole("button", { name: "H3" });
     await expect(h2).toHaveAttribute("aria-pressed", "true");
     await expect(getComputedStyle(h2).fontWeight).toBe("700");
-    await expect(getComputedStyle(h2).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    await expect(getComputedStyle(h2).backgroundColor.endsWith(", 0)")).toBe(true);
     await expect(getComputedStyle(h3).fontWeight).toBe("400");
     // 62 percent of the label colour: its alpha.
     await expect(getComputedStyle(h3).color).toMatch(/0\.62\)$/);

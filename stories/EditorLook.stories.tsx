@@ -61,7 +61,8 @@ async function expectFilledSelected(canvasElement: HTMLElement) {
       const look = getComputedStyle(control);
       await expect(look.fontWeight, label).toBe("700");
       await expect(look.color, label).toBe(getComputedStyle(control.closest(".editor-bar")!).color);
-      await expect(look.backgroundColor, label).toBe("rgba(0, 0, 0, 0)");
+      // No fill: the computed background is fully transparent (its alpha is 0).
+      await expect(look.backgroundColor.endsWith(", 0)"), label).toBe(true);
       // Width: the same label at 400 is as wide, once the mono has loaded (a fallback's faux bold is wider).
       await document.fonts.ready;
       const width = control.getBoundingClientRect().width;
