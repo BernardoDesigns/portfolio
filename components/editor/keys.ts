@@ -80,9 +80,9 @@ const focusable = (element: Element | null | undefined): element is HTMLElement 
   element !== element.ownerDocument.documentElement &&
   typeof (element as HTMLElement).focus === "function";
 
-// The bar's Page button, seen from a layer in the bar's slot.
+// The Page button, seen from a layer in the bar's slot or above the status chip.
 export const pageButton = (layer: Element | null | undefined) =>
-  layer?.closest(".editor-bar-wrap")?.querySelector('.editor-bar [aria-haspopup="menu"]');
+  layer?.closest(".editor-bar-wrap, .editor-chip-wrap")?.querySelector('.editor-bar [aria-haspopup="menu"]');
 
 type Openers = {
   // The control that opened the layer, when it is not the one focused as the layer mounts (a "+" inside the canvas iframe,
