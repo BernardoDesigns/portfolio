@@ -54,7 +54,7 @@ describe("kit rules", () => {
     expect(rules).not.toMatch(/blur|glow|gradient/i);
     // The one shadow is the token, set once, on .editor-surface: the bar and the layers that hang from it.
     const shadows = [...rules.matchAll(/([^{}]*){[^}]*shadow[^}]*}/gi)];
-    expect(shadows.map((m) => m[1].trim())).toEqual([".editor-surface"]);
+    expect(shadows.map((m) => m[1].trim())).toEqual([".editor-surface", ".pointer-dot"]);
     expect(rules).toMatch(/\.editor-surface\s*{[^}]*box-shadow: var\(--editor-shadow\);/);
   });
 
@@ -82,12 +82,12 @@ describe("kit rules", () => {
     // frame, its handle, its points and the add button draw outside themselves, the checked box's Ink ring, and the 2px ring
     // a held control draws inside itself in its type's color.
     const outlines = kitCss.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]*{[^}]*(?<![-\w])outline[^}]*}/g)!;
-    const own = /^\s*(:is\(\.editor-bar, \.editor-chip\) \.editor-btn:focus-visible \{|\.editor-surface |\.editor-frame \{|\.editor-pick:focus-visible \{|\.editor-handle::before \{|\.editor-point::after \{|\.editor-add-btn \{|\.editor-add-btn:active \{|\.editor-popover input\[type="checkbox"\]:checked:focus-visible \{)/;
+    const own = /^\s*(:is\(\.editor-bar, \.editor-chip\) \.editor-btn:focus-visible \{|\.editor-surface |\.editor-frame \{|\.editor-pick:focus-visible \{|\.editor-handle::before \{|\.editor-point::after \{|\.editor-add-btn \{|\.editor-add-btn:active \{|\.editor-popover input\[type="checkbox"\]:checked:focus-visible \{|\[data-edit-canvas\] \[data-edit-hover\] \{)/;
     for (const rule of outlines) expect(rule).toMatch(own);
     const held = outlines.filter((r) => /:active/.test(r));
     expect(held).toHaveLength(2);
     for (const rule of held) expect(rule).toMatch(/outline: var\(--rule-outline\) solid currentColor;\s*outline-offset: -4px;/);
-    for (const rule of outlines.filter((r) => !/^\s*\.editor-surface |checkbox|\.editor-pick|:active|:is\(\.editor-bar/.test(r))) expect(rule).toMatch(/outline: var\(--rule-divider\) solid var\(--ground\);/);
+    for (const rule of outlines.filter((r) => !/^\s*\.editor-surface |checkbox|\.editor-pick|:active|:is\(\.editor-bar|^\s*\[data-edit-canvas\] \[data-edit-hover\] \{/.test(r))) expect(rule).toMatch(/outline: var\(--rule-divider\) solid var\(--ground\);/);
     // On a pill the focus ring sits 4px inside its control, as the held ring does, never a full-height box against the curve.
     expect(kitCss).toMatch(/:is\(\.editor-bar, \.editor-chip\) \.editor-btn:focus-visible\s*{\s*outline-offset: -4px;/);
     // The block's own focus ring lies inside the block: a 1px Poured grey border at its edge and a 2px Ink ring just inside it.
@@ -1235,6 +1235,7 @@ describe("block frame in a DOM", () => {
     Object.defineProperty(document.documentElement, "clientWidth", { configurable: true, value: width });
   }
 
+  const mounted: (() => void)[] = [];
   function mount(initial: { from: number; to: number } = { from: 0, to: 12 }, width = 1280, selected = true) {
     stub(initial, width);
     const spies = { onSelect: vi.fn(), onDeselect: vi.fn(), onResize: vi.fn(), onMove: vi.fn(), onDragStart: vi.fn(), onDrag: vi.fn(), onDragEnd: vi.fn() };
@@ -1249,6 +1250,7 @@ describe("block frame in a DOM", () => {
       return createElement("article", null, withKids(BlockFrame, props, ...kids));
     }
     const tree = mountTree(() => createElement(Host));
+    mounted.push(tree.unmount);
     const named = (name: string) => [...tree.box.querySelectorAll(`[aria-label="${name}"]`)] as HTMLButtonElement[];
     const statuses = () => [...tree.box.querySelectorAll('[role="status"]')].map((s) => s.textContent);
     const say = () => statuses()[1];
@@ -1257,7 +1259,10 @@ describe("block frame in a DOM", () => {
     return { ...tree, ...spies, named, say, statuses, pointer };
   }
 
+  // Every frame mounted here is unmounted while the document still stands. A selected frame names itself a frame later, and
+  // a frame left mounted would do that after the last test, when the document is gone.
   afterEach(() => {
+    for (const unmount of mounted.splice(0)) unmount();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     document.body.replaceChildren();

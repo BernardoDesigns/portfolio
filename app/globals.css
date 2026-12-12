@@ -2157,3 +2157,71 @@ main > ol > li > a > span:not([class])::before {
 .case-study [data-puck-dropzone] > * + * {
   margin-top: var(--block-gap);
 }
+
+/* ==== Pointer dot ====
+   In edit mode the mouse wears an Ink dot with a pencil in it, 32px, with a 1px Poured grey edge so it reads on the Ink
+   header wall, and on the editor's one shadow. Script moves it with the translate property once a frame, so no
+   rule here moves it. It takes no click: the pointer goes through it. Without a hovering, fine pointer it is not drawn. */
+.pointer-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  border: var(--rule-divider) solid var(--ground);
+  border-radius: 50%;
+  background: var(--fg);
+  color: var(--ground);
+  box-shadow: var(--editor-shadow);
+  pointer-events: none;
+}
+
+.pointer-dot[hidden] {
+  display: none;
+}
+
+.pointer-dot svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media not all and (hover: hover) and (pointer: fine) {
+  .pointer-dot {
+    display: none;
+  }
+}
+
+/* What a click would grab wears a dashed 1px Ink outline. On the Ink header wall it is Poured grey and drawn on the
+   wall's outermost pixel, inside it, where it shows and stays clear of the type. Off the wall it stands 4px outside. */
+[data-edit-canvas] [data-edit-hover] {
+  outline: var(--rule-divider) dashed var(--hover-edge, var(--fg));
+  outline-offset: var(--hover-inset, 4px);
+}
+
+[data-edit-canvas] .case-header h1[data-edit-hover] {
+  --hover-edge: var(--ground);
+  --hover-inset: calc(var(--rule-divider) * -1);
+}
+
+/* The dot is the cursor over the canvas. It is not over an open field (a field with focus that takes text), over the
+   bar's menus and layers, the block frame's handle and points, and the add line's "+", which keep their own. */
+@media (hover: hover) and (pointer: fine) {
+  [data-edit-canvas],
+  [data-edit-canvas] :not(
+    .editor-surface, .editor-surface *, .editor-frame, .editor-frame *, .editor-add, .editor-add *,
+    :is(input, textarea, [contenteditable]:not([contenteditable="false"])):focus,
+    :is(input, textarea, [contenteditable]:not([contenteditable="false"])):focus *
+  ) {
+    cursor: none;
+  }
+
+  [data-edit-canvas] :is(.editor-surface, .editor-frame, .editor-add),
+  [data-edit-canvas] :is(input, textarea, [contenteditable]:not([contenteditable="false"])):focus {
+    cursor: auto;
+  }
+}
