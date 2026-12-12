@@ -6,20 +6,18 @@
 # Checks: typecheck, lint, test, build, storybook, e2e
 # Left out: nothing
 #
-# Hand-edited Dec 12 2026 to save Actions minutes (private repo, 2,000 min/month): the six checks run as steps of
+# Hand-edited Dec 12 2026 to save Actions minutes (when the repo was private): the six checks run as steps of
 # one job instead of a six-job matrix, because GitHub bills every job rounded up to a whole minute and each job paid
-# for its own npm ci. Docs-only pushes skip CI. Re-running the installer would undo this: bring it back by hand.
+# for its own npm ci. Re-running the installer would undo this: bring it back by hand.
 #
-# "checks ok" is the one check to require. Vercel previews come from Vercel's
+# "checks ok" and "gate e2e" are the required checks (ruleset "main checks"). Vercel previews come from Vercel's
 # GitHub app, not from this workflow.
 name: Checks
 
 on:
   pull_request:
-    paths-ignore: ["docs/**", "**/*.md"]
   push:
     branches: [main]
-    paths-ignore: ["docs/**", "**/*.md"]
 
 concurrency:
   group: checks-${{ github.ref }}
