@@ -1558,9 +1558,14 @@ describe("editor polish 1, stylesheet", () => {
     return plain.match(new RegExp(`(?:^|[}\\n])\\s*${escaped}\\s*{([^}]*)}`))?.[1] ?? "";
   };
 
-  it("lays the handle over the points, so on a short block the handle is what a press finds", () => {
+  it("lays the handle over the points, but a left point keeps its dot's column over the handle", () => {
     expect(rule(".editor-handle")).toMatch(/z-index: 1;/);
-    expect(plain).not.toMatch(/\.editor-point[^{]*{[^}]*z-index/);
+    // The point itself makes no stacking context, so its patch stacks against the handle.
+    expect(plain).not.toMatch(/\.editor-point(\[[^\]]*\])*\s*{[^}]*z-index/);
+    const patch = rule('.editor-point[data-corner$="l"]::before');
+    expect(patch).toMatch(/z-index: 2;/);
+    // From the dot's left edge (12px out from the block edge) to the hit area's right edge (16px in): 28px, full height.
+    expect(patch).toMatch(/top: 0;\s*right: 0;\s*bottom: 0;\s*width: 28px;/);
   });
 
   it("centres the sign-in dialog in the viewport", () => {
@@ -1599,12 +1604,10 @@ describe("editor polish 1, stylesheet", () => {
     // The add line sets no z-index, so its gap, its plus and its picker each stack against the blocks around it.
     expect(rule(".editor-add")).not.toMatch(/z-index/);
     expect(z(".editor-block:has(> .divider) > .editor-pick")).toBe(2);
-    // A plus not yet shown lies under the band; shown, over it.
-    const band = z(".editor-block:has(> .divider) > .editor-pick");
-    expect(z(".editor-add-btn")).toBe(1);
-    expect(z(".editor-add:is(:hover, :focus-within, [data-open]) .editor-add-btn")).toBe(3);
-    expect(z(".editor-add-btn")).toBeLessThan(band);
-    expect(z(".editor-add:is(:hover, :focus-within, [data-open]) .editor-add-btn")).toBeGreaterThan(band);
+    // A plus, shown or not, always lies over the band, and nothing raises or lowers it by state.
+    expect(z(".editor-add-btn")).toBe(3);
+    expect(z(".editor-add-btn")).toBeGreaterThan(z(".editor-block:has(> .divider) > .editor-pick"));
+    expect(plain).not.toMatch(/\.editor-add[^{,]*\.editor-add-btn\s*{[^}]*z-index/);
     expect(z(".editor-picker")).toBe(4);
   });
 

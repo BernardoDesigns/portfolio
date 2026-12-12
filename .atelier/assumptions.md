@@ -109,3 +109,9 @@ Editor polish 1 (docs/specs/editor-polish-1.md).
 - Why: a press on the bar left the picker open, and in Safari a pointer press leaves focus on the body, so Tab out of the menu went to the page's first stop.
 - Kind: unspecified
 - Where: components/editor/BlockPicker.tsx, components/editor/keys.ts, components/editor/PageMenu.tsx
+
+## A19
+- Choice: (cms gate) a "+" always lies over a divider's band (z 3 against 2), shown or not. A left point keeps a 28px column over the handle (its ::before, z 2 against 1): from its dot's left edge, 12px out from the block edge, to its hit area's right edge. The handle still grabs left of that column; the tab still draws whole.
+- Why: e2e/gate picker.e2e.ts could not click the "+" under Text above a Divider, and resize.e2e.ts could not drag "Resize left edge" from its centre on a one-line Text block. A press on the point's centre or dot now always resizes.
+- Kind: unspecified
+- Where: app/globals.css, stories/BlockFrame.stories.tsx (OneLineSelected, OneLineResize, ShortBlockPress), tests/site/editor-kit.test.ts

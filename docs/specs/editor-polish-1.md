@@ -27,7 +27,7 @@ Promises:
 
 Item 13 of the brief first
 
-- [ ] 1. Handle wins: on a selected block of any height the whole handle tab takes a press and starts a drag. Under 76px the points' hit areas sit under it. Points stay reachable outside the handle and by keyboard.
+- [ ] 1. Handle wins: on a selected block of any height the handle tab takes a press and starts a drag, from its left edge to the column the left points' dots stand in (12px out from the block edge). Under 76px the rest of the points' hit areas sit under it. A left point always takes a press at its own centre and on its dot, and stays reachable by keyboard. (Amended after the cms gate: a drag from the centre of "Resize left edge" on a one-line Text block must resize.)
 
 Kit polish
 
@@ -37,7 +37,7 @@ Kit polish
 - [ ] 5. SignInDialog sits centred in the viewport. The error line grows it from the centre.
 - [ ] 6. Phone fit: at 375, page mode, with "Unpublished changes" or "Not saved" plus Try again, the pinned end and at least one whole control fit, nothing cut or wrapped. Under 480 the bar margin goes to 8px and control padding to 6px.
 - [ ] 7. The add line "+" trades colors under the pointer, like a bar control.
-- [ ] 8. Divider: its frame Tab stop and press target are 44px tall, centred on the 6px rule. CSS only.
+- [ ] 8. Divider: its frame Tab stop and press target are 44px tall, centred on the 6px rule. CSS only. An add line's "+", shown or not, always wins over the band; the band takes the rest. (Amended after the cms gate.)
 - [ ] 9. The settings checkbox shows an Ink tick on its Poured grey fill when checked.
 - [ ] 10. Live regions say something or are absent. The bar's mode line is empty on first render and says the mode only when it changes. A block frame's two lines mount on the selected block only: "<name> selected" once it is selected, and the columns line only after a resize step. The picker's no-match line and sign-in's "Checking…" stay as they are.
 - [ ] 11. Picker: closing gives focus back to its "+" (inside the canvas iframe too), and a press outside the picker and its "+" closes it, with focus left where the press put it.

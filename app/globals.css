@@ -1487,8 +1487,8 @@ main > ol > li > a > span:not([class])::before {
   justify-content: center;
   top: calc(50% - 22px);
   right: calc(100% - 7px);
-  /* The handle wins: on a block under about 76px tall the left points' hit areas reach into the handle's, and the handle
-     lies over them there. The points keep the parts of their hit areas outside it, and their keys. */
+  /* The handle wins: on a block under 76px tall the left points' hit areas reach into the handle's, and the handle lies over
+     them there, all but the column the points' dots stand in (below). The points keep the rest of their hit areas, and their keys. */
   z-index: 1;
   cursor: grab;
 }
@@ -1540,6 +1540,19 @@ main > ol > li > a > span:not([class])::before {
   right: calc(100% - 16px);
 }
 
+/* A left point keeps the column its dot stands in, from the dot's left edge (12px out from the block edge) to its hit area's
+   right edge, over the handle (2 against 1): on a short block a press on the dot resizes, the rest of the tab still grabs.
+   The point makes no stacking context, so this patch stacks against the handle; a press on it is a press on the point. */
+.editor-point[data-corner$="l"]::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 28px;
+}
+
 .editor-point[data-corner$="r"] {
   left: calc(100% - 16px);
 }
@@ -1584,8 +1597,8 @@ main > ol > li > a > span:not([class])::before {
 }
 
 /* A divider is a 6px rule, too thin to press or to show a ring around: its Tab stop is a 44px band centred on the rule, and
-   a press anywhere on the band selects it. The band reaches into the add lines above and below the rule, so it lies over
-   their gaps (2 against their auto) and their unseen "+" (1); a "+" already shown lies over the band (3). */
+   a press on the band selects it. The band reaches into the add lines above and below the rule, so it lies over their gaps
+   (2 against their auto), but a "+", shown or not, always lies over the band (3): the band takes the rest. */
 .editor-block:has(> .divider) > .editor-pick {
   z-index: 2;
   min-height: 44px;
@@ -1635,7 +1648,7 @@ main > ol > li > a > span:not([class])::before {
 
 .editor-add-btn {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   display: grid;
   place-items: center;
   width: 44px;
@@ -1651,12 +1664,6 @@ main > ol > li > a > span:not([class])::before {
 .editor-add-btn svg {
   width: 20px;
   height: 20px;
-}
-
-/* A "+" not yet shown lies under a divider's band (1 against its 2): next to a divider it would sit there unseen, and a press on
-   the divider would open a picker. Shown, by hovering the gap or by focus, it lies over the band (3). */
-.editor-add:is(:hover, :focus-within, [data-open]) .editor-add-btn {
-  z-index: 3;
 }
 
 /* Under the pointer the "+" trades its two colors, as a bar control does, with a 1px Ink edge so it still reads on the page
