@@ -1,4 +1,4 @@
-Story play functions for editor-pointerdot, re-run 2026-12-12 (revise pass) through the render harness against the Storybook already up at http://localhost:6006:
+Story play functions for editor-pointerdot, re-run 2026-12-12 (revise pass 3) through the render harness against the Storybook already up at http://localhost:6006:
 
   node ~/.claude/atelier/render/cli.mjs --plan .atelier/render-plan.json --motion-tokens atelier.motion.json --spec docs/specs/pointer-dot.md
 

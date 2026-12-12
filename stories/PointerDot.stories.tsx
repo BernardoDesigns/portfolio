@@ -17,8 +17,16 @@ function Scene({ point, over, follow, field }: { point: Point | null; over?: "qu
   const scene = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (over === "wall") scene.current!.querySelector("h1")!.setAttribute("data-edit-hover", "");
-    const box = scene.current!.querySelector("[data-edit-hover]")?.getBoundingClientRect();
-    if (box) setAt({ x: box.left + box.width * 0.7, y: box.top + box.height / 2 });
+    // The block's box moves while fonts and images settle above it, so the dot is put on it again each time the scene resizes.
+    const place = () => {
+      const box = scene.current?.querySelector("[data-edit-hover]")?.getBoundingClientRect();
+      if (box) setAt({ x: box.left + box.width * 0.7, y: box.top + box.height / 2 });
+    };
+    place();
+    void document.fonts.ready.then(place);
+    const watch = new ResizeObserver(place);
+    watch.observe(scene.current!);
+    return () => watch.disconnect();
   }, [over]);
   return (
     <div
@@ -35,7 +43,7 @@ function Scene({ point, over, follow, field }: { point: Point | null; over?: "qu
       <div className="editor-block" data-edit-hover={over === "quote" ? "" : undefined}>
         <Quote {...sampleQuote} />
       </div>
-      {field && <p contentEditable suppressContentEditableWarning aria-label="Open field" style={{ marginInline: "var(--col)" }}>Text being typed</p>}
+      {field && <p contentEditable suppressContentEditableWarning tabIndex={0} aria-label="Open field" style={{ marginInline: "var(--col)" }}>Text being typed</p>}
       <PointerDot point={at} />
     </div>
   );
