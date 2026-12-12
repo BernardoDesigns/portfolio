@@ -33,3 +33,14 @@ jobs:
         env:
           EDIT_TEST_PASSWORD: ${{ secrets.EDIT_TEST_PASSWORD }}
         run: npm run e2e:gate
+      # A failed run keeps Playwright's page snapshot (error-context.md), so a timing failure can be read afterwards.
+      - name: Keep the failure output
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-e2e-test-results
+          path: |
+            test-results/
+            e2e/gate/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
