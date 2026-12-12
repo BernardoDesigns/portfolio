@@ -96,7 +96,9 @@ type Props = {
   // pass the prop for as long as the layer is open, and close the layer when it gets that action. Focus goes back to the
   // control that opened the layer, by the layer's own return-focus. Only one layer is open at a time.
   // The parent also owns Esc from the canvas, where the bar cannot hear it: its `onDeselect` (BlockFrame) closes the open
-  // layer first and returns false, and one `onKeyDown` on its edit root sends Esc to the open layer from any other stop.
+  // layer first and returns false, and one `onKeyDown` on its edit root, made with the kit's `onEscape`, sends Esc to the
+  // open layer from any other stop. The parent closes the layer inside the Esc handler itself, never after an await or a
+  // transition: a parent that closes late loses the return of focus to the opener.
   // Whether the page menu under the Page button is open.
   pageOpen?: boolean;
   // Whether the settings popover under the bar is open.
@@ -109,6 +111,11 @@ type Props = {
   size?: ImageSize | "";
   canMoveUp?: boolean;
   canMoveDown?: boolean;
+  // False gives Publish its disabled look, and pressing it fires nothing. Default true.
+  canPublish?: boolean;
+  // Image and block controls that are disabled: replace, alt, caption, settings, inline, wide, full. A disabled size
+  // button that matches `size` still shows pressed.
+  disabled?: BarAction[];
   // A layer anchored under the bar: the page menu.
   children?: ReactNode;
 };
@@ -134,6 +141,8 @@ export function FloatingBar({
   size = "",
   canMoveUp = true,
   canMoveDown = true,
+  canPublish = true,
+  disabled = [],
   children,
 }: Props) {
   const bar = useRef<HTMLDivElement>(null);
@@ -197,6 +206,7 @@ export function FloatingBar({
   }, []);
 
   const act = (action: BarAction) => () => onAction(action);
+  const off = (action: BarAction) => disabled.includes(action);
   // Esc closes the top layer only: the page menu or the settings popover while one is open, otherwise the bar leaves its mode.
   // The popover gives focus back to the Settings button as it closes.
   let escape = mode === "page" ? onExit : onDone;
@@ -250,13 +260,13 @@ export function FloatingBar({
             {mode === "image" && (
               <>
                 <Group>
-                  <Tool label="Replace image" onPress={act("replace")} />
-                  <Tool label="Alt text" onPress={act("alt")} />
-                  <Tool label="Caption" onPress={act("caption")} />
+                  <Tool label="Replace image" disabled={off("replace")} onPress={act("replace")} />
+                  <Tool label="Alt text" disabled={off("alt")} onPress={act("alt")} />
+                  <Tool label="Caption" disabled={off("caption")} onPress={act("caption")} />
                 </Group>
                 <Group>
                   {SIZES.map(([id, label]) => (
-                    <Tool key={id} label={label} pressed={size === id} onPress={act(id)} />
+                    <Tool key={id} label={label} pressed={size === id} disabled={off(id)} onPress={act(id)} />
                   ))}
                 </Group>
                 <Group>{edit}</Group>
@@ -265,7 +275,7 @@ export function FloatingBar({
             {mode === "block" && (
               <>
                 <Group>
-                  <Tool label="Settings" onPress={act("settings")} />
+                  <Tool label="Settings" disabled={off("settings")} onPress={act("settings")} />
                 </Group>
                 <Group>{edit}</Group>
               </>
@@ -288,7 +298,7 @@ export function FloatingBar({
               </Group>
               <Tool
                 label={publishing ? "Publishing" : "Publish"}
-                disabled={publishing || status === "live"}
+                disabled={publishing || status === "live" || !canPublish}
                 onPress={act("publish")}
                 className="editor-fill"
               />

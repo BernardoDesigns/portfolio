@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { HandleGlyph } from "../icons";
+import { onEscape } from "./keys";
 
 export type Columns = { start: number; span: number };
 
@@ -34,8 +35,10 @@ type Props = {
   // layer state and there is no global key listener: this callback must close the open layer first (the settings popover,
   // the page menu, a picker) and return false, so the block stays selected and the frame does not take focus (the layer
   // gives it back to its opener); with no layer open it deselects and returns nothing, and focus goes to the frame.
-  // The parent also puts one `onKeyDown` on its edit root that sends Esc to the open layer from any other canvas stop,
-  // and passes the bar `pageOpen`, `settingsOpen` or `pickerOpen` while a layer is open.
+  // The parent also puts one `onKeyDown` on its edit root that sends Esc to the open layer from any other canvas stop, made
+  // with the kit's `onEscape` so the close counts as an Esc close, and passes the bar `pageOpen`, `settingsOpen` or
+  // `pickerOpen` while a layer is open. The layer must close inside this callback and that handler, never after an await
+  // or a transition: a parent that closes late loses the return of focus to the opener.
   onDeselect?: () => void | false;
   onResize: (columns: Columns) => void;
   onMove: (direction: "up" | "down") => void;
@@ -110,8 +113,9 @@ export function BlockFrame({ children, after, selected = false, start, span, lab
   const escape = (event: KeyboardEvent) => {
     if (event.key !== "Escape" || !selected || !onDeselect || event.defaultPrevented) return;
     if (event.target !== stop.current && !(event.target as Element).closest(".editor-frame")) return;
-    event.stopPropagation();
-    if (onDeselect() !== false) stop.current!.focus();
+    onEscape(() => {
+      if (onDeselect() !== false) stop.current!.focus();
+    })(event);
   };
 
   return (

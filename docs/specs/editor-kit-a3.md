@@ -53,12 +53,16 @@ Kit rules
 
 PageMenu
 
-- [ ] 22. Pressing Page opens the menu under it: Duplicate case study, History, Settings (slug, hidden, order), All case studies, a 1px divider, Delete case study…, Exit edit mode · Esc. announced: "Page menu". focus: lands on the first item.
+- [ ] 22. Pressing Page opens the menu under it: Preview, Duplicate case study, History, Settings (slug, hidden, order), a 1px divider, All case studies, Exit edit mode · Esc, a 1px divider, Discard draft…, Delete case study…. announced: "Page menu". focus: lands on the first item.
 - [ ] 23. Up and Down move between items and wrap, Home and End jump to the ends, Enter or Space fires the item's callback.
 - [ ] 24. Delete case study… swaps the menu in place to: "Delete "<title>"? This cannot be undone." with "Keep it" and "Delete case study". announced: the question. focus: lands on "Keep it". `onDelete` fires only from the second button. Esc or "Keep it" returns to the menu with focus on Delete case study….
 - [ ] 49. The open menu is one Tab stop. Tab or Shift+Tab out of it closes it. announced: nothing. focus: moves on from Page.
 - [ ] 50. In the delete question, Tab and Shift+Tab cycle between "Keep it" and "Delete case study" and never leave the question.
 - [ ] 51. `docs/direction.md` names every place the menu and the delete question draw a color: fills, type, focus rings, outline and divider.
+- [ ] 54. Preview fires `onAction("preview")`, as every other item fires its own.
+- [ ] 55. Discard draft… swaps the menu in place to a question with "Keep it" and "Discard draft". announced: the question. focus: lands on "Keep it". `onDiscard` fires only from the second button. Esc or "Keep it" returns to the menu with focus on Discard draft…. Tab cycles between the two buttons, as in criterion 50.
+- [ ] 56. With `canDiscard` false, Discard draft… is disabled and does not open the question.
+- [ ] 57. Any item named in a `disabledItems` prop is disabled: `aria-disabled`, still reached by the arrow keys, and Enter, Space or a press fires nothing.
 
 Stories, docs and checks
 
@@ -66,6 +70,13 @@ Stories, docs and checks
 - [ ] 47. `typecheck`, `lint`, `test`, `build` and `build-storybook` pass.
 
 Criteria 49, 50 and 51 were added at the A3 wrap review on the owner's yes, for three things already built that the Critic found no criterion for. They are new numbers after the agreed list, and live only in this file.
+
+Criterion 22 was reworded and criteria 54 to 57 added on the owner's yes on 2026-12-11, after the cms window mounted the kit on /edit and found gaps. They are built on the branch `feat/editor-kit-asks`, in one build session opened on this file. The same session builds criteria 58 and 59 of `docs/specs/editor-kit-a2.md` (the bar's `canPublish` and `disabled` props) and criterion 60 of `docs/specs/editor-kit-a1.md` (the return of focus), and its critique traces them by number. Settled with the owner for that build:
+
+- The discard question reads: `Discard the draft of "<title>"? Your unpublished changes will be lost.` It never says "This cannot be undone.", which is the delete question's sentence.
+- A disabled menu item is its label at 40 percent with no outline, matching the bar's disabled undo and redo.
+- The props are `onDiscard: () => void`, `canDiscard?: boolean` and `disabledItems?: PageMenuItem[]`, and `PageMenuItem` gains `"preview"`.
+- The direction's palette lines change only if the new pieces draw a color in a place the lines do not name.
 
 Criterion 42 is read for this PR's piece, the page menu. The bar over the header wall landed with A2, and the block selected on the header wall lands with B. Criterion 6 is met here for the page menu, the only opened layer this PR ships. The direction's words for the menu were written in A2 under criterion 45; this PR changes them only if the build and the direction disagree.
 
@@ -77,6 +88,8 @@ Criterion 42 is read for this PR's piece, the page menu. The bar over the header
 - active
 - page menu open
 - delete confirm
+- discard confirm
+- item disabled
 - longest string
 
 ## Data to cover
@@ -98,7 +111,7 @@ Direction: docs/direction.md
 
 Out of scope:
 
-- FloatingBar itself (PR A2), beyond what the menu needs from it
+- FloatingBar itself (PR A2), beyond what the menu needs from it and, on `feat/editor-kit-asks`, its `canPublish` and `disabled` props (A2 criteria 58 and 59)
 - BlockFrame, AddBlockLine, BlockPicker and SettingsPopover (PR B), and the whole-page story
 - The ⌘⇧E listener and any global key listener
 - Mounting the kit on /edit, and hiding Puck's panels
@@ -141,6 +154,8 @@ Quality gates, by ID and name (see `quality.md`):
 G9: about 130 source lines (130 x 1.0). Stop and ask past 350.
 
 The factor 1.0 is this project's own, from S3. The count is from A2's second Builder pass: PageMenu 99 and the key helpers 27. The spec files live in the specs PR and do not count here.
+
+On `feat/editor-kit-asks` the estimate is about 90 source lines (the menu about 50, the bar about 25, the focus helper about 10), plus the spec lines, which are amended in that same PR on the owner's say-so and do count there. Stop and ask past 350.
 
 Hand checks:
 

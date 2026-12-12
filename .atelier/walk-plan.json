@@ -1,7 +1,7 @@
 {
-  "slug": "editor-kit-b",
+  "slug": "page-menu",
   "baseUrl": "http://localhost:6006",
-  "start": "/iframe.html?id=editor-whole-page-in-edit-mode--whole-page&viewMode=story",
-  "task": "Make the first captioned image span the full width, then say you are finished with it.",
-  "doneWhen": { "all": ["Unpublished changes"] }
+  "start": "/iframe.html?id=editor-pagemenu--default&viewMode=story",
+  "task": "Find where you would delete this case study, and read what it asks.",
+  "doneWhen": { "all": ["This cannot be undone."] }
 }
