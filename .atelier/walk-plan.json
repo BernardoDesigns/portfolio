@@ -1,7 +1,0 @@
-{
-  "slug": "page-menu",
-  "baseUrl": "http://localhost:6006",
-  "start": "/iframe.html?id=editor-pagemenu--default&viewMode=story",
-  "task": "Find where you would delete this case study, and read what it asks.",
-  "doneWhen": { "all": ["This cannot be undone."] }
-}

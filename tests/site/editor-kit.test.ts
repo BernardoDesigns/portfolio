@@ -1623,3 +1623,66 @@ describe("editor polish 1, stylesheet", () => {
     expect(rule(".case-study [data-puck-dropzone] > * + *")).toMatch(/margin-top: var\(--block-gap\);/);
   });
 });
+
+// Editor look (docs/specs/editor-look.md): 2px corners, the pill bar, controls with no boxes, filled selected.
+describe("editor look, stylesheet", () => {
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const rule = (selector: string) => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return plain.match(new RegExp(`(?:^|[}\\n])\\s*${escaped}\\s*{([^}]*)}`))?.[1] ?? "";
+  };
+
+  it("defines the two corner tokens once, and only editor rules read them", () => {
+    expect(plain.match(/--editor-radius:\s*2px;/g)).toHaveLength(1);
+    expect(plain.match(/--editor-radius-bar:\s*999px;/g)).toHaveLength(1);
+    const readers = [...plain.matchAll(/([^{}]+){[^{}]*var\(--editor-radius/g)].map((m) => m[1].trim());
+    expect(readers.length).toBeGreaterThan(10);
+    for (const selector of readers) for (const part of selector.split(",")) expect(part).toMatch(/\.editor-/);
+  });
+
+  it("gives each editor surface the 2px corner, and keeps the block frame and its points square", () => {
+    for (const selector of [".editor-surface", ".editor-dialog", ".editor-dialog input", ".editor-btn", ".editor-handle::before", ".editor-popover input[type=\"checkbox\"]"]) {
+      expect(rule(selector)).toMatch(/border-radius: var\(--editor-radius\);/);
+    }
+    // The add button's own rule (a grouped rule above it only sets opacity).
+    expect(plain).toMatch(/\.editor-add-btn\s*{[^}]*border-radius: var\(--editor-radius\);/);
+    expect(rule(".editor-picker input,\n.editor-popover input:not([type=\"checkbox\"])")).toMatch(/border-radius: var\(--editor-radius\);/);
+    for (const selector of [".editor-frame", ".editor-point", ".editor-point::after", ".editor-pick"]) expect(rule(selector)).not.toMatch(/radius/);
+  });
+
+  it("shapes the pill on the bar itself and clips the controls to it, not on the wrap", () => {
+    expect(rule(".editor-bar")).toMatch(/overflow: hidden;/);
+    expect(rule(".editor-bar")).toMatch(/border-radius: var\(--editor-radius-bar\);/);
+    expect(rule(".editor-bar-wrap")).not.toMatch(/radius|overflow/);
+  });
+
+  it("curves the end controls on their outer side only", () => {
+    expect(rule(".editor-bar .editor-track > :first-child > :first-child")).toMatch(/border-start-start-radius: min\(var\(--editor-radius-bar\), 22px\);\s*border-end-start-radius: min\(var\(--editor-radius-bar\), 22px\);/);
+    expect(rule(".editor-bar .editor-pinned > :last-child")).toMatch(/border-start-end-radius: min\(var\(--editor-radius-bar\), 22px\);\s*border-end-end-radius: min\(var\(--editor-radius-bar\), 22px\);/);
+  });
+
+  it("separates groups and the pinned end with 20px hairlines, with no full-height rule", () => {
+    const line = rule(".editor-track > * + *::before,\n.editor-pinned::before");
+    expect(line).toMatch(/top: 50%;/);
+    expect(line).toMatch(/height: 20px;/);
+    expect(line).toMatch(/width: var\(--rule-divider\);/);
+    expect(line).toMatch(/background: var\(--ground\);/);
+    for (const selector of [".editor-track > * + *", ".editor-pinned", ".editor-pinned > * + *"]) expect(rule(selector)).not.toMatch(/border/);
+  });
+
+  it("shows selected by a fill and not a border, and no bar control has a border at rest", () => {
+    expect(plain).not.toMatch(/aria-pressed="true"\]\s*{[^}]*border-color/);
+    expect(rule('.editor-surface .editor-btn[aria-pressed="true"]:not(.editor-device)::before')).toMatch(/inset: 6px 2px;[^}]*border-radius: var\(--editor-radius\);\s*background: var\(--ground\);/);
+    expect(rule('.editor-surface .editor-btn[aria-pressed="true"]:not(.editor-device)')).toMatch(/color: var\(--fg\);/);
+    expect(rule(".editor-surface .editor-btn")).toMatch(/border-color: transparent;/);
+  });
+
+  it("shows the filled glyph on the selected preview and the outlined one on the others", () => {
+    const filled = (device: "phone" | "tablet" | "desktop") => {
+      const out = bar({ device });
+      return [...out.matchAll(/aria-label="(\w+) preview"[^>]*>(<svg[\s\S]*?<\/svg>)/g)].map(([, name, svg]) => [name, /fill="currentColor"/.test(svg)]);
+    };
+    expect(filled("tablet")).toEqual([["Phone", false], ["Tablet", true], ["Desktop", false]]);
+    expect(filled("desktop")).toEqual([["Phone", false], ["Tablet", false], ["Desktop", true]]);
+  });
+});
