@@ -78,14 +78,15 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   const [menu, setMenu] = useState(false);
   // The block whose add line has its picker open. One layer at a time: the picker and the page menu shut each other.
   const [picker, setPicker] = useState<string | null>(null);
-  const [settings, setSettings] = useState(false);
+  // The settings popover and what it's about: a block's id, or "study".
+  const [settings, setSettings] = useState<string | null>(null);
   // Stable: the chrome closes settings from an effect.
-  const onSettings = useCallback((open: boolean) => {
-    if (open) {
+  const onSettings = useCallback((about: string | null) => {
+    if (about) {
       setMenu(false);
       setPicker(null);
     }
-    setSettings(open);
+    setSettings(about);
   }, []);
   const [note, setNote] = useState<PageNote>(null);
   const [{ autosave, rebase, sha }] = useState(() => {
@@ -272,7 +273,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
         // Each item closes the menu; its answer, if any, takes the slot.
         item: (item) => {
           setMenu(false);
-          if (item === "settings") return onSettings(true);
+          if (item === "settings") return onSettings("study");
           if (busy.current && item !== "history") return;
           if (item === "history") return setNote(item);
           if (item === "duplicate") return void runDuplicate();
@@ -317,7 +318,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
             onPage={() => {
               if (busy.current) return;
               setNote((shown) => (shown === "duplicating" || shown === "deleting" ? shown : null));
-              setSettings(false);
+              setSettings(null);
               // One layer at a time, one frame apart: the kit's picker gives focus back as it goes, which would blur the menu
               // shut, so the menu waits a frame.
               if (picker !== null) {
@@ -329,7 +330,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
             }}
             picker={picker}
             onPicker={(id) => {
-              if (id !== null) setSettings(false);
+              if (id !== null) setSettings(null);
               // The other way round too: the menu's focus return would land after the picker took focus.
               if (id !== null && menu) {
                 setMenu(false);
@@ -338,7 +339,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
               }
               setPicker(id);
             }}
-            settingsOpen={settings}
+            settings={settings}
             onSettings={onSettings}
             slug={slug}
             layer={layer}
