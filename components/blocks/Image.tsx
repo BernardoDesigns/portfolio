@@ -8,10 +8,10 @@ export function BlockImg({ image }: { image: ImageRef }) {
   return <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />;
 }
 
-/** The size picks the class that sets how many seam columns the figure spans. */
-export function Image({ image, caption, size }: BlockProps<"Image">) {
+/** The size picks the class that sets the seam columns the figure keeps. A placement's own columns win over it. */
+export function Image({ image, caption, size, placement }: BlockProps<"Image">) {
   return (
-    <figure className={`block-image block-image-${size}`}>
+    <figure className={`block-image block-image-${size}`} data-start={placement?.start} data-span={placement?.span}>
       <BlockImg image={image} />
       {caption ? <figcaption>{caption}</figcaption> : null}
     </figure>

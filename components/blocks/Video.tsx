@@ -53,9 +53,9 @@ function Poster({ poster }: Pick<Props, "poster">) {
 }
 
 /** On the facade the button's hit area is the whole box, which the class tells the stylesheet. */
-function Figure({ caption, children, figureRef, facade }: { caption?: string; children: ReactNode; figureRef?: Ref<HTMLElement>; facade?: boolean }) {
+function Figure({ caption, placement, children, figureRef, facade }: Pick<Props, "caption" | "placement"> & { children: ReactNode; figureRef?: Ref<HTMLElement>; facade?: boolean }) {
   return (
-    <figure className="video" ref={figureRef}>
+    <figure className="video" ref={figureRef} data-start={placement?.start} data-span={placement?.span}>
       <div className={facade ? "video-box video-facade" : "video-box"}>{children}</div>
       {caption ? <figcaption>{caption}</figcaption> : null}
     </figure>
@@ -71,7 +71,7 @@ function PlayerVideo(props: Props) {
   }, [playing]);
 
   return (
-    <Figure caption={props.caption} facade={!playing}>
+    <Figure caption={props.caption} placement={props.placement} facade={!playing}>
       <Poster poster={props.poster} />
       {playing ? (
         <Frame {...props} frameRef={frame} />
@@ -92,7 +92,7 @@ export function LoopFigure(
 ) {
   const { reduced, started, state, onToggle, figureRef, frameRef = null } = props;
   return (
-    <Figure caption={props.caption} figureRef={figureRef}>
+    <Figure caption={props.caption} placement={props.placement} figureRef={figureRef}>
       <Poster poster={props.poster} />
       {started && !reduced ? <Frame {...props} frameRef={frameRef} /> : null}
       {reduced ? null : (

@@ -10,6 +10,11 @@
   --color-ink: #111110;
 
   --seam-columns: 12;
+  /* The seam layer is drawn this many content widths wide, so it reaches the edges of any window up to that size. */
+  --seam-reach: 9;
+  /* The content frame: the most the content measures, and the room between it and each window edge. */
+  --content-max: 1280px;
+  --gutter: clamp(20px, 6vw, 96px);
   --rule-slab: 6px;
   --rule-outline: 2px;
   --rule-divider: 1px;
@@ -102,15 +107,40 @@ html {
   font-synthesis-style: none;
 }
 
-/* 13 seams, top to bottom: one on each of the 12 columns' left edges, and a
-   last one that closes the content's right edge. */
-.seam {
-  background-image:
-    linear-gradient(to right, var(--color-seam) var(--rule-divider), transparent var(--rule-divider)),
-    linear-gradient(var(--color-seam), var(--color-seam));
-  background-size: calc(100% / var(--seam-columns)) 100%, var(--rule-divider) 100%;
-  background-position: left top, right top;
-  background-repeat: repeat-x, no-repeat;
+/* The content frame: one rule for the main of every public page (the site layout wraps them in .site) and for the
+   case study's main wherever else it is drawn (the editor canvas, the sign-in page). The content is at most
+   --content-max wide and centered, with the gutter between it and each window edge. */
+.site > main,
+.case-study {
+  box-sizing: content-box;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* The seams: one fixed layer the size of the viewport, above the grain and below all type and images. The lines are
+   one column apart, a twelfth of the frame's content width, with one on the content's left edge, and they keep going
+   past the content to both window edges. One gradient, --seam-reach content widths wide and centered like the
+   content, so its lines land on the 12 columns with no tile to round. `.seam` draws the same layer from a main the
+   site layout does not wrap. */
+.seams,
+.seam::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--color-seam) 0 var(--rule-divider),
+    transparent var(--rule-divider) calc(100% / (var(--seam-columns) * var(--seam-reach)))
+  );
+  background-size: calc(min(var(--content-max), 100% - 2 * var(--gutter)) * var(--seam-reach)) 100%;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
+
+.seam::before {
+  content: "";
 }
 
 /* The slab: a 6px Ink rule above a heading, a section title or the footer. */
@@ -329,32 +359,12 @@ main > ol > li > a > span:not([class])::before {
    One frame, one stack. Every color here is --fg, --ground or the seam token.
    Nothing in this section moves. */
 
-/* The frame: side padding, at most 1440px with it, centered. The seams are drawn
-   over the content box only, so the 12 columns start and end inside the padding. */
+/* The case study's main is the content frame (the shared rule above), so its content box is the 12 columns.
+   --col is one column wherever it is used on a box that spans all 12. */
 .case-study {
   --block-gap: clamp(40px, 5vw, 72px);
   --mono-size: clamp(var(--type-mono-min), 1.5vw, var(--type-mono-max));
-  --reading-cols: 12;
-  --wide-cols: 12;
-  --reading-width: calc(100% * var(--reading-cols) / 12);
-  max-width: 1440px;
-  margin-inline: auto;
-  padding-inline: clamp(16px, 4vw, 48px);
-  background-origin: content-box;
-  background-clip: content-box;
-}
-
-@media (min-width: 600px) {
-  .case-study {
-    --reading-cols: 8;
-    --wide-cols: 10;
-  }
-}
-
-@media (min-width: 1024px) {
-  .case-study {
-    --reading-cols: 7;
-  }
+  --col: calc(100% / var(--seam-columns));
 }
 
 /* The draft preview line (cms renders it before the article in Draft Mode) keeps its own room:
@@ -364,12 +374,81 @@ main > ol > li > a > span:not([class])::before {
   margin-bottom: var(--block-gap);
 }
 
-/* The stack: one gap between the header and the blocks. */
+/* The row grid: the 12 columns, one gap between rows, each block as tall as its own content. */
 .case-study article {
-  display: flex;
-  flex-direction: column;
-  gap: var(--block-gap);
+  display: grid;
+  grid-template-columns: repeat(var(--seam-columns), minmax(0, 1fr));
+  row-gap: var(--block-gap);
+  align-items: start;
   padding-bottom: calc(var(--block-gap) * 2);
+}
+
+/* The header and a block with no placement take a whole row, so each is alone in it. The columns a block keeps
+   inside that row are its side margins (below), which hold on the editor canvas too, where the drop zone is the
+   article's child and the blocks sit inside it. */
+.case-study article > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* From 700px type keeps columns 2 to 9: the title type on the wall, client, role and year, reading text, section
+   titles and inline images. A quote keeps 3 to 9 and a wide image 1 to 10. Everything else, and everything under
+   700px, spans 1 to 12. Only a block's root is moved, the child of the article or of the editor's frame: Puck's own
+   editor markup has a .rich-text inside ours, and a class alone would step that one in a second time. */
+@media (min-width: 700px) {
+  :is(article, .editor-block) > :is(.rich-text, .section-heading, .block-image-inline),
+  .case-header > :not(h1, img) {
+    margin-inline: var(--col) calc(var(--col) * 3);
+  }
+
+  .case-header h1 {
+    padding-inline: var(--col) calc(var(--col) * 3);
+  }
+
+  :is(article, .editor-block) > .quote {
+    margin-inline: calc(var(--col) * 2) calc(var(--col) * 3);
+  }
+
+  :is(article, .editor-block) > .block-image-wide {
+    margin-right: calc(var(--col) * 2);
+  }
+}
+
+/* A block that carries a placement (docs/specs/resize.md): from 768px it sits on its own columns, beside the block
+   before it when it starts to the right of it and nothing in that row is in its way, and it fills them. Start and
+   span are separate longhands, so neither set overrides the other. Under 768px the attributes do nothing. */
+@media (min-width: 768px) {
+  /* Keyed on data-start, which only a placed block's root carries: the editor's own wrapper has data-span alone. */
+  .case-study article > [data-start] {
+    margin-inline: 0;
+    max-width: none;
+  }
+
+  .case-study article > [data-start="1"] { grid-column-start: 1; }
+  .case-study article > [data-start="2"] { grid-column-start: 2; }
+  .case-study article > [data-start="3"] { grid-column-start: 3; }
+  .case-study article > [data-start="4"] { grid-column-start: 4; }
+  .case-study article > [data-start="5"] { grid-column-start: 5; }
+  .case-study article > [data-start="6"] { grid-column-start: 6; }
+  .case-study article > [data-start="7"] { grid-column-start: 7; }
+  .case-study article > [data-start="8"] { grid-column-start: 8; }
+  .case-study article > [data-start="9"] { grid-column-start: 9; }
+  .case-study article > [data-start="10"] { grid-column-start: 10; }
+  .case-study article > [data-start="11"] { grid-column-start: 11; }
+  .case-study article > [data-start="12"] { grid-column-start: 12; }
+
+  .case-study article > [data-span="1"] { grid-column-end: span 1; }
+  .case-study article > [data-span="2"] { grid-column-end: span 2; }
+  .case-study article > [data-span="3"] { grid-column-end: span 3; }
+  .case-study article > [data-span="4"] { grid-column-end: span 4; }
+  .case-study article > [data-span="5"] { grid-column-end: span 5; }
+  .case-study article > [data-span="6"] { grid-column-end: span 6; }
+  .case-study article > [data-span="7"] { grid-column-end: span 7; }
+  .case-study article > [data-span="8"] { grid-column-end: span 8; }
+  .case-study article > [data-span="9"] { grid-column-end: span 9; }
+  .case-study article > [data-span="10"] { grid-column-end: span 10; }
+  .case-study article > [data-span="11"] { grid-column-end: span 11; }
+  .case-study article > [data-span="12"] { grid-column-end: span 12; }
 }
 
 /* Header: the wall is the title, in the index row's size, so the later lift has nothing to resize. */
@@ -380,7 +459,8 @@ main > ol > li > a > span:not([class])::before {
 }
 
 .case-header h1 {
-  padding: 0.25rem 0 0.5rem;
+  /* Block only: from 700px the columns rule above sets the sides, so the type starts on the second seam. */
+  padding-block: 0.25rem 0.5rem;
   background: var(--fg);
   color: var(--ground);
   font-family: var(--font-display);
@@ -429,17 +509,12 @@ main > ol > li > a > span:not([class])::before {
   display: none;
 }
 
-/* h2 and h3 are slabs, as wide as a section title's: the full content width. */
-.rich-text > :not(h2, h3),
-.case-header > :is(p, ul, ol, blockquote, h4) {
-  max-width: var(--reading-width);
-}
-
-/* Text never runs wider than 30 type sizes: Archivo sets about 0.4em a character, so that is about 75
+/* The reading column is the block's own columns (2 to 9 by default), and h2 and h3 are slabs as wide as it.
+   Text never runs wider than 30 type sizes: Archivo sets about 0.4em a character, so that is about 75
    characters, and the 80-character line wins where it and the seam columns disagree. Images keep the seams. */
 .rich-text > :is(p, ul, ol, blockquote),
 .case-header > :is(p, ul, ol, blockquote) {
-  max-width: min(var(--reading-width), calc(var(--type-reading) * 30));
+  max-width: calc(var(--type-reading) * 30);
 }
 
 .rich-text > * + * {
@@ -583,20 +658,15 @@ main > ol > li > a > span:not([class])::before {
   font-size: var(--mono-size);
 }
 
-@media (min-width: 600px) {
-  .quote {
-    padding-left: calc(100% / 12);
-    max-width: calc(100% * 9 / 12);
+/* A quote inside reading text steps in one column: an eighth of the 8 columns a text block keeps by default, and
+   a twelfth of the header, which spans all 12. */
+@media (min-width: 700px) {
+  .rich-text > blockquote {
+    padding-left: calc(100% / 8);
   }
 
-  :is(.rich-text, .case-header) > blockquote {
-    padding-left: calc(100% / 12);
-  }
-}
-
-@media (min-width: 1024px) {
-  .quote {
-    max-width: calc(100% * 8 / 12);
+  .case-header > blockquote {
+    padding-left: var(--col);
   }
 }
 
@@ -612,19 +682,11 @@ main > ol > li > a > span:not([class])::before {
   overflow-wrap: anywhere;
 }
 
-/* Image: each size spans whole seam columns and starts on the first seam. */
+/* Image: each size spans whole seam columns, set with the other blocks' columns above. */
 .block-image img,
 .gallery img {
   width: 100%;
   height: auto;
-}
-
-.block-image-inline {
-  max-width: var(--reading-width);
-}
-
-.block-image-wide {
-  max-width: calc(100% * var(--wide-cols) / 12);
 }
 
 /* Gallery: a gap between cells that is centered on the seam it crosses. Cells take half
@@ -1452,6 +1514,11 @@ main > ol > li > a > span:not([class])::before {
   .editor-block[data-span] {
     width: calc(100% * var(--frame-span) / 12);
     margin-left: calc(100% * (var(--frame-start) - 1) / 12);
+  }
+
+  /* The wrapper holds the columns now, so the block drops the side margins its default columns gave it. */
+  .editor-block[data-span] > .editor-pick + * {
+    margin-inline: 0;
   }
 }
 
