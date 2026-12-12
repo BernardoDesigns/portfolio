@@ -1362,7 +1362,7 @@ main > ol > li > a > span:not([class])::before {
 }
 
 /* Selected is a fill, never a heavier border. An icon control shows its filled glyph (FloatingBar swaps it). A text control
-   shows its label on a Poured grey chip, inset 6px in its 44px cell. Under the pointer the cell takes the full trade and the
+   shows its label on a Poured grey chip, inset 6px top and bottom and 2px at the sides of its 44px cell. Under the pointer the cell takes the full trade and the
    chip turns Ink, so on, hover and on under hover read as three looks. */
 .editor-surface .editor-btn[aria-pressed="true"]:not(.editor-device) {
   position: relative;
