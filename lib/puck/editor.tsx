@@ -248,7 +248,6 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       liveUrl={liveUrl}
       menu={menu && pageMode}
       drafted={drafted}
-      slug={slug}
       title={title}
       note={note}
       on={{
@@ -259,7 +258,11 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
           setMenu(false);
           setDiscard("confirm");
         },
-        discard: () => void runDiscard(),
+        // From the menu's own question too, so the menu makes way for the answer.
+        discard: () => {
+          setMenu(false);
+          void runDiscard();
+        },
         cancelDiscard: () => setDiscard("idle"),
         dismiss: () => setPublish(null),
         closeMenu: () => setMenu(false),
@@ -274,6 +277,8 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
         item: (item) => {
           setMenu(false);
           if (item === "settings") return onSettings("study");
+          // The public page in Draft Mode, in its own tab: it shows the last save, and edit mode stays as it is.
+          if (item === "preview") return void window.open(`/api/edit/preview?slug=${slug}`, "_blank", "noopener");
           if (busy.current && item !== "history") return;
           if (item === "history") return setNote(item);
           if (item === "duplicate") return void runDuplicate();
@@ -303,7 +308,8 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
             canvas={iframe ? canvas : globalThis.document}
             status={saveStatus(status, drafted, phase, build)}
             publishing={phase === "publishing" || (phase === "published" && build === "building")}
-            // Nothing drafted is nothing to publish: the kit has no way to disable Publish short of Live (site lane).
+            // Nothing drafted is nothing to publish.
+            canPublish={drafted}
             // A publish answers in the layer, so the menu makes way for it.
             onPublish={() => {
               if (!drafted) return;

@@ -77,15 +77,12 @@ test("a study's whole life: new → the page menu → duplicate → move between
   await page.keyboard.press("Escape");
   await expect(layer(page)).toHaveCount(0);
   await expect(page).toHaveURL(`/edit/work/${SLUG}`);
-  // Preview and Discard draft, which the kit's menu lacks for now, follow it: Tab reaches them with the menu still open.
+  // Tab leaves the menu and closes it: nothing stays open behind the person.
   await page_(page).click();
+  await expect(menu(page).getByRole("menuitem", { name: "Preview" })).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("group", { name: "Draft" }).getByRole("link", { name: "Preview" })).toBeFocused();
-  await expect(menu(page)).toBeVisible();
-  // Leaving both closes it: nothing stays open behind the person.
-  await page.keyboard.press("Shift+Tab");
   await expect(menu(page)).toHaveCount(0);
-  await expect(bar(page).getByRole("button", { name: "Publish" })).toBeFocused();
+  await expect(page).toHaveURL(`/edit/work/${SLUG}`);
   await page_(page).click();
   await menu(page).getByRole("menuitem", { name: "Settings (slug, hidden, order)" }).click();
   await expect(page.getByRole("dialog", { name: "Case study · Settings" })).toBeVisible();
