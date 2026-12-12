@@ -75,8 +75,14 @@ describe("the dot", () => {
     expect(rule(".pointer-dot svg")).toMatch(/width: 16px;\s*height: 16px;/);
   });
 
-  it("moves by script alone: no transition, animation or transform in its styles", () => {
-    expect(plain).not.toMatch(/transition|animation|transform|translate/);
+  it("moves by script alone: no animation or transform in its styles, and the one transition is its fade", () => {
+    expect(plain).not.toMatch(/animation|transform|translate/);
+    expect(plain.match(/transition:[^;]*;/g)).toEqual([
+      expect.stringMatching(/^transition:\s*opacity calc\(var\(--duration-pour\) \/ 2\) var\(--ease-pour\),\s*display calc\(var\(--duration-pour\) \/ 2\) allow-discrete;$/),
+      "transition: none;",
+    ]);
+    expect(plain).toMatch(/\.pointer-dot\[hidden\]\s*{\s*display: none;\s*opacity: 0;/);
+    expect(plain).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.pointer-dot\s*{\s*transition: none;/);
     expect(read("components/editor/PointerDot.tsx")).toMatch(/el\.style\.translate = /);
   });
 
