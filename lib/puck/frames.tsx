@@ -61,24 +61,7 @@ function AddLine({ owner, at, after }: { owner: string; at: () => Place | null |
   const layer = use(OpenLayer);
   const open = layer.picker === owner;
   const line = useRef<HTMLDivElement>(null);
-  // How the picker last closed. The kit gives focus back through the host page's document, which in the canvas iframe
-  // is the iframe itself: so focus comes back to "+" here, unless a pick (its block takes it), Tab (focus moves on),
-  // another layer (the page menu) took over, or focus is already somewhere (a caret in another block's text).
-  const leaving = useRef<"pick" | "tab" | null>(null);
-  const wasOpen = useRef(open);
-  useEffect(() => {
-    if (wasOpen.current && !open && !leaving.current && !layer.open) {
-      requestAnimationFrame(() => {
-        const doc = line.current?.ownerDocument;
-        if (doc && doc.activeElement !== doc.body) return;
-        line.current?.querySelector<HTMLElement>(".editor-add-btn")?.focus();
-      });
-    }
-    wasOpen.current = open;
-    leaving.current = null;
-  }, [open, layer.open]);
   const pick = (picked: string) => {
-    leaving.current = "pick";
     const type = typeOf(picked);
     const from = at();
     layer.onPicker(null);
@@ -97,7 +80,6 @@ function AddLine({ owner, at, after }: { owner: string; at: () => Place | null |
     <div
       ref={line}
       style={{ display: "contents" }}
-      onKeyDownCapture={(event) => event.key === "Tab" && (leaving.current = "tab")}
       // Puck's delete hotkey looks for an open dialog on the host page only, so it misses the picker in the canvas: with
       // focus on the picker but outside its field, Backspace would delete the selected block. The field keeps its keys.
       onKeyDown={(event) => {
@@ -172,7 +154,6 @@ function HeaderFrame({ children }: { children: ReactNode }) {
 function Framed({ id, name, placement, resizable, children }: { id: string; name: string; placement?: Placement; resizable: boolean; children: ReactNode }) {
   const selected = usePuck((s) => s.selectedItem?.props.id === id);
   const count = usePuck((s) => s.appState.data.content.length);
-  const first = usePuck((s) => s.getSelectorForId(id)?.index === 0);
   const dispatch = usePuck((s) => s.dispatch);
   const selectorOf = usePuck((s) => s.getSelectorForId);
   const layer = use(OpenLayer);
@@ -229,9 +210,7 @@ function Framed({ id, name, placement, resizable, children }: { id: string; name
     moveTo(dropIndex(middles, from, carried.current));
   };
 
-  // Puck's drop zone stacks blocks in one div, outside the article's flex gap, so each block after the first keeps the
-  // gap itself, as a margin. A divider's negative margins fold into it as they do into the gap on the public page.
-  const look = { opacity: 1, marginTop: first ? undefined : "var(--block-gap)" };
+  const look = { opacity: 1 };
   return (
     <div
       ref={wrap}
