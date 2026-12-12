@@ -6,7 +6,7 @@ The editor chrome should look like the editor, not the public site. Every editor
 
 Core task: none, visual-only
 
-Proof: `npm run test-storybook` plays EditorLook (no control box past the pill's curve, filled selected with aria-pressed) pass, and the render shots under `.atelier/renders/editor-look/` show every state below.
+Proof: `npm test` passes the editor look checks in tests/site/editor-kit.test.ts, the EditorLook story plays (no control box past the pill's curve, filled selected with aria-pressed) pass in the static Storybook build, and the render shots under `.atelier/renders/editor-look/` show every state below.
 
 Source of truth: `docs/direction.md` for every value. Where this ticket changes a value, direction.md changes with it in the same PR.
 
