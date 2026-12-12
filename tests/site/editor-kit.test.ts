@@ -82,12 +82,12 @@ describe("kit rules", () => {
     // frame, its handle, its points and the add button draw outside themselves, the checked box's Ink ring, and the 2px ring
     // a held control draws inside itself in its type's color.
     const outlines = kitCss.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]*{[^}]*(?<![-\w])outline[^}]*}/g)!;
-    const own = /^\s*(:is\(\.editor-bar, \.editor-chip\) \.editor-btn:focus-visible \{|\.editor-surface |\.editor-frame \{|\.editor-pick:focus-visible \{|\.editor-handle::before \{|\.editor-point::after \{|\.editor-add-btn \{|\.editor-add-btn:active \{|\.editor-popover input\[type="checkbox"\]:checked:focus-visible \{|\[data-edit-canvas\] \[data-edit-hover\] \{)/;
+    const own = /^\s*(:is\(\.editor-bar, \.editor-chip\) \.editor-btn:focus-visible \{|\.editor-surface[ :]|\.editor-frame \{|\.editor-pick:focus-visible \{|\.editor-handle::before \{|\.editor-point::after \{|\.editor-add-btn \{|\.editor-add-btn:active \{|\.editor-popover input\[type="checkbox"\]:checked:focus-visible \{|\[data-edit-canvas\] \[data-edit-hover\] \{)/;
     for (const rule of outlines) expect(rule).toMatch(own);
     const held = outlines.filter((r) => /:active/.test(r));
     expect(held).toHaveLength(2);
     for (const rule of held) expect(rule).toMatch(/outline: var\(--rule-outline\) solid currentColor;\s*outline-offset: -4px;/);
-    for (const rule of outlines.filter((r) => !/^\s*\.editor-surface |checkbox|\.editor-pick|:active|:is\(\.editor-bar|^\s*\[data-edit-canvas\] \[data-edit-hover\] \{/.test(r))) expect(rule).toMatch(/outline: var\(--rule-divider\) solid var\(--ground\);/);
+    for (const rule of outlines.filter((r) => !/^\s*\.editor-surface[ :]|checkbox|\.editor-pick|:active|:is\(\.editor-bar|^\s*\[data-edit-canvas\] \[data-edit-hover\] \{/.test(r))) expect(rule).toMatch(/outline: var\(--rule-divider\) solid var\(--ground\);/);
     // On a pill the focus ring sits 4px inside its control, as the held ring does, never a full-height box against the curve.
     expect(kitCss).toMatch(/:is\(\.editor-bar, \.editor-chip\) \.editor-btn:focus-visible\s*{\s*outline-offset: -4px;/);
     // The block's own focus ring lies inside the block: a 1px Poured grey border at its edge and a 2px Ink ring just inside it.
@@ -106,7 +106,7 @@ describe("kit rules", () => {
     expect(kitCss).toMatch(/\.editor-bar-wrap,\s*\.editor-pointer,\s*\.editor-chip-wrap\s*{[^}]*font-family: var\(--font-mono\);/);
     expect(kitCss).toMatch(/\.editor-bar\s*{[^}]*transition: width var\(--duration-pour\) var\(--ease-pour\);/);
     expect(css).toMatch(/--duration-pour: 320ms;/);
-    expect(kitCss).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*\.editor-bar,\s*\.editor-pointer,\s*\.editor-pointer > \.editor-bar\s*{\s*transition: none;/);
+    expect(kitCss).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*\.editor-bar,\s*\.editor-pointer,\s*\.editor-pointer > \.editor-bar,\s*:is\(\.editor-bar, \.editor-chip\) \.editor-btn\s*{\s*transition: none;/);
   });
 
   it("fixes the bar top center, scrolls its controls under 768px and pins Done and Publish", () => {
@@ -1677,11 +1677,37 @@ describe("editor look, stylesheet", () => {
     for (const selector of [".editor-track > * + *", ".editor-pinned", ".editor-pinned > * + *"]) expect(rule(selector)).not.toMatch(/border/);
   });
 
-  it("shows selected by a fill and not a border, and no bar control has a border at rest", () => {
-    expect(plain).not.toMatch(/aria-pressed="true"\]\s*{[^}]*border-color/);
-    expect(rule('.editor-surface .editor-btn[aria-pressed="true"]:not(.editor-device)::before')).toMatch(/inset: 6px 2px;[^}]*border-radius: var\(--editor-radius\);\s*background: var\(--ground\);/);
-    expect(rule('.editor-surface .editor-btn[aria-pressed="true"]:not(.editor-device)')).toMatch(/color: var\(--fg\);/);
+  it("shows selected by weight on the pills, with no fill and no border, and no bar control has a border at rest", () => {
+    expect(plain).not.toMatch(/aria-pressed="true"\][^{]*{[^}]*(border|background)/);
+    expect(rule(':is(.editor-bar, .editor-chip) .editor-btn[aria-pressed="true"]')).toMatch(/^\s*font-weight: 700;\s*$/);
     expect(rule(".editor-surface .editor-btn")).toMatch(/border-color: transparent;/);
+  });
+
+  it("rests the element menus' other controls at 62 percent, never the page tools, and keeps 4.5:1 in both themes", () => {
+    expect(rule('.editor-bar[data-tools="element"] .editor-btn:not([aria-pressed="true"], [aria-disabled="true"])')).toMatch(/color: color-mix\(in srgb, var\(--ground\) 62%, transparent\);/);
+    expect(plain).not.toMatch(/data-tools="page"/);
+    // 62 percent of one token over the other, against the other: Poured grey on Ink (light) and Ink on Poured grey (dark).
+    const lin = (c: number) => (c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    const lum = (rgb: number[]) => 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+    const [grey, ink] = [[0xd8, 0xd7, 0xd1], [0x11, 0x11, 0x10]];
+    const mix = (top: number[], under: number[]) => top.map((c, i) => c * 0.62 + under[i] * 0.38);
+    const ratio = (a: number[], b: number[]) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+    expect(css).toMatch(/--color-poured: #d8d7d1;\s*--color-ink: #111110;/);
+    expect(ratio(mix(grey, ink), ink)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(mix(ink, grey), grey)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("draws a 2px underscore under the pointer that grows from the label's centre over the pour, none when disabled or reduced", () => {
+    const line = rule(":is(.editor-bar, .editor-chip) .editor-btn::after");
+    expect(line).toMatch(/inset-inline: var\(--pad\);/);
+    expect(line).toMatch(/height: var\(--rule-outline\);/);
+    expect(line).toMatch(/background: currentColor;/);
+    expect(line).toMatch(/transform: scaleX\(0\);/);
+    expect(line).toMatch(/transition: transform var\(--duration-pour\) var\(--ease-pour\);/);
+    expect(plain).toMatch(/@media \(hover: hover\)\s*{[^@]*:is\(\.editor-bar, \.editor-chip\) \.editor-btn:hover:not\(\[aria-disabled="true"\], \.editor-fill\)::after\s*{\s*transform: scaleX\(1\);/);
+    expect(plain).toMatch(/prefers-reduced-motion: reduce\)\s*{[^}]*:is\(\.editor-bar, \.editor-chip\) \.editor-btn\s*{\s*transition: none;/);
+    // No pill control takes a fill under the pointer: only the page menu's rows do.
+    expect(plain).not.toMatch(/(?<!:not\()\.editor-surface \.editor-btn:hover/);
   });
 
   it("shows the filled glyph on the selected preview and the outlined one on the others", () => {

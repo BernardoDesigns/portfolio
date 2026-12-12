@@ -195,7 +195,14 @@ export function Pill({ label, margin, end, children }: PillProps) {
   }, [margin]);
 
   return (
-    <div ref={bar} className="editor-surface editor-bar" role="group" aria-label={label}>
+    <div
+      ref={bar}
+      className="editor-surface editor-bar"
+      role="group"
+      aria-label={label}
+      // Element tools rest quieter than page tools (globals.css).
+      data-tools={label === ANNOUNCE.page ? "page" : "element"}
+    >
       <div ref={strip} className="editor-scroll">
         <div ref={track} className="editor-track">
           {children}
