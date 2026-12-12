@@ -1,23 +1,21 @@
 {
-  "baseUrl": "http://fixture.test",
-  "slug": "editor-look",
+  "baseUrl": "http://localhost:6006",
+  "slug": "pointer-dot",
   "targets": [
-    { "state": "default", "url": "/iframe.html?id=editor-floatingbar--default&viewMode=story", "scale": 2 },
-    { "state": "text-mode", "url": "/iframe.html?id=editor-editorlook--text-mode&viewMode=story", "scale": 2 },
-    { "state": "image-mode", "url": "/iframe.html?id=editor-editorlook--image-mode&viewMode=story", "scale": 2 },
-    { "state": "block-mode", "url": "/iframe.html?id=editor-editorlook--block-mode&viewMode=story", "scale": 2 },
-    { "state": "hover", "url": "/iframe.html?id=editor-floatingbar--hover&viewMode=story", "scale": 2 },
-    { "state": "focus", "url": "/iframe.html?id=editor-floatingbar--focus&viewMode=story", "scale": 2 },
-    { "state": "active", "url": "/iframe.html?id=editor-floatingbar--active&viewMode=story", "scale": 2 },
-    { "state": "selected", "url": "/iframe.html?id=editor-editorlook--page-mode&viewMode=story", "scale": 2 },
-    { "state": "selected-hover", "url": "/iframe.html?id=editor-editorlook--selected-hover&viewMode=story", "scale": 2 },
-    { "state": "disabled", "url": "/iframe.html?id=editor-floatingbar--disabled&viewMode=story", "scale": 2 },
-    { "state": "phone-width", "url": "/iframe.html?id=editor-floatingbar--phone-fit&viewMode=story", "scale": 2 },
-    { "state": "strip-scrolled", "url": "/iframe.html?id=editor-editorlook--strip-scrolled&viewMode=story", "scale": 2 },
-    { "state": "page-menu", "url": "/iframe.html?id=editor-editorlook--page-menu-layer&viewMode=story" },
-    { "state": "settings-popover", "url": "/iframe.html?id=editor-editorlook--settings-layer&viewMode=story" },
-    { "state": "block-picker", "url": "/iframe.html?id=editor-editorlook--picker-layer&viewMode=story" },
-    { "state": "sign-in-dialog", "url": "/iframe.html?id=editor-editorlook--sign-in-layer&viewMode=story" },
-    { "state": "link-layer", "url": "/iframe.html?id=editor-editorlook--link-layer&viewMode=story" }
+    {
+      "state": "default",
+      "scale": 2,
+      "url": "/iframe.html?id=editor-pointerdot--default&viewMode=story",
+      "motion": {
+        "shots": [{ "theme": "light", "bp": "lg" }],
+        "transitions": [{ "name": "follow", "trigger": { "pointer": "#pointer-scene" } }]
+      }
+    },
+    { "state": "hover", "scale": 2, "url": "/iframe.html?id=editor-pointerdot--hover&viewMode=story" },
+    { "state": "hover on the header wall", "scale": 2, "url": "/iframe.html?id=editor-pointerdot--hover-on-the-header-wall&viewMode=story" },
+    { "state": "hidden", "url": "/iframe.html?id=editor-pointerdot--hidden&viewMode=story" },
+    { "state": "open field", "url": "/iframe.html?id=editor-pointerdot--open-field&viewMode=story" },
+    { "state": "reduced motion", "scale": 2, "url": "/iframe.html?id=editor-pointerdot--reduced-motion&viewMode=story" },
+    { "state": "no hover device", "url": "/iframe.html?id=editor-pointerdot--no-hover-device&viewMode=story" }
   ]
 }

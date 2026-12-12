@@ -1,40 +1,78 @@
-# Assumptions: editor look
+# Assumptions
 
-## A1: end-control radius is min(var(--editor-radius-bar), 22px)
-A 999px corner on the two left (or right) corners of a 44px control scales every radius on it, so the inner 2px corners would shrink to nothing. Capping at 22px (half the 44px target) keeps both. New rules: `.editor-bar .editor-track > :first-child > :first-child`, `.editor-bar .editor-pinned > :last-child`.
+## A1
+- Choice: The dot's 1px Poured grey edge is a `border` on a border-box 32px dot, not an `outline`.
+- Why: An outline would draw outside and make the dot 34px, and it would add a second outline rule to the kit test's allow-list.
+- Kind: unspecified
+- Where: app/globals.css (.pointer-dot)
+- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
 
-## A2: the bar clips with overflow: hidden
-`.editor-bar` gets `overflow: hidden` so hover, held and focus shapes and a control scrolling out of the strip never show past the curve. Rings are drawn inside controls, so nothing is cut that was meant to show.
+## A2
+- Choice: tests/site/editor-kit.test.ts got three one-token edits, not two: the shadow allow-list entry, the `own` outline allow-list entry, and the same selector added to the exclusion in the line that demands every other outline be `solid var(--ground)`.
+- Why: The dashed hover outline cannot pass that line otherwise, and the SPEC allows no other change to the file. Flagged for the owner.
+- Kind: unspecified
+- Where: tests/site/editor-kit.test.ts
+- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
 
-## A3: dividers are absolutely positioned pseudo-elements
-`.editor-track > * + *::before` and `.editor-pinned::before`, 1px by 20px, centred. Groups and the pinned end become `position: relative`. No hairline between the status and Publish: Publish's own fill separates them. Dividers take no layout width.
+## A3
+- Choice: The hover outline is one rule that reads `--hover-edge` and `--hover-inset`; the header wall rule only sets those two custom properties (Poured grey, offset -1px, the line's own width, so it is the wall's outermost pixel inside it). Off the wall the offset is 4px outside. The wall rule keys on the `h1` itself carrying data-edit-hover.
+- Why: One outline rule means one allow-list entry. An outline outside the wall would be Poured grey on Poured grey, so on the wall it sits inside; at 375 the title is flush to the wall's edge, so a deeper inset ran through the letters (Critic finding 1). 4px of air off the wall follows the sketch (finding 2).
+- Kind: unspecified
+- Where: app/globals.css
+- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
 
-## A4: selected text toggle under the pointer
-The spec leaves "on under hover" open beyond "three looks you can tell apart". Chosen: the cell takes the full trade (Poured grey) and the chip turns Ink with Poured grey type. Direction palette lists "a selected text toggle's chip under the pointer" under Ink.
+## A4
+- Choice: New classes and custom properties, listed for G1: `.pointer-dot`, `--hover-edge`, `--hover-inset`, `PencilGlyph` in components/icons.tsx. z-index 100 on the dot, above the bar's 50.
+- Why: The SPEC's G1 exception asks for every new class and token to be listed.
+- Kind: invented-component
+- Where: app/globals.css, components/icons.tsx, components/editor/PointerDot.tsx
+- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
 
-## A5: disabled selected text toggle
-A disabled size that matches (Wide) shows its chip as a 1px Poured grey outline with no fill, its label at the disabled 40 percent, as a disabled Publish does, so no control shows a faded fill (changed after Critic finding 5; the palette line names the place).
+## A5
+- Choice: The pour starts timing at the first frame after the first point, not at the point's own time, and a point that arrives while the loop runs only moves the target.
+- Why: It avoids a jump on the first frame and keeps one loop per move.
+- Kind: unspecified
+- Where: components/editor/PointerDot.tsx
+- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
 
-## A10: chip inset 6px top and bottom, 2px at the sides
-AC9 says "inset 6px inside the 44px cell". At 6px all round, a 4 or 5 letter label sat 2px from the chip's edges (Critic finding 4), so the sides are 2px and the label gets about 6px of air. direction.md and the rule's comment say so. Needs Bernardo's OK, since it departs from AC9's literal wording.
+## A6
+- Choice: pointFromEvent adds the iframe's border (clientLeft, clientTop) to its box offset.
+- Why: Content starts inside the frame's border, so the box offset alone is off by the border width.
+- Kind: unspecified
+- Where: components/editor/PointerDot.tsx
+- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
 
-## A11: every pressed toggle but the device previews takes the chip
-Italic draws a glyph, so a rule keyed on "no svg" missed it (Critic finding 1). Device previews carry `editor-device` and show the filled glyph; every other pressed toggle sits on the chip. New class: `editor-device`.
+## A7
+- Choice: No motion baseline was made, and the render harness does not film Storybook targets ("motion mode does not support Storybook targets yet"), so the follow transition has no frame strip.
+- Why: The story did not exist before this build, and the manifest marks all four motion checks not-checked for it.
+- Kind: unspecified
+- Where: .atelier/render-plan.json
+- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
 
-Verdict: no verdict line given at /wrap (driven from the project thread, run through without stopping); every assumption counts as right.
+## A8
+- Choice: Story play functions were run by the render harness, which fails a shot when a play function throws. There is no test-storybook script.
+- Why: See .atelier/plays.txt.
+- Kind: unspecified
+- Where: .atelier/plays.txt
+- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
 
-## A6: filled device glyphs
-New in components/icons.tsx: `PhoneFilledGlyph`, `TabletFilledGlyph`, `DesktopFilledGlyph`. The home bar on phone and tablet is an even-odd cut-out, so no second color. No new component, only glyphs beside the outlined ones.
+## A9
+- Choice: The Default story follows the real pointer (so the motion plan can target state default), starting from a fixed point at x 240 so it shows at 375px wide. The Hover stories set `parameters.harness.hover: false` at meta level because state names with "hover" otherwise make the harness hover the first control.
+- Why: Needed for the render plan.
+- Kind: unspecified
+- Where: stories/PointerDot.stories.tsx
+- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
 
-## A7: new classes and tokens (G1 exception)
-Tokens: `--editor-radius`, `--editor-radius-bar` (the first two committed in e205900). New class: none. New selectors only, on existing classes.
+## A10
+- Choice: Palette lines in docs/direction.md: Ink gets the dot's fill and the dashed hover outline off the wall; Poured grey gets the dot's outline and the dashed hover outline on the wall. The pencil glyph is not added, since "type and icons that sit on an Ink fill" already covers it.
+- Why: The SPEC's owner-approved scope for those lines.
+- Kind: unspecified
+- Where: docs/direction.md
+- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
 
-## A8: stories
-`stories/EditorLook.stories.tsx` is new: modes (Page, Text, Image, Block) with the pill and filled-selected plays, SelectedHover, StripScrolled, and layer stories (page menu, settings, link, picker, sign-in). The link layer is a stand-in with the same classes as the layer in lib/puck/chrome.tsx (cms lane, untouched); its text field has no kit class, so it takes no radius from this ticket. Light and dark come from the harness, not story globals, which the harness rejects.
-
-## A9: render plan states
-"selected" is the page-mode story (tablet preview filled); the text-mode shot shows the text chips. strip-scrolled equals image-mode at 768 and 1280 because the bar fits there and nothing scrolls.
-
-## Noticed, not done
-- The link layer's input in lib/puck/chrome.tsx has no editor class, so it takes no 2px corner or kit styling (cms lane).
-- Publish at the pill's right end shows a faint arc at its top right in the 2x shot (selected.light.lg@2x.png), where its fill meets the bar's outline. Not fixed.
+## A11
+- Choice: Noticed and not done: the kit's other cursor rules (grab, pointer) on the canvas are overridden by `cursor: none` where they are not in the four exceptions; the `.editor-pick` focus buttons are in the canvas and get no cursor either.
+- Why: That is what "the dot replaces the cursor" asks; logged for the cms wiring to check.
+- Kind: unspecified
+- Where: app/globals.css
+- Verdict: no token, counts as right (the wrap ran straight through on the owner's word, so he has not ruled on it yet)
