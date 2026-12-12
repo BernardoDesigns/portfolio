@@ -73,7 +73,8 @@ export function Tool({ label, onPress, name, pressed, disabled, open, className 
       aria-expanded={open}
       onClick={disabled ? undefined : onPress}
     >
-      {label}
+      {/* The label's own box: the hover underscore spans it, not the 44px cell. */}
+      <span className="editor-label">{label}</span>
     </button>
   );
 }
@@ -195,7 +196,14 @@ export function Pill({ label, margin, end, children }: PillProps) {
   }, [margin]);
 
   return (
-    <div ref={bar} className="editor-surface editor-bar" role="group" aria-label={label}>
+    <div
+      ref={bar}
+      className="editor-surface editor-bar"
+      role="group"
+      aria-label={label}
+      // Element tools rest quieter than page tools (globals.css).
+      data-tools={label === ANNOUNCE.page ? "page" : "element"}
+    >
       <div ref={strip} className="editor-scroll">
         <div ref={track} className="editor-track">
           {children}

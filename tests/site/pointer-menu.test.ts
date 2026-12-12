@@ -172,7 +172,7 @@ describe("pointer menu", () => {
     expect(rule(".editor-pointer > .editor-bar")).toMatch(/transition: width var\(--duration-pour\) var\(--ease-pour\), clip-path var\(--duration-pour\) var\(--ease-pour\);/);
     expect(css).toMatch(/@starting-style\s*{\s*\.editor-pointer > \.editor-bar\s*{\s*clip-path:/);
     expect(rule(".editor-pointer[data-folded]")).toMatch(/visibility: hidden;/);
-    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*{[^@]*\.editor-pointer > \.editor-bar\s*{\s*transition: none;/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*{[^@]*\.editor-pointer > \.editor-bar,[^{]*{\s*transition: none;/);
   });
 });
 
@@ -269,9 +269,8 @@ describe("the look items carried from the editor look", () => {
     expect(rule('.editor-pinned:has(> .editor-fill:not([aria-disabled="true"]))')).toMatch(/background: none;/);
   });
 
-  it("insets the focus ring 4px, as the held ring, and the selected chip on the first control clear of the curve", () => {
+  it("insets the focus ring 4px, as the held ring", () => {
     expect(rule(":is(.editor-bar, .editor-chip) .editor-btn:focus-visible")).toMatch(/outline-offset: -4px;/);
-    expect(rule('.editor-bar .editor-track > :first-child > :first-child[aria-pressed="true"]:not(.editor-device)::before')).toMatch(/inset-inline: 9px;/);
   });
 
   it("gives a text input outside a popover the kit field look", () => {

@@ -47,21 +47,28 @@ async function expectInsidePill(canvasElement: HTMLElement) {
   }
 }
 
-// Every selected toggle is filled and says so in aria-pressed: an icon control draws a solid glyph, a text control a chip.
+// Every selected toggle says so in aria-pressed and by weight, never a fill: an icon control draws a solid glyph, a text
+// control sets its label at 700 at full strength. The weight keeps the control's width.
 async function expectFilledSelected(canvasElement: HTMLElement) {
   const on = [...canvasElement.querySelectorAll<HTMLElement>(".editor-bar [aria-pressed=true]")];
   await expect(on.length).toBeGreaterThan(0);
   for (const control of on) {
     const label = control.getAttribute("aria-label") ?? control.textContent ?? "";
-    // A device preview shows its filled glyph; every other toggle (Italic's drawn glyph included) sits on a chip.
     const svg = control.querySelector("svg");
     if (control.matches(".editor-device") && svg) {
       await expect(svg.querySelector('[fill="currentColor"]'), label).not.toBeNull();
     } else {
-      const chip = getComputedStyle(control, "::before");
-      await expect(chip.content, label).not.toBe("none");
-      await expect(chip.backgroundColor, label).toBe(getComputedStyle(control.closest(".editor-bar")!).color);
-      await expect(chip.borderTopLeftRadius, label).toBe("2px");
+      const look = getComputedStyle(control);
+      await expect(look.fontWeight, label).toBe("700");
+      await expect(look.color, label).toBe(getComputedStyle(control.closest(".editor-bar")!).color);
+      // No fill: the computed background is fully transparent (its alpha is 0).
+      await expect(look.backgroundColor.endsWith(", 0)"), label).toBe(true);
+      // Width: the same label at 400 is as wide, once the mono has loaded (a fallback's faux bold is wider).
+      await document.fonts.ready;
+      const width = control.getBoundingClientRect().width;
+      control.style.fontWeight = "400";
+      await expect(control.getBoundingClientRect().width, label).toBe(width);
+      control.style.fontWeight = "";
     }
     // No border shows: the computed color is fully transparent (its alpha is 0).
     await expect(getComputedStyle(control).borderTopColor.endsWith(", 0)"), label).toBe(true);
@@ -92,7 +99,7 @@ export const TextMode: Story = look(text);
 export const ImageMode: Story = look(image);
 export const BlockMode: Story = look(block);
 
-// Selected under the pointer: the full cell trade, and the chip turns Ink, so on, hover and on under hover differ.
+// Selected under the pointer: still weight and no fill, with the 2px underscore under the label.
 export const SelectedHover: Story = {
   args: text,
   parameters: { harness: { hover: '[aria-pressed="true"]' } },

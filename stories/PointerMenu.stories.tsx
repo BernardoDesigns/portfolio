@@ -383,14 +383,18 @@ export const EscapeLayerThenMenu: Story = {
   },
 };
 
-// The selected chip on the first control clears the pill's left curve: it sits 9px in from each side of its cell.
+// Selected is weight: H2 and Bold at 700 at full strength, the rest of the text tools resting at 62 percent, no fill.
 export const SelectedFirst: Story = {
   args: { layout: "high", start: "text", on: ["h2", "bold"] },
   play: async ({ canvas }) => {
     const h2 = canvas.getByRole("button", { name: "H2" });
+    const h3 = canvas.getByRole("button", { name: "H3" });
     await expect(h2).toHaveAttribute("aria-pressed", "true");
-    const chip = getComputedStyle(h2, "::before");
-    await expect([chip.left, chip.right]).toEqual(["9px", "9px"]);
+    await expect(getComputedStyle(h2).fontWeight).toBe("700");
+    await expect(getComputedStyle(h2).backgroundColor.endsWith(", 0)")).toBe(true);
+    await expect(getComputedStyle(h3).fontWeight).toBe("400");
+    // 62 percent of the label colour: its alpha.
+    await expect(getComputedStyle(h3).color).toMatch(/0\.62\)$/);
   },
 };
 

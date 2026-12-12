@@ -211,8 +211,10 @@ export function StatusChip({ statusText, toolsOpen = false, onAction, children, 
     <div className="editor-chip-wrap" onKeyDown={toolsOpen ? onEscape(() => onAction(pageOpen ? "page" : "tools")) : undefined}>
       <div className="editor-surface editor-chip">
         <button type="button" ref={chip} className="editor-btn" aria-expanded={toolsOpen} onClick={() => onAction("tools")}>
-          {tools.status === "error" ? <ErrorGlyph /> : <span className="editor-dot" aria-hidden="true" />}
-          <span className="editor-chip-words">{words}</span>
+          <span className="editor-label">
+            {tools.status === "error" ? <ErrorGlyph /> : <span className="editor-dot" aria-hidden="true" />}
+            <span className="editor-chip-words">{words}</span>
+          </span>
         </button>
       </div>
       {toolsOpen && <Tools chip={chip} onAction={onAction} {...tools} />}

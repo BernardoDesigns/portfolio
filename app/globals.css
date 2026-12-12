@@ -1393,46 +1393,62 @@ main > ol > li > a > span:not([class])::before {
   transform: rotate(180deg);
 }
 
-.editor-surface .editor-btn:hover:not([aria-disabled="true"]) {
+/* The page menu's rows and its question keep the traded fill under the pointer. */
+.editor-surface:not(.editor-bar, .editor-chip) .editor-btn:hover:not([aria-disabled="true"]) {
   background: var(--ground);
   color: var(--fg);
 }
 
-/* Selected is a fill, never a heavier border. An icon control shows its filled glyph (FloatingBar swaps it). A text control
-   shows its label on a Poured grey chip, inset 6px top and bottom and 2px at the sides of its 44px cell. Under the pointer the cell takes the full trade and the
-   chip turns Ink, so on, hover and on under hover read as three looks. */
-.editor-surface .editor-btn[aria-pressed="true"]:not(.editor-device) {
-  position: relative;
-  isolation: isolate;
-  color: var(--fg);
+/* On the pills nothing is filled to mark a control. Selected is weight: a pressed label at 700, the heaviest weight the mono
+   file declares, which keeps every glyph's width, so nothing moves. An icon control shows its filled glyph instead. */
+:is(.editor-bar, .editor-chip) .editor-btn[aria-pressed="true"] {
+  font-weight: 700;
 }
 
-.editor-surface .editor-btn[aria-pressed="true"]:not(.editor-device)::before {
+/* In the element menus (text, image, block tools) the controls that are not on rest quieter, so the heavy one leads. Page
+   tools are not dimmed. 62 percent, not the sketch's 60: it is the lowest that keeps 4.5:1 in dark, Ink on the Poured grey
+   pill (60 percent gave 4.36:1). tests/site/editor-kit.test.ts checks both themes. */
+.editor-bar[data-tools="element"] .editor-btn:not([aria-pressed="true"], [aria-disabled="true"]) {
+  color: color-mix(in srgb, var(--ground) 62%, transparent);
+}
+
+/* A pressed glyph label (Italic) is drawn, so weight can't reach it: its stroke goes from 1.5 to 2.5 units instead. */
+:is(.editor-bar, .editor-chip) .editor-btn[aria-pressed="true"]:not(.editor-device) svg {
+  stroke-width: 2.5;
+}
+
+/* Under the pointer a 2px underscore in the label's colour grows from the label's centre to the label's full width and
+   shrinks back on leave, over the pour. It hangs from the label's own box, a 20px band (a glyph's height) centred in the
+   cell, so it is the label's width and sits 3px under it on every control, text or glyph. */
+.editor-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  height: 20px;
+}
+
+:is(.editor-bar, .editor-chip) .editor-label::after {
   content: "";
   position: absolute;
-  z-index: -1;
-  inset: 6px 2px;
-  border-radius: var(--editor-radius);
-  background: var(--ground);
+  inset-inline: 0;
+  bottom: -3px;
+  height: var(--rule-outline);
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform var(--duration-pour) var(--ease-pour);
+  pointer-events: none;
 }
 
-.editor-surface .editor-btn[aria-pressed="true"]:not(.editor-device):hover:not([aria-disabled="true"]) {
-  color: var(--ground);
-}
+@media (hover: hover) {
+  :is(.editor-bar, .editor-chip) .editor-btn:hover:not([aria-disabled="true"]) {
+    color: var(--ground);
+  }
 
-.editor-surface .editor-btn[aria-pressed="true"]:not(.editor-device):hover:not([aria-disabled="true"])::before {
-  background: var(--fg);
-}
-
-/* A disabled size that matches shows its chip as a 1px Poured grey outline around its label, as disabled Publish does, so
-   no control shows a faded fill. The label keeps the disabled 40 percent. */
-.editor-surface .editor-btn[aria-pressed="true"][aria-disabled="true"]:not(.editor-device) {
-  color: inherit;
-}
-
-.editor-surface .editor-btn[aria-pressed="true"][aria-disabled="true"]:not(.editor-device)::before {
-  border: var(--rule-divider) solid var(--ground);
-  background: transparent;
+  /* Publish keeps its own fill trade and takes no underscore. */
+  :is(.editor-bar, .editor-chip) .editor-btn:hover:not([aria-disabled="true"], .editor-fill) .editor-label::after {
+    transform: scaleX(1);
+  }
 }
 
 /* The bar's two ends take the pill's curve on their outer side, so a hover, a held look and a ring follow it. 22px is half the
@@ -1451,11 +1467,6 @@ main > ol > li > a > span:not([class])::before {
 .editor-bar[data-more="none"]:not(:has(.editor-pinned)) .editor-track > :last-child > :last-child {
   border-start-end-radius: min(var(--editor-radius-bar), 22px);
   border-end-end-radius: min(var(--editor-radius-bar), 22px);
-}
-
-/* A selected chip on the first control would meet the pill's left curve at its corners: it sits 9px in from each side there. */
-.editor-bar .editor-track > :first-child > :first-child[aria-pressed="true"]:not(.editor-device)::before {
-  inset-inline: 9px;
 }
 
 /* The one full fill, traded against the bar. */
@@ -1521,7 +1532,7 @@ main > ol > li > a > span:not([class])::before {
   outline-offset: -4px;
 }
 
-.editor-surface .editor-btn:hover:not([aria-disabled="true"]):focus-visible,
+.editor-surface:not(.editor-bar, .editor-chip) .editor-btn:hover:not([aria-disabled="true"]):focus-visible,
 .editor-surface .editor-fill:not([aria-disabled="true"]):focus-visible {
   outline-color: var(--fg);
 }
@@ -1713,7 +1724,8 @@ main > ol > li > a > span:not([class])::before {
 @media (prefers-reduced-motion: reduce) {
   .editor-bar,
   .editor-pointer,
-  .editor-pointer > .editor-bar {
+  .editor-pointer > .editor-bar,
+  :is(.editor-bar, .editor-chip) .editor-label::after {
     transition: none;
   }
 }
