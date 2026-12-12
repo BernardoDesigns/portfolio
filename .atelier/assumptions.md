@@ -13,7 +13,15 @@ A 999px corner on the two left (or right) corners of a 44px control scales every
 The spec leaves "on under hover" open beyond "three looks you can tell apart". Chosen: the cell takes the full trade (Poured grey) and the chip turns Ink with Poured grey type. Direction palette lists "a selected text toggle's chip under the pointer" under Ink.
 
 ## A5: disabled selected text toggle
-A disabled size that matches (Wide) keeps Ink type on the chip at 40 percent opacity, so the label stays legible.
+A disabled size that matches (Wide) shows its chip as a 1px Poured grey outline with no fill, its label at the disabled 40 percent, as a disabled Publish does, so no control shows a faded fill (changed after Critic finding 5; the palette line names the place).
+
+## A10: chip inset 6px top and bottom, 2px at the sides
+AC9 says "inset 6px inside the 44px cell". At 6px all round, a 4 or 5 letter label sat 2px from the chip's edges (Critic finding 4), so the sides are 2px and the label gets about 6px of air. direction.md and the rule's comment say so. Needs Bernardo's OK, since it departs from AC9's literal wording.
+
+## A11: every pressed toggle but the device previews takes the chip
+Italic draws a glyph, so a rule keyed on "no svg" missed it (Critic finding 1). Device previews carry `editor-device` and show the filled glyph; every other pressed toggle sits on the chip. New class: `editor-device`.
+
+Verdict: no verdict line given at /wrap (driven from the project thread, run through without stopping); every assumption counts as right.
 
 ## A6: filled device glyphs
 New in components/icons.tsx: `PhoneFilledGlyph`, `TabletFilledGlyph`, `DesktopFilledGlyph`. The home bar on phone and tablet is an even-odd cut-out, so no second color. No new component, only glyphs beside the outlined ones.
