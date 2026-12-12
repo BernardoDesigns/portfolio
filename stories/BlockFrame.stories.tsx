@@ -2,10 +2,13 @@ import { useState, type ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, waitFor } from "storybook/test";
 import { CaseStudyHeader } from "@/components/blocks/CaseStudyHeader";
+import { Divider } from "@/components/blocks/Divider";
 import { Image as ImageBlock } from "@/components/blocks/Image";
+import { RichText } from "@/components/blocks/RichText";
+import { AddBlockLine } from "@/components/editor/AddBlockLine";
 import { BlockFrame, type Columns } from "@/components/editor/BlockFrame";
-import { renderRichText } from "@/lib/puck/rich-text";
-import { sampleHeader, sampleImage, stress } from "./fixtures";
+import { renderRichText, type RichTextDoc } from "@/lib/puck/rich-text";
+import { sampleDivider, sampleHeader, sampleImage, stress } from "./fixtures";
 import { caseStudyFrame } from "./frame";
 import { expectFocusRing } from "./focus-ring";
 import { loadAllImages } from "./measure";
@@ -103,7 +106,8 @@ export const KeyboardSelect: Story = {
     await expect(canvasElement.querySelector(".editor-frame")).not.toBeNull();
     await expect(stop).toHaveFocus();
     await expect(stop).not.toHaveAttribute("aria-pressed");
-    await expect(canvasElement.querySelectorAll(".editor-block > [role=status]")[0].textContent).toBe("Block selected");
+    // The line mounts empty with the frame and is filled a frame later, so a screen reader hears it arrive.
+    await waitFor(() => expect(canvasElement.querySelectorAll(".editor-block > [role=status]")[0].textContent).toBe("Block selected"));
     if (WIDE()) {
       await userEvent.tab();
       await expect(canvas.getByRole("button", { name: "Move block" })).toHaveFocus();
@@ -230,7 +234,7 @@ export const Resizing: Story = {
     await waitFor(() => expect(Math.round(edges(canvasElement)[1])).toBe(Math.round(before[1]) - 1));
     expectOnSeams(canvasElement);
     await expect(right).toHaveFocus();
-    await expect(announced(canvasElement)).toBe(`Columns 1 to ${Math.round(before[1]) - 1} of 12`);
+    await waitFor(() => expect(announced(canvasElement)).toBe(`Columns 1 to ${Math.round(before[1]) - 1} of 12`));
   },
 };
 
@@ -295,4 +299,117 @@ export const HandleKeys: Story = {
 // The 71-character title on the wall, selected: the outline wraps the wall as it grows.
 export const LongestString: Story = {
   args: { selected: true, wall: true, title: stress.title },
+};
+
+// Editor polish 1: a divider, a 6px rule, selected. The handle wins over the points: a press anywhere on its tab finds the
+// handle. The divider's Tab stop is a 44px band centred on the rule, and a press on the band selects it.
+// A divider's room above it folds into the gap, so framed blocks sit above and below it as on the edit page, each with
+// its add line: the lines above and below the rule reach into the divider's band, and the band must still win.
+const idle = { selected: false, onSelect: () => {}, onResize: () => {}, onMove: () => {}, onDragStart: () => {}, onDrag: () => {}, onDragEnd: () => {} };
+const FramedDivider = (args: Props) => (
+  <>
+    <BlockFrame {...idle} label="Image" after={<AddBlockLine onAdd={() => {}} />}>
+      <ImageBlock {...sampleImage} size="inline" />
+    </BlockFrame>
+    <BlockFrame {...args} label="Divider" after={<AddBlockLine onAdd={() => {}} />}>
+      <Divider {...sampleDivider} />
+    </BlockFrame>
+    <BlockFrame {...idle} label="Image below" after={<AddBlockLine onAdd={() => {}} />}>
+      <ImageBlock {...sampleImage} size="inline" />
+    </BlockFrame>
+  </>
+);
+
+export const ShortBlockSelected: Story = {
+  args: { selected: true },
+  render: (args) => <FramedDivider {...args} />,
+  play: async ({ canvasElement }) => {
+    await loadAllImages(canvasElement);
+    const stop = canvasElement.querySelector('.editor-pick[aria-label="Divider"]')!.getBoundingClientRect();
+    await expect(Math.round(stop.height)).toBe(44);
+    if (!WIDE()) return;
+    const handle = canvasElement.querySelector(".editor-handle")!;
+    const tab = handle.getBoundingClientRect();
+    // The tab is drawn 24 by 36px, 10px in from the hit area's left and 4px down. It grabs from its left edge to the column
+    // the left points' dots stand in (12px out from the block edge, 25px into the hit area), top to bottom.
+    for (const [x, y] of [[tab.left + 11, tab.top + 5], [tab.left + 24, tab.top + 5], [tab.left + 11, tab.top + 39], [tab.left + 24, tab.top + 39]]) {
+      await expect(document.elementFromPoint(x, y)?.closest(".editor-handle"), `handle at ${x},${y}`).toBe(handle);
+    }
+  },
+};
+
+// A one-line Text block, selected: its left points' hit areas reach into the handle's from above and below. A press at
+// either left point's centre, or on its dot's left edge 12px out from the block edge, lands on a left edge point (on a
+// block this short the two overlap each other, and both move the left edge), while the tab grabs left of that column.
+const leftEdge = (x: number, y: number) => document.elementFromPoint(x, y)?.closest(".editor-point")?.getAttribute("aria-label");
+const oneLine: RichTextDoc = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "One line of text." }] }] };
+const FramedLine = (args: Props) => (
+  <BlockFrame {...args} label="Text">
+    <RichText doc={oneLine} />
+  </BlockFrame>
+);
+const leftPoint = (root: HTMLElement, corner: "tl" | "bl") => root.querySelector<HTMLElement>(`.editor-point[data-corner="${corner}"]`)!;
+const middle = (el: Element) => {
+  const box = el.getBoundingClientRect();
+  return [box.left + box.width / 2, box.top + box.height / 2] as const;
+};
+
+export const OneLineSelected: Story = {
+  args: { selected: true },
+  render: (args) => <FramedLine {...args} />,
+  play: async ({ canvasElement }) => {
+    if (!WIDE()) return;
+    const block = canvasElement.querySelector(".editor-frame")!.getBoundingClientRect();
+    await expect(block.height).toBeLessThan(76);
+    for (const corner of ["tl", "bl"] as const) {
+      const point = leftPoint(canvasElement, corner);
+      const [x, y] = middle(point);
+      await expect(leftEdge(x, y), `${corner} at its centre`).toBe("Resize left edge");
+      await expect(leftEdge(block.left + 2 - 11, y), `${corner} at its dot's left edge`).toBe("Resize left edge");
+    }
+    const handle = canvasElement.querySelector(".editor-handle")!;
+    const tab = handle.getBoundingClientRect();
+    await expect(document.elementFromPoint(tab.left + 12, tab.top + 22)?.closest(".editor-handle"), "tab, left half").toBe(handle);
+  },
+};
+
+// The same line: a pointer drag from the centre of the left edge point, as a person aims at it, moves the left edge one
+// column. The press goes to whatever is under that spot, so this fails if the handle lies over the point's centre.
+export const OneLineResize: Story = {
+  args: { selected: true, start: 2, span: 8 },
+  render: (args) => <FramedLine {...args} />,
+  play: async ({ canvasElement, userEvent, args }) => {
+    if (!WIDE()) return;
+    const point = leftPoint(canvasElement, "tl");
+    const [x, y] = middle(point);
+    await expect(leftEdge(x, y)).toBe("Resize left edge");
+    const hit = document.elementFromPoint(x, y) as HTMLElement;
+    const { column } = grid(canvasElement);
+    await userEvent.pointer([{ keys: "[MouseLeft>]", target: hit, coords: { clientX: x, clientY: y } }, { target: hit, coords: { clientX: x + column, clientY: y } }, { keys: "[/MouseLeft]" }]);
+    await waitFor(() => expect(args.onResize).toHaveBeenCalledWith(expect.objectContaining({ start: 3 })));
+  },
+};
+
+// The same divider, not selected. Every "+" around it, shown or not, takes a press at its centre: the band never covers one.
+// Off the "+"s, the band lies over the add lines' gaps above and below the rule, and a press on it selects the divider.
+export const ShortBlockPress: Story = {
+  render: (args) => <FramedDivider {...args} />,
+  play: async ({ canvasElement, userEvent, args }) => {
+    await loadAllImages(canvasElement);
+    for (const plus of canvasElement.querySelectorAll<HTMLElement>(".editor-add-btn")) {
+      plus.scrollIntoView({ block: "center" });
+      const at = plus.getBoundingClientRect();
+      await expect(document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2)?.closest(".editor-add-btn"), "a + at its centre").toBe(plus);
+    }
+    const band = canvasElement.querySelector('.editor-pick[aria-label="Divider"]')!;
+    band.scrollIntoView({ block: "center" });
+    const rule = canvasElement.querySelector(".divider")!.getBoundingClientRect();
+    // Clear of the "+" column in the middle and of a selected frame's points at the ends.
+    const x = rule.left + Math.min(80, rule.width / 4);
+    for (const y of [rule.top - 12, rule.top + rule.height / 2, rule.bottom + 12]) {
+      await expect(document.elementFromPoint(x, y), `band at ${Math.round(y)}`).toBe(band);
+    }
+    await userEvent.click(document.elementFromPoint(x, rule.top - 12)!);
+    await expect(args.onSelect).toHaveBeenCalledTimes(1);
+  },
 };

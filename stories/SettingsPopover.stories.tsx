@@ -165,3 +165,45 @@ export const EscapeClosesPopover: Story = {
     await expect(onExit).not.toHaveBeenCalled();
   },
 };
+
+// Editor polish 1: an upload built in pieces, as the cms window's image field is. Each piece sits in an .editor-field, a
+// gallery's images in fieldsets, and its buttons are popover controls. The loop box shows its tick.
+const upload = (n: number) => (
+  <div className="editor-field">
+    <label htmlFor={`file-${n}`}>Image file</label>
+    <input id={`file-${n}`} type="file" accept="image/jpeg,image/png,image/webp,image/avif" />
+    <p role="status">Image set, 2400 × 1600.</p>
+    <label htmlFor={`alt-${n}`}>Alt text</label>
+    <input id={`alt-${n}`} type="text" defaultValue="The intake screen, with the clinic picker open" />
+    <p>Say what the image shows, for someone who can&apos;t see it. Needed to publish.</p>
+  </div>
+);
+
+export const UploadFields: Story = {
+  args: {
+    title: "Gallery block · Settings",
+    fields: (
+      <>
+        <fieldset>
+          <legend>Image 1</legend>
+          {upload(1)}
+          <button type="button" className="editor-btn">Remove image 1</button>
+        </fieldset>
+        <button type="button" className="editor-btn">Add an image</button>
+        <label>
+          <input type="checkbox" defaultChecked />
+          Show as a grid
+        </label>
+      </>
+    ),
+  },
+  play: async (context) => {
+    await open(context);
+    const { canvas } = context;
+    for (const name of ["Remove image 1", "Add an image"]) {
+      const box = canvas.getByRole("button", { name }).getBoundingClientRect();
+      await expect(box.height).toBeGreaterThanOrEqual(44);
+    }
+    await expect(canvas.getByRole("checkbox")).toBeChecked();
+  },
+};

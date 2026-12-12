@@ -1,4 +1,4 @@
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 
 // The mark that a close in progress comes from Esc. React flushes a discrete event's update, and the closing layer's
 // cleanup, in a microtask after the handler, so the mark clears on a timer at the end of the task, which is after that
@@ -48,21 +48,77 @@ export function trapTab(event: KeyboardEvent<HTMLElement>, selector = "button") 
   items[(at + step + items.length) % items.length].focus();
 }
 
+// The same kind of mark for a close by Tab, holding its direction: focus then moves on from the opener, as Tab would have
+// moved it from there.
+let tabClosing: 1 | -1 | 0 = 0;
+
+// Tab and Shift+Tab out of a layer close it, and focus moves to the control after or before the one that opened it.
+// `close` must close the layer synchronously, as with Esc.
+export const onTabOut = (close: () => void) => (event: KeyboardEvent) => {
+  if (event.key !== "Tab") return;
+  event.preventDefault();
+  tabClosing = event.shiftKey ? -1 : 1;
+  setTimeout(() => (tabClosing = 0), 0);
+  close();
+};
+
+const TABBABLE = 'a[href], button, input:not([type="hidden"]), select, textarea, [tabindex]';
+
+// The Tab stop after (1) or before (-1) an element, in its own document's order.
+function beside(element: HTMLElement, step: 1 | -1) {
+  const stops = [...element.ownerDocument.querySelectorAll<HTMLElement>(TABBABLE)].filter(
+    (stop) => stop === element || (stop.tabIndex >= 0 && !stop.matches(":disabled") && stop.getClientRects().length > 0),
+  );
+  return stops[stops.indexOf(element) + step] ?? element;
+}
+
+// A focusable element of any document: a layer in the editor canvas lives in an iframe, whose elements are not this
+// window's HTMLElements. The body is not one: Safari leaves focus there when a button is pressed by pointer.
+const focusable = (element: Element | null | undefined): element is HTMLElement =>
+  !!element?.isConnected &&
+  element !== element.ownerDocument.body &&
+  element !== element.ownerDocument.documentElement &&
+  typeof (element as HTMLElement).focus === "function";
+
+// The bar's Page button, seen from a layer in the bar's slot.
+export const pageButton = (layer: Element | null | undefined) =>
+  layer?.closest(".editor-bar-wrap")?.querySelector('.editor-bar [aria-haspopup="menu"]');
+
+type Openers = {
+  // The control that opened the layer, when it is not the one focused as the layer mounts (a "+" inside the canvas iframe,
+  // which this window sees as the iframe). Read once, as the layer mounts.
+  opener?: () => Element | null | undefined;
+  // Where focus goes when the opener is gone by the time the layer closes (a page menu item that opened the popover).
+  fallback?: () => Element | null | undefined;
+};
+
 // A layer takes focus when it opens and gives it back to the control that was focused before it opened, but only when
 // focus was inside the layer or nowhere as it closed. If focus already sits on another control, it stays there.
-// The one exception is a close by Esc, which returns focus wherever it sits (criteria 7 and 53): onEscape marks it, and
-// the layer must close inside that Esc handler (see the mark above).
-export function useReturnFocus() {
-  const [opener] = useState(() => (typeof document === "undefined" ? null : document.activeElement));
+// The exceptions are a close by Esc, which returns focus wherever it sits (criteria 7 and 53), and a close by Tab, which
+// moves on from the opener: onEscape and onTabOut mark them, and the layer must close inside that handler (see the marks).
+export function useReturnFocus({ opener, fallback }: Openers = {}) {
+  const [focused] = useState(() => (typeof document === "undefined" ? null : document.activeElement));
+  const found = useRef<{ opener?: Element | null; fallback?: Element | null }>({});
+  useLayoutEffect(() => {
+    found.current = { opener: [opener?.(), focused].find(focusable), fallback: fallback?.() };
+    // Read once: the layer's openers are the ones it opened with.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(
     () => () => {
       const byEsc = escClosing;
+      const byTab = tabClosing;
       escClosing = false;
+      tabClosing = 0;
+      const back = [found.current.opener, found.current.fallback].find(focusable);
+      if (!back) return;
+      if (byTab) return beside(back, byTab).focus();
       // The layer is gone by now, so focus that was inside it has fallen back to the body.
-      const at = document.activeElement;
-      const nowhere = !at || at === document.body || at === document.documentElement;
-      if (opener instanceof HTMLElement && (byEsc || nowhere)) opener.focus();
+      const doc = back.ownerDocument;
+      const at = doc.activeElement;
+      const nowhere = !at || at === doc.body || at === doc.documentElement;
+      if (byEsc || nowhere) back.focus();
     },
-    [opener],
+    [],
   );
 }

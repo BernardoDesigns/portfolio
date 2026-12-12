@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { HandleGlyph } from "../icons";
 import { onEscape } from "./keys";
 
@@ -91,11 +91,27 @@ export function BlockFrame({ children, after, selected = false, start, span, lab
     return () => watch.disconnect();
   }, [selected, start, span]);
 
+  // The selected block's two live lines mount with its frame, empty, so what arrives in them is heard: its name a frame
+  // later, and its columns only once a point has moved an edge.
+  const [named, setNamed] = useState(false);
+  const [stepped, setStepped] = useState(false);
+  useEffect(() => {
+    if (!selected) return;
+    const later = requestAnimationFrame(() => setNamed(true));
+    return () => {
+      cancelAnimationFrame(later);
+      setNamed(false);
+      setStepped(false);
+    };
+  }, [selected]);
+
   // Moves one edge to a seam. Never under 2 columns, never past the grid, and says nothing when the edge is already there.
   const setEdge = (side: "left" | "right", seam: number) => {
     const now = seams();
     const edges = side === "left" ? [Math.max(0, Math.min(seam, now.to - MIN_SPAN)), now.to] : [now.from, Math.min(COLUMNS, Math.max(seam, now.from + MIN_SPAN))];
-    if (edges[0] !== now.from || edges[1] !== now.to) onResize({ start: edges[0] + 1, span: edges[1] - edges[0] });
+    if (edges[0] === now.from && edges[1] === now.to) return;
+    setStepped(true);
+    onResize({ start: edges[0] + 1, span: edges[1] - edges[0] });
   };
 
   const pointKeys = (side: "left" | "right") => (event: KeyboardEvent) => {
@@ -175,8 +191,12 @@ export function BlockFrame({ children, after, selected = false, start, span, lab
         </div>
       )}
       {after}
-      <p className="sr-only" role="status">{selected ? `${label} selected` : ""}</p>
-      <p className="sr-only" role="status">{selected && !stacked ? `Columns ${box.from + 1} to ${box.to} of ${COLUMNS}` : ""}</p>
+      {selected && (
+        <>
+          <p className="sr-only" role="status">{named ? `${label} selected` : ""}</p>
+          <p className="sr-only" role="status">{stepped && !stacked ? `Columns ${box.from + 1} to ${box.to} of ${COLUMNS}` : ""}</p>
+        </>
+      )}
     </div>
   );
 }
