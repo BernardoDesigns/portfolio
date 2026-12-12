@@ -17,8 +17,11 @@ import { loadAllImages } from "./measure";
 // Pointer menu, part 1 (docs/specs/pointer-menu.md): the tools under the selected element and the status chip. The stand-in
 // below does the cms window's wiring: it measures the element and sends its box, folds on an outside press, and keeps the edits.
 const ALL_MARKS: Mark[] = ["h2", "h3", "bold", "italic", "link", "list", "quote", "clear"];
-// What each mode measures inside its target: the title, the picture, the quote.
-const PART: Record<ElementMode, string> = { text: "h1, p", image: "img", block: "blockquote" };
+// What each mode measures: for text the title or paragraph inside its target, for an image or a block the whole block, with
+// its caption or attribution, so the menu never covers either.
+const PART: Partial<Record<ElementMode, string>> = { text: "h1, p" };
+const measured = (picked: HTMLElement, mode: ElementMode) =>
+  (PART[mode] && picked.querySelector<HTMLElement>(PART[mode])) || picked;
 
 type Layer = "settings" | "link";
 type DemoProps = {
@@ -53,7 +56,7 @@ function Demo({ layout = "page", start = null, layer: firstLayer = null, status:
   // The stand-in measures the picked element in the top window, and again as the page scrolls or the element changes size.
   useLayoutEffect(() => {
     const picked = mode && stage.current?.querySelector<HTMLElement>(`[data-pick="${mode}"]`);
-    const part = picked && (picked.querySelector(PART[mode!]) ?? picked);
+    const part = picked && measured(picked, mode!);
     if (!part) return;
     const read = () => setAnchor(boxOf(part));
     read();
@@ -187,7 +190,7 @@ type Story = StoryObj<typeof meta>;
 const rect = (element: Element) => element.getBoundingClientRect();
 const menuOf = (root: HTMLElement) => root.querySelector<HTMLElement>(".editor-pointer")!;
 const chipOf = (root: HTMLElement) => root.querySelector<HTMLElement>(".editor-chip")!;
-const partOf = (root: HTMLElement, mode: ElementMode) => root.querySelector<HTMLElement>(`[data-pick="${mode}"]`)!.querySelector(PART[mode])!;
+const partOf = (root: HTMLElement, mode: ElementMode) => measured(root.querySelector<HTMLElement>(`[data-pick="${mode}"]`)!, mode);
 const overlap = (a: DOMRect, b: DOMRect) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 const WIDE = () => window.innerWidth >= 768;
 

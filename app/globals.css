@@ -1588,17 +1588,23 @@ main > ol > li > a > span:not([class])::before {
   clip-path: inset(calc(100% + var(--bleed)) calc(var(--bleed) * -1) calc(var(--bleed) * -1));
 }
 
+/* The first open unfolds from the element's edge too: PointerMenu sets data-side before the first paint. */
 @starting-style {
   .editor-pointer > .editor-bar {
-    clip-path: inset(-48px -48px calc(100% + 48px));
+    clip-path: inset(calc(var(--bleed) * -1) calc(var(--bleed) * -1) calc(100% + var(--bleed)));
+  }
+
+  .editor-pointer[data-side="over"] > .editor-bar {
+    clip-path: inset(calc(100% + var(--bleed)) calc(var(--bleed) * -1) calc(var(--bleed) * -1));
   }
 }
 
+/* A layer starts at the menu's left edge, so its room is the window less that edge and 8px (--room, set by PointerMenu). */
 .editor-pointer > .editor-layer {
   top: calc(100% + 8px);
   right: auto;
   left: 0;
-  max-width: calc(100vw - 16px);
+  max-width: var(--room, calc(100vw - 16px));
 }
 
 .editor-pointer[data-side="over"] > .editor-layer {

@@ -78,90 +78,90 @@
 | button "Unpublished changes" | 44x44 | 314,739 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | text-menu-under.dark.sm.png +16 |
 | button "Unpublished changes" | 183x44 | 568,739 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | text-menu-under.dark.md.png +16 |
 | button "Unpublished changes" | 206x44 | 1057,739 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | text-menu-under.dark.lg.png +16 |
-| group "Image tools" | 359x46 | 8,297 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ad3d2c | image-menu-under.light.sm.png |
-| group "Image tools" | 644x46 | 16,297 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ad3d2c | image-menu-under.light.md.png |
-| group "Image tools" | 713x46 | 16,297 | #d8d7d1 | transparent | #d8d7d1 | 14px/400 font-ad3d2c | image-menu-under.light.lg.png |
-| group "Image tools" | 359x46 | 8,297 | #111110 | transparent | #111110 | 12px/400 font-ad3d2c | image-menu-under.dark.sm.png |
-| group "Image tools" | 644x46 | 16,297 | #111110 | transparent | #111110 | 12px/400 font-ad3d2c | image-menu-under.dark.md.png |
-| group "Image tools" | 713x46 | 16,297 | #111110 | transparent | #111110 | 14px/400 font-ad3d2c | image-menu-under.dark.lg.png |
-| button "Replace image" | 108x44 | 9,298 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.sm.png |
-| button "Replace image" | 112x44 | 17,298 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.md.png |
-| button "Replace image" | 127x44 | 17,298 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.light.lg.png |
-| button "Replace image" | 108x44 | 9,298 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.sm.png |
-| button "Replace image" | 112x44 | 17,298 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.md.png |
-| button "Replace image" | 127x44 | 17,298 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.dark.lg.png |
-| button "Alt text" | 72x44 | 117,298 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.sm.png |
-| button "Alt text" | 76x44 | 129,298 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.md.png |
-| button "Alt text" | 85x44 | 144,298 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.light.lg.png |
-| button "Alt text" | 72x44 | 117,298 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.sm.png |
-| button "Alt text" | 76x44 | 129,298 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.md.png |
-| button "Alt text" | 85x44 | 144,298 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.dark.lg.png |
-| button "Caption" | 64x44 | 188,298 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.sm.png |
-| button "Caption" | 68x44 | 204,298 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.md.png |
-| button "Caption" | 77x44 | 229,298 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.light.lg.png |
-| button "Caption" | 64x44 | 188,298 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.sm.png |
-| button "Caption" | 68x44 | 204,298 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.md.png |
-| button "Caption" | 77x44 | 229,298 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.dark.lg.png |
-| button "Inline" | 57x44 | 253,298 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.sm.png |
-| button "Inline" | 61x44 | 273,298 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.md.png |
-| button "Inline" | 68x44 | 306,298 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.light.lg.png |
-| button "Inline" | 57x44 | 253,298 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.sm.png |
-| button "Inline" | 61x44 | 273,298 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.md.png |
-| button "Inline" | 68x44 | 306,298 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.dark.lg.png |
-| button "Wide" (on) | 44x44 | 310,298 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.sm.png |
-| button "Wide" (on) | 47x44 | 334,298 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.md.png |
-| button "Wide" (on) | 52x44 | 375,298 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.light.lg.png |
-| button "Wide" (on) | 44x44 | 310,298 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.sm.png |
-| button "Wide" (on) | 47x44 | 334,298 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.md.png |
-| button "Wide" (on) | 52x44 | 375,298 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.dark.lg.png |
-| button "Full" | 44x44 | 354,298 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.sm.png |
-| button "Full" | 47x44 | 381,298 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.md.png |
-| button "Full" | 52x44 | 426,298 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.light.lg.png |
-| button "Full" | 44x44 | 354,298 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.sm.png |
-| button "Full" | 47x44 | 381,298 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.md.png |
-| button "Full" | 52x44 | 426,298 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.dark.lg.png |
-| button "Move up" | 44x44 | 398,298 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.sm.png +5 |
-| button "Move up" (disabled) | 44x44 | 89,179 | #d7d7d2 | transparent | transparent | 12px/400 font-ad3d2c | disabled.light.sm.png +1 |
-| button "Move up" | 44x44 | 478,298 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.light.lg.png +2 |
-| button "Move up" (disabled) | 44x44 | 102,191 | #d7d7d2 | transparent | transparent | 14px/400 font-ad3d2c | disabled.light.lg.png |
-| button "Move up" | 44x44 | 398,298 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.sm.png +5 |
-| button "Move up" (disabled) | 44x44 | 89,179 | #11110f | transparent | transparent | 12px/400 font-ad3d2c | disabled.dark.sm.png +1 |
-| button "Move up" | 44x44 | 478,298 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.dark.lg.png +2 |
-| button "Move up" (disabled) | 44x44 | 102,191 | #11110f | transparent | transparent | 14px/400 font-ad3d2c | disabled.dark.lg.png |
-| button "Move down" | 44x44 | 442,298 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.sm.png +7 |
-| button "Move down" | 44x44 | 522,298 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.light.lg.png +3 |
-| button "Move down" | 44x44 | 442,298 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.sm.png +7 |
-| button "Move down" | 44x44 | 522,298 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.dark.lg.png +3 |
-| button "Duplicate" | 79x44 | 486,298 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.sm.png +3 |
-| button "Duplicate" | 83x44 | 515,298 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.md.png +3 |
-| button "Duplicate" | 94x44 | 566,298 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.light.lg.png +3 |
-| button "Duplicate" | 79x44 | 486,298 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.sm.png +3 |
-| button "Duplicate" | 83x44 | 515,298 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.md.png +3 |
-| button "Duplicate" | 94x44 | 566,298 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.dark.lg.png +3 |
-| button "Delete" | 57x44 | 565,298 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.sm.png +3 |
-| button "Delete" | 61x44 | 598,298 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.md.png +3 |
-| button "Delete" | 68x44 | 659,298 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.light.lg.png +3 |
-| button "Delete" | 57x44 | 565,298 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.sm.png +3 |
-| button "Delete" | 61x44 | 598,298 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.md.png +3 |
-| button "Delete" | 68x44 | 659,298 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.dark.lg.png +3 |
-| group "Block tools" | 298x46 | 16,178 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ad3d2c | block-menu-under.light.sm.png +2 |
-| group "Block tools" | 310x46 | 16,184 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ad3d2c | block-menu-under.light.md.png +2 |
-| group "Block tools" | 337x46 | 16,190 | #d8d7d1 | transparent | #d8d7d1 | 14px/400 font-ad3d2c | block-menu-under.light.lg.png +2 |
-| group "Block tools" | 298x46 | 16,178 | #111110 | transparent | #111110 | 12px/400 font-ad3d2c | block-menu-under.dark.sm.png +2 |
-| group "Block tools" | 310x46 | 16,184 | #111110 | transparent | #111110 | 12px/400 font-ad3d2c | block-menu-under.dark.md.png +2 |
-| group "Block tools" | 337x46 | 16,190 | #111110 | transparent | #111110 | 14px/400 font-ad3d2c | block-menu-under.dark.lg.png +2 |
-| button "Settings" | 72x44 | 17,179 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | block-menu-under.light.sm.png +1 |
-| button "Settings" (disabled) | 72x44 | 17,179 | #d7d7d2 | transparent | transparent | 12px/400 font-ad3d2c | disabled.light.sm.png |
-| button "Settings" | 76x44 | 17,185 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | block-menu-under.light.md.png +1 |
-| button "Settings" (disabled) | 76x44 | 17,185 | #d7d7d2 | transparent | transparent | 12px/400 font-ad3d2c | disabled.light.md.png |
-| button "Settings" | 85x44 | 17,191 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | block-menu-under.light.lg.png +1 |
-| button "Settings" (disabled) | 85x44 | 17,191 | #d7d7d2 | transparent | transparent | 14px/400 font-ad3d2c | disabled.light.lg.png |
-| button "Settings" | 72x44 | 17,179 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | block-menu-under.dark.sm.png +1 |
-| button "Settings" (disabled) | 72x44 | 17,179 | #11110f | transparent | transparent | 12px/400 font-ad3d2c | disabled.dark.sm.png |
-| button "Settings" | 76x44 | 17,185 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | block-menu-under.dark.md.png +1 |
-| button "Settings" (disabled) | 76x44 | 17,185 | #11110f | transparent | transparent | 12px/400 font-ad3d2c | disabled.dark.md.png |
-| button "Settings" | 85x44 | 17,191 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | block-menu-under.dark.lg.png +1 |
-| button "Settings" (disabled) | 85x44 | 17,191 | #11110f | transparent | transparent | 14px/400 font-ad3d2c | disabled.dark.lg.png |
+| group "Image tools" | 359x46 | 8,357 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ad3d2c | image-menu-under.light.sm.png |
+| group "Image tools" | 644x46 | 16,357 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ad3d2c | image-menu-under.light.md.png |
+| group "Image tools" | 713x46 | 16,357 | #d8d7d1 | transparent | #d8d7d1 | 14px/400 font-ad3d2c | image-menu-under.light.lg.png |
+| group "Image tools" | 359x46 | 8,357 | #111110 | transparent | #111110 | 12px/400 font-ad3d2c | image-menu-under.dark.sm.png |
+| group "Image tools" | 644x46 | 16,357 | #111110 | transparent | #111110 | 12px/400 font-ad3d2c | image-menu-under.dark.md.png |
+| group "Image tools" | 713x46 | 16,357 | #111110 | transparent | #111110 | 14px/400 font-ad3d2c | image-menu-under.dark.lg.png |
+| button "Replace image" | 108x44 | 9,358 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.sm.png |
+| button "Replace image" | 112x44 | 17,358 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.md.png |
+| button "Replace image" | 127x44 | 17,358 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.light.lg.png |
+| button "Replace image" | 108x44 | 9,358 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.sm.png |
+| button "Replace image" | 112x44 | 17,358 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.md.png |
+| button "Replace image" | 127x44 | 17,358 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.dark.lg.png |
+| button "Alt text" | 72x44 | 117,358 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.sm.png |
+| button "Alt text" | 76x44 | 129,358 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.md.png |
+| button "Alt text" | 85x44 | 144,358 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.light.lg.png |
+| button "Alt text" | 72x44 | 117,358 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.sm.png |
+| button "Alt text" | 76x44 | 129,358 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.md.png |
+| button "Alt text" | 85x44 | 144,358 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.dark.lg.png |
+| button "Caption" | 64x44 | 188,358 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.sm.png |
+| button "Caption" | 68x44 | 204,358 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.md.png |
+| button "Caption" | 77x44 | 229,358 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.light.lg.png |
+| button "Caption" | 64x44 | 188,358 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.sm.png |
+| button "Caption" | 68x44 | 204,358 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.md.png |
+| button "Caption" | 77x44 | 229,358 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.dark.lg.png |
+| button "Inline" | 57x44 | 253,358 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.sm.png |
+| button "Inline" | 61x44 | 273,358 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.md.png |
+| button "Inline" | 68x44 | 306,358 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.light.lg.png |
+| button "Inline" | 57x44 | 253,358 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.sm.png |
+| button "Inline" | 61x44 | 273,358 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.md.png |
+| button "Inline" | 68x44 | 306,358 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.dark.lg.png |
+| button "Wide" (on) | 44x44 | 310,358 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.sm.png |
+| button "Wide" (on) | 47x44 | 334,358 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.md.png |
+| button "Wide" (on) | 52x44 | 375,358 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.light.lg.png |
+| button "Wide" (on) | 44x44 | 310,358 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.sm.png |
+| button "Wide" (on) | 47x44 | 334,358 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.md.png |
+| button "Wide" (on) | 52x44 | 375,358 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.dark.lg.png |
+| button "Full" | 44x44 | 354,358 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.sm.png |
+| button "Full" | 47x44 | 381,358 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.md.png |
+| button "Full" | 52x44 | 426,358 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.light.lg.png |
+| button "Full" | 44x44 | 354,358 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.sm.png |
+| button "Full" | 47x44 | 381,358 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.md.png |
+| button "Full" | 52x44 | 426,358 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.dark.lg.png |
+| button "Move up" | 44x44 | 398,358 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.sm.png +5 |
+| button "Move up" (disabled) | 44x44 | 89,215 | #d7d7d2 | transparent | transparent | 12px/400 font-ad3d2c | disabled.light.sm.png +1 |
+| button "Move up" | 44x44 | 478,358 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.light.lg.png +2 |
+| button "Move up" (disabled) | 44x44 | 102,227 | #d7d7d2 | transparent | transparent | 14px/400 font-ad3d2c | disabled.light.lg.png |
+| button "Move up" | 44x44 | 398,358 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.sm.png +5 |
+| button "Move up" (disabled) | 44x44 | 89,215 | #11110f | transparent | transparent | 12px/400 font-ad3d2c | disabled.dark.sm.png +1 |
+| button "Move up" | 44x44 | 478,358 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.dark.lg.png +2 |
+| button "Move up" (disabled) | 44x44 | 102,227 | #11110f | transparent | transparent | 14px/400 font-ad3d2c | disabled.dark.lg.png |
+| button "Move down" | 44x44 | 442,358 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.sm.png +7 |
+| button "Move down" | 44x44 | 522,358 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.light.lg.png +3 |
+| button "Move down" | 44x44 | 442,358 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.sm.png +7 |
+| button "Move down" | 44x44 | 522,358 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.dark.lg.png +3 |
+| button "Duplicate" | 79x44 | 486,358 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.sm.png +3 |
+| button "Duplicate" | 83x44 | 515,358 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.md.png +3 |
+| button "Duplicate" | 94x44 | 566,358 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.light.lg.png +3 |
+| button "Duplicate" | 79x44 | 486,358 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.sm.png +3 |
+| button "Duplicate" | 83x44 | 515,358 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.md.png +3 |
+| button "Duplicate" | 94x44 | 566,358 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.dark.lg.png +3 |
+| button "Delete" | 57x44 | 565,358 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.sm.png +3 |
+| button "Delete" | 61x44 | 598,358 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.light.md.png +3 |
+| button "Delete" | 68x44 | 659,358 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.light.lg.png +3 |
+| button "Delete" | 57x44 | 565,358 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.sm.png +3 |
+| button "Delete" | 61x44 | 598,358 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | image-menu-under.dark.md.png +3 |
+| button "Delete" | 68x44 | 659,358 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | image-menu-under.dark.lg.png +3 |
+| group "Block tools" | 298x46 | 16,214 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ad3d2c | block-menu-under.light.sm.png +2 |
+| group "Block tools" | 310x46 | 16,220 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ad3d2c | block-menu-under.light.md.png +2 |
+| group "Block tools" | 337x46 | 16,226 | #d8d7d1 | transparent | #d8d7d1 | 14px/400 font-ad3d2c | block-menu-under.light.lg.png +2 |
+| group "Block tools" | 298x46 | 16,214 | #111110 | transparent | #111110 | 12px/400 font-ad3d2c | block-menu-under.dark.sm.png +2 |
+| group "Block tools" | 310x46 | 16,220 | #111110 | transparent | #111110 | 12px/400 font-ad3d2c | block-menu-under.dark.md.png +2 |
+| group "Block tools" | 337x46 | 16,226 | #111110 | transparent | #111110 | 14px/400 font-ad3d2c | block-menu-under.dark.lg.png +2 |
+| button "Settings" | 72x44 | 17,215 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | block-menu-under.light.sm.png +1 |
+| button "Settings" (disabled) | 72x44 | 17,215 | #d7d7d2 | transparent | transparent | 12px/400 font-ad3d2c | disabled.light.sm.png |
+| button "Settings" | 76x44 | 17,221 | #d8d7d1 | transparent | transparent | 12px/400 font-ad3d2c | block-menu-under.light.md.png +1 |
+| button "Settings" (disabled) | 76x44 | 17,221 | #d7d7d2 | transparent | transparent | 12px/400 font-ad3d2c | disabled.light.md.png |
+| button "Settings" | 85x44 | 17,227 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | block-menu-under.light.lg.png +1 |
+| button "Settings" (disabled) | 85x44 | 17,227 | #d7d7d2 | transparent | transparent | 14px/400 font-ad3d2c | disabled.light.lg.png |
+| button "Settings" | 72x44 | 17,215 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | block-menu-under.dark.sm.png +1 |
+| button "Settings" (disabled) | 72x44 | 17,215 | #11110f | transparent | transparent | 12px/400 font-ad3d2c | disabled.dark.sm.png |
+| button "Settings" | 76x44 | 17,221 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | block-menu-under.dark.md.png +1 |
+| button "Settings" (disabled) | 76x44 | 17,221 | #11110f | transparent | transparent | 12px/400 font-ad3d2c | disabled.dark.md.png |
+| button "Settings" | 85x44 | 17,227 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | block-menu-under.dark.lg.png +1 |
+| button "Settings" (disabled) | 85x44 | 17,227 | #11110f | transparent | transparent | 14px/400 font-ad3d2c | disabled.dark.lg.png |
 | h1 "Sample: Rethinking clinic scheduling" | 330x84 | 23,0 | #d8d7d1 | #111110 | none | 36px/400 font-d78706 | menu-scrolled.light.sm.png |
 | h1 "Sample: Rethinking clinic scheduling" | 330x84 | 23,0 | #d8d7d1 | #111110 | none | 36px/700 font-d78706 | whole-page.light.sm.png |
 | h1 "Sample: Rethinking clinic scheduling" | 676x104 | 46,0 | #d8d7d1 | #111110 | none | 46.1px/400 font-d78706 | menu-scrolled.light.md.png |
@@ -270,30 +270,30 @@
 | menuitem "Delete case study…" | 278x44 | 985,631 | #d8d7d1 | transparent | transparent | 14px/400 font-ad3d2c | page-menu-open.light.lg.png |
 | menuitem "Delete case study…" | 242x44 | 116,631 | #111110 | transparent | transparent | 12px/400 font-ad3d2c | page-menu-open.dark.sm.png +1 |
 | menuitem "Delete case study…" | 278x44 | 985,631 | #111110 | transparent | transparent | 14px/400 font-ad3d2c | page-menu-open.dark.lg.png |
-| dialog "Block settings" | 359x123 | 16,232 | #d8d7d1 | #111110 | #d8d7d1 | 12px/400 font-ad3d2c | settings-under-menu.light.sm.png |
-| dialog "Block settings" | 360x123 | 16,238 | #d8d7d1 | #111110 | #d8d7d1 | 12px/400 font-ad3d2c | settings-under-menu.light.md.png |
-| dialog "Block settings" | 360x128 | 16,244 | #d8d7d1 | #111110 | #d8d7d1 | 14px/400 font-ad3d2c | settings-under-menu.light.lg.png |
-| dialog "Block settings" | 359x123 | 16,232 | #111110 | #d8d7d1 | #111110 | 12px/400 font-ad3d2c | settings-under-menu.dark.sm.png |
-| dialog "Block settings" | 360x123 | 16,238 | #111110 | #d8d7d1 | #111110 | 12px/400 font-ad3d2c | settings-under-menu.dark.md.png |
-| dialog "Block settings" | 360x128 | 16,244 | #111110 | #d8d7d1 | #111110 | 14px/400 font-ad3d2c | settings-under-menu.dark.lg.png |
-| h2 "Block settings" | 325x14 | 33,249 | #d8d7d1 | transparent | none | 12px/400 font-ad3d2c | settings-under-menu.light.sm.png |
-| h2 "Block settings" | 326x14 | 33,255 | #d8d7d1 | transparent | none | 12px/400 font-ad3d2c | settings-under-menu.light.md.png |
-| h2 "Block settings" | 326x17 | 33,261 | #d8d7d1 | transparent | none | 14px/400 font-ad3d2c | settings-under-menu.light.lg.png |
-| h2 "Block settings" | 325x14 | 33,249 | #111110 | transparent | none | 12px/400 font-ad3d2c | settings-under-menu.dark.sm.png |
-| h2 "Block settings" | 326x14 | 33,255 | #111110 | transparent | none | 12px/400 font-ad3d2c | settings-under-menu.dark.md.png |
-| h2 "Block settings" | 326x17 | 33,261 | #111110 | transparent | none | 14px/400 font-ad3d2c | settings-under-menu.dark.lg.png |
-| label "Slug" | 325x66 | 33,272 | #d8d7d1 | transparent | none | 12px/400 font-ad3d2c | settings-under-menu.light.sm.png |
-| label "Slug" | 326x66 | 33,277 | #d8d7d1 | transparent | none | 12px/400 font-ad3d2c | settings-under-menu.light.md.png |
-| label "Slug" | 326x69 | 33,285 | #d8d7d1 | transparent | none | 14px/400 font-ad3d2c | settings-under-menu.light.lg.png |
-| label "Slug" | 325x66 | 33,272 | #111110 | transparent | none | 12px/400 font-ad3d2c | settings-under-menu.dark.sm.png |
-| label "Slug" | 326x66 | 33,277 | #111110 | transparent | none | 12px/400 font-ad3d2c | settings-under-menu.dark.md.png |
-| label "Slug" | 326x69 | 33,285 | #111110 | transparent | none | 14px/400 font-ad3d2c | settings-under-menu.dark.lg.png |
-| textbox "Slug" | 325x44 | 33,294 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ad3d2c | settings-under-menu.light.sm.png |
-| textbox "Slug" | 326x44 | 33,299 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ad3d2c | settings-under-menu.light.md.png |
-| textbox "Slug" | 326x44 | 33,310 | #d8d7d1 | transparent | #d8d7d1 | 14px/400 font-ad3d2c | settings-under-menu.light.lg.png |
-| textbox "Slug" | 325x44 | 33,294 | #111110 | transparent | #111110 | 12px/400 font-ad3d2c | settings-under-menu.dark.sm.png |
-| textbox "Slug" | 326x44 | 33,299 | #111110 | transparent | #111110 | 12px/400 font-ad3d2c | settings-under-menu.dark.md.png |
-| textbox "Slug" | 326x44 | 33,310 | #111110 | transparent | #111110 | 14px/400 font-ad3d2c | settings-under-menu.dark.lg.png |
+| dialog "Block settings" | 351x123 | 16,268 | #d8d7d1 | #111110 | #d8d7d1 | 12px/400 font-ad3d2c | settings-under-menu.light.sm.png |
+| dialog "Block settings" | 360x123 | 16,274 | #d8d7d1 | #111110 | #d8d7d1 | 12px/400 font-ad3d2c | settings-under-menu.light.md.png |
+| dialog "Block settings" | 360x128 | 16,280 | #d8d7d1 | #111110 | #d8d7d1 | 14px/400 font-ad3d2c | settings-under-menu.light.lg.png |
+| dialog "Block settings" | 351x123 | 16,268 | #111110 | #d8d7d1 | #111110 | 12px/400 font-ad3d2c | settings-under-menu.dark.sm.png |
+| dialog "Block settings" | 360x123 | 16,274 | #111110 | #d8d7d1 | #111110 | 12px/400 font-ad3d2c | settings-under-menu.dark.md.png |
+| dialog "Block settings" | 360x128 | 16,280 | #111110 | #d8d7d1 | #111110 | 14px/400 font-ad3d2c | settings-under-menu.dark.lg.png |
+| h2 "Block settings" | 317x14 | 33,285 | #d8d7d1 | transparent | none | 12px/400 font-ad3d2c | settings-under-menu.light.sm.png |
+| h2 "Block settings" | 326x14 | 33,291 | #d8d7d1 | transparent | none | 12px/400 font-ad3d2c | settings-under-menu.light.md.png |
+| h2 "Block settings" | 326x17 | 33,297 | #d8d7d1 | transparent | none | 14px/400 font-ad3d2c | settings-under-menu.light.lg.png |
+| h2 "Block settings" | 317x14 | 33,285 | #111110 | transparent | none | 12px/400 font-ad3d2c | settings-under-menu.dark.sm.png |
+| h2 "Block settings" | 326x14 | 33,291 | #111110 | transparent | none | 12px/400 font-ad3d2c | settings-under-menu.dark.md.png |
+| h2 "Block settings" | 326x17 | 33,297 | #111110 | transparent | none | 14px/400 font-ad3d2c | settings-under-menu.dark.lg.png |
+| label "Slug" | 317x66 | 33,308 | #d8d7d1 | transparent | none | 12px/400 font-ad3d2c | settings-under-menu.light.sm.png |
+| label "Slug" | 326x66 | 33,313 | #d8d7d1 | transparent | none | 12px/400 font-ad3d2c | settings-under-menu.light.md.png |
+| label "Slug" | 326x69 | 33,321 | #d8d7d1 | transparent | none | 14px/400 font-ad3d2c | settings-under-menu.light.lg.png |
+| label "Slug" | 317x66 | 33,308 | #111110 | transparent | none | 12px/400 font-ad3d2c | settings-under-menu.dark.sm.png |
+| label "Slug" | 326x66 | 33,313 | #111110 | transparent | none | 12px/400 font-ad3d2c | settings-under-menu.dark.md.png |
+| label "Slug" | 326x69 | 33,321 | #111110 | transparent | none | 14px/400 font-ad3d2c | settings-under-menu.dark.lg.png |
+| textbox "Slug" | 317x44 | 33,330 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ad3d2c | settings-under-menu.light.sm.png |
+| textbox "Slug" | 326x44 | 33,335 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ad3d2c | settings-under-menu.light.md.png |
+| textbox "Slug" | 326x44 | 33,346 | #d8d7d1 | transparent | #d8d7d1 | 14px/400 font-ad3d2c | settings-under-menu.light.lg.png |
+| textbox "Slug" | 317x44 | 33,330 | #111110 | transparent | #111110 | 12px/400 font-ad3d2c | settings-under-menu.dark.sm.png |
+| textbox "Slug" | 326x44 | 33,335 | #111110 | transparent | #111110 | 12px/400 font-ad3d2c | settings-under-menu.dark.md.png |
+| textbox "Slug" | 326x44 | 33,346 | #111110 | transparent | #111110 | 14px/400 font-ad3d2c | settings-under-menu.dark.lg.png |
 | label "Link address" | 294x66 | 21,243 | #d8d7d1 | transparent | none | 12px/400 font-ad3d2c | link-layer-under-menu.light.sm.png +1 |
 | label "Link address" | 294x69 | 29,243 | #d8d7d1 | transparent | none | 14px/400 font-ad3d2c | link-layer-under-menu.light.lg.png |
 | label "Link address" | 294x66 | 21,243 | #111110 | transparent | none | 12px/400 font-ad3d2c | link-layer-under-menu.dark.sm.png +1 |

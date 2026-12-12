@@ -3,7 +3,7 @@
 // Pointer menu, part 1: the tools sit right under the selected element (or above it), and the page tools live in one status
 // chip parked at the bottom right. The signatures were agreed with the cms window, which wires them. Spec: docs/specs/pointer-menu.md.
 
-import { Children, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { ErrorGlyph } from "../icons";
 import {
   ANNOUNCE, ElementTools, Group, PageTools, Pill, PublishTool, STATUS, Tool,
@@ -74,10 +74,12 @@ export function PointerMenu({ mode, anchor, onOutside, onAction, settingsOpen = 
       const left = Math.max(EDGE, Math.min(last.left, right - width - EDGE));
       const under = last.top + last.height + GAP;
       const over = last.top - GAP - height;
-      const fits = (top: number) =>
-        top >= EDGE && top + height <= bottom - EDGE && !(chip && left < chip.right && left + width > chip.left && top < chip.bottom && top + height > chip.top);
+      const onChip = (top: number) =>
+        !!chip && left < chip.right && left + width > chip.left && top < chip.bottom && top + height > chip.top;
+      const fits = (top: number) => top >= EDGE && top + height <= bottom - EDGE && !onChip(top);
       const below = fits(under) || (!fits(over) && bottom - under >= last.top - GAP);
       box.style.left = `${left}px`;
+      box.style.setProperty("--room", `${right - left - EDGE}px`);
       box.style.top = `${below ? under : over}px`;
       box.dataset.side = below ? "under" : "over";
     };
@@ -102,8 +104,9 @@ export function PointerMenu({ mode, anchor, onOutside, onAction, settingsOpen = 
     return () => document.removeEventListener("pointerdown", press);
   }, [open, onOutside]);
 
-  // Esc closes the top layer only: a layer hung from the menu, otherwise the menu folds.
-  const layer = settingsOpen ? "settings" : Children.toArray(children).length ? "link" : null;
+  // Esc closes the top layer only: a layer hung from the menu, otherwise the menu folds. The link layer counts only when it
+  // renders an element, so an empty fragment or null from the cms window still lets Esc fold the menu.
+  const layer = settingsOpen ? "settings" : Children.toArray(children).some(isValidElement) ? "link" : null;
   return (
     <>
       {last && (
