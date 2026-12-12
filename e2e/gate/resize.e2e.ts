@@ -37,12 +37,15 @@ test("resize: a point's key and a point's drag write the columns, one undo step 
 
   // Keyboard: the right edge one seam in. The block now has columns of its own, starting where it sat.
   await selectText(page);
-  const columns = (await canvas(page).getByText(/^Columns \d+ to \d+ of 12$/).textContent())!;
-  const end = Number(columns.split(" ")[3]);
   await canvas(page).getByRole("button", { name: "Resize right edge" }).first().focus();
   await page.keyboard.press("ArrowLeft");
-  await expect(placed(page, 0)).toHaveAttribute("data-start", "1");
-  await expect(placed(page, 0)).toHaveAttribute("data-span", String(end - 1));
+  // The columns line speaks only after a resize step (editor polish 1): it names where the edge is now.
+  const columns = (await canvas(page).getByText(/^Columns \d+ to \d+ of 12$/).textContent())!;
+  // Where an unplaced block starts is the site's layout to say, so the test reads it and doesn't assume column 1.
+  const [start, to] = [Number(columns.split(" ")[1]), Number(columns.split(" ")[3])];
+  const span = to - start + 1;
+  await expect(placed(page, 0)).toHaveAttribute("data-start", String(start));
+  await expect(placed(page, 0)).toHaveAttribute("data-span", String(span));
 
   // Puck keeps the last of any steps taken within 250ms of each other: a person's two gestures are never that close.
   await page.waitForTimeout(400);
@@ -53,19 +56,19 @@ test("resize: a point's key and a point's drag write the columns, one undo step 
   const [x, y] = [point.x + point.width / 2, point.y + point.height / 2];
   await page.mouse.move(x, y);
   await page.mouse.down();
-  // Each move further apart than Puck's 250ms: were every move its own step, Undo would land on start 2.
+  // Each move further apart than Puck's 250ms: were every move its own step, Undo would land one column short.
   for (const part of [1, 2]) {
     await page.mouse.move(x + (zone.width / 12) * part, y);
-    await expect(placed(page, 0)).toHaveAttribute("data-start", String(1 + part));
+    await expect(placed(page, 0)).toHaveAttribute("data-start", String(start + part));
     await page.waitForTimeout(400);
   }
   await page.mouse.up();
-  await expect(placed(page, 0)).toHaveAttribute("data-span", String(end - 3));
+  await expect(placed(page, 0)).toHaveAttribute("data-span", String(span - 2));
   await page.waitForTimeout(400);
   await toPage(page);
   await bar(page).getByRole("button", { name: "Undo" }).click();
-  await expect(placed(page, 0)).toHaveAttribute("data-start", "1");
-  await expect(placed(page, 0)).toHaveAttribute("data-span", String(end - 1));
+  await expect(placed(page, 0)).toHaveAttribute("data-start", String(start));
+  await expect(placed(page, 0)).toHaveAttribute("data-span", String(span));
 
   // Image: the size presets write their columns, and the bar shows the one it sits on.
   await canvas(page).getByRole("button", { name: "Add block" }).last().click();
@@ -89,7 +92,7 @@ test("resize: a point's key and a point's drag write the columns, one undo step 
   await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
   await page.reload();
   await expect(placed(page, 1)).toHaveAttribute("data-span", "12", { timeout: 20_000 });
-  await expect(placed(page, 0)).toHaveAttribute("data-span", String(end - 1));
+  await expect(placed(page, 0)).toHaveAttribute("data-span", String(span));
 
   // Gone again: delete the throwaway.
   await bar(page).getByRole("button", { name: "Page" }).click();
