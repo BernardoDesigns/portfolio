@@ -1,7 +1,7 @@
 {
   "pass": true,
-  "command": "npm test",
-  "ranAt": "2026-12-12T19:07:23Z",
+  "command": "npx vitest run --silent",
+  "ranAt": "2026-12-12T19:43:37Z",
   "exitCode": 0,
-  "tree": "f0b65db94343eca8686decddadc3b4950b52574f"
+  "tree": "a65c69a70c96475825aa5bdc25440445342e0c1b"
 }

@@ -1,6 +1,4 @@
-EditorLook story plays, static Storybook build, 2026-12-12T19:02Z
-Command: env WIDTHS=375,768,1280 node <scratchpad>/play.mjs storybook-static "^editor-editorlook"
-Result: 33 runs (11 stories x 3 widths), 33 ok, 0 failed.
-Stories: page-mode, text-mode (H2, Bold and Italic on), image-mode, block-mode, selected-hover, strip-scrolled,
-page-menu-layer, settings-layer, link-layer, picker-layer, sign-in-layer.
-Also run: every editor story except SignInDialog (a runner artifact that fails on main too) at 375, 768 and 1280: 0 failed.
+PointerMenu story plays, static Storybook build, 2026-12-12
+Command: env WIDTHS=375,768,1280 node <scratchpad>/play.mjs storybook-static "^editor-pointermenu-"
+Result: 90 runs (30 stories x 3 widths), 90 ok, 0 failed.
+Also run: every other editor story (FloatingBar, EditorLook, PageMenu, SettingsPopover, BlockFrame, BlockPicker, AddBlockLine, whole page) at 375, 768 and 1280: ok. Only the SignInDialog stories fail (a runner artifact that fails on main too, 18 runs).
