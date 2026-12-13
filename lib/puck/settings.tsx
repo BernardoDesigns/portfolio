@@ -6,7 +6,7 @@ import { SettingsPopover } from "../../components/editor/SettingsPopover";
 import type { BlockProps, CaseStudy } from "../content/schema";
 import { isSafeHref } from "../content/urls";
 import { BLOCK_NAMES } from "./frames";
-import { fillVideo, GalleryPicker, ImagePicker, VideoLink, type Picked } from "./media-fields";
+import { fillVideo, ImagePicker, VideoLink, type Picked } from "./media-fields";
 
 const usePuck = createUsePuck();
 type RootProps = CaseStudy["root"]["props"];
@@ -206,15 +206,48 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
       </>
     );
   }
-  if (block.type === "Gallery") {
-    fields = <GalleryPicker value={(props as unknown as BlockProps<"Gallery">).images} onChange={(images) => set({ images })} />;
-  }
-  if (block.type === "Metrics") {
+  if (block.type === "Divider" || block.type === "Spacer") {
+    const size = (props as unknown as BlockProps<"Divider">).size;
     fields = (
       <label>
-        How these were measured
-        <input type="text" value={String(props.method ?? "")} onChange={(e) => set({ method: e.target.value || undefined })} />
+        Size
+        <select value={size} onChange={(e) => set({ size: e.target.value })}>
+          <option value="sm">Small</option>
+          <option value="md">Medium</option>
+          <option value="lg">Large</option>
+        </select>
       </label>
+    );
+  }
+  if (block.type === "BeforeAfter") {
+    const pair = props as unknown as BlockProps<"BeforeAfter">;
+    fields = (
+      <>
+        {/* An upload lands on the block as it is then, so one side's upload never undoes the other's. */}
+        <ImagePicker value={pair.before} onChange={(before) => set({ before })} field={{ label: "Before image" }} />
+        <ImagePicker value={pair.after} onChange={(after) => set({ after })} field={{ label: "After image" }} />
+        <label>
+          Before label
+          <input type="text" value={pair.labels.before} onChange={(e) => set({ labels: { ...pair.labels, before: e.target.value } })} />
+        </label>
+        <label>
+          After label
+          <input type="text" value={pair.labels.after} onChange={(e) => set({ labels: { ...pair.labels, after: e.target.value } })} />
+        </label>
+        <label>
+          Slider starts at (%)
+          <input
+            type="number"
+            min={0}
+            max={100}
+            value={pair.startPosition}
+            onChange={(e) => {
+              const at = Number(e.target.value);
+              if (e.target.value !== "" && at >= 0 && at <= 100) set({ startPosition: at });
+            }}
+          />
+        </label>
+      </>
     );
   }
   return (

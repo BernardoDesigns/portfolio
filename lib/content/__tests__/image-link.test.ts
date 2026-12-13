@@ -43,9 +43,9 @@ describe("Image link", () => {
     },
   );
 
-  it("is the Image's own: a Gallery can't take one", () => {
+  it("is the Image's own: a Divider can't take one", () => {
     const doc = clinic();
-    doc.content.find((b: { type: string }) => b.type === "Gallery").props.link = "https://example.com";
-    expect(problems(doc, "draft")).toMatch(/Gallery .*Unrecognized key.*link/);
+    doc.content.find((b: { type: string }) => b.type === "Divider").props.link = "https://example.com";
+    expect(problems(doc, "draft")).toMatch(/Divider .*Unrecognized key.*link/);
   });
 });

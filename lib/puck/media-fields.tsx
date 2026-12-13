@@ -97,39 +97,6 @@ export function ImagePicker({ value, onChange, field, picked }: PickerProps) {
   );
 }
 
-let lastId = 0;
-const newId = () => ++lastId;
-
-export function GalleryPicker({ value = [], onChange }: { value?: ImageRef[]; onChange: (next: ImageRef[]) => void }) {
-  // Each slot keeps its own id, so a picker (its note, focus, an upload in flight) stays with its image: an upload
-  // doesn't remount it, and removing one doesn't hand its picker to the next.
-  const [ids, setIds] = useState(() => value.map(newId));
-  // An undo can change the list from outside: pad or trim to match.
-  if (ids.length !== value.length) {
-    setIds(ids.length < value.length ? [...ids, ...value.slice(ids.length).map(newId)] : ids.slice(0, value.length));
-  }
-  const remove = (i: number) => {
-    setIds(ids.filter((_, j) => j !== i));
-    onChange(value.filter((_, j) => j !== i));
-  };
-  const add = () => {
-    setIds([...ids, newId()]);
-    onChange([...value, EMPTY]);
-  };
-  return (
-    <div>
-      {value.map((image, i) => (
-        <fieldset key={ids[i] ?? `new-${i}`}>
-          <legend>Image {i + 1}</legend>
-          <ImagePicker value={image} onChange={(next) => onChange(value.map((old, j) => (j === i ? next : old)))} />
-          <button type="button" className="editor-btn" onClick={() => remove(i)}>Remove image {i + 1}</button>
-        </fieldset>
-      ))}
-      <button type="button" className="editor-btn" onClick={add}>Add an image</button>
-    </div>
-  );
-}
-
 type Found = { id: string; hash: string; title: string; width: number; height: number; thumbnail: string } | { error: string };
 
 /** One lookup per link for the session, shared by the field (to show the title) and resolveData (to fill the block). */
@@ -227,18 +194,16 @@ export async function fillVideo(data: VideoData, { changed, trigger }: { changed
 }
 
 const imageField = { type: "custom", render: ImagePicker } as const;
-const galleryField = { type: "custom", render: GalleryPicker } as const;
 const videoLinkField = { type: "custom", render: VideoLink } as const;
 
-/** The editor's config with upload controls on Image, Gallery and the header cover, and Video filled from its link. */
+/** The editor's config with upload controls on Image and the header cover, and Video filled from its link. */
 export function withMediaFields(config: typeof editorConfig): typeof editorConfig {
-  const { Image, Gallery, Video } = config.components;
+  const { Image, Video } = config.components;
   return {
     ...config,
     components: {
       ...config.components,
       Image: { ...Image, fields: { ...Image.fields!, image: imageField } },
-      Gallery: { ...Gallery, fields: { ...Gallery.fields!, images: galleryField } },
       Video: { ...Video, fields: { ...Video.fields!, vimeoUrl: videoLinkField }, resolveData: fillVideo },
     },
     root: { ...config.root, fields: { ...config.root!.fields!, cover: { ...imageField, label: "Cover" } } },
