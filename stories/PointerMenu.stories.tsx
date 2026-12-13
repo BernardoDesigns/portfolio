@@ -549,7 +549,7 @@ export const PublishDisabled: Story = {
   },
 };
 
-// Under the pointer Publish keeps the hover trade: the bar's fill, the pill's type color.
+// Under the pointer Publish stays Marking pink (Bernardo, Dec 13) and only gains the Ink underscore under its label.
 export const PublishHover: Story = {
   args: { layout: "high", tools: true },
   parameters: { harness: { hover: ".editor-fill" } },

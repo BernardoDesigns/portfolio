@@ -40,11 +40,23 @@ describe("Marking pink", () => {
     expect(reading).toEqual([]);
   });
 
-  it("is read by two rules only: Publish's fill and the Live dot", () => {
+  it("is read by Publish's fill (at rest, under the pointer and held) and the Live dot only", () => {
     const users = [...rules.matchAll(/([^{}]+){([^}]*var\(--color-signal\)[^}]*)}/g)].map((m) => [m[1].trim(), m[2].trim()]);
-    expect(users.map(([selector]) => selector)).toEqual([".editor-surface .editor-fill", '.editor-dot[data-shape="live"]']);
-    expect(users[0][1]).toMatch(/background: var\(--color-signal\);/);
-    expect(users[1][1]).toMatch(/background: var\(--color-signal\);/);
+    expect(users.map(([selector]) => selector)).toEqual([
+      ".editor-surface .editor-fill",
+      '.editor-surface .editor-fill:hover:not([aria-disabled="true"])',
+      '.editor-surface .editor-fill:active:not([aria-disabled="true"])',
+      '.editor-dot[data-shape="live"]',
+    ]);
+    for (const [, body] of users) expect(body).toMatch(/background: var\(--color-signal\);/);
+  });
+
+  it("keeps Publish pink under the pointer, with an Ink label and the underscore, and an Ink focus ring there too", () => {
+    expect(rules.match(/\.editor-surface \.editor-fill:hover:not\(\[aria-disabled="true"\]\)\s*{([^}]*)}/)![1]).toMatch(/color: var\(--color-ink\);/);
+    // The underscore rule no longer leaves Publish out, and the generic hover color does.
+    expect(rules).toMatch(/\.editor-btn:hover:not\(\[aria-disabled="true"\]\) \.editor-label::after\s*{\s*transform: scaleX\(1\);/);
+    expect(rules).toMatch(/\.editor-btn:hover:not\(\[aria-disabled="true"\], \.editor-fill\)\s*{\s*color: var\(--ground\);/);
+    expect(rules).not.toMatch(/\.editor-fill:hover:not\(\[aria-disabled="true"\]\):focus-visible/);
   });
 
   it("holds Publish's label at 5.4:1 in Ink, with a 1px ring in the pill's type color and an Ink focus ring", () => {

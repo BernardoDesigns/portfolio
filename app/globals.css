@@ -1507,12 +1507,12 @@ main > ol > li > a > span:not([class])::before {
 }
 
 @media (hover: hover) {
-  :is(.editor-bar, .editor-chip) .editor-btn:hover:not([aria-disabled="true"]) {
+  :is(.editor-bar, .editor-chip) .editor-btn:hover:not([aria-disabled="true"], .editor-fill) {
     color: var(--ground);
   }
 
-  /* Publish keeps its own fill trade and takes no underscore. */
-  :is(.editor-bar, .editor-chip) .editor-btn:hover:not([aria-disabled="true"], .editor-fill) .editor-label::after {
+  /* Publish takes the underscore too, in its Ink label color, and keeps its pink fill. */
+  :is(.editor-bar, .editor-chip) .editor-btn:hover:not([aria-disabled="true"]) .editor-label::after {
     transform: scaleX(1);
   }
 }
@@ -1544,9 +1544,10 @@ main > ol > li > a > span:not([class])::before {
   font-weight: 700;
 }
 
+/* Under the pointer Publish stays pink (Bernardo, Dec 13): only the 2px underscore grows under its label. */
 .editor-surface .editor-fill:hover:not([aria-disabled="true"]) {
-  background: var(--fg);
-  color: var(--ground);
+  background: var(--color-signal);
+  color: var(--color-ink);
   border-color: var(--ground);
 }
 
@@ -1560,9 +1561,10 @@ main > ol > li > a > span:not([class])::before {
   outline-offset: -4px;
 }
 
+/* Held, Publish stays pink and draws the 2px ring inside it in its Ink label color. */
 .editor-surface .editor-fill:active:not([aria-disabled="true"]) {
-  background: var(--fg);
-  color: var(--ground);
+  background: var(--color-signal);
+  color: var(--color-ink);
 }
 
 /* A disabled control fades its label and glyph, not its box, so the focus ring on it stays full strength. */
@@ -1597,10 +1599,6 @@ main > ol > li > a > span:not([class])::before {
 
 .editor-surface .editor-fill:not([aria-disabled="true"]):focus-visible {
   outline-color: var(--color-ink);
-}
-
-.editor-surface .editor-fill:hover:not([aria-disabled="true"]):focus-visible {
-  outline-color: var(--ground);
 }
 
 /* The slot beside the pill: a layer the parent passes in (the page menu, the popover) hangs from it, right edges aligned. */
