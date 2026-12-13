@@ -152,7 +152,7 @@ export const GalleryBeside: Story = {
     await expectPlaced(canvasElement, "gallery", BESIDE, true);
     await expectPerRow(canvasElement, 3);
     // Touching the Text block at column 7, the gallery holds no text and stays flush to its columns.
-    await expectTouching(canvasElement, ".gallery", true);
+    await expectTouching(canvasElement, ".gallery");
   },
 };
 
@@ -166,27 +166,26 @@ export const GalleryNarrowed: Story = {
 
 export const BeforeAfterNarrowed: Story = narrowed("beforeAfter");
 
-// A text block that starts in the column right after the Text block keeps half a row gap on that side, and the Text block on its own
-// right side; a gallery in the same place stays flush. Under 768px nothing is padded.
-async function expectTouching(canvasElement: HTMLElement, selector: string, flush: boolean) {
-  const gap = parseFloat(getComputedStyle(canvasElement.querySelector("article")!).rowGap) / 2;
+// The Text block touches the block on its right, so it keeps a full row gap on its right side. The block on the right gets no padding,
+// text or not: its type sits flush on its seam. Under 768px nothing is padded.
+async function expectTouching(canvasElement: HTMLElement, selector: string) {
+  const gap = parseFloat(getComputedStyle(canvasElement.querySelector("article")!).rowGap);
   const text = getComputedStyle(canvasElement.querySelector(".rich-text")!);
   const other = getComputedStyle(canvasElement.querySelector(selector)!);
-  const want = WIDE() ? gap : 0;
-  await expect(parseFloat(text.paddingRight)).toBeCloseTo(want, 1);
+  await expect(parseFloat(text.paddingRight)).toBeCloseTo(WIDE() ? gap : 0, 1);
   await expect(parseFloat(text.paddingLeft)).toBe(0);
-  await expect(parseFloat(other.paddingLeft)).toBeCloseTo(flush ? 0 : want, 1);
+  await expect(parseFloat(other.paddingLeft)).toBe(0);
+  await expect(parseFloat(other.paddingRight)).toBe(0);
 }
 
-// The Text block and the quote touch at column 7, so the pair is the touching text pair; the Text block and the gallery touch there too.
+// The Text block and the quote touch at column 7, so the Text block is padded and the quote is not.
 export const QuoteBeside: Story = {
   ...beside("quote"),
   play: async ({ canvasElement }) => {
     await expectPlaced(canvasElement, "quote", BESIDE, true);
-    await expectTouching(canvasElement, ".quote", false);
+    await expectTouching(canvasElement, ".quote");
   },
 };
-
 
 // The hover outline hugs the block's own columns, the box the selected frame draws around, never the wrapper's full grid.
 // A placed block's hover is the CanvasGrid story's HoverInAPair, through the real frame and drop zone.

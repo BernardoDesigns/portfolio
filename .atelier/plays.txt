@@ -1,7 +1,7 @@
 Story plays, run by the render harness against http://localhost:6007 (Storybook cwd checked: this worktree, pid 35299).
 A play that throws makes its shot "error" in the manifest. 156 of 156 shots ok (26 stories x 2 themes x 3 breakpoints), axe serious 0, critical 0, overflow 0.
 Manifest: .atelier/renders/resize-every-block-site/manifest.json
-Revise pass 2: QuoteBeside now checks the touching text pair's padding (4b), GalleryBeside and GalleryNarrowed check images per row (3 and 2, 4a) and that a touching gallery stays flush. A first render of this pass had 2 shots error on axe ("execution context destroyed", a navigation race in the harness, sm), a rerun was clean.
+Revise pass 3: QuoteBeside now checks the ruled 4b: the Text block keeps a full row gap on its right and none on its left, the quote on its right has no padding on either side (0 under 768px for all). GalleryBeside and GalleryNarrowed still check images per row (4a) and that a touching gallery stays flush. Render of this pass: 156 of 156 ok on the first run. Two harness warnings (narrowed-gallery sm identical to default-gallery sm) are expected: under 768px every block stacks.
 
 pass blocks-casestudy--full
 pass blocks-placed--unplaced-keeps-its-columns

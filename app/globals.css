@@ -466,28 +466,14 @@ main > ol > li > a > span:not([class])::before {
   .case-study :is(article, [data-puck-dropzone]) > [data-span="12"] { grid-column-end: span 12; }
 }
 
-/* A placed block that holds text and starts in the column right after another placed block, or ends in the column before one,
-   keeps half a row gap of inner padding on that side, so its words never run into the neighbour's. Images, video, gallery and
-   before/after hold no text and stay flush. A block touches another when one's start plus its span is the other's start, and
-   the pairs cannot be told apart by arithmetic in a selector, so each touching start 2 to 12 lists the (start, span) pairs
-   that end the column before it. The first group of rules marks the touching side on any placed element, the last one pads
-   the text blocks only (on the editor canvas the placed element is the wrapper around the frame, so it asks what it holds).
-   A block alone in its row, or with a gap column beside it, gets none. Under 768px every block stacks and none gets any. */
+/* When two placed blocks touch in a row (the first one's start plus its span is the second's start) and the first holds text,
+   the first keeps a full row gap of inner padding on its right, so its words never run into the second's. The second gets none:
+   its type sits flush on its own seam. Images, video, gallery and before/after hold no text and are never padded. The pairs
+   cannot be told apart by arithmetic in a selector, so each touching start 2 to 12 lists the (start, span) pairs that end the
+   column before it, as the first block of the pair. The first group of rules marks that first block, the last one pads the text
+   blocks only (on the editor canvas the placed element is the wrapper around the frame, so it asks what it holds). A block alone
+   in its row, or with a gap column beside it, gets none. Under 768px every block stacks and none gets any. */
 @media (min-width: 768px) {
-  .case-study :is([data-start="1"][data-span="1"]) + [data-start="2"],
-  .case-study :is([data-start="1"][data-span="2"], [data-start="2"][data-span="1"]) + [data-start="3"],
-  .case-study :is([data-start="1"][data-span="3"], [data-start="2"][data-span="2"], [data-start="3"][data-span="1"]) + [data-start="4"],
-  .case-study :is([data-start="1"][data-span="4"], [data-start="2"][data-span="3"], [data-start="3"][data-span="2"], [data-start="4"][data-span="1"]) + [data-start="5"],
-  .case-study :is([data-start="1"][data-span="5"], [data-start="2"][data-span="4"], [data-start="3"][data-span="3"], [data-start="4"][data-span="2"], [data-start="5"][data-span="1"]) + [data-start="6"],
-  .case-study :is([data-start="1"][data-span="6"], [data-start="2"][data-span="5"], [data-start="3"][data-span="4"], [data-start="4"][data-span="3"], [data-start="5"][data-span="2"], [data-start="6"][data-span="1"]) + [data-start="7"],
-  .case-study :is([data-start="1"][data-span="7"], [data-start="2"][data-span="6"], [data-start="3"][data-span="5"], [data-start="4"][data-span="4"], [data-start="5"][data-span="3"], [data-start="6"][data-span="2"], [data-start="7"][data-span="1"]) + [data-start="8"],
-  .case-study :is([data-start="1"][data-span="8"], [data-start="2"][data-span="7"], [data-start="3"][data-span="6"], [data-start="4"][data-span="5"], [data-start="5"][data-span="4"], [data-start="6"][data-span="3"], [data-start="7"][data-span="2"], [data-start="8"][data-span="1"]) + [data-start="9"],
-  .case-study :is([data-start="1"][data-span="9"], [data-start="2"][data-span="8"], [data-start="3"][data-span="7"], [data-start="4"][data-span="6"], [data-start="5"][data-span="5"], [data-start="6"][data-span="4"], [data-start="7"][data-span="3"], [data-start="8"][data-span="2"], [data-start="9"][data-span="1"]) + [data-start="10"],
-  .case-study :is([data-start="1"][data-span="10"], [data-start="2"][data-span="9"], [data-start="3"][data-span="8"], [data-start="4"][data-span="7"], [data-start="5"][data-span="6"], [data-start="6"][data-span="5"], [data-start="7"][data-span="4"], [data-start="8"][data-span="3"], [data-start="9"][data-span="2"], [data-start="10"][data-span="1"]) + [data-start="11"],
-  .case-study :is([data-start="1"][data-span="11"], [data-start="2"][data-span="10"], [data-start="3"][data-span="9"], [data-start="4"][data-span="8"], [data-start="5"][data-span="7"], [data-start="6"][data-span="6"], [data-start="7"][data-span="5"], [data-start="8"][data-span="4"], [data-start="9"][data-span="3"], [data-start="10"][data-span="2"], [data-start="11"][data-span="1"]) + [data-start="12"] {
-    --touch-left: calc(var(--block-gap) / 2);
-  }
-
   .case-study :is([data-start="1"][data-span="1"]):has(+ [data-start="2"]),
   .case-study :is([data-start="1"][data-span="2"], [data-start="2"][data-span="1"]):has(+ [data-start="3"]),
   .case-study :is([data-start="1"][data-span="3"], [data-start="2"][data-span="2"], [data-start="3"][data-span="1"]):has(+ [data-start="4"]),
@@ -499,11 +485,11 @@ main > ol > li > a > span:not([class])::before {
   .case-study :is([data-start="1"][data-span="9"], [data-start="2"][data-span="8"], [data-start="3"][data-span="7"], [data-start="4"][data-span="6"], [data-start="5"][data-span="5"], [data-start="6"][data-span="4"], [data-start="7"][data-span="3"], [data-start="8"][data-span="2"], [data-start="9"][data-span="1"]):has(+ [data-start="10"]),
   .case-study :is([data-start="1"][data-span="10"], [data-start="2"][data-span="9"], [data-start="3"][data-span="8"], [data-start="4"][data-span="7"], [data-start="5"][data-span="6"], [data-start="6"][data-span="5"], [data-start="7"][data-span="4"], [data-start="8"][data-span="3"], [data-start="9"][data-span="2"], [data-start="10"][data-span="1"]):has(+ [data-start="11"]),
   .case-study :is([data-start="1"][data-span="11"], [data-start="2"][data-span="10"], [data-start="3"][data-span="9"], [data-start="4"][data-span="8"], [data-start="5"][data-span="7"], [data-start="6"][data-span="6"], [data-start="7"][data-span="5"], [data-start="8"][data-span="4"], [data-start="9"][data-span="3"], [data-start="10"][data-span="2"], [data-start="11"][data-span="1"]):has(+ [data-start="12"]) {
-    --touch-right: calc(var(--block-gap) / 2);
+    --touch-right: var(--block-gap);
   }
 
   .case-study :is(article, [data-puck-dropzone]) > :is(.rich-text, .section-heading, .quote, .metrics, :has(> .editor-block > :is(.rich-text, .section-heading, .quote, .metrics)))[data-start] {
-    padding-inline: var(--touch-left, 0) var(--touch-right, 0);
+    padding-right: var(--touch-right, 0);
   }
 }
 
@@ -833,8 +819,7 @@ main > ol > li > a > span:not([class])::before {
 
   .case-study .gallery[data-per-row="2"] li:nth-child(2n),
   .case-study .gallery[data-per-row="3"] li:nth-child(3n),
-  .case-study .gallery[data-per-row="4"] li:nth-child(4n),
-  .case-study .gallery[data-per-row] li:last-child {
+  .case-study .gallery[data-per-row="4"] li:nth-child(4n) {
     padding-right: 0;
   }
 }

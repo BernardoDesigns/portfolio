@@ -149,20 +149,21 @@ describe("page frame", () => {
     expect([perRow(12, 3), perRow(12, 2), perRow(12, 1)]).toEqual(["3", "2", "1"]);
     // The stylesheet sets the columns and the edges from the attribute, from 768px, over the class rules.
     for (const n of [1, 2, 3, 4]) expect(section).toContain(`.case-study .gallery[data-per-row="${n}"] { --gallery-cols: ${n}; }`);
-    expect(section).toContain(".case-study .gallery[data-per-row] li:last-child {");
+    // Every image in a placed gallery keeps the width of its column-mates: the short last row's last image gets no extra width.
+    expect(section).not.toContain(".case-study .gallery[data-per-row] li:last-child");
   });
 
-  it("pads only text blocks, and only on the side that touches another placed block, from 768px", () => {
-    const rule = squash(section.match(/@media \(min-width: 768px\) {\n  \.case-study :is\(\[data-start="1"\]\[data-span="1"\]\)[\s\S]*?\n}\n/)?.[0] ?? "");
-    // One touching start per column 2 to 12, each listing the pairs that end the column before it (66 in all), for each side.
-    expect(rule.match(/\) \+ \[data-start="\d+"\]/g)).toHaveLength(11);
+  it("pads only a text block, only on its right, only when another placed block follows it in its row, from 768px", () => {
+    const rule = squash(section.match(/@media \(min-width: 768px\) {\n  \.case-study :is\(\[data-start="1"\]\[data-span="1"\]\):has[\s\S]*?\n}\n/)?.[0] ?? "");
+    // One touching start per column 2 to 12, each listing the pairs that end the column before it (66 in all), on the first block of the pair only.
     expect(rule.match(/:has\(\+ \[data-start="\d+"\]\)/g)).toHaveLength(11);
-    expect(rule.match(/\[data-start="\d+"\]\[data-span="\d+"\]/g)).toHaveLength(132);
-    expect(rule).toContain('[data-start="5"][data-span="3"], [data-start="6"][data-span="2"], [data-start="7"][data-span="1"]) + [data-start="8"]');
-    expect(rule).toContain("--touch-left: calc(var(--block-gap) / 2);");
-    expect(rule).toContain("--touch-right: calc(var(--block-gap) / 2);");
+    expect(rule).not.toMatch(/\) \+ \[data-start/);
+    expect(rule).not.toContain("--touch-left");
+    expect(rule.match(/\[data-start="\d+"\]\[data-span="\d+"\]/g)).toHaveLength(66);
+    expect(rule).toContain('[data-start="5"][data-span="3"], [data-start="6"][data-span="2"], [data-start="7"][data-span="1"]):has(+ [data-start="8"])');
+    expect(rule).toContain("--touch-right: var(--block-gap);");
     // Only the four text blocks are padded, the placed element or the editor's wrapper that holds one: never images, video, gallery or before/after.
-    const pad = rule.match(/> :is\(([^{]*)\)\[data-start\] {\s*padding-inline: var\(--touch-left, 0\) var\(--touch-right, 0\);/)?.[1] ?? "";
+    const pad = rule.match(/> :is\(([^{]*)\)\[data-start\] {\s*padding-right: var\(--touch-right, 0\);/)?.[1] ?? "";
     expect(pad).toContain(".rich-text, .section-heading, .quote, .metrics");
     expect(pad).not.toMatch(/gallery|block-image|video|before-after/);
   });
