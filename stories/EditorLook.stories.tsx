@@ -90,7 +90,7 @@ const look = (args: Story["args"]): Story => ({
 });
 
 const text: Story["args"] = { mode: "text", marks: ALL_MARKS, activeMarks: ["h2", "bold", "italic"] };
-const image: Story["args"] = { mode: "image", size: "wide" };
+const image: Story["args"] = { mode: "image" };
 const block: Story["args"] = { mode: "block" };
 const page: Story["args"] = { mode: "page", device: "tablet", canUndo: true, status: "unpublished" };
 

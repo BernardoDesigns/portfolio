@@ -281,7 +281,7 @@ export const TextModeHeadingBlock: Story = {
 // The widest bar: no label wraps, and from 768 up the controls fit with nothing to scroll.
 // Under 768 they scroll sideways and Done stays at the right end.
 export const ImageMode: Story = {
-  args: { mode: "image", size: "wide" },
+  args: { mode: "image" },
   play: async ({ canvas, canvasElement }) => {
     const bar = canvasElement.querySelector<HTMLElement>(".editor-bar")!;
     for (const button of canvas.getAllByRole("button")) expect(button.getBoundingClientRect().height).toBeLessThan(60);
@@ -293,7 +293,7 @@ export const ImageMode: Story = {
       // Nothing is drawn under Done: the strip ends where the pinned end begins.
       await expect(canvasElement.querySelector(".editor-scroll")!.getBoundingClientRect().right).toBeLessThanOrEqual(done.left + 1);
     }
-    // The old bar's image tools hold no size control either: the corner points size an image. `size` is accepted and ignored.
+    // The old bar's image tools hold no size control either: the corner points size an image.
     for (const name of ["Inline", "Wide", "Full"]) await expect(canvas.queryByRole("button", { name })).toBeNull();
     await expectWholeControls(canvasElement);
   },

@@ -141,7 +141,6 @@ function Demo({ layout = "page", start = null, layer: firstLayer = null, status:
         onAction={act}
         marks={ALL_MARKS}
         activeMarks={bold ? [...on, "bold"] : on}
-        size="wide"
         canMoveUp={disabled ? !disabled.includes("up") : true}
         disabled={disabled}
         settingsOpen={layer === "settings"}
@@ -232,7 +231,7 @@ export const ImageMenuUnder: Story = {
   args: { layout: "high", start: "image" },
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("group", { name: "Image tools" })).toBeVisible();
-    // The corner points are the one way to size an image: no Inline, Wide or Full, though the story still passes `size`.
+    // The corner points are the one way to size an image: no Inline, Wide or Full.
     for (const name of ["Inline", "Wide", "Full"]) await expect(canvas.queryByRole("button", { name })).toBeNull();
     const names = within(menuOf(canvasElement)).getAllByRole("button").map((button) => button.getAttribute("aria-label") ?? button.textContent);
     await expect(names).toEqual(["Replace image", "Alt text", "Caption", "Move up", "Move down", "Duplicate", "Delete"]);

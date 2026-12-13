@@ -51,7 +51,7 @@ Promises:
 
 ## Data to cover
 
-- Longest realistic string: the strip's label, "Columns 10 to 12 of 12" at most, in a 2-column strip.
+- Longest realistic string: the strip's label, "Columns 11 to 12" at most, in a 2-column strip.
 - Fixture source: `stories/fixtures.ts`.
 
 ## Motion to cover
