@@ -111,6 +111,13 @@ export const manyMetrics: BlockProps<"Metrics">["items"] = [
   ...Array.from({ length: 6 }, (_, i) => ({ value: `${(i + 2) * 7}%`, label: `Sample measure ${i + 3}` })),
 ];
 
+/** The header's metrics: Casetext's real three, from artboard 26. The first has the longest label there is (stress.label). */
+export const headerMetrics = [
+  { value: "3.18x", label: "More efficient research, a 213% productivity increase" },
+  { value: "90K+", label: "New users, as trust in the platform grew across the industry" },
+  { value: "$650M", label: "Acquisition by Thomson Reuters in 2023" },
+];
+
 /** The ten block types of the schema (lib/content/schema.ts), named as the picker lists them. */
 export const blockTypes = ["Section heading", "Text", "Image", "Gallery", "Video", "Before / after", "Divider", "Quote", "Metrics", "Spacer"];
 

@@ -81,16 +81,17 @@ describe("page frame", () => {
     // Only a block's root: the editor's own markup has a .rich-text inside the block's, which must not step in again.
     const root = ":is(article, .editor-block) > ";
     expect(from700).toContain(
-      `${root}:is(.rich-text, .section-heading, .block-image-inline), .case-header > :not(h1, img) { margin-inline: var(--col) calc(var(--col) * 3); }`,
+      `${root}:is(.rich-text, .section-heading, .block-image-inline), .case-header > :not(img, dl) { margin-inline: var(--col) calc(var(--col) * 3); }`,
     );
-    // The wall keeps all 12 columns and its title type keeps 2 to 9.
-    expect(from700).toContain(".case-header h1 { padding-inline: var(--col) calc(var(--col) * 3); }");
+    // The eyebrow, headline and summary keep 2 to 9. The cover and the metrics keep to themselves.
+    expect(from700).not.toContain(".case-header h1");
     expect(from700).toContain(`${root}.quote { margin-inline: calc(var(--col) * 2) calc(var(--col) * 3); }`);
     expect(from700).toContain(`${root}.block-image-wide { margin-right: calc(var(--col) * 2); }`);
     expect(from700.match(/margin-(?:left|right|inline)/g)).toHaveLength(3);
     // No block is moved off the first column anywhere else, so under 700px all of them span 1 to 12.
     const elsewhere = squash(section).replace(from700, "").replace(/\.editor-[^{]*{[^}]*}/g, "");
-    expect(elsewhere.match(/margin-(?:left|right|inline):[^;]*;/g)).toEqual(["margin-inline: 0;"]);
+    // The one other is the header cover's bleed to both window edges.
+    expect(elsewhere.match(/margin-(?:left|right|inline):[^;]*;/g)).toEqual(["margin-inline: 0;", "margin-inline: calc(50% - 50vw);"]);
   });
 
   it("places a block that carries data-start and data-span on its own columns from 768px, and fills them", () => {
@@ -388,7 +389,8 @@ describe("reading text and headings", () => {
     expect(section).not.toMatch(/top: calc\(var\(--type-reading\)/);
     // Every slab heading is 0.9, in SlabHeading and in text.
     expect(rule(`${text} :is(h2, h3)`)).toMatch(/line-height: var\(--leading-statement\);/);
-    expect(rule(".case-header h1::selection")).toMatch(/background: var\(--ground\); color: var\(--fg\);/);
+    // The wall is gone, so selected title text looks as it does everywhere else.
+    expect(css).not.toContain(".case-header h1::selection");
     expect(rule(`${text} code`)).toMatch(/font-family: var\(--font-mono\); font-size: max\(0\.9em, var\(--type-body-min\)\);/);
   });
 
@@ -419,11 +421,36 @@ describe("reading text and headings", () => {
     expect(rule(".slab-heading-section")).toMatch(/--slab-heading-size: var\(--type-section\);/);
   });
 
-  it("sets the header wall in the index row's size and the details in 3 columns from 600px", () => {
-    expect(rule(".case-header h1")).toMatch(/background: var\(--fg\); color: var\(--ground\); font-family: var\(--font-display\); font-size: var\(--type-index\); line-height: var\(--leading-row\);/);
-    expect(section).toMatch(/@media \(min-width: 600px\) {\s*\.case-header dl {\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
-    expect(rule(".case-header dt")).toMatch(/font-weight: 400;/);
-    expect(rule(".case-header dd")).toMatch(/font-weight: 700;/);
+  it("sets the headline straight on the ground, in Anton at --type-headline on the statement leading, with no fill", () => {
+    expect(css).toMatch(/--type-headline: clamp\(64px, 11\.7vw, 150px\);/);
+    const h1 = rule(".case-header h1");
+    expect(h1).toMatch(/font-family: var\(--font-display\); font-size: var\(--type-headline\); line-height: var\(--leading-statement\); text-transform: uppercase; overflow-wrap: anywhere;/);
+    expect(h1).not.toMatch(/background|color:|padding/);
+  });
+
+  it("sets the eyebrow in mono at 0.06em, and the cover to the window edges with its own aspect ratio", () => {
+    expect(rule(".case-eyebrow")).toMatch(/font-family: var\(--font-mono\); font-size: var\(--mono-size\); letter-spacing: 0\.06em; text-transform: uppercase;/);
+    expect(rule(".case-header > img")).toMatch(/width: 100vw; max-width: none; height: auto; margin-inline: calc\(50% - 50vw\);/);
+  });
+
+  it("hangs the metrics under one 6px rule in --fg, 3 up from 768px, and gives no item a rule of its own", () => {
+    expect(rule(".case-header > dl")).toMatch(/border-top: var\(--rule-slab\) solid var\(--fg\);/);
+    expect(section).toMatch(/@media \(min-width: 768px\) {\s*\.case-header > dl {\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
+    expect(rule(".case-header > dl > div")).not.toMatch(/border/);
+    expect(rule(".case-header > dl dd")).toMatch(/order: -1; font-family: var\(--font-display\); font-size: var\(--type-index\); line-height: var\(--leading-row\); text-transform: uppercase;/);
+    expect(rule(".case-header > dl dt")).toMatch(/font-family: var\(--font-mono\); font-size: var\(--mono-size\); letter-spacing: 0\.04em; text-transform: uppercase;/);
+  });
+
+  it("draws the header in order, with up to 3 metrics under the cover and nothing for none", () => {
+    const base = { title: "T", client: "C", role: "R", year: 2016, summary: null, cover: { src: "/c.png", alt: "", width: 1910, height: 1064 } };
+    const html = render(createElement(CaseStudyHeader, { ...base, metrics: [1, 2, 3, 4].map((n) => ({ value: `v${n}`, label: `l${n}` })) }));
+    expect(html.indexOf("case-eyebrow")).toBeLessThan(html.indexOf("<h1>"));
+    expect(html.indexOf("<h1>")).toBeLessThan(html.indexOf("<img"));
+    expect(html.indexOf("<img")).toBeLessThan(html.indexOf("<dl>"));
+    expect(html.match(/<dt>/g)).toHaveLength(3);
+    expect(html).toContain("<dt>l1</dt><dd>v1</dd>");
+    expect(html).toContain('<span aria-hidden="true">·</span>');
+    for (const metrics of [undefined, []]) expect(render(createElement(CaseStudyHeader, { ...base, metrics }))).not.toContain("<dl");
   });
 });
 

@@ -74,7 +74,8 @@ export function expectImagesOnSeams(main: HTMLElement) {
   };
   const near = (value: number, target: number) => Math.abs(value - target) <= TOLERANCE;
 
-  const loose = [...main.querySelectorAll(".block-image img, .case-header > img")];
+  // The header's cover is the one image that leaves the seams, on purpose, so it is not checked here.
+  const loose = [...main.querySelectorAll(".block-image img")];
   expect(loose.length + main.querySelectorAll(".gallery img").length).toBeGreaterThan(0);
   for (const img of loose) {
     const { left: l, right: r } = img.getBoundingClientRect();

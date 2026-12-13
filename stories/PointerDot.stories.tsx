@@ -101,13 +101,13 @@ export const Hover: Story = {
   },
 };
 
-// On the Ink header wall the outline is Poured grey and drawn on the wall's outermost pixel, clear of the type.
+// On the header's title, which has no wall under it, the outline is the same as anywhere else: Ink, 4px outside the edge.
 export const HoverOnTheHeaderWall: Story = {
   render: (args) => <Scene point={args.point} over="wall" />,
   play: async ({ canvasElement }) => {
-    const wall = canvasElement.querySelector("h1")!;
-    const style = getComputedStyle(wall);
-    await expect([style.outlineStyle, style.outlineWidth, style.outlineOffset]).toEqual(["dashed", "1px", "-1px"]);
+    const title = canvasElement.querySelector("h1")!;
+    const style = getComputedStyle(title);
+    await expect([style.outlineStyle, style.outlineWidth, style.outlineOffset]).toEqual(["dashed", "1px", "4px"]);
     await expect(style.outlineColor).toBe(style.color);
   },
 };

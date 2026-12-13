@@ -39,6 +39,8 @@
   --type-mono-max: 16px;
   /* The index row's number and title, from docs/directions-round-1.html. */
   --type-index: clamp(36px, 6vw, 96px);
+  /* The case study headline: about 150px at 1280, 64px at 375. */
+  --type-headline: clamp(64px, 11.7vw, 150px);
   /* Case study blocks: a section title, running text and a quote's text. */
   --type-section: clamp(36px, 5vw, 64px);
   --type-reading: clamp(16px, 0.5vw + 14px, 22px);
@@ -407,18 +409,14 @@ main > ol > li > a > span:not([class])::before {
   min-width: 0;
 }
 
-/* From 700px type keeps columns 2 to 9: the title type on the wall, client, role and year, reading text, section
-   titles and inline images. A quote keeps 3 to 9 and a wide image 1 to 10. Everything else, and everything under
-   700px, spans 1 to 12. Only a block's root is moved, the child of the article or of the editor's frame: Puck's own
+/* From 700px type keeps columns 2 to 9: the header's eyebrow, headline and summary, reading text, section titles and
+   inline images. A quote keeps 3 to 9 and a wide image 1 to 10. Everything else, and everything under 700px, spans
+   1 to 12. Only a block's root is moved, the child of the article or of the editor's frame: Puck's own
    editor markup has a .rich-text inside ours, and a class alone would step that one in a second time. */
 @media (min-width: 700px) {
   :is(article, .editor-block) > :is(.rich-text, .section-heading, .block-image-inline),
-  .case-header > :not(h1, img) {
+  .case-header > :not(img, dl) {
     margin-inline: var(--col) calc(var(--col) * 3);
-  }
-
-  .case-header h1 {
-    padding-inline: var(--col) calc(var(--col) * 3);
   }
 
   :is(article, .editor-block) > .quote {
@@ -495,18 +493,61 @@ main > ol > li > a > span:not([class])::before {
   }
 }
 
-/* Header: the wall is the title, in the index row's size, so the later lift has nothing to resize. */
+/* Header: an eyebrow, the headline set on the ground, the summary, the cover and the metrics. No fill anywhere, so the
+   two colors trade in dark with no rule of their own. From 700px the eyebrow, headline and summary keep columns 2 to 9
+   (above). */
 .case-header {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
 }
 
+.case-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--mono-size);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+}
+
 .case-header h1 {
-  /* Block only: from 700px the columns rule above sets the sides, so the type starts on the second seam. */
-  padding-block: 0.25rem 0.5rem;
-  background: var(--fg);
-  color: var(--ground);
+  font-family: var(--font-display);
+  font-size: var(--type-headline);
+  line-height: var(--leading-statement);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+/* The cover is the one image that leaves the seams: it runs to both window edges. The header sits centered in the window, so
+   half its width less half the window is the room to each side. 100vw counts a scrollbar, so the page clips its overflow. */
+.case-header > img {
+  width: 100vw;
+  max-width: none;
+  height: auto;
+  margin-inline: calc(50% - 50vw);
+}
+
+body:has(.case-study) {
+  overflow-x: clip;
+}
+
+/* The metrics hang under one 6px rule across the 12 columns: no rule or divider on an item. 3 up in thirds from 768px,
+   stacked with plain space between them under it. */
+.case-header > dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.375rem;
+  padding-top: 1rem;
+  border-top: var(--rule-slab) solid var(--fg);
+}
+
+.case-header > dl > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.case-header > dl dd {
+  order: -1;
   font-family: var(--font-display);
   font-size: var(--type-index);
   line-height: var(--leading-row);
@@ -514,37 +555,19 @@ main > ol > li > a > span:not([class])::before {
   overflow-wrap: anywhere;
 }
 
-.case-header dl {
+.case-header > dl dt {
+  margin-top: 0.5rem;
   font-family: var(--font-mono);
   font-size: var(--mono-size);
-}
-
-.case-header dt {
-  font-weight: 400;
-}
-
-.case-header dd {
-  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 
-/* Selected title text trades back, since the wall already has the two colors traded. */
-.case-header h1::selection {
-  background: var(--ground);
-  color: var(--fg);
-}
-
-.case-header > img {
-  width: 100%;
-  height: auto;
-}
-
-@media (min-width: 600px) {
-  .case-header dl {
-    display: grid;
+@media (min-width: 768px) {
+  .case-header > dl {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: auto auto;
-    grid-auto-flow: column;
+    column-gap: 1.5rem;
   }
 }
 
@@ -2553,16 +2576,11 @@ main > ol > li > a > span:not([class])::before {
   }
 }
 
-/* What a click would grab wears a dashed 1px Ink outline. On the Ink header wall it is Poured grey and drawn on the
-   wall's outermost pixel, inside it, where it shows and stays clear of the type. Off the wall it stands 4px outside. */
+/* What a click would grab wears a dashed 1px Ink outline, 4px outside its edge. The header's title is no different: there
+   is no wall under it. */
 [data-edit-canvas] [data-edit-hover] {
   outline: var(--rule-divider) dashed var(--hover-edge, var(--fg));
   outline-offset: var(--hover-inset, 4px);
-}
-
-[data-edit-canvas] .case-header h1[data-edit-hover] {
-  --hover-edge: var(--ground);
-  --hover-inset: calc(var(--rule-divider) * -1);
 }
 
 /* A block's wrapper spans the grid, and the block keeps its own columns inside it (a heading's 2 to 9, a quote's 3 to 9), so the

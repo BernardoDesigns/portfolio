@@ -222,13 +222,12 @@ describe("the stylesheet", () => {
     expect(css.match(/\/\* ==== Pointer dot ====/g)).toHaveLength(1);
   });
 
-  it("outlines what a click would grab with a dashed 1px Ink line, Poured grey and inside the edge on the header wall", () => {
+  it("outlines what a click would grab with a dashed 1px Ink line, 4px outside its edge, the header's title included", () => {
     const hover = rule("[data-edit-canvas] [data-edit-hover]");
     expect(hover).toMatch(/outline: var\(--rule-divider\) dashed var\(--hover-edge, var\(--fg\)\);/);
     expect(hover).toMatch(/outline-offset: var\(--hover-inset, 4px\);/);
-    const wall = rule("[data-edit-canvas] .case-header h1[data-edit-hover]");
-    expect(wall).toMatch(/--hover-edge: var\(--ground\);/);
-    expect(wall).toMatch(/--hover-inset: calc\(var\(--rule-divider\) \* -1\);/);
+    // There is no wall under the title, so it draws the outline like any other element.
+    expect(plain).not.toContain(".case-header h1[data-edit-hover]");
     // Two outline shorthands: the rule above, and the one that draws it on a block's own box (below), so the kit test's allow-list holds two entries.
     expect(plain.match(/(?<![-\w])outline\s*:/g)).toHaveLength(2);
   });
