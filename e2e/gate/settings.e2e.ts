@@ -87,6 +87,19 @@ test("study settings from Page > Settings and the header's frame: saved, reloade
   await bar(page).getByRole("button", { name: "Settings" }).click();
   await expect(popover(page)).toBeVisible();
   await expect(field(page, "Hover line")).toHaveValue("");
+  // Least room: in a short window the popover takes the room it has and scrolls inside it, never past the window, so
+  // its last field can still be reached.
+  await page.setViewportSize({ width: 1280, height: 420 });
+  await expect
+    .poll(async () => {
+      const box = await popover(page).boundingBox();
+      return !!box && box.y >= 0 && box.y + box.height <= 420;
+    })
+    .toBe(true);
+  expect(await popover(page).evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+  await field(page, "Hover line").scrollIntoViewIfNeeded();
+  await expect(field(page, "Hover line")).toBeInViewport();
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.keyboard.press("Escape");
   await expect(popover(page)).toHaveCount(0);
   await expect(bar(page)).toHaveAttribute("aria-label", "Block tools");

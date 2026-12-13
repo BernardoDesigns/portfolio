@@ -1628,9 +1628,13 @@ main > ol > li > a > span:not([class])::before {
   right: auto;
   left: 0;
   max-width: var(--room, calc(100vw - 16px));
+  /* The room it has (--room-y, set by PointerMenu): a taller layer scrolls inside itself, never past the window. */
+  max-height: var(--room-y, calc(100vh - 16px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-.editor-pointer[data-side="over"] > .editor-layer {
+.editor-pointer[data-layer="over"] > .editor-layer {
   top: auto;
   bottom: calc(100% + 8px);
 }

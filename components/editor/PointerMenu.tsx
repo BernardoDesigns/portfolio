@@ -42,6 +42,9 @@ export type PointerMenuProps = Omit<ElementToolsProps, "mode" | "onAction"> & {
 // The gap between the menu and its element, and the room it keeps from the window's edge.
 const GAP = 8;
 const EDGE = 8;
+// A layer hangs 8px off the menu. With this much room on the menu's far side from the element, it stays there.
+const LAYER_GAP = 8;
+const LAYER_ROOM = 360;
 // The room the page tools leave at the window's edge: the chip's own distance from it.
 const PARK = 16;
 
@@ -80,8 +83,16 @@ export function PointerMenu({ mode, anchor, onOutside, onAction, settingsOpen = 
       const below = fits(under) || (!fits(over) && bottom - under >= last.top - GAP);
       box.style.left = `${left}px`;
       box.style.setProperty("--room", `${right - left - EDGE}px`);
-      box.style.top = `${below ? under : over}px`;
+      const top = below ? under : over;
+      box.style.top = `${top}px`;
       box.dataset.side = below ? "under" : "over";
+      // A layer hung from the menu gets the room it has and scrolls inside it, never past the window: on the menu's far
+      // side from the element when it has LAYER_ROOM there, else on whichever side of the menu has more.
+      const [roomUnder, roomOver] = [bottom - EDGE - (top + height + LAYER_GAP), top - LAYER_GAP - EDGE];
+      const [away, toward] = below ? [roomUnder, roomOver] : [roomOver, roomUnder];
+      const layerUnder = away >= LAYER_ROOM || away >= toward ? below : !below;
+      box.dataset.layer = layerUnder ? "under" : "over";
+      box.style.setProperty("--room-y", `${Math.max(0, layerUnder ? roomUnder : roomOver)}px`);
     };
     place();
     const watch = new ResizeObserver(place);
