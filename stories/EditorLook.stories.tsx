@@ -6,8 +6,9 @@ import { PageMenu } from "@/components/editor/PageMenu";
 import { StatusChip, type ElementMode } from "@/components/editor/PointerMenu";
 import { SettingsPopover } from "@/components/editor/SettingsPopover";
 import { SignInDialog } from "@/components/editor/SignInDialog";
-import type { Device, Mark, SaveStatus } from "@/components/editor/types";
+import type { BarAction, Device, Mark, SaveStatus } from "@/components/editor/types";
 import { blockTypes } from "./fixtures";
+import { expectFocusRing } from "./focus-ring";
 import { Seam } from "./seam";
 import { Selected } from "./selected";
 
@@ -23,6 +24,7 @@ type LookProps = {
   mode: "page" | ElementMode;
   marks?: Mark[];
   activeMarks?: Mark[];
+  disabled?: BarAction[];
   device?: Device;
   canUndo?: boolean;
   status?: SaveStatus;
@@ -148,6 +150,117 @@ export const StripScrolled: Story = {
     strip.scrollLeft = strip.scrollWidth;
     await waitFor(() => expect(canvasElement.querySelector<HTMLElement>(".editor-bar")!.dataset.more).not.toBe("right"));
     await expectInsidePill(canvasElement);
+  },
+};
+
+// The strip rests by CSS snap, shows each control whole or not at all, and hints at more with a chevron cell that sits flush
+// against the pinned end (when the pill has one). The scroll here stands in for a thumb; the component writes none.
+async function expectWholeControls(canvasElement: HTMLElement) {
+  const find = (selector: string) => canvasElement.querySelector<HTMLElement>(selector)!;
+  const [strip, bar, cell] = [".editor-scroll", ".editor-bar", ".editor-more"].map(find);
+  const pinned = canvasElement.querySelector<HTMLElement>(".editor-pinned");
+  const chevron = () => getComputedStyle(cell.querySelector("svg")!).display !== "none";
+  const check = () => {
+    const box = strip.getBoundingClientRect();
+    for (const control of strip.querySelectorAll(".editor-btn")) {
+      const { left, right } = control.getBoundingClientRect();
+      const whole = left >= box.left - 1 && right <= box.right + 1;
+      const label = control.getAttribute("aria-label") ?? control.textContent;
+      expect(whole || right <= box.left + 1 || left >= box.right - 1, `${label} ${left}-${right} in strip ${box.left}-${box.right} (${bar.dataset.more})`).toBe(true);
+    }
+  };
+  // The strip, the cell and the pinned end meet with no bare fill between them, and the cell holds the glyph only where it fits.
+  const flush = () => {
+    expect(Math.abs(strip.getBoundingClientRect().right - cell.getBoundingClientRect().left)).toBeLessThanOrEqual(1);
+    if (pinned) expect(Math.abs(cell.getBoundingClientRect().right - pinned.getBoundingClientRect().left)).toBeLessThanOrEqual(1);
+    if (chevron()) expect(cell.getBoundingClientRect().width).toBeGreaterThanOrEqual(24);
+    else expect(cell.getBoundingClientRect().width).toBeLessThan(32);
+  };
+  await waitFor(() => expect(bar.dataset.more).toBeDefined());
+  await waitFor(check);
+  await expect(getComputedStyle(strip).scrollSnapType).toContain("mandatory");
+  if (bar.dataset.more === "none") {
+    await expect(chevron()).toBe(false);
+    return;
+  }
+  await waitFor(() => expect(bar.dataset.more).toBe("right"));
+  await expect(chevron()).toBe(true);
+  flush();
+  strip.scrollLeft = strip.scrollWidth;
+  await waitFor(() => expect(bar.dataset.more).toBe("left"), { timeout: 2000 });
+  await waitFor(check);
+  expect([...strip.querySelectorAll(".editor-btn")].some((c) => Math.abs(c.getBoundingClientRect().left - strip.getBoundingClientRect().left) <= 1)).toBe(true);
+  flush();
+  strip.scrollLeft = 0;
+  await waitFor(() => expect(bar.dataset.more).toBe("right"), { timeout: 2000 });
+  await waitFor(check);
+  // Focus on a control that is out of view brings it in whole, by the browser's focus scroll and the snap.
+  const controls = [...strip.querySelectorAll<HTMLElement>(".editor-btn")];
+  const end = controls[controls.length - 1];
+  end.focus();
+  await waitFor(() => {
+    const [box, last] = [strip.getBoundingClientRect(), end.getBoundingClientRect()];
+    expect(last.left).toBeGreaterThanOrEqual(box.left - 1);
+    expect(last.right).toBeLessThanOrEqual(box.right + 1);
+  }, { timeout: 2000 });
+  await waitFor(check);
+  end.blur();
+  strip.scrollLeft = 0;
+  await waitFor(() => expect(bar.dataset.more).toBe("right"), { timeout: 2000 });
+  await waitFor(check);
+}
+
+// The widest page tools: Not saved with Try again beside Publish, every control live. Wide, each control sits whole with
+// nothing to scroll; at phone width the strip scrolls, the chevron cell sits flush, and the pinned end keeps room for a control.
+export const WholeControls: Story = {
+  args: { mode: "page", status: "error", device: "desktop", canUndo: true },
+  play: async ({ canvasElement }) => {
+    await expectWholeControls(canvasElement);
+    const strip = canvasElement.querySelector<HTMLElement>(".editor-scroll")!;
+    await waitFor(() => expect(strip.getBoundingClientRect().width).toBeGreaterThanOrEqual(44));
+    const bar = canvasElement.querySelector(".editor-bar")!.getBoundingClientRect();
+    await expect(bar.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
+    for (const part of canvasElement.querySelectorAll(".editor-pinned .editor-btn")) {
+      await expect(part.scrollWidth).toBeLessThanOrEqual(part.clientWidth + 1);
+      await expect(part.getBoundingClientRect().right).toBeLessThanOrEqual(bar.right + 1);
+    }
+  },
+};
+
+// The widest element tools, whole in the strip too.
+export const WholeControlsImage: Story = {
+  args: image,
+  play: ({ canvasElement }) => expectWholeControls(canvasElement),
+};
+
+// Tab reaches the first control, ringed in --ground inside it. Publish is a Poured grey fill, so its ring is --fg.
+export const PublishFocus: Story = {
+  args: { mode: "page", status: "unpublished" },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const publish = canvas.getByRole("button", { name: "Publish" });
+    const first = canvasElement.querySelector<HTMLElement>(".editor-track .editor-btn")!;
+    await userEvent.tab();
+    for (let i = 0; i < 12 && document.activeElement !== first; i++) await userEvent.tab();
+    await expect(first).toHaveFocus();
+    expectFocusRing(first, undefined, "--ground");
+    for (let i = 0; i < 12 && document.activeElement !== publish; i++) await userEvent.tab();
+    await expect(publish).toHaveFocus();
+    expectFocusRing(publish, undefined, "--fg");
+  },
+};
+
+// A control disabled by its prop fades its label, not its box, so a focus ring on it keeps full strength; it fires nothing.
+export const DisabledFadesLabel: Story = {
+  args: { mode: "block", disabled: ["up"] },
+  play: async ({ canvas, userEvent }) => {
+    const up = canvas.getByRole("button", { name: "Move up" });
+    const down = canvas.getByRole("button", { name: "Move down" });
+    await expect(up).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(up);
+    await expect(onAction).not.toHaveBeenCalledWith("up");
+    await expect(down).not.toHaveAttribute("aria-disabled");
+    await expect(getComputedStyle(up).opacity).toBe("1");
+    await expect(getComputedStyle(up).color).not.toBe(getComputedStyle(down).color);
   },
 };
 

@@ -76,3 +76,17 @@
 - Kind: unspecified
 - Where: .atelier/plays.txt, .atelier/render-plan.json
 - Verdict:
+
+## A12
+- Choice: Rehosted the old bar's Pill plays as four EditorLook stories: WholeControls (page tools, widest status; expectWholeControls plus the pinned end fitting inside the bar and no label overflowing), WholeControlsImage (same walk on the element tools; the chevron-flush check skips the pinned end when the pill has none), PublishFocus (first control ringed in --ground, Publish in --fg) and DisabledFadesLabel (label fades, box stays at opacity 1, no action fires). Dropped as bar-only: Done, ModeMorph, the fixed-top bar placement and the bar shadow stories.
+- Why: Critic pass 1, minor finding on stories/FloatingBar.stories.tsx:30.
+- Kind: unspecified
+- Where: stories/EditorLook.stories.tsx
+- Verdict:
+
+## A13
+- Choice: SettingsPopover LongestString now takes its title from `stress.title` (71 characters, asserted in the play) instead of `sampleHeader.title`, so the longest-string-settings render covers the Data to cover string. Removed three stale "bar" phrases in app/globals.css comments; the `.editor-bar` class and the rest of the "bar" wording stay, since the pill's class is still that name.
+- Why: SPEC Data to cover, and the Critic's optional cleanup.
+- Kind: unspecified
+- Where: stories/SettingsPopover.stories.tsx, app/globals.css
+- Verdict:

@@ -1596,7 +1596,7 @@ main > ol > li > a > span:not([class])::before {
   outline-color: var(--ground);
 }
 
-/* The slot under the bar: a layer the parent passes in (the page menu) hangs under it, right edges aligned. */
+/* The slot beside the pill: a layer the parent passes in (the page menu, the popover) hangs from it, right edges aligned. */
 .editor-layer {
   position: absolute;
   top: calc(100% + 8px);
@@ -2159,7 +2159,7 @@ main > ol > li > a > span:not([class])::before {
   border-width: 0 0 var(--rule-divider);
 }
 
-/* The popover hangs under the bar in the bar's slot, with its title above its fields. */
+/* The popover hangs under the pointer menu, in its slot, with its title above its fields. */
 .editor-popover {
   display: grid;
   gap: 0.5rem;
@@ -2595,7 +2595,7 @@ main > ol > li > a > span:not([class])::before {
 }
 
 /* The dot is the cursor over the canvas. It is not over an open field (a field with focus that takes text), over the
-   bar's menus and layers, the block frame's handle and points, and the add line's "+", which keep their own. */
+   the editor's menus and layers, the block frame's handle and points, and the add line's "+", which keep their own. */
 @media (hover: hover) and (pointer: fine) {
   [data-edit-canvas],
   [data-edit-canvas] :not(

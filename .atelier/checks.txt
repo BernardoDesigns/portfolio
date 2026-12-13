@@ -1,4 +1,7 @@
-npm run typecheck (tsc --noEmit): pass, 0 errors (revise pass 3)
-npm run lint (eslint, whole repo): pass, no output (revise pass 3)
-Story plays: see .atelier/plays.txt (156 of 156 shots ok)
-npm test: see .atelier/tests.json
+Checks run on the revise pass (pass 2), one at a time, from the worktree, after the last code change.
+
+npm run typecheck   (next typegen && tsc --noEmit)   exit 0   no errors
+npm run lint        (eslint)                         exit 0   no errors, no warnings
+npm test            (vitest run, via run-tests.sh)   exit 0   46 files, 944 tests passed; record in .atelier/tests.json
+
+The same three also passed on pass 1 (commit 7b8ecd2) with the same counts.

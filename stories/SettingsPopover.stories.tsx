@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
 import { FileField } from "@/components/editor/FileField";
 import { SettingsPopover } from "@/components/editor/SettingsPopover";
-import { fileField, sampleHeader, sampleVideo } from "./fixtures";
+import { fileField, sampleVideo, stress } from "./fixtures";
 import { expectFocusRing } from "./focus-ring";
 import { Selected } from "./selected";
 
@@ -136,9 +136,10 @@ export const Link: Story = {
 
 // The title at its longest (the 71-character case study title) wraps inside the popover and never widens it.
 export const LongestString: Story = {
-  args: { title: `${sampleHeader.title} · Settings`, fields: vimeo },
+  args: { title: `${stress.title} · Settings`, fields: vimeo },
   play: async (context) => {
     await open(context);
+    await expect(stress.title).toHaveLength(71);
     const box = context.canvas.getByRole("dialog").getBoundingClientRect();
     await expect(box.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
     await expect(box.left).toBeGreaterThanOrEqual(0);
