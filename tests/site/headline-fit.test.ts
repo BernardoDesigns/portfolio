@@ -55,9 +55,19 @@ describe("headline fit: the header", () => {
     expect(html).toContain(`<h1 style="--headline-fit:${headlineFit("Field notes for researchers")}">`);
   });
 
-  it("leaves a title that is not a string to the client helper, with no style on the server", () => {
-    const html = renderToStaticMarkup(createElement(CaseStudyHeader, { ...base, title: createElement("span", null, "Atlas") as unknown as string }));
-    expect(html).toContain("<h1><span>Atlas</span></h1>");
+  it("renders a title that is not a string through the headline slot, a plain h1 by default, with no style on the server", () => {
+    const field = createElement("span", null, "Atlas") as unknown as string;
+    expect(renderToStaticMarkup(createElement(CaseStudyHeader, { ...base, title: field }))).toContain("<h1><span>Atlas</span></h1>");
+    const slotted = renderToStaticMarkup(createElement(CaseStudyHeader, { ...base, title: field, headline: (t) => createElement("h1", { id: "slot" }, t) }));
+    expect(slotted).toContain('<h1 id="slot"><span>Atlas</span></h1>');
+  });
+
+  it("never imports the editor-only FitHeadline, so the public page ships none of it", () => {
+    expect(readFileSync(path.join(root, "components/blocks/CaseStudyHeader.tsx"), "utf8")).not.toMatch(/FitHeadline"/);
+  });
+
+  it("keeps a non-breaking space inside its run", () => {
+    expect(longestWordEm("Field notes")).toBeGreaterThan(longestWordEm("Field notes"));
   });
 });
 

@@ -23,7 +23,8 @@ function advance(char: string): number {
 
 /** The width, in ems of Anton capitals, of the title's widest unbreakable run: runs split at spaces and after hyphens. */
 export function longestWordEm(title: string): number {
-  const runs = title.toUpperCase().split(/\s+|(?<=-)/);
+  // Only the spaces a line can break at: a non-breaking space (U+00A0, U+202F) keeps its words in one run.
+  const runs = title.toUpperCase().split(/[ \t\n\r\f]+|(?<=-)/);
   let widest = 0;
   for (const run of runs) {
     let units = 0;

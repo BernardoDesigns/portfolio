@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, waitFor } from "storybook/test";
 import { CaseStudyHeader } from "@/components/blocks/CaseStudyHeader";
+import { FitHeadline } from "@/components/FitHeadline";
 import { renderRichText } from "@/lib/puck/rich-text";
 import { emptyDoc, fitTitles, headerMetrics, multiSummary, sampleHeader, stress } from "./fixtures";
 import { caseStudyFrame } from "./frame";
@@ -123,7 +124,11 @@ export const Fit: Story = {
 
 // Editing: the canvas hands the header an inline field, so the fit follows what is typed.
 export const FitWhileTyping: Story = {
-  args: { title: (<span contentEditable suppressContentEditableWarning>Atlas</span>) as unknown as string, metrics: [] },
+  args: {
+    title: (<span contentEditable suppressContentEditableWarning>Atlas</span>) as unknown as string,
+    headline: (title) => <FitHeadline>{title}</FitHeadline>,
+    metrics: [],
+  },
   play: async ({ canvasElement }) => {
     await document.fonts.ready;
     const h1 = canvasElement.querySelector<HTMLElement>(".case-header h1")!;
