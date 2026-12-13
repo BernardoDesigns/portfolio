@@ -10,6 +10,9 @@
     { "state": "phone-width", "url": "/iframe.html?id=editor-pointermenu--phone-width&viewMode=story", "scale": 2 },
     { "state": "longest-string-page-menu", "url": "/iframe.html?id=editor-pagemenu--longest-string&viewMode=story", "scale": 2 },
     { "state": "longest-string-settings", "url": "/iframe.html?id=editor-settingspopover--longest-string&viewMode=story", "scale": 2 },
+    { "state": "whole-controls", "url": "/iframe.html?id=editor-editorlook--whole-controls&viewMode=story", "scale": 2 },
+    { "state": "publish-focus", "url": "/iframe.html?id=editor-editorlook--publish-focus&viewMode=story", "scale": 2 },
+    { "state": "disabled-fades-label", "url": "/iframe.html?id=editor-editorlook--disabled-fades-label&viewMode=story", "scale": 2 },
     { "state": "whole-page", "url": "/iframe.html?id=editor-whole-page-in-edit-mode--block-selected&viewMode=story" }
   ]
 }

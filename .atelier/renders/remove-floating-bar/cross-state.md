@@ -1,6 +1,6 @@
 # Cross-state table: remove-floating-bar
 
-78 named elements across 54 shots. 7 candidates. A candidate is a difference to explain, not a finding: the SPEC may list it.
+78 named elements across 72 shots. 8 candidates. A candidate is a difference to explain, not a finding: the SPEC may list it.
 
 ## Candidates
 
@@ -8,11 +8,12 @@
 |---|---|---|---|---|---|---|---|
 | 1 | group "Page tools" | size | 444x46 | 361x46 | phone-width.light.md.png | page-menu-open.light.md.png | also in 1 more theme or breakpoint |
 | 2 | button "Undo" | text colour | #d7d7d2 | #d8d7d1 | page-menu-open.light.sm.png | phone-width.light.sm.png | also in 1 more theme or breakpoint; disabled in page-menu-open.light.sm.png |
-| 3 | button "Quote" | size | 50x44 | 330x80 | text-tools.light.sm.png | whole-page.light.sm.png | also in 2 more theme or breakpoint |
-| 4 | button "Quote" | type | 12px/400 font-ee1a74 | 16px/400 font-45c3ce | text-tools.light.sm.png | whole-page.light.sm.png | also in 2 more theme or breakpoint |
-| 5 | button "Quote" | text colour | #d8d7d0 | #111110 | text-tools.light.sm.png | whole-page.light.sm.png | also in 1 more theme or breakpoint |
-| 6 | h2 "Video block · Settings" and label "Vimeo link" | flat type | 12px/400 font-ee1a74 | 12px/400 font-ee1a74 | settings-popover-open.light.sm.png | settings-popover-open.light.sm.png | a heading in the same size and weight as a label |
-| 7 | h2 "Sample: Rethinking clinic scheduling · Settings" and label "Vimeo link" | flat type | 12px/400 font-ee1a74 | 12px/400 font-ee1a74 | longest-string-settings.light.sm.png | longest-string-settings.light.sm.png | a heading in the same size and weight as a label |
+| 3 | button "Move up" | text colour | #d8d7d0 | #d7d7d2 | settings-popover-open.light.sm.png | disabled-fades-label.light.sm.png | also in 1 more theme or breakpoint; disabled in disabled-fades-label.light.sm.png |
+| 4 | button "Quote" | size | 50x44 | 330x80 | text-tools.light.sm.png | whole-page.light.sm.png | also in 2 more theme or breakpoint |
+| 5 | button "Quote" | type | 12px/400 font-ee1a74 | 16px/400 font-45c3ce | text-tools.light.sm.png | whole-page.light.sm.png | also in 2 more theme or breakpoint |
+| 6 | button "Quote" | text colour | #d8d7d0 | #111110 | text-tools.light.sm.png | whole-page.light.sm.png | also in 1 more theme or breakpoint |
+| 7 | h2 "Video block · Settings" and label "Vimeo link" | flat type | 12px/400 font-ee1a74 | 12px/400 font-ee1a74 | settings-popover-open.light.sm.png | settings-popover-open.light.sm.png | a heading in the same size and weight as a label |
+| 8 | h2 "Redesigning the end-to-end onboarding experience for enterprise clinics · Settin" and label "Vimeo link" | flat type | 12px/400 font-ee1a74 | 12px/400 font-ee1a74 | longest-string-settings.light.sm.png | longest-string-settings.light.sm.png | a heading in the same size and weight as a label |
 
 ## Elements
 
@@ -24,58 +25,58 @@
 | button "Saved · draft" | 44x44 | 314,739 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | default.dark.sm.png +1 |
 | button "Saved · draft" | 140x44 | 611,739 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | default.dark.md.png +1 |
 | button "Saved · draft" | 155x44 | 1108,739 | #111110 | transparent | transparent | 14px/400 font-ee1a74 | default.dark.lg.png +1 |
-| button "Unpublished changes" | 44x44 | 314,739 | #d8d7d1 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.light.sm.png |
-| button "Unpublished changes" | 183x44 | 568,739 | #d8d7d1 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.light.md.png |
-| button "Unpublished changes" | 206x44 | 1057,739 | #d8d7d1 | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.light.lg.png |
-| button "Unpublished changes" | 44x44 | 314,739 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.dark.sm.png |
-| button "Unpublished changes" | 183x44 | 568,739 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.dark.md.png |
-| button "Unpublished changes" | 206x44 | 1057,739 | #111110 | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.dark.lg.png |
-| group "Page tools" | 343x46 | 16,684 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ee1a74 | page-menu-open.light.sm.png +2 |
-| group "Page tools" | 361x46 | 391,684 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ee1a74 | page-menu-open.light.md.png |
-| group "Page tools" | 444x46 | 308,684 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ee1a74 | phone-width.light.md.png +1 |
-| group "Page tools" | 374x46 | 890,684 | #d8d7d1 | transparent | #d8d7d1 | 14px/400 font-ee1a74 | page-menu-open.light.lg.png |
-| group "Page tools" | 468x46 | 796,684 | #d8d7d1 | transparent | #d8d7d1 | 14px/400 font-ee1a74 | phone-width.light.lg.png +1 |
-| group "Page tools" | 343x46 | 16,684 | #111110 | transparent | #111110 | 12px/400 font-ee1a74 | page-menu-open.dark.sm.png +2 |
-| group "Page tools" | 361x46 | 391,684 | #111110 | transparent | #111110 | 12px/400 font-ee1a74 | page-menu-open.dark.md.png |
-| group "Page tools" | 444x46 | 308,684 | #111110 | transparent | #111110 | 12px/400 font-ee1a74 | phone-width.dark.md.png +1 |
-| group "Page tools" | 374x46 | 890,684 | #111110 | transparent | #111110 | 14px/400 font-ee1a74 | page-menu-open.dark.lg.png |
-| group "Page tools" | 468x46 | 796,684 | #111110 | transparent | #111110 | 14px/400 font-ee1a74 | phone-width.dark.lg.png +1 |
-| button "Phone preview" | 44x44 | -115,685 | #d8d7d1 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.light.sm.png +5 |
-| button "Phone preview" | 44x44 | 891,685 | #d8d7d1 | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.light.lg.png +2 |
-| button "Phone preview" | 44x44 | -115,685 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.dark.sm.png +5 |
-| button "Phone preview" | 44x44 | 891,685 | #111110 | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.dark.lg.png +2 |
-| button "Tablet preview" | 44x44 | -71,685 | #d8d7d1 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.light.sm.png +5 |
-| button "Tablet preview" | 44x44 | 935,685 | #d8d7d1 | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.light.lg.png +2 |
-| button "Tablet preview" | 44x44 | -71,685 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.dark.sm.png +5 |
-| button "Tablet preview" | 44x44 | 935,685 | #111110 | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.dark.lg.png +2 |
-| button "Desktop preview" (on) | 44x44 | -27,685 | #d8d7d1 | transparent | transparent | 12px/700 font-ee1a74 | page-menu-open.light.sm.png +5 |
-| button "Desktop preview" (on) | 44x44 | 979,685 | #d8d7d1 | transparent | transparent | 14px/700 font-ee1a74 | page-menu-open.light.lg.png +2 |
-| button "Desktop preview" (on) | 44x44 | -27,685 | #111110 | transparent | transparent | 12px/700 font-ee1a74 | page-menu-open.dark.sm.png +5 |
-| button "Desktop preview" (on) | 44x44 | 979,685 | #111110 | transparent | transparent | 14px/700 font-ee1a74 | page-menu-open.dark.lg.png +2 |
-| button "Undo" (disabled) | 44x44 | 17,685 | #d7d7d2 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.light.sm.png +3 |
-| button "Undo" | 44x44 | 149,685 | #d8d7d1 | transparent | transparent | 12px/400 font-ee1a74 | phone-width.light.sm.png +1 |
-| button "Undo" (disabled) | 44x44 | 1023,685 | #d7d7d2 | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.light.lg.png +1 |
-| button "Undo" | 44x44 | 929,685 | #d8d7d1 | transparent | transparent | 14px/400 font-ee1a74 | phone-width.light.lg.png |
-| button "Undo" (disabled) | 44x44 | 17,685 | #11110f | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.dark.sm.png +3 |
-| button "Undo" | 44x44 | 149,685 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | phone-width.dark.sm.png +1 |
-| button "Undo" (disabled) | 44x44 | 1023,685 | #11110f | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.dark.lg.png +1 |
-| button "Undo" | 44x44 | 929,685 | #111110 | transparent | transparent | 14px/400 font-ee1a74 | phone-width.dark.lg.png |
-| button "Redo" (disabled) | 44x44 | 61,685 | #d7d7d2 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.light.sm.png +5 |
-| button "Redo" (disabled) | 44x44 | 1067,685 | #d7d7d2 | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.light.lg.png +2 |
-| button "Redo" (disabled) | 44x44 | 61,685 | #11110f | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.dark.sm.png +5 |
-| button "Redo" (disabled) | 44x44 | 1067,685 | #11110f | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.dark.lg.png +2 |
-| button "Page" | 67x44 | 105,685 | #d8d7d1 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.light.sm.png +2 |
-| button "Page" | 71x44 | 612,685 | #d8d7d1 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.light.md.png +2 |
-| button "Page" | 76x44 | 1111,685 | #d8d7d1 | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.light.lg.png +2 |
-| button "Page" | 67x44 | 105,685 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.dark.sm.png +2 |
-| button "Page" | 71x44 | 612,685 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.dark.md.png +2 |
-| button "Page" | 76x44 | 1111,685 | #111110 | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.dark.lg.png +2 |
-| button "Publish" | 64x44 | 294,685 | #111110 | #d8d7d1 | transparent | 12px/700 font-ee1a74 | page-menu-open.light.sm.png +2 |
-| button "Publish" | 68x44 | 683,685 | #111110 | #d8d7d1 | transparent | 12px/700 font-ee1a74 | page-menu-open.light.md.png +2 |
-| button "Publish" | 77x44 | 1186,685 | #111110 | #d8d7d1 | transparent | 14px/700 font-ee1a74 | page-menu-open.light.lg.png +2 |
-| button "Publish" | 64x44 | 294,685 | #d8d7d1 | #111110 | transparent | 12px/700 font-ee1a74 | page-menu-open.dark.sm.png +2 |
-| button "Publish" | 68x44 | 683,685 | #d8d7d1 | #111110 | transparent | 12px/700 font-ee1a74 | page-menu-open.dark.md.png +2 |
-| button "Publish" | 77x44 | 1186,685 | #d8d7d1 | #111110 | transparent | 14px/700 font-ee1a74 | page-menu-open.dark.lg.png +2 |
+| button "Unpublished changes" | 44x44 | 314,739 | #d8d7d1 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.light.sm.png +1 |
+| button "Unpublished changes" | 183x44 | 568,739 | #d8d7d1 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.light.md.png +1 |
+| button "Unpublished changes" | 206x44 | 1057,739 | #d8d7d1 | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.light.lg.png +1 |
+| button "Unpublished changes" | 44x44 | 314,739 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.dark.sm.png +1 |
+| button "Unpublished changes" | 183x44 | 568,739 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.dark.md.png +1 |
+| button "Unpublished changes" | 206x44 | 1057,739 | #111110 | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.dark.lg.png +1 |
+| group "Page tools" | 343x46 | 16,684 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ee1a74 | page-menu-open.light.sm.png +4 |
+| group "Page tools" | 361x46 | 391,684 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ee1a74 | page-menu-open.light.md.png +1 |
+| group "Page tools" | 444x46 | 308,684 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ee1a74 | phone-width.light.md.png +2 |
+| group "Page tools" | 374x46 | 890,684 | #d8d7d1 | transparent | #d8d7d1 | 14px/400 font-ee1a74 | page-menu-open.light.lg.png +1 |
+| group "Page tools" | 468x46 | 796,684 | #d8d7d1 | transparent | #d8d7d1 | 14px/400 font-ee1a74 | phone-width.light.lg.png +2 |
+| group "Page tools" | 343x46 | 16,684 | #111110 | transparent | #111110 | 12px/400 font-ee1a74 | page-menu-open.dark.sm.png +4 |
+| group "Page tools" | 361x46 | 391,684 | #111110 | transparent | #111110 | 12px/400 font-ee1a74 | page-menu-open.dark.md.png +1 |
+| group "Page tools" | 444x46 | 308,684 | #111110 | transparent | #111110 | 12px/400 font-ee1a74 | phone-width.dark.md.png +2 |
+| group "Page tools" | 374x46 | 890,684 | #111110 | transparent | #111110 | 14px/400 font-ee1a74 | page-menu-open.dark.lg.png +1 |
+| group "Page tools" | 468x46 | 796,684 | #111110 | transparent | #111110 | 14px/400 font-ee1a74 | phone-width.dark.lg.png +2 |
+| button "Phone preview" | 44x44 | -115,685 | #d8d7d1 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.light.sm.png +9 |
+| button "Phone preview" | 44x44 | 891,685 | #d8d7d1 | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.light.lg.png +4 |
+| button "Phone preview" | 44x44 | -115,685 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.dark.sm.png +9 |
+| button "Phone preview" | 44x44 | 891,685 | #111110 | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.dark.lg.png +4 |
+| button "Tablet preview" | 44x44 | -71,685 | #d8d7d1 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.light.sm.png +9 |
+| button "Tablet preview" | 44x44 | 935,685 | #d8d7d1 | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.light.lg.png +4 |
+| button "Tablet preview" | 44x44 | -71,685 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.dark.sm.png +9 |
+| button "Tablet preview" | 44x44 | 935,685 | #111110 | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.dark.lg.png +4 |
+| button "Desktop preview" (on) | 44x44 | -27,685 | #d8d7d1 | transparent | transparent | 12px/700 font-ee1a74 | page-menu-open.light.sm.png +9 |
+| button "Desktop preview" (on) | 44x44 | 979,685 | #d8d7d1 | transparent | transparent | 14px/700 font-ee1a74 | page-menu-open.light.lg.png +4 |
+| button "Desktop preview" (on) | 44x44 | -27,685 | #111110 | transparent | transparent | 12px/700 font-ee1a74 | page-menu-open.dark.sm.png +9 |
+| button "Desktop preview" (on) | 44x44 | 979,685 | #111110 | transparent | transparent | 14px/700 font-ee1a74 | page-menu-open.dark.lg.png +4 |
+| button "Undo" (disabled) | 44x44 | 17,685 | #d7d7d2 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.light.sm.png +5 |
+| button "Undo" | 44x44 | 149,685 | #d8d7d1 | transparent | transparent | 12px/400 font-ee1a74 | phone-width.light.sm.png +3 |
+| button "Undo" (disabled) | 44x44 | 1023,685 | #d7d7d2 | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.light.lg.png +2 |
+| button "Undo" | 44x44 | 929,685 | #d8d7d1 | transparent | transparent | 14px/400 font-ee1a74 | phone-width.light.lg.png +1 |
+| button "Undo" (disabled) | 44x44 | 17,685 | #11110f | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.dark.sm.png +5 |
+| button "Undo" | 44x44 | 149,685 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | phone-width.dark.sm.png +3 |
+| button "Undo" (disabled) | 44x44 | 1023,685 | #11110f | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.dark.lg.png +2 |
+| button "Undo" | 44x44 | 929,685 | #111110 | transparent | transparent | 14px/400 font-ee1a74 | phone-width.dark.lg.png +1 |
+| button "Redo" (disabled) | 44x44 | 61,685 | #d7d7d2 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.light.sm.png +9 |
+| button "Redo" (disabled) | 44x44 | 1067,685 | #d7d7d2 | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.light.lg.png +4 |
+| button "Redo" (disabled) | 44x44 | 61,685 | #11110f | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.dark.sm.png +9 |
+| button "Redo" (disabled) | 44x44 | 1067,685 | #11110f | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.dark.lg.png +4 |
+| button "Page" | 67x44 | 105,685 | #d8d7d1 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.light.sm.png +4 |
+| button "Page" | 71x44 | 612,685 | #d8d7d1 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.light.md.png +4 |
+| button "Page" | 76x44 | 1111,685 | #d8d7d1 | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.light.lg.png +4 |
+| button "Page" | 67x44 | 105,685 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.dark.sm.png +4 |
+| button "Page" | 71x44 | 612,685 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.dark.md.png +4 |
+| button "Page" | 76x44 | 1111,685 | #111110 | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.dark.lg.png +4 |
+| button "Publish" | 64x44 | 294,685 | #111110 | #d8d7d1 | transparent | 12px/700 font-ee1a74 | page-menu-open.light.sm.png +4 |
+| button "Publish" | 68x44 | 683,685 | #111110 | #d8d7d1 | transparent | 12px/700 font-ee1a74 | page-menu-open.light.md.png +4 |
+| button "Publish" | 77x44 | 1186,685 | #111110 | #d8d7d1 | transparent | 14px/700 font-ee1a74 | page-menu-open.light.lg.png +4 |
+| button "Publish" | 64x44 | 294,685 | #d8d7d1 | #111110 | transparent | 12px/700 font-ee1a74 | page-menu-open.dark.sm.png +4 |
+| button "Publish" | 68x44 | 683,685 | #d8d7d1 | #111110 | transparent | 12px/700 font-ee1a74 | page-menu-open.dark.md.png +4 |
+| button "Publish" | 77x44 | 1186,685 | #d8d7d1 | #111110 | transparent | 14px/700 font-ee1a74 | page-menu-open.dark.lg.png +4 |
 | menu "Page menu" | 244x372 | 115,304 | #d8d7d1 | #111110 | #d8d7d1 | 12px/400 font-ee1a74 | page-menu-open.light.sm.png +1 |
 | menu "Page menu" | 280x372 | 984,304 | #d8d7d1 | #111110 | #d8d7d1 | 14px/400 font-ee1a74 | page-menu-open.light.lg.png |
 | menu "Page menu" | 244x372 | 115,304 | #111110 | #d8d7d1 | #111110 | 12px/400 font-ee1a74 | page-menu-open.dark.sm.png +1 |
@@ -112,38 +113,42 @@
 | menuitem "Delete case study…" | 278x44 | 985,631 | #d8d7d1 | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.light.lg.png |
 | menuitem "Delete case study…" | 242x44 | 116,631 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | page-menu-open.dark.sm.png +1 |
 | menuitem "Delete case study…" | 278x44 | 985,631 | #111110 | transparent | transparent | 14px/400 font-ee1a74 | page-menu-open.dark.lg.png |
-| group "Block tools" | 298x46 | 16,208 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ee1a74 | settings-popover-open.light.sm.png +1 |
-| group "Block tools" | 310x46 | 16,208 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ee1a74 | settings-popover-open.light.md.png +1 |
-| group "Block tools" | 337x46 | 16,208 | #d8d7d1 | transparent | #d8d7d1 | 14px/400 font-ee1a74 | settings-popover-open.light.lg.png +1 |
-| group "Block tools" | 298x46 | 16,208 | #111110 | transparent | #111110 | 12px/400 font-ee1a74 | settings-popover-open.dark.sm.png +1 |
-| group "Block tools" | 310x46 | 16,208 | #111110 | transparent | #111110 | 12px/400 font-ee1a74 | settings-popover-open.dark.md.png +1 |
-| group "Block tools" | 337x46 | 16,208 | #111110 | transparent | #111110 | 14px/400 font-ee1a74 | settings-popover-open.dark.lg.png +1 |
-| button "Settings" | 72x44 | 17,209 | #d8d7d0 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.light.sm.png +1 |
-| button "Settings" | 76x44 | 17,209 | #d8d7d0 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.light.md.png +1 |
-| button "Settings" | 85x44 | 17,209 | #d8d7d0 | transparent | transparent | 14px/400 font-ee1a74 | settings-popover-open.light.lg.png +1 |
-| button "Settings" | 72x44 | 17,209 | #121210 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.dark.sm.png +1 |
-| button "Settings" | 76x44 | 17,209 | #121210 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.dark.md.png +1 |
-| button "Settings" | 85x44 | 17,209 | #121210 | transparent | transparent | 14px/400 font-ee1a74 | settings-popover-open.dark.lg.png +1 |
+| group "Block tools" | 298x46 | 16,208 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ee1a74 | settings-popover-open.light.sm.png +2 |
+| group "Block tools" | 310x46 | 16,208 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ee1a74 | settings-popover-open.light.md.png +2 |
+| group "Block tools" | 337x46 | 16,208 | #d8d7d1 | transparent | #d8d7d1 | 14px/400 font-ee1a74 | settings-popover-open.light.lg.png +2 |
+| group "Block tools" | 298x46 | 16,208 | #111110 | transparent | #111110 | 12px/400 font-ee1a74 | settings-popover-open.dark.sm.png +2 |
+| group "Block tools" | 310x46 | 16,208 | #111110 | transparent | #111110 | 12px/400 font-ee1a74 | settings-popover-open.dark.md.png +2 |
+| group "Block tools" | 337x46 | 16,208 | #111110 | transparent | #111110 | 14px/400 font-ee1a74 | settings-popover-open.dark.lg.png +2 |
+| button "Settings" | 72x44 | 17,209 | #d8d7d0 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.light.sm.png +2 |
+| button "Settings" | 76x44 | 17,209 | #d8d7d0 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.light.md.png +2 |
+| button "Settings" | 85x44 | 17,209 | #d8d7d0 | transparent | transparent | 14px/400 font-ee1a74 | settings-popover-open.light.lg.png +2 |
+| button "Settings" | 72x44 | 17,209 | #121210 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.dark.sm.png +2 |
+| button "Settings" | 76x44 | 17,209 | #121210 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.dark.md.png +2 |
+| button "Settings" | 85x44 | 17,209 | #121210 | transparent | transparent | 14px/400 font-ee1a74 | settings-popover-open.dark.lg.png +2 |
 | button "Move up" | 44x44 | 89,209 | #d8d7d0 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.light.sm.png +7 |
+| button "Move up" (disabled) | 44x44 | 89,209 | #d7d7d2 | transparent | transparent | 12px/400 font-ee1a74 | disabled-fades-label.light.sm.png +1 |
 | button "Move up" | 44x44 | 102,209 | #d8d7d0 | transparent | transparent | 14px/400 font-ee1a74 | settings-popover-open.light.lg.png +3 |
+| button "Move up" (disabled) | 44x44 | 102,209 | #d7d7d2 | transparent | transparent | 14px/400 font-ee1a74 | disabled-fades-label.light.lg.png |
 | button "Move up" | 44x44 | 89,209 | #121210 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.dark.sm.png +7 |
+| button "Move up" (disabled) | 44x44 | 89,209 | #11110f | transparent | transparent | 12px/400 font-ee1a74 | disabled-fades-label.dark.sm.png +1 |
 | button "Move up" | 44x44 | 102,209 | #121210 | transparent | transparent | 14px/400 font-ee1a74 | settings-popover-open.dark.lg.png +3 |
-| button "Move down" | 44x44 | 133,209 | #d8d7d0 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.light.sm.png +7 |
-| button "Move down" | 44x44 | 146,209 | #d8d7d0 | transparent | transparent | 14px/400 font-ee1a74 | settings-popover-open.light.lg.png +3 |
-| button "Move down" | 44x44 | 133,209 | #121210 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.dark.sm.png +7 |
-| button "Move down" | 44x44 | 146,209 | #121210 | transparent | transparent | 14px/400 font-ee1a74 | settings-popover-open.dark.lg.png +3 |
-| button "Duplicate" | 79x44 | 177,209 | #d8d7d0 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.light.sm.png +3 |
-| button "Duplicate" | 83x44 | 181,209 | #d8d7d0 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.light.md.png +3 |
-| button "Duplicate" | 94x44 | 190,209 | #d8d7d0 | transparent | transparent | 14px/400 font-ee1a74 | settings-popover-open.light.lg.png +3 |
-| button "Duplicate" | 79x44 | 177,209 | #121210 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.dark.sm.png +3 |
-| button "Duplicate" | 83x44 | 181,209 | #121210 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.dark.md.png +3 |
-| button "Duplicate" | 94x44 | 190,209 | #121210 | transparent | transparent | 14px/400 font-ee1a74 | settings-popover-open.dark.lg.png +3 |
-| button "Delete" | 57x44 | 255,209 | #d8d7d0 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.light.sm.png +3 |
-| button "Delete" | 61x44 | 263,209 | #d8d7d0 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.light.md.png +3 |
-| button "Delete" | 68x44 | 284,209 | #d8d7d0 | transparent | transparent | 14px/400 font-ee1a74 | settings-popover-open.light.lg.png +3 |
-| button "Delete" | 57x44 | 255,209 | #121210 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.dark.sm.png +3 |
-| button "Delete" | 61x44 | 263,209 | #121210 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.dark.md.png +3 |
-| button "Delete" | 68x44 | 284,209 | #121210 | transparent | transparent | 14px/400 font-ee1a74 | settings-popover-open.dark.lg.png +3 |
+| button "Move up" (disabled) | 44x44 | 102,209 | #11110f | transparent | transparent | 14px/400 font-ee1a74 | disabled-fades-label.dark.lg.png |
+| button "Move down" | 44x44 | 133,209 | #d8d7d0 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.light.sm.png +9 |
+| button "Move down" | 44x44 | 146,209 | #d8d7d0 | transparent | transparent | 14px/400 font-ee1a74 | settings-popover-open.light.lg.png +4 |
+| button "Move down" | 44x44 | 133,209 | #121210 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.dark.sm.png +9 |
+| button "Move down" | 44x44 | 146,209 | #121210 | transparent | transparent | 14px/400 font-ee1a74 | settings-popover-open.dark.lg.png +4 |
+| button "Duplicate" | 79x44 | 177,209 | #d8d7d0 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.light.sm.png +4 |
+| button "Duplicate" | 83x44 | 181,209 | #d8d7d0 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.light.md.png +4 |
+| button "Duplicate" | 94x44 | 190,209 | #d8d7d0 | transparent | transparent | 14px/400 font-ee1a74 | settings-popover-open.light.lg.png +4 |
+| button "Duplicate" | 79x44 | 177,209 | #121210 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.dark.sm.png +4 |
+| button "Duplicate" | 83x44 | 181,209 | #121210 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.dark.md.png +4 |
+| button "Duplicate" | 94x44 | 190,209 | #121210 | transparent | transparent | 14px/400 font-ee1a74 | settings-popover-open.dark.lg.png +4 |
+| button "Delete" | 57x44 | 255,209 | #d8d7d0 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.light.sm.png +4 |
+| button "Delete" | 61x44 | 263,209 | #d8d7d0 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.light.md.png +4 |
+| button "Delete" | 68x44 | 284,209 | #d8d7d0 | transparent | transparent | 14px/400 font-ee1a74 | settings-popover-open.light.lg.png +4 |
+| button "Delete" | 57x44 | 255,209 | #121210 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.dark.sm.png +4 |
+| button "Delete" | 61x44 | 263,209 | #121210 | transparent | transparent | 12px/400 font-ee1a74 | settings-popover-open.dark.md.png +4 |
+| button "Delete" | 68x44 | 284,209 | #121210 | transparent | transparent | 14px/400 font-ee1a74 | settings-popover-open.dark.lg.png +4 |
 | dialog "Video block · Settings" | 351x226 | 16,262 | #d8d7d1 | #111110 | #d8d7d1 | 12px/400 font-ee1a74 | settings-popover-open.light.sm.png |
 | dialog "Video block · Settings" | 360x226 | 16,262 | #d8d7d1 | #111110 | #d8d7d1 | 12px/400 font-ee1a74 | settings-popover-open.light.md.png |
 | dialog "Video block · Settings" | 360x238 | 16,262 | #d8d7d1 | #111110 | #d8d7d1 | 14px/400 font-ee1a74 | settings-popover-open.light.lg.png |
@@ -254,18 +259,18 @@
 | button "Clear" | 50x44 | 323,209 | #121210 | transparent | transparent | 12px/400 font-ee1a74 | text-tools.dark.sm.png |
 | button "Clear" | 54x44 | 341,209 | #121210 | transparent | transparent | 12px/400 font-ee1a74 | text-tools.dark.md.png |
 | button "Clear" | 60x44 | 356,209 | #121210 | transparent | transparent | 14px/400 font-ee1a74 | text-tools.dark.lg.png |
-| button "Not saved" | 44x44 | 314,739 | #d8d7d1 | transparent | transparent | 12px/400 font-ee1a74 | phone-width.light.sm.png +1 |
-| button "Not saved" | 123x44 | 628,739 | #d8d7d1 | transparent | transparent | 12px/400 font-ee1a74 | phone-width.light.md.png +1 |
-| button "Not saved" | 134x44 | 1129,739 | #d8d7d1 | transparent | transparent | 14px/400 font-ee1a74 | phone-width.light.lg.png +1 |
-| button "Not saved" | 44x44 | 314,739 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | phone-width.dark.sm.png +1 |
-| button "Not saved" | 123x44 | 628,739 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | phone-width.dark.md.png +1 |
-| button "Not saved" | 134x44 | 1129,739 | #111110 | transparent | transparent | 14px/400 font-ee1a74 | phone-width.dark.lg.png +1 |
-| button "Try again" | 79x44 | 215,685 | #d8d7d1 | transparent | transparent | 12px/400 font-ee1a74 | phone-width.light.sm.png +1 |
-| button "Try again" | 83x44 | 600,685 | #d8d7d1 | transparent | transparent | 12px/400 font-ee1a74 | phone-width.light.md.png +1 |
-| button "Try again" | 94x44 | 1093,685 | #d8d7d1 | transparent | transparent | 14px/400 font-ee1a74 | phone-width.light.lg.png +1 |
-| button "Try again" | 79x44 | 215,685 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | phone-width.dark.sm.png +1 |
-| button "Try again" | 83x44 | 600,685 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | phone-width.dark.md.png +1 |
-| button "Try again" | 94x44 | 1093,685 | #111110 | transparent | transparent | 14px/400 font-ee1a74 | phone-width.dark.lg.png +1 |
+| button "Not saved" | 44x44 | 314,739 | #d8d7d1 | transparent | transparent | 12px/400 font-ee1a74 | phone-width.light.sm.png +2 |
+| button "Not saved" | 123x44 | 628,739 | #d8d7d1 | transparent | transparent | 12px/400 font-ee1a74 | phone-width.light.md.png +2 |
+| button "Not saved" | 134x44 | 1129,739 | #d8d7d1 | transparent | transparent | 14px/400 font-ee1a74 | phone-width.light.lg.png +2 |
+| button "Not saved" | 44x44 | 314,739 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | phone-width.dark.sm.png +2 |
+| button "Not saved" | 123x44 | 628,739 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | phone-width.dark.md.png +2 |
+| button "Not saved" | 134x44 | 1129,739 | #111110 | transparent | transparent | 14px/400 font-ee1a74 | phone-width.dark.lg.png +2 |
+| button "Try again" | 79x44 | 215,685 | #d8d7d1 | transparent | transparent | 12px/400 font-ee1a74 | phone-width.light.sm.png +2 |
+| button "Try again" | 83x44 | 600,685 | #d8d7d1 | transparent | transparent | 12px/400 font-ee1a74 | phone-width.light.md.png +2 |
+| button "Try again" | 94x44 | 1093,685 | #d8d7d1 | transparent | transparent | 14px/400 font-ee1a74 | phone-width.light.lg.png +2 |
+| button "Try again" | 79x44 | 215,685 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | phone-width.dark.sm.png +2 |
+| button "Try again" | 83x44 | 600,685 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | phone-width.dark.md.png +2 |
+| button "Try again" | 94x44 | 1093,685 | #111110 | transparent | transparent | 14px/400 font-ee1a74 | phone-width.dark.lg.png +2 |
 | alertdialog "Delete "Redesigning the end-to-end onboarding experience for enterprise clinics"" | 343x117 | 16,559 | #d8d7d1 | #111110 | #d8d7d1 | 12px/400 font-ee1a74 | longest-string-page-menu.light.sm.png |
 | alertdialog "Delete "Redesigning the end-to-end onboarding experience for enterprise clinics"" | 736x103 | 16,573 | #d8d7d1 | #111110 | #d8d7d1 | 12px/400 font-ee1a74 | longest-string-page-menu.light.md.png |
 | alertdialog "Delete "Redesigning the end-to-end onboarding experience for enterprise clinics"" | 900x91 | 364,585 | #d8d7d1 | #111110 | #d8d7d1 | 14px/400 font-ee1a74 | longest-string-page-menu.light.lg.png |
@@ -280,18 +285,18 @@
 | button "Delete case study" | 169x44 | 450,631 | #d8d7d1 | transparent | transparent | 14px/400 font-ee1a74 | longest-string-page-menu.light.lg.png |
 | button "Delete case study" | 148x44 | 93,631 | #111110 | transparent | transparent | 12px/400 font-ee1a74 | longest-string-page-menu.dark.sm.png +1 |
 | button "Delete case study" | 169x44 | 450,631 | #111110 | transparent | transparent | 14px/400 font-ee1a74 | longest-string-page-menu.dark.lg.png |
-| dialog "Sample: Rethinking clinic scheduling · Settings" | 351x240 | 16,262 | #d8d7d1 | #111110 | #d8d7d1 | 12px/400 font-ee1a74 | longest-string-settings.light.sm.png |
-| dialog "Sample: Rethinking clinic scheduling · Settings" | 360x240 | 16,262 | #d8d7d1 | #111110 | #d8d7d1 | 12px/400 font-ee1a74 | longest-string-settings.light.md.png |
-| dialog "Sample: Rethinking clinic scheduling · Settings" | 360x255 | 16,262 | #d8d7d1 | #111110 | #d8d7d1 | 14px/400 font-ee1a74 | longest-string-settings.light.lg.png |
-| dialog "Sample: Rethinking clinic scheduling · Settings" | 351x240 | 16,262 | #111110 | #d8d7d1 | #111110 | 12px/400 font-ee1a74 | longest-string-settings.dark.sm.png |
-| dialog "Sample: Rethinking clinic scheduling · Settings" | 360x240 | 16,262 | #111110 | #d8d7d1 | #111110 | 12px/400 font-ee1a74 | longest-string-settings.dark.md.png |
-| dialog "Sample: Rethinking clinic scheduling · Settings" | 360x255 | 16,262 | #111110 | #d8d7d1 | #111110 | 14px/400 font-ee1a74 | longest-string-settings.dark.lg.png |
-| h2 "Sample: Rethinking clinic scheduling · Settings" | 317x29 | 33,279 | #d8d7d1 | transparent | none | 12px/400 font-ee1a74 | longest-string-settings.light.sm.png |
-| h2 "Sample: Rethinking clinic scheduling · Settings" | 326x29 | 33,279 | #d8d7d1 | transparent | none | 12px/400 font-ee1a74 | longest-string-settings.light.md.png |
-| h2 "Sample: Rethinking clinic scheduling · Settings" | 326x34 | 33,279 | #d8d7d1 | transparent | none | 14px/400 font-ee1a74 | longest-string-settings.light.lg.png |
-| h2 "Sample: Rethinking clinic scheduling · Settings" | 317x29 | 33,279 | #111110 | transparent | none | 12px/400 font-ee1a74 | longest-string-settings.dark.sm.png |
-| h2 "Sample: Rethinking clinic scheduling · Settings" | 326x29 | 33,279 | #111110 | transparent | none | 12px/400 font-ee1a74 | longest-string-settings.dark.md.png |
-| h2 "Sample: Rethinking clinic scheduling · Settings" | 326x34 | 33,279 | #111110 | transparent | none | 14px/400 font-ee1a74 | longest-string-settings.dark.lg.png |
+| dialog "Redesigning the end-to-end onboarding experience for enterprise clinics · Settin" | 351x240 | 16,262 | #d8d7d1 | #111110 | #d8d7d1 | 12px/400 font-ee1a74 | longest-string-settings.light.sm.png |
+| dialog "Redesigning the end-to-end onboarding experience for enterprise clinics · Settin" | 360x240 | 16,262 | #d8d7d1 | #111110 | #d8d7d1 | 12px/400 font-ee1a74 | longest-string-settings.light.md.png |
+| dialog "Redesigning the end-to-end onboarding experience for enterprise clinics · Settin" | 360x272 | 16,262 | #d8d7d1 | #111110 | #d8d7d1 | 14px/400 font-ee1a74 | longest-string-settings.light.lg.png |
+| dialog "Redesigning the end-to-end onboarding experience for enterprise clinics · Settin" | 351x240 | 16,262 | #111110 | #d8d7d1 | #111110 | 12px/400 font-ee1a74 | longest-string-settings.dark.sm.png |
+| dialog "Redesigning the end-to-end onboarding experience for enterprise clinics · Settin" | 360x240 | 16,262 | #111110 | #d8d7d1 | #111110 | 12px/400 font-ee1a74 | longest-string-settings.dark.md.png |
+| dialog "Redesigning the end-to-end onboarding experience for enterprise clinics · Settin" | 360x272 | 16,262 | #111110 | #d8d7d1 | #111110 | 14px/400 font-ee1a74 | longest-string-settings.dark.lg.png |
+| h2 "Redesigning the end-to-end onboarding experience for enterprise clinics · Settin" | 317x29 | 33,279 | #d8d7d1 | transparent | none | 12px/400 font-ee1a74 | longest-string-settings.light.sm.png |
+| h2 "Redesigning the end-to-end onboarding experience for enterprise clinics · Settin" | 326x29 | 33,279 | #d8d7d1 | transparent | none | 12px/400 font-ee1a74 | longest-string-settings.light.md.png |
+| h2 "Redesigning the end-to-end onboarding experience for enterprise clinics · Settin" | 326x50 | 33,279 | #d8d7d1 | transparent | none | 14px/400 font-ee1a74 | longest-string-settings.light.lg.png |
+| h2 "Redesigning the end-to-end onboarding experience for enterprise clinics · Settin" | 317x29 | 33,279 | #111110 | transparent | none | 12px/400 font-ee1a74 | longest-string-settings.dark.sm.png |
+| h2 "Redesigning the end-to-end onboarding experience for enterprise clinics · Settin" | 326x29 | 33,279 | #111110 | transparent | none | 12px/400 font-ee1a74 | longest-string-settings.dark.md.png |
+| h2 "Redesigning the end-to-end onboarding experience for enterprise clinics · Settin" | 326x50 | 33,279 | #111110 | transparent | none | 14px/400 font-ee1a74 | longest-string-settings.dark.lg.png |
 | button "Case study header" | 330x542 | 23,0 | #111110 | transparent | transparent | 16px/400 font-45c3ce | whole-page.light.sm.png |
 | button "Case study header" | 676x706 | 46,0 | #111110 | transparent | transparent | 16px/400 font-45c3ce | whole-page.light.md.png |
 | button "Case study header" | 1126x1051 | 77,0 | #111110 | transparent | transparent | 16px/400 font-45c3ce | whole-page.light.lg.png |

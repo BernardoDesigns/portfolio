@@ -1,7 +1,7 @@
 {
   "slug": "remove-floating-bar",
   "baseUrl": "http://localhost:6008",
-  "generatedAt": "2026-12-13T19:19:39.123Z",
+  "generatedAt": "2026-12-13T19:50:51.134Z",
   "shots": [
     {
       "state": "default",
@@ -74,6 +74,33 @@
       "status": "ok",
       "overflowX": 0,
       "path2x": "longest-string-settings.light.sm@2x.png"
+    },
+    {
+      "state": "whole-controls",
+      "theme": "light",
+      "bp": "sm",
+      "path": "whole-controls.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "whole-controls.light.sm@2x.png"
+    },
+    {
+      "state": "publish-focus",
+      "theme": "light",
+      "bp": "sm",
+      "path": "publish-focus.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "publish-focus.light.sm@2x.png"
+    },
+    {
+      "state": "disabled-fades-label",
+      "theme": "light",
+      "bp": "sm",
+      "path": "disabled-fades-label.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "disabled-fades-label.light.sm@2x.png"
     },
     {
       "state": "whole-page",
@@ -156,6 +183,33 @@
       "path2x": "longest-string-settings.light.md@2x.png"
     },
     {
+      "state": "whole-controls",
+      "theme": "light",
+      "bp": "md",
+      "path": "whole-controls.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "whole-controls.light.md@2x.png"
+    },
+    {
+      "state": "publish-focus",
+      "theme": "light",
+      "bp": "md",
+      "path": "publish-focus.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "publish-focus.light.md@2x.png"
+    },
+    {
+      "state": "disabled-fades-label",
+      "theme": "light",
+      "bp": "md",
+      "path": "disabled-fades-label.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "disabled-fades-label.light.md@2x.png"
+    },
+    {
       "state": "whole-page",
       "theme": "light",
       "bp": "md",
@@ -234,6 +288,33 @@
       "status": "ok",
       "overflowX": 0,
       "path2x": "longest-string-settings.light.lg@2x.png"
+    },
+    {
+      "state": "whole-controls",
+      "theme": "light",
+      "bp": "lg",
+      "path": "whole-controls.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "whole-controls.light.lg@2x.png"
+    },
+    {
+      "state": "publish-focus",
+      "theme": "light",
+      "bp": "lg",
+      "path": "publish-focus.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "publish-focus.light.lg@2x.png"
+    },
+    {
+      "state": "disabled-fades-label",
+      "theme": "light",
+      "bp": "lg",
+      "path": "disabled-fades-label.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "disabled-fades-label.light.lg@2x.png"
     },
     {
       "state": "whole-page",
@@ -316,6 +397,33 @@
       "path2x": "longest-string-settings.dark.sm@2x.png"
     },
     {
+      "state": "whole-controls",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "whole-controls.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "whole-controls.dark.sm@2x.png"
+    },
+    {
+      "state": "publish-focus",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "publish-focus.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "publish-focus.dark.sm@2x.png"
+    },
+    {
+      "state": "disabled-fades-label",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "disabled-fades-label.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "disabled-fades-label.dark.sm@2x.png"
+    },
+    {
       "state": "whole-page",
       "theme": "dark",
       "bp": "sm",
@@ -394,6 +502,33 @@
       "status": "ok",
       "overflowX": 0,
       "path2x": "longest-string-settings.dark.md@2x.png"
+    },
+    {
+      "state": "whole-controls",
+      "theme": "dark",
+      "bp": "md",
+      "path": "whole-controls.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "whole-controls.dark.md@2x.png"
+    },
+    {
+      "state": "publish-focus",
+      "theme": "dark",
+      "bp": "md",
+      "path": "publish-focus.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "publish-focus.dark.md@2x.png"
+    },
+    {
+      "state": "disabled-fades-label",
+      "theme": "dark",
+      "bp": "md",
+      "path": "disabled-fades-label.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "disabled-fades-label.dark.md@2x.png"
     },
     {
       "state": "whole-page",
@@ -476,6 +611,33 @@
       "path2x": "longest-string-settings.dark.lg@2x.png"
     },
     {
+      "state": "whole-controls",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "whole-controls.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "whole-controls.dark.lg@2x.png"
+    },
+    {
+      "state": "publish-focus",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "publish-focus.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "publish-focus.dark.lg@2x.png"
+    },
+    {
+      "state": "disabled-fades-label",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "disabled-fades-label.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "disabled-fades-label.dark.lg@2x.png"
+    },
+    {
       "state": "whole-page",
       "theme": "dark",
       "bp": "lg",
@@ -486,7 +648,7 @@
   ],
   "axe": {
     "minor": 0,
-    "moderate": 126,
+    "moderate": 180,
     "serious": 0,
     "critical": 0
   },

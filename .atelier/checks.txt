@@ -1,7 +1,8 @@
-Checks run on the revise pass (pass 2), one at a time, from the worktree, after the last code change.
+Checks on the revise pass (pass 2), one at a time, from the worktree, after the last code change.
 
 npm run typecheck   (next typegen && tsc --noEmit)   exit 0   no errors
 npm run lint        (eslint)                         exit 0   no errors, no warnings
 npm test            (vitest run, via run-tests.sh)   exit 0   46 files, 944 tests passed; record in .atelier/tests.json
 
-The same three also passed on pass 1 (commit 7b8ecd2) with the same counts.
+Run after the play fixes in stories/EditPage.stories.tsx and stories/EditorLook.stories.tsx.
+The same three also passed on pass 1 (commit 7b8ecd2) and after the first revise commit (ab32ac4).

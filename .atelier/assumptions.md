@@ -90,3 +90,10 @@
 - Kind: unspecified
 - Where: stories/SettingsPopover.stories.tsx, app/globals.css
 - Verdict:
+
+## A14
+- Choice: Noticed, not done: the pointer menu cancels mousedown (`onMouseDown preventDefault` in PointerMenu.tsx), so opening Settings with a mouse leaves focus where it was, and after Esc closes the popover focus has nowhere to return to (no opener, and the Page-button fallback is not reachable from the menu). The EditPage plays open Settings by focusing it first, as a keyboard does. Component left as it was, since the SPEC keeps the menu's behaviour unchanged.
+- Why: three EditPage plays failed at first on this; the behaviour is the pointer menu's own, not the bar's removal.
+- Kind: unspecified
+- Where: components/editor/PointerMenu.tsx:128, stories/EditPage.stories.tsx
+- Verdict:

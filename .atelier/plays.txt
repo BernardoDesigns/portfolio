@@ -1,19 +1,25 @@
-Story plays, run against the Storybook served from this worktree on http://localhost:6008
-(one headless Chromium, 1280x800, each story loaded alone; a story passes when its render
-phase reaches finished with no error display and no thrown play).
+Story plays on pass 2, against the Storybook served from this worktree on http://localhost:6008.
+89 stories: EditPage 18, EditorLook 15 (incl. the 4 new), PageMenu 17, PointerMenu 31, SettingsPopover 8.
 
-PASS 85 of 85, FAIL 0
+Authoritative run: the render harness over all 89 stories (it fails a shot on a thrown play, via the channel),
+light and dark at 375, 768, 1280 (height 800), 534 shots.
+  First run: 18 shots failed, all in 3 EditPage stories (settings-esc, settings-esc-canvas, settings-padding-esc),
+  every theme and width: focus was not on Settings after Esc. Cause: a press on the pointer menu is
+  preventDefault-ed on mousedown, so a mouse click leaves focus where it was and the popover has no opener to
+  return to. The plays now focus Settings before the click, as a keyboard open does. No component change.
+  Two new EditorLook plays also failed on first sight and were fixed in the play: DisabledFadesLabel (disabled
+  the wrong way; the menu disables Move up through canMoveUp) and WholeControls (chevron cell read before its
+  width settled; now read again until settled).
 
-Editor/Whole page in edit mode (EditPage), 18 of 18
-Editor/EditorLook, 11 of 11
-Editor/PageMenu, 17 of 17
-Editor/PointerMenu, 31 of 31
-Editor/SettingsPopover, 8 of 8
+After the fixes, per viewport, one headless Chromium each, a story passes when its render phase finishes
+and the page logs no console error and no page error (a thrown play logs one):
+PASS 1280x800  89 of 89
+PASS 375x812   89 of 89
+The three EditPage stories and the four new EditorLook stories pass at both viewports, and the full harness
+re-render of the 9+3 render targets is ok:72 of 72.
 
-Every story id passed: whole-page, first-picture-wider, keyboard-only, settings-esc-canvas,
-picker-esc-from-menu, settings-padding-esc, header-settings, settings-esc, block-selected,
-disabled, longest-string, header-selected, named-blocks, layout-unchanged, one-layer,
-add-a-block, move-with-handle, names-follow-move (EditPage); page-mode, text-mode,
-image-mode, block-mode, selected-hover, strip-scrolled, page-menu-layer, settings-layer,
-link-layer, picker-layer, sign-in-layer (EditorLook); and every PageMenu, PointerMenu and
-SettingsPopover story in the index.
+Narrow branches run at 375x812: PageMenu reachMenu scroll path, EditPage first-picture-wider (under 768),
+PointerMenu phone-width (after WIDE()), the four new EditorLook plays.
+
+Note: the pass-1 script checked only the render phase, which a thrown play does not change, so its
+"85 of 85" was not a valid pass for those 3 EditPage plays. This record replaces it.

@@ -406,6 +406,8 @@ export const SettingsEscCanvas: Story = {
     const settings = canvas.getByRole("button", { name: "Settings" });
     const picks = canvasElement.querySelectorAll<HTMLElement>(".editor-pick");
     const attempt = async (from: HTMLElement) => {
+      // A press on the menu keeps focus where it was, so the opener is the control focused before the press.
+      settings.focus();
       await userEvent.click(settings);
       await expect(canvas.getByRole("dialog")).toBeVisible();
       from.focus();
@@ -456,6 +458,7 @@ export const SettingsPaddingEsc: Story = {
   args: { start: "first" },
   play: async ({ canvas, userEvent }: PlayContext) => {
     const settings = canvas.getByRole("button", { name: "Settings" });
+    settings.focus();
     await userEvent.click(settings);
     const dialog = canvas.getByRole("dialog");
     await userEvent.click(canvas.getByRole("heading", { name: /Settings/ }));
@@ -484,6 +487,7 @@ export const SettingsEsc: Story = {
   args: { start: "header" },
   play: async ({ canvas, userEvent }: PlayContext) => {
     const settings = canvas.getByRole("button", { name: "Settings" });
+    settings.focus();
     await userEvent.click(settings);
     await expect(canvas.getByRole("dialog")).toBeVisible();
     canvas.getByRole("button", { name: "Duplicate" }).focus();

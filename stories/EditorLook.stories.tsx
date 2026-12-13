@@ -25,6 +25,7 @@ type LookProps = {
   marks?: Mark[];
   activeMarks?: Mark[];
   disabled?: BarAction[];
+  canMoveUp?: boolean;
   device?: Device;
   canUndo?: boolean;
   status?: SaveStatus;
@@ -185,12 +186,13 @@ async function expectWholeControls(canvasElement: HTMLElement) {
   }
   await waitFor(() => expect(bar.dataset.more).toBe("right"));
   await expect(chevron()).toBe(true);
-  flush();
+  // The cell's width follows the bar's, which settles as the mono loads, so read it again until it has.
+  await waitFor(flush, { timeout: 2000 });
   strip.scrollLeft = strip.scrollWidth;
   await waitFor(() => expect(bar.dataset.more).toBe("left"), { timeout: 2000 });
   await waitFor(check);
   expect([...strip.querySelectorAll(".editor-btn")].some((c) => Math.abs(c.getBoundingClientRect().left - strip.getBoundingClientRect().left) <= 1)).toBe(true);
-  flush();
+  await waitFor(flush, { timeout: 2000 });
   strip.scrollLeft = 0;
   await waitFor(() => expect(bar.dataset.more).toBe("right"), { timeout: 2000 });
   await waitFor(check);
@@ -251,7 +253,7 @@ export const PublishFocus: Story = {
 
 // A control disabled by its prop fades its label, not its box, so a focus ring on it keeps full strength; it fires nothing.
 export const DisabledFadesLabel: Story = {
-  args: { mode: "block", disabled: ["up"] },
+  args: { mode: "block", canMoveUp: false },
   play: async ({ canvas, userEvent }) => {
     const up = canvas.getByRole("button", { name: "Move up" });
     const down = canvas.getByRole("button", { name: "Move down" });
