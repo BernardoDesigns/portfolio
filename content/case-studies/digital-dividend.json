@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "slug": "digital-dividend",
-  "updatedAt": "2026-12-13T20:46:40.425Z",
+  "updatedAt": "2026-12-13T20:48:34.263Z",
   "root": {
     "props": {
       "title": "Digital Dividend",
@@ -60,6 +60,10 @@
               ]
             }
           ]
+        },
+        "placement": {
+          "start": 2,
+          "span": 10
         }
       }
     },
