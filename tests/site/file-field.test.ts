@@ -126,6 +126,10 @@ describe("the editor kit's types and sizes", () => {
 
   it("marks alt text required nowhere in the kit or its stories", () => {
     const files = [...kitFiles, ...readdirSync(path.join(root, "stories")).map((f) => `stories/${f}`)].filter((f) => /\.tsx?$/.test(f));
-    for (const file of files) expect(read(file), file).not.toMatch(/needed to publish|aria-required|\brequired\b/i);
+    // Alt text only: a line that names alt and says required or needed to publish, or an aria-required on an alt field.
+    for (const file of files) {
+      const lines = read(file).split("\n").filter((line) => /needed to publish/i.test(line) || (/\balt\b/i.test(line) && /required/i.test(line)));
+      expect(lines, file).toEqual([]);
+    }
   });
 });

@@ -2280,6 +2280,7 @@ main > ol > li > a > span:not([class])::before {
 /* The file field (FileField): one boxed row, the action in its left cell and the file's name in its right. The row is drawn
    by spans; the real input lies over it, unseen, so a press anywhere opens the file dialog and the keyboard reaches it. */
 .editor-file {
+  position: relative;
   min-width: 0;
 }
 
@@ -2338,9 +2339,10 @@ main > ol > li > a > span:not([class])::before {
   outline-offset: calc(var(--rule-outline) * -1);
 }
 
-/* The status line is always there and empty until it has words; empty, it takes back its gap. */
+/* The status line stays mounted so a screen reader hears it arrive. Empty, it leaves the grid flow (an absolute item makes no
+   track, so no row gap is added under the row); with words it is a grid item again. */
 .editor-file [role="status"]:empty {
-  margin-top: -0.5rem;
+  position: absolute;
 }
 
 /* ==== Editor kit: index rows in edit mode ====
