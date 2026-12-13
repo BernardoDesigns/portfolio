@@ -57,7 +57,7 @@
 - Verdict:
 
 ## A9
-- Choice: Noticed, not done: docs/direction.md line on Publish still describes an underscore under the label on hover, while the CSS trades fills on hover. Left as is.
+- Choice: Noticed, not done: docs/direction.md line on Publish still describes an underscore under the label on hover, while the CSS trades fills on hover. Left as is on pass 1; fixed on pass 2 at the Critic's finding (see A12).
 - Why: not asked for.
 - Kind: unspecified
 - Where: docs/direction.md (Editor chrome, Publish line)
@@ -68,4 +68,18 @@
 - Why: criterion 6.
 - Kind: unspecified
 - Where: .atelier/renders/status-signal-color/
+- Verdict:
+
+## A11
+- Choice: AC10 record, pass 2 (full detail in `.atelier/checks.txt`, tree 2d888d8): `npm run lint` exit 0 (3.14s); `npm run typecheck` exit 0 (0.99s); full `npm test` exit 1 (1.79s), 950 of 951 passed. The one failure is `lib/edit/__tests__/load.test.ts` "lists each study once..." (sample order and years), cms lane, pre-existing, untouched by this branch, not fixed (also A8). `.atelier/tests.json` stays the passing `npx vitest run tests/site` record (319 of 319), the G4 exception's scope.
+- Why: the Critic asked for the real result of each check to be recorded.
+- Kind: unspecified
+- Where: .atelier/checks.txt
+- Verdict:
+
+## A12
+- Choice: Pass 2 reworded the Publish line in docs/direction.md: the 2px hover underscore is for every other enabled pill control, and Publish under the pointer trades fills (pill fill and type color, 1px ring in the type color), matching app/globals.css. This also resolves A9's mismatch. Publish losing its pink on hover is left as criterion 4 asks; owner's call.
+- Why: Critic finding 3; finding 2 is Bernardo's.
+- Kind: unspecified
+- Where: docs/direction.md
 - Verdict:
