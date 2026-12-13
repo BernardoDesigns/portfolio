@@ -2231,10 +2231,28 @@ main > ol > li > a > span:not([class])::before {
   color: var(--ground);
   box-shadow: var(--editor-shadow);
   pointer-events: none;
+  /* It fades in and out as it shows and hides, in half a pour. Only its opacity is eased: where it is stays script's. */
+  opacity: 1;
+  transition:
+    opacity calc(var(--duration-pour) / 2) var(--ease-pour),
+    display calc(var(--duration-pour) / 2) allow-discrete;
 }
 
 .pointer-dot[hidden] {
   display: none;
+  opacity: 0;
+}
+
+@starting-style {
+  .pointer-dot {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pointer-dot {
+    transition: none;
+  }
 }
 
 .pointer-dot svg {
