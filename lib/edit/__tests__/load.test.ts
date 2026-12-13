@@ -94,8 +94,9 @@ describe("listForEditing", () => {
     await stores!.drafts.save("sample-draft", fixture);
     const hidden = { ...published, root: { props: { ...published.root.props, title: "Draft title", hidden: true } } };
     await stores!.drafts.save("sample-field-notes", hidden);
-    // Only the samples: real case studies come and go in content/.
-    expect((await listForEditing(stores)).filter(({ slug }) => slug.startsWith("sample-"))).toEqual([
+    // Only the samples, by name: real case studies come and go in content/, and so do copies of a sample.
+    const samples = ["sample-clinic-scheduling", "sample-draft", "sample-field-notes"];
+    expect((await listForEditing(stores)).filter(({ slug }) => samples.includes(slug))).toEqual([
       { slug: "sample-clinic-scheduling", title: "Sample: Rethinking clinic scheduling", hidden: false, status: "Published" },
       { slug: "sample-draft", title: "Sample: A case study still being written", hidden: false, status: "Draft" },
       { slug: "sample-field-notes", title: "Draft title", hidden: true, status: "Unpublished changes" },
