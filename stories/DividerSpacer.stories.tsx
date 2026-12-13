@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Divider } from "@/components/blocks/Divider";
-import { Quote } from "@/components/blocks/Quote";
+import { SectionHeading } from "@/components/blocks/SectionHeading";
 import { Spacer } from "@/components/blocks/Spacer";
-import { sampleDivider, sampleQuote, sampleSpacer } from "./fixtures";
+import { sampleDivider, sampleSectionHeading, sampleSpacer } from "./fixtures";
 import { caseStudyFrame } from "./frame";
 
-// Both blocks only show against their neighbors, so each story sets all three sizes between quotes.
+// Both blocks only show against their neighbors, so each story sets all three sizes between section headings.
 const meta = {
   title: "Blocks/DividerSpacer",
   decorators: [caseStudyFrame],
@@ -18,13 +18,13 @@ type Story = StoryObj<typeof meta>;
 export const Dividers: Story = {
   render: () => (
     <>
-      <Quote {...sampleQuote} />
+      <SectionHeading {...sampleSectionHeading} />
       <Divider {...sampleDivider} size="sm" />
-      <Quote {...sampleQuote} />
+      <SectionHeading {...sampleSectionHeading} />
       <Divider {...sampleDivider} size="md" />
-      <Quote {...sampleQuote} />
+      <SectionHeading {...sampleSectionHeading} />
       <Divider {...sampleDivider} size="lg" />
-      <Quote {...sampleQuote} />
+      <SectionHeading {...sampleSectionHeading} />
     </>
   ),
 };
@@ -32,13 +32,13 @@ export const Dividers: Story = {
 export const Spacers: Story = {
   render: () => (
     <>
-      <Quote {...sampleQuote} />
+      <SectionHeading {...sampleSectionHeading} />
       <Spacer {...sampleSpacer} size="sm" />
-      <Quote {...sampleQuote} />
+      <SectionHeading {...sampleSectionHeading} />
       <Spacer {...sampleSpacer} size="md" />
-      <Quote {...sampleQuote} />
+      <SectionHeading {...sampleSectionHeading} />
       <Spacer {...sampleSpacer} size="lg" />
-      <Quote {...sampleQuote} />
+      <SectionHeading {...sampleSectionHeading} />
     </>
   ),
 };

@@ -905,7 +905,7 @@ describe("settings popover in the pointer menu, in a DOM", () => {
 
 // A component that needs children, made the way JSX does: the children as arguments after the props.
 const withKids = (component: unknown, props: object, ...kids: unknown[]) => createElement(component as never, props, ...(kids as never[]));
-const TYPES = ["Section heading", "Text", "Image", "Gallery", "Video", "Before / after", "Divider", "Quote", "Metrics", "Spacer"];
+const TYPES = ["Section heading", "Text", "Image", "Video", "Before / after", "Divider", "Spacer"];
 const frameCss = css.slice(css.indexOf("/* ==== Editor kit: block frame"));
 
 // Mounts a tree in the document and gives back the box, the way to find things, and a key and a pointer to send at the focused
@@ -1015,10 +1015,10 @@ describe("block picker in a DOM", () => {
   it("keeps the names that contain the typed text, whatever its case", () => {
     const { field, rows, lit, unmount } = mount();
     typeInto(field(), "TE");
-    expect(rows()).toEqual(["Text", "Before / after", "Quote"]);
+    expect(rows()).toEqual(["Text", "Before / after"]);
     expect(lit()).toEqual(["Text"]);
-    typeInto(field(), "gal");
-    expect(rows()).toEqual(["Gallery"]);
+    typeInto(field(), "spa");
+    expect(rows()).toEqual(["Spacer"]);
     expect(document.activeElement).toBe(field());
     unmount();
   });
@@ -1066,7 +1066,7 @@ describe("block picker in a DOM", () => {
 
   it("closes on Esc with nothing above it hearing the key, gives focus back to Add block and forgets the text", () => {
     const { box, plus, field, press, rows, onClose, unmount } = mount();
-    typeInto(field(), "gal");
+    typeInto(field(), "spa");
     const heard = vi.fn();
     document.body.addEventListener("keydown", heard);
     press("Escape");
@@ -1718,12 +1718,12 @@ describe("editor polish 2", () => {
     });
     it("names a block with no alt by its place among its type when there is more than one", () => {
       expect(blockLabel("Image", { index: 2, total: 3 })).toBe("Image 2 of 3");
-      expect(blockLabel("Gallery", { alt: "", index: 1, total: 2 })).toBe("Gallery 1 of 2");
-      expect(blockLabel("Gallery", { alt: "   ", index: 3, total: 3 })).toBe("Gallery 3 of 3");
+      expect(blockLabel("Video", { alt: "", index: 1, total: 2 })).toBe("Video 1 of 2");
+      expect(blockLabel("Video", { alt: "   ", index: 3, total: 3 })).toBe("Video 3 of 3");
     });
     it("names the only block of its type by the bare name", () => {
-      expect(blockLabel("Quote", { index: 1, total: 1 })).toBe("Quote");
-      expect(blockLabel("Quote", { alt: undefined, index: 1, total: 1 })).toBe("Quote");
+      expect(blockLabel("Divider", { index: 1, total: 1 })).toBe("Divider");
+      expect(blockLabel("Divider", { alt: undefined, index: 1, total: 1 })).toBe("Divider");
     });
   });
 

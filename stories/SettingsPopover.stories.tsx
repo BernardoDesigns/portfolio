@@ -172,7 +172,7 @@ export const EscapeClosesPopover: Story = {
 };
 
 // An upload built in pieces, as the cms window's image field is. The file field names the file and its action, the alt text
-// is optional, each piece sits in an .editor-field, a gallery's images in fieldsets, and its buttons are popover controls.
+// is optional, each piece sits in an .editor-field, a group of images in fieldsets, and its buttons are popover controls.
 const upload = (n: number) => (
   <div className="editor-field">
     <FileField label="Image" hasFile fileName={fileField.short} accept={fileField.accept} onPick={fn()} status={fileField.uploaded} />
@@ -184,7 +184,7 @@ const upload = (n: number) => (
 
 export const UploadFields: Story = {
   args: {
-    title: "Gallery block · Settings",
+    title: "Block settings",
     fields: (
       <>
         <fieldset>
