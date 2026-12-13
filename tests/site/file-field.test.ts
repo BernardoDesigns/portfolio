@@ -122,14 +122,10 @@ describe("FileField", () => {
 describe("the editor kit's types and sizes", () => {
   const names = ["BarMode", "SaveStatus", "Device", "Mark", "BarAction", "ElementToolsProps"];
 
-  it("exports every type the cms imports from components/editor/types.ts, and FloatingBar still exports them", () => {
+  it("exports every type the cms imports from components/editor/types.ts, and the kit takes them from there", () => {
     const types = read("components/editor/types.ts");
-    const bar = read("components/editor/FloatingBar.tsx");
-    for (const name of names) {
-      expect(types).toMatch(new RegExp(`export type ${name}\\b`));
-      expect(bar.match(/export type \{([^}]*)\}/)![1]).toMatch(new RegExp(`\\b${name}\\b`));
-    }
-    expect(read("components/editor/PointerMenu.tsx")).toMatch(/from "\.\/types"/);
+    for (const name of names) expect(types).toMatch(new RegExp(`export type ${name}\\b`));
+    for (const file of ["PointerMenu", "tools"]) expect(read(`components/editor/${file}.tsx`)).toMatch(/from "\.\/types"/);
   });
 
   it("exports no ImageSize from the kit and takes no size prop", () => {

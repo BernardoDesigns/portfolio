@@ -1,18 +1,16 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+// The pieces the pointer menu and the status chip share: the pill, its tools, and the words they say.
+
+import { useEffect, useRef, type ReactNode } from "react";
 import {
-  CaretGlyph, DesktopFilledGlyph, DesktopGlyph, DownGlyph, ErrorGlyph, ItalicGlyph, PhoneFilledGlyph,
+  CaretGlyph, DesktopFilledGlyph, DesktopGlyph, DownGlyph, ItalicGlyph, PhoneFilledGlyph,
   PhoneGlyph, RedoGlyph, TabletFilledGlyph, TabletGlyph, UndoGlyph, UpGlyph,
 } from "../icons";
-import { onEscape } from "./keys";
 
 import type { BarAction, BarMode, Device, ElementToolsProps, Mark, SaveStatus } from "./types";
 
-// The types live in ./types and are re-exported here, so lib/ keeps importing them from the bar until it is deleted.
-export type { BarAction, BarMode, Device, ElementToolsProps, Mark, SaveStatus };
-
-// The bar's 1px outline, once on each side, added to its content's width.
+// The pill's 1px outline, once on each side, added to its content's width.
 const BORDER_PX = 2;
 // The room the strip leaves for the chevron cell when its controls do not all fit: the 20px glyph, centred, with 2px each side.
 const CHEVRON_PX = 24;
@@ -73,53 +71,17 @@ export function Group({ children }: { children: ReactNode }) {
   return <div className="editor-group">{children}</div>;
 }
 
-type Props = {
-  mode: BarMode;
-  onAction: (action: BarAction) => void;
-  onDone: () => void;
-  onExit: () => void;
-  status?: SaveStatus;
-  publishing?: boolean;
-  device?: Device;
-  canUndo?: boolean;
-  canRedo?: boolean;
-  // The bar's layer props. Esc closes the top layer only, so while a layer is open Esc on any bar control sends the bar's
-  // own action for that layer ("page", "settings", "picker") to `onAction` and never runs Done or Exit. The parent must
-  // pass the prop for as long as the layer is open, and close the layer when it gets that action. Focus goes back to the
-  // control that opened the layer, by the layer's own return-focus. Only one layer is open at a time.
-  // The parent also owns Esc from the canvas, where the bar cannot hear it: its `onDeselect` (BlockFrame) closes the open
-  // layer first and returns false, and one `onKeyDown` on its edit root, made with the kit's `onEscape`, sends Esc to the
-  // open layer from any other stop. The parent closes the layer inside the Esc handler itself, never after an await or a
-  // transition: a parent that closes late loses the return of focus to the opener.
-  // Whether the page menu under the Page button is open.
-  pageOpen?: boolean;
-  // Whether the settings popover under the bar is open.
-  settingsOpen?: boolean;
-  // Whether a block picker (under an add line, on the canvas) is open.
-  pickerOpen?: boolean;
-  marks?: Mark[];
-  activeMarks?: Mark[];
-  canMoveUp?: boolean;
-  canMoveDown?: boolean;
-  // False gives Publish its disabled look, and pressing it fires nothing. Default true.
-  canPublish?: boolean;
-  // Image and block controls that are disabled: replace, alt, caption, settings.
-  disabled?: BarAction[];
-  // A layer anchored under the bar: the page menu.
-  children?: ReactNode;
-};
-
 type PillProps = {
   // The toolbar's accessible name.
   label: string;
-  // The room the pill leaves the window at each side. Left out, it reads the margin from where its wrapper sits (the bar's).
-  margin?: number;
-  // The end that must stay readable, beside the strip: Done, or Publish.
+  // The room the pill leaves the window at each side.
+  margin: number;
+  // The end that must stay readable, beside the strip: Publish.
   end?: ReactNode;
   children: ReactNode;
 };
 
-// The pill the bar, the pointer menu and the page tools share. Its controls scroll in a strip, and the end that must stay
+// The pill the pointer menu and the page tools share. Its controls scroll in a strip, and the end that must stay
 // readable sits beside the strip, never over it.
 export function Pill({ label, margin, end, children }: PillProps) {
   const bar = useRef<HTMLDivElement>(null);
@@ -135,9 +97,8 @@ export function Pill({ label, margin, end, children }: PillProps) {
     const widthOf = (element: HTMLElement | null) => element?.getBoundingClientRect().width ?? 0;
     const fit = () => {
       const box = strip.current!;
-      const gutter = margin ?? parseFloat(getComputedStyle(bar.current!.parentElement!).left);
       const pinnedWidth = widthOf(pinned.current);
-      const room = document.documentElement.clientWidth - 2 * gutter - BORDER_PX - pinnedWidth;
+      const room = document.documentElement.clientWidth - 2 * margin - BORDER_PX - pinnedWidth;
       const origin = track.current!.getBoundingClientRect().left;
       const edges = [...track.current!.querySelectorAll(".editor-btn")].map((control) => {
         const { left, right } = control.getBoundingClientRect();
@@ -209,8 +170,8 @@ export function Pill({ label, margin, end, children }: PillProps) {
   );
 }
 
-// The tools of a selected element: the bar's text, image and block modes, and the pointer menu's. The corner points are the
-// one way to size an image.
+// The tools of a selected element: the text, image and block modes of the pointer menu. The corner points are the one way
+// to size an image.
 export function ElementTools({
   mode,
   onAction,
@@ -264,7 +225,14 @@ export function ElementTools({
   );
 }
 
-type PageToolsProps = Pick<Props, "device" | "canUndo" | "canRedo" | "pageOpen"> & { onAction: (action: BarAction) => void };
+type PageToolsProps = {
+  device?: Device;
+  canUndo?: boolean;
+  canRedo?: boolean;
+  // Whether the page menu under the Page button is open.
+  pageOpen?: boolean;
+  onAction: (action: BarAction) => void;
+};
 
 // The page tools: the previews, undo and redo, and Page. Publish and the save status sit at the pinned end.
 export function PageTools({ onAction, device = "desktop", canUndo = false, canRedo = false, pageOpen = false }: PageToolsProps) {
@@ -287,7 +255,13 @@ export function PageTools({ onAction, device = "desktop", canUndo = false, canRe
   );
 }
 
-type PublishToolProps = Pick<Props, "status" | "publishing" | "canPublish"> & { onAction: (action: BarAction) => void };
+type PublishToolProps = {
+  status?: SaveStatus;
+  publishing?: boolean;
+  // False gives Publish its disabled look, and pressing it fires nothing. Default true.
+  canPublish?: boolean;
+  onAction: (action: BarAction) => void;
+};
 
 // Publish, the one full fill. It is disabled while it waits, once the page is live, and when `canPublish` is false.
 export function PublishTool({ onAction, status = "saved", publishing = false, canPublish = true }: PublishToolProps) {
@@ -298,117 +272,5 @@ export function PublishTool({ onAction, status = "saved", publishing = false, ca
       onPress={() => onAction("publish")}
       className="editor-fill"
     />
-  );
-}
-
-// One bar, fixed at the top. The mode swaps what it holds and its width follows, so it changes in place.
-export function FloatingBar({
-  mode,
-  onAction,
-  onDone,
-  onExit,
-  status = "saved",
-  publishing = false,
-  device = "desktop",
-  canUndo = false,
-  canRedo = false,
-  pageOpen = false,
-  settingsOpen = false,
-  pickerOpen = false,
-  marks = [],
-  activeMarks = [],
-  canMoveUp = true,
-  canMoveDown = true,
-  canPublish = true,
-  disabled = [],
-  children,
-}: Props) {
-  const wrap = useRef<HTMLDivElement>(null);
-
-  // The page menu hangs under Page: its left edge at Page's, pulled left only as far as keeps it inside the bar's width.
-  // Script measures and hands the place to the stylesheet. It reads again whenever one of the three can have moved: the menu
-  // swaps for a question or changes width, the bar's width pours, or the strip scrolls Page along.
-  useLayoutEffect(() => {
-    if (!pageOpen) return;
-    const box = wrap.current!;
-    const scroller = box.querySelector(".editor-scroll")!;
-    const sizes = new ResizeObserver(() => anchor());
-    const anchor = () => {
-      const menu = box.querySelector(":scope > .editor-menu");
-      const page = box.querySelector('.editor-track [aria-haspopup="menu"]');
-      if (!menu || !page) return;
-      sizes.observe(menu);
-      const room = box.getBoundingClientRect();
-      const left = Math.min(page.getBoundingClientRect().left - room.left, room.width - menu.getBoundingClientRect().width);
-      box.style.setProperty("--menu-left", `${Math.max(0, left)}px`);
-    };
-    anchor();
-    sizes.observe(box.querySelector(".editor-bar")!);
-    const swaps = new MutationObserver(anchor);
-    swaps.observe(box, { childList: true });
-    scroller.addEventListener("scroll", anchor);
-    window.addEventListener("resize", anchor);
-    return () => {
-      sizes.disconnect();
-      swaps.disconnect();
-      scroller.removeEventListener("scroll", anchor);
-      window.removeEventListener("resize", anchor);
-    };
-  }, [pageOpen]);
-
-  // The mode is said when it changes, and not when the bar first shows: nothing has changed then.
-  const [lastMode, setLastMode] = useState(mode);
-  const [said, setSaid] = useState("");
-  if (mode !== lastMode) {
-    setLastMode(mode);
-    setSaid(ANNOUNCE[mode]);
-  }
-
-  const act = (action: BarAction) => () => onAction(action);
-  // Esc closes the top layer only: the page menu or the settings popover while one is open, otherwise the bar leaves its mode.
-  // The popover gives focus back to the Settings button as it closes.
-  let escape = mode === "page" ? onExit : onDone;
-  if (pageOpen) escape = act("page");
-  if (settingsOpen) escape = act("settings");
-  if (pickerOpen) escape = act("picker");
-
-  return (
-    <div ref={wrap} className="editor-bar-wrap" onKeyDown={onEscape(escape)}>
-      <Pill
-        label={ANNOUNCE[mode]}
-        end={
-          mode === "page" ? (
-            <>
-              <Group>
-                <span role="status" className="editor-save">
-                  {status === "error" && <ErrorGlyph />}
-                  {STATUS[status]}
-                </span>
-                {status === "error" && <Tool label="Try again" onPress={act("retry")} />}
-              </Group>
-              <PublishTool status={status} publishing={publishing} canPublish={canPublish} onAction={onAction} />
-            </>
-          ) : (
-            <Tool label="Done" onPress={onDone} />
-          )
-        }
-      >
-        {mode === "page" ? (
-          <PageTools onAction={onAction} device={device} canUndo={canUndo} canRedo={canRedo} pageOpen={pageOpen} />
-        ) : (
-          <ElementTools
-            mode={mode}
-            onAction={onAction}
-            marks={marks}
-            activeMarks={activeMarks}
-            canMoveUp={canMoveUp}
-            canMoveDown={canMoveDown}
-            disabled={disabled}
-          />
-        )}
-      </Pill>
-      {children}
-      <p className="sr-only" aria-live="polite">{said}</p>
-    </div>
   );
 }

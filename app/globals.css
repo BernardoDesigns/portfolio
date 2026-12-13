@@ -1290,33 +1290,20 @@ main > ol > li > a > span:not([class])::before {
   height: 20px;
 }
 
-/* ==== Editor kit: bar and page menu ====
-   The bar is the one place Ink fills a surface here, so its type, outline and rules are Poured grey. */
+/* ==== Editor kit: pill and page menu ====
+   The pill is the one place Ink fills a surface here, so its type, outline and rules are Poured grey. */
 
-.editor-bar-wrap {
-  --editor-margin: clamp(16px, 4vw, 48px);
-  position: fixed;
-  z-index: 50;
-  top: 16px;
-  right: var(--editor-margin);
-  left: var(--editor-margin);
-  width: fit-content;
-  margin-inline: auto;
-}
-
-/* The bar, the pointer menu and the status chip share one type. */
-.editor-bar-wrap,
+/* The pointer menu and the status chip share one type. */
 .editor-pointer,
 .editor-chip-wrap {
   font-family: var(--font-mono);
-  /* 12px, so the widest bar (image mode) fits at 768; 14px from 1024. */
+  /* 12px, so the widest pill (image mode) fits at 768; 14px from 1024. */
   font-size: 12px;
   font-weight: 400;
   line-height: 1.2;
 }
 
 @media (min-width: 1024px) {
-  .editor-bar-wrap,
   .editor-pointer,
   .editor-chip-wrap {
     font-size: 14px;
@@ -1332,7 +1319,7 @@ main > ol > li > a > span:not([class])::before {
   box-shadow: var(--editor-shadow);
 }
 
-/* FloatingBar sets --bar-width from what it holds, so a change of mode moves the width over the pour.
+/* Pill sets --bar-width from what it holds, so a change of mode moves the width over the pour.
    The strip scrolls and the pinned end sits beside it, so nothing is ever drawn under the pinned part.
    The look lives here, not on the wrap: the bar is a pill and clips what is in it to that shape, so a hover, a held look, a
    ring or a control scrolling out of the strip never shows a square corner past the curve, wherever the bar is placed. */
@@ -1348,7 +1335,7 @@ main > ol > li > a > span:not([class])::before {
   transition: width var(--duration-pour) var(--ease-pour);
 }
 
-/* CSS moves the strip: it rests with a control's left edge at its left. FloatingBar only sets its width, so it ends
+/* CSS moves the strip: it rests with a control's left edge at its left. Pill only sets its width, so it ends
    on a control's right edge, and never sets a scroll position. */
 .editor-scroll {
   min-width: 0;
@@ -1431,7 +1418,7 @@ main > ol > li > a > span:not([class])::before {
   z-index: 1;
 }
 
-/* The end that stays readable when the strip scrolls: Done, or the save status and Publish. */
+/* The end that stays readable when the strip scrolls: Try again and Publish. */
 .editor-pinned {
   display: flex;
   flex: none;
@@ -1460,8 +1447,7 @@ main > ol > li > a > span:not([class])::before {
   white-space: nowrap;
 }
 
-.editor-surface .editor-btn svg,
-.editor-save svg {
+.editor-surface .editor-btn svg {
   flex: none;
   width: 20px;
   height: 20px;
@@ -1589,15 +1575,6 @@ main > ol > li > a > span:not([class])::before {
   opacity: 1;
 }
 
-.editor-save {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0 0.5rem;
-  white-space: nowrap;
-}
-
 /* The global ring is --fg, the bar's own fill, so on the bar it is --ground and drawn inside the control.
    Where a control's fill is Poured grey (hovered, or Publish) the ring is Ink. */
 .editor-surface :focus-visible {
@@ -1619,7 +1596,7 @@ main > ol > li > a > span:not([class])::before {
   outline-color: var(--ground);
 }
 
-/* The slot under the bar: a layer the parent passes in (the page menu) hangs under it, right edges aligned. */
+/* The slot beside the pill: a layer the parent passes in (the page menu, the popover) hangs from it, right edges aligned. */
 .editor-layer {
   position: absolute;
   top: calc(100% + 8px);
@@ -1632,12 +1609,6 @@ main > ol > li > a > span:not([class])::before {
 .editor-menu {
   display: flex;
   flex-direction: column;
-}
-
-/* Under Page: FloatingBar sets where, from Page's left edge and the menu's width. */
-.editor-bar ~ .editor-menu {
-  right: auto;
-  left: var(--menu-left, 0px);
 }
 
 .editor-menu .editor-btn {
@@ -1763,11 +1734,6 @@ main > ol > li > a > span:not([class])::before {
 }
 
 @media (max-width: 767px) {
-  .editor-bar-wrap {
-    width: auto;
-  }
-
-  .editor-bar-wrap > .editor-bar,
   .editor-chip-wrap > .editor-bar {
     width: 100%;
   }
@@ -1790,15 +1756,10 @@ main > ol > li > a > span:not([class])::before {
   }
 }
 
-/* At phone width the pinned end takes most of the bar: a narrower margin and tighter controls leave the strip room for a
-   whole control beside "Unpublished changes", or beside "Not saved" and Try again. */
+/* At phone width the pinned end takes most of the bar: tighter controls leave the strip room for a whole control beside
+   Try again and Publish. */
 @media (max-width: 479px) {
-  .editor-bar-wrap {
-    --editor-margin: 8px;
-  }
-
-  .editor-bar .editor-btn,
-  .editor-save {
+  .editor-bar .editor-btn {
     padding-inline: 6px;
   }
 }
@@ -2198,7 +2159,7 @@ main > ol > li > a > span:not([class])::before {
   border-width: 0 0 var(--rule-divider);
 }
 
-/* The popover hangs under the bar in the bar's slot, with its title above its fields. */
+/* The popover hangs under the pointer menu, in its slot, with its title above its fields. */
 .editor-popover {
   display: grid;
   gap: 0.5rem;
@@ -2634,7 +2595,7 @@ main > ol > li > a > span:not([class])::before {
 }
 
 /* The dot is the cursor over the canvas. It is not over an open field (a field with focus that takes text), over the
-   bar's menus and layers, the block frame's handle and points, and the add line's "+", which keep their own. */
+   the editor's menus and layers, the block frame's handle and points, and the add line's "+", which keep their own. */
 @media (hover: hover) and (pointer: fine) {
   [data-edit-canvas],
   [data-edit-canvas] :not(

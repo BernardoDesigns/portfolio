@@ -5,7 +5,7 @@
 
 import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { ErrorGlyph } from "../icons";
-import { ANNOUNCE, ElementTools, Group, PageTools, Pill, PublishTool, STATUS, Tool } from "./FloatingBar";
+import { ANNOUNCE, ElementTools, Group, PageTools, Pill, PublishTool, STATUS, Tool } from "./tools";
 import { onEscape, useReturnFocus } from "./keys";
 import type { BarAction, Device, ElementToolsProps, SaveStatus } from "./types";
 
