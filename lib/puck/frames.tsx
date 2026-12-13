@@ -3,7 +3,7 @@
 import { createUsePuck, useGetPuck, type ComponentConfig } from "@puckeditor/core";
 import { createContext, use, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { AddBlockLine } from "../../components/editor/AddBlockLine";
-import { BlockFrame } from "../../components/editor/BlockFrame";
+import { BlockFrame, blockLabel } from "../../components/editor/BlockFrame";
 import { BlockPicker } from "../../components/editor/BlockPicker";
 import { RESIZABLE, type Placement } from "../content/layout";
 import type { BlockType } from "../content/schema";
@@ -47,9 +47,6 @@ export const OpenLayer = createContext<{ open: boolean; close: () => void; picke
 });
 
 type Place = { index: number; zone: string };
-
-// The header keeps its place: its points draw but set nothing.
-const noResize = () => {};
 
 /**
  * The add line under a block or the header, with its picker. A pick goes in just after the line, selected,
@@ -97,11 +94,9 @@ function AddLine({ owner, at, after }: { owner: string; at: () => Place | null |
 /** Whether the study's header is selected, and how to set it. The header isn't a Puck item, so the chrome keeps this. */
 export const HeaderState = createContext<{ selected: boolean; select: (on: boolean) => void }>({ selected: false, select: () => {} });
 
-const nothing = () => {};
-
 /**
  * The study's header in a frame, with the add line under it that puts a block first (an empty page's one way in). It
- * doesn't move or resize: the handle and points draw but do nothing (a kit ask). A press anywhere else on the canvas lets
+ * doesn't move or resize: the frame is fixed, with no handle and no points. A press anywhere else on the canvas lets
  * it go; selecting a block does too, in the chrome.
  */
 function HeaderFrame({ children }: { children: ReactNode }) {
@@ -126,6 +121,7 @@ function HeaderFrame({ children }: { children: ReactNode }) {
           blocks start right under the header's add line. */}
       <style>{"[data-puck-dropzone][data-puck-dropzone] { min-height: 0; }"}</style>
       <BlockFrame
+        fixed
         selected={selected}
         label="Case study header"
         after={<AddLine owner="header" at={() => null} after={wrap} />}
@@ -135,11 +131,6 @@ function HeaderFrame({ children }: { children: ReactNode }) {
           layer.close();
           return false;
         }}
-        onResize={noResize}
-        onMove={nothing}
-        onDragStart={nothing}
-        onDrag={nothing}
-        onDragEnd={nothing}
       >
         {children}
       </BlockFrame>
@@ -151,9 +142,18 @@ function HeaderFrame({ children }: { children: ReactNode }) {
  * One block in the kit's frame, selected through Puck. The outer div keeps the block's clicks from Puck's preview,
  * which deselects on any click that reaches it.
  */
-function Framed({ id, name, placement, resizable, children }: { id: string; name: string; placement?: Placement; resizable: boolean; children: ReactNode }) {
+function Framed({ id, type, name, placement, resizable, children }: { id: string; type: BlockType; name: string; placement?: Placement; resizable: boolean; children: ReactNode }) {
   const selected = usePuck((s) => s.selectedItem?.props.id === id);
   const count = usePuck((s) => s.appState.data.content.length);
+  // The frame's name tells same-type blocks apart: by alt text, or by place among its type. Worked out each render,
+  // since a move changes the numbers.
+  const label = usePuck((s) => {
+    const same = s.appState.data.content.filter((block) => block.type === type);
+    const own = same.findIndex((block) => block.props.id === id);
+    // Only an image block carries alt text of its own (image.alt).
+    const alt = (same[own]?.props as { image?: { alt?: string } } | undefined)?.image?.alt;
+    return blockLabel(name, { alt, index: own + 1, total: same.length });
+  });
   const dispatch = usePuck((s) => s.dispatch);
   const selectorOf = usePuck((s) => s.getSelectorForId);
   const layer = use(OpenLayer);
@@ -228,7 +228,7 @@ function Framed({ id, name, placement, resizable, children }: { id: string; name
     >
       <BlockFrame
         selected={selected}
-        label={name}
+        label={label}
         start={placement?.start}
         span={placement?.span}
         after={<AddLine owner={id} at={() => selectorOf(id)} after={wrap} />}
@@ -270,7 +270,7 @@ export function withFrames(config: EditorConfig): EditorConfig {
       defaultProps: NEW_BLOCKS[type],
       inline: true,
       render: (props: Parameters<typeof Render>[0]) => (
-        <Framed id={props.id} name={BLOCK_NAMES[type]} placement={(props as { placement?: Placement }).placement} resizable={(RESIZABLE as readonly string[]).includes(type)}>
+        <Framed id={props.id} type={type} name={BLOCK_NAMES[type]} placement={(props as { placement?: Placement }).placement} resizable={(RESIZABLE as readonly string[]).includes(type)}>
           <Render {...props} />
         </Framed>
       ),

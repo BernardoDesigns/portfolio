@@ -87,7 +87,7 @@ test("block settings: Video link fills from Vimeo, Image alt and caption from im
   await toPage(page);
 
   // The popover is about its block: choosing another puts it away (focus stays on that block), and so does Done.
-  await canvas(page).getByRole("button", { name: "Image", exact: true }).focus();
+  await canvas(page).getByRole("button", { name: /^Image(: .+)?$/ }).focus();
   await page.keyboard.press("Enter");
   await bar(page).getByRole("button", { name: "Alt text" }).click();
   // Settled first: the asked field takes focus a frame after the popover opens.
@@ -123,12 +123,14 @@ test("block settings: Video link fills from Vimeo, Image alt and caption from im
   await expect(popover(page, "Video").getByLabel("Loop quietly (plays on scroll in)")).toBeChecked();
   await page.keyboard.press("Escape");
   await toPage(page);
-  await canvas(page).getByRole("button", { name: "Image", exact: true }).focus();
+  await canvas(page).getByRole("button", { name: /^Image(: .+)?$/ }).focus();
   await page.keyboard.press("Enter");
   await bar(page).getByRole("button", { name: "Alt text" }).click();
   // Settled first, as above: a fill that starts before the asked field takes focus lands in that field.
   await expect(popover(page, "Image").getByLabel("Alt text")).toBeFocused();
   await expect(popover(page, "Image").getByLabel("Alt text")).toHaveValue("A sketch of the flow");
+  // The frame is named by its alt text, so two images are told apart.
+  await expect(canvas(page).getByRole("button", { name: "Image: A sketch of the flow", exact: true })).toBeAttached();
   // Emptied optional values never block a draft save.
   await popover(page, "Image").getByLabel("Caption").fill("");
   await expect(canvas(page).locator("figcaption")).toHaveCount(0);

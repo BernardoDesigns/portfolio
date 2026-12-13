@@ -7,5 +7,7 @@ export default defineConfig({
   test: {
     // Unit tests only. Playwright specs under e2e/ are not Vitest's.
     include: ["lib/**/*.test.ts", "tests/site/**/*.test.ts"],
+    // Session worktrees under .claude/ hold whole copies of the repo: their files are not this checkout's.
+    exclude: ["**/node_modules/**", "**/.claude/**"],
   },
 });
