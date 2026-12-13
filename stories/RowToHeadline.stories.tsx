@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { addTransitionType, startTransition, useState, type MouseEvent } from "react";
+import { addTransitionType, startTransition, useEffect, useState } from "react";
 import { expect, waitFor } from "storybook/test";
 import { CASE_OPEN } from "@/components/case-transition";
 import { IndexList, type IndexEntry } from "@/components/IndexRow";
@@ -15,24 +15,25 @@ const { client, role, summary, cover } = sampleHeader;
 // `case-open` and swaps the list for that study's header, as the navigation does on the site.
 function RowToHeadline({ rows }: { rows: IndexEntry[] }) {
   const [open, setOpen] = useState<IndexEntry | null>(null);
-  const openRow = (event: MouseEvent) => {
-    const link = (event.target as Element).closest("a");
-    const row = rows.find((entry) => entry.href === link?.getAttribute("href"));
-    if (!row) return;
-    event.preventDefault();
-    startTransition(() => {
-      addTransitionType(CASE_OPEN);
-      setOpen(row);
-    });
-  };
+  // On the document, so no host element wraps the list: React exits a boundary only when none does.
+  useEffect(() => {
+    const openRow = (event: Event) => {
+      const link = (event.target as Element).closest("a");
+      const row = rows.find((entry) => entry.href === link?.getAttribute("href"));
+      if (!row) return;
+      event.preventDefault();
+      startTransition(() => {
+        addTransitionType(CASE_OPEN);
+        setOpen(row);
+      });
+    };
+    document.addEventListener("click", openRow, true);
+    return () => document.removeEventListener("click", openRow, true);
+  }, [rows]);
   if (open) {
     return <CaseStudyHeader title={open.title} client={client} role={role} year={open.year} summary={renderRichText(summary)} cover={cover} metrics={headerMetrics} />;
   }
-  return (
-    <div onClickCapture={openRow}>
-      <IndexList rows={rows} />
-    </div>
-  );
+  return <IndexList rows={rows} />;
 }
 
 const meta = {

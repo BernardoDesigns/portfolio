@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { CASE_OPEN, headlineName, morphProps, pourProps } from "../../components/case-transition";
+import { CASE_OPEN, drainProps, headlineName, morphProps, pourProps } from "../../components/case-transition";
 
 const read = (file: string) => readFileSync(path.resolve(__dirname, "../..", file), "utf8");
 const css = read("app/globals.css");
@@ -18,6 +18,7 @@ describe("case transition names", () => {
 
   it("morphs only on case-open and pours in only on case-open", () => {
     expect(morphProps("Atlas")).toMatchObject({ name: headlineName("Atlas"), default: "none", share: { [CASE_OPEN]: "case-morph", default: "none" } });
+    expect(drainProps).toEqual({ default: "none", exit: { [CASE_OPEN]: "case-drain", default: "none" } });
     expect(pourProps).toEqual({ default: "none", enter: { [CASE_OPEN]: "case-pour", default: "none" } });
   });
 });
@@ -26,7 +27,8 @@ describe("where they are used", () => {
   it("has the row's link carry the type and the headline share the row's name", () => {
     const row = read("components/IndexRow.tsx");
     expect(row).toMatch(/transitionTypes=\{\[CASE_OPEN\]\}/);
-    expect(row).toMatch(/<ViewTransition \{\.\.\.morphProps\(title\)\}>/);
+    expect(row).toMatch(/<ViewTransition \{\.\.\.morphProps\(title\)\}>\s*<span className="index-title">/);
+    expect(row).toMatch(/<ViewTransition \{\.\.\.drainProps\}>\s*<ul className="index-list">/);
     const header = read("components/blocks/CaseStudyHeader.tsx");
     expect(header).toMatch(/typeof title === "string"[\s\S]*<ViewTransition \{\.\.\.morphProps\(title\)\}>\s*<h1>/);
     expect(header).toMatch(/<ViewTransition \{\.\.\.pourProps\}>\s*<header className="case-header">/);
@@ -39,6 +41,8 @@ describe("the stylesheet", () => {
       expect(css).toMatch(new RegExp(`::view-transition-${part}\\(\\.case-morph\\)`));
     }
     expect(rule("::view-transition-group(.case-morph)")).toMatch(/animation-duration: var\(--duration-pour\);\s*animation-timing-function: var\(--ease-pour\);/);
+    expect(css).toMatch(/::view-transition-group\(\.case-drain\)/);
+    expect(css).toMatch(/::view-transition-new\(\.case-morph\)\s*{\s*animation-delay: calc\(var\(--duration-pour\) \* 0\.4\);/);
   });
 
   it("pours the rest in after the morph: from 0 and 24px low, delayed a pour, filled backwards", () => {

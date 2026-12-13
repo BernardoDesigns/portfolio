@@ -8,12 +8,18 @@ export function headlineName(title: string): string {
   return `case-${(hash >>> 0).toString(36)}`;
 }
 
-/** The props the index row and the headline share: they pair by name, morph on `case-open` and do nothing otherwise. */
+/** The props the row's title and the headline share: they pair by name, morph on `case-open` and do nothing otherwise. */
 export const morphProps = (title: string) => ({
   name: headlineName(title),
   default: "none",
   share: { [CASE_OPEN]: "case-morph", default: "none" },
 });
+
+/** The props of the index list: on `case-open` it drains to the ground (the clicked title is lifted out by its own name). */
+export const drainProps = {
+  default: "none",
+  exit: { [CASE_OPEN]: "case-drain", default: "none" },
+} as const;
 
 /** What pours in under the headline enters with the `case-pour` class on `case-open` only. */
 export const pourProps = {

@@ -347,20 +347,32 @@ main > ol > li > a > span:not([class])::before {
   }
 }
 
-/* Opening a case study (a navigation that carries the type case-open): the clicked row's box grows into the headline's
-   over one pour while its two snapshots, the Ink fill and the headline on the ground, crossfade on the same time and
-   curve, so the fill drains to the ground. Then the eyebrow, summary, cover and metrics pour in a pour later. Every
-   other navigation, and browser back and forward, runs none of it. */
+/* Opening a case study (a navigation that carries the type case-open): the clicked row's title, which is the headline's
+   pair, grows from its place in the row into the headline's box over one pour. The row it sat in (its Ink fill, number
+   and year, and every other row) drains to the ground over the same pour. The title's two snapshots do not overlap: the
+   row's type is gone by the time the headline's is mostly there. Then the eyebrow, summary, cover and metrics pour in a
+   pour later. Every other navigation, and browser back and forward, runs none of it. */
 ::view-transition {
   pointer-events: none;
 }
 
 ::view-transition-group(.case-morph),
 ::view-transition-image-pair(.case-morph),
-::view-transition-old(.case-morph),
-::view-transition-new(.case-morph) {
+::view-transition-group(.case-drain),
+::view-transition-old(.case-drain) {
   animation-duration: var(--duration-pour);
   animation-timing-function: var(--ease-pour);
+}
+
+::view-transition-old(.case-morph),
+::view-transition-new(.case-morph) {
+  animation-duration: calc(var(--duration-pour) * 0.6);
+  animation-timing-function: var(--ease-pour);
+}
+
+::view-transition-new(.case-morph) {
+  animation-delay: calc(var(--duration-pour) * 0.4);
+  animation-fill-mode: backwards;
 }
 
 ::view-transition-new(.case-pour) {
@@ -379,6 +391,8 @@ main > ol > li > a > span:not([class])::before {
   ::view-transition-image-pair(.case-morph),
   ::view-transition-old(.case-morph),
   ::view-transition-new(.case-morph),
+  ::view-transition-group(.case-drain),
+  ::view-transition-old(.case-drain),
   ::view-transition-new(.case-pour) {
     animation-duration: 0s;
     animation-delay: 0s;
