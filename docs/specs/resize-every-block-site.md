@@ -29,7 +29,9 @@ Promises:
 - [ ] 1. `SectionHeading`, `Quote`, `Metrics`, `Gallery` and `BeforeAfter` in `components/blocks/` each accept an optional `placement?: Placement` prop (`{ start: number; span: number }` from `lib/content/layout`), and write `data-start` and `data-span` on their outer element from it, exactly as `RichText`, `Image` and `Video` do. With no placement they write neither attribute.
 - [ ] 2. A placed block of the five sits on its own columns by the stylesheet's placement rules that Text, Image and Video use: from 768px on its start and span, beside the block before it when it starts to the right of it and nothing in that row is in its way; under 768px it stacks at the full width, as every block does today. Its own side margins (the 2 to 9, 3 to 9 or 1 to 12 it keeps today) give way to the placement, as they do for a placed Text block.
 - [ ] 3. A block of the five with no placement looks exactly as it does today, in every theme and at every width. The live site's existing case studies do not move.
-- [ ] 4. Reflow, not scale: a narrowed block of the five wraps its words and keeps its type on the scale. A Metrics block narrowed below its row of figures wraps its figures onto more rows; a Gallery narrowed keeps its cells whole and fewer per row where its own rules already say so; a Before/After narrowed keeps its labels whole. Height follows content. No block scrolls sideways at any placement.
+- [ ] 4. Reflow, not scale: a narrowed block of the five wraps its words and keeps its type on the scale. A Metrics block narrowed below its row of figures wraps its figures onto more rows; a Before/After narrowed keeps its labels whole. Height follows content. No block scrolls sideways at any placement.
+- [ ] 4a. From 768px a placed Gallery divides its span evenly into images at least 2 columns wide, up to its own count per row, and wraps the rest onto more rows: a span of 12 or 8 gives 4, 6 gives 3, 4 gives 2, 3 or less gives 1 (each capped at the gallery's own count). Every image's outer edges sit on a seam, and its inner edges sit half a gap off the seam that runs through the gap. A Gallery with no placement keeps its rules as they are today. Bernardo's ruling, Dec 13.
+- [ ] 4b. From 768px a placed block that holds text (Text, Section heading, Quote, Metrics) and starts in the column right after another placed block in the same row gets half a row gap of inner padding on each side that touches that block, so its words never run into its neighbour's. Image, Video, Gallery and Before/After stay flush to their columns. Under 768px, where every block stacks, nothing changes. Bernardo's ruling, Dec 13.
 - [ ] 5. Divider and Spacer take no placement and are not edited.
 - [ ] 6. One box per block: on the editor canvas the dashed hover outline is drawn on the same box the selected frame's solid outline draws, for every block. A Section heading's hover outline hugs its columns (2 to 9 unplaced) as its frame does, not the full grid.
 - [ ] 7. The image tools in the pointer menu (image mode) hold no Inline, Wide or Full control. Replace image, Alt text, Caption, move, Duplicate and Delete stay, in the order they have now. The corner points are the one way to size an image.
@@ -89,7 +91,7 @@ Protected paths:
 
 In scope outside the usual site files, on the owner's yes:
 
-- `docs/direction.md`, if a line names the image sizes or the hover outline's box
+- `docs/direction.md`, if a line names the image sizes or the hover outline's box, and to name the five blocks in the placed-block motif, the placed gallery's images per row (4a) and the padding between touching text blocks (4b)
 - `docs/atelier-status.md`, updated at wrap
 
 ## Definition of done
