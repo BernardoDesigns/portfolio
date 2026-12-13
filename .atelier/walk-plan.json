@@ -1,7 +1,6 @@
 {
-  "slug": "editor-polish-2",
+  "slug": "editor-canvas-grid",
   "baseUrl": "http://localhost:6006",
-  "start": "/iframe.html?id=editor-whole-page-in-edit-mode--whole-page&viewMode=story",
-  "task": "Move the divider down one place.",
-  "doneWhen": { "all": ["Unpublished changes"] }
+  "start": "/iframe.html?id=editor-canvas-grid--whole-page&viewMode=story",
+  "task": "Put the text beside the picture."
 }

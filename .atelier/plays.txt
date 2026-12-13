@@ -1,19 +1,12 @@
 Story play functions, run through the render harness against Storybook at http://localhost:6006.
 
-Command: node ~/.claude/atelier/render/cli.mjs --plan .atelier/render-plan.json --motion-tokens atelier.motion.json --spec docs/specs/editor-polish-2.md
-Result: Rendered 246 shots for editor-polish-2, ok:246 error:0 (exit 0). A play that throws marks its shots error, so none threw.
-Widths: 375 (sm), 768 (md), 1280 (lg), light and dark. 41 stories, 6 shots each.
+Command: node ~/.claude/atelier/render/cli.mjs --plan .atelier/render-plan.json --motion-tokens atelier.motion.json --spec docs/specs/editor-canvas-grid.md
+Result: Rendered 72 shots for editor-canvas-grid, ok:72 error:0. A play that throws marks its shots error, so none threw.
+Widths: 375 (sm), 768 (md), 1280 (lg), light and dark. 12 stories, 6 shots each.
 
-Pass 2 re-run: 42 stories, 252 shots, all ok. Added carried-text (play-carried-text: the fill and shadow land on the block's own
-box, the wrapper has no shadow, grabbing cursor). drag-cancelled now also covers Esc while held (one onDrag(0), one onDragEnd).
-
-Plays that ran (state names in .atelier/render-plan.json):
-  Editor/BlockFrame: default, focus, selected (block-selected), bottom-point-focus, stacked-in-narrow-canvas, carried,
-    drag-cancelled (play-drag-cancelled: pointercancel, lostpointercapture while held, release then lostpointercapture),
-    one-line-selected, one-line-tab-face (dot press resizes; tab face between the edges is the handle's), one-line-resize,
-    short-block-selected, short-block-press, keyboard-select, select-by-click, stacked, on-header-wall, hover, active,
-    resizing, keyboard-limits, pointer-drag, handle-keys, longest-string
-  Editor/Whole page in edit mode: header-selected, named-blocks, longest-string, names-follow-move, whole-page,
-    first-picture-full, keyboard-only, settings-esc-canvas, picker-esc-from-bar, settings-padding-esc, header-settings,
-    settings-esc, block-selected, disabled, layout-unchanged, one-layer, add-a-block, move-with-handle
-Carried, drag-cancelled, one-line-tab-face and bottom-point-focus return early under 768 (no handle is drawn there).
+Plays that ran (Editor/Canvas grid): default, focus, whole-page, two-blocks-paired (public against cms markup, left, width, top and bottom within 1px),
+  pair-with-one-selected (points 7 to 12, ArrowLeft writes start 6 span 7, drops, "Columns 6 to 12 of 12", back beside, focus kept),
+  pair-stacked-at-375, resized-past-its-neighbour ("Columns 1 to 8 of 12", text on its own row on 7 to 12, focus kept),
+  divider-in-the-grid (sm, md, lg room above and below against the public page), add-line-under-the-short-block (own width, takes a press, added block next in order with no placement),
+  least-room (menu and settings inside the viewport at the page floor), not-resizable-selected, longest-string.
+Plays that need a handle or points return early under 768. Both pair compares run at 768 and 1280 as well as 375.

@@ -36,7 +36,7 @@ function Framed({ wall = false, title = sampleHeader.title, selected = false, st
         setOn(false);
       }}
       onResize={(next) => {
-        onResize(next);
+        onResize?.(next);
         setColumns(next);
       }}
     >

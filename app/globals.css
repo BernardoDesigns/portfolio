@@ -377,19 +377,28 @@ main > ol > li > a > span:not([class])::before {
   margin-bottom: var(--block-gap);
 }
 
-/* The row grid: the 12 columns, one gap between rows, each block as tall as its own content. */
-.case-study article {
+/* The row grid: the 12 columns, one gap between rows, each block as tall as its own content. On the editor canvas the blocks
+   sit in the drop zone, the article's child: it is the same grid, through the article's own tracks (subgrid), so a block
+   lands where the public page puts it. The bottom padding is the article's alone. */
+.case-study :is(article, [data-puck-dropzone]) {
   display: grid;
-  grid-template-columns: repeat(var(--seam-columns), minmax(0, 1fr));
   row-gap: var(--block-gap);
   align-items: start;
+}
+
+.case-study article {
+  grid-template-columns: repeat(var(--seam-columns), minmax(0, 1fr));
   padding-bottom: calc(var(--block-gap) * 2);
+}
+
+.case-study [data-puck-dropzone] {
+  grid-template-columns: subgrid;
 }
 
 /* The header and a block with no placement take a whole row, so each is alone in it. The columns a block keeps
    inside that row are its side margins (below), which hold on the editor canvas too, where the drop zone is the
    article's child and the blocks sit inside it. */
-.case-study article > * {
+.case-study :is(article, [data-puck-dropzone]) > * {
   grid-column: 1 / -1;
   min-width: 0;
 }
@@ -419,39 +428,40 @@ main > ol > li > a > span:not([class])::before {
 
 /* A block that carries a placement (docs/specs/resize.md): from 768px it sits on its own columns, beside the block
    before it when it starts to the right of it and nothing in that row is in its way, and it fills them. Start and
-   span are separate longhands, so neither set overrides the other. Under 768px the attributes do nothing. */
+   span are separate longhands, so neither set overrides the other. Under 768px the attributes do nothing. On the editor
+   canvas the same rules place the drop zone's child (the editor's wrapper), never the block root inside its frame. */
 @media (min-width: 768px) {
-  /* Keyed on data-start, which only a placed block's root carries: the editor's own wrapper has data-span alone. */
-  .case-study article > [data-start] {
+  /* Keyed on data-start, which only a placed block's root carries: the editor's own frame has data-span alone. */
+  .case-study :is(article, [data-puck-dropzone]) > [data-start] {
     margin-inline: 0;
     max-width: none;
   }
 
-  .case-study article > [data-start="1"] { grid-column-start: 1; }
-  .case-study article > [data-start="2"] { grid-column-start: 2; }
-  .case-study article > [data-start="3"] { grid-column-start: 3; }
-  .case-study article > [data-start="4"] { grid-column-start: 4; }
-  .case-study article > [data-start="5"] { grid-column-start: 5; }
-  .case-study article > [data-start="6"] { grid-column-start: 6; }
-  .case-study article > [data-start="7"] { grid-column-start: 7; }
-  .case-study article > [data-start="8"] { grid-column-start: 8; }
-  .case-study article > [data-start="9"] { grid-column-start: 9; }
-  .case-study article > [data-start="10"] { grid-column-start: 10; }
-  .case-study article > [data-start="11"] { grid-column-start: 11; }
-  .case-study article > [data-start="12"] { grid-column-start: 12; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-start="1"] { grid-column-start: 1; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-start="2"] { grid-column-start: 2; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-start="3"] { grid-column-start: 3; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-start="4"] { grid-column-start: 4; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-start="5"] { grid-column-start: 5; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-start="6"] { grid-column-start: 6; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-start="7"] { grid-column-start: 7; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-start="8"] { grid-column-start: 8; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-start="9"] { grid-column-start: 9; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-start="10"] { grid-column-start: 10; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-start="11"] { grid-column-start: 11; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-start="12"] { grid-column-start: 12; }
 
-  .case-study article > [data-span="1"] { grid-column-end: span 1; }
-  .case-study article > [data-span="2"] { grid-column-end: span 2; }
-  .case-study article > [data-span="3"] { grid-column-end: span 3; }
-  .case-study article > [data-span="4"] { grid-column-end: span 4; }
-  .case-study article > [data-span="5"] { grid-column-end: span 5; }
-  .case-study article > [data-span="6"] { grid-column-end: span 6; }
-  .case-study article > [data-span="7"] { grid-column-end: span 7; }
-  .case-study article > [data-span="8"] { grid-column-end: span 8; }
-  .case-study article > [data-span="9"] { grid-column-end: span 9; }
-  .case-study article > [data-span="10"] { grid-column-end: span 10; }
-  .case-study article > [data-span="11"] { grid-column-end: span 11; }
-  .case-study article > [data-span="12"] { grid-column-end: span 12; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-span="1"] { grid-column-end: span 1; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-span="2"] { grid-column-end: span 2; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-span="3"] { grid-column-end: span 3; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-span="4"] { grid-column-end: span 4; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-span="5"] { grid-column-end: span 5; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-span="6"] { grid-column-end: span 6; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-span="7"] { grid-column-end: span 7; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-span="8"] { grid-column-end: span 8; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-span="9"] { grid-column-end: span 9; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-span="10"] { grid-column-end: span 10; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-span="11"] { grid-column-end: span 11; }
+  .case-study :is(article, [data-puck-dropzone]) > [data-span="12"] { grid-column-end: span 12; }
 }
 
 /* Header: the wall is the title, in the index row's size, so the later lift has nothing to resize. */
@@ -1763,15 +1773,18 @@ main > ol > li > a > span:not([class])::before {
 
 /* A divider's room above and below replaces the block gap, through margins that go negative where the gap is bigger. The wrapper
    holds the box that sits in the stack, so it takes those margins and the rule keeps none: the page lays out as it did. */
-.editor-block:has(> .divider-sm) {
+.editor-block:has(> .divider-sm),
+[data-puck-dropzone] > :has(> .editor-block > .divider-sm) {
   margin-block: calc(24px - var(--block-gap));
 }
 
-.editor-block:has(> .divider-md) {
+.editor-block:has(> .divider-md),
+[data-puck-dropzone] > :has(> .editor-block > .divider-md) {
   margin-block: calc(48px - var(--block-gap));
 }
 
-.editor-block:has(> .divider-lg) {
+.editor-block:has(> .divider-lg),
+[data-puck-dropzone] > :has(> .editor-block > .divider-lg) {
   margin-block: calc(96px - var(--block-gap));
 }
 
@@ -1779,10 +1792,21 @@ main > ol > li > a > span:not([class])::before {
   margin-block: 0;
 }
 
+/* In the drop zone the grid item is the editor's wrapper around the frame, and it holds those margins, so the frame keeps none. */
+[data-puck-dropzone] > * > .editor-block:has(> .divider) {
+  margin-block: 0;
+}
+
 @media (min-width: 768px) {
   .editor-block[data-span] {
     width: calc(100% * var(--frame-span) / 12);
     margin-left: calc(100% * (var(--frame-start) - 1) / 12);
+  }
+
+  /* Placed in the drop zone's grid, the frame fills its item's columns and sets neither. */
+  [data-puck-dropzone] > * > .editor-block[data-span] {
+    width: auto;
+    margin-left: 0;
   }
 
   /* The wrapper holds the columns now, so the block drops the side margins its default columns gave it. */
@@ -2205,13 +2229,6 @@ main > ol > li > a > span:not([class])::before {
 .editor-popover input[type="file"]:hover::file-selector-button {
   background: var(--ground);
   color: var(--fg);
-}
-
-/* ==== Editor kit: the canvas ====
-   On the editor canvas the blocks sit in the editor's drop zone, outside the article's flex gap, so each block after the
-   first keeps the gap as a margin. A divider's negative margins fold into it as they do into the gap on the public page. */
-.case-study [data-puck-dropzone] > * + * {
-  margin-top: var(--block-gap);
 }
 
 /* ==== Pointer dot ====

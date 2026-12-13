@@ -31,7 +31,6 @@ export function blockLabel(name: string, { alt, index, total }: { alt?: string; 
 const POINT_REACH_PX = 28;
 
 type Callbacks = {
-  onResize: (columns: Columns) => void;
   onMove: (direction: "up" | "down") => void;
   onDragStart: () => void;
   onDrag: (distance: number) => void;
@@ -49,6 +48,10 @@ type Props = {
   // The columns the block was set to. Left out, the block keeps the public layout and the frame reads where it sits.
   start?: number;
   span?: number;
+  // A block that keeps no columns (the schema has no room for them) is not resizable: selected, it draws its outline and
+  // its handle and no points, and says no columns line. Move and drag work as ever.
+  resizable?: boolean;
+  onResize?: (columns: Columns) => void;
   // The block's name ("Image", "Case study header"): it names the frame's Tab stop and is read as "<label> selected".
   // Pass it on every block, or a screen reader hears "Block" fifteen times.
   label?: string;
@@ -78,7 +81,7 @@ const capture = (event: PointerEvent<HTMLElement>) => {
 
 // Wraps one block. Selected, it draws a frame over the block's own box: a 2px outline outside it, a drag handle on its left
 // edge and four corner points. The frame sets only width and position (the columns), never a height.
-export function BlockFrame({ children, after, selected = false, fixed = false, start, span, label = "Block", onSelect, onDeselect, onResize, onMove, onDragStart, onDrag, onDragEnd }: Props) {
+export function BlockFrame({ children, after, selected = false, fixed = false, resizable = true, start, span, label = "Block", onSelect, onDeselect, onResize, onMove, onDragStart, onDrag, onDragEnd }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const stop = useRef<HTMLButtonElement>(null);
   const origin = useRef(0);
@@ -105,9 +108,13 @@ export function BlockFrame({ children, after, selected = false, fixed = false, s
   // The block is the wrapper's second element, after the frame's Tab stop.
   const block = (): Element => wrap.current!.children[1];
 
+  // The grid the block's columns are counted in: the editor's drop zone when there is one (its tracks are the article's), else
+  // the wrapper's parent.
+  const gridOf = () => wrap.current!.closest("[data-puck-dropzone]") ?? wrap.current!.parentElement!;
+
   // The block's edges as seam numbers, 0 to 12, and the grid they are counted in.
   const seams = () => {
-    const grid = wrap.current!.parentElement!.getBoundingClientRect();
+    const grid = gridOf().getBoundingClientRect();
     const inner = wrap.current!.children[1].getBoundingClientRect();
     const column = grid.width / COLUMNS;
     return { grid, column, inner, from: Math.round((inner.left - grid.left) / column), to: Math.round((inner.right - grid.left) / column) };
@@ -128,7 +135,7 @@ export function BlockFrame({ children, after, selected = false, fixed = false, s
     read();
     const watch = new ResizeObserver(read);
     watch.observe(watched);
-    watch.observe(wrap.current!.parentElement!);
+    watch.observe(gridOf());
     // A canvas that changes width alone (the host window stays as it is) moves no box the two above watch.
     watch.observe(doc.documentElement);
     return () => watch.disconnect();
@@ -221,7 +228,7 @@ export function BlockFrame({ children, after, selected = false, fixed = false, s
               >
                 <HandleGlyph />
               </button>
-              {CORNERS.map((corner) => {
+              {resizable && CORNERS.map((corner) => {
                 const side = corner[1] === "l" ? "left" : "right";
                 return (
                   <button
@@ -245,7 +252,7 @@ export function BlockFrame({ children, after, selected = false, fixed = false, s
       {selected && (
         <>
           <p className="sr-only" role="status">{named ? `${label} selected` : ""}</p>
-          {!fixed && <p className="sr-only" role="status">{stepped && !stacked ? `Columns ${box.from + 1} to ${box.to} of ${COLUMNS}` : ""}</p>}
+          {!fixed && resizable && <p className="sr-only" role="status">{stepped && !stacked ? `Columns ${box.from + 1} to ${box.to} of ${COLUMNS}` : ""}</p>}
         </>
       )}
     </div>
