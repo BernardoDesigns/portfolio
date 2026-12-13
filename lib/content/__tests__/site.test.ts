@@ -75,8 +75,8 @@ describe("site settings", () => {
     expect(problems(settings(clip({ poster: bad })))).toContain("site.json reel[0].poster must be");
   });
 
-  it("need alt text that isn't blank", () => {
-    expect(problems(settings(clip({ alt: "  " })))).toBe("site.json reel[0].alt is required");
+  it("take blank alt text, but need the field", () => {
+    expect(problems(settings(clip({ alt: "" })))).toBe("");
     expect(problems(settings({ src: "/a.webm", poster: "/a.png" }))).toContain("site.json reel[0].alt");
   });
 

@@ -64,7 +64,7 @@ export function ImagePicker({ value, onChange, field, picked }: PickerProps) {
     const result = await upload(slug, file);
     if (mine !== picks.current) return;
     if (typeof result === "string") return setNote(`Couldn't upload: ${result}`);
-    latest.current.onChange({ ...latest.current.image, ...result });
+    latest.current.onChange({ ...latest.current.image, ...result, name: file.name.replace(/[\r\n\v\f\x85\p{Zl}\p{Zp}]/gu, " ") });
     setNote(`Uploaded, ${result.width} × ${result.height}.`);
   }
 
@@ -82,17 +82,16 @@ export function ImagePicker({ value, onChange, field, picked }: PickerProps) {
         }}
       />
       <p role="status">{note || (image.src ? `Image set, ${image.width} × ${image.height}.` : "No image yet.")}</p>
-      <label htmlFor={`${id}-alt`}>Alt text</label>{" "}
+      <label htmlFor={`${id}-alt`}>Alt text (optional)</label>{" "}
       <input
         id={`${id}-alt`}
         data-field="alt"
         type="text"
         value={image.alt}
-        aria-required="true"
         aria-describedby={`${id}-hint`}
         onChange={(e) => onChange({ ...image, alt: e.target.value })}
       />
-      <p id={`${id}-hint`}>Say what the image shows, for someone who can&apos;t see it. Needed to publish.</p>
+      <p id={`${id}-hint`}>Say what the image shows, for someone who can&apos;t see it.</p>
     </div>
   );
 }

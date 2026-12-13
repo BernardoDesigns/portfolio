@@ -10,7 +10,8 @@ const clip = (publicSlugs: readonly string[]) =>
   z.strictObject({
     src: mediaSrc,
     poster: mediaSrc,
-    alt: z.string().trim().min(1, { error: "is required" }),
+    /** Optional: may be empty. */
+    alt: z.string(),
     studySlug: z
       .string()
       .refine((slug) => publicSlugs.includes(slug), { error: "must be the slug of a public case study" })
