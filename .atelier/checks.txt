@@ -1,4 +1,4 @@
-npm run typecheck (next typegen && tsc --noEmit): pass, 0 errors
-npm run lint (eslint, whole repo): pass, no output
+npm run typecheck (tsc --noEmit): pass, 0 errors (revise pass 2)
+npm run lint (eslint, whole repo): pass, no output (revise pass 2)
 Story plays: see .atelier/plays.txt (156 of 156 shots ok)
 npm test: see .atelier/tests.json

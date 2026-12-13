@@ -97,9 +97,7 @@ const narrowed = (kind: Kind): Story => ({
 });
 
 export const HeadingBeside: Story = beside("heading");
-export const QuoteBeside: Story = beside("quote");
 export const MetricsBeside: Story = beside("metrics");
-export const GalleryBeside: Story = beside("gallery");
 export const BeforeAfterBeside: Story = beside("beforeAfter");
 
 // Span 4 with the longest title: the words wrap inside the 4 columns and the type stays the section size.
@@ -135,8 +133,60 @@ export const MetricsNarrowed: Story = {
   },
 };
 
-export const GalleryNarrowed: Story = narrowed("gallery");
+// A placed gallery divides its span evenly: images at least 2 columns wide (span 6 gives 3 a row, span 4 gives 2), the rest wrap onto
+// more rows, outer edges on the gallery's own edges and the gap split on each side of the seam inside.
+async function expectPerRow(canvasElement: HTMLElement, perRow: number) {
+  const cells = [...canvasElement.querySelectorAll<HTMLElement>(".gallery li")];
+  const root = canvasElement.querySelector(".gallery")!.getBoundingClientRect();
+  const images = cells.map((cell) => cell.querySelector("img")!.getBoundingClientRect());
+  if (!WIDE()) return;
+  await expect(new Set(images.map((box) => Math.round(box.left))).size).toBe(perRow);
+  await expect(Math.abs(images[0].left - root.left)).toBeLessThanOrEqual(1);
+  await expect(Math.abs(images[perRow - 1].right - root.right)).toBeLessThanOrEqual(1);
+  await expect(root.width / perRow).toBeGreaterThanOrEqual(2 * (canvasElement.querySelector("article")!.getBoundingClientRect().width / 12) - 1);
+}
+
+export const GalleryBeside: Story = {
+  ...beside("gallery"),
+  play: async ({ canvasElement }) => {
+    await expectPlaced(canvasElement, "gallery", BESIDE, true);
+    await expectPerRow(canvasElement, 3);
+    // Touching the Text block at column 7, the gallery holds no text and stays flush to its columns.
+    await expectTouching(canvasElement, ".gallery", true);
+  },
+};
+
+export const GalleryNarrowed: Story = {
+  ...narrowed("gallery"),
+  play: async ({ canvasElement }) => {
+    await expectPlaced(canvasElement, "gallery", NARROW, false);
+    await expectPerRow(canvasElement, 2);
+  },
+};
+
 export const BeforeAfterNarrowed: Story = narrowed("beforeAfter");
+
+// A text block that starts in the column right after the Text block keeps half a row gap on that side, and the Text block on its own
+// right side; a gallery in the same place stays flush. Under 768px nothing is padded.
+async function expectTouching(canvasElement: HTMLElement, selector: string, flush: boolean) {
+  const gap = parseFloat(getComputedStyle(canvasElement.querySelector("article")!).rowGap) / 2;
+  const text = getComputedStyle(canvasElement.querySelector(".rich-text")!);
+  const other = getComputedStyle(canvasElement.querySelector(selector)!);
+  const want = WIDE() ? gap : 0;
+  await expect(parseFloat(text.paddingRight)).toBeCloseTo(want, 1);
+  await expect(parseFloat(text.paddingLeft)).toBe(0);
+  await expect(parseFloat(other.paddingLeft)).toBeCloseTo(flush ? 0 : want, 1);
+}
+
+// The Text block and the quote touch at column 7, so the pair is the touching text pair; the Text block and the gallery touch there too.
+export const QuoteBeside: Story = {
+  ...beside("quote"),
+  play: async ({ canvasElement }) => {
+    await expectPlaced(canvasElement, "quote", BESIDE, true);
+    await expectTouching(canvasElement, ".quote", false);
+  },
+};
+
 
 // The hover outline hugs the block's own columns, the box the selected frame draws around, never the wrapper's full grid.
 // A placed block's hover is the CanvasGrid story's HoverInAPair, through the real frame and drop zone.

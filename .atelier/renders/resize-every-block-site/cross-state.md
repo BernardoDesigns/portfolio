@@ -30,14 +30,14 @@
 | h1 "Sample: Rethinking clinic scheduling" | 1126x166 | 77,0 | #111110 | #d8d7d1 | none | 76.8px/400 font-8de728 | default-case-study.dark.lg.png +3 |
 | h2 "Front desks were booking by memory" | 330x79 | 23,612 | #111110 | transparent | #111110 | 36px/400 font-8de728 | default-case-study.light.sm.png +6 |
 | h2 "Front desks were booking by memory" | 451x83 | 102,776 | #111110 | transparent | #111110 | 38.4px/400 font-8de728 | default-case-study.light.md.png +5 |
-| h2 "Front desks were booking by memory" | 338x83 | 384,30 | #111110 | transparent | #111110 | 38.4px/400 font-8de728 | placed-beside-heading.light.md.png |
+| h2 "Front desks were booking by memory" | 318x83 | 404,30 | #111110 | transparent | #111110 | 38.4px/400 font-8de728 | placed-beside-heading.light.md.png |
 | h2 "Front desks were booking by memory" | 751x129 | 171,1151 | #111110 | transparent | #111110 | 64px/400 font-8de728 | default-case-study.light.lg.png +5 |
-| h2 "Front desks were booking by memory" | 563x129 | 640,36 | #111110 | transparent | #111110 | 64px/400 font-8de728 | placed-beside-heading.light.lg.png |
+| h2 "Front desks were booking by memory" | 531x129 | 672,36 | #111110 | transparent | #111110 | 64px/400 font-8de728 | placed-beside-heading.light.lg.png |
 | h2 "Front desks were booking by memory" | 330x79 | 23,612 | #d8d7d1 | transparent | #d8d7d1 | 36px/400 font-8de728 | default-case-study.dark.sm.png +6 |
 | h2 "Front desks were booking by memory" | 451x83 | 102,776 | #d8d7d1 | transparent | #d8d7d1 | 38.4px/400 font-8de728 | default-case-study.dark.md.png +5 |
-| h2 "Front desks were booking by memory" | 338x83 | 384,30 | #d8d7d1 | transparent | #d8d7d1 | 38.4px/400 font-8de728 | placed-beside-heading.dark.md.png |
+| h2 "Front desks were booking by memory" | 318x83 | 404,30 | #d8d7d1 | transparent | #d8d7d1 | 38.4px/400 font-8de728 | placed-beside-heading.dark.md.png |
 | h2 "Front desks were booking by memory" | 751x129 | 171,1151 | #d8d7d1 | transparent | #d8d7d1 | 64px/400 font-8de728 | default-case-study.dark.lg.png +5 |
-| h2 "Front desks were booking by memory" | 563x129 | 640,36 | #d8d7d1 | transparent | #d8d7d1 | 64px/400 font-8de728 | placed-beside-heading.dark.lg.png |
+| h2 "Front desks were booking by memory" | 531x129 | 672,36 | #d8d7d1 | transparent | #d8d7d1 | 64px/400 font-8de728 | placed-beside-heading.dark.lg.png |
 | link "link" | 24x17 | 106,1066 | #111110 | transparent | none | 16px/400 font-45c3ce | default-case-study.light.sm.png +7 |
 | link "link" | 27x20 | 102,1217 | #111110 | transparent | none | 17.8px/400 font-45c3ce | default-case-study.light.md.png +7 |
 | link "link" | 31x22 | 660,1613 | #111110 | transparent | none | 20.4px/400 font-45c3ce | default-case-study.light.lg.png +7 |
@@ -46,34 +46,34 @@
 | link "link" | 31x22 | 660,1613 | #d8d7d1 | transparent | none | 20.4px/400 font-45c3ce | default-case-study.dark.lg.png +7 |
 | h2 "A section title in text" | 330x46 | 23,1127 | #111110 | transparent | #111110 | 36px/400 font-8de728 | default-case-study.light.sm.png +7 |
 | h2 "A section title in text" | 451x49 | 102,1280 | #111110 | transparent | #111110 | 38.4px/400 font-8de728 | default-case-study.light.md.png +2 |
-| h2 "A section title in text" | 338x49 | 46,461 | #111110 | transparent | #111110 | 38.4px/400 font-8de728 | placed-beside-heading.light.md.png +4 |
+| h2 "A section title in text" | 318x83 | 46,515 | #111110 | transparent | #111110 | 38.4px/400 font-8de728 | placed-beside-heading.light.md.png +4 |
 | h2 "A section title in text" | 751x72 | 171,1679 | #111110 | transparent | #111110 | 64px/400 font-8de728 | default-case-study.light.lg.png +2 |
-| h2 "A section title in text" | 563x72 | 77,366 | #111110 | transparent | #111110 | 64px/400 font-8de728 | placed-beside-heading.light.lg.png +4 |
+| h2 "A section title in text" | 531x129 | 77,397 | #111110 | transparent | #111110 | 64px/400 font-8de728 | placed-beside-heading.light.lg.png +4 |
 | h2 "A section title in text" | 330x46 | 23,1127 | #d8d7d1 | transparent | #d8d7d1 | 36px/400 font-8de728 | default-case-study.dark.sm.png +7 |
 | h2 "A section title in text" | 451x49 | 102,1280 | #d8d7d1 | transparent | #d8d7d1 | 38.4px/400 font-8de728 | default-case-study.dark.md.png +2 |
-| h2 "A section title in text" | 338x49 | 46,461 | #d8d7d1 | transparent | #d8d7d1 | 38.4px/400 font-8de728 | placed-beside-heading.dark.md.png +4 |
+| h2 "A section title in text" | 318x83 | 46,515 | #d8d7d1 | transparent | #d8d7d1 | 38.4px/400 font-8de728 | placed-beside-heading.dark.md.png +4 |
 | h2 "A section title in text" | 751x72 | 171,1679 | #d8d7d1 | transparent | #d8d7d1 | 64px/400 font-8de728 | default-case-study.dark.lg.png +2 |
-| h2 "A section title in text" | 563x72 | 77,366 | #d8d7d1 | transparent | #d8d7d1 | 64px/400 font-8de728 | placed-beside-heading.dark.lg.png +4 |
+| h2 "A section title in text" | 531x129 | 77,397 | #d8d7d1 | transparent | #d8d7d1 | 64px/400 font-8de728 | placed-beside-heading.dark.lg.png +4 |
 | h3 "A smaller heading" | 330x46 | 23,1189 | #111110 | transparent | #111110 | 36px/400 font-8de728 | default-case-study.light.sm.png +7 |
 | h3 "A smaller heading" | 451x46 | 102,1345 | #111110 | transparent | #111110 | 36px/400 font-8de728 | default-case-study.light.md.png +2 |
-| h3 "A smaller heading" | 338x46 | 46,526 | #111110 | transparent | #111110 | 36px/400 font-8de728 | placed-beside-heading.light.md.png +4 |
+| h3 "A smaller heading" | 318x46 | 46,614 | #111110 | transparent | #111110 | 36px/400 font-8de728 | placed-beside-heading.light.md.png +4 |
 | h3 "A smaller heading" | 751x46 | 171,1767 | #111110 | transparent | #111110 | 36px/400 font-8de728 | default-case-study.light.lg.png +2 |
-| h3 "A smaller heading" | 563x46 | 77,454 | #111110 | transparent | #111110 | 36px/400 font-8de728 | placed-beside-heading.light.lg.png +4 |
+| h3 "A smaller heading" | 531x46 | 77,542 | #111110 | transparent | #111110 | 36px/400 font-8de728 | placed-beside-heading.light.lg.png +4 |
 | h3 "A smaller heading" | 330x46 | 23,1189 | #d8d7d1 | transparent | #d8d7d1 | 36px/400 font-8de728 | default-case-study.dark.sm.png +7 |
 | h3 "A smaller heading" | 451x46 | 102,1345 | #d8d7d1 | transparent | #d8d7d1 | 36px/400 font-8de728 | default-case-study.dark.md.png +2 |
-| h3 "A smaller heading" | 338x46 | 46,526 | #d8d7d1 | transparent | #d8d7d1 | 36px/400 font-8de728 | placed-beside-heading.dark.md.png +4 |
+| h3 "A smaller heading" | 318x46 | 46,614 | #d8d7d1 | transparent | #d8d7d1 | 36px/400 font-8de728 | placed-beside-heading.dark.md.png +4 |
 | h3 "A smaller heading" | 751x46 | 171,1767 | #d8d7d1 | transparent | #d8d7d1 | 36px/400 font-8de728 | default-case-study.dark.lg.png +2 |
-| h3 "A smaller heading" | 563x46 | 77,454 | #d8d7d1 | transparent | #d8d7d1 | 36px/400 font-8de728 | placed-beside-heading.dark.lg.png +4 |
+| h3 "A smaller heading" | 531x46 | 77,542 | #d8d7d1 | transparent | #d8d7d1 | 36px/400 font-8de728 | placed-beside-heading.dark.lg.png +4 |
 | h4 "A label heading" | 330x24 | 23,1252 | #111110 | transparent | none | 16px/700 font-ee1a74 | default-case-study.light.sm.png +7 |
 | h4 "A label heading" | 451x24 | 102,1407 | #111110 | transparent | none | 16px/700 font-ee1a74 | default-case-study.light.md.png +2 |
-| h4 "A label heading" | 338x24 | 46,588 | #111110 | transparent | none | 16px/700 font-ee1a74 | placed-beside-heading.light.md.png +4 |
+| h4 "A label heading" | 318x24 | 46,677 | #111110 | transparent | none | 16px/700 font-ee1a74 | placed-beside-heading.light.md.png +4 |
 | h4 "A label heading" | 751x24 | 171,1829 | #111110 | transparent | none | 16px/700 font-ee1a74 | default-case-study.light.lg.png +2 |
-| h4 "A label heading" | 563x24 | 77,516 | #111110 | transparent | none | 16px/700 font-ee1a74 | placed-beside-heading.light.lg.png +4 |
+| h4 "A label heading" | 531x24 | 77,604 | #111110 | transparent | none | 16px/700 font-ee1a74 | placed-beside-heading.light.lg.png +4 |
 | h4 "A label heading" | 330x24 | 23,1252 | #d8d7d1 | transparent | none | 16px/700 font-ee1a74 | default-case-study.dark.sm.png +7 |
 | h4 "A label heading" | 451x24 | 102,1407 | #d8d7d1 | transparent | none | 16px/700 font-ee1a74 | default-case-study.dark.md.png +2 |
-| h4 "A label heading" | 338x24 | 46,588 | #d8d7d1 | transparent | none | 16px/700 font-ee1a74 | placed-beside-heading.dark.md.png +4 |
+| h4 "A label heading" | 318x24 | 46,677 | #d8d7d1 | transparent | none | 16px/700 font-ee1a74 | placed-beside-heading.dark.md.png +4 |
 | h4 "A label heading" | 751x24 | 171,1829 | #d8d7d1 | transparent | none | 16px/700 font-ee1a74 | default-case-study.dark.lg.png +2 |
-| h4 "A label heading" | 563x24 | 77,516 | #d8d7d1 | transparent | none | 16px/700 font-ee1a74 | placed-beside-heading.dark.lg.png +4 |
+| h4 "A label heading" | 531x24 | 77,604 | #d8d7d1 | transparent | none | 16px/700 font-ee1a74 | placed-beside-heading.dark.lg.png +4 |
 | button "Play video" | 162x44 | 35,3495 | #111110 | #d8d7d1 | #111110 | 16px/400 font-ee1a74 | default-case-study.light.sm.png +8 |
 | button "Play video" | 162x44 | 35,3495 | #d8d7d1 | #111110 | #d8d7d1 | 16px/400 font-ee1a74 | default-case-study.dark.sm.png +8 |
 | group "Before and after comparison" | 330x250 | 23,3639 | #111110 | transparent | none | 16px/400 font-45c3ce | default-case-study.light.sm.png +5 |
@@ -140,15 +140,15 @@
 | button "Picture" | 751x458 | 171,0 | #d8d7d1 | transparent | transparent | 16px/400 font-45c3ce | hover-outline-no-placement.dark.lg.png |
 | button "Words" | 330x192 | 23,256 | #111110 | transparent | transparent | 16px/400 font-45c3ce | hover-outline-in-a-pair.light.sm.png |
 | button "Words" | 330x48 | 23,256 | #111110 | transparent | transparent | 16px/400 font-45c3ce | hover-outline-no-placement.light.sm.png |
-| button "Words" | 338x241 | 384,0 | #111110 | transparent | transparent | 16px/400 font-45c3ce | hover-outline-in-a-pair.light.md.png |
+| button "Words" | 318x268 | 404,0 | #111110 | transparent | transparent | 16px/400 font-45c3ce | hover-outline-in-a-pair.light.md.png |
 | button "Words" | 451x27 | 102,323 | #111110 | transparent | transparent | 16px/400 font-45c3ce | hover-outline-no-placement.light.md.png |
-| button "Words" | 563x214 | 640,0 | #111110 | transparent | transparent | 16px/400 font-45c3ce | hover-outline-in-a-pair.light.lg.png |
+| button "Words" | 531x214 | 672,0 | #111110 | transparent | transparent | 16px/400 font-45c3ce | hover-outline-in-a-pair.light.lg.png |
 | button "Words" | 751x31 | 171,522 | #111110 | transparent | transparent | 16px/400 font-45c3ce | hover-outline-no-placement.light.lg.png |
 | button "Words" | 330x192 | 23,256 | #d8d7d1 | transparent | transparent | 16px/400 font-45c3ce | hover-outline-in-a-pair.dark.sm.png |
 | button "Words" | 330x48 | 23,256 | #d8d7d1 | transparent | transparent | 16px/400 font-45c3ce | hover-outline-no-placement.dark.sm.png |
-| button "Words" | 338x241 | 384,0 | #d8d7d1 | transparent | transparent | 16px/400 font-45c3ce | hover-outline-in-a-pair.dark.md.png |
+| button "Words" | 318x268 | 404,0 | #d8d7d1 | transparent | transparent | 16px/400 font-45c3ce | hover-outline-in-a-pair.dark.md.png |
 | button "Words" | 451x27 | 102,323 | #d8d7d1 | transparent | transparent | 16px/400 font-45c3ce | hover-outline-no-placement.dark.md.png |
-| button "Words" | 563x214 | 640,0 | #d8d7d1 | transparent | transparent | 16px/400 font-45c3ce | hover-outline-in-a-pair.dark.lg.png |
+| button "Words" | 531x214 | 672,0 | #d8d7d1 | transparent | transparent | 16px/400 font-45c3ce | hover-outline-in-a-pair.dark.lg.png |
 | button "Words" | 751x31 | 171,522 | #d8d7d1 | transparent | transparent | 16px/400 font-45c3ce | hover-outline-no-placement.dark.lg.png |
 | group "Image tools" | 359x46 | 8,357 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ee1a74 | image-tools-pointer-menu.light.sm.png +2 |
 | group "Image tools" | 490x46 | 16,357 | #d8d7d1 | transparent | #d8d7d1 | 12px/400 font-ee1a74 | image-tools-pointer-menu.light.md.png |

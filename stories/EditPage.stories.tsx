@@ -46,9 +46,6 @@ type Item = { id: number; type: string; node: ReactNode; alt?: string; size?: Im
 type Layer = "page" | "settings" | { picker: number | "header" } | null;
 type Start = "header" | "first" | "image" | null;
 
-// The columns each preset stands for in this story. How a span is stored, and how the presets map to it, is the cms window's.
-const PRESETS: Record<ImageSize, number> = { inline: 7, wide: 10, full: 12 };
-
 const make = (type: string): ReactNode =>
   ({
     "Section heading": <SectionHeading {...sampleSectionHeading} />,
@@ -156,7 +153,6 @@ function EditPage({ stressed = false, start = null, kit = true }: Props) {
     if (action === "page" || action === "settings") toggle(action);
     else if (action === "picker") setLayer(null);
     else if (action === "up" || action === "down") move(action);
-    else if ((action === "inline" || action === "wide" || action === "full") && chosen) setColumns(chosen.id, { start: 1, span: PRESETS[action] });
     else if (action === "publish") {
       setPublishing(true);
       setTimeout(() => {
@@ -220,9 +216,6 @@ function EditPage({ stressed = false, start = null, kit = true }: Props) {
     </BlockFrame>
   );
 
-  // The preset the image sits on: the one it was drawn with, or the one its columns match, or none for a custom span.
-  const matching = (Object.keys(PRESETS) as ImageSize[]).find((key) => chosen?.columns?.start === 1 && chosen.columns.span === PRESETS[key]) ?? "";
-  const size = chosen?.columns ? matching : chosen?.size;
   // The page's edit root: the kit holds no layer state and there is no global key listener, so this element routes Esc from any
   // canvas stop (a "+", another block's frame, a control inside a block) to the open layer, as the bar does from its controls.
   // A key that a layer, the bar or a frame already used has stopped before it gets here.
@@ -233,7 +226,6 @@ function EditPage({ stressed = false, start = null, kit = true }: Props) {
           mode={chosen?.type === "Image" ? "image" : selected === null ? "page" : "block"}
           status={status}
           publishing={publishing}
-          size={size}
           canMoveUp={at > 0}
           canMoveDown={at >= 0 && at < items.length - 1}
           pageOpen={layer === "page"}

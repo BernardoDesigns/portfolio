@@ -120,7 +120,8 @@ describe("page frame", () => {
     expect(render(createElement(SectionHeading, { title: "T", anchor: "t", placement }))).toContain(`<div id="t" class="section-heading" ${at}>`);
     expect(render(createElement(Quote, { id: "q", text: "A", placement }))).toContain(`<figure class="quote" ${at}>`);
     expect(render(createElement(Metrics, { id: "m", items: [{ value: "3x", label: "L" }], placement }))).toContain(`<dl class="metrics" ${at}>`);
-    expect(render(createElement(Gallery, { id: "g", layout: "grid", columns: 3, images: [img], placement }))).toContain(`<ul class="gallery gallery-3" ${at}>`);
+    expect(render(createElement(Gallery, { id: "g", layout: "grid", columns: 3, images: [img], placement }))).toContain(`<ul class="gallery gallery-3" ${at} data-per-row="1">`);
+    expect(render(createElement(Gallery, { id: "g", layout: "grid", columns: 3, images: [img] }))).not.toMatch(/data-(?:start|span|per-row)/);
     expect(render(createElement(BeforeAfter, { ...beforeAfter, placement }))).toContain(`class="before-after" ${at}>`);
     // Divider and Spacer take no placement.
     expect(render(createElement(Divider, { id: "d", size: "md", placement } as never))).not.toMatch(/data-(?:start|span)/);
@@ -132,13 +133,38 @@ describe("page frame", () => {
     // so a placed heading, quote, metrics, gallery or before and after gives up its margins and an unplaced one keeps them.
     const placed = ".case-study :is(article, [data-puck-dropzone]) > [data-start]";
     expect(section).toContain(`${placed} {`);
-    // Besides it, the one rule keyed on data-start alone is the placed Metrics' (below): no other block has a rule of its own for it.
-    expect(section.match(/\[data-start\]/g)).toHaveLength(2);
+    // Besides it, the rules keyed on data-start alone are the placed Metrics' (below) and the touching text blocks' padding (4b).
+    expect(section.match(/\[data-start\]/g)).toHaveLength(3);
     // A placed Metrics wraps its figures onto more rows as it narrows, from 768px, in cells sized by the type; unplaced keeps 2 and 4 a row.
     expect(section).toMatch(
       /@media \(min-width: 768px\) {\s*\.metrics\[data-start\] {\s*grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, calc\(var\(--type-index\) \* 3\.2\)\), 1fr\)\);\s*}\s*}/,
     );
     expect(section.match(/\.metrics\[data-start\]/g)).toHaveLength(1);
+  });
+
+  it("gives a placed gallery images at least 2 columns wide: half its span, at most 4 and at most its own count", () => {
+    const perRow = (span: number, count: number) =>
+      render(createElement(Gallery, { id: "g", layout: "grid", columns: 4, images: Array(count).fill(img), placement: { start: 1, span } })).match(/data-per-row="(\d)"/)?.[1];
+    expect([12, 8, 6, 4, 3, 2, 1].map((span) => perRow(span, 8))).toEqual(["4", "4", "3", "2", "1", "1", "1"]);
+    expect([perRow(12, 3), perRow(12, 2), perRow(12, 1)]).toEqual(["3", "2", "1"]);
+    // The stylesheet sets the columns and the edges from the attribute, from 768px, over the class rules.
+    for (const n of [1, 2, 3, 4]) expect(section).toContain(`.case-study .gallery[data-per-row="${n}"] { --gallery-cols: ${n}; }`);
+    expect(section).toContain(".case-study .gallery[data-per-row] li:last-child {");
+  });
+
+  it("pads only text blocks, and only on the side that touches another placed block, from 768px", () => {
+    const rule = squash(section.match(/@media \(min-width: 768px\) {\n  \.case-study :is\(\[data-start="1"\]\[data-span="1"\]\)[\s\S]*?\n}\n/)?.[0] ?? "");
+    // One touching start per column 2 to 12, each listing the pairs that end the column before it (66 in all), for each side.
+    expect(rule.match(/\) \+ \[data-start="\d+"\]/g)).toHaveLength(11);
+    expect(rule.match(/:has\(\+ \[data-start="\d+"\]\)/g)).toHaveLength(11);
+    expect(rule.match(/\[data-start="\d+"\]\[data-span="\d+"\]/g)).toHaveLength(132);
+    expect(rule).toContain('[data-start="5"][data-span="3"], [data-start="6"][data-span="2"], [data-start="7"][data-span="1"]) + [data-start="8"]');
+    expect(rule).toContain("--touch-left: calc(var(--block-gap) / 2);");
+    expect(rule).toContain("--touch-right: calc(var(--block-gap) / 2);");
+    // Only the four text blocks are padded, the placed element or the editor's wrapper that holds one: never images, video, gallery or before/after.
+    const pad = rule.match(/> :is\(([^{]*)\)\[data-start\] {\s*padding-inline: var\(--touch-left, 0\) var\(--touch-right, 0\);/)?.[1] ?? "";
+    expect(pad).toContain(".rich-text, .section-heading, .quote, .metrics");
+    expect(pad).not.toMatch(/gallery|block-image|video|before-after/);
   });
 });
 

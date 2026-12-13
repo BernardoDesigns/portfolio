@@ -466,6 +466,47 @@ main > ol > li > a > span:not([class])::before {
   .case-study :is(article, [data-puck-dropzone]) > [data-span="12"] { grid-column-end: span 12; }
 }
 
+/* A placed block that holds text and starts in the column right after another placed block, or ends in the column before one,
+   keeps half a row gap of inner padding on that side, so its words never run into the neighbour's. Images, video, gallery and
+   before/after hold no text and stay flush. A block touches another when one's start plus its span is the other's start, and
+   the pairs cannot be told apart by arithmetic in a selector, so each touching start 2 to 12 lists the (start, span) pairs
+   that end the column before it. The first group of rules marks the touching side on any placed element, the last one pads
+   the text blocks only (on the editor canvas the placed element is the wrapper around the frame, so it asks what it holds).
+   A block alone in its row, or with a gap column beside it, gets none. Under 768px every block stacks and none gets any. */
+@media (min-width: 768px) {
+  .case-study :is([data-start="1"][data-span="1"]) + [data-start="2"],
+  .case-study :is([data-start="1"][data-span="2"], [data-start="2"][data-span="1"]) + [data-start="3"],
+  .case-study :is([data-start="1"][data-span="3"], [data-start="2"][data-span="2"], [data-start="3"][data-span="1"]) + [data-start="4"],
+  .case-study :is([data-start="1"][data-span="4"], [data-start="2"][data-span="3"], [data-start="3"][data-span="2"], [data-start="4"][data-span="1"]) + [data-start="5"],
+  .case-study :is([data-start="1"][data-span="5"], [data-start="2"][data-span="4"], [data-start="3"][data-span="3"], [data-start="4"][data-span="2"], [data-start="5"][data-span="1"]) + [data-start="6"],
+  .case-study :is([data-start="1"][data-span="6"], [data-start="2"][data-span="5"], [data-start="3"][data-span="4"], [data-start="4"][data-span="3"], [data-start="5"][data-span="2"], [data-start="6"][data-span="1"]) + [data-start="7"],
+  .case-study :is([data-start="1"][data-span="7"], [data-start="2"][data-span="6"], [data-start="3"][data-span="5"], [data-start="4"][data-span="4"], [data-start="5"][data-span="3"], [data-start="6"][data-span="2"], [data-start="7"][data-span="1"]) + [data-start="8"],
+  .case-study :is([data-start="1"][data-span="8"], [data-start="2"][data-span="7"], [data-start="3"][data-span="6"], [data-start="4"][data-span="5"], [data-start="5"][data-span="4"], [data-start="6"][data-span="3"], [data-start="7"][data-span="2"], [data-start="8"][data-span="1"]) + [data-start="9"],
+  .case-study :is([data-start="1"][data-span="9"], [data-start="2"][data-span="8"], [data-start="3"][data-span="7"], [data-start="4"][data-span="6"], [data-start="5"][data-span="5"], [data-start="6"][data-span="4"], [data-start="7"][data-span="3"], [data-start="8"][data-span="2"], [data-start="9"][data-span="1"]) + [data-start="10"],
+  .case-study :is([data-start="1"][data-span="10"], [data-start="2"][data-span="9"], [data-start="3"][data-span="8"], [data-start="4"][data-span="7"], [data-start="5"][data-span="6"], [data-start="6"][data-span="5"], [data-start="7"][data-span="4"], [data-start="8"][data-span="3"], [data-start="9"][data-span="2"], [data-start="10"][data-span="1"]) + [data-start="11"],
+  .case-study :is([data-start="1"][data-span="11"], [data-start="2"][data-span="10"], [data-start="3"][data-span="9"], [data-start="4"][data-span="8"], [data-start="5"][data-span="7"], [data-start="6"][data-span="6"], [data-start="7"][data-span="5"], [data-start="8"][data-span="4"], [data-start="9"][data-span="3"], [data-start="10"][data-span="2"], [data-start="11"][data-span="1"]) + [data-start="12"] {
+    --touch-left: calc(var(--block-gap) / 2);
+  }
+
+  .case-study :is([data-start="1"][data-span="1"]):has(+ [data-start="2"]),
+  .case-study :is([data-start="1"][data-span="2"], [data-start="2"][data-span="1"]):has(+ [data-start="3"]),
+  .case-study :is([data-start="1"][data-span="3"], [data-start="2"][data-span="2"], [data-start="3"][data-span="1"]):has(+ [data-start="4"]),
+  .case-study :is([data-start="1"][data-span="4"], [data-start="2"][data-span="3"], [data-start="3"][data-span="2"], [data-start="4"][data-span="1"]):has(+ [data-start="5"]),
+  .case-study :is([data-start="1"][data-span="5"], [data-start="2"][data-span="4"], [data-start="3"][data-span="3"], [data-start="4"][data-span="2"], [data-start="5"][data-span="1"]):has(+ [data-start="6"]),
+  .case-study :is([data-start="1"][data-span="6"], [data-start="2"][data-span="5"], [data-start="3"][data-span="4"], [data-start="4"][data-span="3"], [data-start="5"][data-span="2"], [data-start="6"][data-span="1"]):has(+ [data-start="7"]),
+  .case-study :is([data-start="1"][data-span="7"], [data-start="2"][data-span="6"], [data-start="3"][data-span="5"], [data-start="4"][data-span="4"], [data-start="5"][data-span="3"], [data-start="6"][data-span="2"], [data-start="7"][data-span="1"]):has(+ [data-start="8"]),
+  .case-study :is([data-start="1"][data-span="8"], [data-start="2"][data-span="7"], [data-start="3"][data-span="6"], [data-start="4"][data-span="5"], [data-start="5"][data-span="4"], [data-start="6"][data-span="3"], [data-start="7"][data-span="2"], [data-start="8"][data-span="1"]):has(+ [data-start="9"]),
+  .case-study :is([data-start="1"][data-span="9"], [data-start="2"][data-span="8"], [data-start="3"][data-span="7"], [data-start="4"][data-span="6"], [data-start="5"][data-span="5"], [data-start="6"][data-span="4"], [data-start="7"][data-span="3"], [data-start="8"][data-span="2"], [data-start="9"][data-span="1"]):has(+ [data-start="10"]),
+  .case-study :is([data-start="1"][data-span="10"], [data-start="2"][data-span="9"], [data-start="3"][data-span="8"], [data-start="4"][data-span="7"], [data-start="5"][data-span="6"], [data-start="6"][data-span="5"], [data-start="7"][data-span="4"], [data-start="8"][data-span="3"], [data-start="9"][data-span="2"], [data-start="10"][data-span="1"]):has(+ [data-start="11"]),
+  .case-study :is([data-start="1"][data-span="11"], [data-start="2"][data-span="10"], [data-start="3"][data-span="9"], [data-start="4"][data-span="8"], [data-start="5"][data-span="7"], [data-start="6"][data-span="6"], [data-start="7"][data-span="5"], [data-start="8"][data-span="4"], [data-start="9"][data-span="3"], [data-start="10"][data-span="2"], [data-start="11"][data-span="1"]):has(+ [data-start="12"]) {
+    --touch-right: calc(var(--block-gap) / 2);
+  }
+
+  .case-study :is(article, [data-puck-dropzone]) > :is(.rich-text, .section-heading, .quote, .metrics, :has(> .editor-block > :is(.rich-text, .section-heading, .quote, .metrics)))[data-start] {
+    padding-inline: var(--touch-left, 0) var(--touch-right, 0);
+  }
+}
+
 /* Header: the wall is the title, in the index row's size, so the later lift has nothing to resize. */
 .case-header {
   display: flex;
@@ -763,6 +804,37 @@ main > ol > li > a > span:not([class])::before {
   .gallery.gallery-4 li:nth-child(4n),
   .gallery.gallery-3 li:last-child,
   .gallery.gallery-4 li:last-child {
+    padding-right: 0;
+  }
+}
+
+/* A placed gallery (the component writes data-per-row from its span and count) sets its own images per row from 768px, whatever
+   its column class says: each image is at least 2 columns wide, the rest wrap onto more rows, and the outer edges stay on seams
+   with the gap split on each side of the seam inside. The .case-study prefix lifts these over the class rules above. */
+@media (min-width: 768px) {
+  .case-study .gallery[data-per-row="1"] { --gallery-cols: 1; }
+  .case-study .gallery[data-per-row="2"] { --gallery-cols: 2; }
+  .case-study .gallery[data-per-row="3"] { --gallery-cols: 3; }
+  .case-study .gallery[data-per-row="4"] { --gallery-cols: 4; }
+
+  .case-study .gallery[data-per-row] li {
+    padding-inline: calc(var(--gallery-gap) / 2);
+  }
+
+  .case-study .gallery[data-per-row="1"] li {
+    padding-inline: 0;
+  }
+
+  .case-study .gallery[data-per-row="2"] li:nth-child(2n + 1),
+  .case-study .gallery[data-per-row="3"] li:nth-child(3n + 1),
+  .case-study .gallery[data-per-row="4"] li:nth-child(4n + 1) {
+    padding-left: 0;
+  }
+
+  .case-study .gallery[data-per-row="2"] li:nth-child(2n),
+  .case-study .gallery[data-per-row="3"] li:nth-child(3n),
+  .case-study .gallery[data-per-row="4"] li:nth-child(4n),
+  .case-study .gallery[data-per-row] li:last-child {
     padding-right: 0;
   }
 }
