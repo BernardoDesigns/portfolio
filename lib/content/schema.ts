@@ -131,6 +131,7 @@ const block = (mode: ValidationMode) => {
       eyebrow: z.string().optional(),
       title: required(mode),
       anchor: optionalPattern(SLUG, "must be lowercase words joined by hyphens"),
+      placement,
     }),
     def("RichText", { doc: richTextDoc(mode), placement }),
     def("Image", {
@@ -145,6 +146,7 @@ const block = (mode: ValidationMode) => {
       layout: z.literal("grid"),
       columns: z.number().int().min(2).max(4),
       images: mode === "publish" ? z.array(image).min(1, { error: "needs at least one image" }) : z.array(image),
+      placement,
     }),
     def("Video", {
       vimeoUrl: orEmpty(mode, vimeoLink),
@@ -161,16 +163,19 @@ const block = (mode: ValidationMode) => {
       after: image,
       labels: z.strictObject({ before: z.string(), after: z.string() }),
       startPosition: z.number().min(0).max(100),
+      placement,
     }),
     def("Quote", {
       text: required(mode),
       attribution: z.string().optional(),
       role: z.string().optional(),
+      placement,
     }),
     def("Metrics", {
       items: z.array(z.strictObject({ value: required(mode), label: required(mode) })).min(1),
       /** A footnote on how the numbers were measured. */
       method: z.string().optional(),
+      placement,
     }),
     def("Divider", { size }),
     def("Spacer", { size }),

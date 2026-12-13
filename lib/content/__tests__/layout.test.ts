@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { PRESETS, presetOf, RESIZABLE } from "../layout";
+import { PRESETS, RESIZABLE } from "../layout";
 import { parseCaseStudy } from "../schema";
 
 const clinic = () => JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../../content/case-studies/sample-clinic-scheduling.json"), "utf8"));
@@ -31,12 +31,12 @@ describe("placement (start and span on the 12 columns)", () => {
     expect(problems(clinic(), "draft")).toBe("");
   });
 
-  it("is kept on text, images and videos, in both modes", () => {
+  it("is kept on every content block, in both modes", () => {
     const doc = withLayout({ start: 7, span: 6 });
     expect(problems(doc)).toBe("");
     const parsed = parseCaseStudy(doc, { mode: "draft", source: "test.json" });
     const kept = parsed.content.filter((b) => "placement" in b.props).map((b) => b.type);
-    expect(kept.length).toBeGreaterThan(0);
+    expect(kept).toEqual(expect.arrayContaining(["SectionHeading", "RichText", "Image", "Gallery", "Quote"]));
     for (const type of kept) expect((RESIZABLE as readonly string[]).includes(type)).toBe(true);
   });
 
@@ -47,25 +47,18 @@ describe("placement (start and span on the 12 columns)", () => {
     [{ start: 1.5, span: 4 }, "expected int"],
     [{ start: 1, span: 4, row: 2 }, "Unrecognized key"],
   ])("refuses %o", (layout, message) => {
-    expect(problems(withLayout(layout))).toMatch(new RegExp(`RichText .*: placement.*${message}`, "i"));
+    expect(problems(withLayout(layout))).toMatch(new RegExp(`placement.*${message}`, "i"));
   });
 
-  it("isn't taken by the other blocks", () => {
+  it("isn't taken by a Divider or a Spacer: rules and air keep their own size", () => {
     const doc = clinic();
-    doc.content.find((b: { type: string }) => b.type === "Quote").props.placement = { start: 1, span: 6 };
-    expect(problems(doc)).toMatch(/Quote .*Unrecognized key.*placement/);
+    doc.content.find((b: { type: string }) => b.type === "Divider").props.placement = { start: 1, span: 6 };
+    expect(problems(doc)).toMatch(/Divider .*Unrecognized key.*placement/);
   });
 });
 
-describe("Image size presets", () => {
-  it("write the columns each size's class gives it on a wide screen", () => {
+describe("Image sizes", () => {
+  it("name the columns each stored size gives an image that has no placement", () => {
     expect(PRESETS).toEqual({ inline: { start: 2, span: 8 }, wide: { start: 1, span: 10 }, full: { start: 1, span: 12 } });
-  });
-
-  it("read back as pressed: the size with no layout, the matching preset with one, none for any other span", () => {
-    expect(presetOf("wide", undefined)).toBe("wide");
-    expect(presetOf("inline", { start: 1, span: 12 })).toBe("full");
-    expect(presetOf("inline", { start: 1, span: 9 })).toBe("");
-    expect(presetOf("inline", { start: 2, span: 7 })).toBe("");
   });
 });
