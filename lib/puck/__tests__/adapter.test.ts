@@ -65,9 +65,8 @@ describe("a rendered case study", () => {
 
     expect(html.match(/<h1[ >]/g)).toHaveLength(1);
     expect(html).toContain(`<h1>${title}</h1>`);
-    expect(html).toContain(`<dd>${client}</dd>`);
-    expect(html).toContain(`<dd>${role}</dd>`);
-    expect(html).toContain(`<dd>${year}</dd>`);
+    // The eyebrow: client, role and year, in that order.
+    expect(html).toContain(`<span>${client}</span> <span aria-hidden="true">·</span> <span>${role}</span> <span aria-hidden="true">·</span> <span>${year}</span>`);
     expect(html).toContain(JSON.stringify(summary).match(/"text":"([^"]+)"/)![1]);
     expect(html).toContain('<img src="/samples/clinic-cover.png" alt="Soft blue gradient standing in for a cover image"');
     expect(html).toContain('<div id="problem"><p>The problem</p><h2>Front desks were booking by memory</h2></div>');
@@ -75,6 +74,20 @@ describe("a rendered case study", () => {
     const order = ["<h1>", "The problem", "Sample copy.", "<h3>What we heard</h3>", "Placeholder pull quote"].map((s) => html.indexOf(s));
     expect(order).not.toContain(-1);
     expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  it("draws the hero metrics after the cover, and nothing when there are none", () => {
+    const study = structuredClone(getPublicCaseStudy("sample-clinic-scheduling")!);
+    const header = (html: string) => html.slice(0, html.indexOf("</header>"));
+    expect(header(renderToStaticMarkup(renderCaseStudy(study)))).not.toContain("<dl");
+
+    study.root.props.metrics = [
+      { value: "3.18x", label: "More efficient research" },
+      { value: "$650M", label: "Acquisition" },
+    ];
+    const html = header(renderToStaticMarkup(renderCaseStudy(study)).replace(/ class="[^"]*"/g, ""));
+    expect(html).toContain("<dl><div><dt>More efficient research</dt><dd>3.18x</dd></div><div><dt>Acquisition</dt><dd>$650M</dd></div></dl>");
+    expect(html.indexOf("<img")).toBeLessThan(html.indexOf("<dl"));
   });
 
   it("leaves out the eyebrow element and the id when they are absent", () => {

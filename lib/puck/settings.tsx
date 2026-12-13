@@ -10,6 +10,7 @@ import { fillVideo, GalleryPicker, ImagePicker, VideoLink, type Picked } from ".
 
 const usePuck = createUsePuck();
 type RootProps = CaseStudy["root"]["props"];
+type Metric = NonNullable<RootProps["metrics"]>[number];
 
 const Popover = SettingsPopover;
 
@@ -29,6 +30,11 @@ export function StudySettings({ slug, onClose }: { slug: string; onClose: () => 
     const next = { lead: props.promise?.lead ?? "", rest: props.promise?.rest ?? "", [part]: value };
     set({ promise: next.lead || next.rest ? next : undefined });
   };
+
+  // The hero's numbers: typed in place on the page, or here. The last one removed leaves the field out.
+  const metrics = props.metrics ?? [];
+  const setMetrics = (next: Metric[]) => set({ metrics: next.length ? next : undefined });
+  const metric$ = (at: number, change: Partial<Metric>) => setMetrics(metrics.map((m, i) => (i === at ? { ...m, ...change } : m)));
 
   return (
     <Popover title="Case study · Settings" onClose={onClose}>
@@ -65,6 +71,29 @@ export function StudySettings({ slug, onClose }: { slug: string; onClose: () => 
         <input type="text" value={props.promise?.rest ?? ""} onChange={(e) => promise("rest", e.target.value)} />
       </label>
       <ImagePicker value={props.cover} onChange={(cover) => set({ cover })} field={{ label: "Cover" }} />
+      <fieldset>
+        <legend>Hero numbers (up to 3)</legend>
+        {metrics.map((metric, i) => (
+          <div key={i} className="editor-field">
+            <label>
+              Number {i + 1}
+              <input type="text" value={metric.value} onChange={(e) => metric$(i, { value: e.target.value })} />
+            </label>
+            <label>
+              Label {i + 1}
+              <input type="text" value={metric.label} onChange={(e) => metric$(i, { label: e.target.value })} />
+            </label>
+            <button type="button" onClick={() => setMetrics(metrics.filter((_, at) => at !== i))}>
+              Remove number {i + 1}
+            </button>
+          </div>
+        ))}
+        {metrics.length < 3 && (
+          <button type="button" onClick={() => setMetrics([...metrics, { value: "", label: "" }])}>
+            Add a number
+          </button>
+        )}
+      </fieldset>
       <label>
         Hover line
         <input type="text" value={props.hoverLine ?? ""} onChange={(e) => set({ hoverLine: e.target.value || undefined })} />
