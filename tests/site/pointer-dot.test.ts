@@ -5,7 +5,7 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { POUR, PointerDot, pointFromEvent, pour, type Point } from "../../components/editor/PointerDot";
+import { POUR, PointerDot, pointFromEvent, pour, yieldsTo, type Point } from "../../components/editor/PointerDot";
 // Tells React that act() wraps the renders below.
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -75,9 +75,24 @@ describe("the dot", () => {
     expect(rule(".pointer-dot svg")).toMatch(/width: 16px;\s*height: 16px;/);
   });
 
-  it("moves by script alone: no transition, animation or transform in its styles", () => {
-    expect(plain).not.toMatch(/transition|animation|transform|translate/);
+  it("moves by script alone: its one transition is the quiet fade's opacity, with no animation or transform", () => {
+    const fade = "transition: opacity var(--duration-pour) var(--ease-pour);";
+    expect(plain.split(fade)).toHaveLength(2);
+    expect(plain.replace(fade, "")).not.toMatch(/transition|animation|transform|translate/);
     expect(read("components/editor/PointerDot.tsx")).toMatch(/el\.style\.translate = /);
+  });
+
+  it("fades out quiet on the pour, and only when motion is welcome", () => {
+    expect(rule(".pointer-dot[data-quiet]")).toMatch(/^\s*opacity: 0;\s*$/);
+    expect(plain).toMatch(
+      /@media \(prefers-reduced-motion: no-preference\)\s*{\s*\.pointer-dot\s*{\s*transition: opacity var\(--duration-pour\) var\(--ease-pour\);\s*}\s*}/,
+    );
+  });
+
+  it("marks itself quiet only when asked, and the default render is unchanged", () => {
+    expect(renderToStaticMarkup(createElement(PointerDot, { point: null }))).not.toContain("data-quiet");
+    expect(renderToStaticMarkup(createElement(PointerDot, { point: null, quiet: false }))).not.toContain("data-quiet");
+    expect(renderToStaticMarkup(createElement(PointerDot, { point: null, quiet: true }))).toContain('data-quiet="true"');
   });
 
   it("is not drawn without a hovering, fine pointer", () => {
@@ -93,7 +108,7 @@ describe("following the pointer", () => {
   let next = 0;
   const mounted: { unmount: () => void; box: HTMLElement }[] = [];
 
-  function mount(first: Point | null) {
+  function mount(first: Point | null, quiet = () => false) {
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduced") ? reduced : hover, media: query }));
     vi.stubGlobal("requestAnimationFrame", (callback: (now: number) => void) => {
       frames.set(++next, callback);
@@ -103,7 +118,7 @@ describe("following the pointer", () => {
     const box = document.body.appendChild(document.createElement("div"));
     const tree = createRoot(box);
     mounted.push({ unmount: () => tree.unmount(), box });
-    const show = (point: Point | null) => act(() => tree.render(createElement(PointerDot, { point })));
+    const show = (point: Point | null) => act(() => tree.render(createElement(PointerDot, { point, quiet: quiet() })));
     show(first);
     const dot = box.querySelector<HTMLElement>(".pointer-dot")!;
     // The frame the page would run at `now`, if one is waiting.
@@ -200,12 +215,63 @@ describe("following the pointer", () => {
     expect(frames.size).toBe(0);
   });
 
+  it("keeps following while quiet, so it fades back in on the pointer with no pour across the page", () => {
+    let quiet = false;
+    const { dot, show, frame, where } = mount({ x: 0, y: 0 }, () => quiet);
+    quiet = true;
+    show({ x: 200, y: 100 });
+    expect(dot.dataset.quiet).toBe("true");
+    expect(dot.hidden).toBe(false);
+    frame(1000);
+    frame(1320);
+    expect(where()).toBe("200px 100px");
+    quiet = false;
+    show({ x: 200, y: 100 });
+    expect(dot.dataset.quiet).toBeUndefined();
+    expect(where()).toBe("200px 100px");
+  });
+
   it("drops its waiting frame when the pointer leaves", () => {
     const { show } = mount({ x: 0, y: 0 });
     show({ x: 90, y: 0 });
     expect(frames.size).toBe(1);
     show(null);
     expect(frames.size).toBe(0);
+  });
+});
+
+describe("yieldsTo", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  // A canvas with a selected quote (wearing the frame and its handle), an unselected block, a field and the add line.
+  function canvas() {
+    document.body.innerHTML = `
+      <div class="editor-block" id="selected"><blockquote><p id="quote">Words</p></blockquote>
+        <div class="editor-frame"><button class="editor-handle" id="handle"></button></div></div>
+      <div class="editor-block" id="other"><p id="text">Open page</p><p contenteditable id="field">Typing</p></div>
+      <div class="editor-add"><button class="editor-add-btn" id="add">+</button></div>
+      <div class="editor-surface"><button id="tool">H2</button></div>`;
+    return (id: string) => document.getElementById(id);
+  }
+
+  it("yields over the selected block, its frame and handle, the add line and the editor's menus", () => {
+    const at = canvas();
+    for (const id of ["selected", "quote", "handle", "add", "tool"]) expect(yieldsTo(at(id)), id).toBe(true);
+  });
+
+  it("follows on the open page, and over a field only once it is open", () => {
+    const at = canvas();
+    expect(yieldsTo(at("text"))).toBe(false);
+    expect(yieldsTo(at("field"))).toBe(false);
+    at("field")!.focus();
+    expect(yieldsTo(at("field"))).toBe(true);
+    expect(yieldsTo(at("text"))).toBe(false);
+  });
+
+  it("does not yield for nothing", () => {
+    expect(yieldsTo(null)).toBe(false);
   });
 });
 
@@ -227,10 +293,10 @@ describe("the stylesheet", () => {
     expect(plain.match(/(?<![-\w])outline\s*:/g)).toHaveLength(1);
   });
 
-  it("hides the cursor on the canvas for a hovering, fine pointer, outside open fields, menus, layers, the frame and the add line", () => {
+  it("hides the cursor on the canvas for a hovering, fine pointer, outside open fields, menus, layers, the frame, the add line and the selected block", () => {
     const media = plain.match(/@media \(hover: hover\) and \(pointer: fine\)\s*{([\s\S]*)}\s*$/)![1];
     const none = media.match(/([^{}]*){\s*cursor: none;\s*}/)![1];
-    for (const kept of [".editor-surface", ".editor-frame", ".editor-add"]) {
+    for (const kept of [".editor-surface", ".editor-frame", ".editor-add", ".editor-block:has(> .editor-frame)"]) {
       expect(none).toContain(`${kept},`);
       expect(none).toContain(`${kept} *`);
     }
@@ -238,7 +304,16 @@ describe("the stylesheet", () => {
     expect(none).toMatch(/:is\(input, textarea,/);
     expect(none).toMatch(/^\s*\[data-edit-canvas\],\s*\[data-edit-canvas\] :not\(/);
     // The exceptions take the normal cursor back from the canvas.
-    expect(media).toMatch(/\[data-edit-canvas\] :is\(\.editor-surface, \.editor-frame, \.editor-add\),\s*\[data-edit-canvas\] :is\(input, textarea, [^{]*:focus\s*{\s*cursor: auto;/);
+    expect(media).toMatch(
+      /\[data-edit-canvas\] :is\(\.editor-surface, \.editor-frame, \.editor-add, \.editor-block:has\(> \.editor-frame\)\),\s*\[data-edit-canvas\] :is\(input, textarea, [^{]*:focus\s*{\s*cursor: auto;/,
+    );
+  });
+
+  it("names the same places in yieldsTo as in the cursor rule, so the dot and the real cursor never show together", () => {
+    const source = read("components/editor/PointerDot.tsx");
+    expect(source).toContain('target.closest(".editor-surface, .editor-frame, .editor-add")');
+    expect(source).toContain(`const FIELD = 'input, textarea, [contenteditable]:not([contenteditable="false"])';`);
+    expect(source).toContain('closest(".editor-block")?.querySelector(":scope > .editor-frame")');
   });
 });
 

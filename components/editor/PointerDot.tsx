@@ -33,11 +33,25 @@ export function pointFromEvent(event: { pointerType: string; clientX: number; cl
   return { x: event.clientX + (box ? box.left + frame!.clientLeft : 0), y: event.clientY + (box ? box.top + frame!.clientTop : 0) };
 }
 
+const FIELD = 'input, textarea, [contenteditable]:not([contenteditable="false"])';
+
+// Where the dot steps aside for the real cursor: the places the canvas's cursor rule gives the cursor back (the
+// editor's menus and layers, the block frame and its handle and points, the add line, an open field) and the
+// selected block, the one wearing the frame. The cms window passes the answer for the pointer's target to `quiet`.
+export function yieldsTo(target: Element | null) {
+  if (!target?.closest) return false;
+  if (target.closest(".editor-surface, .editor-frame, .editor-add")) return true;
+  const open = target.ownerDocument.activeElement;
+  if (open?.matches(FIELD) && open.contains(target)) return true;
+  return !!target.closest(".editor-block")?.querySelector(":scope > .editor-frame");
+}
+
 // The edit dot: a pencil in an Ink dot that wears the pointer. It takes no click and no focus, and says nothing.
 // It pours to the pointer once per move, then sits on it each frame until the pointer rests, and no frame is
 // scheduled while it is still. A dot that was hidden appears on the pointer with no pour, and with reduced motion
-// it is always on the pointer. Without a hovering, fine pointer it stays hidden.
-export function PointerDot({ point }: { point: Point | null }) {
+// it is always on the pointer. Without a hovering, fine pointer it stays hidden. Quiet, it fades out and keeps
+// following, so it fades back in on the pointer.
+export function PointerDot({ point, quiet = false }: { point: Point | null; quiet?: boolean }) {
   const dot = useRef<HTMLDivElement>(null);
   const run = useRef<{ at: Point | null; from: Point; to: Point; start: number | null; fresh: boolean; frame: number }>({
     at: null, from: { x: 0, y: 0 }, to: { x: 0, y: 0 }, start: null, fresh: false, frame: 0,
@@ -84,7 +98,7 @@ export function PointerDot({ point }: { point: Point | null }) {
   useEffect(() => () => cancelAnimationFrame(run.current.frame), []);
 
   return (
-    <div ref={dot} className="pointer-dot" aria-hidden="true" hidden>
+    <div ref={dot} className="pointer-dot" data-quiet={quiet || undefined} aria-hidden="true" hidden>
       <PencilGlyph />
     </div>
   );

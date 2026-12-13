@@ -921,7 +921,8 @@ describe("settings popover in the floating bar, in a DOM", () => {
 // A component that needs children, made the way JSX does: the children as arguments after the props.
 const withKids = (component: unknown, props: object, ...kids: unknown[]) => createElement(component as never, props, ...(kids as never[]));
 const TYPES = ["Section heading", "Text", "Image", "Gallery", "Video", "Before / after", "Divider", "Quote", "Metrics", "Spacer"];
-const frameCss = css.slice(css.indexOf("/* ==== Editor kit: block frame"));
+// From the frame block to the pointer dot's, which has its own test (pointer-dot.test.ts) and its one fade.
+const frameCss = css.slice(css.indexOf("/* ==== Editor kit: block frame"), css.indexOf("/* ==== Pointer dot ===="));
 
 // Mounts a tree in the document and gives back the box, the way to find things, and a key and a pointer to send at the focused
 // element. A key is dispatched on the focused element, so what React and the component do with it is what a browser would send.
