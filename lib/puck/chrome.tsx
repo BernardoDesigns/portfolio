@@ -261,8 +261,26 @@ export function Chrome({ canvas, status, publishing, canPublish, onPublish, onRe
     if (onMenu) requestAnimationFrame(() => stop?.focus());
   };
 
-  // The page menu is the page's: an element chosen shuts it.
+  // The same rule inside the canvas, where the kit's listener can't hear: a press that lands on no element lets go. An
+  // element is a block's own content (or the header's), its frame, a "+" and its picker, or the chrome. The strip between
+  // two blocks is ground, though it lies inside a block's wrapper, which keeps the click from Puck's own deselect.
   const chose = mode !== null;
+  const foldNow = useRef(fold);
+  useEffect(() => void (foldNow.current = fold));
+  useEffect(() => {
+    if (!chose || !canvas) return;
+    const press = (event: PointerEvent) => {
+      const target = event.target as Element;
+      if (!target.closest || target.closest(`${CHROME}, .editor-frame, .editor-surface, .editor-add-btn, .editor-layer`)) return;
+      const block = target.closest(".editor-block");
+      const onElement = !!block && !target.closest(".editor-add") && (target.matches(".editor-pick") || !!block.children[1]?.contains(target));
+      if (!onElement) foldNow.current();
+    };
+    canvas.addEventListener("pointerdown", press, true);
+    return () => canvas.removeEventListener("pointerdown", press, true);
+  }, [chose, canvas]);
+
+  // The page menu is the page's: an element chosen shuts it.
   useEffect(() => {
     if (chose && pageOpen) onPage();
     // eslint-disable-next-line react-hooks/exhaustive-deps
