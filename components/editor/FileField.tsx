@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, type ChangeEvent } from "react";
+import { ErrorGlyph } from "../icons";
 
 // Any data-* attribute lands on the real input, so a test or the cms gate can find it.
 type DataProps = { [name in `data-${string}`]?: string };
@@ -18,11 +19,13 @@ type Props = DataProps & {
   onPick: (file: File) => void;
   // One line under the row ("Uploading…", "Uploaded, 2560 × 1600.", an error in words). The line is always there.
   status?: string;
+  // The status is an error: the editor's error icon shows beside its words, as every editor error does. Default false.
+  statusIsError?: boolean;
 };
 
 // The file field of a settings popover: its label, then one boxed row that names the action and the current file. The row is
 // drawn by spans; the real input lies over it, unseen, so it keeps focus, the keyboard and the file dialog.
-export function FileField({ label, hasFile, fileName, accept, onPick, status, ...data }: Props) {
+export function FileField({ label, hasFile, fileName, accept, onPick, status, statusIsError = false, ...data }: Props) {
   const id = useId();
   const [labelId, actionId, nameId] = [`${id}-label`, `${id}-action`, `${id}-name`];
 
@@ -45,7 +48,10 @@ export function FileField({ label, hasFile, fileName, accept, onPick, status, ..
         </span>
         <input type="file" accept={accept} aria-labelledby={`${labelId} ${actionId}`} aria-describedby={nameId} onChange={pick} {...data} />
       </div>
-      <p role="status">{status}</p>
+      <p role="status" data-error={status && statusIsError ? "" : undefined}>
+        {status && statusIsError && <ErrorGlyph />}
+        {status}
+      </p>
     </div>
   );
 }

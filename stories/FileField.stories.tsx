@@ -36,6 +36,9 @@ export const Default: Story = {
     await expect(row(canvasElement).getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
     // The status line is there and empty.
     await expect(canvasElement.querySelector('[role="status"]')).toBeEmptyDOMElement();
+    // It takes no room: the row's bottom to the field's bottom is nothing.
+    const whole = canvasElement.querySelector(".editor-file")!.getBoundingClientRect();
+    await expect(Math.round(whole.bottom - row(canvasElement).getBoundingClientRect().bottom)).toBe(0);
     await expect(args.onPick).not.toHaveBeenCalled();
   },
 };
@@ -53,9 +56,11 @@ export const Uploading: Story = { args: { hasFile: true, fileName: fileField.sho
 export const Uploaded: Story = { args: { hasFile: true, fileName: fileField.short, status: fileField.uploaded } };
 
 export const ErrorState: Story = {
-  args: { hasFile: true, fileName: fileField.short, status: fileField.error },
+  args: { hasFile: true, fileName: fileField.short, status: fileField.error, statusIsError: true },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("status")).toHaveTextContent(fileField.error);
+    // The error icon sits beside the words; a plain status has none.
+    await expect(canvas.getByRole("status").querySelector("svg")).not.toBeNull();
   },
 };
 

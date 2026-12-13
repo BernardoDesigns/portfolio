@@ -89,6 +89,23 @@ describe("FileField", () => {
     expect(empty.querySelector('p[role="status"]')!.textContent).toBe("");
     const said = field({ status: "Uploaded, 2560 × 1600." });
     expect(said.querySelector('p[role="status"]')!.textContent).toBe("Uploaded, 2560 × 1600.");
+    expect(said.querySelector('p[role="status"] svg')).toBeNull();
+  });
+
+  it("shows the editor's error icon beside an error status, and none for an empty one", () => {
+    const failed = field({ status: "Couldn't upload: too big.", statusIsError: true });
+    const line = failed.querySelector('p[role="status"]')!;
+    expect(line.querySelector("svg")).not.toBeNull();
+    expect(line.querySelector("svg")!.getAttribute("aria-hidden")).toBe("true");
+    expect(line.textContent).toBe("Couldn't upload: too big.");
+    expect(line.hasAttribute("data-error")).toBe(true);
+    // With no words there is nothing to mark: the line stays empty, so it takes no room.
+    expect(field({ statusIsError: true }).querySelector('p[role="status"]')!.innerHTML).toBe("");
+  });
+
+  it("takes no room under the row when the status is empty", () => {
+    const css = read("app/globals.css");
+    expect(css).toMatch(/\.editor-file \[role="status"\]:empty\s*{\s*position: absolute;/);
   });
 
   it("cuts a long name at its end on one line, and takes no colour but the two tokens", () => {

@@ -2345,6 +2345,19 @@ main > ol > li > a > span:not([class])::before {
   position: absolute;
 }
 
+/* An error status wears the editor's error icon beside its words, 20px like the save status's. */
+.editor-file [role="status"][data-error] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.editor-file [role="status"] svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
 /* ==== Editor kit: index rows in edit mode ====
    The public row inside a grip column and an eye column, in the list's own subgrid, so the numbers and titles still share
    their columns. The same two colors. A carried row follows the pointer with no transition. The rows between it and its
