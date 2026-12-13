@@ -54,6 +54,11 @@ describe("site settings", () => {
     expect(parsed.reel.map((c) => c.alt)).toEqual(["A clip", "Second"]);
   });
 
+  it("take an order list of slugs, public or not, and refuse anything else in it", () => {
+    expect(problems({ ...(settings() as object), order: ["atelier", "a-hidden-draft"] })).toBe("");
+    expect(problems({ ...(settings() as object), order: ["Not A Slug"] })).toContain("order[0]");
+  });
+
   it("take https URLs and site paths for src and poster", () => {
     expect(problems(settings(clip({ src: "https://cdn.example.com/a.mp4", poster: "https://cdn.example.com/a.jpg" })))).toBe("");
   });

@@ -51,6 +51,22 @@ export interface PublishedStore {
   readMedia(slug: string, name: string): Promise<Buffer | null>;
   /** Deletes the JSON and public/media/<slug>/ as one commit, if the file is still at expect's sha. */
   remove(slug: string, expect: string): Promise<{ commit: string }>;
+  /** The order the index lists case studies in: the slug list kept in content/site.json. Empty when none is kept. */
+  order(): Promise<string[]>;
+  /** Writes that list as one commit, the rest of site.json untouched. The last write wins: there is one editor. */
+  setOrder(slugs: string[]): Promise<{ commit: string }>;
+}
+
+/** The order list in site.json's text: slugs only, each once. A missing file, or one with no list, has none. */
+export function orderIn(text: string | null): string[] {
+  const order = text === null ? undefined : (JSON.parse(text) as { order?: unknown }).order;
+  return Array.isArray(order) ? [...new Set(order.filter((slug): slug is string => typeof slug === "string" && isSlug(slug)))] : [];
+}
+
+/** site.json's text with the order list set and everything else as it was. No file yet: the smallest valid one. */
+export function withOrder(text: string | null, slugs: string[]): string {
+  const site: Record<string, unknown> = text === null ? { schemaVersion: 1, reel: [] } : JSON.parse(text);
+  return `${JSON.stringify({ ...site, order: [...new Set(slugs.map(checkSlug))] }, null, 2)}\n`;
 }
 
 export type BuildState = "building" | "live" | "failed";

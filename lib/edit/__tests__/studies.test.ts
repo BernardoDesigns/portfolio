@@ -10,7 +10,7 @@ vi.mock("next/cache", () => ({ io: async () => {}, cacheLife: () => {} }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => (cookie.value ? { value: cookie.value } : undefined) }),
 }));
-const { createStudy, duplicateStudy, deleteStudy } = await import("../studies");
+const { createStudy, duplicateStudy, deleteStudy, hideStudy, reorderStudies } = await import("../studies");
 const { issueSession } = await import("../../auth/tokens");
 const { getStores, serialize } = await import("../../stores");
 
@@ -76,6 +76,22 @@ describe("createStudy", () => {
   });
 });
 
+describe("reorderStudies", () => {
+  it("saves the index's order, and refuses a list that isn't slugs, each once", async () => {
+    expect(await reorderStudies(["sample-field-notes", "sample-clinic-scheduling"])).toMatchObject({ ok: true });
+    expect(await getStores().published.order()).toEqual(["sample-field-notes", "sample-clinic-scheduling"]);
+    for (const bad of [["a", "a"], ["Not A Slug"], "a" as unknown as string[]]) {
+      expect(await reorderStudies(bad)).toEqual({ ok: false, error: "That isn't a list of case studies." });
+    }
+    expect(await getStores().published.order()).toEqual(["sample-field-notes", "sample-clinic-scheduling"]);
+  });
+
+  it("refuses without a session", async () => {
+    cookie.value = undefined;
+    await expect(reorderStudies(["a"])).rejects.toThrow("Unauthorized");
+  });
+});
+
 describe("duplicateStudy", () => {
   it("copies the draft to <slug>-copy as a hidden draft, with its images under the new slug", async () => {
     const { drafts, media } = getStores();
@@ -102,6 +118,62 @@ describe("duplicateStudy", () => {
     await getStores().drafts.save(SLUG, study());
     expect(await duplicateStudy(SLUG)).toEqual({ ok: false, error: `Couldn't copy the image /media/${SLUG}/${IMAGE}, so nothing was copied.` });
     expect(await getStores().drafts.load(`${SLUG}-copy`)).toBeNull();
+  });
+});
+
+describe("hideStudy", () => {
+  it("hides a published study on the site straight away, only that flag changed, and shows it again", async () => {
+    const sha = await publishTestNotes();
+    const hid = await hideStudy(SLUG, true);
+    expect(hid).toMatchObject({ ok: true, commit: expect.any(String) });
+    const page = (await getStores().published.read(SLUG))!;
+    expect(page.sha).not.toBe(sha);
+    expect(page.doc.root.props).toEqual({ ...study().root.props, hidden: true });
+    expect(page.doc.content).toEqual(study().content);
+    expect(await getStores().drafts.load(SLUG)).toBeNull();
+    expect(await hideStudy(SLUG, false)).toMatchObject({ ok: true });
+    expect((await getStores().published.read(SLUG))!.doc.root.props.hidden).toBe(false);
+  });
+
+  it("keeps a draft in step: the flag, and the new published sha as its base", async () => {
+    const sha = await publishTestNotes();
+    const edited = { ...study(), baseSha: sha };
+    edited.root.props.title = "Edited in the draft";
+    await getStores().drafts.save(SLUG, edited);
+    expect(await hideStudy(SLUG, true)).toMatchObject({ ok: true });
+    const page = (await getStores().published.read(SLUG))!;
+    const draft = (await getStores().drafts.load(SLUG))!.doc;
+    expect(page.doc.root.props.title).toBe(study().root.props.title);
+    expect(draft.root.props).toMatchObject({ title: "Edited in the draft", hidden: true });
+    expect(draft.baseSha).toBe(page.sha);
+  });
+
+  it("leaves a draft's base alone when it began from an older page, so publish still says the page changed", async () => {
+    await publishTestNotes();
+    await getStores().drafts.save(SLUG, { ...study(), baseSha: "b".repeat(40) });
+    expect(await hideStudy(SLUG, true)).toMatchObject({ ok: true });
+    expect((await getStores().drafts.load(SLUG))!.doc.baseSha).toBe("b".repeat(40));
+  });
+
+  it("changes only the draft of a study that was never published, with no commit", async () => {
+    await getStores().drafts.save(SLUG, study());
+    expect(await hideStudy(SLUG, true)).toEqual({ ok: true, commit: null });
+    expect((await getStores().drafts.load(SLUG))!.doc.root.props.hidden).toBe(true);
+    expect(await getStores().published.read(SLUG)).toBeNull();
+  });
+
+  it("makes no commit when the page already says so", async () => {
+    const sha = await publishTestNotes();
+    expect(await hideStudy(SLUG, false)).toEqual({ ok: true, commit: null });
+    expect((await getStores().published.read(SLUG))!.sha).toBe(sha);
+  });
+
+  it("refuses the samples, a study that isn't there, and anyone without a session", async () => {
+    expect(await hideStudy("sample-field-notes", true)).toMatchObject({ ok: false });
+    expect((await getStores().published.read("sample-field-notes"))!.doc.root.props.hidden).toBe(false);
+    expect(await hideStudy("nothing-here", true)).toEqual({ ok: false, error: "That isn't a case study." });
+    cookie.value = undefined;
+    await expect(hideStudy(SLUG, true)).rejects.toThrow("Unauthorized");
   });
 });
 

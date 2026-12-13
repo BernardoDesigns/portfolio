@@ -7,12 +7,13 @@ import { RichText } from "@/components/blocks/RichText";
 import { AddBlockLine } from "@/components/editor/AddBlockLine";
 import { BlockFrame, type Columns } from "@/components/editor/BlockFrame";
 import { BlockPicker } from "@/components/editor/BlockPicker";
+import { DropStrip } from "@/components/editor/DropStrip";
 import { PointerMenu, type Box } from "@/components/editor/PointerMenu";
 import { SettingsPopover } from "@/components/editor/SettingsPopover";
 import type { RichTextDoc } from "@/lib/puck/rich-text";
 import { archivoItalic } from "../app/fonts/italic";
 import { Seams } from "../components/Seams";
-import { sampleDivider, sampleImage, stress } from "./fixtures";
+import { sampleDivider, sampleImage, stress, stripLabels } from "./fixtures";
 import { expectFocusRing } from "./focus-ring";
 import { loadAllImages } from "./measure";
 
@@ -62,9 +63,13 @@ const boxOf = (element: Element): Box => {
   return { top, left, width, height };
 };
 
-type CanvasProps = { first: Item[]; selected?: string; menu?: string; compare?: boolean };
+// Drag beside, the kit half (docs/specs/drag-beside-kit.md). The strip is shown at a fixed box, never from the drop rules: its
+// columns, the block it sits beside (same top and height) or under (one gap below it, `height` tall), and its label.
+type StripAt = { start: number; span: number; label: string; beside?: string; below?: string; height?: number };
 
-function Canvas({ first, selected: firstSelected, menu, compare = false }: CanvasProps) {
+type CanvasProps = { first: Item[]; selected?: string; menu?: string; compare?: boolean; strip?: StripAt; hover?: string };
+
+function Canvas({ first, selected: firstSelected, menu, compare = false, strip, hover }: CanvasProps) {
   const [items, setItems] = useState(first);
   const [selected, setSelected] = useState<string | null>(firstSelected ?? null);
   const [picking, setPicking] = useState<string | null>(null);
@@ -87,6 +92,38 @@ function Canvas({ first, selected: firstSelected, menu, compare = false }: Canva
     };
   }, [menu]);
 
+  // The edit chrome's mark on the block under the pointer, set by hand: no pointer is needed to show the outline.
+  useLayoutEffect(() => {
+    const block = hover ? stage.current?.querySelector(`[data-id="${hover}"] .editor-block`) : null;
+    block?.setAttribute("data-edit-hover", "");
+    return () => block?.removeAttribute("data-edit-hover");
+  }, [hover]);
+
+  const [box, setBox] = useState<Box | null>(null);
+  useLayoutEffect(() => {
+    if (!strip) return;
+    const zone = stage.current!.querySelector<HTMLElement>("[data-puck-dropzone]")!;
+    const read = () => {
+      const [at, own] = [zone.getBoundingClientRect(), stage.current!.querySelector(`[data-id="${strip.beside ?? strip.below}"]`)!.getBoundingClientRect()];
+      const column = at.width / 12;
+      const top = strip.beside ? own.top - at.top : own.bottom - at.top + parseFloat(getComputedStyle(zone).rowGap);
+      setBox({ top, left: (strip.start - 1) * column, width: strip.span * column, height: strip.beside ? own.height : (strip.height ?? 120) });
+    };
+    read();
+    const watch = new ResizeObserver(read);
+    watch.observe(zone);
+    for (const child of zone.children) watch.observe(child);
+    return () => watch.disconnect();
+  }, [strip]);
+
+  // The stand-in for the cms: one press moves the start by 1 column, keeps the span, and does nothing at the grid's edge.
+  const shift = (id: string, direction: "left" | "right") =>
+    setItems((now) =>
+      now.map((item) => {
+        const at = item.columns && item.columns.start + (direction === "left" ? -1 : 1);
+        return item.id === id && item.columns && at! >= 1 && at! + item.columns.span <= 13 ? { ...item, columns: { ...item.columns, start: at! } } : item;
+      }),
+    );
   const setColumns = (id: string, columns: Columns) => setItems((now) => now.map((item) => (item.id === id ? { ...item, columns } : item)));
   const insertAfter = (index: number) => {
     const id = `Added ${added.current++}`;
@@ -97,7 +134,7 @@ function Canvas({ first, selected: firstSelected, menu, compare = false }: Canva
   const idle = () => {};
 
   return (
-    <div ref={stage}>
+    <div ref={stage} data-edit-canvas={hover ? "" : undefined}>
       <Seams />
       {compare && <PublicPage items={items} />}
       <main className={`case-study ${archivoItalic.variable}`}>
@@ -116,6 +153,7 @@ function Canvas({ first, selected: firstSelected, menu, compare = false }: Canva
                     onSelect={() => setSelected(item.id)}
                     onDeselect={() => setSelected(null)}
                     onResize={(next) => setColumns(item.id, next)}
+                    onShift={(direction) => shift(item.id, direction)}
                     onMove={idle}
                     onDragStart={idle}
                     onDrag={idle}
@@ -131,6 +169,7 @@ function Canvas({ first, selected: firstSelected, menu, compare = false }: Canva
                 </div>
               );
             })}
+            {strip && box && <DropStrip box={box} label={strip.label} />}
           </div>
         </article>
       </main>
@@ -382,5 +421,186 @@ export const LongestString: Story = {
     await expectSamePlaces(canvasElement);
     const [pub, cms] = [articleOf(canvasElement, 0).getBoundingClientRect(), articleOf(canvasElement, 1).getBoundingClientRect()];
     await expect(Math.abs(pub.width - cms.width)).toBeLessThanOrEqual(1);
+  },
+};
+
+// ---- Drag beside, the kit half (docs/specs/drag-beside-kit.md) ----
+
+// A token as the browser resolves it, for a colour property.
+const resolved = (property: "color" | "background-color" | "font-family", token: string) => {
+  const probe = document.body.appendChild(document.createElement("span"));
+  probe.style.setProperty(property, `var(${token})`);
+  const value = getComputedStyle(probe).getPropertyValue(property);
+  probe.remove();
+  return value;
+};
+const stripIn = (root: Element) => root.querySelector<HTMLElement>(".editor-strip")!;
+const frameWait = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(null))));
+
+// Criteria 4 to 6, and under 768 (the play-only case) no strip is drawn. The strip sits where it was asked to, in its own look, and
+// no block's box touches it: its dashed edge is inside its own box, so a strip on columns 7 to 12 puts no pixel on column 6.
+async function expectStrip(root: HTMLElement, label: string, at: { start: number; span: number }) {
+  await loadAllImages(root);
+  await waitFor(() => expect(stripIn(root)).toBeTruthy());
+  const strip = stripIn(root);
+  if (!WIDE()) return expect(getComputedStyle(strip).display).toBe("none");
+  const style = getComputedStyle(strip);
+  await expect([style.borderTopStyle, style.borderTopWidth, style.borderTopColor]).toEqual(["dashed", "1px", resolved("color", "--fg")]);
+  await expect(style.backgroundColor).toBe(resolved("background-color", "--color-seam"));
+  await expect([style.pointerEvents, style.boxSizing, style.transitionDuration, style.animationName]).toEqual(["none", "border-box", "0s", "none"]);
+  await expect(style.fontFamily).toBe(resolved("font-family", "--font-mono"));
+  const [box, zone] = [strip.getBoundingClientRect(), zoneOf(root).getBoundingClientRect()];
+  const column = zone.width / 12;
+  await expect(Math.abs(box.left - zone.left - (at.start - 1) * column)).toBeLessThanOrEqual(1);
+  await expect(Math.abs(box.width - at.span * column)).toBeLessThanOrEqual(1);
+  // The label is inside the strip, in the strip's own type, and said once through the status line, which fills a frame later.
+  await expect(strip.querySelector("span")!.textContent).toBe(label);
+  await expect(strip.scrollWidth).toBeLessThanOrEqual(strip.clientWidth);
+  await expect(strip.scrollHeight).toBeLessThanOrEqual(strip.clientHeight);
+  await waitFor(() => expect(strip.querySelector("[role=status]")!.textContent).toBe(label));
+  // No block lies under the strip, and the strip is no one's focus stop.
+  for (const block of zoneOf(root).querySelectorAll("[data-id]")) {
+    const other = block.getBoundingClientRect();
+    const apart = other.right <= box.left + 0.5 || other.left >= box.right - 0.5 || other.bottom <= box.top + 0.5 || other.top >= box.bottom - 0.5;
+    await expect(apart, `${(block as HTMLElement).dataset.id} clear of the strip`).toBe(true);
+  }
+  await expect(strip.querySelectorAll("button, a, [tabindex]")).toHaveLength(0);
+}
+
+// The strip beside a block: the picture on columns 1 to 6, the strip on 7 to 12 at the picture's top and height.
+export const StripBesideBlock: Story = {
+  args: { first: [picture("Picture", { start: 1, span: 6 }), text("Words", SHORT)], strip: { start: 7, span: 6, label: stripLabels.beside, beside: "Picture" } },
+  play: async ({ canvasElement }) => {
+    await expectStrip(canvasElement, stripLabels.beside, { start: 7, span: 6 });
+    if (!WIDE()) return;
+    await expect(stripIn(canvasElement).getBoundingClientRect().left).toBeGreaterThanOrEqual(cell(canvasElement, "Picture").getBoundingClientRect().right - 0.5);
+  },
+};
+
+// The strip in a row of its own, under the last block.
+export const StripInItsOwnRow: Story = {
+  args: { first: [picture("Picture"), text("Words", SHORT)], strip: { start: 4, span: 6, label: stripLabels.ownRow, below: "Words" } },
+  play: async ({ canvasElement }) => {
+    await expectStrip(canvasElement, stripLabels.ownRow, { start: 4, span: 6 });
+    if (WIDE()) await expect(stripIn(canvasElement).getBoundingClientRect().top).toBeGreaterThanOrEqual(cell(canvasElement, "Words").getBoundingClientRect().bottom);
+  },
+};
+
+// The least room the strip has: under the last block, with the page scrolled to its floor, it lies wholly in the window.
+export const DragAtThePageFloor: Story = {
+  args: {
+    first: [...Array.from({ length: 5 }, (_, n) => text(`Filler ${n + 1}`, LONG)), text("Last", SHORT)],
+    strip: { start: 7, span: 6, label: stripLabels.beside, below: "Last", height: 160 },
+  },
+  play: async ({ canvasElement }) => {
+    await expectStrip(canvasElement, stripLabels.beside, { start: 7, span: 6 });
+    if (!WIDE()) return;
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    await waitFor(() => expect(window.scrollY).toBeGreaterThan(0));
+    const box = stripIn(canvasElement).getBoundingClientRect();
+    await expect(box.top).toBeGreaterThanOrEqual(-0.5);
+    await expect(box.bottom).toBeLessThanOrEqual(window.innerHeight + 0.5);
+  },
+};
+
+// The longest label, "Columns 10 to 12 of 12", in a 2-column strip: it wraps inside the strip and is never cut.
+export const LongestStripLabel: Story = {
+  args: { first: [picture("Picture", { start: 1, span: 10 }), text("Words", SHORT)], strip: { start: 11, span: 2, label: stripLabels.longest, beside: "Picture" } },
+  play: async ({ canvasElement }) => expectStrip(canvasElement, stripLabels.longest, { start: 11, span: 2 }),
+};
+
+// Criterion 7: in a pair, the hovered block draws its dashed outline 1px inside its own edge, so no pixel of it lies on the block beside.
+export const HoverInAPair: Story = {
+  args: { first: pair(), hover: "Words" },
+  parameters: { harness: { hover: false } },
+  play: async ({ canvasElement }) => {
+    await loadAllImages(canvasElement);
+    const hovered = cell(canvasElement, "Words").querySelector(".editor-block")!;
+    const style = getComputedStyle(hovered);
+    await expect([style.outlineStyle, style.outlineWidth, style.outlineOffset, style.outlineColor]).toEqual(["dashed", "1px", "-1px", resolved("color", "--fg")]);
+    if (WIDE()) await expect(cell(canvasElement, "Picture").getBoundingClientRect().right).toBeLessThanOrEqual(hovered.getBoundingClientRect().left + 0.5);
+  },
+};
+
+// A block with no placement keeps its outline 4px outside.
+export const HoverWithNoPlacement: Story = {
+  args: { first: [picture("Picture"), text("Words", SHORT)], hover: "Words" },
+  parameters: { harness: { hover: false } },
+  play: async ({ canvasElement }) => {
+    await expect(getComputedStyle(cell(canvasElement, "Words").querySelector(".editor-block")!).outlineOffset).toBe("4px");
+  },
+};
+
+// Criterion 8: while the handle holds a block, the block beside wears no hover outline. Let go, and it wears it again.
+export const HoverWhileCarried: Story = {
+  args: { first: pair(), selected: "Words", hover: "Picture" },
+  parameters: { harness: { hover: false } },
+  play: async ({ canvasElement, canvas, userEvent }) => {
+    await loadAllImages(canvasElement);
+    if (!WIDE()) return;
+    const outlined = getComputedStyle(cell(canvasElement, "Picture").querySelector(".editor-block")!);
+    await expect(outlined.outlineColor).toBe(resolved("color", "--fg"));
+    const handle = canvas.getByRole("button", { name: "Move block" });
+    await userEvent.pointer({ keys: "[MouseLeft>]", target: handle });
+    await waitFor(() => expect(canvasElement.querySelector("[data-carried]")).not.toBeNull());
+    await waitFor(() => expect(getComputedStyle(cell(canvasElement, "Picture").querySelector(".editor-block")!).outlineColor).not.toBe(resolved("color", "--fg")));
+    await userEvent.pointer({ keys: "[/MouseLeft]" });
+    await waitFor(() => expect(getComputedStyle(cell(canvasElement, "Picture").querySelector(".editor-block")!).outlineColor).toBe(resolved("color", "--fg")));
+  },
+};
+
+// Criterion 3: Right on the handle steps the block one column, keeps its span, and says the columns once the parent has written
+// the step. At the grid's edge the parent writes nothing and nothing is said. Focus stays on the handle.
+export const ShiftedByKey: Story = {
+  args: { first: [picture("Picture", { start: 1, span: 6 }), text("Words", SHORT, { start: 7, span: 5 })], selected: "Words" },
+  play: async ({ canvasElement, userEvent }) => {
+    await loadAllImages(canvasElement);
+    if (!WIDE()) return;
+    const handle = canvasElement.querySelector<HTMLElement>(".editor-handle")!;
+    handle.focus();
+    await expect(announced(canvasElement)).toBe("");
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() => expect(zoneOf(canvasElement).children[1].getAttribute("data-start")).toBe("8"));
+    await expect(zoneOf(canvasElement).children[1].getAttribute("data-span")).toBe("5");
+    await waitFor(() => expect(announced(canvasElement)).toBe("Columns 8 to 12 of 12"));
+    await expect(handle).toHaveFocus();
+    // At the edge: no change to the columns, and the line is not touched.
+    const line = canvasElement.querySelectorAll(".editor-block > [role=status]")[1];
+    let touched = 0;
+    const watch = new MutationObserver((records) => (touched += records.length));
+    watch.observe(line, { childList: true, characterData: true, subtree: true });
+    await userEvent.keyboard("{ArrowRight}");
+    await frameWait();
+    watch.disconnect();
+    await expect(touched).toBe(0);
+    await expect(zoneOf(canvasElement).children[1].getAttribute("data-start")).toBe("8");
+    await userEvent.keyboard("{ArrowLeft}");
+    await waitFor(() => expect(announced(canvasElement)).toBe("Columns 7 to 11 of 12"));
+    await expect(handle).toHaveFocus();
+  },
+};
+
+// A block that starts at the edge and is pressed toward it: nothing is written and nothing is said.
+export const ShiftAtTheEdge: Story = {
+  args: { first: [picture("Picture", { start: 1, span: 6 }), text("Words", SHORT, { start: 8, span: 5 })], selected: "Words" },
+  play: async ({ canvasElement, userEvent }) => {
+    await loadAllImages(canvasElement);
+    if (!WIDE()) return;
+    canvasElement.querySelector<HTMLElement>(".editor-handle")!.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await frameWait();
+    await expect(zoneOf(canvasElement).children[1].getAttribute("data-start")).toBe("8");
+    await expect(announced(canvasElement)).toBe("");
+  },
+};
+
+// The walk starts here: a text block on columns 4 to 9 near the top, a picture under it, nothing selected. A press on the text
+// selects it; its handle's Right key steps it one column (the stand-in above does what the cms does).
+export const TextToMove: Story = {
+  args: { first: [text("Text", LONG, { start: 4, span: 6 }), picture("Picture")] },
+  play: async ({ canvasElement }) => {
+    await loadAllImages(canvasElement);
+    await expect(canvasElement.querySelector(".editor-frame")).toBeNull();
+    if (WIDE()) await expect(cell(canvasElement, "Text").getBoundingClientRect().top).toBeLessThan(window.innerHeight / 2);
   },
 };

@@ -232,6 +232,51 @@ describe("GitHub commit", () => {
   });
 });
 
+describe("GitHub order list", () => {
+  const SITE = "content/site.json";
+  const site = (extra: object = {}) => Buffer.from(JSON.stringify({ schemaVersion: 1, reel: [{ src: "/a.webm", poster: "/a.png", alt: "A" }], ...extra }));
+  const made = (files: Record<string, Buffer>) => {
+    const fake = fakeRepo(files);
+    return { repo: fake.repo, store: githubPublishedStore({ owner: "o", repo: "r", branch: "main", token: async () => "t" }, fake.fetcher) };
+  };
+
+  it("has no order with no site.json, or none kept in it; reads the list, slugs only and each once", async () => {
+    expect(await made(published()).store.order()).toEqual([]);
+    expect(await made({ ...published(), [SITE]: site() }).store.order()).toEqual([]);
+    expect(await made({ ...published(), [SITE]: site({ order: ["b", "a", "b", "Not A Slug", 3] }) }).store.order()).toEqual(["b", "a"]);
+  });
+
+  it("writes the list as one commit and leaves the rest of site.json as it was", async () => {
+    const { repo, store } = made({ ...published(), [SITE]: site() });
+    const before = repo.head;
+    const { commit } = await store.setOrder(["b", "a"]);
+    expect(commit).toBe(repo.head);
+    expect(repo.head).not.toBe(before);
+    expect(repo.message()).toBe("reorder: case studies");
+    expect(JSON.parse(repo.file(SITE)!.toString())).toEqual({ ...JSON.parse(site().toString()), order: ["b", "a"] });
+    expect(repo.file(FILE)).toEqual(published()[FILE]);
+    expect(await store.order()).toEqual(["b", "a"]);
+  });
+
+  it("keeps a reel change someone pushed in between, and makes a site.json when there is none", async () => {
+    const { repo, store } = made({ ...published(), [SITE]: site() });
+    const pushed = site({ reel: [] });
+    repo.beforeUpdate = () => repo.push({ [SITE]: pushed });
+    await store.setOrder(["a"]);
+    expect(JSON.parse(repo.file(SITE)!.toString())).toEqual({ schemaVersion: 1, reel: [], order: ["a"] });
+    const fresh = made(published());
+    await fresh.store.setOrder(["a"]);
+    expect(JSON.parse(fresh.repo.file(SITE)!.toString())).toEqual({ schemaVersion: 1, reel: [], order: ["a"] });
+  });
+
+  it("refuses anything that isn't a slug, and commits nothing", async () => {
+    const { repo, store } = made({ ...published(), [SITE]: site() });
+    const before = repo.head;
+    await expect(store.setOrder(["a", "../etc"])).rejects.toThrow("not a valid slug");
+    expect(repo.head).toBe(before);
+  });
+});
+
 describe("GitHub build status", () => {
   const COMMIT = "c".repeat(40);
   const answering = (statuses: { context: string; state: string }[], seen: string[] = []) =>
@@ -300,6 +345,21 @@ describe("fs commit (dev and e2e)", () => {
     await expect(store.commit(commitOf({ readMedia: async () => null }))).rejects.toThrow(MissingMediaError);
     expect((await store.read(SLUG))?.sha).toBe(PUBLISHED_SHA);
     expect(fs.existsSync(path.join(media, SLUG, NEW))).toBe(false);
+  });
+});
+
+describe("fs order list (dev and e2e)", () => {
+  it("has none until one is set, then keeps it beside the studies' folder with the rest of site.json", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "fs-order-"));
+    fs.mkdirSync(path.join(root, "case-studies"));
+    const store = fsPublishedStore(path.join(root, "case-studies"));
+    expect(await store.order()).toEqual([]);
+    await store.setOrder(["b", "a"]);
+    expect(await store.order()).toEqual(["b", "a"]);
+    fs.writeFileSync(path.join(root, "site.json"), JSON.stringify({ schemaVersion: 1, reel: [{ src: "/a.webm", poster: "/a.png", alt: "A" }], order: ["b", "a"] }));
+    await store.setOrder(["a", "b"]);
+    expect(JSON.parse(fs.readFileSync(path.join(root, "site.json"), "utf8"))).toEqual({ schemaVersion: 1, reel: [{ src: "/a.webm", poster: "/a.png", alt: "A" }], order: ["a", "b"] });
+    await expect(store.setOrder(["Not A Slug"])).rejects.toThrow("not a valid slug");
   });
 });
 

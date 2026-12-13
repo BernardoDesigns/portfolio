@@ -393,6 +393,8 @@ main > ol > li > a > span:not([class])::before {
 
 .case-study [data-puck-dropzone] {
   grid-template-columns: subgrid;
+  /* The editor's drop strip is placed in pixels from the zone's top left. */
+  position: relative;
 }
 
 /* The header and a block with no placement take a whole row, so each is alone in it. The columns a block keeps
@@ -2436,6 +2438,47 @@ main > ol > li > a > span:not([class])::before {
 [data-edit-canvas] .case-header h1[data-edit-hover] {
   --hover-edge: var(--ground);
   --hover-inset: calc(var(--rule-divider) * -1);
+}
+
+/* A block placed in the drop zone (it carries a start) sits against its neighbours, so its outline is drawn 1px inside its own
+   edge and never reaches the block beside it. A block with no placement keeps the 4px. */
+[data-edit-canvas] [data-puck-dropzone] > [data-start] > .editor-block[data-edit-hover] {
+  --hover-inset: calc(var(--rule-divider) * -1);
+}
+
+/* While a block is carried the dashed Ink look means one thing, where it lands (the drop strip), so no other block wears it. */
+[data-edit-canvas]:has([data-carried]) [data-edit-hover]:not([data-carried]) {
+  --hover-edge: transparent;
+}
+
+/* The drop strip: where a carried block will land. Dashed 1px Ink edge drawn inside its own box, the seam tone as its fill, so
+   it trades in dark. It takes no pointer, has no motion and is not drawn under 768, where every block is full width. */
+.editor-strip {
+  display: none;
+  position: absolute;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 4px 8px;
+  border: var(--rule-divider) dashed var(--fg);
+  background: var(--color-seam);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .editor-strip {
+    display: block;
+  }
+}
+
+@media (min-width: 1024px) {
+  .editor-strip {
+    font-size: 14px;
+  }
 }
 
 /* The dot is the cursor over the canvas. It is not over an open field (a field with focus that takes text), over the

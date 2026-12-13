@@ -1522,11 +1522,12 @@ describe("block frame in a DOM", () => {
   it("reports a drag on the handle: start, the vertical distance on each move, and end", () => {
     const { named, pointer, onDragStart, onDrag, onDragEnd } = mount();
     const handle = named("Move block")[0];
-    pointer(handle, "pointerdown", { clientY: 100, buttons: 1 });
+    pointer(handle, "pointerdown", { clientY: 100, clientX: 50, buttons: 1 });
     expect(onDragStart).toHaveBeenCalledTimes(1);
-    pointer(handle, "pointermove", { clientY: 140, buttons: 1 });
-    pointer(handle, "pointermove", { clientY: 70, buttons: 1 });
-    expect(onDrag.mock.calls).toEqual([[40], [-30]]);
+    pointer(handle, "pointermove", { clientY: 140, clientX: 90, buttons: 1 });
+    pointer(handle, "pointermove", { clientY: 70, clientX: 20, buttons: 1 });
+    // Both axes, in pixels from the press: down and right are positive.
+    expect(onDrag.mock.calls).toEqual([[40, 40], [-30, -30]]);
     pointer(handle, "pointerup", { clientY: 70 });
     expect(onDragEnd).toHaveBeenCalledTimes(1);
   });
@@ -1550,7 +1551,7 @@ describe("block frame in a DOM", () => {
     const { named, pointer, onDrag, onDragEnd } = mount();
     const handle = named("Move block")[0];
     const order: string[] = [];
-    onDrag.mockImplementation((distance: number) => order.push(`drag ${distance}`));
+    onDrag.mockImplementation((y: number, x: number) => order.push(`drag ${y} ${x}`));
     onDragEnd.mockImplementation(() => order.push("end"));
     pointer(handle, "pointerdown", { clientY: 100, buttons: 1 });
     pointer(handle, "pointermove", { clientY: 160, buttons: 1 });
@@ -1558,9 +1559,9 @@ describe("block frame in a DOM", () => {
     onDrag.mockClear();
     onDragEnd.mockClear();
     pointer(handle, "pointercancel", {});
-    expect(onDrag.mock.calls).toEqual([[0]]);
+    expect(onDrag.mock.calls).toEqual([[0, 0]]);
     expect(onDragEnd).toHaveBeenCalledTimes(1);
-    expect(order).toEqual(["drag 0", "end"]);
+    expect(order).toEqual(["drag 0 0", "end"]);
     pointer(handle, "pointerdown", { clientY: 100, buttons: 1 });
     onDrag.mockClear();
     onDragEnd.mockClear();
@@ -1574,7 +1575,7 @@ describe("block frame in a DOM", () => {
     const handle = named("Move block")[0];
     pointer(handle, "pointerdown", { clientY: 100, buttons: 1 });
     pointer(handle, "lostpointercapture", {});
-    expect(onDrag.mock.calls).toEqual([[0]]);
+    expect(onDrag.mock.calls).toEqual([[0, 0]]);
     expect(onDragEnd).toHaveBeenCalledTimes(1);
     // The browser drops the capture after the release, and after a cancel: neither runs the end again.
     pointer(handle, "lostpointercapture", {});
@@ -1624,7 +1625,7 @@ describe("block frame in a DOM", () => {
     expect(root.querySelector(".editor-handle")).toBeNull();
     expect(root.querySelector(".editor-block")!.hasAttribute("data-carried")).toBe(false);
     // The drag the parent opened is cancelled as it would be by a pointercancel: back to 0, then the end, once.
-    expect(spies.onDrag.mock.calls).toEqual([[0]]);
+    expect(spies.onDrag.mock.calls).toEqual([[0, 0]]);
     expect(spies.onDragEnd).toHaveBeenCalledTimes(1);
     // A release is exactly one end, and the handle going after it adds none.
     act(() => reselect());

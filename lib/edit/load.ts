@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { editorSession } from "../auth/gate";
+import { sortByOrder } from "../content/repo";
 import { ContentError, type CaseStudy } from "../content/schema";
 import { getStores, isSlug, type DraftStore, type PublishedStore } from "../stores";
 
@@ -19,10 +20,11 @@ export type Listed = { slug: string; title: string; hidden: boolean; status: "Dr
 export async function listForEditing(stores?: Stores): Promise<Listed[]> {
   await signedIn();
   const { drafts, published } = stores ?? getStores();
-  const [slugs, withDraft] = await Promise.all([published.list(), drafts.list()]);
+  // The index's order. If it can't be read the list still shows, by slug.
+  const [slugs, withDraft, order] = await Promise.all([published.list(), drafts.list(), published.order().catch(() => [] as string[])]);
   const live = new Set(slugs);
   const drafted = new Set(withDraft.map((d) => d.slug));
-  const all = [...new Set([...slugs, ...drafted])].sort();
+  const all = sortByOrder([...new Set([...slugs, ...drafted])], (slug) => slug, order, (a, b) => a.localeCompare(b));
   return Promise.all(
     all.map(async (slug) => {
       // A file that can't be read (or storage that doesn't answer) lists by its slug, unlabelled: the list is how
