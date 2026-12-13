@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "slug": "gridspace-sift",
   "updatedAt": "2026-12-11T12:00:00Z",
   "root": {
@@ -39,7 +39,21 @@
         "title": "Gridspace Sift: a crystal ball for call centers",
         "description": "Sift Live turned call center AI into a live early warning system. In a 12 week USAA pilot, first call resolution rose 12.7% and handle time fell 21.8%.",
         "ogImage": null
-      }
+      },
+      "metrics": [
+        {
+          "value": "+12.7%",
+          "label": "First call resolution"
+        },
+        {
+          "value": "+18.1%",
+          "label": "Positive emotion lift"
+        },
+        {
+          "value": "-21.8%",
+          "label": "Average handle time"
+        }
+      ]
     }
   },
   "content": [
@@ -785,26 +799,6 @@
             }
           ]
         }
-      }
-    },
-    {
-      "type": "Metrics",
-      "props": {
-        "id": "met-1",
-        "items": [
-          {
-            "value": "+12.7%",
-            "label": "First call resolution"
-          },
-          {
-            "value": "+18.1%",
-            "label": "Positive emotion lift"
-          },
-          {
-            "value": "-21.8%",
-            "label": "Average handle time"
-          }
-        ]
       }
     },
     {

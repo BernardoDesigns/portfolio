@@ -29,7 +29,7 @@ async function toPage(page: Page) {
   await expect(menu(page)).toHaveCount(0);
 }
 
-test("block settings: Video link fills from Vimeo, Image alt and caption from image mode, Metrics method; all saved", async ({ page }) => {
+test("block settings: Video link fills from Vimeo, Image alt and caption from image mode; all saved", async ({ page }) => {
   await page.goto("/edit/sign-in");
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
@@ -104,19 +104,12 @@ test("block settings: Video link fills from Vimeo, Image alt and caption from im
   await fold(page);
   await expect(menu(page)).toHaveCount(0);
   await expect(page.getByRole("dialog")).toHaveCount(0);
-
-  // Metrics: the method footnote.
-  await add(page, "Metrics");
-  await bar(page).getByRole("button", { name: "Settings" }).click();
-  await popover(page, "Metrics").getByLabel("How these were measured").fill("Counted by hand");
-  await expect(canvas(page).getByText("Counted by hand")).toBeVisible();
-  await page.keyboard.press("Escape");
   await toPage(page);
   await saved(page);
 
   // Saved: a reload keeps every setting.
   await page.reload();
-  await expect(blocks(page)).toHaveCount(4, { timeout: 20_000 });
+  await expect(blocks(page)).toHaveCount(3, { timeout: 20_000 });
   await canvas(page).getByRole("button", { name: "Video", exact: true }).focus();
   await page.keyboard.press("Enter");
   await bar(page).getByRole("button", { name: "Settings" }).click();
@@ -137,18 +130,11 @@ test("block settings: Video link fills from Vimeo, Image alt and caption from im
   await expect(canvas(page).locator("figcaption")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await toPage(page);
-  await canvas(page).getByRole("button", { name: "Metrics", exact: true }).focus();
-  await page.keyboard.press("Enter");
-  await bar(page).getByRole("button", { name: "Settings" }).click();
-  await popover(page, "Metrics").getByLabel("How these were measured").fill("");
-  await page.keyboard.press("Escape");
-  await toPage(page);
   await saved(page);
   // And they stay empty after a reload.
   await page.reload();
-  await expect(blocks(page)).toHaveCount(4, { timeout: 20_000 });
+  await expect(blocks(page)).toHaveCount(3, { timeout: 20_000 });
   await expect(canvas(page).locator("figcaption")).toHaveCount(0);
-  await expect(canvas(page).getByText("Counted by hand")).toHaveCount(0);
 
   // Gone again: delete the throwaway.
   await (await pageTools(page)).getByRole("button", { name: "Page" }).click();

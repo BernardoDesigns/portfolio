@@ -119,9 +119,9 @@ test("study settings from Page > Settings and the header's frame: saved, reloade
 
   // The header's add line puts a block first.
   await canvas(page).getByRole("button", { name: "Add block" }).first().click();
-  await canvas(page).getByRole("dialog", { name: "Add block" }).getByRole("option", { name: "Quote" }).click();
+  await canvas(page).getByRole("dialog", { name: "Add block" }).getByRole("option", { name: "Divider" }).click();
   await expect(blocks(page)).toHaveCount(2);
-  await expect(blocks(page).first().locator("blockquote")).toBeAttached();
+  await expect(blocks(page).first().locator("hr")).toBeAttached();
   await fold(page);
 
   // Gone again: delete the throwaway.

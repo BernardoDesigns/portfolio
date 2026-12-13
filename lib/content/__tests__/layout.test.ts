@@ -36,7 +36,7 @@ describe("placement (start and span on the 12 columns)", () => {
     expect(problems(doc)).toBe("");
     const parsed = parseCaseStudy(doc, { mode: "draft", source: "test.json" });
     const kept = parsed.content.filter((b) => "placement" in b.props).map((b) => b.type);
-    expect(kept).toEqual(expect.arrayContaining(["SectionHeading", "RichText", "Image", "Gallery", "Quote"]));
+    expect(kept).toEqual(expect.arrayContaining(["SectionHeading", "RichText", "Image"]));
     for (const type of kept) expect((RESIZABLE as readonly string[]).includes(type)).toBe(true);
   });
 

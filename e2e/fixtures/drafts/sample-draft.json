@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "slug": "sample-draft",
   "updatedAt": "2026-12-09T18:30:00Z",
   "root": {
@@ -10,25 +10,60 @@
       "year": 2026,
       "summary": {
         "type": "doc",
-        "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Draft fixture. Its cover has no alt text, which is allowed." }] }]
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Draft fixture. Its cover has no alt text, which is allowed."
+              }
+            ]
+          }
+        ]
       },
-      "cover": { "src": "/samples/draft-cover.png", "alt": "", "width": 1600, "height": 1000 },
+      "cover": {
+        "src": "/samples/draft-cover.png",
+        "alt": "",
+        "width": 1600,
+        "height": 1000
+      },
       "tags": [],
       "order": 3,
       "hidden": false,
-      "seo": { "title": "", "description": "", "ogImage": null }
+      "seo": {
+        "title": "",
+        "description": "",
+        "ogImage": null
+      }
     }
   },
   "content": [
     {
       "type": "SectionHeading",
-      "props": { "id": "sh-start", "title": "Where it starts" }
+      "props": {
+        "id": "sh-start",
+        "title": "Where it starts"
+      }
     },
     {
       "type": "RichText",
       "props": {
         "id": "rt-start",
-        "doc": { "type": "doc", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Half a thought, saved." }] }] }
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Half a thought, saved."
+                }
+              ]
+            }
+          ]
+        }
       }
     }
   ],

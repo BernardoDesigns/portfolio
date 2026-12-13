@@ -23,11 +23,8 @@ export const BLOCK_NAMES: Record<BlockType, string> = {
   SectionHeading: "Section heading",
   RichText: "Text",
   Image: "Image",
-  Gallery: "Gallery",
   Video: "Video",
   BeforeAfter: "Before / after",
-  Quote: "Quote",
-  Metrics: "Metrics",
   Divider: "Divider",
   Spacer: "Spacer",
 };

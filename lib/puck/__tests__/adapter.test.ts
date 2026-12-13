@@ -78,6 +78,7 @@ describe("a rendered case study", () => {
 
   it("draws the hero metrics after the cover, and nothing when there are none", () => {
     const study = structuredClone(getPublicCaseStudy("sample-clinic-scheduling")!);
+    delete study.root.props.metrics;
     const header = (html: string) => html.slice(0, html.indexOf("</header>"));
     expect(header(renderToStaticMarkup(renderCaseStudy(study)))).not.toContain("<dl");
 
@@ -109,7 +110,7 @@ describe("a rendered case study", () => {
 
   it("renders every other block type in JSON order", () => {
     const clinic = page("sample-clinic-scheduling");
-    const clinicOrder = ["Placeholder pull quote", "clinic-detail.png", "clinic-flow-1.png", "<hr/>", "Placeholder quote:", "<dl><div><dt>Sample: double"];
+    const clinicOrder = ["</header>", "Placeholder pull quote", "clinic-detail.png", "clinic-flow-1.png", "clinic-flow-2.png", "<hr/>", "<blockquote><p>Placeholder quote:"];
     const notes = page("sample-field-notes");
     const notesOrder = ["The capture flow in motion", '<div aria-hidden="true"></div>', "notes-before.png", "notes-after.png", "<h2>Outcome</h2>"];
 

@@ -13,11 +13,8 @@ export const NEW_BLOCKS: Fresh = {
   SectionHeading: { title: "" },
   RichText: { doc: "<p></p>" as unknown as BlockProps<"RichText">["doc"] },
   Image: { image, size: "inline" },
-  Gallery: { layout: "grid", columns: 2, images: [] },
   Video: { vimeoUrl: "", videoId: "", mode: "player", poster: { src: "", width: 1280, height: 720 }, aspect: 16 / 9 },
   BeforeAfter: { before: image, after: image, labels: { before: "Before", after: "After" }, startPosition: 50 },
-  Quote: { text: "" },
-  Metrics: { items: [{ value: "", label: "" }] },
   Divider: { size: "md" },
   Spacer: { size: "md" },
 };
