@@ -47,11 +47,35 @@ export function loadAllCaseStudies(dir?: string): CaseStudy[] {
   return studies;
 }
 
-/** The public list: hidden case studies left out, sorted by order, then slug. */
-export function listPublicCaseStudies(dir?: string): CaseStudy[] {
-  return loadAllCaseStudies(dir)
-    .filter((study) => !study.root.props.hidden)
-    .sort((a, b) => a.root.props.order - b.root.props.order || a.slug.localeCompare(b.slug));
+/**
+ * The index's order: the slug list in content/site.json, read raw (site.ts checks the file, and reads this module).
+ * No file, or no list: empty. The path stays static, as above.
+ */
+function siteOrder(): string[] {
+  try {
+    const order = (JSON.parse(fs.readFileSync(path.join(process.cwd(), "content", "site.json"), "utf8")) as { order?: unknown }).order;
+    return Array.isArray(order) ? order.filter((slug): slug is string => typeof slug === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Sorts by place in `order`; a slug it doesn't name comes after those it does, in `rest`'s order. */
+export function sortByOrder<T>(items: T[], slugOf: (item: T) => string, order: readonly string[], rest: (a: T, b: T) => number): T[] {
+  const place = (item: T) => {
+    const at = order.indexOf(slugOf(item));
+    return at === -1 ? order.length : at;
+  };
+  return [...items].sort((a, b) => place(a) - place(b) || rest(a, b));
+}
+
+/**
+ * The public list: hidden case studies left out, in the index's order (content/site.json), then by each study's own
+ * order, then slug. `order` is for tests, like `dir`.
+ */
+export function listPublicCaseStudies(dir?: string, order: readonly string[] = dir === undefined ? siteOrder() : []): CaseStudy[] {
+  const shown = loadAllCaseStudies(dir).filter((study) => !study.root.props.hidden);
+  return sortByOrder(shown, (study) => study.slug, order, (a, b) => a.root.props.order - b.root.props.order || a.slug.localeCompare(b.slug));
 }
 
 /** Slugs that get a /work/[slug] page. Use for generateStaticParams. */

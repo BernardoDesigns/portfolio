@@ -12,6 +12,22 @@ export type StudyResult = { ok: true; to: string } | { ok: false; error: string 
 /** changed: the published file isn't the one this draft began from; delete again with anyway to remove it as it is. */
 export type DeleteResult = StudyResult | { ok: false; changed: true };
 
+/** commit: the commit that carries the new order, for the build poll. */
+export type OrderResult = { ok: true; commit: string } | { ok: false; error: string };
+
+/** Sets the order the index lists case studies in, on the site straight away: one commit to content/site.json. */
+export async function reorderStudies(slugs: string[]): Promise<OrderResult> {
+  await requireEditor();
+  if (!Array.isArray(slugs) || !slugs.every((slug) => typeof slug === "string" && isSlug(slug)) || new Set(slugs).size !== slugs.length) {
+    return { ok: false, error: "That isn't a list of case studies." };
+  }
+  try {
+    return { ok: true, ...(await getStores().published.setOrder(slugs)) };
+  } catch (error) {
+    return { ok: false, error: `Couldn't save the order: ${words(error)}` };
+  }
+}
+
 const NOT_A_STUDY: StudyResult = { ok: false, error: "That isn't a case study." };
 const words = (error: unknown) => (error instanceof Error ? error.message : String(error));
 /** A stored file that can't be parsed, as opposed to storage that didn't answer. */

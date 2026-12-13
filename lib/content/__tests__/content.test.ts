@@ -293,6 +293,16 @@ describe("repo (hidden)", () => {
     expect(listPublicSlugs(dir)).toEqual(["early", "late"]);
   });
 
+  it("lists in the index's order when site.json keeps one: named slugs first, the rest by their own order", () => {
+    const dir = contentDir({
+      "late.json": study("late", 3),
+      "secret.json": study("secret", 1, true),
+      "early.json": study("early", 2),
+      "middle.json": study("middle", 1),
+    });
+    expect(listPublicCaseStudies(dir, ["late", "secret", "gone"]).map((s) => s.slug)).toEqual(["late", "middle", "early"]);
+  });
+
   it("still returns a hidden case study to the editor, never to public pages", () => {
     const dir = contentDir({ "secret.json": study("secret", 1, true) });
     expect(getCaseStudy("secret", dir)?.slug).toBe("secret");

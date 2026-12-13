@@ -10,7 +10,7 @@ vi.mock("next/cache", () => ({ io: async () => {}, cacheLife: () => {} }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => (cookie.value ? { value: cookie.value } : undefined) }),
 }));
-const { createStudy, duplicateStudy, deleteStudy } = await import("../studies");
+const { createStudy, duplicateStudy, deleteStudy, reorderStudies } = await import("../studies");
 const { issueSession } = await import("../../auth/tokens");
 const { getStores, serialize } = await import("../../stores");
 
@@ -73,6 +73,22 @@ describe("createStudy", () => {
   it("refuses without a session", async () => {
     cookie.value = undefined;
     await expect(createStudy("Nope")).rejects.toThrow("Unauthorized");
+  });
+});
+
+describe("reorderStudies", () => {
+  it("saves the index's order, and refuses a list that isn't slugs, each once", async () => {
+    expect(await reorderStudies(["sample-field-notes", "sample-clinic-scheduling"])).toMatchObject({ ok: true });
+    expect(await getStores().published.order()).toEqual(["sample-field-notes", "sample-clinic-scheduling"]);
+    for (const bad of [["a", "a"], ["Not A Slug"], "a" as unknown as string[]]) {
+      expect(await reorderStudies(bad)).toEqual({ ok: false, error: "That isn't a list of case studies." });
+    }
+    expect(await getStores().published.order()).toEqual(["sample-field-notes", "sample-clinic-scheduling"]);
+  });
+
+  it("refuses without a session", async () => {
+    cookie.value = undefined;
+    await expect(reorderStudies(["a"])).rejects.toThrow("Unauthorized");
   });
 });
 

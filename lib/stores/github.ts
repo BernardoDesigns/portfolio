@@ -5,9 +5,11 @@ import {
   gitBlobSha,
   mediaKey,
   MissingMediaError,
+  orderIn,
   parsePublished,
   PublishConflictError,
   slugsIn,
+  withOrder,
   type PublishedStore,
 } from "./types";
 
@@ -22,6 +24,8 @@ export interface GitHubConfig {
 }
 
 const DIR = "content/case-studies";
+const SITE = "content/site.json";
+const textOf = (file: FileEntry | null) => (file?.encoding === "base64" && typeof file.content === "string" ? Buffer.from(file.content, "base64").toString("utf8") : null);
 /** Tries when main moves between reading it and updating it (someone else pushed). Each try re-checks the sha. */
 const ATTEMPTS = 3;
 
@@ -63,6 +67,14 @@ export function githubPublishedStore(config: GitHubConfig, fetcher: typeof fetch
   }
 
   return {
+    order: async () => orderIn(textOf(await contents<FileEntry>(SITE))),
+    async setOrder(slugs) {
+      // Read at the head the commit lands on, so a reel edit pushed meanwhile is kept.
+      const commit = await land("reorder: case studies", async (gh, head) => [
+        { path: SITE, mode: "100644", type: "blob", content: withOrder(textOf(await gh<FileEntry>(`contents/${SITE}?ref=${head}`)), slugs) },
+      ]);
+      return { commit };
+    },
     async read(slug) {
       const path = `${DIR}/${checkSlug(slug)}.json`;
       const file = await contents<FileEntry>(path);
