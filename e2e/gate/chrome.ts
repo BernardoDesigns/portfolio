@@ -17,6 +17,10 @@ export async function pageTools(page: Page): Promise<Locator> {
 
 /** Lets go of whatever is selected, as a press on the page outside every element does: the menu folds, edits are kept. */
 export async function fold(page: Page) {
-  if (await menu(page).count()) await page.evaluate(() => document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })));
-  await expect(menu(page)).toHaveCount(0);
+  // Asked again until it holds: a menu still on its way up when this is called (it opens a frame after the click that
+  // selects) would otherwise be missed by one look and then fail the check.
+  await expect(async () => {
+    if (await menu(page).count()) await page.evaluate(() => document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })));
+    await expect(menu(page)).toHaveCount(0, { timeout: 500 });
+  }).toPass({ timeout: 5000 });
 }

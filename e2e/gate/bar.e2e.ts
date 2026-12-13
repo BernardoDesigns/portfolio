@@ -29,6 +29,13 @@ test("pointer menu: folded → text tools with the field's marks → a press on 
   const summary = canvas(page).locator(".ProseMirror[contenteditable=true]").first();
   await summary.click();
   await expect(bar(page)).toHaveAttribute("aria-label", "Text tools");
+  // The dot rides the mouse over the page, and makes way for the text cursor over the field that is typed in.
+  const title = (await canvas(page).locator("header h1").boundingBox())!;
+  await page.mouse.move(title.x + 20, title.y + 20);
+  await expect(page.locator(".pointer-dot")).toBeVisible();
+  const typed = (await summary.boundingBox())!;
+  await page.mouse.move(typed.x + 20, typed.y + typed.height / 2);
+  await expect(page.locator(".pointer-dot")).toBeHidden();
   for (const mark of ["H2", "H3", "Bold", "Italic", "Link", "List", "Quote", "Clear"]) {
     await expect(bar(page).getByRole("button", { name: mark })).toBeVisible();
   }

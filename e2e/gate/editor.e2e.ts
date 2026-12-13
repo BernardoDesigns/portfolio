@@ -114,6 +114,7 @@ test("type → autosave → reload → a second tab conflicts → preview shows 
   await expect(layer(page).getByRole("menuitem", { name: "Preview" })).toBeVisible();
   await heading(page, "Saved by the other tab").click();
   await expect(layer(page)).toHaveCount(0);
+  await expect(menu(page)).toHaveAttribute("aria-label", "Block tools");
   await toPage(page);
   await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
   await expect(layer(page).getByRole("menuitem", { name: "Preview" })).toBeVisible();

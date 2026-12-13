@@ -48,6 +48,9 @@ const ROOT_ZONE = "root:default-zone";
 const OPENERS = { replace: "Replace image", alt: "Alt text", caption: "Caption" } as const;
 
 const EDITABLE = '[contenteditable]:not([contenteditable="false"])';
+/** A field that takes text, and the canvas's own controls: over these the dot makes way for the cursor. */
+const OPEN = `input, textarea, ${EDITABLE}`;
+const YIELDS = ".editor-surface, .editor-frame, .editor-add";
 /** The menu's height with its gap and the room it keeps from the window's edge. */
 const MENU_ROOM = 64;
 const CHROME = ".editor-pointer, .editor-chip-wrap";
@@ -80,6 +83,11 @@ function Pointer({ canvas }: { canvas: Document | undefined }) {
       const target = event.target as Element | null;
       // The chrome, in this document only when walks turn the iframe off, keeps the real cursor.
       if (target?.closest?.(CHROME)) return leave();
+      // The dot yields where the real cursor has work to do: a field that is being typed in, and the canvas's own
+      // controls (the frame's handle and points, the add line's "+", the picker). The kit's stylesheet gives the
+      // cursor back in the same places.
+      const open = canvas.activeElement?.matches(OPEN) ? canvas.activeElement : null;
+      if (open?.contains(target) || target?.closest?.(YIELDS)) return leave();
       setPoint(pointFromEvent(event, offsetOf(canvas).host));
       const grab = target?.closest?.(".case-header h1") ?? target?.closest?.(EDITABLE) ?? target?.closest?.(".editor-block") ?? null;
       mark(grab === canvas.activeElement ? null : grab);
