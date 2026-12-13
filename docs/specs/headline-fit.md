@@ -51,7 +51,7 @@ Promises:
 Titles come from the content the owner types. A title is one string, not a list, so there are no counts.
 
 - Fixture source: `stories/fixtures.ts` (the index titles and `longestTitle`)
-- Longest realistic string: the 20-letter word the ticket names, set alone as a title, and the fixtures' longest title "Redesigning the end-to-end onboarding experience for enterprise clinics" (72 characters, longest run EXPERIENCE)
+- Longest realistic string: the 20-letter word the ticket names, set alone as a title, and the fixtures' longest title "Redesigning the end-to-end onboarding experience for enterprise clinics" (72 characters, widest run REDESIGNING)
 - long word: "Field notes for researchers", the title that breaks today
 - short: "Atlas" and "Clinic scheduling"
 - Title presence: the title is required, so no missing-field case
