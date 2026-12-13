@@ -7,5 +7,17 @@
       "alt": "Stand-in clip: a light dot sliding across a dark frame",
       "studySlug": "sample-field-notes"
     }
+  ],
+  "order": [
+    "casetext-ai-research",
+    "atelier",
+    "design-priority-map",
+    "digital-dividend",
+    "gridspace-sift",
+    "humblebundle",
+    "sample-clinic-scheduling",
+    "sample-clinic-scheduling-copy",
+    "sample-field-notes",
+    "smart-contracts"
   ]
 }
