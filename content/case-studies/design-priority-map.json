@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "slug": "design-priority-map",
-  "updatedAt": "2026-12-11T12:00:00Z",
+  "updatedAt": "2026-12-13T20:50:50.218Z",
   "root": {
     "props": {
       "title": "Confidence in Your Roadmap",
@@ -34,7 +34,7 @@
         "Product strategy"
       ],
       "order": 5,
-      "hidden": false,
+      "hidden": true,
       "seo": {
         "title": "Priority Map: confidence in your roadmap",
         "description": "An internal AI tool that turns customer feedback, the company mission and engineering effort into a priority map for quarterly planning. People still make the call.",
@@ -47,8 +47,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-1",
-        "title": "Horse trading sessions, AKA quarterly product planning",
-        "eyebrow": "The common ritual"
+        "eyebrow": "The common ritual",
+        "title": "Horse trading sessions, AKA quarterly product planning"
       }
     },
     {
@@ -78,12 +78,12 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "Each team brings a list.",
                           "marks": [
                             {
                               "type": "bold"
                             }
-                          ]
+                          ],
+                          "text": "Each team brings a list."
                         },
                         {
                           "type": "text",
@@ -101,12 +101,12 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "Give here to get there.",
                           "marks": [
                             {
                               "type": "bold"
                             }
-                          ]
+                          ],
+                          "text": "Give here to get there."
                         },
                         {
                           "type": "text",
@@ -124,12 +124,12 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "A scope everyone agreed to.",
                           "marks": [
                             {
                               "type": "bold"
                             }
-                          ]
+                          ],
+                          "text": "A scope everyone agreed to."
                         },
                         {
                           "type": "text",
@@ -158,8 +158,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-2",
-        "title": "Crucial evidence for a trade never got considered",
-        "eyebrow": "The problem"
+        "eyebrow": "The problem",
+        "title": "Crucial evidence for a trade never got considered"
       }
     },
     {
@@ -174,12 +174,12 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Challenge.",
                   "marks": [
                     {
                       "type": "bold"
                     }
-                  ]
+                  ],
+                  "text": "Challenge."
                 },
                 {
                   "type": "text",
@@ -192,12 +192,12 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Opportunity.",
                   "marks": [
                     {
                       "type": "bold"
                     }
-                  ]
+                  ],
+                  "text": "Opportunity."
                 },
                 {
                   "type": "text",
@@ -210,12 +210,12 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Proposal.",
                   "marks": [
                     {
                       "type": "bold"
                     }
-                  ]
+                  ],
+                  "text": "Proposal."
                 },
                 {
                   "type": "text",
@@ -240,8 +240,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-3",
-        "title": "Three teams had evidence no one saw",
-        "eyebrow": "The approach"
+        "eyebrow": "The approach",
+        "title": "Three teams had evidence no one saw"
       }
     },
     {
@@ -280,12 +280,12 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "Customer Success and Sales",
                           "marks": [
                             {
                               "type": "bold"
                             }
-                          ]
+                          ],
+                          "text": "Customer Success and Sales"
                         },
                         {
                           "type": "text",
@@ -303,12 +303,12 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "Engineering",
                           "marks": [
                             {
                               "type": "bold"
                             }
-                          ]
+                          ],
+                          "text": "Engineering"
                         },
                         {
                           "type": "text",
@@ -337,8 +337,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-4",
-        "title": "Tapping into customer and team data",
-        "eyebrow": "The deltas"
+        "eyebrow": "The deltas",
+        "title": "Tapping into customer and team data"
       }
     },
     {
@@ -396,8 +396,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-5",
-        "title": "I built a tool for the real problem and invented a proxy for the story",
-        "eyebrow": "The solution"
+        "eyebrow": "The solution",
+        "title": "I built a tool for the real problem and invented a proxy for the story"
       }
     },
     {
@@ -433,8 +433,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-6",
-        "title": "The rules of the map",
-        "eyebrow": "How to read the map"
+        "eyebrow": "How to read the map",
+        "title": "The rules of the map"
       }
     },
     {
@@ -455,12 +455,12 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "One dot, one customer need.",
                           "marks": [
                             {
                               "type": "bold"
                             }
-                          ]
+                          ],
+                          "text": "One dot, one customer need."
                         },
                         {
                           "type": "text",
@@ -478,12 +478,12 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "Up is impact. Right is effort.",
                           "marks": [
                             {
                               "type": "bold"
                             }
-                          ]
+                          ],
+                          "text": "Up is impact. Right is effort."
                         },
                         {
                           "type": "text",
@@ -501,12 +501,12 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "Built for the planning room.",
                           "marks": [
                             {
                               "type": "bold"
                             }
-                          ]
+                          ],
+                          "text": "Built for the planning room."
                         },
                         {
                           "type": "text",
@@ -535,8 +535,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-7",
-        "title": "The best evidence should win",
-        "eyebrow": "The hypothesis"
+        "eyebrow": "The hypothesis",
+        "title": "The best evidence should win"
       }
     },
     {
@@ -576,8 +576,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-8",
-        "title": "Let's see how it all works",
-        "eyebrow": "The demo"
+        "eyebrow": "The demo",
+        "title": "Let's see how it all works"
       }
     },
     {
@@ -605,7 +605,6 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Try the Priority Map",
                   "marks": [
                     {
                       "type": "link",
@@ -613,7 +612,8 @@
                         "href": "https://prioritymap.bellwetherdesigns.io"
                       }
                     }
-                  ]
+                  ],
+                  "text": "Try the Priority Map"
                 },
                 {
                   "type": "text",
@@ -629,8 +629,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-9",
-        "title": "Using AI to build the algorithm",
-        "eyebrow": "The architecture"
+        "eyebrow": "The architecture",
+        "title": "Using AI to build the algorithm"
       }
     },
     {
@@ -670,8 +670,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-10",
-        "title": "Multiple agents working together confirmed a cluster",
-        "eyebrow": "The sorter and the clerk"
+        "eyebrow": "The sorter and the clerk",
+        "title": "Multiple agents working together confirmed a cluster"
       }
     },
     {
@@ -729,8 +729,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-11",
-        "title": "When the AI isn't sure, it leaves it off and says why",
-        "eyebrow": "Omitted by AI"
+        "eyebrow": "Omitted by AI",
+        "title": "When the AI isn't sure, it leaves it off and says why"
       }
     },
     {
@@ -788,8 +788,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-12",
-        "title": "AI can surface and flag. The judgment comes from the expert.",
-        "eyebrow": "Promoting issues"
+        "eyebrow": "Promoting issues",
+        "title": "AI can surface and flag. The judgment comes from the expert."
       }
     },
     {
@@ -823,12 +823,12 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "Claude built the starting map.",
                           "marks": [
                             {
                               "type": "bold"
                             }
-                          ]
+                          ],
+                          "text": "Claude built the starting map."
                         },
                         {
                           "type": "text",
@@ -846,12 +846,12 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "After that, the AI adds evidence or keeps things off.",
                           "marks": [
                             {
                               "type": "bold"
                             }
-                          ]
+                          ],
+                          "text": "After that, the AI adds evidence or keeps things off."
                         },
                         {
                           "type": "text",
@@ -869,12 +869,12 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "Only a person adds a new priority.",
                           "marks": [
                             {
                               "type": "bold"
                             }
-                          ]
+                          ],
+                          "text": "Only a person adds a new priority."
                         },
                         {
                           "type": "text",
@@ -903,8 +903,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-13",
-        "title": "What factors into the rank?",
-        "eyebrow": "Calculating impact"
+        "eyebrow": "Calculating impact",
+        "title": "What factors into the rank?"
       }
     },
     {
@@ -975,8 +975,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-14",
-        "title": "Engineering effort was scored from real Linear data",
-        "eyebrow": "Calculating effort"
+        "eyebrow": "Calculating effort",
+        "title": "Engineering effort was scored from real Linear data"
       }
     },
     {
@@ -1019,12 +1019,12 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "Similar shipped work.",
                           "marks": [
                             {
                               "type": "bold"
                             }
-                          ]
+                          ],
+                          "text": "Similar shipped work."
                         },
                         {
                           "type": "text",
@@ -1042,12 +1042,12 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "Risk multipliers.",
                           "marks": [
                             {
                               "type": "bold"
                             }
-                          ]
+                          ],
+                          "text": "Risk multipliers."
                         },
                         {
                           "type": "text",
@@ -1065,12 +1065,12 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "The engineer confirms.",
                           "marks": [
                             {
                               "type": "bold"
                             }
-                          ]
+                          ],
+                          "text": "The engineer confirms."
                         },
                         {
                           "type": "text",
@@ -1088,12 +1088,12 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "A 0 to 10 score.",
                           "marks": [
                             {
                               "type": "bold"
                             }
-                          ]
+                          ],
+                          "text": "A 0 to 10 score."
                         },
                         {
                           "type": "text",
@@ -1122,8 +1122,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-15",
-        "title": "Every score shows its work",
-        "eyebrow": "Ranking algorithm"
+        "eyebrow": "Ranking algorithm",
+        "title": "Every score shows its work"
       }
     },
     {
@@ -1181,8 +1181,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-16",
-        "title": "How the proxy was made",
-        "eyebrow": "Atrium, the proxy company"
+        "eyebrow": "Atrium, the proxy company",
+        "title": "How the proxy was made"
       }
     },
     {
@@ -1218,8 +1218,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-17",
-        "title": "Design calls",
-        "eyebrow": "Working with AI"
+        "eyebrow": "Working with AI",
+        "title": "Design calls"
       }
     },
     {
@@ -1234,12 +1234,12 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "What I built and threw away.",
                   "marks": [
                     {
                       "type": "bold"
                     }
-                  ]
+                  ],
+                  "text": "What I built and threw away."
                 },
                 {
                   "type": "text",
@@ -1252,12 +1252,12 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Why nobody can override the recommendation.",
                   "marks": [
                     {
                       "type": "bold"
                     }
-                  ]
+                  ],
+                  "text": "Why nobody can override the recommendation."
                 },
                 {
                   "type": "text",
@@ -1270,12 +1270,12 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "What I'd never let the AI decide.",
                   "marks": [
                     {
                       "type": "bold"
                     }
-                  ]
+                  ],
+                  "text": "What I'd never let the AI decide."
                 },
                 {
                   "type": "text",
@@ -1288,12 +1288,12 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Where I don't trust the AI.",
                   "marks": [
                     {
                       "type": "bold"
                     }
-                  ]
+                  ],
+                  "text": "Where I don't trust the AI."
                 },
                 {
                   "type": "text",
@@ -1306,12 +1306,12 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "How it was built.",
                   "marks": [
                     {
                       "type": "bold"
                     }
-                  ]
+                  ],
+                  "text": "How it was built."
                 },
                 {
                   "type": "text",
