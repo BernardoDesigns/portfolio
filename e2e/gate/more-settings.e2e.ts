@@ -36,6 +36,8 @@ async function saved(page: Page) {
 }
 
 test("Divider and Spacer sizes, Before / after images, labels and start: set, saved, reloaded", async ({ page }) => {
+  // Three reloads, an upload and three autosaves: about 20s locally, and CI runs up to three times slower.
+  test.slow();
   await page.goto("/edit/sign-in");
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
