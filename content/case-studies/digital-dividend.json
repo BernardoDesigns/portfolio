@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "slug": "digital-dividend",
-  "updatedAt": "2026-12-13T20:48:34.263Z",
+  "updatedAt": "2026-12-13T20:50:47.408Z",
   "root": {
     "props": {
       "title": "Digital Dividend",
@@ -34,7 +34,7 @@
         "Claude Code"
       ],
       "order": 7,
-      "hidden": false,
+      "hidden": true,
       "seo": {
         "title": "Digital Dividend: an interactive narrative for medtech CFOs",
         "description": "An interactive model, built with Claude Code and Figma, that shows medtech leaders what AI adoption could be worth to their bottom line.",
