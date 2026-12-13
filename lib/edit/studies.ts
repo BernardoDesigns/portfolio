@@ -28,10 +28,52 @@ export async function reorderStudies(slugs: string[]): Promise<OrderResult> {
   }
 }
 
-const NOT_A_STUDY: StudyResult = { ok: false, error: "That isn't a case study." };
+const NOT_A_STUDY = { ok: false as const, error: "That isn't a case study." };
 const words = (error: unknown) => (error instanceof Error ? error.message : String(error));
 /** A stored file that can't be parsed, as opposed to storage that didn't answer. */
 const unreadable = (error: unknown) => error instanceof ContentError || error instanceof SyntaxError;
+
+/** commit: the commit that carries it, for the build poll. null: only a draft changed, nothing on the site did. */
+export type HideResult = { ok: true; commit: string | null } | { ok: false; error: string };
+
+/**
+ * Hides the study from the site, or shows it again, straight away: the published file with only `hidden` changed, as
+ * one commit. A draft keeps in step: the same flag, and the new published sha as its base when it began from the old
+ * one, so its next publish isn't told the page changed. A study that was never published only has its draft changed.
+ */
+export async function hideStudy(slug: string, hidden: boolean): Promise<HideResult> {
+  await requireEditor();
+  if (!isSlug(slug) || typeof hidden !== "boolean") return NOT_A_STUDY;
+  if (isProtected(slug)) return { ok: false, error: "Sample case studies stay as they are: the tests read them." };
+  const { drafts, published } = getStores();
+  try {
+    const [page, draft] = await Promise.all([
+      published.read(slug),
+      drafts.load(slug).catch((error: unknown) => {
+        if (unreadable(error)) return null;
+        throw error;
+      }),
+    ]);
+    if (!page && !draft) return NOT_A_STUDY;
+    let landed: { sha: string; commit: string } | null = null;
+    if (page && page.doc.root.props.hidden !== hidden) {
+      const doc = { ...page.doc, updatedAt: new Date().toISOString(), root: { props: { ...page.doc.root.props, hidden } } };
+      landed = await published.commit({ slug, doc, expect: page.sha, media: [], readMedia: async () => null });
+    }
+    if (draft) {
+      const baseSha = landed && draft.doc.baseSha === page?.sha ? landed.sha : draft.doc.baseSha;
+      const doc: DraftDoc = { ...draft.doc, root: { props: { ...draft.doc.root.props, hidden } }, ...(baseSha ? { baseSha } : {}) };
+      await drafts.save(slug, doc, { ifMatch: draft.etag }).catch((error: unknown) => {
+        // On the site already; the draft another tab just saved keeps its own flag until that tab saves again.
+        if (!(error instanceof DraftConflictError)) throw error;
+      });
+    }
+    return { ok: true, commit: landed?.commit ?? null };
+  } catch (error) {
+    if (error instanceof PublishConflictError) return { ok: false, error: "The published page changed just now. Try again." };
+    return { ok: false, error: `Couldn't ${hidden ? "hide" : "show"} it: ${words(error)}` };
+  }
+}
 
 /**
  * Saves make(slug) as a new draft under the first slug from base that no published or draft study has. ifAbsent, so
