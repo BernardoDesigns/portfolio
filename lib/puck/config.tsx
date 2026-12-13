@@ -13,15 +13,19 @@ import { renderRichText } from "./rich-text";
 
 type RootProps = CaseStudy["root"]["props"];
 
-/** The study's article: its header, then the blocks. `frame` wraps the header: the editor puts it in a frame. */
+/**
+ * The study's article: its header, then the blocks. `frame` wraps the header: the editor puts it in a frame. `headline`
+ * draws a title that isn't a string (the editor's inline field): the editor passes FitHeadline, so the public page never loads it.
+ */
 export const studyArticle = (
   { children, title, client, role, year, summary, cover, metrics }: Pick<RootProps, "title" | "client" | "role" | "year" | "summary" | "cover" | "metrics"> & {
     children: ReactNode;
   },
   frame = (header: ReactNode) => header,
+  headline?: (title: ReactNode) => ReactNode,
 ) => (
   <article>
-    {frame(<CaseStudyHeader title={title} client={client} role={role} year={year} summary={renderRichText(summary)} cover={cover} metrics={metrics} />)}
+    {frame(<CaseStudyHeader title={title} client={client} role={role} year={year} summary={renderRichText(summary)} cover={cover} metrics={metrics} headline={headline} />)}
     {children}
   </article>
 );
