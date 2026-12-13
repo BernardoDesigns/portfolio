@@ -2,23 +2,54 @@ import type { ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, waitFor } from "storybook/test";
 import { BlockPicker } from "@/components/editor/BlockPicker";
-import { FloatingBar, type Mark } from "@/components/editor/FloatingBar";
 import { PageMenu } from "@/components/editor/PageMenu";
+import { StatusChip, type ElementMode } from "@/components/editor/PointerMenu";
 import { SettingsPopover } from "@/components/editor/SettingsPopover";
 import { SignInDialog } from "@/components/editor/SignInDialog";
+import type { Device, Mark, SaveStatus } from "@/components/editor/types";
 import { blockTypes } from "./fixtures";
 import { Seam } from "./seam";
+import { Selected } from "./selected";
 
-// The editor look: 2px corners, the pill bar, controls with no boxes, a filled selected. Shot in light and dark; the widths
+// The editor look: 2px corners, the pill, controls with no boxes, a filled selected. Shot in light and dark; the widths
 // (375, 768, 1280) come from the harness.
 const ALL_MARKS: Mark[] = ["h2", "h3", "bold", "italic", "link", "list", "quote", "clear"];
 
+const onAction = fn();
+const onOutside = fn();
+
+type LookProps = {
+  // "page" is the page tools open above the status chip; the others are the pointer menu under a selected block.
+  mode: "page" | ElementMode;
+  marks?: Mark[];
+  activeMarks?: Mark[];
+  device?: Device;
+  canUndo?: boolean;
+  status?: SaveStatus;
+  settingsOpen?: boolean;
+  // A layer that hangs from the menu or above the chip.
+  children?: ReactNode;
+};
+
+// The pill as /edit hangs it.
+function Look({ mode, status = "saved", device, canUndo, children, ...tools }: LookProps) {
+  return mode === "page" ? (
+    <StatusChip status={status} device={device} canUndo={canUndo} toolsOpen onAction={onAction}>
+      {children}
+    </StatusChip>
+  ) : (
+    <Selected mode={mode} onOutside={onOutside} onAction={onAction} {...tools}>
+      {children}
+    </Selected>
+  );
+}
+
 const meta = {
   title: "Editor/EditorLook",
-  component: FloatingBar,
+  component: Look,
   parameters: { layout: "fullscreen" },
-  args: { mode: "page", onAction: fn(), onDone: fn(), onExit: fn() },
-} satisfies Meta<typeof FloatingBar>;
+  args: { mode: "page" },
+} satisfies Meta<typeof Look>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -28,18 +59,20 @@ const radii = (element: Element) => {
   return [style.borderTopLeftRadius, style.borderBottomLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius].map(parseFloat);
 };
 
-// No control's box shows past the pill: the bar clips to its curve, the control at each end takes it on its outer side, and
-// every inner control keeps the 2px corner.
+// No control's box shows past the pill: the pill clips to its curve, the control at each end takes it on its outer side, and
+// every inner control keeps the 2px corner. The pill ends on its pinned control (Publish), or on its last control when the
+// strip has nothing more to show; with more to scroll to, no control takes the curve at that end.
 async function expectInsidePill(canvasElement: HTMLElement) {
-  const bar = canvasElement.querySelector(".editor-bar")!;
+  const bar = canvasElement.querySelector<HTMLElement>(".editor-bar")!;
+  await waitFor(() => expect(bar.dataset.more).toBeTruthy());
   await expect(getComputedStyle(bar).overflow).toBe("hidden");
   const [barTop] = radii(bar);
   await expect(barTop).toBeGreaterThanOrEqual(22);
-  await expect(radii(canvasElement.querySelector(".editor-bar-wrap")!)).toEqual([0, 0, 0, 0]);
+  await expect(radii(canvasElement.querySelector(".editor-pointer, .editor-chip-wrap")!)).toEqual([0, 0, 0, 0]);
   const first = canvasElement.querySelector(".editor-track .editor-btn")!;
-  const last = [...canvasElement.querySelectorAll(".editor-pinned > .editor-btn")].pop()!;
+  const last = [...canvasElement.querySelectorAll(".editor-pinned > .editor-btn")].pop() ?? (bar.dataset.more === "none" ? [...canvasElement.querySelectorAll(".editor-track .editor-btn")].pop() : undefined);
   await expect(radii(first).slice(0, 2).every((r) => r >= 22)).toBe(true);
-  await expect(radii(last).slice(2).every((r) => r >= 22)).toBe(true);
+  if (last) await expect(radii(last).slice(2).every((r) => r >= 22)).toBe(true);
   for (const control of canvasElement.querySelectorAll(".editor-bar .editor-btn")) {
     const [tl, bl, tr, br] = radii(control);
     if (control !== first) expect([tl, bl], control.textContent ?? "").toEqual([2, 2]);
@@ -109,7 +142,7 @@ export const SelectedHover: Story = {
 
 // A phone-width strip scrolled along: the control scrolling out at the left stays clipped to the pill's curve.
 export const StripScrolled: Story = {
-  args: { ...image, status: "error" },
+  args: image,
   play: async ({ canvasElement }) => {
     const strip = canvasElement.querySelector<HTMLElement>(".editor-scroll")!;
     strip.scrollLeft = strip.scrollWidth;
@@ -118,12 +151,7 @@ export const StripScrolled: Story = {
   },
 };
 
-// The layers hang from the bar or sit on the page, and every one takes the 2px corner.
-const layerFrame = (layer: ReactNode) => (
-  <FloatingBar mode="block" onAction={fn()} onDone={fn()} onExit={fn()}>
-    {layer}
-  </FloatingBar>
-);
+// The layers hang from the menu or the chip, or sit on the page, and every one takes the 2px corner.
 const expectCorner = async (canvasElement: HTMLElement, selector: string) => {
   for (const surface of canvasElement.querySelectorAll(selector)) await expect(radii(surface)).toEqual([2, 2, 2, 2]);
   await expect(canvasElement.querySelector(selector)).not.toBeNull();
@@ -131,9 +159,9 @@ const expectCorner = async (canvasElement: HTMLElement, selector: string) => {
 
 export const PageMenuLayer: Story = {
   render: () => (
-    <FloatingBar mode="page" pageOpen onAction={fn()} onDone={fn()} onExit={fn()}>
+    <StatusChip status="saved" toolsOpen pageOpen onAction={onAction}>
       <PageMenu title="Atlas" onAction={fn()} onDelete={fn()} onDiscard={fn()} onClose={fn()} />
-    </FloatingBar>
+    </StatusChip>
   ),
   play: async ({ canvasElement }) => {
     await expectCorner(canvasElement, ".editor-menu");
@@ -142,7 +170,11 @@ export const PageMenuLayer: Story = {
 };
 
 export const SettingsLayer: Story = {
-  render: () => layerFrame(<SettingsPopover title="Settings" onClose={fn()}><label>Slug<input defaultValue="atlas" /></label></SettingsPopover>),
+  render: () => (
+    <Look mode="block" settingsOpen>
+      <SettingsPopover title="Settings" onClose={fn()}><label>Slug<input defaultValue="atlas" /></label></SettingsPopover>
+    </Look>
+  ),
   play: async ({ canvasElement }) => {
     await expectCorner(canvasElement, ".editor-popover");
     await expectCorner(canvasElement, ".editor-popover input");
@@ -152,13 +184,13 @@ export const SettingsLayer: Story = {
 export const LinkLayer: Story = {
   args: text,
   render: (args) => (
-    <FloatingBar {...args} pageOpen={false}>
+    <Look {...args}>
       <form className="editor-layer editor-surface">
         <label>Link address<input className="editor-input" defaultValue="https://example.com" /></label>
         <button type="submit" className="editor-btn">Set link</button>
         <button type="button" className="editor-btn">Cancel</button>
       </form>
-    </FloatingBar>
+    </Look>
   ),
   play: async ({ canvasElement }) => {
     await expectCorner(canvasElement, "form.editor-surface");

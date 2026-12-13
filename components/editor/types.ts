@@ -1,5 +1,4 @@
-// The editor kit's shared types. FloatingBar re-exports each one under the same name, so what lib/ imports from it still
-// compiles while the old bar waits to be deleted.
+// The editor kit's shared types, which lib/ imports.
 
 export type BarMode = "page" | "text" | "image" | "block";
 export type SaveStatus = "saved" | "saving" | "unpublished" | "live" | "error";
@@ -13,7 +12,7 @@ export type BarAction =
   // Sent by Esc while `pickerOpen` is set: close the block picker.
   | "picker";
 
-// The props of the tools of a selected element, which the bar's modes and the pointer menu share.
+// The props of the tools of a selected element, which the pointer menu and the shared tools use.
 export type ElementToolsProps = {
   mode: Exclude<BarMode, "page">;
   onAction: (action: BarAction) => void;

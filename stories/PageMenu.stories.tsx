@@ -1,13 +1,15 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, waitFor } from "storybook/test";
-import { FloatingBar, type BarAction, type SaveStatus } from "@/components/editor/FloatingBar";
 import { PageMenu } from "@/components/editor/PageMenu";
+import { StatusChip } from "@/components/editor/PointerMenu";
+import type { BarAction, SaveStatus } from "@/components/editor/types";
 import { sampleHeader, shortestTitle, stress } from "./fixtures";
 import { expectFocusRing } from "./focus-ring";
 
-// Stands in for the bar's parent: the menu is a child of the bar and hangs under its Page button.
-const onExit = fn();
+// Stands in for the chip's parent, as /edit wires it: the menu is a child of the status chip and hangs above the page tools.
+// What reaches the chip's own handler is what the menu did not take, so it must stay unheard while the menu holds the key.
+const onChip = fn();
 const ITEM_LABELS = [
   "Preview",
   "Duplicate case study",
@@ -25,29 +27,35 @@ const meta = {
   parameters: { layout: "fullscreen" },
   args: { title: shortestTitle.title, onAction: fn(), onDelete: fn(), onDiscard: fn(), onClose: fn() },
   render: (args) => (
-    <FloatingBar mode="page" status="unpublished" pageOpen onAction={fn()} onDone={fn()} onExit={onExit}>
+    <StatusChip status="unpublished" toolsOpen pageOpen onAction={onChip}>
       <PageMenu {...args} />
-    </FloatingBar>
+    </StatusChip>
   ),
 } satisfies Meta<typeof PageMenu>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-// Local state, so the bar's Page button opens the menu under it and the menu's own close, delete and item calls shut it.
-// The menu opens on the question when `confirm` is set, for the shots of the question.
+// Local state, so the chip opens the page tools, their Page button opens the menu above them, and the menu's own close,
+// delete and item calls shut it, leaving the tools open. The menu opens on the question when `confirm` is set, for the shots
+// of the question.
 type StatefulProps = Pick<React.ComponentProps<typeof PageMenu>, "title" | "canDiscard" | "disabledItems"> & {
   status?: SaveStatus;
   confirm?: boolean | "discard";
 };
 function Stateful({ title, status = "unpublished", confirm = false, canDiscard, disabledItems }: StatefulProps) {
+  const [tools, setTools] = useState(false);
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
-  const act = (action: BarAction) => {
+  const act = (action: BarAction | "tools") => {
+    if (action === "tools") {
+      setTools((was) => !was);
+      setOpen(false);
+    }
     if (action === "page") setOpen((was) => !was);
   };
   return (
-    <FloatingBar mode="page" status={status} pageOpen={open} onAction={act} onDone={fn()} onExit={onExit}>
+    <StatusChip status={status} toolsOpen={tools} pageOpen={open} onAction={act}>
       {open && (
         <PageMenu
           title={title}
@@ -60,7 +68,7 @@ function Stateful({ title, status = "unpublished", confirm = false, canDiscard, 
           onClose={close}
         />
       )}
-    </FloatingBar>
+    </StatusChip>
   );
 }
 
@@ -69,9 +77,11 @@ const renderStateful = () => <Stateful title={sampleHeader.title} />;
 type Play = NonNullable<Story["play"]>;
 type PlayContext = Parameters<Play>[0];
 
-// Reaches the open menu as a person does at a narrow width. Under 768 Page may rest past the strip's edge, so Tab (here
-// a real focus) brings it into view by the browser's own scroll and the CSS snap, and Enter presses it. No script scrolls.
+// Reaches the open menu as a person does at a narrow width: the chip opens the page tools. Under 768 Page may rest past the
+// strip's edge, so Tab (here a real focus) brings it into view by the browser's own scroll and the CSS snap, and Enter
+// presses it. No script scrolls.
 async function reachMenu({ canvas, canvasElement, userEvent }: PlayContext) {
+  await userEvent.click(canvasElement.querySelector(".editor-chip .editor-btn")!);
   const page = canvas.getByRole("button", { name: "Page" });
   const strip = canvasElement.querySelector(".editor-scroll")!;
   const whole = () => {
@@ -79,7 +89,7 @@ async function reachMenu({ canvas, canvasElement, userEvent }: PlayContext) {
     expect(at.left).toBeGreaterThanOrEqual(box.left - 1);
     expect(at.right).toBeLessThanOrEqual(box.right + 1);
   };
-  // The bar measures itself again once its fonts have loaded; a person never presses before it has settled, so wait
+  // The tools measure themselves again once their fonts have loaded; a person never presses before they have settled, so wait
   // for the fonts and for the strip's width to read the same twice, 150ms apart.
   await document.fonts.ready;
   let width = -1;
@@ -99,27 +109,28 @@ async function reachMenu({ canvas, canvasElement, userEvent }: PlayContext) {
   await waitFor(whole);
 }
 
-// The walk starts here: the bar at rest, and its Page button opens the menu under it.
+// The walk starts here: the chip at rest, and its press opens the page tools, where Page opens the menu.
 export const Default: Story = {
   render: renderStateful,
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     await expect(canvas.queryByRole("menu")).toBeNull();
-    await expect(canvas.getByRole("button", { name: "Page" })).toHaveAttribute("aria-expanded", "false");
+    await expect(canvas.queryByRole("button", { name: "Page" })).toBeNull();
+    await expect(canvasElement.querySelector(".editor-chip .editor-btn")).toHaveAttribute("aria-expanded", "false");
   },
 };
 
 // Pressing Page opens the menu, announced as "Page menu", with focus on the first item.
-export const OpenFromBar: Story = {
+export const OpenFromChip: Story = {
   render: renderStateful,
   play: async (context) => {
     const { canvas, canvasElement } = context;
     await reachMenu(context);
     await expect(canvas.getByRole("menu", { name: "Page menu" })).toBeVisible();
     await expect(canvas.getByRole("menuitem", { name: ITEM_LABELS[0] })).toHaveFocus();
-    // Page is still whole in its strip, and the menu hangs under the bar inside the viewport.
+    // Page is still whole in its strip, and the menu hangs above the page tools inside the viewport.
     const bar = canvasElement.querySelector(".editor-bar")!.getBoundingClientRect();
     const layer = canvas.getByRole("menu").getBoundingClientRect();
-    await expect(layer.top).toBeGreaterThanOrEqual(bar.bottom);
+    await expect(layer.bottom).toBeLessThanOrEqual(bar.top);
     await expect(layer.left).toBeGreaterThanOrEqual(0);
     await expect(layer.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
   },
@@ -161,7 +172,7 @@ export const Focus: Story = {
   },
 };
 
-// An item held down. The bar's controls have no look of their own for a press, so it is the one they have under a
+// An item held down. The menu's controls have no look of their own for a press, so it is the one they have under a
 // pointer: the two colors traded. The harness puts a real pointer on the item (a script cannot hold a real button), and
 // the play presses it without letting go, so nothing fires yet.
 export const Active: Story = {
@@ -230,7 +241,7 @@ export const ItemDisabled: Story = {
   },
 };
 
-// The 71-character title in the question, under the widest page bar ("Not saved" with its button).
+// The 71-character title in the question, over the widest page tools (the chip says "Not saved", with its Try again button).
 export const LongestString: Story = {
   render: () => <Stateful title={stress.title} status="error" confirm />,
   play: async (context) => {
@@ -244,7 +255,7 @@ export const LongestString: Story = {
   },
 };
 
-// Up and Down wrap, Home and End jump, Enter and Space press, and Esc closes the menu only: the bar never sees it.
+// Up and Down wrap, Home and End jump, Enter and Space press, and Esc closes the menu only: the chip never sees it.
 export const Keyboard: Story = {
   play: async ({ canvas, userEvent, args }) => {
     const items = canvas.getAllByRole("menuitem");
@@ -266,16 +277,18 @@ export const Keyboard: Story = {
     await expect(args.onAction).toHaveBeenLastCalledWith("duplicate");
     await userEvent.keyboard("{Escape}");
     await expect(args.onClose).toHaveBeenCalledTimes(1);
-    await expect(onExit).not.toHaveBeenCalled();
+    await expect(onChip).not.toHaveBeenCalled();
   },
 };
 
-// With the menu open, Esc closes it and nothing else, and focus goes back to Page. From a bar control it closes it too.
+// With the menu open, Esc closes it and nothing else, and focus goes back to Page. From a page tool it closes it too. Either
+// way the page tools stay open.
 export const EscapeClosesMenu: Story = {
   render: renderStateful,
-  play: async ({ canvas, userEvent }) => {
+  play: async (context) => {
+    const { canvas, userEvent } = context;
+    await reachMenu(context);
     const page = canvas.getByRole("button", { name: "Page" });
-    await userEvent.click(page);
     await userEvent.keyboard("{Escape}");
     await expect(canvas.queryByRole("menu")).toBeNull();
     await expect(page).toHaveFocus();
@@ -283,16 +296,17 @@ export const EscapeClosesMenu: Story = {
     canvas.getByRole("button", { name: "Publish" }).focus();
     await userEvent.keyboard("{Escape}");
     await expect(canvas.queryByRole("menu")).toBeNull();
-    await expect(onExit).not.toHaveBeenCalled();
+    await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
   },
 };
 
 // The menu is one Tab stop: Tab and Shift+Tab out of it close it, and focus moves on from the Page button.
 export const TabClosesMenu: Story = {
   render: renderStateful,
-  play: async ({ canvas, userEvent }) => {
+  play: async (context) => {
+    const { canvas, userEvent } = context;
+    await reachMenu(context);
     const page = canvas.getByRole("button", { name: "Page" });
-    await userEvent.click(page);
     await userEvent.tab();
     await expect(canvas.queryByRole("menu")).toBeNull();
     await expect(canvas.getByRole("button", { name: "Publish" })).toHaveFocus();

@@ -4,7 +4,7 @@ import { expect, waitFor, within } from "storybook/test";
 import { CaseStudyHeader } from "@/components/blocks/CaseStudyHeader";
 import { Image as ImageBlock } from "@/components/blocks/Image";
 import { Quote } from "@/components/blocks/Quote";
-import type { BarAction, Mark, SaveStatus } from "@/components/editor/FloatingBar";
+import type { BarAction, Mark, SaveStatus } from "@/components/editor/types";
 import { PageMenu } from "@/components/editor/PageMenu";
 import { PointerMenu, StatusChip, type Box, type ElementMode } from "@/components/editor/PointerMenu";
 import { SettingsPopover } from "@/components/editor/SettingsPopover";

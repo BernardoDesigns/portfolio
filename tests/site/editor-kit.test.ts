@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AddBlockLine } from "../../components/editor/AddBlockLine";
 import { BlockFrame, blockLabel } from "../../components/editor/BlockFrame";
 import { BlockPicker } from "../../components/editor/BlockPicker";
-import { FloatingBar } from "../../components/editor/FloatingBar";
+import { PointerMenu, StatusChip } from "../../components/editor/PointerMenu";
 import { SettingsPopover } from "../../components/editor/SettingsPopover";
 import { PageMenu } from "../../components/editor/PageMenu";
 import { SignInDialog } from "../../components/editor/SignInDialog";
@@ -25,8 +25,13 @@ const kitCss = css.slice(css.indexOf("/* ==== Editor kit"));
 const noop = () => {};
 const html = (props: Partial<Parameters<typeof SignInDialog>[0]> = {}) =>
   renderToStaticMarkup(createElement(SignInDialog, { onSubmit: noop, onClose: noop, ...props }));
-const bar = (props: Partial<Parameters<typeof FloatingBar>[0]> = {}) =>
-  renderToStaticMarkup(createElement(FloatingBar, { mode: "page", onAction: noop, onDone: noop, onExit: noop, ...props }));
+// The shared pieces as the editor draws them: the page tools open above the status chip, and the element tools in the pointer
+// menu under a selected element.
+const BOX = { top: 100, left: 40, width: 200, height: 30 };
+const pageTools = (props: Partial<Parameters<typeof StatusChip>[0]> = {}) =>
+  renderToStaticMarkup(createElement(StatusChip, { status: "saved", toolsOpen: true, onAction: noop, ...props }));
+const elementTools = (props: Partial<Parameters<typeof PointerMenu>[0]> = {}) =>
+  renderToStaticMarkup(createElement(PointerMenu, { mode: "text", anchor: BOX, onOutside: noop, onAction: noop, ...props }));
 const menu = (props: Partial<Parameters<typeof PageMenu>[0]> = {}) =>
   renderToStaticMarkup(createElement(PageMenu, { title: "Atlas", onAction: noop, onDelete: noop, onClose: noop, ...props }));
 // Each button as { name, attrs }: the name is aria-label, else the text.
@@ -77,7 +82,6 @@ describe("kit rules", () => {
   it("gives every control a 44 by 44px hit area and leaves the global focus ring alone off the bar", () => {
     expect(kitCss).toMatch(/\.editor-btn\s*{[^}]*min-width: 44px;[^}]*min-height: 44px;/);
     expect(kitCss).toMatch(/\.editor-dialog input\s*{[^}]*min-height: 44px;/);
-    expect(kitCss).toMatch(/\.editor-save\s*{[^}]*min-height: 44px;/);
     // The only outline rules are on the bar, where the global ring would be Ink on Ink, and the 1px --ground lines the block
     // frame, its handle, its points and the add button draw outside themselves, the checked box's Ink ring, and the 2px ring
     // a held control draws inside itself in its type's color.
@@ -102,15 +106,14 @@ describe("kit rules", () => {
     expect(kitCss).toMatch(/\.editor-popover h2\s*{\s*font-weight: 400;/);
   });
 
-  it("sets the bar in mono, 12px and 14px from 1024, and moves its width over the pour, with none under reduced motion", () => {
-    expect(kitCss).toMatch(/\.editor-bar-wrap,\s*\.editor-pointer,\s*\.editor-chip-wrap\s*{[^}]*font-family: var\(--font-mono\);/);
+  it("sets the pill in mono, 12px and 14px from 1024, and moves its width over the pour, with none under reduced motion", () => {
+    expect(kitCss).toMatch(/\.editor-pointer,\s*\.editor-chip-wrap\s*{[^}]*font-family: var\(--font-mono\);/);
     expect(kitCss).toMatch(/\.editor-bar\s*{[^}]*transition: width var\(--duration-pour\) var\(--ease-pour\);/);
     expect(css).toMatch(/--duration-pour: 320ms;/);
     expect(kitCss).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*\.editor-bar,\s*\.editor-pointer,\s*\.editor-pointer > \.editor-bar,\s*:is\(\.editor-bar, \.editor-chip\) \.editor-label::after\s*{\s*transition: none;/);
   });
 
-  it("fixes the bar top center, scrolls its controls under 768px and pins Done and Publish", () => {
-    expect(kitCss).toMatch(/\.editor-bar-wrap\s*{[^}]*position: fixed;[^}]*top: 16px;[^}]*margin-inline: auto;/);
+  it("scrolls the pill's controls under 768px and pins Publish", () => {
     // The strip scrolls and the pinned end is its sibling, so nothing is drawn under it (no sticky overlay).
     expect(kitCss).toMatch(/\.editor-scroll\s*{[^}]*overflow-x: auto;/);
     expect(kitCss).toMatch(/\.editor-pinned\s*{[^}]*flex: none;/);
@@ -128,13 +131,27 @@ describe("kit rules", () => {
     expect(disabled).toMatch(/opacity: 1;/);
     expect(disabled).toMatch(/color: color-mix\(in srgb, var\(--ground\) 40%, transparent\);/);
     expect(kitCss.match(/\.editor-surface \.editor-btn\s*{[^}]*background: transparent;/)).not.toBeNull();
-    expect(kitCss).toMatch(/max-width: 767px\)\s*{\s*\.editor-bar-wrap\s*{\s*width: auto;/);
-    expect(kitCss).toMatch(/\.editor-bar-wrap\s*{[^}]*right: var\(--editor-margin\);\s*left: var\(--editor-margin\);/);
   });
 
   it("renders nothing through a portal, and signs in with a native dialog", () => {
     expect(kitFiles.filter((f) => /createPortal|react-dom"/.test(read(f)))).toEqual([]);
     expect(html()).toMatch(/^<dialog /);
+  });
+
+  it("names the old movable bar nowhere in components, stories or tests/site, and keeps what the pointer menu shares in tools.tsx", () => {
+    // Built from two halves, so this file does not name it either.
+    const old = ["Floating", "Bar"].join("");
+    const walk = (dir: string): string[] =>
+      readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? walk(`${dir}/${entry.name}`) : [`${dir}/${entry.name}`]));
+    const files = ["components", "stories", "tests/site"].flatMap(walk).filter((f) => /\.(tsx?|css|mdx)$/.test(f));
+    expect(files.length).toBeGreaterThan(0);
+    expect(files.filter((f) => read(f).includes(old))).toEqual([]);
+    expect(kitFiles).not.toContain(`components/editor/${old}.tsx`);
+    const shared = ["ANNOUNCE", "ElementTools", "Group", "PageTools", "Pill", "PublishTool", "STATUS", "Tool"];
+    const tools = read("components/editor/tools.tsx");
+    for (const name of shared) expect(tools).toMatch(new RegExp(`export (const|function) ${name}\\b`));
+    const used = read("components/editor/PointerMenu.tsx").match(/import \{([^}]*)\} from "\.\/tools";/)![1].split(",").map((name) => name.trim());
+    expect(used.sort()).toEqual(shared);
   });
 });
 
@@ -198,56 +215,53 @@ describe("sign-in dialog", () => {
   });
 });
 
-describe("floating bar", () => {
-  it("shows page mode in order, with the current preview pressed", () => {
-    const out = bar({ device: "tablet" });
-    expect(buttons(out).map((b) => b.name)).toEqual(["Phone preview", "Tablet preview", "Desktop preview", "Undo", "Redo", "Page", "Publish"]);
+describe("shared tools", () => {
+  it("shows the page tools in order above the chip, with the current preview pressed", () => {
+    const out = pageTools({ device: "tablet" });
+    expect(buttons(out).map((b) => b.name)).toEqual(["Saved · draft", "Phone preview", "Tablet preview", "Desktop preview", "Undo", "Redo", "Page", "Publish"]);
     expect(byName(out, "Tablet preview")!.attrs).toContain('aria-pressed="true"');
     expect(byName(out, "Phone preview")!.attrs).toContain('aria-pressed="false"');
     expect(out).toContain('aria-label="Page tools"');
     expect(out.match(/class="editor-surface editor-bar"/g)).toHaveLength(1);
   });
 
-  it("says the save status in words, and an error with the icon and Try again", () => {
-    const words = { saved: "Saved · draft", saving: "Saving", unpublished: "Unpublished changes", live: "Live", error: "Not saved" } as const;
-    for (const [status, text] of Object.entries(words)) {
-      expect(bar({ status: status as keyof typeof words })).toMatch(new RegExp(`<span role="status" class="editor-save">(<svg[\\s\\S]*?</svg>)?${text}</span>`));
-    }
-    expect(bar({ status: "error" })).toMatch(/editor-save"><svg[\s\S]*<\/svg>Not saved<\/span>[\s\S]*>Try again<\/span><\/button>/);
-    expect(bar({ status: "live" })).not.toContain("Try again");
+  it("gives an error the Try again button beside Publish, and no other status", () => {
+    expect(pageTools({ status: "error" })).toMatch(/>Try again<\/span><\/button>/);
+    for (const status of ["saved", "saving", "unpublished", "live"] as const) expect(pageTools({ status })).not.toContain("Try again");
   });
 
   it("gives Publish the only full fill, and disables it while waiting and on Live", () => {
-    const out = bar();
+    const out = pageTools();
     expect(out.match(/editor-fill/g)).toHaveLength(1);
     expect(byName(out, "Publish")!.attrs).toContain("editor-fill");
     expect(byName(out, "Publish")!.attrs).not.toContain("aria-disabled");
-    expect(byName(bar({ publishing: true }), "Publishing")!.attrs).toContain('aria-disabled="true"');
-    expect(byName(bar({ status: "live" }), "Publish")!.attrs).toContain('aria-disabled="true"');
+    expect(byName(pageTools({ publishing: true }), "Publishing")!.attrs).toContain('aria-disabled="true"');
+    expect(byName(pageTools({ status: "live" }), "Publish")!.attrs).toContain('aria-disabled="true"');
   });
 
   it("disables undo, redo and the moves by prop, with aria-disabled and never the attribute", () => {
-    const out = bar();
+    const out = pageTools();
     expect(byName(out, "Undo")!.attrs).toContain('aria-disabled="true"');
     expect(byName(out, "Redo")!.attrs).toContain('aria-disabled="true"');
-    expect(byName(bar({ canUndo: true, canRedo: true }), "Undo")!.attrs).not.toContain("aria-disabled");
-    const block = bar({ mode: "block", canMoveUp: false, canMoveDown: false });
+    expect(byName(pageTools({ canUndo: true, canRedo: true }), "Undo")!.attrs).not.toContain("aria-disabled");
+    const block = elementTools({ mode: "block", canMoveUp: false, canMoveDown: false });
     expect(byName(block, "Move up")!.attrs).toContain('aria-disabled="true"');
     expect(byName(block, "Move down")!.attrs).toContain('aria-disabled="true"');
-    expect(byName(bar({ mode: "block" }), "Move up")!.attrs).not.toContain("aria-disabled");
-    for (const mode of ["page", "text", "image", "block"] as const) expect(bar({ mode, canMoveUp: false })).not.toMatch(/<button[^>]* disabled/);
+    expect(byName(elementTools({ mode: "block" }), "Move up")!.attrs).not.toContain("aria-disabled");
+    for (const mode of ["text", "image", "block"] as const) expect(elementTools({ mode, canMoveUp: false })).not.toMatch(/<button[^>]* disabled/);
+    expect(out).not.toMatch(/<button[^>]* disabled/);
   });
 
   it("disables Publish with canPublish false and fires nothing from it, and the image and block controls named in disabled", () => {
-    expect(byName(bar({ canPublish: false, status: "unpublished" }), "Publish")!.attrs).toContain('aria-disabled="true"');
-    expect(byName(bar({ status: "unpublished" }), "Publish")!.attrs).not.toContain("aria-disabled");
-    const image = bar({ mode: "image", disabled: ["replace", "alt", "caption"] });
+    expect(byName(pageTools({ canPublish: false, status: "unpublished" }), "Publish")!.attrs).toContain('aria-disabled="true"');
+    expect(byName(pageTools({ status: "unpublished" }), "Publish")!.attrs).not.toContain("aria-disabled");
+    const image = elementTools({ mode: "image", disabled: ["replace", "alt", "caption"] });
     for (const name of ["Replace image", "Alt text", "Caption"]) expect(byName(image, name)!.attrs).toContain('aria-disabled="true"');
     // Duplicate is not named, so it stays live.
     expect(byName(image, "Duplicate")!.attrs).not.toContain("aria-disabled");
-    expect(byName(bar({ mode: "block", disabled: ["settings"] }), "Settings")!.attrs).toContain('aria-disabled="true"');
-    expect(bar({ mode: "image", disabled: ["replace"] })).not.toMatch(/<button[^>]* disabled/);
-    expect(bar({ mode: "image" })).not.toContain("aria-disabled");
+    expect(byName(elementTools({ mode: "block", disabled: ["settings"] }), "Settings")!.attrs).toContain('aria-disabled="true"');
+    expect(elementTools({ mode: "image", disabled: ["replace"] })).not.toMatch(/<button[^>]* disabled/);
+    expect(elementTools({ mode: "image" })).not.toContain("aria-disabled");
   });
 
   it("fires nothing when a disabled control is pressed, Publish with canPublish false included", () => {
@@ -260,10 +274,10 @@ describe("floating bar", () => {
     const box = document.body.appendChild(document.createElement("div"));
     const root = createRoot(box);
     const press = (name: string) => act(() => [...box.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") ?? b.textContent) === name)!.click());
-    act(() => root.render(createElement(FloatingBar, { mode: "page", status: "unpublished", canPublish: false, onAction, onDone: noop, onExit: noop })));
+    act(() => root.render(createElement(StatusChip, { status: "unpublished", toolsOpen: true, canPublish: false, onAction })));
     press("Publish");
     expect(onAction).not.toHaveBeenCalled();
-    act(() => root.render(createElement(FloatingBar, { mode: "image", disabled: ["replace", "alt"], onAction, onDone: noop, onExit: noop })));
+    act(() => root.render(createElement(PointerMenu, { mode: "image", anchor: BOX, disabled: ["replace", "alt"], onAction, onOutside: noop })));
     press("Replace image");
     press("Alt text");
     expect(onAction).not.toHaveBeenCalled();
@@ -275,28 +289,28 @@ describe("floating bar", () => {
   });
 
   it("shows only the marks passed in, in order, with a mark that is on pressed", () => {
-    const names = (marks: readonly (typeof MARKS)[number][]) => buttons(bar({ mode: "text", marks: [...marks] })).map((b) => b.name);
-    expect(names(MARKS)).toEqual(["H2", "H3", "Bold", "Italic", "Link", "List", "Quote", "Clear", "Done"]);
+    const names = (marks: readonly (typeof MARKS)[number][]) => buttons(elementTools({ mode: "text", marks: [...marks] })).map((b) => b.name);
+    expect(names(MARKS)).toEqual(["H2", "H3", "Bold", "Italic", "Link", "List", "Quote", "Clear"]);
     expect(names(["h2", "h3", "bold", "italic", "link", "quote", "clear"])).not.toContain("List");
-    expect(names([])).toEqual(["Done"]);
-    const out = bar({ mode: "text", marks: [...MARKS], activeMarks: ["bold"] });
+    expect(names([])).toEqual([]);
+    const out = elementTools({ mode: "text", marks: [...MARKS], activeMarks: ["bold"] });
     expect(byName(out, "Bold")!.attrs).toContain('aria-pressed="true"');
     expect(byName(out, "Link")!.attrs).toContain('aria-pressed="false"');
   });
 
   it("groups the marks by kind, and draws no group, rule or gap for a kind with nothing passed", () => {
     const groups = (marks: (typeof MARKS)[number][]) =>
-      (bar({ mode: "text", marks }).match(/<div class="editor-group">.*?<\/div>/g) ?? []).map((group) => group.match(/<button/g)!.length);
+      (elementTools({ mode: "text", marks }).match(/<div class="editor-group">.*?<\/div>/g) ?? []).map((group) => group.match(/<button/g)!.length);
     expect(groups([...MARKS])).toEqual([2, 3, 2, 1]);
     expect(groups(["h2", "h3", "bold", "italic", "link", "quote", "clear"])).toEqual([2, 3, 1, 1]);
     expect(groups(["bold", "clear"])).toEqual([1, 1]);
     expect(groups([])).toEqual([]);
   });
 
-  it("sizes the bar to the fraction, and lets script measure the strip but never move it", () => {
-    const src = read("components/editor/FloatingBar.tsx");
+  it("sizes the pill to the fraction, and lets script measure the strip but never move it", () => {
+    const src = read("components/editor/tools.tsx");
     expect(src).not.toMatch(/Math\.ceil/);
-    // No script in the bar sets or asks for a scroll position: no scrollLeft write, scrollTo, scrollBy or scrollIntoView.
+    // No script in the pill sets or asks for a scroll position: no scrollLeft write, scrollTo, scrollBy or scrollIntoView.
     expect(src).not.toMatch(/scrollLeft\s*(=[^=]|\+=)|scrollTo\(|scrollBy\(|scrollTo\b\s*=/);
     expect(src).not.toMatch(/scrollIntoView/);
     expect(src).toMatch(/box\.style\.width/);
@@ -306,61 +320,35 @@ describe("floating bar", () => {
     expect(kitCss).toMatch(/\.editor-scroll\s*{[^}]*scroll-snap-type: x mandatory;/);
     expect(kitCss).toMatch(/\.editor-track \.editor-btn\s*{\s*scroll-snap-align: start;/);
     expect(kitCss).toMatch(/\.editor-more\s*{[^}]*flex: 1 1 0;/);
-    const out = bar({});
+    const out = pageTools();
     expect(out).toMatch(/<span class="editor-more" aria-hidden="true"><svg[^>]*>[\s\S]*?<\/svg><\/span><div class="editor-pinned"/);
     expect(buttons(out).map((b) => b.name)).not.toContain("");
   });
 
   it("draws italic as a glyph, so the mark is not an italic letter", () => {
-    const out = bar({ mode: "text", marks: ["italic"] });
+    const out = elementTools({ mode: "text", marks: ["italic"] });
     expect(out).toMatch(/aria-label="Italic"[^>]*><span class="editor-label"><svg[^>]*aria-hidden="true"[\s\S]*<\/svg><\/span><\/button>/);
     expect(out).not.toMatch(/>I<|<em|<i>/);
   });
 
-  it("shows image mode with no size control", () => {
-    const out = bar({ mode: "image" });
-    expect(buttons(out).map((b) => b.name)).toEqual(["Replace image", "Alt text", "Caption", "Move up", "Move down", "Duplicate", "Delete", "Done"]);
+  it("shows image tools with no size control and no pressed control", () => {
+    const out = elementTools({ mode: "image" });
+    expect(buttons(out).map((b) => b.name)).toEqual(["Replace image", "Alt text", "Caption", "Move up", "Move down", "Duplicate", "Delete"]);
     expect(out).not.toContain("aria-pressed");
   });
 
-  it("shows block mode, and says the mode in a polite live region only when it changes", () => {
-    expect(buttons(bar({ mode: "block" })).map((b) => b.name)).toEqual(["Settings", "Move up", "Move down", "Duplicate", "Delete", "Done"]);
-    // Nothing has changed when the bar first shows.
-    expect(bar({ mode: "page" })).toContain('<p class="sr-only" aria-live="polite"></p>');
-    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
-    const box = document.body.appendChild(document.createElement("div"));
-    const root = createRoot(box);
-    const render = (mode: Parameters<typeof FloatingBar>[0]["mode"]) =>
-      act(() => root.render(createElement(FloatingBar, { mode, onAction: noop, onDone: noop, onExit: noop })));
-    const said = () => box.querySelector('[aria-live="polite"]')!.textContent;
-    render("page");
-    expect(said()).toBe("");
-    const words = { text: "Text tools", image: "Image tools", block: "Block tools", page: "Page tools" } as const;
-    for (const [mode, text] of Object.entries(words)) {
-      render(mode as keyof typeof words);
-      expect(said()).toBe(text);
-    }
-    act(() => root.unmount());
-    box.remove();
-    vi.unstubAllGlobals();
-  });
-
-  it("pins Done, or the save status with Try again and Publish, beside the strip and not in it", () => {
-    expect(bar({ mode: "text" })).toMatch(/<div class="editor-pinned"><button[^>]*><span class="editor-label">Done<\/span><\/button><\/div><\/div>/);
-    const page = bar({ status: "error" });
-    const [strip, pinned] = page.split('<div class="editor-pinned">');
+  it("pins Try again and Publish beside the strip and not in it, and the pointer menu pins nothing", () => {
+    const [strip, pinned] = pageTools({ status: "error" }).split('<div class="editor-pinned">');
     expect(strip).toContain(">Page<");
-    expect(strip).not.toMatch(/role="status"|Publish|Try again/);
-    expect(pinned).toMatch(/role="status"[\s\S]*Try again<\/span><\/button>[\s\S]*editor-fill[^>]*><span class="editor-label">Publish<\/span><\/button>/);
+    expect(strip).not.toMatch(/Publish|Try again/);
+    expect(pinned).toMatch(/Try again<\/span><\/button>[\s\S]*editor-fill[^>]*><span class="editor-label">Publish<\/span><\/button>/);
     expect(pinned).not.toContain(">Page<");
+    expect(elementTools({ mode: "text", marks: ["bold"] })).not.toContain("editor-pinned");
   });
 
-  it("sends Esc to an open layer first, else to Done in the tool modes and Exit in page mode, and holds the layer as a child", () => {
-    const src = read("components/editor/FloatingBar.tsx");
-    expect(src).toContain("onKeyDown={onEscape(escape)}");
-    expect(src).toMatch(/let escape = mode === "page" \? onExit : onDone;\s*if \(pageOpen\) escape = act\("page"\);\s*if \(settingsOpen\) escape = act\("settings"\);/);
-    expect(src).toMatch(/{children}\s*<p className="sr-only"/);
-    expect(bar({ pageOpen: true })).toMatch(/aria-haspopup="menu"[^>]*aria-expanded="true"/);
+  it("marks the Page tool open when the page menu is, and not otherwise", () => {
+    expect(pageTools({ pageOpen: true })).toMatch(/aria-haspopup="menu"[^>]*aria-expanded="true"/);
+    expect(pageTools()).toMatch(/aria-haspopup="menu"[^>]*aria-expanded="false"/);
   });
 });
 
@@ -753,15 +741,15 @@ describe("return of focus on Esc, with no act()", () => {
     }
   }
 
-  it("returns focus to Page on Esc pressed on a bar control with the menu open", async () => {
+  it("returns focus to Page on Esc pressed on a page tool with the menu open", async () => {
     const { menu, focus, opener } = await run(
       (close, open) =>
-        createElement(FloatingBar, { mode: "page", pageOpen: open, onAction: (a: string) => a === "page" && close(), onDone: noop, onExit: noop },
+        createElement(StatusChip, { status: "saved", toolsOpen: true, pageOpen: open, onAction: (a: string) => a === "page" && close() },
           open && createElement(PageMenu, { title: "Atlas", onAction: noop, onDelete: noop, onClose: close })),
       '.editor-bar [aria-label="Undo"]',
     );
     expect(menu).toBeNull();
-    // Beside a bar the menu names Page as its opener, whatever held focus as it opened (Safari leaves a pressed button
+    // Above the chip the menu names Page as its opener, whatever held focus as it opened (Safari leaves a pressed button
     // unfocused), so focus goes to Page and not to the stand-in that opened it here.
     expect(focus).not.toBe(opener);
     expect((focus as Element).getAttribute("aria-haspopup")).toBe("menu");
@@ -780,9 +768,9 @@ describe("return of focus on Esc, with no act()", () => {
   });
 });
 
-// The real bar with the real menu as its child, as a parent would hold them: Esc goes to the open menu first.
-describe("page menu in the floating bar, in a DOM", () => {
-  it("sends Esc to the menu and not the bar, then to the bar's exit when nothing is open", () => {
+// The real chip with the real menu as its child, as a parent would hold them: Esc goes to the open menu first.
+describe("page menu in the status chip, in a DOM", () => {
+  it("sends Esc to the menu and not the chip, then to the chip's tools when nothing is open", () => {
     class Watch {
       observe() {}
       disconnect() {}
@@ -795,9 +783,12 @@ describe("page menu in the floating bar, in a DOM", () => {
         onClose();
         setOpen(false);
       };
-      const onAction = (action: string) => action === "page" && setOpen((was) => !was);
+      const onAction = (action: string) => {
+        if (action === "page") setOpen((was) => !was);
+        if (action === "tools") onExit();
+      };
       const menuChild = open && createElement(PageMenu, { title: "Atlas", onAction: noop, onDelete: noop, onClose: close });
-      return createElement(FloatingBar, { mode: "page", pageOpen: open, onAction, onDone: noop, onExit }, menuChild);
+      return createElement(StatusChip, { status: "saved", toolsOpen: true, pageOpen: open, onAction }, menuChild);
     }
     const box = document.body.appendChild(document.createElement("div"));
     const root = createRoot(box);
@@ -817,7 +808,7 @@ describe("page menu in the floating bar, in a DOM", () => {
     expect(onExit).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(button("Page"));
 
-    // With focus back on a bar control, Esc still closes the open menu through the bar and never exits.
+    // With focus back on a page tool, Esc still closes the open menu through the chip and never closes the tools.
     open();
     button("Publish").focus();
     esc();
@@ -832,19 +823,20 @@ describe("page menu in the floating bar, in a DOM", () => {
   });
 });
 
-describe("block picker in the floating bar, in a DOM", () => {
-  it("sends Esc to the picker first from a bar control, with focus back on the plus, and runs Done only when nothing is open", () => {
+describe("block picker and the pointer menu, in a DOM", () => {
+  it("sends Esc to the picker first from a menu control, with focus back on the plus, and folds the menu only when nothing is open", () => {
     vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
-    const [onDone, onClose] = [vi.fn(), vi.fn()];
+    const [onFold, onClose] = [vi.fn(), vi.fn()];
     function Host() {
       const [open, setOpen] = useState(false);
       const close = () => {
         onClose();
         setOpen(false);
       };
+      // The parent owns the picker, so the menu's Esc and outside press reach it as one call: the open layer closes first.
       const picker = open && createElement(BlockPicker, { types: TYPES, onPick: noop, onClose: close });
       return createElement("div", null,
-        createElement(FloatingBar, { mode: "block", pickerOpen: open, onAction: (a: string) => a === "picker" && close(), onDone, onExit: noop }),
+        createElement(PointerMenu, { mode: "block", anchor: BOX, onAction: noop, onOutside: () => (open ? close() : onFold()) }),
         createElement(AddBlockLine, { onAdd: () => setOpen((was) => !was), open }, picker));
     }
     const { box, press, button, unmount } = mountTree(() => createElement(Host));
@@ -854,20 +846,20 @@ describe("block picker in the floating bar, in a DOM", () => {
     button("Duplicate").focus();
     press("Escape");
     expect(box.querySelector('[role="dialog"]')).toBeNull();
-    expect(onDone).not.toHaveBeenCalled();
+    expect(onFold).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(button("Add block"));
     button("Duplicate").focus();
     press("Escape");
-    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(onFold).toHaveBeenCalledTimes(1);
     unmount();
     vi.unstubAllGlobals();
   });
 });
 
-describe("settings popover in the floating bar, in a DOM", () => {
-  it("sends Esc to the popover first wherever focus sits, with focus back on Settings, and runs Done only when nothing is open", () => {
+describe("settings popover in the pointer menu, in a DOM", () => {
+  it("sends Esc to the popover first wherever focus sits, with focus back on Settings, and folds the menu only when nothing is open", () => {
     vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
-    const [onDone, onClose] = [vi.fn(), vi.fn()];
+    const [onFold, onClose] = [vi.fn(), vi.fn()];
     function Host() {
       const [open, setOpen] = useState(false);
       const close = () => {
@@ -876,7 +868,7 @@ describe("settings popover in the floating bar, in a DOM", () => {
       };
       const onAction = (action: string) => action === "settings" && setOpen((was) => !was);
       const popover = open && withKids(SettingsPopover, { title: "Video block · Settings", onClose: close }, createElement("input", { type: "text", "aria-label": "Link" }));
-      return createElement(FloatingBar, { mode: "block", settingsOpen: open, onAction, onDone, onExit: noop }, popover);
+      return createElement(PointerMenu, { mode: "block", anchor: BOX, settingsOpen: open, onAction, onOutside: onFold }, popover);
     }
     const { box, press, button, unmount } = mountTree(() => createElement(Host));
     const open = () => {
@@ -889,27 +881,25 @@ describe("settings popover in the floating bar, in a DOM", () => {
     press("Escape");
     expect(box.querySelector('[role="dialog"]')).toBeNull();
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(onDone).not.toHaveBeenCalled();
+    expect(onFold).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(button("Settings"));
 
-    // Focus on a bar control: Esc still closes the popover through the bar, never runs Done, and focus lands on Settings.
+    // Focus on a menu control: Esc still closes the popover through the menu, never folds it, and focus lands on Settings.
     open();
     button("Duplicate").focus();
     press("Escape");
     expect(box.querySelector('[role="dialog"]')).toBeNull();
-    expect(onDone).not.toHaveBeenCalled();
+    expect(onFold).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(button("Settings"));
 
     press("Escape");
-    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(onFold).toHaveBeenCalledTimes(1);
     unmount();
     vi.unstubAllGlobals();
   });
 
-  it("leaves every existing caller as it was: no settingsOpen, no change to the page menu's Esc", () => {
-    expect(bar({ mode: "block" })).not.toMatch(/aria-expanded/);
-    expect(read("components/editor/FloatingBar.tsx")).toMatch(/settingsOpen\?: boolean;/);
-    expect(read("components/editor/FloatingBar.tsx")).toMatch(/settingsOpen = false,/);
+  it("draws no expanded control while no layer is open", () => {
+    expect(elementTools({ mode: "block" })).not.toMatch(/aria-expanded/);
   });
 });
 
@@ -1194,7 +1184,7 @@ describe("settings popover in a DOM", () => {
       const bar = createElement("div", { className: "editor-bar" }, page);
       const item = createElement("button", { type: "button", onClick: () => setLayer("popover") }, "Settings (slug, hidden, order)");
       const popover = withKids(SettingsPopover, { title: "Case study · Settings", onClose: () => (onClose(), setLayer(null)) }, fields);
-      return createElement("div", { className: "editor-bar-wrap" }, bar, layer === "menu" && item, layer === "popover" && popover);
+      return createElement("div", { className: "editor-chip-wrap" }, bar, layer === "menu" && item, layer === "popover" && popover);
     }
     const { box, press, unmount } = mountTree(() => createElement(Host));
     const item = [...box.querySelectorAll("button")].find((b) => b.textContent!.startsWith("Settings"))!;
@@ -1372,7 +1362,7 @@ describe("block frame in a DOM", () => {
       };
       const popover = open && withKids(SettingsPopover, { title: "Image block · Settings", onClose: () => setOpen(false) }, createElement("input", { type: "text", "aria-label": "Link" }));
       return createElement("div", null,
-        createElement(FloatingBar, { mode: "block", settingsOpen: open, onAction: (a: string) => a === "settings" && setOpen((was) => !was), onDone: noop, onExit: noop }, popover),
+        createElement(PointerMenu, { mode: "block", anchor: BOX, settingsOpen: open, onAction: (a: string) => a === "settings" && setOpen((was) => !was), onOutside: noop }, popover),
         createElement("article", null, withKids(BlockFrame, { ...props, selected: on, label: "Image", onDeselect: deselect }, createElement("figure", { className: "block-stand-in" }))));
     }
     const { box: root, press, button, unmount } = mountTree(() => createElement(Host));
@@ -1806,15 +1796,9 @@ describe("editor polish 1, stylesheet", () => {
     expect(rule(".editor-dialog")).toMatch(/margin: auto;/);
   });
 
-  it("hangs the page menu from the left edge FloatingBar measures under Page, and only beside a bar", () => {
-    expect(rule(".editor-bar ~ .editor-menu")).toMatch(/right: auto;\s*left: var\(--menu-left, 0px\);/);
-    expect(read("components/editor/FloatingBar.tsx")).toMatch(/setProperty\("--menu-left"/);
-  });
-
-  it("narrows the bar's margin and its controls' padding under 480px", () => {
+  it("narrows the pill's controls' padding under 480px", () => {
     const phone = plain.match(/@media \(max-width: 479px\) {([\s\S]*?)\n}/)![1];
-    expect(phone).toMatch(/\.editor-bar-wrap\s*{\s*--editor-margin: 8px;/);
-    expect(phone).toMatch(/\.editor-bar \.editor-btn,\s*\.editor-save\s*{\s*padding-inline: 6px;/);
+    expect(phone).toMatch(/\.editor-bar \.editor-btn\s*{\s*padding-inline: 6px;/);
   });
 
   it("trades the plus's colors under the pointer, with an Ink edge", () => {
@@ -1890,7 +1874,7 @@ describe("editor look, stylesheet", () => {
   it("shapes the pill on the bar itself and clips the controls to it, not on the wrap", () => {
     expect(rule(".editor-bar")).toMatch(/overflow: hidden;/);
     expect(rule(".editor-bar")).toMatch(/border-radius: var\(--editor-radius-bar\);/);
-    expect(rule(".editor-bar-wrap")).not.toMatch(/radius|overflow/);
+    for (const wrap of [".editor-pointer", ".editor-chip-wrap"]) expect(rule(wrap)).not.toMatch(/radius|overflow/);
   });
 
   it("curves the end controls on their outer side only", () => {
@@ -1945,7 +1929,7 @@ describe("editor look, stylesheet", () => {
 
   it("shows the filled glyph on the selected preview and the outlined one on the others", () => {
     const filled = (device: "phone" | "tablet" | "desktop") => {
-      const out = bar({ device });
+      const out = pageTools({ device });
       return [...out.matchAll(/aria-label="(\w+) preview"[^>]*><span class="editor-label">(<svg[\s\S]*?<\/svg>)/g)].map(([, name, svg]) => [name, /fill="currentColor"/.test(svg)]);
     };
     expect(filled("tablet")).toEqual([["Phone", false], ["Tablet", true], ["Desktop", false]]);

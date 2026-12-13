@@ -2,17 +2,19 @@ import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
 import { FileField } from "@/components/editor/FileField";
-import { FloatingBar } from "@/components/editor/FloatingBar";
 import { SettingsPopover } from "@/components/editor/SettingsPopover";
 import { fileField, sampleHeader, sampleVideo } from "./fixtures";
 import { expectFocusRing } from "./focus-ring";
+import { Selected } from "./selected";
 
-const onExit = fn();
+// What the pointer menu sends when a press lands outside it. Esc with the popover open must never reach it.
+const onOutside = fn();
 
 type Props = { title: string; fields: ReactNode; onClose: () => void };
 
-// Stands in for the bar's parent: the bar's Settings button opens the popover in its slot, and Esc and the popover's own
-// close shut it. The fields hold their own values here, as the popover keeps none.
+// Stands in for the cms window's wiring: the pointer menu hung under a selected block, and the menu's Settings button opening
+// the popover in its slot. Esc and the popover's own close shut it. The fields hold their own values here, as the popover
+// keeps none.
 function Opened({ title, fields, onClose }: Props) {
   const [open, setOpen] = useState(false);
   const close = () => {
@@ -20,13 +22,13 @@ function Opened({ title, fields, onClose }: Props) {
     setOpen(false);
   };
   return (
-    <FloatingBar mode="block" onAction={(action) => action === "settings" && setOpen((was) => !was)} onDone={fn()} onExit={onExit}>
+    <Selected mode="block" onOutside={onOutside} onAction={(action) => action === "settings" && setOpen((was) => !was)} settingsOpen={open}>
       {open && (
         <SettingsPopover title={title} onClose={close}>
           {fields}
         </SettingsPopover>
       )}
-    </FloatingBar>
+    </Selected>
   );
 }
 
@@ -42,7 +44,7 @@ type Story = StoryObj<typeof meta>;
 
 type PlayContext = Parameters<NonNullable<Story["play"]>>[0];
 
-// Reached as a person does: Tab to the bar's first control, Settings, and Enter.
+// Reached as a person does: Tab to the menu's first control, Settings, and Enter.
 async function open({ canvas, userEvent }: PlayContext) {
   await userEvent.tab();
   await expect(canvas.getByRole("button", { name: "Settings" })).toHaveFocus();
@@ -59,11 +61,11 @@ const vimeo = (
       <input type="checkbox" defaultChecked />
       Loop quietly (plays on scroll in)
     </label>
-    <p>Only fields you can&apos;t click on the page live here. Opened from the block&apos;s own bar, closes on Esc.</p>
+    <p>Only fields you can&apos;t click on the page live here. Opened from the block&apos;s own menu, closes on Esc.</p>
   </>
 );
 
-// The popover opens under the bar with its title, and focus lands on its first field.
+// The popover opens under the menu with its title, and focus lands on its first field.
 export const VideoSettings: Story = {
   args: { title: "Video block · Settings", fields: vimeo },
   play: async (context) => {
@@ -73,7 +75,7 @@ export const VideoSettings: Story = {
     await expect(popover).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: "Vimeo link" })).toHaveFocus();
     await expect(canvas.getByRole("checkbox", { name: "Loop quietly (plays on scroll in)" })).toBeChecked();
-    // Hung under the bar, inside the viewport, and every field is a 44px control.
+    // Hung under the menu, inside the viewport, and every field is a 44px control.
     await expect(popover.getBoundingClientRect().top).toBeGreaterThanOrEqual(canvasElement.querySelector(".editor-bar")!.getBoundingClientRect().bottom);
     await expect(popover.getBoundingClientRect().left).toBeGreaterThanOrEqual(0);
     await expect(popover.getBoundingClientRect().right).toBeLessThanOrEqual(document.documentElement.clientWidth);
@@ -151,7 +153,7 @@ export const Focus: Story = {
   },
 };
 
-// Tab moves on through the fields. Esc closes the popover only, focus goes back to Settings, and the bar never sees the key.
+// Tab moves on through the fields. Esc closes the popover only, focus goes back to Settings, and the menu never folds.
 export const EscapeClosesPopover: Story = {
   args: { title: "Video block · Settings", fields: vimeo },
   play: async (context) => {
@@ -163,7 +165,8 @@ export const EscapeClosesPopover: Story = {
     await expect(canvas.queryByRole("dialog")).toBeNull();
     await expect(canvas.getByRole("button", { name: "Settings" })).toHaveFocus();
     await expect(args.onClose).toHaveBeenCalledTimes(1);
-    await expect(onExit).not.toHaveBeenCalled();
+    await expect(onOutside).not.toHaveBeenCalled();
+    await expect(canvas.getByRole("group", { name: "Block tools" })).toBeVisible();
   },
 };
 

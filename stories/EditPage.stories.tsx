@@ -1,8 +1,8 @@
-import { Fragment, useRef, useState, type ReactNode } from "react";
+import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, waitFor } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 import { BeforeAfter } from "@/components/blocks/BeforeAfter";
 import { CaseStudyHeader } from "@/components/blocks/CaseStudyHeader";
 import { Divider } from "@/components/blocks/Divider";
@@ -17,11 +17,12 @@ import { Video } from "@/components/blocks/Video";
 import { AddBlockLine } from "@/components/editor/AddBlockLine";
 import { BlockFrame, blockLabel, type Columns } from "@/components/editor/BlockFrame";
 import { BlockPicker } from "@/components/editor/BlockPicker";
-import { FloatingBar, type BarAction, type SaveStatus } from "@/components/editor/FloatingBar";
 import type { ImageSize } from "@/lib/content/layout";
 import { PageMenu } from "@/components/editor/PageMenu";
+import { PointerMenu, StatusChip, type Box } from "@/components/editor/PointerMenu";
 import { SettingsPopover } from "@/components/editor/SettingsPopover";
 import { onEscape } from "@/components/editor/keys";
+import type { BarAction, SaveStatus } from "@/components/editor/types";
 import { renderRichText } from "@/lib/puck/rich-text";
 import {
   blockTypes,
@@ -111,8 +112,9 @@ const fieldsFor = (type: string) =>
 
 type Props = { stressed?: boolean; start?: Start; kit?: boolean };
 
-// The CaseStudy fixture with the kit over it, and the state a page would keep: what is selected, which layer is open, the columns
-// each block was set to and the save status. Selecting a block changes the bar's mode, and any change says "Unpublished changes".
+// The CaseStudy fixture with the kit over it, as /edit wires it, and the state a page would keep: what is selected, which layer
+// is open, the columns each block was set to and the save status. The pointer menu hangs under the selected block (image tools
+// for an image, block tools for the rest) and the status chip holds the page tools. Any change says "Unpublished changes".
 // With `kit` off it is the same article with nothing mounted, which the layout check measures against.
 function EditPage({ stressed = false, start = null, kit = true }: Props) {
   const [items, setItems] = useState(firstItems);
@@ -120,9 +122,35 @@ function EditPage({ stressed = false, start = null, kit = true }: Props) {
     start === "first" ? 1 : start === "image" ? 3 : start === "header" ? "header" : null,
   );
   const [layer, setLayer] = useState<Layer>(null);
+  const [tools, setTools] = useState(false);
   const [status, setStatus] = useState<SaveStatus>("saved");
   const [publishing, setPublishing] = useState(false);
   const next = useRef(100);
+  const stage = useRef<HTMLDivElement>(null);
+  const [anchor, setAnchor] = useState<Box | null>(null);
+  // In the editor the canvas is an iframe, so the kit never hears a press inside it. Here the canvas shares the document, so a
+  // press inside it is marked for the tick it lasts, and the menu's outside press skips it.
+  const inCanvas = useRef(false);
+
+  // The stand-in measures the selected block's frame in the top window, and again as the page scrolls or the frame changes size.
+  useLayoutEffect(() => {
+    const frame = selected === null ? null : stage.current?.querySelector<HTMLElement>(".editor-frame");
+    if (!frame) return;
+    const read = () => {
+      const { top, left, width, height } = frame.getBoundingClientRect();
+      setAnchor({ top, left, width, height });
+    };
+    read();
+    const watch = new ResizeObserver(read);
+    watch.observe(frame);
+    window.addEventListener("scroll", read, true);
+    window.addEventListener("resize", read);
+    return () => {
+      watch.disconnect();
+      window.removeEventListener("scroll", read, true);
+      window.removeEventListener("resize", read);
+    };
+  }, [selected, items]);
 
   const at = items.findIndex((item) => item.id === selected);
   const chosen = items[at];
@@ -150,10 +178,17 @@ function EditPage({ stressed = false, start = null, kit = true }: Props) {
     select(id);
   };
   const toggle = (name: "page" | "settings") => setLayer((now) => (now === name ? null : name));
-  const act = (action: BarAction) => {
-    if (action === "page" || action === "settings") toggle(action);
-    else if (action === "picker") setLayer(null);
+  // The pointer menu: Settings opens its popover, and the moves reorder the page.
+  const menuAct = (action: BarAction) => {
+    if (action === "settings") toggle(action);
     else if (action === "up" || action === "down") move(action);
+  };
+  // The status chip: a press opens or closes the page tools (and the page menu with them), Page opens the menu above them.
+  const chipAct = (action: BarAction | "tools") => {
+    if (action === "tools") {
+      setTools((was) => !was);
+      setLayer((now) => (now === "page" ? null : now));
+    } else if (action === "page") toggle(action);
     else if (action === "publish") {
       setPublishing(true);
       setTimeout(() => {
@@ -161,6 +196,13 @@ function EditPage({ stressed = false, start = null, kit = true }: Props) {
         setStatus("live");
       }, 600);
     }
+  };
+  // Esc from the menu with no popover open, or a press outside it: the open layer closes first, and only with none open does
+  // the block deselect. A press inside the canvas is not one (see inCanvas).
+  const fold = () => {
+    if (inCanvas.current) return;
+    if (layer) setLayer(null);
+    else select(null);
   };
 
   const title = stressed ? stress.title : sampleHeader.title;
@@ -218,33 +260,41 @@ function EditPage({ stressed = false, start = null, kit = true }: Props) {
   );
 
   // The page's edit root: the kit holds no layer state and there is no global key listener, so this element routes Esc from any
-  // canvas stop (a "+", another block's frame, a control inside a block) to the open layer, as the bar does from its controls.
-  // A key that a layer, the bar or a frame already used has stopped before it gets here.
+  // canvas stop (a "+", another block's frame, a control inside a block) to the open layer, as the menu does from its controls.
+  // A key that a layer, the menu or a frame already used has stopped before it gets here.
   return (
-    <div onKeyDown={(event) => layer && onEscape(() => setLayer(null))(event)}>
+    <div ref={stage} onKeyDown={(event) => layer && onEscape(() => setLayer(null))(event)}>
       {kit && (
-        <FloatingBar
-          mode={chosen?.type === "Image" ? "image" : selected === null ? "page" : "block"}
-          status={status}
-          publishing={publishing}
-          canMoveUp={at > 0}
-          canMoveDown={at >= 0 && at < items.length - 1}
-          pageOpen={layer === "page"}
-          settingsOpen={layer === "settings"}
-          pickerOpen={picking !== undefined}
-          onAction={act}
-          onDone={() => select(null)}
-          onExit={fn()}
-        >
-          {layer === "page" && <PageMenu title={title} onAction={() => setLayer(null)} onDelete={() => setLayer(null)} onClose={() => setLayer(null)} />}
-          {layer === "settings" && named && (
-            <SettingsPopover title={`${named} block · Settings`} onClose={() => setLayer(null)}>
-              {fieldsFor(named)}
-            </SettingsPopover>
-          )}
-        </FloatingBar>
+        <>
+          <PointerMenu
+            mode={chosen?.type === "Image" ? "image" : "block"}
+            anchor={selected === null ? null : anchor}
+            canMoveUp={at > 0}
+            canMoveDown={at >= 0 && at < items.length - 1}
+            settingsOpen={layer === "settings"}
+            onAction={menuAct}
+            onOutside={fold}
+          >
+            {layer === "settings" && named && (
+              <SettingsPopover title={`${named} block · Settings`} onClose={() => setLayer(null)}>
+                {fieldsFor(named)}
+              </SettingsPopover>
+            )}
+          </PointerMenu>
+          <StatusChip status={status} publishing={publishing} toolsOpen={tools} pageOpen={layer === "page"} onAction={chipAct}>
+            {layer === "page" && <PageMenu title={title} onAction={() => setLayer(null)} onDelete={() => setLayer(null)} onClose={() => setLayer(null)} />}
+          </StatusChip>
+        </>
       )}
-      <main className="seam case-study">
+      <main
+        className="seam case-study"
+        onPointerDownCapture={() => {
+          inCanvas.current = true;
+          setTimeout(() => {
+            inCanvas.current = false;
+          });
+        }}
+      >
         <article>
           {kit ? headerFrame(header, picker("header", -1)) : header}
           {items.map((item, index) => (kit ? frame(item, picker(item.id, index)) : <Fragment key={item.id}>{item.node}</Fragment>))}
@@ -268,18 +318,20 @@ type PlayContext = Parameters<NonNullable<Story["play"]>>[0];
 const WIDE = () => window.innerWidth >= 768;
 const firstImage = (canvasElement: HTMLElement) => canvasElement.querySelector<HTMLElement>(".block-image")!;
 
-// The walk starts here: the page as a visitor sees it, with the bar over it in page mode and nothing selected.
+// The walk starts here: the page as a visitor sees it, with the status chip over it and nothing selected, so no menu is hung.
 export const WholePage: Story = {
   play: async ({ canvas, canvasElement }) => {
     await loadAllImages(canvasElement);
-    await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Saved · draft" })).toBeVisible();
     await expect(canvasElement.querySelector(".editor-frame")).toBeNull();
-    await expect(canvasElement.querySelectorAll(".editor-bar")).toHaveLength(1);
+    await expect(canvasElement.querySelectorAll(".editor-chip")).toHaveLength(1);
+    await expect(canvasElement.querySelector(".editor-pointer")).toBeNull();
   },
 };
 
-// The core task, pressed through: the first captioned image made wider by its right corner point, then Done. The image tools hold
-// no Inline, Wide or Full. Under 768 a block is full width and has no points, so only from 768 up does the bar say "Unpublished changes".
+// The core task, pressed through: the first captioned image made wider by its right corner point, then deselected with Esc. The
+// image tools hold no Inline, Wide or Full. Under 768 a block is full width and has no points, so only from 768 up does the chip
+// say "Unpublished changes".
 export const FirstPictureWider: Story = {
   play: async ({ canvas, canvasElement, userEvent }) => {
     await loadAllImages(canvasElement);
@@ -292,9 +344,10 @@ export const FirstPictureWider: Story = {
       await userEvent.keyboard("{ArrowRight}");
       await waitFor(() => expect(firstImage(canvasElement).getBoundingClientRect().width).toBeGreaterThan(before + 1));
     }
-    await userEvent.click(canvas.getByRole("button", { name: "Done" }));
-    await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
-    if (WIDE()) await expect(canvas.getByText("Unpublished changes")).toBeVisible();
+    canvasElement.querySelectorAll<HTMLElement>(".editor-pick")[3].focus();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvas.queryByRole("group", { name: "Image tools" })).toBeNull());
+    if (WIDE()) await expect(canvas.getByRole("button", { name: "Unpublished changes" })).toBeVisible();
   },
 };
 
@@ -312,14 +365,14 @@ const imageNames = [
 ];
 const firstImageName = imageNames[0];
 
-// The core task by keyboard alone: Tab to the first captioned image, Enter selects it (the bar reads Image tools), Move down from
-// the bar (the image tools hold no size control), Done. Esc on the frame deselects and gives focus back to the frame.
+// The core task by keyboard alone: Tab to the first captioned image, Enter selects it (the menu reads Image tools), Move down from
+// the menu (the image tools hold no size control), Esc to deselect. Esc on the frame deselects and gives focus back to the frame.
 export const KeyboardOnly: Story = {
   play: async ({ canvas, canvasElement, userEvent }: PlayContext) => {
     await loadAllImages(canvasElement);
-    // Tab follows the page: from the bar's last control, the header's frame, the "+" under it, the next block's frame, its "+",
-    // then a block's frame ahead of the link inside it.
-    canvas.getByRole("button", { name: "Publish" }).focus();
+    // Tab follows the page: from the chip, the last of the chrome, the header's frame, the "+" under it, the next block's frame,
+    // its "+", then a block's frame ahead of the link inside it.
+    canvasElement.querySelector<HTMLElement>(".editor-chip .editor-btn")!.focus();
     const stops: string[] = [];
     for (let step = 0; step < 6; step++) {
       await userEvent.tab();
@@ -332,16 +385,15 @@ export const KeyboardOnly: Story = {
     await expect(canvas.getByRole("group", { name: "Image tools" })).toBeVisible();
     await waitFor(() => expect(canvas.getByText(`${firstImageName} selected`)).toBeInTheDocument());
     await userEvent.keyboard("{Escape}");
-    await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
+    await waitFor(() => expect(canvas.queryByRole("group", { name: "Image tools" })).toBeNull());
     await expect(document.activeElement).toBe(canvasElement.querySelectorAll(".editor-pick")[3]);
     await userEvent.keyboard(" ");
     await expect(canvas.getByRole("group", { name: "Image tools" })).toBeVisible();
     await tabTo(userEvent, called("Move down"), true);
     await userEvent.keyboard("{Enter}");
-    await tabTo(userEvent, called("Done"));
-    await userEvent.keyboard("{Enter}");
-    await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
-    await expect(canvas.getByText("Unpublished changes")).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvas.queryByRole("group", { name: "Image tools" })).toBeNull());
+    await expect(canvas.getByRole("button", { name: "Unpublished changes" })).toBeVisible();
   },
 };
 
@@ -376,15 +428,15 @@ export const SettingsEscCanvas: Story = {
   },
 };
 
-// With the picker open and focus on a bar control, Esc closes the picker, not Done: the block stays selected and focus is
+// With the picker open and focus on a menu control, Esc closes the picker, not the menu: the block stays selected and focus is
 // back on the "+". A press on the picker's own padding keeps focus inside it, and Esc from there closes it too.
-export const PickerEscFromBar: Story = {
+export const PickerEscFromMenu: Story = {
   args: { start: "first" },
   play: async ({ canvas, userEvent }: PlayContext) => {
     const add = canvas.getAllByRole("button", { name: "Add block" })[1];
     await userEvent.click(add);
     await expect(canvas.getByRole("dialog", { name: "Add block" })).toBeVisible();
-    canvas.getByRole("button", { name: "Done" }).focus();
+    canvas.getByRole("button", { name: "Duplicate" }).focus();
     await userEvent.keyboard("{Escape}");
     await expect(canvas.queryByRole("dialog")).toBeNull();
     await expect(canvas.getByRole("group", { name: "Block tools" })).toBeVisible();
@@ -426,36 +478,38 @@ export const HeaderSettings: Story = {
   },
 };
 
-// Esc with focus on a bar control closes the popover first and returns focus to Settings; the block stays selected.
-// A second Esc runs Done.
+// Esc with focus on a menu control closes the popover first and returns focus to Settings; the block stays selected.
+// A second Esc folds the menu.
 export const SettingsEsc: Story = {
   args: { start: "header" },
   play: async ({ canvas, userEvent }: PlayContext) => {
     const settings = canvas.getByRole("button", { name: "Settings" });
     await userEvent.click(settings);
     await expect(canvas.getByRole("dialog")).toBeVisible();
-    canvas.getByRole("button", { name: "Done" }).focus();
+    canvas.getByRole("button", { name: "Duplicate" }).focus();
     await userEvent.keyboard("{Escape}");
     await expect(canvas.queryByRole("dialog")).toBeNull();
     await expect(settings).toHaveFocus();
     await expect(canvas.getByRole("group", { name: "Block tools" })).toBeVisible();
     await userEvent.keyboard("{Escape}");
-    await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
+    await waitFor(() => expect(canvas.queryByRole("group", { name: "Block tools" })).toBeNull());
   },
 };
 
-// Selecting a block changes the one bar in place.
+// Selecting a block hangs the one menu under it, and the chip stays where it was.
 export const BlockSelected: Story = {
   args: { start: "image" },
   play: async ({ canvas, canvasElement }) => {
     await loadAllImages(canvasElement);
     await expect(canvas.getByRole("group", { name: "Image tools" })).toBeVisible();
     await expect(canvasElement.querySelectorAll(".editor-bar")).toHaveLength(1);
+    await expect(canvasElement.querySelectorAll(".editor-pointer")).toHaveLength(1);
+    await expect(canvasElement.querySelectorAll(".editor-chip")).toHaveLength(1);
     await expect(canvasElement.querySelectorAll(".editor-frame")).toHaveLength(1);
   },
 };
 
-// The first block cannot move up: the bar's Move up reads disabled and does nothing.
+// The first block cannot move up: the menu's Move up reads disabled and does nothing.
 export const Disabled: Story = {
   args: { start: "first" },
   play: async ({ canvas, userEvent }) => {
@@ -577,8 +631,10 @@ export const AddABlock: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(canvas.queryByRole("dialog")).toBeNull();
     await expect(canvas.getByRole("group", { name: "Block tools" })).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Done" }));
-    await expect(canvas.getByText("Unpublished changes")).toBeVisible();
+    canvas.getByRole("button", { name: "Duplicate" }).focus();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvas.queryByRole("group", { name: "Block tools" })).toBeNull());
+    await expect(canvas.getByRole("button", { name: "Unpublished changes" })).toBeVisible();
   },
 };
 

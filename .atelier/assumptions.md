@@ -1,93 +1,71 @@
 # Assumptions
 
 ## A1
-- Choice: The image size controls are removed from `ElementTools`, which FloatingBar and PointerMenu share, so the old bar's image mode loses Inline, Wide and Full too. The `size` prop on both is still accepted and ignored.
-- Why: the SPEC says the image tools hold no size control, and `ElementTools` is the one place both draw them. Dropping the prop would break `lib/puck/chrome.tsx` and `lib/edit/bar-state.ts`, which are the cms lane's.
-- Kind: unspecified
-- Where: components/editor/FloatingBar.tsx
+- Choice: New story helper `stories/selected.tsx` (`Selected`): a selected block 120px down and the pointer menu hung under it, measured in the top window as the cms wiring does. Used by the SettingsPopover and EditorLook stories as the host the bar used to be.
+- Why: two stories needed the same stand-in, and the pointer menu needs an anchor box a bare story does not have.
+- Kind: invented-component
+- Where: stories/selected.tsx
 - Verdict:
 
 ## A2
-- Choice: The hover outline moves from the `.editor-block` wrapper to the block root (`.editor-block[data-edit-hover] > .editor-pick + *`), done in CSS with two rules. The cms keeps setting `data-edit-hover` on the wrapper, so `lib/puck/chrome.tsx` is unchanged. BlockFrame is unchanged.
-- Why: the frame measures `children[1]` of the wrapper, the block root, so the outline drawn on that element is the same box by construction.
+- Choice: `Pill`'s `margin` prop is now required, and its fallback (read the margin from the wrapper's `left`) is gone.
+- Why: the fallback read the old bar wrapper's `left`, which no longer exists, and both callers (pointer menu, page tools) already pass a margin.
 - Kind: unspecified
-- Where: app/globals.css (hover rules next to the pointer dot block)
+- Where: components/editor/tools.tsx
 - Verdict:
 
 ## A3
-- Choice: A placed Metrics uses `repeat(auto-fit, minmax(min(100%, 3.2 x --type-index), 1fr))` from 768px, so its cells keep room for a figure and wrap onto more rows. Unplaced Metrics, and placed under 768px, keep 2 then 4 a row.
-- Why: the existing 4-up rule keys on the viewport, so a narrowed block would squeeze figures or break them mid-word. 3.2 type sizes fits "12,400+" (the longest value) at 1280.
+- Choice: `pageButton` in keys.ts looks only inside `.editor-chip-wrap` now, not `.editor-bar-wrap`.
+- Why: the old wrapper class has no element and no CSS after the delete, so the selector half was dead.
 - Kind: unspecified
-- Where: app/globals.css (Metrics)
+- Where: components/editor/keys.ts
 - Verdict:
 
 ## A4
-- Choice: Before/After got no new CSS and keeps its two label columns, which wrap their words. (Revised: the Gallery part of this entry is superseded by A10, per criterion 4a.)
-- Why: criterion 4 says "where its own rules already say so", and the SPEC asked for no new before/after rule.
+- Choice: Removed `.editor-bar ~ .editor-menu` (and its `--menu-left`) from the CSS as bar-only. It also matched the page menu inside the chip wrap, but there the menu is `position: static` (`.editor-chip-wrap > .editor-layer`), so `left` never applied.
+- Why: SPEC criterion 5 removes what only the old bar used; this rule did nothing for the chip.
 - Kind: unspecified
 - Where: app/globals.css
 - Verdict:
 
 ## A5
-- Choice: New props, each `placement?: Placement` beside the existing props: SectionHeading, Quote, Metrics, Gallery, BeforeAfter. New story file `stories/Placement.stories.tsx` (title Blocks/Placed) with a `Scene` helper, no new component.
-- Why: G1 exception names new props and exports for the log. Quote's Props type takes it inline, the other three take `BlockProps<...> & { placement?: Placement }` because BlockProps is the cms's.
+- Choice: Also removed `.editor-save` (all three rules) and the `--editor-margin` / `.editor-bar-wrap` rules. Kept `.editor-bar`, `.editor-scroll`, `.editor-track`, `.editor-more`, `.editor-pinned`: the pill still uses all of them.
+- Why: `.editor-save` was drawn only by the bar's page-mode end; the chip's page tools carry no status text.
 - Kind: unspecified
-- Where: components/blocks/*.tsx, stories/Placement.stories.tsx
+- Where: app/globals.css
 - Verdict:
 
 ## A6
-- Choice: Existing stories and tests that pressed Inline, Wide or Full were rewritten: EditPage `FirstPictureFull` is now `FirstPictureWider` (right point by keyboard, from 768) and `KeyboardOnly` uses Move down; CanvasGrid and PointerDot hover stories read the outline on the block root; editor-kit, pointer-menu and pointer-dot tests follow.
-- Why: those controls are gone and the outline moved. Tests under tests/site are the site lane's.
+- Choice: Story `PageMenu/OpenFromBar` renamed `OpenFromChip`, and `EditPage/PickerEscFromBar` renamed `PickerEscFromMenu`.
+- Why: the names said "bar"; the plays now open from the chip and press Esc from a menu control. Story ids change, so a render plan or play list that names the old ids needs the new ones.
 - Kind: unspecified
-- Where: stories/EditPage.stories.tsx, stories/CanvasGrid.stories.tsx, stories/PointerDot.stories.tsx, stories/FloatingBar.stories.tsx, stories/PointerMenu.stories.tsx, tests/site/*
+- Where: stories/PageMenu.stories.tsx, stories/EditPage.stories.tsx
 - Verdict:
 
 ## A7
-- Choice: Noticed, not done: `e2e/gate/resize.e2e.ts` (lines 80 to 89) still presses the Inline, Wide and Full buttons and will fail. It goes in the PR body under "For the cms window". (Revise pass 2: the dead preset plumbing in `stories/EditPage.stories.tsx`, `PRESETS`, the `inline/wide/full` branch in `act` and `matching`, is removed, and the bar no longer gets a `size` from the story.)
-- Why: e2e is the cms lane.
+- Choice: In the rehosted EditPage story, the pointer menu and the status chip come before `<main>` in the DOM, and a press inside `<main>` is marked (`inCanvas`) so the menu's outside-press fold skips it.
+- Why: in /edit the canvas is an iframe the kit never hears; here it shares the document, so without the mark a press on a handle or the "+" would fold the menu. Chrome before main keeps the old Tab order the keyboard play relies on.
 - Kind: unspecified
-- Where: e2e/gate/resize.e2e.ts, stories/EditPage.stories.tsx
+- Where: stories/EditPage.stories.tsx
 - Verdict:
 
 ## A8
-- Choice: A story at 375px shows a placed block at the full width, so `narrowed-gallery` at `sm` is pixel-identical to `default-gallery` (the harness warns). Left as is.
-- Why: criterion 2 says every block stacks under 768px.
+- Choice: The old Done button has no equivalent, so plays that pressed Done now press Esc (from the block's frame, or from a menu control with no layer open), which deselects. Plays that read "Page tools" visible at rest now read the chip (`Saved · draft`, `Unpublished changes`) and, when the tools matter, open them from the chip first.
+- Why: the pointer menu has no Done and the page tools open from the chip, as /edit does.
 - Kind: unspecified
-- Where: .atelier/renders/resize-every-block-site/
+- Where: stories/EditPage.stories.tsx, stories/PageMenu.stories.tsx
 - Verdict:
 
 ## A9
-- Choice: No motion baseline: the SPEC says no motion. The hover outline of a placed block is covered by the existing CanvasGrid HoverInAPair story, not a new one.
-- Why: nothing moves; the real frame and drop zone are in that story.
+- Choice: Tests: deleted the bar-only checks (the save-status span `editor-save`, Done pinned, mode announce, bar Esc source regexes, the page menu's `--menu-left`, the bar wrapper's fixed top). Re-aimed the shared ones at the chip's page tools and the pointer menu. Added one check that no file under components, stories or tests/site names the old bar (built from two halves so the test file does not name it) and that tools.tsx exports the eight shared pieces PointerMenu imports.
+- Why: SPEC criterion 3 and the Proof line.
 - Kind: unspecified
-- Where: stories/CanvasGrid.stories.tsx
+- Where: tests/site/editor-kit.test.ts, tests/site/file-field.test.ts
 - Verdict:
 
 ## A10
-- Choice: A placed Gallery's images per row come from the component, not the stylesheet: `Gallery` writes `data-per-row` = max(1, min(its image count, 4, floor(span / 2))), only when placed. The stylesheet (from 768px) reads that attribute for the columns and for which images lose a side's padding, over the viewport-keyed `.gallery-3` and `.gallery-4` rules (lifted by a `.case-study` prefix, so the unplaced rules are untouched). Spans the SPEC does not list follow the same half-the-span rule: 5 gives 2, 7 gives 3, 9 to 11 give 4. Those, and a gallery with a count that does not divide its row, get cells of equal tracks, so only the spans 12, 8, 6, 4 have every image exactly 2 or more columns on seams.
-- Why: the count cap needs the image count and CSS cannot take a minimum of two numbers inside `repeat()`; the span is the placement the component already holds. A new data attribute on one block, no new component.
+- Choice: Noticed, not done: `docs/atelier-status.md` and older SPECs under `docs/specs/` still name the old bar. Not edited; the status file is updated at wrap.
+- Why: SPEC scopes docs/atelier-status.md to wrap and leaves older specs as history.
 - Kind: unspecified
-- Where: components/blocks/Gallery.tsx, app/globals.css (Gallery), tests/site/blocks.test.ts
-- Verdict:
-
-## A11
-- Choice: Touching text blocks (4b) are detected in CSS alone, by attributes: a placed block B at start k touches placed block A just before it in the DOM when A's start plus A's span equals k. Selectors cannot add, so the stylesheet lists, for each k from 2 to 12, every (start, span) pair that ends at k - 1 (66 pairs), and sets `--touch-right: var(--block-gap)` on A (`A:has(+ B)`) only. (Revise pass 3, Bernardo's ruling: the old `--touch-left` half on B is gone.) One rule then pads the text blocks (`.rich-text`, `.section-heading`, `.quote`, `.metrics`, or on the editor canvas the wrapper that holds one: `:has(> .editor-block > text block)`) with `padding-right: var(--touch-right, 0)`, a full block gap, on the placed element itself (the block root live, the drop zone's wrapper in the editor; the frame hugs the padded box either way). Only direct children of the article or the drop zone are padded. B gets nothing, text or not.
-- Limits: it sees only the block right before or after in the DOM, so a block that touches a neighbour that is not its DOM sibling (a tall left block with two stacked blocks beside it, the second of which is not the next sibling) gets no padding on that side; a neighbour in a different row of the grid but ending in the same column does count when it is the adjacent sibling and the next one starts at the following column, which only happens in the same row because auto-placement keeps a later column in the row. It needs `:has()`, supported in every browser the site targets. Spans past 12 or starts that do not match a pair are ignored. A block whose neighbour has a gap column between gets nothing.
-- Why: no third attribute on the blocks (the editor wrapper is the cms's, `lib/puck/frames.tsx`), and no JS.
-- Kind: unspecified
-- Where: app/globals.css (after the placement rules)
-- Verdict:
-
-## A12
-- Choice: The direction's placed-block motif (docs/direction.md, "The placed block") now names all eight blocks and carries the placed gallery's images per row (4a) and the padding between touching text blocks (4b), as the SPEC's scope permits.
-- Why: the Critic noted the line named only text, image and video.
-- Kind: unspecified
-- Where: docs/direction.md
-- Verdict:
-
-## A13
-- Choice: The touching-text and flush-gallery checks are in the plays of the existing `QuoteBeside` and `GalleryBeside` stories (the same scene: a Text block at 1 to 6 and the block at 7 to 12 touching it), so they have no render target of their own. Placed gallery shots are `placed-beside-gallery` (span 6, 3 a row) and `narrowed-gallery` (span 4, 2 a row); the touching text pair is `placed-beside-quote`.
-- Why: a separate story would draw the identical picture.
-- Kind: unspecified
-- Where: stories/Placement.stories.tsx, .atelier/render-plan.json
+- Where: docs/atelier-status.md, docs/specs/*.md
 - Verdict:
