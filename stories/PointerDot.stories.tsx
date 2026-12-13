@@ -2,17 +2,17 @@ import { useEffect, useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 import { CaseStudyHeader } from "@/components/blocks/CaseStudyHeader";
-import { Quote } from "@/components/blocks/Quote";
+import { SectionHeading } from "@/components/blocks/SectionHeading";
 import { PointerDot, pointFromEvent, type Point } from "@/components/editor/PointerDot";
 import { renderRichText } from "@/lib/puck/rich-text";
 import { caseStudyFrame } from "./frame";
-import { sampleHeader, sampleQuote } from "./fixtures";
+import { sampleHeader, sampleSectionHeading } from "./fixtures";
 
 const { title, client, role, year, summary, cover } = sampleHeader;
 
-// The canvas the cms marks with data-edit-canvas: the header and a quote, each in the editor's block wrapper. `over` puts
-// the edit outline on the quote or on the headline, with the dot on it; `follow` makes the dot ride the real pointer.
-function Scene({ point, over, follow, field }: { point: Point | null; over?: "quote" | "headline"; follow?: boolean; field?: boolean }) {
+// The canvas the cms marks with data-edit-canvas: the header and a section heading, each in the editor's block wrapper. `over`
+// puts the edit outline on the heading or on the headline, with the dot on it; `follow` makes the dot ride the real pointer.
+function Scene({ point, over, follow, field }: { point: Point | null; over?: "heading" | "headline"; follow?: boolean; field?: boolean }) {
   const [at, setAt] = useState(point);
   const scene = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -40,9 +40,9 @@ function Scene({ point, over, follow, field }: { point: Point | null; over?: "qu
       <div className="editor-block">
         <CaseStudyHeader title={title} client={client} role={role} year={year} summary={renderRichText(summary)} cover={cover} />
       </div>
-      <div className="editor-block" data-edit-hover={over === "quote" ? "" : undefined}>
-        <button type="button" className="editor-pick" aria-label="Quote" tabIndex={-1} />
-        <Quote {...sampleQuote} />
+      <div className="editor-block" data-edit-hover={over === "heading" ? "" : undefined}>
+        <button type="button" className="editor-pick" aria-label="Section heading" tabIndex={-1} />
+        <SectionHeading {...sampleSectionHeading} />
       </div>
       {field && <p contentEditable suppressContentEditableWarning tabIndex={0} aria-label="Open field" style={{ marginInline: "var(--col)" }}>Text being typed</p>}
       <PointerDot point={at} />
@@ -90,12 +90,12 @@ export const Default: Story = {
 
 // What a click would grab wears a dashed 1px Ink outline.
 export const Hover: Story = {
-  render: (args) => <Scene point={args.point} over="quote" />,
+  render: (args) => <Scene point={args.point} over="heading" />,
   play: async ({ canvasElement }) => {
-    // The outline is on the quote's own box, the one the frame draws around, and the wrapper that spans the grid has none.
+    // The outline is on the heading's own box, the one the frame draws around, and the wrapper that spans the grid has none.
     const wrapper = canvasElement.querySelector("[data-edit-hover]")!;
     await expect(getComputedStyle(wrapper).outlineStyle).toBe("none");
-    const style = getComputedStyle(wrapper.querySelector(".quote")!);
+    const style = getComputedStyle(wrapper.querySelector(".section-heading")!);
     await expect([style.outlineStyle, style.outlineWidth]).toEqual(["dashed", "1px"]);
     await expect(style.outlineOffset).toBe("4px");
   },

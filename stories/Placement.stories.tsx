@@ -2,17 +2,14 @@ import { Fragment, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 import { BeforeAfter } from "@/components/blocks/BeforeAfter";
-import { Gallery } from "@/components/blocks/Gallery";
-import { Metrics } from "@/components/blocks/Metrics";
-import { Quote } from "@/components/blocks/Quote";
 import { RichText } from "@/components/blocks/RichText";
 import { SectionHeading } from "@/components/blocks/SectionHeading";
 import type { Placement } from "@/lib/content/layout";
-import { fullDoc, manyImages, manyMetrics, sampleBeforeAfter, sampleGallery, sampleMetrics, sampleQuote, sampleSectionHeading, stress, stressLabels } from "./fixtures";
+import { fullDoc, sampleBeforeAfter, sampleSectionHeading, stress, stressLabels } from "./fixtures";
 import { caseStudyFrame } from "./frame";
 import { loadAllImages } from "./measure";
 
-// The five content blocks that take a placement (docs/specs/resize-every-block-site.md), on the article's 12 columns as the public
+// The content blocks that take a placement (docs/specs/resize-every-block-site.md), on the article's 12 columns as the public
 // page lays them out. Text sits on the left half as the neighbour; the block under test sits where `at` puts it.
 
 const WIDE = () => window.innerWidth >= 768;
@@ -22,19 +19,13 @@ const NARROW: Placement = { start: 5, span: 4 };
 
 const neighbour = <RichText key="text" doc={fullDoc} placement={NEIGHBOUR} />;
 
-type Kind = "heading" | "quote" | "metrics" | "gallery" | "beforeAfter";
+type Kind = "heading" | "beforeAfter";
 type Args = { kind: Kind; at?: Placement; stressed?: boolean; withNeighbour?: boolean };
 
 const block = ({ kind, at, stressed }: Args): ReactNode => {
   switch (kind) {
     case "heading":
       return <SectionHeading {...sampleSectionHeading} title={stressed ? stress.title : sampleSectionHeading.title} placement={at} />;
-    case "quote":
-      return <Quote {...sampleQuote} text={stressed ? stress.quote : sampleQuote.text} placement={at} />;
-    case "metrics":
-      return <Metrics {...sampleMetrics} items={stressed ? manyMetrics.slice(0, 4) : sampleMetrics.items} placement={at} />;
-    case "gallery":
-      return <Gallery {...sampleGallery} columns={4} images={manyImages.slice(0, 8)} placement={at} />;
     case "beforeAfter":
       return <BeforeAfter {...sampleBeforeAfter} labels={stressed ? stressLabels : sampleBeforeAfter.labels} placement={at} />;
   }
@@ -60,7 +51,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const ROOTS: Record<Kind, string> = { heading: ".section-heading", quote: ".quote", metrics: ".metrics", gallery: ".gallery", beforeAfter: ".before-after" };
+const ROOTS: Record<Kind, string> = { heading: ".section-heading", beforeAfter: ".before-after" };
 
 /** The block's root sits on the columns it was given from 768px, and fills the article's width under it. */
 async function expectPlaced(canvasElement: HTMLElement, kind: Kind, at: Placement, beside: boolean) {
@@ -96,8 +87,14 @@ const narrowed = (kind: Kind): Story => ({
   play: ({ canvasElement }) => expectPlaced(canvasElement, kind, NARROW, false),
 });
 
-export const HeadingBeside: Story = beside("heading");
-export const MetricsBeside: Story = beside("metrics");
+// The Text block and the heading touch at column 7, so the Text block is padded and the heading is not.
+export const HeadingBeside: Story = {
+  ...beside("heading"),
+  play: async ({ canvasElement }) => {
+    await expectPlaced(canvasElement, "heading", BESIDE, true);
+    await expectTouching(canvasElement, ".section-heading");
+  },
+};
 export const BeforeAfterBeside: Story = beside("beforeAfter");
 
 // Span 4 with the longest title: the words wrap inside the 4 columns and the type stays the section size.
@@ -107,60 +104,6 @@ export const HeadingNarrowed: Story = {
     await expectPlaced(canvasElement, "heading", NARROW, false);
     const title = canvasElement.querySelector("h2")!;
     await expect(title.getBoundingClientRect().height).toBeGreaterThan(parseFloat(getComputedStyle(title).fontSize) * 1.5);
-  },
-};
-
-// Span 4 with the longest quote: it wraps, and its type stays on the quote size.
-export const QuoteNarrowed: Story = {
-  ...narrowed("quote"),
-  play: async ({ canvasElement }) => {
-    await expectPlaced(canvasElement, "quote", NARROW, false);
-    const text = canvasElement.querySelector(".quote blockquote p")!;
-    await expect(parseFloat(getComputedStyle(text).fontSize)).toBeGreaterThanOrEqual(18);
-    await expect(text.getBoundingClientRect().right).toBeLessThanOrEqual(canvasElement.querySelector(".quote")!.getBoundingClientRect().right + 1);
-  },
-};
-
-// Four figures, the most a study has, at span 4: from 768px they wrap onto more rows and keep their size.
-export const MetricsNarrowed: Story = {
-  ...narrowed("metrics"),
-  play: async ({ canvasElement }) => {
-    await expectPlaced(canvasElement, "metrics", NARROW, false);
-    const figures = [...canvasElement.querySelectorAll(".metrics > div")].map((figure) => figure.getBoundingClientRect());
-    await expect(figures).toHaveLength(4);
-    if (WIDE()) await expect(new Set(figures.map((figure) => Math.round(figure.top))).size).toBeGreaterThan(1);
-    for (const figure of canvasElement.querySelectorAll(".metrics dd")) await expect(figure.scrollWidth).toBeLessThanOrEqual(figure.clientWidth + 1);
-  },
-};
-
-// A placed gallery divides its span evenly: images at least 2 columns wide (span 6 gives 3 a row, span 4 gives 2), the rest wrap onto
-// more rows, outer edges on the gallery's own edges and the gap split on each side of the seam inside.
-async function expectPerRow(canvasElement: HTMLElement, perRow: number) {
-  const cells = [...canvasElement.querySelectorAll<HTMLElement>(".gallery li")];
-  const root = canvasElement.querySelector(".gallery")!.getBoundingClientRect();
-  const images = cells.map((cell) => cell.querySelector("img")!.getBoundingClientRect());
-  if (!WIDE()) return;
-  await expect(new Set(images.map((box) => Math.round(box.left))).size).toBe(perRow);
-  await expect(Math.abs(images[0].left - root.left)).toBeLessThanOrEqual(1);
-  await expect(Math.abs(images[perRow - 1].right - root.right)).toBeLessThanOrEqual(1);
-  await expect(root.width / perRow).toBeGreaterThanOrEqual(2 * (canvasElement.querySelector("article")!.getBoundingClientRect().width / 12) - 1);
-}
-
-export const GalleryBeside: Story = {
-  ...beside("gallery"),
-  play: async ({ canvasElement }) => {
-    await expectPlaced(canvasElement, "gallery", BESIDE, true);
-    await expectPerRow(canvasElement, 3);
-    // Touching the Text block at column 7, the gallery holds no text and stays flush to its columns.
-    await expectTouching(canvasElement, ".gallery");
-  },
-};
-
-export const GalleryNarrowed: Story = {
-  ...narrowed("gallery"),
-  play: async ({ canvasElement }) => {
-    await expectPlaced(canvasElement, "gallery", NARROW, false);
-    await expectPerRow(canvasElement, 2);
   },
 };
 
@@ -177,15 +120,6 @@ async function expectTouching(canvasElement: HTMLElement, selector: string) {
   await expect(parseFloat(other.paddingLeft)).toBe(0);
   await expect(parseFloat(other.paddingRight)).toBe(0);
 }
-
-// The Text block and the quote touch at column 7, so the Text block is padded and the quote is not.
-export const QuoteBeside: Story = {
-  ...beside("quote"),
-  play: async ({ canvasElement }) => {
-    await expectPlaced(canvasElement, "quote", BESIDE, true);
-    await expectTouching(canvasElement, ".quote");
-  },
-};
 
 // The hover outline hugs the block's own columns, the box the selected frame draws around, never the wrapper's full grid.
 // A placed block's hover is the CanvasGrid story's HoverInAPair, through the real frame and drop zone.
@@ -225,11 +159,11 @@ export const HoverOutline: Story = {
   },
 };
 
-// Unplaced, every one of the five keeps the columns it has today: no attribute, and its margins from 700px.
+// Unplaced, every one keeps the columns it has today: no attribute, and its margins from 700px.
 export const UnplacedKeepsItsColumns: Story = {
   render: () => (
     <>
-      {(["heading", "quote", "metrics", "gallery", "beforeAfter"] as const).map((kind) => (
+      {(["heading", "beforeAfter"] as const).map((kind) => (
         <Fragment key={kind}>{block({ kind })}</Fragment>
       ))}
     </>
@@ -241,7 +175,6 @@ export const UnplacedKeepsItsColumns: Story = {
     const unit = article.width / 12;
     const at = (selector: string) => canvasElement.querySelector(selector)!.getBoundingClientRect();
     await expect(Math.abs(at(".section-heading").left - (article.left + unit))).toBeLessThanOrEqual(1);
-    await expect(Math.abs(at(".quote").left - (article.left + 2 * unit))).toBeLessThanOrEqual(1);
-    for (const selector of [".metrics", ".gallery", ".before-after"]) await expect(Math.abs(at(selector).width - article.width)).toBeLessThanOrEqual(1);
+    await expect(Math.abs(at(".before-after").width - article.width)).toBeLessThanOrEqual(1);
   },
 };

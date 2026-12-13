@@ -12,10 +12,7 @@ import { SlabHeading } from "../../components/SlabHeading";
 import { CaseStudyHeader } from "../../components/blocks/CaseStudyHeader";
 import { BeforeAfter } from "../../components/blocks/BeforeAfter";
 import { Divider } from "../../components/blocks/Divider";
-import { Gallery } from "../../components/blocks/Gallery";
 import { Image } from "../../components/blocks/Image";
-import { Metrics } from "../../components/blocks/Metrics";
-import { Quote } from "../../components/blocks/Quote";
 import { RichText } from "../../components/blocks/RichText";
 import { SectionHeading } from "../../components/blocks/SectionHeading";
 import { Spacer } from "../../components/blocks/Spacer";
@@ -46,9 +43,6 @@ const blocks: [string, ReturnType<typeof createElement>][] = [
   ["SectionHeading", createElement(SectionHeading, { eyebrow: "E", title: "T", anchor: "t" })],
   ["RichText", createElement(RichText, { doc })],
   ["Image", createElement(Image, { id: "i", image: img, caption: "C", size: "wide" })],
-  ["Gallery", createElement(Gallery, { id: "g", layout: "grid", columns: 3, images: [img, img, img] })],
-  ["Quote", createElement(Quote, { id: "q", text: "A\nB", attribution: "X", role: "Y" })],
-  ["Metrics", createElement(Metrics, { id: "m", items: [{ value: "3x", label: "L" }] })],
   ["Divider", createElement(Divider, { id: "d", size: "md" })],
   ["Spacer", createElement(Spacer, { id: "s", size: "lg" })],
   ["Header", createElement(CaseStudyHeader, { title: "T", client: "C", role: "R", year: 2025, summary: "S", cover: img })],
@@ -76,7 +70,7 @@ describe("page frame", () => {
     expect(rule(".case-study :is(article, [data-puck-dropzone]) > *")).toMatch(/grid-column: 1 \/ -1; min-width: 0;/);
   });
 
-  it("keeps type on columns 2 to 9, a quote on 3 to 9 and a wide image on 1 to 10 from 700px, and everything on 1 to 12 under it", () => {
+  it("keeps type on columns 2 to 9 and a wide image on 1 to 10 from 700px, and everything on 1 to 12 under it", () => {
     const from700 = squash(section.match(/@media \(min-width: 700px\) {\n  :is\(article, \.editor-block\) > :is\(\.rich-text[\s\S]*?\n}\n/)?.[0] ?? "");
     // Only a block's root: the editor's own markup has a .rich-text inside the block's, which must not step in again.
     const root = ":is(article, .editor-block) > ";
@@ -85,9 +79,8 @@ describe("page frame", () => {
     );
     // The eyebrow, headline and summary keep 2 to 9. The cover and the metrics keep to themselves.
     expect(from700).not.toContain(".case-header h1");
-    expect(from700).toContain(`${root}.quote { margin-inline: calc(var(--col) * 2) calc(var(--col) * 3); }`);
     expect(from700).toContain(`${root}.block-image-wide { margin-right: calc(var(--col) * 2); }`);
-    expect(from700.match(/margin-(?:left|right|inline)/g)).toHaveLength(3);
+    expect(from700.match(/margin-(?:left|right|inline)/g)).toHaveLength(2);
     // No block is moved off the first column anywhere else, so under 700px all of them span 1 to 12.
     const elsewhere = squash(section).replace(from700, "").replace(/\.editor-[^{]*{[^}]*}/g, "");
     // The one other is the header cover's bleed to both window edges.
@@ -114,44 +107,24 @@ describe("page frame", () => {
     for (const [name, node] of blocks) expect(render(node), name).not.toMatch(/data-(?:start|span)/);
   });
 
-  it("lets the other five content blocks take a placement, written on their root the same way and only when given", () => {
+  it("lets the other two content blocks take a placement, written on their root the same way and only when given", () => {
     const placement = { start: 4, span: 5 };
     const at = 'data-start="4" data-span="5"';
     expect(render(createElement(SectionHeading, { title: "T", placement }))).toContain(`<div class="section-heading" ${at}>`);
     expect(render(createElement(SectionHeading, { title: "T", anchor: "t", placement }))).toContain(`<div id="t" class="section-heading" ${at}>`);
-    expect(render(createElement(Quote, { id: "q", text: "A", placement }))).toContain(`<figure class="quote" ${at}>`);
-    expect(render(createElement(Metrics, { id: "m", items: [{ value: "3x", label: "L" }], placement }))).toContain(`<dl class="metrics" ${at}>`);
-    expect(render(createElement(Gallery, { id: "g", layout: "grid", columns: 3, images: [img], placement }))).toContain(`<ul class="gallery gallery-3" ${at} data-per-row="1">`);
-    expect(render(createElement(Gallery, { id: "g", layout: "grid", columns: 3, images: [img] }))).not.toMatch(/data-(?:start|span|per-row)/);
     expect(render(createElement(BeforeAfter, { ...beforeAfter, placement }))).toContain(`class="before-after" ${at}>`);
     // Divider and Spacer take no placement.
     expect(render(createElement(Divider, { id: "d", size: "md", placement } as never))).not.toMatch(/data-(?:start|span)/);
     expect(render(createElement(Spacer, { id: "s", size: "lg", placement } as never))).not.toMatch(/data-(?:start|span)/);
   });
 
-  it("places those five by the shared rules, which key on the attribute and name no block, so a block with none keeps its columns", () => {
+  it("places those two by the shared rules, which key on the attribute and name no block, so a block with none keeps its columns", () => {
     // The placed rule matches a root by data-start alone, and is more specific than the side margins' rule (three parts against two),
-    // so a placed heading, quote, metrics, gallery or before and after gives up its margins and an unplaced one keeps them.
+    // so a placed heading or before and after gives up its margins and an unplaced one keeps them.
     const placed = ".case-study :is(article, [data-puck-dropzone]) > [data-start]";
     expect(section).toContain(`${placed} {`);
-    // Besides it, the rules keyed on data-start alone are the placed Metrics' (below) and the touching text blocks' padding (4b).
-    expect(section.match(/\[data-start\]/g)).toHaveLength(3);
-    // A placed Metrics wraps its figures onto more rows as it narrows, from 768px, in cells sized by the type; unplaced keeps 2 and 4 a row.
-    expect(section).toMatch(
-      /@media \(min-width: 768px\) {\s*\.metrics\[data-start\] {\s*grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, calc\(var\(--type-index\) \* 3\.2\)\), 1fr\)\);\s*}\s*}/,
-    );
-    expect(section.match(/\.metrics\[data-start\]/g)).toHaveLength(1);
-  });
-
-  it("gives a placed gallery images at least 2 columns wide: half its span, at most 4 and at most its own count", () => {
-    const perRow = (span: number, count: number) =>
-      render(createElement(Gallery, { id: "g", layout: "grid", columns: 4, images: Array(count).fill(img), placement: { start: 1, span } })).match(/data-per-row="(\d)"/)?.[1];
-    expect([12, 8, 6, 4, 3, 2, 1].map((span) => perRow(span, 8))).toEqual(["4", "4", "3", "2", "1", "1", "1"]);
-    expect([perRow(12, 3), perRow(12, 2), perRow(12, 1)]).toEqual(["3", "2", "1"]);
-    // The stylesheet sets the columns and the edges from the attribute, from 768px, over the class rules.
-    for (const n of [1, 2, 3, 4]) expect(section).toContain(`.case-study .gallery[data-per-row="${n}"] { --gallery-cols: ${n}; }`);
-    // Every image in a placed gallery keeps the width of its column-mates: the short last row's last image gets no extra width.
-    expect(section).not.toContain(".case-study .gallery[data-per-row] li:last-child");
+    // Besides it, the one rule keyed on data-start alone is the touching text blocks' padding (4b).
+    expect(section.match(/\[data-start\]/g)).toHaveLength(2);
   });
 
   it("pads only a text block, only on its right, only when another placed block follows it in its row, from 768px", () => {
@@ -163,14 +136,14 @@ describe("page frame", () => {
     expect(rule.match(/\[data-start="\d+"\]\[data-span="\d+"\]/g)).toHaveLength(66);
     expect(rule).toContain('[data-start="5"][data-span="3"], [data-start="6"][data-span="2"], [data-start="7"][data-span="1"]):has(+ [data-start="8"])');
     expect(rule).toContain("--touch-right: var(--block-gap);");
-    // Only the four text blocks are padded, the placed element or the editor's wrapper that holds one: never images, video, gallery or before/after.
+    // Only the two text blocks are padded, the placed element or the editor's wrapper that holds one: never images, video or before/after.
     const pad = rule.match(/> :is\(([^{]*)\)\[data-start\] {\s*padding-right: var\(--touch-right, 0\);/)?.[1] ?? "";
-    expect(pad).toContain(".rich-text, .section-heading, .quote, .metrics");
-    expect(pad).not.toMatch(/gallery|block-image|video|before-after/);
+    expect(pad).toContain(".rich-text, .section-heading");
+    expect(pad).not.toMatch(/block-image|video|before-after/);
   });
 });
 
-describe("image and gallery", () => {
+describe("image", () => {
   it("picks a class from the size, which sets the whole seam columns the figure keeps", () => {
     for (const size of ["inline", "wide", "full"] as const) {
       expect(render(createElement(Image, { id: "i", image: img, size }))).toContain(`class="block-image block-image-${size}"`);
@@ -180,7 +153,7 @@ describe("image and gallery", () => {
   });
 
   it("scales images to their column with no crop, filter, blend, tint or opacity, bar the one centered crop of the after image", () => {
-    expect(rule(".block-image img,\n.gallery img")).toMatch(/width: 100%; height: auto;/);
+    expect(rule(".block-image img")).toMatch(/width: 100%; height: auto;/);
     const crop = /object-fit: cover; object-position: center;/g;
     expect(rule(".ba-box > img + img").match(crop)).toHaveLength(1);
     expect(squash(section).replace(crop, "")).not.toMatch(/object-fit|object-position|filter|blend|opacity|mask|aspect-ratio/);
@@ -232,42 +205,13 @@ describe("image and gallery", () => {
     expect(hover).not.toMatch(/transition|border/);
   });
 
-  it("lays a gallery out in 2, 3 or 4 columns by class, and in 2 below 600px", () => {
-    for (const columns of [2, 3, 4] as const) {
-      expect(render(createElement(Gallery, { id: "g", layout: "grid", columns, images: [img] }))).toContain(`class="gallery gallery-${columns}"`);
-    }
-    expect(rule(".gallery")).toMatch(/--gallery-gap: clamp\(12px, 1\.5vw, 24px\); --gallery-cols: 2;/);
-    expect(rule(".gallery")).toMatch(/grid-template-columns: repeat\(var\(--gallery-cols\), minmax\(0, 1fr\)\); row-gap: var\(--gallery-gap\); align-items: start;/);
-    expect(section).toMatch(/@media \(min-width: 600px\) {\s*\.gallery\.gallery-3 {\s*--gallery-cols: 3;\s*}\s*\.gallery\.gallery-4 {\s*--gallery-cols: 4;/);
-  });
-
-  it("takes half the gap off every inner edge, so each gap is centered on a seam and the row ends stay on seams", () => {
-    expect(rule(".gallery li")).toMatch(/padding-inline: calc\(var\(--gallery-gap\) \/ 2\);/);
-    expect(rule(".gallery li:nth-child(2n + 1)")).toMatch(/padding-left: 0;/);
-    expect(rule(".gallery li:nth-child(2n),\n.gallery li:last-child")).toMatch(/padding-right: 0;/);
-    // From 600px, 3 and 4 columns take the first and last cell of each row of their own count.
-    expect(section).toMatch(/\.gallery\.gallery-3 li:nth-child\(3n \+ 1\),\s*\.gallery\.gallery-4 li:nth-child\(4n \+ 1\) {\s*padding-left: 0;/);
-    // The last image has no gap beside it, so it is on a seam too, in a short last row and alone.
-    expect(section).toMatch(
-      /\.gallery\.gallery-3 li:nth-child\(3n\),\s*\.gallery\.gallery-4 li:nth-child\(4n\),\s*\.gallery\.gallery-3 li:last-child,\s*\.gallery\.gallery-4 li:last-child {\s*padding-right: 0;/,
-    );
-  });
 });
 
-describe("quote, metrics, divider, spacer", () => {
-  it("keeps typed line breaks, and adds no quotation marks or other glyphs", () => {
-    expect(render(createElement(Quote, { id: "q", text: "A\nB" }))).toContain("<p>A\nB</p>");
-    expect(rule(".quote blockquote p")).toMatch(/white-space: pre-line;/);
+describe("glyphs, divider, spacer", () => {
+  it("adds no quotation marks or other glyphs", () => {
     const contents = section.match(/content:\s*[^;]+;/g)?.map((c) => c.replace(/\s+/g, " "));
     expect(new Set(contents)).toEqual(new Set(['content: "";', "content: counter(item);"]));
     expect(section).not.toMatch(/quotes:/);
-  });
-
-  it("sets 4 metrics a row from 600px and 2 below, value in Anton at the index size over a mono label", () => {
-    expect(rule(".metrics")).toMatch(/repeat\(2, minmax\(0, 1fr\)\)/);
-    expect(section).toMatch(/@media \(min-width: 600px\) {\s*\.metrics {\s*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
-    expect(rule(".metrics dd")).toMatch(/order: -1; font-family: var\(--font-display\); font-size: var\(--type-index\); line-height: var\(--leading-row\);/);
-    expect(rule(".metrics dt")).toMatch(/font-family: var\(--font-mono\); font-size: var\(--mono-size\);/);
   });
 
   it("sets Divider and Spacer sizes by class, the divider room in place of the block gap", () => {
@@ -281,7 +225,7 @@ describe("quote, metrics, divider, spacer", () => {
   });
 });
 
-describe("video, before and after, quote values and the /work separator", () => {
+describe("video, before and after and the /work separator", () => {
   const compare = (props: Partial<typeof beforeAfter>) => render(createElement(BeforeAfter, { ...beforeAfter, ...props }));
 
   it("opens a before and after at its start, a whole percent picked by a class, with no style attribute", () => {
@@ -315,7 +259,7 @@ describe("video, before and after, quote values and the /work separator", () => 
     expect(section.match(/\.btn::after/g)).toHaveLength(1);
   });
 
-  it("insets the button from the box's left and bottom edges by the gallery gap, on a ground fill", () => {
+  it("insets the button from the box's left and bottom edges by 12px to 24px, on a ground fill", () => {
     expect(rule(".video-box")).toMatch(/--video-inset: clamp\(12px, 1\.5vw, 24px\);/);
     expect(rule(".video-box .btn")).toMatch(/margin: 0 0 var\(--video-inset\) var\(--video-inset\); background: var\(--ground\);/);
   });
@@ -330,15 +274,6 @@ describe("video, before and after, quote values and the /work separator", () => 
   it("shows grab at rest and grabbing while held, and lets a vertical swipe scroll", () => {
     expect(rule(".ba-box input")).toMatch(/cursor: grab; touch-action: pan-y;/);
     expect(rule(".ba-box input:active")).toMatch(/cursor: grabbing;/);
-  });
-
-  it("takes an element for a quote's attribution or role, as given, and counts it as present", () => {
-    const quote = (props: Record<string, unknown>) => render(createElement(Quote as ComponentType<Record<string, unknown>>, { id: "q", text: "T", ...props }));
-    const el = (name: string) => createElement("b", null, name);
-    expect(quote({ attribution: el("Ana"), role: el("Lead") })).toContain("<figcaption><b>Ana</b>, <b>Lead</b></figcaption>");
-    expect(quote({ attribution: "  ", role: el("Lead") })).toContain("<figcaption><b>Lead</b></figcaption>");
-    expect(quote({ attribution: el("Ana"), role: "Lead" })).toContain("<figcaption><b>Ana</b>, Lead</figcaption>");
-    expect(quote({ attribution: "Ana", role: "Lead" })).toContain("<figcaption>Ana, Lead</figcaption>");
   });
 
   it("puts a slash and one space before the /work year by CSS only, with empty alternative text", () => {
@@ -360,13 +295,13 @@ describe("reading text and headings", () => {
     expect(css).toMatch(/--type-reading: clamp\(16px, 0\.5vw \+ 14px, 22px\);/);
     expect(css).toMatch(/--type-quote: clamp\(18px, 0\.5vw \+ 16px, 22px\);/);
     expect(rule(":is(.rich-text, .case-header) :is(p, li)")).toMatch(/font-family: var\(--font-sans\); font-size: var\(--type-reading\); font-weight: 400;/);
-    expect(rule(".quote blockquote p,\n:is(.rich-text, .case-header) > blockquote p")).toMatch(/font-size: var\(--type-quote\); font-weight: 600;/);
+    expect(rule(":is(.rich-text, .case-header) > blockquote p")).toMatch(/font-size: var\(--type-quote\); font-weight: 600;/);
   });
 
   it("keeps a line of reading text to 30 type sizes inside its columns, and steps a quote in the text in one column", () => {
     // Text is never wider than 30 type sizes, which is about 75 characters of Archivo. Images keep the seams.
     expect(rule(".rich-text > :is(p, ul, ol, blockquote),\n.case-header > :is(p, ul, ol, blockquote)")).toMatch(/max-width: calc\(var\(--type-reading\) \* 30\);/);
-    expect(rule(".quote blockquote p,\n:is(.rich-text, .case-header) > blockquote p")).toMatch(/max-width: calc\(var\(--type-quote\) \* 30\);/);
+    expect(rule(":is(.rich-text, .case-header) > blockquote p")).toMatch(/max-width: calc\(var\(--type-quote\) \* 30\);/);
     expect(section).not.toMatch(/--reading-|--wide-cols/);
     // One column: an eighth of a text block's 8 columns, a twelfth of the header's 12.
     expect(section).toMatch(/@media \(min-width: 700px\) {\s*\.rich-text > blockquote {\s*padding-left: calc\(100% \/ 8\);\s*}\s*\.case-header > blockquote {\s*padding-left: var\(--col\);/);
@@ -483,17 +418,16 @@ describe("both themes, markup and direction", () => {
     expect(section).not.toMatch(/transition|animation|@keyframes/);
   });
 
-  it("adds the two type jobs and the gallery clause to the direction", () => {
+  it("adds the two type jobs to the direction", () => {
     const direction = read("docs/direction.md");
     expect(direction).toMatch(/Anton \| job: [^|]*metric values/);
     expect(direction).toMatch(/JetBrains Mono \| job: [^|]*a fourth-level heading/);
-    expect(direction).toContain("except the inner edges of gallery images, which sit half a gap off the seam that runs through the gap");
   });
 });
 
 describe("stories", () => {
   it("has a story for each block and the header, and one case study in the layout's own frame", () => {
-    for (const file of ["SectionHeading", "RichText", "Image", "Gallery", "Quote", "Metrics", "DividerSpacer", "CaseStudyHeader", "Video", "BeforeAfter"]) {
+    for (const file of ["SectionHeading", "RichText", "Image", "DividerSpacer", "CaseStudyHeader", "Video", "BeforeAfter"]) {
       expect(read(`stories/${file}.stories.tsx`)).toContain("caseStudyFrame");
     }
     const frame = "className={`case-study ${archivoItalic.variable}`}";

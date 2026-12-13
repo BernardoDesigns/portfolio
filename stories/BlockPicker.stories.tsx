@@ -66,10 +66,10 @@ export const PickerOpen: Story = {
   },
 };
 
-// The ten block types of the schema.
+// The seven block types of the schema.
 export const ManyItems: Story = {
   play: async ({ canvas }) => {
-    await expect(rows(canvas)).toHaveLength(10);
+    await expect(rows(canvas)).toHaveLength(7);
     await expect(highlighted(canvas)).toEqual(["Section heading"]);
     await expect(field(canvas)).toHaveFocus();
   },
@@ -79,7 +79,7 @@ export const ManyItems: Story = {
 export const Filtered: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.type(field(canvas), "TE");
-    await expect(rows(canvas)).toEqual(["Text", "Before / after", "Quote"]);
+    await expect(rows(canvas)).toEqual(["Text", "Before / after"]);
     await expect(highlighted(canvas)).toEqual(["Text"]);
     await expect(field(canvas)).toHaveFocus();
   },
@@ -87,10 +87,10 @@ export const Filtered: Story = {
 
 export const OneItem: Story = {
   play: async ({ canvas, userEvent, args }) => {
-    await userEvent.type(field(canvas), "gal");
-    await expect(rows(canvas)).toEqual(["Gallery"]);
+    await userEvent.type(field(canvas), "spa");
+    await expect(rows(canvas)).toEqual(["Spacer"]);
     await userEvent.keyboard("{Enter}");
-    await expect(args.onPick).toHaveBeenCalledWith("Gallery");
+    await expect(args.onPick).toHaveBeenCalledWith("Spacer");
   },
 };
 
@@ -126,7 +126,7 @@ export const EscapeAndClear: Story = {
   play: async ({ canvas, userEvent }) => {
     const add = canvas.getByRole("button", { name: "Add block" });
     await userEvent.click(add);
-    await userEvent.type(field(canvas), "gal");
+    await userEvent.type(field(canvas), "spa");
     await userEvent.keyboard("{Escape}");
     await expect(canvas.queryByRole("dialog")).toBeNull();
     await expect(add).toHaveFocus();
@@ -141,8 +141,8 @@ export const PickByPointer: Story = {
   render: (args) => <Host onPick={args.onPick} />,
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Add block" }));
-    await userEvent.click(canvas.getByRole("option", { name: "Quote" }));
-    await expect(args.onPick).toHaveBeenCalledWith("Quote");
+    await userEvent.click(canvas.getByRole("option", { name: "Divider" }));
+    await expect(args.onPick).toHaveBeenCalledWith("Divider");
     await expect(canvas.queryByRole("dialog")).toBeNull();
   },
 };

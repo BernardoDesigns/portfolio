@@ -3,13 +3,13 @@ import type { Decorator, Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, waitFor, within } from "storybook/test";
 import { CaseStudyHeader } from "@/components/blocks/CaseStudyHeader";
 import { Image as ImageBlock } from "@/components/blocks/Image";
-import { Quote } from "@/components/blocks/Quote";
+import { SectionHeading } from "@/components/blocks/SectionHeading";
 import type { BarAction, Mark, SaveStatus } from "@/components/editor/types";
 import { PageMenu } from "@/components/editor/PageMenu";
 import { PointerMenu, StatusChip, type Box, type ElementMode } from "@/components/editor/PointerMenu";
 import { SettingsPopover } from "@/components/editor/SettingsPopover";
 import { renderRichText } from "@/lib/puck/rich-text";
-import { sampleHeader, sampleImage, sampleQuote } from "./fixtures";
+import { sampleHeader, sampleImage, sampleSectionHeading } from "./fixtures";
 import { caseStudyFrame } from "./frame";
 import { expectFocusRing, tokenColor } from "./focus-ring";
 import { loadAllImages } from "./measure";
@@ -18,7 +18,7 @@ import { loadAllImages } from "./measure";
 // below does the cms window's wiring: it measures the element and sends its box, folds on an outside press, and keeps the edits.
 const ALL_MARKS: Mark[] = ["h2", "h3", "bold", "italic", "link", "list", "quote", "clear"];
 // What each mode measures: for text the title or paragraph inside its target, for an image or a block the whole block, with
-// its caption or attribution, so the menu never covers either.
+// its caption, so the menu never covers it.
 const PART: Partial<Record<ElementMode, string>> = { text: "h1, p" };
 const measured = (picked: HTMLElement, mode: ElementMode) =>
   (PART[mode] && picked.querySelector<HTMLElement>(PART[mode])) || picked;
@@ -127,14 +127,14 @@ function Demo({ layout = "page", start = null, layer: firstLayer = null, status:
             <ImageBlock {...sampleImage} />
           </div>
           <div className="editor-block" {...pick("block")}>
-            <Quote {...sampleQuote} />
+            <SectionHeading {...sampleSectionHeading} />
           </div>
         </>
       ) : (
         <div {...pick(start ?? "text")} style={alone}>
           {(start ?? "text") === "text" && <p>The scheduler replaced three calendars and a paper list.</p>}
           {start === "image" && <ImageBlock {...sampleImage} />}
-          {start === "block" && <Quote {...sampleQuote} />}
+          {start === "block" && <SectionHeading {...sampleSectionHeading} />}
         </div>
       )}
       <PointerMenu

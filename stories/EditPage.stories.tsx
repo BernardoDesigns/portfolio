@@ -6,10 +6,7 @@ import { expect, waitFor } from "storybook/test";
 import { BeforeAfter } from "@/components/blocks/BeforeAfter";
 import { CaseStudyHeader } from "@/components/blocks/CaseStudyHeader";
 import { Divider } from "@/components/blocks/Divider";
-import { Gallery } from "@/components/blocks/Gallery";
 import { Image as ImageBlock } from "@/components/blocks/Image";
-import { Metrics } from "@/components/blocks/Metrics";
-import { Quote } from "@/components/blocks/Quote";
 import { RichText } from "@/components/blocks/RichText";
 import { SectionHeading } from "@/components/blocks/SectionHeading";
 import { Spacer } from "@/components/blocks/Spacer";
@@ -27,14 +24,10 @@ import { renderRichText } from "@/lib/puck/rich-text";
 import {
   blockTypes,
   fullDoc,
-  manyImages,
   sampleBeforeAfter,
   sampleDivider,
-  sampleGallery,
   sampleHeader,
   sampleImage,
-  sampleMetrics,
-  sampleQuote,
   sampleSectionHeading,
   sampleSpacer,
   sampleVideo,
@@ -54,12 +47,9 @@ const make = (type: string): ReactNode =>
     Text: <RichText doc={fullDoc} />,
     // A block the picker adds has no alt yet.
     Image: <ImageBlock {...sampleImage} image={{ ...sampleImage.image, alt: "" }} size="inline" />,
-    Gallery: <Gallery {...sampleGallery} columns={3} />,
     Video: <Video {...sampleVideo} />,
     "Before / after": <BeforeAfter {...sampleBeforeAfter} />,
     Divider: <Divider {...sampleDivider} />,
-    Quote: <Quote {...sampleQuote} />,
-    Metrics: <Metrics {...sampleMetrics} />,
     Spacer: <Spacer {...sampleSpacer} />,
   })[type];
 
@@ -72,10 +62,7 @@ const firstItems = (): Item[] => [
     const alt = [sampleImage.image.alt, "", stress.alt][index];
     return { id: 3 + index, type: "Image", size, alt, node: <ImageBlock {...sampleImage} image={{ ...sampleImage.image, alt }} size={size} /> };
   }),
-  { id: 6, type: "Gallery", node: <Gallery {...sampleGallery} columns={2} images={manyImages.slice(0, 4)} /> },
-  { id: 7, type: "Gallery", node: make("Gallery") },
-  { id: 8, type: "Gallery", node: <Gallery {...sampleGallery} columns={4} images={manyImages.slice(0, 8)} /> },
-  ...["Video", "Before / after", "Divider", "Quote", "Metrics", "Spacer"].map((type, index) => ({ id: 9 + index, type, node: make(type) })),
+  ...["Video", "Before / after", "Divider", "Spacer"].map((type, index) => ({ id: 6 + index, type, node: make(type) })),
 ];
 
 const HEADER = "Case study header";
@@ -572,12 +559,11 @@ export const NamedBlocks: Story = {
   play: async ({ canvas, canvasElement }: PlayContext) => {
     await loadAllImages(canvasElement);
     const names = [...canvasElement.querySelectorAll(".editor-pick")].map((pick) => pick.getAttribute("aria-label")!);
-    await expect(names).toHaveLength(15);
+    await expect(names).toHaveLength(10);
     await expect(new Set(names).size).toBe(names.length);
     await expect(names.slice(0, 3)).toEqual([HEADER, "Section heading", "Text"]);
     await expect(names.slice(3, 6)).toEqual(imageNames);
-    await expect(names.slice(6, 9)).toEqual(["Gallery 1 of 3", "Gallery 2 of 3", "Gallery 3 of 3"]);
-    await expect(names[9]).toBe("Video");
+    await expect(names[6]).toBe("Video");
     await expect(canvas.getByRole("button", { name: imageNames[1] })).toBeVisible();
   },
 };
@@ -604,7 +590,7 @@ export const LayoutUnchanged: Story = {
     const [kit, without] = [boxes(main, "article > .editor-block > .editor-pick + *"), boxes(bare, "article > *")];
     plain.unmount();
     host.remove();
-    await expect(kit).toHaveLength(15);
+    await expect(kit).toHaveLength(10);
     // Name each block that moved, so a miss says which one and by how much.
     const moved = kit.flatMap((box, index) => (box.join() === without[index].join() ? [] : [`block ${index}: ${box.join(" ")} against ${without[index].join(" ")}`]));
     expect(moved, moved.join("; ")).toEqual([]);
@@ -631,7 +617,7 @@ export const OneLayer: Story = {
 export const AddABlock: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getAllByRole("button", { name: "Add block" })[0]);
-    await userEvent.type(canvas.getByRole("combobox"), "quote");
+    await userEvent.type(canvas.getByRole("combobox"), "divider");
     await userEvent.keyboard("{Enter}");
     await expect(canvas.queryByRole("dialog")).toBeNull();
     await expect(canvas.getByRole("group", { name: "Block tools" })).toBeVisible();

@@ -2,8 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 import { RichText } from "@/components/blocks/RichText";
 import { SectionHeading } from "@/components/blocks/SectionHeading";
-import { Quote } from "@/components/blocks/Quote";
-import { emptyDoc, fullDoc, sampleQuote, sampleSectionHeading } from "./fixtures";
+import { emptyDoc, fullDoc, sampleSectionHeading } from "./fixtures";
 import { expectFocusRing } from "./focus-ring";
 import { caseStudyFrame } from "./frame";
 import { expectReadingLines } from "./measure";
@@ -63,7 +62,7 @@ export const Empty: Story = {
     <>
       <SectionHeading {...sampleSectionHeading} />
       <RichText {...args} />
-      <Quote {...sampleQuote} />
+      <SectionHeading {...sampleSectionHeading} />
     </>
   ),
 };
