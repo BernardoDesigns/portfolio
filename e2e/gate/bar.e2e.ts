@@ -103,6 +103,20 @@ test("pointer menu: folded → text tools with the field's marks → a press on 
   const before = await blocks.count();
   await blocks.nth(1).click({ position: { x: 5, y: 5 } });
   await expect(bar(page)).toHaveAttribute("aria-label", /^(Block|Image) tools$/);
+  // A real press in the strip between two blocks, off its "+" and clear of the menu, folds it: ground, though it lies inside a block's
+  // wrapper. From a field being typed in too: the caret is let go with the menu.
+  const gap = async () => {
+    const above = (await blocks.nth(0).boundingBox())!;
+    await page.mouse.click(above.x + above.width - 12, above.y + above.height + 12);
+    await expect(menu(page)).toHaveCount(0);
+  };
+  await gap();
+  await canvas(page).locator("[data-puck-dropzone] .ProseMirror[contenteditable=true]").first().click();
+  await expect(bar(page)).toHaveAttribute("aria-label", "Text tools");
+  await gap();
+  // A press on a video's running player reaches its block, not Vimeo's window.
+  await blocks.nth(1).click({ position: { x: 5, y: 5 } });
+  await expect(bar(page)).toHaveAttribute("aria-label", /^(Block|Image) tools$/);
   await bar(page).getByRole("button", { name: "Duplicate" }).click();
   await expect(blocks).toHaveCount(before + 1);
   // A click that lands on the canvas's ground, on no block, folds it too.

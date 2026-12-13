@@ -126,7 +126,9 @@ function HeaderFrame({ children }: { children: ReactNode }) {
     <div ref={wrap} onClick={(event) => event.stopPropagation()}>
       {/* Puck keeps an empty zone open as a drop target. Nothing drops here (blocks move by their handles), so the
           blocks start right under the header's add line. */}
-      <style>{"[data-puck-dropzone][data-puck-dropzone] { min-height: 0; }"}</style>
+      {/* A running player is another window: a press on it would reach neither its block nor the editor, so the block
+          couldn't be chosen there and a press on it wouldn't let go of another. On the canvas it takes none. */}
+      <style>{"[data-puck-dropzone][data-puck-dropzone] { min-height: 0; } .editor-block iframe { pointer-events: none; }"}</style>
       <BlockFrame
         fixed
         selected={selected}
