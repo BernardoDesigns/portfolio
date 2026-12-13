@@ -25,22 +25,23 @@ The page pairs blocks by page order and columns (docs/specs/resize.md, row rule)
 - **No fit.** Under 2 free columns on that side: the strip moves to a new row under that one, at the columns the block is over.
 - **Vertical only.** A drag that stays within one column of where it started keeps the block's columns and only reorders, as today.
 - **Blocks without a placement** (everything but RichText, Image and Video) reorder only. They are full width, so nothing lands beside them either.
-- **Under 768px** the canvas is stacked: the handle reorders only.
+- **Under 768px** the canvas is stacked and the frame draws no handle, so there is nothing to drag.
 - **Cancel.** Esc, pointercancel or lost capture puts the block back: no write, no history step.
-- **Keys.** On the handle, Left and Right move the block one column (one step each), beside Up and Down.
+- **Keys.** On the handle, Left and Right move the block's start one column (one step each, span kept, nothing at the grid's edge), beside Up and Down.
+- **Scroll.** While a block is carried near the window's top or bottom edge the page scrolls, so a long study can be laid out by drag. cms work, in `frames.tsx`.
 
 ## cms: what gets built
 
-- `lib/puck/reorder.ts` gains `dropPlace(rows, from, pointer, span)`: pure, returns `{ index, placement, strip }`. `rows` are the blocks' boxes and columns at rest. Unit tests for every rule above.
+- `lib/puck/reorder.ts` gains `dropPlace(blocks, from, at, span)`: pure, returns `{ index, placement, strip }`. `blocks` are the blocks' boxes and columns at rest. The strip is read off the page as it would stand after the drop (`rowsOf`, the row rule), so it can't show another place. Unit tests for every rule above.
 - `lib/puck/frames.tsx`: the drag carries x as well as y (`translate`), asks `dropPlace` on each move for the strip, and on drop dispatches the move and the placement with one recorded step. Left and Right on the handle write `placement.start`.
 - Gate e2e: drag a text block beside an inline image, expect both in one row and one undo to put it back; drag where it can't fit, expect its own row; Esc mid-drag changes nothing. One least-room case: the pair at the page floor.
 
 ## For the site window
 
-The contract. Nothing here is built in the site lane by the cms PR.
+The contract. Nothing here is built in the site lane by the cms PR. The kit's own spec is `docs/specs/drag-beside-kit.md`, which wins where the two differ.
 
-- **BlockFrame reports both axes.** `onDrag(distance)` becomes `onDrag({ x, y })` (or a second argument), still `onDrag` of nothing then `onDragEnd` on a cancel.
-- **Handle keys.** ArrowLeft and ArrowRight call `onMove("left" | "right")`.
+- **BlockFrame reports both axes.** `onDrag(y, x)`: x is a second argument, so today's call keeps working. A cancel is `onDrag(0, 0)` then `onDragEnd()`.
+- **Handle keys.** ArrowLeft and ArrowRight call a separate optional `onShift("left" | "right")`; `onMove` stays up and down.
 - **The strip.** A kit element the parent places: `<DropStrip box={...} label="Columns 7 to 12" />`, dashed 1px opposite-token outline with a faint fill, the label said once per change in a status line. No motion.
 - **Carried look** stays as polish 2 made it.
 - States to cover: strip beside a block, strip in its own row, strip at 375 (none), the pair after the drop with one selected, a drag at the page floor.
