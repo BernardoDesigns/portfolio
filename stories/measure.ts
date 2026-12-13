@@ -1,6 +1,6 @@
 import { expect } from "storybook/test";
 
-const READING = ".rich-text :is(p, li), .case-header :is(p, li), .quote blockquote p";
+const READING = ".rich-text :is(p, li), .case-header :is(p, li)";
 const TOLERANCE = 1;
 
 /** The most characters on any one line of the element's text, found by asking the browser where each character sits. */
@@ -63,7 +63,7 @@ export function expectSpansColumns(main: HTMLElement, selector: string) {
   }
 }
 
-/** Criterion 17: both edges of every image sit on a seam, or half a gap off one inside a gallery. */
+/** Criterion 17: both edges of every image sit on a seam. */
 export function expectImagesOnSeams(main: HTMLElement) {
   const box = getComputedStyle(main);
   const left = main.getBoundingClientRect().left + parseFloat(box.paddingLeft);
@@ -72,34 +72,13 @@ export function expectImagesOnSeams(main: HTMLElement) {
     const off = (x - left) % (width / 12);
     return Math.min(off, width / 12 - off);
   };
-  const near = (value: number, target: number) => Math.abs(value - target) <= TOLERANCE;
 
   // The header's cover is the one image that leaves the seams, on purpose, so it is not checked here.
   const loose = [...main.querySelectorAll(".block-image img")];
-  expect(loose.length + main.querySelectorAll(".gallery img").length).toBeGreaterThan(0);
+  expect(loose.length).toBeGreaterThan(0);
   for (const img of loose) {
     const { left: l, right: r } = img.getBoundingClientRect();
     expect(offSeam(l)).toBeLessThanOrEqual(TOLERANCE);
     expect(offSeam(r)).toBeLessThanOrEqual(TOLERANCE);
-  }
-
-  for (const gallery of main.querySelectorAll(".gallery")) {
-    const half = parseFloat(getComputedStyle(gallery).rowGap) / 2;
-    const cells = [...gallery.querySelectorAll("img")].map((img) => img.getBoundingClientRect());
-    // An edge with a neighbor beside it is half a gap off its seam. Any edge without one, the first and
-    // last of a row, a short last row and a lone image included, sits on a seam.
-    cells.forEach((cell, i) => {
-      const prev = cells[i - 1];
-      const next = cells[i + 1];
-      const gapBefore = !!prev && near(prev.top, cell.top);
-      const gapAfter = !!next && near(next.top, cell.top);
-      expect(offSeam(cell.left)).toBeLessThanOrEqual(gapBefore ? half + TOLERANCE : TOLERANCE);
-      expect(offSeam(cell.right)).toBeLessThanOrEqual(gapAfter ? half + TOLERANCE : TOLERANCE);
-      if (gapBefore) {
-        expect(near(offSeam(cell.left), half)).toBe(true);
-        // Two cells side by side are one gap apart, centered on the seam between them.
-        expect(near(cell.left - prev.right, half * 2)).toBe(true);
-      }
-    });
   }
 }

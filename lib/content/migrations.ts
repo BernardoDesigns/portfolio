@@ -1,4 +1,4 @@
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 
 type RawDoc = Record<string, unknown>;
 type Migration = (doc: RawDoc) => RawDoc;
@@ -7,7 +7,57 @@ type Migration = (doc: RawDoc) => RawDoc;
  * Keyed by the version a step upgrades from: migrations[1] turns a v1 doc into v2.
  * Bumping CURRENT_SCHEMA_VERSION means adding the step that reaches it.
  */
-const migrations: Record<number, Migration> = {};
+const migrations: Record<number, Migration> = {
+  1: v1ToV2,
+};
+
+type RawBlock = { type?: unknown; props?: RawDoc };
+type Metric = { value: string; label: string };
+
+/**
+ * v2 cuts the Metrics, Quote and Gallery blocks (Dec 13 2026). Their content is kept where it has a home:
+ * - Metrics: the first 3 filled numbers become the hero's `metrics`, unless the study already has some.
+ * - Quote: a Text block holding the quote, with its attribution and role on a line under it.
+ * - Gallery: one Image block per image, in order, on the gallery's columns.
+ */
+function v1ToV2(doc: RawDoc): RawDoc {
+  const found: Metric[] = [];
+  const upgrade = (blocks: unknown) =>
+    Array.isArray(blocks)
+      ? (blocks as RawBlock[]).flatMap((block): RawBlock[] => {
+          const props = (block?.props ?? {}) as RawDoc;
+          if (block?.type === "Metrics") {
+            for (const item of Array.isArray(props.items) ? (props.items as Partial<Metric>[]) : []) {
+              if (item?.value || item?.label) found.push({ value: String(item.value ?? ""), label: String(item.label ?? "") });
+            }
+            return [];
+          }
+          if (block?.type === "Quote") return [{ type: "RichText", props: { id: props.id, doc: quoteDoc(props), ...placed(props) } }];
+          if (block?.type === "Gallery") {
+            const images = Array.isArray(props.images) ? props.images : [];
+            return images.map((image, i) => ({ type: "Image", props: { id: `${props.id}-${i + 1}`, image, size: "inline", ...placed(props) } }));
+          }
+          return [block];
+        })
+      : blocks;
+
+  const content = upgrade(doc.content);
+  const zones = isRecord(doc.zones) ? Object.fromEntries(Object.entries(doc.zones).map(([zone, blocks]) => [zone, upgrade(blocks)])) : doc.zones;
+  const root = isRecord(doc.root) ? doc.root : {};
+  const rootProps = isRecord(root.props) ? root.props : {};
+  const metrics = rootProps.metrics ?? (found.length ? found.slice(0, 3) : undefined);
+  return { ...doc, content, zones, root: { ...root, props: { ...rootProps, ...(metrics ? { metrics } : {}) } } };
+}
+
+const placed = (props: RawDoc) => (props.placement ? { placement: props.placement } : {});
+
+const paragraph = (text: string) => ({ type: "paragraph", ...(text ? { content: [{ type: "text", text }] } : {}) });
+
+function quoteDoc(props: RawDoc) {
+  const by = [props.attribution, props.role].filter((part) => typeof part === "string" && part.trim()).join(", ");
+  const quote = { type: "blockquote", content: [paragraph(String(props.text ?? ""))] };
+  return { type: "doc", content: by ? [quote, paragraph(by)] : [quote] };
+}
 
 function isRecord(value: unknown): value is RawDoc {
   return typeof value === "object" && value !== null && !Array.isArray(value);

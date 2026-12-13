@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "slug": "sample-clinic-scheduling-copy",
   "updatedAt": "2026-12-13T14:57:12.462Z",
   "root": {
@@ -39,7 +39,17 @@
         "title": "",
         "description": "",
         "ogImage": null
-      }
+      },
+      "metrics": [
+        {
+          "value": "0",
+          "label": "Sample: double bookings in the pilot month"
+        },
+        {
+          "value": "2 min",
+          "label": "Sample: average time to reschedule"
+        }
+      ]
     }
   },
   "content": [
@@ -148,12 +158,37 @@
       }
     },
     {
-      "type": "Quote",
+      "type": "RichText",
       "props": {
         "id": "q-desk",
-        "text": "Placeholder quote: I stopped keeping the paper list.",
-        "attribution": "Sample person",
-        "role": "Front desk lead"
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "blockquote",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Placeholder quote: I stopped keeping the paper list."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Sample person, Front desk lead"
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -206,31 +241,42 @@
       }
     },
     {
-      "type": "Gallery",
+      "type": "Image",
       "props": {
-        "id": "gal-flow",
-        "layout": "grid",
-        "columns": 3,
-        "images": [
-          {
-            "src": "/samples/clinic-flow-1.png",
-            "alt": "Placeholder for step one of the flow",
-            "width": 1200,
-            "height": 800
-          },
-          {
-            "src": "/samples/clinic-flow-2.png",
-            "alt": "Placeholder for step two of the flow",
-            "width": 1200,
-            "height": 800
-          },
-          {
-            "src": "/samples/clinic-flow-3.png",
-            "alt": "Placeholder for step three of the flow",
-            "width": 1200,
-            "height": 800
-          }
-        ]
+        "id": "gal-flow-1",
+        "image": {
+          "src": "/samples/clinic-flow-1.png",
+          "alt": "Placeholder for step one of the flow",
+          "width": 1200,
+          "height": 800
+        },
+        "size": "inline"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "gal-flow-2",
+        "image": {
+          "src": "/samples/clinic-flow-2.png",
+          "alt": "Placeholder for step two of the flow",
+          "width": 1200,
+          "height": 800
+        },
+        "size": "inline"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "gal-flow-3",
+        "image": {
+          "src": "/samples/clinic-flow-3.png",
+          "alt": "Placeholder for step three of the flow",
+          "width": 1200,
+          "height": 800
+        },
+        "size": "inline"
       }
     },
     {
@@ -238,22 +284,6 @@
       "props": {
         "id": "div-1",
         "size": "md"
-      }
-    },
-    {
-      "type": "Metrics",
-      "props": {
-        "id": "met-results",
-        "items": [
-          {
-            "value": "0",
-            "label": "Sample: double bookings in the pilot month"
-          },
-          {
-            "value": "2 min",
-            "label": "Sample: average time to reschedule"
-          }
-        ]
       }
     }
   ],

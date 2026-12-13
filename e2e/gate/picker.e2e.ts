@@ -41,20 +41,20 @@ test("add line and picker: insert where asked, selected; Esc, Tab, one layer; Ba
   await plus(page).focus();
   await page.keyboard.press("Enter");
   await expect(filter(page)).toBeFocused();
-  await page.keyboard.type("quox");
+  await page.keyboard.type("spax");
   await page.keyboard.press("Backspace");
-  await expect(filter(page)).toHaveValue("quo");
+  await expect(filter(page)).toHaveValue("spa");
   await expect(blocks(page)).toHaveCount(1);
 
-  // Enter picks: a Quote goes in under the block, selected, its frame focused.
+  // Enter picks: a Spacer goes in under the block, selected, its frame focused.
   await page.keyboard.press("Enter");
   await expect(picker(page)).toHaveCount(0);
   await expect(blocks(page)).toHaveCount(2);
-  await expect(blocks(page).nth(1).locator("blockquote")).toBeAttached();
+  await expect(blocks(page).nth(1).locator('div[aria-hidden="true"]')).toBeAttached();
   await expect(bar(page)).toHaveAttribute("aria-label", "Block tools");
-  await expect(canvas(page).getByText("Quote selected")).toBeAttached();
-  await expect(canvas(page).getByRole("button", { name: "Quote", exact: true })).toBeFocused();
-  // An empty Quote is a draft like any other: the save goes through.
+  await expect(canvas(page).getByText("Spacer selected")).toBeAttached();
+  await expect(canvas(page).getByRole("button", { name: "Spacer", exact: true })).toBeFocused();
+  // A new Spacer is a draft like any other: the save goes through.
   await fold(page);
   await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
 
@@ -94,8 +94,8 @@ test("add line and picker: insert where asked, selected; Esc, Tab, one layer; Ba
   await expect(picker(page)).toHaveCount(0);
 
   // With a block selected and focus on the picker's box (not its field), Backspace leaves the block.
-  const quote0 = canvas(page).getByRole("button", { name: "Quote", exact: true });
-  await quote0.focus();
+  const spacer = canvas(page).getByRole("button", { name: "Spacer", exact: true });
+  await spacer.focus();
   await page.keyboard.press("Enter");
   await plus(page, 1).click();
   await picker(page).focus();

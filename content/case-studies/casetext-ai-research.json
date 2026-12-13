@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "slug": "casetext-ai-research",
   "updatedAt": "2026-12-13T17:37:35.006Z",
   "root": {
@@ -39,7 +39,21 @@
         "title": "Casetext: from hours to minutes",
         "description": "How pairing AI with a research experience built for attorneys made legal research 3x faster at Casetext, on the way to a $650M acquisition by Thomson Reuters.",
         "ogImage": null
-      }
+      },
+      "metrics": [
+        {
+          "value": "3.18x",
+          "label": "More efficient, a 213% productivity increase"
+        },
+        {
+          "value": "90K+",
+          "label": "New users, as trust in the platform grew across the industry"
+        },
+        {
+          "value": "$650M",
+          "label": "Acquisition by Thomson Reuters in 2023"
+        }
+      ]
     }
   },
   "content": [
@@ -662,26 +676,6 @@
       }
     },
     {
-      "type": "Metrics",
-      "props": {
-        "id": "met-1",
-        "items": [
-          {
-            "value": "3.18x",
-            "label": "More efficient, a 213% productivity increase"
-          },
-          {
-            "value": "14+ min",
-            "label": "Westlaw and LexisNexis"
-          },
-          {
-            "value": "4:40 min",
-            "label": "Casetext"
-          }
-        ]
-      }
-    },
-    {
       "type": "RichText",
       "props": {
         "id": "rt-10",
@@ -740,26 +734,6 @@
             }
           ]
         }
-      }
-    },
-    {
-      "type": "Metrics",
-      "props": {
-        "id": "met-2",
-        "items": [
-          {
-            "value": "90K+",
-            "label": "New users, as trust in the platform grew across the industry"
-          },
-          {
-            "value": "57%",
-            "label": "Traffic share, making Casetext a leader in legal AI"
-          },
-          {
-            "value": "$650M",
-            "label": "Acquisition by Thomson Reuters in 2023"
-          }
-        ]
       }
     },
     {

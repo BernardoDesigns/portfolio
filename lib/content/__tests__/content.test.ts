@@ -19,11 +19,8 @@ const LAUNCH_BLOCKS = [
   "SectionHeading",
   "RichText",
   "Image",
-  "Gallery",
   "Video",
   "BeforeAfter",
-  "Quote",
-  "Metrics",
   "Divider",
   "Spacer",
 ];
@@ -74,8 +71,8 @@ describe("draft fixture (valid draft)", () => {
 describe("invalid block", () => {
   it("names the file, block index, type, id and field", () => {
     const doc = clinic();
-    doc.content[3].props.images[0].src = "";
-    expect(problems(doc)).toContain("test.json content[3] Gallery gal-flow: images[0].src");
+    doc.content[3].props.image.src = "";
+    expect(problems(doc)).toContain("test.json content[3] Image gal-flow-1: image.src");
   });
 
   it("rejects an unknown block type", () => {
@@ -101,23 +98,23 @@ describe("invalid block", () => {
 
   it("rejects duplicate block ids", () => {
     const doc = clinic();
-    doc.content[5].props.id = "sh-problem";
-    expect(problems(doc)).toBe("test.json content[5] Quote sh-problem: id must be unique in the case study");
+    doc.content[7].props.id = "sh-problem";
+    expect(problems(doc)).toBe("test.json content[7] RichText sh-problem: id must be unique in the case study");
   });
 
   it("still reports a duplicate id when another block is malformed", () => {
     const doc = clinic();
     doc.content[0].type = "Carousel";
-    doc.content[5].props.id = "sh-problem";
+    doc.content[7].props.id = "sh-problem";
     const lines = problems(doc).split("\n");
     expect(lines).toHaveLength(2);
-    expect(lines[1]).toBe("test.json content[5] Quote sh-problem: id must be unique in the case study");
+    expect(lines[1]).toBe("test.json content[7] RichText sh-problem: id must be unique in the case study");
   });
 
   it("labels an unknown prop as the block's props, not the document", () => {
     const doc = clinic();
-    doc.content[3].props.caption = "x";
-    expect(problems(doc)).toMatch(/^test\.json content\[3\] Gallery gal-flow: props: Unrecognized key: "caption"/);
+    doc.content[6].props.caption = "x";
+    expect(problems(doc)).toMatch(/^test\.json content\[6\] Divider div-1: props: Unrecognized key: "caption"/);
   });
 
   it("labels a block that isn't an object as the block", () => {
@@ -192,12 +189,11 @@ describe("drafts are forgiving about unfilled media and links", () => {
   });
 });
 
-describe("C11 fields: promise, hoverLine, Metrics method", () => {
+describe("C11 fields: promise, hoverLine", () => {
   /** The clinic sample with the new fields set. */
-  function withFields(promise: unknown, hoverLine: unknown, method: unknown) {
+  function withFields(promise: unknown, hoverLine: unknown) {
     const doc = clinic();
     Object.assign(doc.root.props, { promise, hoverLine });
-    doc.content.find((b: { type: string }) => b.type === "Metrics").props.method = method;
     return doc;
   }
 
@@ -212,18 +208,18 @@ describe("C11 fields: promise, hoverLine, Metrics method", () => {
   });
 
   it("are accepted when filled, at both bars", () => {
-    const doc = withFields({ lead: "Fewer double bookings.", rest: "Less time on the phone." }, "Scheduling, untangled", "Six weeks, two clinics.\nSelf-reported.");
+    const doc = withFields({ lead: "Fewer double bookings.", rest: "Less time on the phone." }, "Scheduling, untangled");
     expect(problems(doc)).toBe("");
     expect(problems(doc, "draft")).toBe("");
   });
 
   it("never block a draft save when empty", () => {
-    expect(problems(withFields({ lead: "", rest: "" }, "", ""), "draft")).toBe("");
+    expect(problems(withFields({ lead: "", rest: "" }, ""), "draft")).toBe("");
   });
 
   it("refuse a line break in the one-line fields", () => {
     for (const mode of ["draft", "publish"] as const) {
-      const message = problems(withFields({ lead: "One\ntwo", rest: "a b" }, "a\r\nb", undefined), mode);
+      const message = problems(withFields({ lead: "One\ntwo", rest: "a b" }, "a\r\nb"), mode);
       expect(message).toContain("root.props.promise.lead must be one line");
       expect(message).toContain("root.props.promise.rest must be one line");
       expect(message).toContain("root.props.hoverLine must be one line");
@@ -231,8 +227,8 @@ describe("C11 fields: promise, hoverLine, Metrics method", () => {
   });
 
   it("refuse a promise missing a part or carrying an extra key", () => {
-    expect(problems(withFields({ lead: "Only a lead" }, undefined, undefined), "draft")).toContain("root.props.promise.rest");
-    expect(problems(withFields({ lead: "", rest: "", tone: "x" }, undefined, undefined), "draft")).toContain("root.props.promise");
+    expect(problems(withFields({ lead: "Only a lead" }, undefined), "draft")).toContain("root.props.promise.rest");
+    expect(problems(withFields({ lead: "", rest: "", tone: "x" }, undefined), "draft")).toContain("root.props.promise");
   });
 });
 
@@ -265,17 +261,55 @@ describe("hero metrics", () => {
   });
 });
 
+type Migrated = { schemaVersion: number; root: { props: Record<string, unknown> }; content: { props: { doc: { content: unknown[] } } }[]; zones: unknown };
+
 describe("migrate on read (unknown version)", () => {
-  it("is a no-op at v1", () => {
+  it("is a no-op at the current version", () => {
     const doc = clinic();
     const copy = structuredClone(doc);
     expect(migrate(doc)).toBe(doc);
     expect(doc).toEqual(copy);
   });
 
+  it("v1 to v2: Metrics fill the hero (first 3, unless it has some), Quote becomes text, Gallery becomes images", () => {
+    const placement = { start: 3, span: 6 };
+    const v1 = {
+      schemaVersion: 1,
+      root: { props: { title: "T" } },
+      content: [
+        { type: "Metrics", props: { id: "m1", items: [{ value: "1", label: "One" }, { value: "", label: "" }], method: "Self-reported" } },
+        { type: "Quote", props: { id: "q", text: "Said it.", attribution: "Ana", role: "Lead", placement } },
+        { type: "Gallery", props: { id: "g", layout: "grid", columns: 2, images: [{ src: "/a.png" }, { src: "/b.png" }], placement } },
+      ],
+      zones: { "x:y": [{ type: "Metrics", props: { id: "m2", items: [{ value: "2", label: "Two" }, { value: "3", label: "Three" }, { value: "4", label: "Four" }] } }] },
+    };
+    const v2 = migrate(structuredClone(v1)) as unknown as Migrated;
+    expect(v2.schemaVersion).toBe(2);
+    expect(v2.root.props.metrics).toEqual([{ value: "1", label: "One" }, { value: "2", label: "Two" }, { value: "3", label: "Three" }]);
+    expect(v2.content).toEqual([
+      {
+        type: "RichText",
+        props: {
+          id: "q",
+          doc: { type: "doc", content: [{ type: "blockquote", content: [{ type: "paragraph", content: [{ type: "text", text: "Said it." }] }] }, { type: "paragraph", content: [{ type: "text", text: "Ana, Lead" }] }] },
+          placement,
+        },
+      },
+      { type: "Image", props: { id: "g-1", image: { src: "/a.png" }, size: "inline", placement } },
+      { type: "Image", props: { id: "g-2", image: { src: "/b.png" }, size: "inline", placement } },
+    ]);
+    expect(v2.zones).toEqual({ "x:y": [] });
+
+    const kept = migrate({ ...structuredClone(v1), root: { props: { title: "T", metrics: [{ value: "9", label: "Nine" }] } } }) as unknown as Migrated;
+    expect(kept.root.props.metrics).toEqual([{ value: "9", label: "Nine" }]);
+    const none = migrate({ schemaVersion: 1, root: { props: {} }, content: [{ type: "Quote", props: { id: "q", text: "Hi" } }] }) as unknown as Migrated;
+    expect(none.root.props).not.toHaveProperty("metrics");
+    expect(none.content[0].props.doc.content).toHaveLength(1);
+  });
+
   it("refuses a version newer than the site reads", () => {
     expect(problems({ ...clinic(), schemaVersion: 99 })).toBe(
-      "test.json: schemaVersion 99 is newer than this site reads (1)",
+      "test.json: schemaVersion 99 is newer than this site reads (2)",
     );
   });
 

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "slug": "humblebundle",
   "updatedAt": "2026-12-11T12:00:00Z",
   "root": {
@@ -39,7 +39,21 @@
         "title": "Humble Bundle: systems approach, four wins",
         "description": "A promotions engine, reusable components and a new homepage at Humble Bundle improved operations, grew revenue, raised more for charity and grew a design team.",
         "ogImage": null
-      }
+      },
+      "metrics": [
+        {
+          "value": "+9.3%",
+          "label": "Average order value"
+        },
+        {
+          "value": "+17.3%",
+          "label": "Engagement with featured bundles"
+        },
+        {
+          "value": "+22.9%",
+          "label": "Charitable contributions, year over year"
+        }
+      ]
     }
   },
   "content": [
@@ -954,26 +968,6 @@
         "id": "sh-13",
         "title": "What changed in the numbers",
         "eyebrow": "The results"
-      }
-    },
-    {
-      "type": "Metrics",
-      "props": {
-        "id": "met-1",
-        "items": [
-          {
-            "value": "+9.3%",
-            "label": "Average order value"
-          },
-          {
-            "value": "+17.3%",
-            "label": "Engagement with featured bundles"
-          },
-          {
-            "value": "+22.9%",
-            "label": "Charitable contributions, year over year"
-          }
-        ]
       }
     },
     {

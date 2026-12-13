@@ -113,10 +113,7 @@ function richTextDoc(mode: ValidationMode) {
 }
 
 const size = z.enum(["sm", "md", "lg"]);
-/**
- * Where a block sits on the 12-column grid. Left out, the block keeps its default placement. Not "layout": Gallery
- * already has a prop of that name.
- */
+/** Where a block sits on the 12-column grid. Left out, the block keeps its default placement. */
 const column = z.number().int().min(1).max(12);
 const placement = z
   .strictObject({ start: column, span: column })
@@ -145,12 +142,6 @@ const block = (mode: ValidationMode) => {
       /** Where the whole image goes when clicked. Absent or empty: not a link. Never refused for being empty, in either mode. */
       link: z.string().refine((value) => value === "" || isSafeHref(value), { error: "must be an http, https or mailto URL, or a path on this site" }).optional(),
     }),
-    def("Gallery", {
-      layout: z.literal("grid"),
-      columns: z.number().int().min(2).max(4),
-      images: mode === "publish" ? z.array(image).min(1, { error: "needs at least one image" }) : z.array(image),
-      placement,
-    }),
     def("Video", {
       vimeoUrl: orEmpty(mode, vimeoLink),
       videoId: orEmpty(mode, z.string().regex(/^\d+$/, { error: "must be the numeric Vimeo id" })),
@@ -166,18 +157,6 @@ const block = (mode: ValidationMode) => {
       after: image,
       labels: z.strictObject({ before: z.string(), after: z.string() }),
       startPosition: z.number().min(0).max(100),
-      placement,
-    }),
-    def("Quote", {
-      text: required(mode),
-      attribution: z.string().optional(),
-      role: z.string().optional(),
-      placement,
-    }),
-    def("Metrics", {
-      items: z.array(z.strictObject({ value: required(mode), label: required(mode) })).min(1),
-      /** A footnote on how the numbers were measured. */
-      method: z.string().optional(),
       placement,
     }),
     def("Divider", { size }),

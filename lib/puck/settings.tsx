@@ -6,7 +6,7 @@ import { SettingsPopover } from "../../components/editor/SettingsPopover";
 import type { BlockProps, CaseStudy } from "../content/schema";
 import { isSafeHref } from "../content/urls";
 import { BLOCK_NAMES } from "./frames";
-import { fillVideo, GalleryPicker, ImagePicker, VideoLink, type Picked } from "./media-fields";
+import { fillVideo, ImagePicker, VideoLink, type Picked } from "./media-fields";
 
 const usePuck = createUsePuck();
 type RootProps = CaseStudy["root"]["props"];
@@ -204,17 +204,6 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
         </label>
         <ImageLink key={image.id} value={image.link ?? ""} onChange={(link) => set({ link })} />
       </>
-    );
-  }
-  if (block.type === "Gallery") {
-    fields = <GalleryPicker value={(props as unknown as BlockProps<"Gallery">).images} onChange={(images) => set({ images })} />;
-  }
-  if (block.type === "Metrics") {
-    fields = (
-      <label>
-        How these were measured
-        <input type="text" value={String(props.method ?? "")} onChange={(e) => set({ method: e.target.value || undefined })} />
-      </label>
     );
   }
   return (

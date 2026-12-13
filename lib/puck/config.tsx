@@ -1,10 +1,7 @@
 import { BeforeAfter } from "../../components/blocks/BeforeAfter";
 import { CaseStudyHeader } from "../../components/blocks/CaseStudyHeader";
 import { Divider } from "../../components/blocks/Divider";
-import { Gallery } from "../../components/blocks/Gallery";
 import { Image } from "../../components/blocks/Image";
-import { Metrics } from "../../components/blocks/Metrics";
-import { Quote } from "../../components/blocks/Quote";
 import { RichText } from "../../components/blocks/RichText";
 import { SectionHeading } from "../../components/blocks/SectionHeading";
 import { Spacer } from "../../components/blocks/Spacer";
@@ -44,7 +41,7 @@ const select = (values: string[]) => ({ type: "select", options: values.map((val
 const sizes = select(["sm", "md", "lg"]);
 /**
  * Typed on the canvas. Only for fields a block prints as is: the editor hands the render an element, not a string, so
- * a field the block trims or tests (Quote's attribution and role) stays in the side panel.
+ * a field the block trims or tests  stays in the side panel.
  */
 const inline = { type: "text", contentEditable: true } as const;
 /**
@@ -70,11 +67,8 @@ export const puckConfig: Config<{
     SectionHeading: Props<"SectionHeading">;
     RichText: Props<"RichText">;
     Image: Props<"Image">;
-    Gallery: Props<"Gallery">;
     Video: Props<"Video">;
     BeforeAfter: Props<"BeforeAfter">;
-    Quote: Props<"Quote">;
-    Metrics: Props<"Metrics">;
     Divider: Props<"Divider">;
     Spacer: Props<"Spacer">;
   };
@@ -95,10 +89,6 @@ export const puckConfig: Config<{
       },
       render: Image,
     },
-    Gallery: {
-      fields: { layout: stub, columns: { type: "number", min: 2, max: 4 }, images: stub },
-      render: Gallery,
-    },
     Video: {
       fields: {
         vimeoUrl: { type: "text" },
@@ -117,20 +107,6 @@ export const puckConfig: Config<{
     BeforeAfter: {
       fields: { before: stub, after: stub, labels: stub, startPosition: { type: "number", min: 0, max: 100 } },
       render: BeforeAfter,
-    },
-    Quote: {
-      fields: { text: { type: "textarea", contentEditable: true }, attribution: { type: "text" }, role: { type: "text" } },
-      render: Quote,
-    },
-    Metrics: {
-      fields: { items: stub, method: stub },
-      // The method footnote, bare until the site lane styles it.
-      render: ({ id, items, method, placement }) => (
-        <>
-          <Metrics id={id} items={items} placement={placement} />
-          {method ? <p><small>{method}</small></p> : null}
-        </>
-      ),
     },
     Divider: { fields: { size: sizes }, render: Divider },
     Spacer: { fields: { size: sizes }, render: Spacer },

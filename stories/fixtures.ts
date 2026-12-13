@@ -74,23 +74,18 @@ export const stressLabels = { before: "Before the redesign, March 2023", after: 
 export const sampleHeader = sample.root.props;
 export const sampleSectionHeading = sampleBlock("SectionHeading");
 export const sampleImage = sampleBlock("Image");
-export const sampleGallery = sampleBlock("Gallery");
-export const sampleQuote = sampleBlock("Quote");
-export const sampleMetrics = sampleBlock("Metrics");
 export const sampleDivider = sampleBlock("Divider");
 export const sampleSpacer: BlockProps<"Spacer"> = { id: "sp-1", size: "md" };
 
 // Stand-in stress values, on the owner's say-so, until the C10 import brings real ones.
-// Lengths: title 71, caption 140, quote 282 with 3 typed line breaks, attribution 29, role 43, label 60.
+// Lengths: title 71, caption 140, quote 282 with 3 typed line breaks, role 43, label 60.
 export const stress = {
   title: longestTitle.title,
   caption: "The booking screen after the redesign, with the week view open and two overlapping appointments flagged for the front desk to resolve today.",
   quote:
     "We used to run the whole week from three calendars and a paper list.\nNobody trusted any of them, so everyone double-checked by phone.\nThe first morning with the new screen, the phone stopped ringing before nine.\nI keep waiting for it to break, and it just does not. Not once so far.",
-  attribution: "Firstname Lastname-Hyphenated",
   role: "Director of Product Design, Regional Health",
   longValue: "12,400+",
-  shortValue: "3x",
   label: "Average minutes saved for each front desk shift in the pilot",
   // The longest image alt in content/ (case-studies/smart-contracts.json), word for word: 447 characters.
   alt: "Table comparing Casetext's CARA with Cicero. The machine: ML and data science rank and surface cases, versus an LLM that reads the contract and drafts language. Where it lives: a research platform of its own, versus inside Microsoft Word. What the lawyer brings: a brief, memo or rough draft, versus a contract plus a playbook. How we earned trust: sources and expert commentary beside the case, versus every redline waiting for attorney approval.",
@@ -100,17 +95,6 @@ export const stress = {
 // longest is "Columns 11 to 12", which a 2-column strip at the right edge says.
 export const stripLabels = { beside: "Columns 7 to 12", ownRow: "Columns 4 to 9", longest: "Columns 11 to 12" };
 
-const flow = sampleGallery.images;
-/** 12 gallery images: the sample's three, cycled. */
-export const manyImages = Array.from({ length: 12 }, (_, i) => ({ ...flow[i % flow.length], alt: `Step ${i + 1} of the flow` }));
-
-/** 8 metrics, the first with the longest value and label, the second with the shortest value. */
-export const manyMetrics: BlockProps<"Metrics">["items"] = [
-  { value: stress.longValue, label: stress.label },
-  { value: stress.shortValue, label: "Fewer calls" },
-  ...Array.from({ length: 6 }, (_, i) => ({ value: `${(i + 2) * 7}%`, label: `Sample measure ${i + 3}` })),
-];
-
 /** The header's metrics: Casetext's real three, from artboard 26. The first label is 53 characters, the second 60 (the longest in the set; stress.label is also 60). */
 export const headerMetrics = [
   { value: "3.18x", label: "More efficient research, a 213% productivity increase" },
@@ -118,8 +102,8 @@ export const headerMetrics = [
   { value: "$650M", label: "Acquisition by Thomson Reuters in 2023" },
 ];
 
-/** The ten block types of the schema (lib/content/schema.ts), named as the picker lists them. */
-export const blockTypes = ["Section heading", "Text", "Image", "Gallery", "Video", "Before / after", "Divider", "Quote", "Metrics", "Spacer"];
+/** The seven block types of the schema (lib/content/schema.ts), named as the picker lists them. */
+export const blockTypes = ["Section heading", "Text", "Image", "Video", "Before / after", "Divider", "Spacer"];
 
 /** An empty rich text doc: renders nothing, so no gap. */
 export const emptyDoc: RichTextDoc = { type: "doc", content: [] };

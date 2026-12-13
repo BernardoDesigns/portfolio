@@ -4,7 +4,7 @@ export type Placement = { start: number; span: number };
 export type ImageSize = "inline" | "wide" | "full";
 
 /** The block types that take a placement: every content block. A Divider and a Spacer are rules and air, and keep theirs. */
-export const RESIZABLE = ["SectionHeading", "RichText", "Image", "Gallery", "Video", "BeforeAfter", "Quote", "Metrics"] as const;
+export const RESIZABLE = ["SectionHeading", "RichText", "Image", "Video", "BeforeAfter"] as const;
 
 /**
  * The columns an Image's stored size gives it on a wide screen while it has no placement of its own (sizes are no
