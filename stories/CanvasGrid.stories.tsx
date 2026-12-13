@@ -509,13 +509,16 @@ export const LongestStripLabel: Story = {
   play: async ({ canvasElement }) => expectStrip(canvasElement, stripLabels.longest, { start: 11, span: 2 }),
 };
 
+// The dashed outline is drawn on the block's own box, the one the selected frame draws around, not on the wrapper around it.
+const drawn = (canvasElement: HTMLElement, name: string) => cell(canvasElement, name).querySelector(".editor-block > .editor-pick + *")!;
+
 // Criterion 7: in a pair, the hovered block draws its dashed outline 1px inside its own edge, so no pixel of it lies on the block beside.
 export const HoverInAPair: Story = {
   args: { first: pair(), hover: "Words" },
   parameters: { harness: { hover: false } },
   play: async ({ canvasElement }) => {
     await loadAllImages(canvasElement);
-    const hovered = cell(canvasElement, "Words").querySelector(".editor-block")!;
+    const hovered = drawn(canvasElement, "Words");
     const style = getComputedStyle(hovered);
     await expect([style.outlineStyle, style.outlineWidth, style.outlineOffset, style.outlineColor]).toEqual(["dashed", "1px", "-1px", resolved("color", "--fg")]);
     if (WIDE()) await expect(cell(canvasElement, "Picture").getBoundingClientRect().right).toBeLessThanOrEqual(hovered.getBoundingClientRect().left + 0.5);
@@ -527,7 +530,7 @@ export const HoverWithNoPlacement: Story = {
   args: { first: [picture("Picture"), text("Words", SHORT)], hover: "Words" },
   parameters: { harness: { hover: false } },
   play: async ({ canvasElement }) => {
-    await expect(getComputedStyle(cell(canvasElement, "Words").querySelector(".editor-block")!).outlineOffset).toBe("4px");
+    await expect(getComputedStyle(drawn(canvasElement, "Words")).outlineOffset).toBe("4px");
   },
 };
 
@@ -538,14 +541,14 @@ export const HoverWhileCarried: Story = {
   play: async ({ canvasElement, canvas, userEvent }) => {
     await loadAllImages(canvasElement);
     if (!WIDE()) return;
-    const outlined = getComputedStyle(cell(canvasElement, "Picture").querySelector(".editor-block")!);
+    const outlined = getComputedStyle(drawn(canvasElement, "Picture"));
     await expect(outlined.outlineColor).toBe(resolved("color", "--fg"));
     const handle = canvas.getByRole("button", { name: "Move block" });
     await userEvent.pointer({ keys: "[MouseLeft>]", target: handle });
     await waitFor(() => expect(canvasElement.querySelector("[data-carried]")).not.toBeNull());
-    await waitFor(() => expect(getComputedStyle(cell(canvasElement, "Picture").querySelector(".editor-block")!).outlineColor).not.toBe(resolved("color", "--fg")));
+    await waitFor(() => expect(getComputedStyle(drawn(canvasElement, "Picture")).outlineColor).not.toBe(resolved("color", "--fg")));
     await userEvent.pointer({ keys: "[/MouseLeft]" });
-    await waitFor(() => expect(getComputedStyle(cell(canvasElement, "Picture").querySelector(".editor-block")!).outlineColor).toBe(resolved("color", "--fg")));
+    await waitFor(() => expect(getComputedStyle(drawn(canvasElement, "Picture")).outlineColor).toBe(resolved("color", "--fg")));
   },
 };
 

@@ -112,6 +112,61 @@ describe("page frame", () => {
     );
     for (const [name, node] of blocks) expect(render(node), name).not.toMatch(/data-(?:start|span)/);
   });
+
+  it("lets the other five content blocks take a placement, written on their root the same way and only when given", () => {
+    const placement = { start: 4, span: 5 };
+    const at = 'data-start="4" data-span="5"';
+    expect(render(createElement(SectionHeading, { title: "T", placement }))).toContain(`<div class="section-heading" ${at}>`);
+    expect(render(createElement(SectionHeading, { title: "T", anchor: "t", placement }))).toContain(`<div id="t" class="section-heading" ${at}>`);
+    expect(render(createElement(Quote, { id: "q", text: "A", placement }))).toContain(`<figure class="quote" ${at}>`);
+    expect(render(createElement(Metrics, { id: "m", items: [{ value: "3x", label: "L" }], placement }))).toContain(`<dl class="metrics" ${at}>`);
+    expect(render(createElement(Gallery, { id: "g", layout: "grid", columns: 3, images: [img], placement }))).toContain(`<ul class="gallery gallery-3" ${at} data-per-row="1">`);
+    expect(render(createElement(Gallery, { id: "g", layout: "grid", columns: 3, images: [img] }))).not.toMatch(/data-(?:start|span|per-row)/);
+    expect(render(createElement(BeforeAfter, { ...beforeAfter, placement }))).toContain(`class="before-after" ${at}>`);
+    // Divider and Spacer take no placement.
+    expect(render(createElement(Divider, { id: "d", size: "md", placement } as never))).not.toMatch(/data-(?:start|span)/);
+    expect(render(createElement(Spacer, { id: "s", size: "lg", placement } as never))).not.toMatch(/data-(?:start|span)/);
+  });
+
+  it("places those five by the shared rules, which key on the attribute and name no block, so a block with none keeps its columns", () => {
+    // The placed rule matches a root by data-start alone, and is more specific than the side margins' rule (three parts against two),
+    // so a placed heading, quote, metrics, gallery or before and after gives up its margins and an unplaced one keeps them.
+    const placed = ".case-study :is(article, [data-puck-dropzone]) > [data-start]";
+    expect(section).toContain(`${placed} {`);
+    // Besides it, the rules keyed on data-start alone are the placed Metrics' (below) and the touching text blocks' padding (4b).
+    expect(section.match(/\[data-start\]/g)).toHaveLength(3);
+    // A placed Metrics wraps its figures onto more rows as it narrows, from 768px, in cells sized by the type; unplaced keeps 2 and 4 a row.
+    expect(section).toMatch(
+      /@media \(min-width: 768px\) {\s*\.metrics\[data-start\] {\s*grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, calc\(var\(--type-index\) \* 3\.2\)\), 1fr\)\);\s*}\s*}/,
+    );
+    expect(section.match(/\.metrics\[data-start\]/g)).toHaveLength(1);
+  });
+
+  it("gives a placed gallery images at least 2 columns wide: half its span, at most 4 and at most its own count", () => {
+    const perRow = (span: number, count: number) =>
+      render(createElement(Gallery, { id: "g", layout: "grid", columns: 4, images: Array(count).fill(img), placement: { start: 1, span } })).match(/data-per-row="(\d)"/)?.[1];
+    expect([12, 8, 6, 4, 3, 2, 1].map((span) => perRow(span, 8))).toEqual(["4", "4", "3", "2", "1", "1", "1"]);
+    expect([perRow(12, 3), perRow(12, 2), perRow(12, 1)]).toEqual(["3", "2", "1"]);
+    // The stylesheet sets the columns and the edges from the attribute, from 768px, over the class rules.
+    for (const n of [1, 2, 3, 4]) expect(section).toContain(`.case-study .gallery[data-per-row="${n}"] { --gallery-cols: ${n}; }`);
+    // Every image in a placed gallery keeps the width of its column-mates: the short last row's last image gets no extra width.
+    expect(section).not.toContain(".case-study .gallery[data-per-row] li:last-child");
+  });
+
+  it("pads only a text block, only on its right, only when another placed block follows it in its row, from 768px", () => {
+    const rule = squash(section.match(/@media \(min-width: 768px\) {\n  \.case-study :is\(\[data-start="1"\]\[data-span="1"\]\):has[\s\S]*?\n}\n/)?.[0] ?? "");
+    // One touching start per column 2 to 12, each listing the pairs that end the column before it (66 in all), on the first block of the pair only.
+    expect(rule.match(/:has\(\+ \[data-start="\d+"\]\)/g)).toHaveLength(11);
+    expect(rule).not.toMatch(/\) \+ \[data-start/);
+    expect(rule).not.toContain("--touch-left");
+    expect(rule.match(/\[data-start="\d+"\]\[data-span="\d+"\]/g)).toHaveLength(66);
+    expect(rule).toContain('[data-start="5"][data-span="3"], [data-start="6"][data-span="2"], [data-start="7"][data-span="1"]):has(+ [data-start="8"])');
+    expect(rule).toContain("--touch-right: var(--block-gap);");
+    // Only the four text blocks are padded, the placed element or the editor's wrapper that holds one: never images, video, gallery or before/after.
+    const pad = rule.match(/> :is\(([^{]*)\)\[data-start\] {\s*padding-right: var\(--touch-right, 0\);/)?.[1] ?? "";
+    expect(pad).toContain(".rich-text, .section-heading, .quote, .metrics");
+    expect(pad).not.toMatch(/gallery|block-image|video|before-after/);
+  });
 });
 
 describe("image and gallery", () => {

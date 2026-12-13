@@ -1,3 +1,4 @@
+import type { Placement } from "../../lib/content/layout";
 import type { BlockProps } from "../../lib/content/schema";
 import { BeforeAfterBox } from "../BeforeAfterBox";
 import { BlockImg } from "./Image";
@@ -7,9 +8,9 @@ import { BlockImg } from "./Image";
  * slider, is a client component, and it lives in components/ because cms pins Video as the one client component
  * in this folder. The before image sets the box's shape, and the after image is cropped to it.
  */
-export function BeforeAfter({ before, after, labels, startPosition }: BlockProps<"BeforeAfter">) {
+export function BeforeAfter({ before, after, labels, startPosition, placement }: BlockProps<"BeforeAfter"> & { placement?: Placement }) {
   return (
-    <div role="group" aria-label="Before and after comparison" className="before-after">
+    <div role="group" aria-label="Before and after comparison" className="before-after" data-start={placement?.start} data-span={placement?.span}>
       <BeforeAfterBox start={Math.round(startPosition)}>
         <BlockImg image={before} />
         <BlockImg image={after} />

@@ -73,28 +73,36 @@ test("resize: a point's key and a point's drag write the columns, one undo step 
   await expect(placed(page, 0)).toHaveAttribute("data-start", String(start));
   await expect(placed(page, 0)).toHaveAttribute("data-span", String(span));
 
-  // Image: the size presets write their columns, and the bar shows the one it sits on.
+  // Image: no size presets. The corner points are the one way to size it, from the columns a new image starts on.
   await canvas(page).getByRole("button", { name: "Add block" }).last().click();
   await canvas(page).getByRole("dialog", { name: "Add block" }).getByRole("option", { name: "Image", exact: true }).click();
   await expect(bar(page)).toHaveAttribute("aria-label", "Image tools");
-  await expect(bar(page).getByRole("button", { name: "Inline" })).toHaveAttribute("aria-pressed", "true");
-  await bar(page).getByRole("button", { name: "Wide" }).click();
-  await expect(placed(page, 1)).toHaveAttribute("data-span", "10");
-  await expect(bar(page).getByRole("button", { name: "Wide" })).toHaveAttribute("aria-pressed", "true");
-  // A span no preset has: none reads pressed.
+  for (const gone of ["Inline", "Wide", "Full"]) await expect(bar(page).getByRole("button", { name: gone })).toHaveCount(0);
   await canvas(page).getByRole("button", { name: "Resize right edge" }).first().focus();
   await page.keyboard.press("ArrowLeft");
-  await expect(placed(page, 1)).toHaveAttribute("data-span", "9");
-  await expect(bar(page).getByRole("button", { name: "Wide" })).toHaveAttribute("aria-pressed", "false");
-  await bar(page).getByRole("button", { name: "Full" }).click();
-  await expect(placed(page, 1)).toHaveAttribute("data-span", "12");
+  await expect(placed(page, 1)).toHaveAttribute("data-start", "2");
+  await expect(placed(page, 1)).toHaveAttribute("data-span", "7");
+
+  // Every content block takes a size: a section heading has its points, and a key on one writes its columns.
+  await canvas(page).getByRole("button", { name: "Add block" }).last().click();
+  await canvas(page).getByRole("dialog", { name: "Add block" }).getByRole("option", { name: "Section heading", exact: true }).click();
+  await expect(bar(page)).toHaveAttribute("aria-label", "Block tools");
+  const edge = canvas(page).getByRole("button", { name: "Resize right edge" }).first();
+  await expect(edge).toBeVisible();
+  const headed = canvas(page).locator("[data-puck-dropzone] > *").nth(2);
+  await expect(headed).not.toHaveAttribute("data-span");
+  await edge.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(headed).toHaveAttribute("data-span", /^\d+$/);
+  const headSpan = await headed.getAttribute("data-span");
 
   // Saved: a reload keeps both.
   await toPage(page);
   await page.waitForTimeout(2_500);
   await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
   await page.reload();
-  await expect(placed(page, 1)).toHaveAttribute("data-span", "12", { timeout: 20_000 });
+  await expect(placed(page, 1)).toHaveAttribute("data-span", "7", { timeout: 20_000 });
+  await expect(canvas(page).locator("[data-puck-dropzone] > *").nth(2)).toHaveAttribute("data-span", headSpan!);
   await expect(placed(page, 0)).toHaveAttribute("data-span", String(span));
 
   // Gone again: delete the throwaway.

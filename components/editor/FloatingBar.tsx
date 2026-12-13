@@ -47,7 +47,6 @@ const MARKS: Record<Mark, [ReactNode, string?]> = {
 };
 // The kinds of mark, each its own group: headings, inline, blocks, clear. A group with nothing passed is not drawn.
 const MARK_GROUPS: Mark[][] = [["h2", "h3"], ["bold", "italic", "link"], ["list", "quote"], ["clear"]];
-const SIZES: [ImageSize, string][] = [["inline", "Inline"], ["wide", "Wide"], ["full", "Full"]];
 
 type ToolProps = {
   label: ReactNode;
@@ -109,14 +108,13 @@ type Props = {
   pickerOpen?: boolean;
   marks?: Mark[];
   activeMarks?: Mark[];
-  // The preset the image sits on, or empty for a custom span.
+  // Accepted and ignored: the image tools hold no size control, the corner points size an image.
   size?: ImageSize | "";
   canMoveUp?: boolean;
   canMoveDown?: boolean;
   // False gives Publish its disabled look, and pressing it fires nothing. Default true.
   canPublish?: boolean;
-  // Image and block controls that are disabled: replace, alt, caption, settings, inline, wide, full. A disabled size
-  // button that matches `size` still shows pressed.
+  // Image and block controls that are disabled: replace, alt, caption, settings.
   disabled?: BarAction[];
   // A layer anchored under the bar: the page menu.
   children?: ReactNode;
@@ -227,13 +225,13 @@ export type ElementToolsProps = Pick<Props, "marks" | "activeMarks" | "size" | "
   onAction: (action: BarAction) => void;
 };
 
-// The tools of a selected element: the bar's text, image and block modes, and the pointer menu's.
+// The tools of a selected element: the bar's text, image and block modes, and the pointer menu's. `size` is still accepted
+// (lib/puck passes it) and ignored: the corner points are the one way to size an image.
 export function ElementTools({
   mode,
   onAction,
   marks = [],
   activeMarks = [],
-  size = "",
   canMoveUp = true,
   canMoveDown = true,
   disabled = [],
@@ -266,11 +264,6 @@ export function ElementTools({
             <Tool label="Replace image" disabled={off("replace")} onPress={act("replace")} />
             <Tool label="Alt text" disabled={off("alt")} onPress={act("alt")} />
             <Tool label="Caption" disabled={off("caption")} onPress={act("caption")} />
-          </Group>
-          <Group>
-            {SIZES.map(([id, label]) => (
-              <Tool key={id} label={label} pressed={size === id} disabled={off(id)} onPress={act(id)} />
-            ))}
           </Group>
           <Group>{edit}</Group>
         </>

@@ -7,8 +7,6 @@ import type { BarAction, Mark, SaveStatus } from "../../components/editor/Floati
 import { onEscape } from "../../components/editor/keys";
 import { PointerDot, pointFromEvent, type Point } from "../../components/editor/PointerDot";
 import { PointerMenu, StatusChip, type Box, type ElementMode } from "../../components/editor/PointerMenu";
-import { PRESETS, presetOf } from "../content/layout";
-import type { BlockProps } from "../content/schema";
 import { isSafeHref } from "../content/urls";
 import { deviceOf, VIEWPORTS } from "../edit/bar-state";
 import { HeaderState, OpenLayer } from "./frames";
@@ -188,7 +186,6 @@ export function Chrome({ canvas, status, publishing, canPublish, onPublish, onRe
   const editor = fieldEditor ?? link?.editor ?? null;
   const typing = editor !== null;
   const mode: ElementMode | null = typing ? "text" : selector ? (selectedItem?.type === "Image" ? "image" : "block") : headerSelected || field ? "block" : null;
-  const image = selector && selectedItem?.type === "Image" ? (selectedItem.props as BlockProps<"Image">) : null;
   // The menu keeps its last tools while it folds.
   const [kept, setKept] = useState<ElementMode>("block");
   if (mode && mode !== kept) setKept(mode);
@@ -317,11 +314,6 @@ export function Chrome({ canvas, status, publishing, canPublish, onPublish, onRe
     }
     if (!selector) return;
     const { index, zone } = selector;
-    // An Image size is a preset: it writes its columns too, so the frame and the page show it. One step in history.
-    if (image && selectedItem && (action === "inline" || action === "wide" || action === "full")) {
-      const props = { ...selectedItem.props, size: action, placement: PRESETS[action] };
-      return dispatch({ type: "replace", destinationIndex: index, destinationZone: zone, data: { ...selectedItem, props } });
-    }
     const to = action === "up" && index > 0 ? index - 1 : action === "down" && index < last ? index + 1 : null;
     if (to !== null) {
       // Puck's selection is a place, not a block: it follows the block, and the step is recorded with it moved.
@@ -369,7 +361,6 @@ export function Chrome({ canvas, status, publishing, canPublish, onPublish, onRe
           onOutside={fold}
           onAction={onAction}
           settingsOpen={shown && mode !== null}
-          size={image ? presetOf(image.size, image.placement) : ""}
           marks={editor ? RICH_MARKS : []}
           activeMarks={editor ? activeMarks(editor) : []}
           canMoveUp={(selector?.index ?? 0) > 0}

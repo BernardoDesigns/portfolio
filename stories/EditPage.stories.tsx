@@ -46,9 +46,6 @@ type Item = { id: number; type: string; node: ReactNode; alt?: string; size?: Im
 type Layer = "page" | "settings" | { picker: number | "header" } | null;
 type Start = "header" | "first" | "image" | null;
 
-// The columns each preset stands for in this story. How a span is stored, and how the presets map to it, is the cms window's.
-const PRESETS: Record<ImageSize, number> = { inline: 7, wide: 10, full: 12 };
-
 const make = (type: string): ReactNode =>
   ({
     "Section heading": <SectionHeading {...sampleSectionHeading} />,
@@ -156,7 +153,6 @@ function EditPage({ stressed = false, start = null, kit = true }: Props) {
     if (action === "page" || action === "settings") toggle(action);
     else if (action === "picker") setLayer(null);
     else if (action === "up" || action === "down") move(action);
-    else if ((action === "inline" || action === "wide" || action === "full") && chosen) setColumns(chosen.id, { start: 1, span: PRESETS[action] });
     else if (action === "publish") {
       setPublishing(true);
       setTimeout(() => {
@@ -220,9 +216,6 @@ function EditPage({ stressed = false, start = null, kit = true }: Props) {
     </BlockFrame>
   );
 
-  // The preset the image sits on: the one it was drawn with, or the one its columns match, or none for a custom span.
-  const matching = (Object.keys(PRESETS) as ImageSize[]).find((key) => chosen?.columns?.start === 1 && chosen.columns.span === PRESETS[key]) ?? "";
-  const size = chosen?.columns ? matching : chosen?.size;
   // The page's edit root: the kit holds no layer state and there is no global key listener, so this element routes Esc from any
   // canvas stop (a "+", another block's frame, a control inside a block) to the open layer, as the bar does from its controls.
   // A key that a layer, the bar or a frame already used has stopped before it gets here.
@@ -233,7 +226,6 @@ function EditPage({ stressed = false, start = null, kit = true }: Props) {
           mode={chosen?.type === "Image" ? "image" : selected === null ? "page" : "block"}
           status={status}
           publishing={publishing}
-          size={size}
           canMoveUp={at > 0}
           canMoveDown={at >= 0 && at < items.length - 1}
           pageOpen={layer === "page"}
@@ -285,20 +277,23 @@ export const WholePage: Story = {
   },
 };
 
-// The core task, pressed through: the first captioned image to the full width, then Done. The bar says "Unpublished changes".
-export const FirstPictureFull: Story = {
+// The core task, pressed through: the first captioned image made wider by its right corner point, then Done. The image tools hold
+// no Inline, Wide or Full. Under 768 a block is full width and has no points, so only from 768 up does the bar say "Unpublished changes".
+export const FirstPictureWider: Story = {
   play: async ({ canvas, canvasElement, userEvent }) => {
     await loadAllImages(canvasElement);
     await userEvent.click(firstImage(canvasElement).querySelector("img")!);
     await expect(canvas.getByRole("group", { name: "Image tools" })).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Inline" })).toHaveAttribute("aria-pressed", "true");
-    await userEvent.click(canvas.getByRole("button", { name: "Full" }));
-    await expect(canvas.getByRole("button", { name: "Full" })).toHaveAttribute("aria-pressed", "true");
-    const article = canvasElement.querySelector("article")!.getBoundingClientRect();
-    await waitFor(() => expect(Math.abs(firstImage(canvasElement).getBoundingClientRect().width - article.width)).toBeLessThanOrEqual(1));
+    for (const name of ["Inline", "Wide", "Full"]) await expect(canvas.queryByRole("button", { name })).toBeNull();
+    if (WIDE()) {
+      const before = firstImage(canvasElement).getBoundingClientRect().width;
+      canvas.getAllByRole("button", { name: "Resize right edge" })[0].focus();
+      await userEvent.keyboard("{ArrowRight}");
+      await waitFor(() => expect(firstImage(canvasElement).getBoundingClientRect().width).toBeGreaterThan(before + 1));
+    }
     await userEvent.click(canvas.getByRole("button", { name: "Done" }));
     await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
-    await expect(canvas.getByText("Unpublished changes")).toBeVisible();
+    if (WIDE()) await expect(canvas.getByText("Unpublished changes")).toBeVisible();
   },
 };
 
@@ -316,8 +311,8 @@ const imageNames = [
 ];
 const firstImageName = imageNames[0];
 
-// The core task by keyboard alone: Tab to the first captioned image, Enter selects it (the bar reads Image tools), Full from the bar,
-// Done. Esc on the frame deselects and gives focus back to the frame.
+// The core task by keyboard alone: Tab to the first captioned image, Enter selects it (the bar reads Image tools), Move down from
+// the bar (the image tools hold no size control), Done. Esc on the frame deselects and gives focus back to the frame.
 export const KeyboardOnly: Story = {
   play: async ({ canvas, canvasElement, userEvent }: PlayContext) => {
     await loadAllImages(canvasElement);
@@ -340,9 +335,8 @@ export const KeyboardOnly: Story = {
     await expect(document.activeElement).toBe(canvasElement.querySelectorAll(".editor-pick")[3]);
     await userEvent.keyboard(" ");
     await expect(canvas.getByRole("group", { name: "Image tools" })).toBeVisible();
-    await tabTo(userEvent, called("Full"), true);
+    await tabTo(userEvent, called("Move down"), true);
     await userEvent.keyboard("{Enter}");
-    await expect(canvas.getByRole("button", { name: "Full" })).toHaveAttribute("aria-pressed", "true");
     await tabTo(userEvent, called("Done"));
     await userEvent.keyboard("{Enter}");
     await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();

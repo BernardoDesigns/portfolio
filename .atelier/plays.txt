@@ -1,29 +1,31 @@
-Revise pass 2: re-run after the FLIP fix, 144 of 144 ok; ReleaseIntoSlot now releases mid-slide. Typecheck and lint are in .atelier/checks.txt.
-Story plays, IndexEditList, run by the render harness against http://localhost:6007 (Storybook started from this worktree, pid 35299, cwd checked).
-A play that throws makes its shot status "error" in the manifest; 144 of 144 shots are "ok" (24 stories x 2 themes x 3 breakpoints).
-Manifest: .atelier/renders/index-row-make-room/manifest.json
+Story plays, run by the render harness against http://localhost:6007 (Storybook cwd checked: this worktree, pid 35299).
+A play that throws makes its shot "error" in the manifest. 156 of 156 shots ok (26 stories x 2 themes x 3 breakpoints), axe serious 0, critical 0, overflow 0.
+Manifest: .atelier/renders/resize-every-block-site/manifest.json
+Revise pass 3: QuoteBeside now checks the ruled 4b: the Text block keeps a full row gap on its right and none on its left, the quote on its right has no padding on either side (0 under 768px for all). GalleryBeside and GalleryNarrowed still check images per row (4a) and that a touching gallery stays flush. Render of this pass: 156 of 156 ok on the first run. Two harness warnings (narrowed-gallery sm identical to default-gallery sm) are expected: under 768px every block stacks.
 
-pass editor-indexeditlist--default
-pass editor-indexeditlist--row-carried
-pass editor-indexeditlist--rows-making-room (new: 4th row held over the top row, rows 1 to 3 slid one slot down, rest still, transform over 0.32s on cubic-bezier(0.7, 0, 0.2, 1), held row 0s)
-pass editor-indexeditlist--make-room-then-cancel (new: rows between moved, rest not, Esc and pointercancel slide all back, onMove not called, grip keeps focus)
-pass editor-indexeditlist--release-into-slot (new: onMove(3, 0) once, rows that made room hold no slide after the reorder, one transform transition on the held row only)
-pass editor-indexeditlist--reduced-motion (new: the prefers-reduced-motion rule sets transition none on .index-edit-row)
-pass editor-indexeditlist--hidden-row (adds the visually hidden "Hidden" after the study)
-pass editor-indexeditlist--new-row-open (adds the visible label "Case study title" above the field, which names it)
-pass editor-indexeditlist--many-rows
-pass editor-indexeditlist--longest-string
-pass editor-indexeditlist--drag-by-grip
-pass editor-indexeditlist--cancelled-drag
-pass editor-indexeditlist--keyboard-move
-pass editor-indexeditlist--hide-then-move-to-top
-pass editor-indexeditlist--hover
-pass editor-indexeditlist--focus
-pass editor-indexeditlist--new-row-closed
-pass editor-indexeditlist--new-row-empty-title
-pass editor-indexeditlist--new-row-escape
-pass editor-indexeditlist--new-row-pending
-pass editor-indexeditlist--new-row-error
-pass editor-indexeditlist--new-row-created
-pass editor-indexeditlist--one-study
-pass editor-indexeditlist--no-studies
+pass blocks-casestudy--full
+pass blocks-placed--unplaced-keeps-its-columns
+pass blocks-sectionheading--default
+pass blocks-quote--default
+pass blocks-metrics--default
+pass blocks-gallery--four-columns
+pass blocks-beforeafter--slider-start
+pass blocks-placed--heading-beside
+pass blocks-placed--quote-beside
+pass blocks-placed--metrics-beside
+pass blocks-placed--gallery-beside
+pass blocks-placed--before-after-beside
+pass blocks-placed--heading-narrowed
+pass blocks-placed--quote-narrowed
+pass blocks-placed--metrics-narrowed
+pass blocks-placed--gallery-narrowed
+pass blocks-placed--before-after-narrowed
+pass blocks-placed--hover-outline
+pass editor-pointerdot--hover
+pass editor-canvas-grid--hover-in-a-pair
+pass editor-canvas-grid--hover-with-no-placement
+pass editor-pointermenu--image-menu-under
+pass editor-floatingbar--image-mode
+pass editor-floatingbar--image-mode-disabled
+pass editor-whole-page-in-edit-mode--first-picture-wider
+pass editor-whole-page-in-edit-mode--keyboard-only

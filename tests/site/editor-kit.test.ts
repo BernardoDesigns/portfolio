@@ -82,12 +82,12 @@ describe("kit rules", () => {
     // frame, its handle, its points and the add button draw outside themselves, the checked box's Ink ring, and the 2px ring
     // a held control draws inside itself in its type's color.
     const outlines = kitCss.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]*{[^}]*(?<![-\w])outline[^}]*}/g)!;
-    const own = /^\s*(:is\(\.editor-bar, \.editor-chip\) \.editor-btn:focus-visible \{|\.editor-surface[ :]|\.editor-frame \{|\.editor-pick:focus-visible \{|\.editor-handle::before \{|\.editor-point::after \{|\.editor-add-btn \{|\.editor-add-btn:active \{|\.editor-popover input\[type="checkbox"\]:checked:focus-visible \{|\[data-edit-canvas\] \[data-edit-hover\] \{)/;
+    const own = /^\s*(:is\(\.editor-bar, \.editor-chip\) \.editor-btn:focus-visible \{|\.editor-surface[ :]|\.editor-frame \{|\.editor-pick:focus-visible \{|\.editor-handle::before \{|\.editor-point::after \{|\.editor-add-btn \{|\.editor-add-btn:active \{|\.editor-popover input\[type="checkbox"\]:checked:focus-visible \{|\[data-edit-canvas\] \[data-edit-hover\] \{|\[data-edit-canvas\] \.editor-block\[data-edit-hover\] (> \.editor-pick \+ \* )?\{)/;
     for (const rule of outlines) expect(rule).toMatch(own);
     const held = outlines.filter((r) => /:active/.test(r));
     expect(held).toHaveLength(2);
     for (const rule of held) expect(rule).toMatch(/outline: var\(--rule-outline\) solid currentColor;\s*outline-offset: -4px;/);
-    for (const rule of outlines.filter((r) => !/^\s*\.editor-surface[ :]|checkbox|\.editor-pick|:active|:is\(\.editor-bar|^\s*\[data-edit-canvas\] \[data-edit-hover\] \{/.test(r))) expect(rule).toMatch(/outline: var\(--rule-divider\) solid var\(--ground\);/);
+    for (const rule of outlines.filter((r) => !/^\s*\.editor-surface[ :]|checkbox|\.editor-pick|:active|:is\(\.editor-bar|^\s*\[data-edit-canvas\] (\.editor-block)?\[data-edit-hover\] |^\s*\[data-edit-canvas\] \[data-edit-hover\] \{/.test(r))) expect(rule).toMatch(/outline: var\(--rule-divider\) solid var\(--ground\);/);
     // On a pill the focus ring sits 4px inside its control, as the held ring does, never a full-height box against the curve.
     expect(kitCss).toMatch(/:is\(\.editor-bar, \.editor-chip\) \.editor-btn:focus-visible\s*{\s*outline-offset: -4px;/);
     // The block's own focus ring lies inside the block: a 1px Poured grey border at its edge and a 2px Ink ring just inside it.
@@ -241,13 +241,12 @@ describe("floating bar", () => {
   it("disables Publish with canPublish false and fires nothing from it, and the image and block controls named in disabled", () => {
     expect(byName(bar({ canPublish: false, status: "unpublished" }), "Publish")!.attrs).toContain('aria-disabled="true"');
     expect(byName(bar({ status: "unpublished" }), "Publish")!.attrs).not.toContain("aria-disabled");
-    const image = bar({ mode: "image", size: "wide", disabled: ["replace", "alt", "caption", "inline", "wide", "full"] });
-    for (const name of ["Replace image", "Alt text", "Caption", "Inline", "Wide", "Full"]) expect(byName(image, name)!.attrs).toContain('aria-disabled="true"');
-    // A disabled size button that matches `size` still shows pressed; Duplicate is not named, so it stays live.
-    expect(byName(image, "Wide")!.attrs).toContain('aria-pressed="true"');
+    const image = bar({ mode: "image", disabled: ["replace", "alt", "caption"] });
+    for (const name of ["Replace image", "Alt text", "Caption"]) expect(byName(image, name)!.attrs).toContain('aria-disabled="true"');
+    // Duplicate is not named, so it stays live.
     expect(byName(image, "Duplicate")!.attrs).not.toContain("aria-disabled");
     expect(byName(bar({ mode: "block", disabled: ["settings"] }), "Settings")!.attrs).toContain('aria-disabled="true"');
-    expect(bar({ mode: "image", disabled: ["replace", "wide"] })).not.toMatch(/<button[^>]* disabled/);
+    expect(bar({ mode: "image", disabled: ["replace"] })).not.toMatch(/<button[^>]* disabled/);
     expect(bar({ mode: "image" })).not.toContain("aria-disabled");
   });
 
@@ -264,9 +263,9 @@ describe("floating bar", () => {
     act(() => root.render(createElement(FloatingBar, { mode: "page", status: "unpublished", canPublish: false, onAction, onDone: noop, onExit: noop })));
     press("Publish");
     expect(onAction).not.toHaveBeenCalled();
-    act(() => root.render(createElement(FloatingBar, { mode: "image", disabled: ["replace", "full"], onAction, onDone: noop, onExit: noop })));
+    act(() => root.render(createElement(FloatingBar, { mode: "image", disabled: ["replace", "alt"], onAction, onDone: noop, onExit: noop })));
     press("Replace image");
-    press("Full");
+    press("Alt text");
     expect(onAction).not.toHaveBeenCalled();
     press("Caption");
     expect(onAction).toHaveBeenCalledWith("caption");
@@ -318,14 +317,11 @@ describe("floating bar", () => {
     expect(out).not.toMatch(/>I<|<em|<i>/);
   });
 
-  it("shows image mode with the matching size pressed, or none for a custom span", () => {
+  it("shows image mode with no size control, whatever `size` it is given", () => {
     const out = bar({ mode: "image", size: "wide" });
-    expect(buttons(out).map((b) => b.name)).toEqual([
-      "Replace image", "Alt text", "Caption", "Inline", "Wide", "Full", "Move up", "Move down", "Duplicate", "Delete", "Done",
-    ]);
-    expect(byName(out, "Wide")!.attrs).toContain('aria-pressed="true"');
-    expect(byName(out, "Full")!.attrs).toContain('aria-pressed="false"');
-    expect(bar({ mode: "image" })).not.toContain('aria-pressed="true"');
+    expect(buttons(out).map((b) => b.name)).toEqual(["Replace image", "Alt text", "Caption", "Move up", "Move down", "Duplicate", "Delete", "Done"]);
+    expect(out).not.toContain("aria-pressed");
+    expect(bar({ mode: "image" })).toBe(bar({ mode: "image", size: "" }));
   });
 
   it("shows block mode, and says the mode in a polite live region only when it changes", () => {

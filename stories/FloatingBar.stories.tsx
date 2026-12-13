@@ -293,8 +293,8 @@ export const ImageMode: Story = {
       // Nothing is drawn under Done: the strip ends where the pinned end begins.
       await expect(canvasElement.querySelector(".editor-scroll")!.getBoundingClientRect().right).toBeLessThanOrEqual(done.left + 1);
     }
-    await expect(canvas.getByRole("button", { name: "Wide" })).toHaveAttribute("aria-pressed", "true");
-    await expect(canvas.getByRole("button", { name: "Inline" })).toHaveAttribute("aria-pressed", "false");
+    // The old bar's image tools hold no size control either: the corner points size an image. `size` is accepted and ignored.
+    for (const name of ["Inline", "Wide", "Full"]) await expect(canvas.queryByRole("button", { name })).toBeNull();
     await expectWholeControls(canvasElement);
   },
 };
@@ -302,17 +302,15 @@ export const ImageMode: Story = {
 export const BlockMode: Story = { args: { mode: "block" } };
 
 // Image mode with every named control disabled: the label at 40 percent, aria-disabled, still a Tab stop, nothing fired.
-// Wide matches `size`, so it is disabled and still pressed.
 export const ImageModeDisabled: Story = {
-  args: { mode: "image", size: "wide", disabled: ["replace", "alt", "caption", "inline", "wide", "full"] },
+  args: { mode: "image", disabled: ["replace", "alt", "caption"] },
   play: async ({ canvas, userEvent, args }) => {
-    for (const name of ["Replace image", "Alt text", "Caption", "Inline", "Wide", "Full"]) {
+    for (const name of ["Replace image", "Alt text", "Caption"]) {
       const control = canvas.getByRole("button", { name });
       await expect(control).toHaveAttribute("aria-disabled", "true");
       await userEvent.click(control);
     }
     await expect(args.onAction).not.toHaveBeenCalled();
-    await expect(canvas.getByRole("button", { name: "Wide" })).toHaveAttribute("aria-pressed", "true");
     await expect(canvas.getByRole("button", { name: "Duplicate" })).not.toHaveAttribute("aria-disabled");
     canvas.getByRole("button", { name: "Caption" }).focus();
     await expect(canvas.getByRole("button", { name: "Caption" })).toHaveFocus();

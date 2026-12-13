@@ -123,9 +123,9 @@ export const puckConfig: Config<{
     Metrics: {
       fields: { items: stub, method: stub },
       // The method footnote, bare until the site lane styles it.
-      render: ({ id, items, method }) => (
+      render: ({ id, items, method, placement }) => (
         <>
-          <Metrics id={id} items={items} />
+          <Metrics id={id} items={items} placement={placement} />
           {method ? <p><small>{method}</small></p> : null}
         </>
       ),

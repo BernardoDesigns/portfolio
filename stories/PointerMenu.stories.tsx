@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { Decorator, Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, waitFor } from "storybook/test";
+import { expect, waitFor, within } from "storybook/test";
 import { CaseStudyHeader } from "@/components/blocks/CaseStudyHeader";
 import { Image as ImageBlock } from "@/components/blocks/Image";
 import { Quote } from "@/components/blocks/Quote";
@@ -232,7 +232,10 @@ export const ImageMenuUnder: Story = {
   args: { layout: "high", start: "image" },
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("group", { name: "Image tools" })).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Wide" })).toHaveAttribute("aria-pressed", "true");
+    // The corner points are the one way to size an image: no Inline, Wide or Full, though the story still passes `size`.
+    for (const name of ["Inline", "Wide", "Full"]) await expect(canvas.queryByRole("button", { name })).toBeNull();
+    const names = within(menuOf(canvasElement)).getAllByRole("button").map((button) => button.getAttribute("aria-label") ?? button.textContent);
+    await expect(names).toEqual(["Replace image", "Alt text", "Caption", "Move up", "Move down", "Duplicate", "Delete"]);
     await expectPlaced(canvasElement, "image", "under");
   },
 };

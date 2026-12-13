@@ -1,0 +1,1279 @@
+{
+  "slug": "resize-every-block-site",
+  "baseUrl": "http://localhost:6007",
+  "generatedAt": "2026-12-13T17:15:26.021Z",
+  "shots": [
+    {
+      "state": "default-case-study",
+      "theme": "light",
+      "bp": "sm",
+      "path": "default-case-study.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-unplaced-five",
+      "theme": "light",
+      "bp": "sm",
+      "path": "default-unplaced-five.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-heading",
+      "theme": "light",
+      "bp": "sm",
+      "path": "default-heading.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-quote",
+      "theme": "light",
+      "bp": "sm",
+      "path": "default-quote.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-metrics",
+      "theme": "light",
+      "bp": "sm",
+      "path": "default-metrics.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-gallery",
+      "theme": "light",
+      "bp": "sm",
+      "path": "default-gallery.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-before-after",
+      "theme": "light",
+      "bp": "sm",
+      "path": "default-before-after.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-heading",
+      "theme": "light",
+      "bp": "sm",
+      "path": "placed-beside-heading.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-quote",
+      "theme": "light",
+      "bp": "sm",
+      "path": "placed-beside-quote.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-metrics",
+      "theme": "light",
+      "bp": "sm",
+      "path": "placed-beside-metrics.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-gallery",
+      "theme": "light",
+      "bp": "sm",
+      "path": "placed-beside-gallery.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-before-after",
+      "theme": "light",
+      "bp": "sm",
+      "path": "placed-beside-before-after.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-heading-longest-string",
+      "theme": "light",
+      "bp": "sm",
+      "path": "narrowed-heading-longest-string.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-quote-longest-string",
+      "theme": "light",
+      "bp": "sm",
+      "path": "narrowed-quote-longest-string.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-metrics-four-figures",
+      "theme": "light",
+      "bp": "sm",
+      "path": "narrowed-metrics-four-figures.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-gallery",
+      "theme": "light",
+      "bp": "sm",
+      "path": "narrowed-gallery.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-before-after-longest-labels",
+      "theme": "light",
+      "bp": "sm",
+      "path": "narrowed-before-after-longest-labels.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-heading",
+      "theme": "light",
+      "bp": "sm",
+      "path": "hover-outline-heading.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-quote",
+      "theme": "light",
+      "bp": "sm",
+      "path": "hover-outline-quote.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-in-a-pair",
+      "theme": "light",
+      "bp": "sm",
+      "path": "hover-outline-in-a-pair.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-no-placement",
+      "theme": "light",
+      "bp": "sm",
+      "path": "hover-outline-no-placement.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-tools-pointer-menu",
+      "theme": "light",
+      "bp": "sm",
+      "path": "image-tools-pointer-menu.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "image-tools-pointer-menu.light.sm@2x.png"
+    },
+    {
+      "state": "image-tools-bar",
+      "theme": "light",
+      "bp": "sm",
+      "path": "image-tools-bar.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "image-tools-bar.light.sm@2x.png"
+    },
+    {
+      "state": "image-tools-disabled",
+      "theme": "light",
+      "bp": "sm",
+      "path": "image-tools-disabled.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-tools-core-task",
+      "theme": "light",
+      "bp": "sm",
+      "path": "image-tools-core-task.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-tools-keyboard-only",
+      "theme": "light",
+      "bp": "sm",
+      "path": "image-tools-keyboard-only.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-case-study",
+      "theme": "light",
+      "bp": "md",
+      "path": "default-case-study.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-unplaced-five",
+      "theme": "light",
+      "bp": "md",
+      "path": "default-unplaced-five.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-heading",
+      "theme": "light",
+      "bp": "md",
+      "path": "default-heading.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-quote",
+      "theme": "light",
+      "bp": "md",
+      "path": "default-quote.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-metrics",
+      "theme": "light",
+      "bp": "md",
+      "path": "default-metrics.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-gallery",
+      "theme": "light",
+      "bp": "md",
+      "path": "default-gallery.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-before-after",
+      "theme": "light",
+      "bp": "md",
+      "path": "default-before-after.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-heading",
+      "theme": "light",
+      "bp": "md",
+      "path": "placed-beside-heading.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-quote",
+      "theme": "light",
+      "bp": "md",
+      "path": "placed-beside-quote.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-metrics",
+      "theme": "light",
+      "bp": "md",
+      "path": "placed-beside-metrics.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-gallery",
+      "theme": "light",
+      "bp": "md",
+      "path": "placed-beside-gallery.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-before-after",
+      "theme": "light",
+      "bp": "md",
+      "path": "placed-beside-before-after.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-heading-longest-string",
+      "theme": "light",
+      "bp": "md",
+      "path": "narrowed-heading-longest-string.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-quote-longest-string",
+      "theme": "light",
+      "bp": "md",
+      "path": "narrowed-quote-longest-string.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-metrics-four-figures",
+      "theme": "light",
+      "bp": "md",
+      "path": "narrowed-metrics-four-figures.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-gallery",
+      "theme": "light",
+      "bp": "md",
+      "path": "narrowed-gallery.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-before-after-longest-labels",
+      "theme": "light",
+      "bp": "md",
+      "path": "narrowed-before-after-longest-labels.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-heading",
+      "theme": "light",
+      "bp": "md",
+      "path": "hover-outline-heading.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-quote",
+      "theme": "light",
+      "bp": "md",
+      "path": "hover-outline-quote.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-in-a-pair",
+      "theme": "light",
+      "bp": "md",
+      "path": "hover-outline-in-a-pair.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-no-placement",
+      "theme": "light",
+      "bp": "md",
+      "path": "hover-outline-no-placement.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-tools-pointer-menu",
+      "theme": "light",
+      "bp": "md",
+      "path": "image-tools-pointer-menu.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "image-tools-pointer-menu.light.md@2x.png"
+    },
+    {
+      "state": "image-tools-bar",
+      "theme": "light",
+      "bp": "md",
+      "path": "image-tools-bar.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "image-tools-bar.light.md@2x.png"
+    },
+    {
+      "state": "image-tools-disabled",
+      "theme": "light",
+      "bp": "md",
+      "path": "image-tools-disabled.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-tools-core-task",
+      "theme": "light",
+      "bp": "md",
+      "path": "image-tools-core-task.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-tools-keyboard-only",
+      "theme": "light",
+      "bp": "md",
+      "path": "image-tools-keyboard-only.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-case-study",
+      "theme": "light",
+      "bp": "lg",
+      "path": "default-case-study.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-unplaced-five",
+      "theme": "light",
+      "bp": "lg",
+      "path": "default-unplaced-five.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-heading",
+      "theme": "light",
+      "bp": "lg",
+      "path": "default-heading.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-quote",
+      "theme": "light",
+      "bp": "lg",
+      "path": "default-quote.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-metrics",
+      "theme": "light",
+      "bp": "lg",
+      "path": "default-metrics.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-gallery",
+      "theme": "light",
+      "bp": "lg",
+      "path": "default-gallery.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-before-after",
+      "theme": "light",
+      "bp": "lg",
+      "path": "default-before-after.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-heading",
+      "theme": "light",
+      "bp": "lg",
+      "path": "placed-beside-heading.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-quote",
+      "theme": "light",
+      "bp": "lg",
+      "path": "placed-beside-quote.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-metrics",
+      "theme": "light",
+      "bp": "lg",
+      "path": "placed-beside-metrics.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-gallery",
+      "theme": "light",
+      "bp": "lg",
+      "path": "placed-beside-gallery.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-before-after",
+      "theme": "light",
+      "bp": "lg",
+      "path": "placed-beside-before-after.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-heading-longest-string",
+      "theme": "light",
+      "bp": "lg",
+      "path": "narrowed-heading-longest-string.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-quote-longest-string",
+      "theme": "light",
+      "bp": "lg",
+      "path": "narrowed-quote-longest-string.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-metrics-four-figures",
+      "theme": "light",
+      "bp": "lg",
+      "path": "narrowed-metrics-four-figures.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-gallery",
+      "theme": "light",
+      "bp": "lg",
+      "path": "narrowed-gallery.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-before-after-longest-labels",
+      "theme": "light",
+      "bp": "lg",
+      "path": "narrowed-before-after-longest-labels.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-heading",
+      "theme": "light",
+      "bp": "lg",
+      "path": "hover-outline-heading.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-quote",
+      "theme": "light",
+      "bp": "lg",
+      "path": "hover-outline-quote.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-in-a-pair",
+      "theme": "light",
+      "bp": "lg",
+      "path": "hover-outline-in-a-pair.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-no-placement",
+      "theme": "light",
+      "bp": "lg",
+      "path": "hover-outline-no-placement.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-tools-pointer-menu",
+      "theme": "light",
+      "bp": "lg",
+      "path": "image-tools-pointer-menu.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "image-tools-pointer-menu.light.lg@2x.png"
+    },
+    {
+      "state": "image-tools-bar",
+      "theme": "light",
+      "bp": "lg",
+      "path": "image-tools-bar.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "image-tools-bar.light.lg@2x.png"
+    },
+    {
+      "state": "image-tools-disabled",
+      "theme": "light",
+      "bp": "lg",
+      "path": "image-tools-disabled.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-tools-core-task",
+      "theme": "light",
+      "bp": "lg",
+      "path": "image-tools-core-task.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-tools-keyboard-only",
+      "theme": "light",
+      "bp": "lg",
+      "path": "image-tools-keyboard-only.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-case-study",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "default-case-study.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-unplaced-five",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "default-unplaced-five.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-heading",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "default-heading.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-quote",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "default-quote.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-metrics",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "default-metrics.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-gallery",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "default-gallery.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-before-after",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "default-before-after.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-heading",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "placed-beside-heading.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-quote",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "placed-beside-quote.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-metrics",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "placed-beside-metrics.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-gallery",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "placed-beside-gallery.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-before-after",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "placed-beside-before-after.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-heading-longest-string",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "narrowed-heading-longest-string.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-quote-longest-string",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "narrowed-quote-longest-string.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-metrics-four-figures",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "narrowed-metrics-four-figures.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-gallery",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "narrowed-gallery.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-before-after-longest-labels",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "narrowed-before-after-longest-labels.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-heading",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "hover-outline-heading.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-quote",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "hover-outline-quote.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-in-a-pair",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "hover-outline-in-a-pair.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-no-placement",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "hover-outline-no-placement.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-tools-pointer-menu",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "image-tools-pointer-menu.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "image-tools-pointer-menu.dark.sm@2x.png"
+    },
+    {
+      "state": "image-tools-bar",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "image-tools-bar.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "image-tools-bar.dark.sm@2x.png"
+    },
+    {
+      "state": "image-tools-disabled",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "image-tools-disabled.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-tools-core-task",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "image-tools-core-task.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-tools-keyboard-only",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "image-tools-keyboard-only.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-case-study",
+      "theme": "dark",
+      "bp": "md",
+      "path": "default-case-study.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-unplaced-five",
+      "theme": "dark",
+      "bp": "md",
+      "path": "default-unplaced-five.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-heading",
+      "theme": "dark",
+      "bp": "md",
+      "path": "default-heading.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-quote",
+      "theme": "dark",
+      "bp": "md",
+      "path": "default-quote.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-metrics",
+      "theme": "dark",
+      "bp": "md",
+      "path": "default-metrics.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-gallery",
+      "theme": "dark",
+      "bp": "md",
+      "path": "default-gallery.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-before-after",
+      "theme": "dark",
+      "bp": "md",
+      "path": "default-before-after.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-heading",
+      "theme": "dark",
+      "bp": "md",
+      "path": "placed-beside-heading.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-quote",
+      "theme": "dark",
+      "bp": "md",
+      "path": "placed-beside-quote.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-metrics",
+      "theme": "dark",
+      "bp": "md",
+      "path": "placed-beside-metrics.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-gallery",
+      "theme": "dark",
+      "bp": "md",
+      "path": "placed-beside-gallery.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-before-after",
+      "theme": "dark",
+      "bp": "md",
+      "path": "placed-beside-before-after.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-heading-longest-string",
+      "theme": "dark",
+      "bp": "md",
+      "path": "narrowed-heading-longest-string.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-quote-longest-string",
+      "theme": "dark",
+      "bp": "md",
+      "path": "narrowed-quote-longest-string.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-metrics-four-figures",
+      "theme": "dark",
+      "bp": "md",
+      "path": "narrowed-metrics-four-figures.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-gallery",
+      "theme": "dark",
+      "bp": "md",
+      "path": "narrowed-gallery.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-before-after-longest-labels",
+      "theme": "dark",
+      "bp": "md",
+      "path": "narrowed-before-after-longest-labels.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-heading",
+      "theme": "dark",
+      "bp": "md",
+      "path": "hover-outline-heading.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-quote",
+      "theme": "dark",
+      "bp": "md",
+      "path": "hover-outline-quote.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-in-a-pair",
+      "theme": "dark",
+      "bp": "md",
+      "path": "hover-outline-in-a-pair.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-no-placement",
+      "theme": "dark",
+      "bp": "md",
+      "path": "hover-outline-no-placement.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-tools-pointer-menu",
+      "theme": "dark",
+      "bp": "md",
+      "path": "image-tools-pointer-menu.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "image-tools-pointer-menu.dark.md@2x.png"
+    },
+    {
+      "state": "image-tools-bar",
+      "theme": "dark",
+      "bp": "md",
+      "path": "image-tools-bar.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "image-tools-bar.dark.md@2x.png"
+    },
+    {
+      "state": "image-tools-disabled",
+      "theme": "dark",
+      "bp": "md",
+      "path": "image-tools-disabled.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-tools-core-task",
+      "theme": "dark",
+      "bp": "md",
+      "path": "image-tools-core-task.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-tools-keyboard-only",
+      "theme": "dark",
+      "bp": "md",
+      "path": "image-tools-keyboard-only.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-case-study",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "default-case-study.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-unplaced-five",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "default-unplaced-five.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-heading",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "default-heading.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-quote",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "default-quote.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-metrics",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "default-metrics.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-gallery",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "default-gallery.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default-before-after",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "default-before-after.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-heading",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "placed-beside-heading.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-quote",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "placed-beside-quote.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-metrics",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "placed-beside-metrics.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-gallery",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "placed-beside-gallery.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "placed-beside-before-after",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "placed-beside-before-after.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-heading-longest-string",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "narrowed-heading-longest-string.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-quote-longest-string",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "narrowed-quote-longest-string.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-metrics-four-figures",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "narrowed-metrics-four-figures.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-gallery",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "narrowed-gallery.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "narrowed-before-after-longest-labels",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "narrowed-before-after-longest-labels.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-heading",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "hover-outline-heading.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-quote",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "hover-outline-quote.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-in-a-pair",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "hover-outline-in-a-pair.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "hover-outline-no-placement",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "hover-outline-no-placement.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-tools-pointer-menu",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "image-tools-pointer-menu.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "image-tools-pointer-menu.dark.lg@2x.png"
+    },
+    {
+      "state": "image-tools-bar",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "image-tools-bar.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "image-tools-bar.dark.lg@2x.png"
+    },
+    {
+      "state": "image-tools-disabled",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "image-tools-disabled.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-tools-core-task",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "image-tools-core-task.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "image-tools-keyboard-only",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "image-tools-keyboard-only.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    }
+  ],
+  "axe": {
+    "minor": 0,
+    "moderate": 178,
+    "serious": 0,
+    "critical": 0
+  },
+  "overflow": 0,
+  "crossState": "cross-state.md",
+  "warnings": [
+    "narrowed-gallery.light.sm.png is pixel-identical to default-gallery.light.sm.png: two states, one picture. Check that the setup of \"narrowed-gallery\" took effect.",
+    "narrowed-gallery.dark.sm.png is pixel-identical to default-gallery.dark.sm.png: two states, one picture. Check that the setup of \"narrowed-gallery\" took effect."
+  ]
+}

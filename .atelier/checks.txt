@@ -1,5 +1,4 @@
-Checks run on the revise pass 2 tree (after the FLIP fix).
-npm run typecheck (next typegen && tsc --noEmit): pass, 0 errors
-npx eslint components/editor/IndexEditList.tsx stories/IndexEditList.stories.tsx tests/site/index-edit-rows.test.ts: pass, no output
-Story plays: render harness against http://localhost:6007 (Storybook cwd checked to be this worktree); 144 of 144 shots ok, so every play passed, ReleaseIntoSlot included (it releases mid-slide and asserts each row is within 1px of where it was on screen).
+npm run typecheck (tsc --noEmit): pass, 0 errors (revise pass 3)
+npm run lint (eslint, whole repo): pass, no output (revise pass 3)
+Story plays: see .atelier/plays.txt (156 of 156 shots ok)
 npm test: see .atelier/tests.json

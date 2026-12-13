@@ -68,9 +68,8 @@ describe("pointer menu", () => {
     expect(names(text)).toEqual(["H2", "Bold", "Link"]);
     act(() => mounted!.unmount());
     const image = mount(createElement(PointerMenu, menuProps({ mode: "image", size: "wide" })));
-    expect(names(image)).toEqual(["Replace image", "Alt text", "Caption", "Inline", "Wide", "Full", "Move up", "Move down", "Duplicate", "Delete"]);
-    const wide = [...image.querySelectorAll("button")].find((b) => b.textContent === "Wide");
-    expect(wide?.getAttribute("aria-pressed")).toBe("true");
+    // `size` is still accepted and ignored: the corner points are the one way to size an image, so no Inline, Wide or Full.
+    expect(names(image)).toEqual(["Replace image", "Alt text", "Caption", "Move up", "Move down", "Duplicate", "Delete"]);
     act(() => mounted!.unmount());
     const block = mount(createElement(PointerMenu, menuProps({ mode: "block" })));
     expect(names(block)).toEqual(["Settings", "Move up", "Move down", "Duplicate", "Delete"]);
