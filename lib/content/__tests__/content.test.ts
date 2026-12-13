@@ -66,17 +66,16 @@ describe("draft fixture (valid draft)", () => {
     expect(caseStudyDraftSchema.safeParse(readJson(DRAFT_FIXTURE)).success).toBe(true);
   });
 
-  it("fails the publish schema only on its empty alt", () => {
-    const lines = problems(readJson(DRAFT_FIXTURE)).split("\n");
-    expect(lines).toEqual(["test.json root.props.cover.alt is required"]);
+  it("passes the publish schema too: its empty alt is allowed", () => {
+    expect(problems(readJson(DRAFT_FIXTURE))).toBe("");
   });
 });
 
 describe("invalid block", () => {
   it("names the file, block index, type, id and field", () => {
     const doc = clinic();
-    doc.content[3].props.images[0].alt = "";
-    expect(problems(doc)).toBe("test.json content[3] Gallery gal-flow: images[0].alt is required");
+    doc.content[3].props.images[0].src = "";
+    expect(problems(doc)).toContain("test.json content[3] Gallery gal-flow: images[0].src");
   });
 
   it("rejects an unknown block type", () => {

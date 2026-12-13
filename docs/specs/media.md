@@ -26,7 +26,7 @@ C7 is split in two stacked PRs to stay under the size cap. This one is images (i
 2. **Editor fields.** Image's `image`, Gallery's `images` and the header `cover` get an upload control in the side panel (`lib/puck/media-fields.tsx`, bare HTML).
    - Uploading fills `src`, `width` and `height` and says "Uploaded, W × H." The result lands on the value as it is when the upload finishes, so alt typed meanwhile stays. Only the newest pick lands.
    - A signed-out upload says "You've been signed out. Sign in again in another tab, then try again here."
-   - `alt` stays a required text field (`aria-required`), with a plain hint tied to it: "Say what the image shows, for someone who can't see it. Needed to publish."
+   - `alt` is an optional text field (Bernardo, Dec 13 2026: not required to publish), with a plain hint tied to it: "Say what the image shows, for someone who can't see it." An upload also stores the file's own name as `name`, for the editor to show.
    - Gallery lists its images, each with "Remove image N", plus "Add an image". Each slot keeps a stable id, so an upload or a removal never remounts another slot's picker (its note, focus or upload in flight).
    - Only the client editor imports the controls, so `/work` bundles stay free of editor code (the postbuild check confirms it).
 5. **Published media without Blob credentials: copy into the repo at publish.**

@@ -16,8 +16,11 @@ import { DraftConflictError, gitBlobSha, type DraftStore, type PublishedStore } 
 const ROOT = path.resolve(__dirname, "../../..");
 const REMOTE = process.env.STORE_CONTRACT === "remote";
 const read = (file: string) => JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8"));
-/** The draft fixture under any slug: its cover has no alt text, so it passes the draft bar and fails the publish bar. */
+/** The draft fixture under any slug. */
 const draft = (slug: string) => ({ ...read("e2e/fixtures/drafts/sample-draft.json"), slug });
+
+/** With no title, it passes the draft bar and fails the publish bar. */
+const untitled = (doc: ReturnType<typeof draft>) => ({ ...doc, root: { ...doc.root, props: { ...doc.root.props, title: "" } } });
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "stores-"));
 
@@ -135,7 +138,7 @@ function publishedDir() {
   for (const slug of ["sample-clinic-scheduling", "sample-field-notes"]) {
     fs.copyFileSync(path.join(ROOT, "content/case-studies", `${slug}.json`), path.join(dir, `${slug}.json`));
   }
-  fs.writeFileSync(path.join(dir, "broken.json"), JSON.stringify(draft("broken")));
+  fs.writeFileSync(path.join(dir, "broken.json"), JSON.stringify(untitled(draft("broken"))));
   fs.writeFileSync(path.join(dir, "README.md"), "not a case study");
   fs.writeFileSync(path.join(dir, "Bad Name.json"), "{}");
   return dir;
