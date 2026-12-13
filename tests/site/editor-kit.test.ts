@@ -1232,7 +1232,7 @@ describe("block frame in a DOM", () => {
     vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
     vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
       if (this.classList.contains("block-stand-in")) return box(layout.from * 100, layout.to * 100) as DOMRect;
-      return (this.tagName === "ARTICLE" ? box(0, 1200) : box(0, 0)) as DOMRect;
+      return (this.tagName === "ARTICLE" || this.hasAttribute("data-puck-dropzone") ? box(0, 1200) : box(0, 0)) as DOMRect;
     });
     Object.defineProperty(document.documentElement, "clientWidth", { configurable: true, value: width });
   }
@@ -1281,6 +1281,31 @@ describe("block frame in a DOM", () => {
     expect(order).toEqual(["handle", "tl", "bl", "tr", "br"]);
     // The columns line is mounted with the frame and says nothing until a point moves an edge.
     expect(say()).toBe("");
+  });
+
+  it("counts its columns in the nearest drop zone, and in its parent when there is none", () => {
+    stub({ from: 6, to: 12 }, 1280);
+    const onResize = vi.fn();
+    const props = { onSelect: noop, onMove: noop, onDragStart: noop, onDrag: noop, onDragEnd: noop, onResize, selected: true, label: "Text" };
+    const kid = createElement("figure", { className: "block-stand-in" });
+    // The wrapper's parent is a div that measures nothing: only the drop zone around it has the article's width.
+    const tree = mountTree(() =>
+      createElement("article", null, createElement("div", { "data-puck-dropzone": "root:default-zone" }, createElement("div", { "data-start": 7, "data-span": 6 }, withKids(BlockFrame, props, kid)))),
+    );
+    mounted.push(tree.unmount);
+    const left = tree.box.querySelector<HTMLElement>('.editor-point[data-corner="tl"]')!;
+    act(() => void left.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true })));
+    expect(onResize).toHaveBeenCalledWith({ start: 6, span: 7 });
+  });
+
+  it("draws the outline and the handle and no points on a block that is not resizable, says no columns, and needs no onResize", () => {
+    stub({ from: 0, to: 12 }, 1280);
+    const props = { onSelect: noop, onMove: noop, onDragStart: noop, onDrag: noop, onDragEnd: noop, selected: true, resizable: false, label: "Image" };
+    const tree = mountTree(() => createElement("article", null, withKids(BlockFrame, props, createElement("figure", { className: "block-stand-in" }))));
+    mounted.push(tree.unmount);
+    expect(tree.box.querySelector(".editor-frame")).not.toBeNull();
+    expect([...tree.box.querySelectorAll(".editor-frame button")].map((b) => b.getAttribute("aria-label"))).toEqual(["Move block"]);
+    expect(tree.box.querySelectorAll('[role="status"]')).toHaveLength(1);
   });
 
   it("draws nothing for a block that is not selected, and selects it when the block is pressed but not when the add line is", () => {
@@ -1829,7 +1854,9 @@ describe("editor polish 1, stylesheet", () => {
   it("styles fields built in pieces, and keeps the canvas's block gap in the stylesheet", () => {
     expect(rule(".editor-field,\n.editor-popover fieldset")).toMatch(/display: grid;\s*gap: 0\.5rem;/);
     expect(rule('.editor-popover input[type="file"]::file-selector-button')).toMatch(/min-height: 42px;/);
-    expect(rule(".case-study [data-puck-dropzone] > * + *")).toMatch(/margin-top: var\(--block-gap\);/);
+    // The canvas's gap between blocks is the grid's row gap, shared with the article's, and no margin sits beside it.
+    expect(plain).not.toMatch(/\[data-puck-dropzone\] > \* \+ \*/);
+    expect(css.replace(/\/\*[\s\S]*?\*\//g, "")).toMatch(/\.case-study :is\(article, \[data-puck-dropzone\]\)\s*{[^}]*row-gap: var\(--block-gap\);/);
   });
 });
 

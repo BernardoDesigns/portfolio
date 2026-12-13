@@ -69,10 +69,11 @@ describe("page frame", () => {
     expect(frame).toMatch(/--col: calc\(100% \/ var\(--seam-columns\)\);/);
     // The frame's width and side room are the shared rule's (tokens.test.ts), not this section's.
     expect(section).not.toMatch(/max-width: \d+px|padding-inline: clamp/);
-    expect(rule(".case-study article")).toMatch(
-      /display: grid; grid-template-columns: repeat\(var\(--seam-columns\), minmax\(0, 1fr\)\); row-gap: var\(--block-gap\); align-items: start;/,
-    );
-    expect(rule(".case-study article > *")).toMatch(/grid-column: 1 \/ -1; min-width: 0;/);
+    // One row rule for the article and the editor's drop zone (docs/specs/editor-canvas-grid.md): the zone takes the article's tracks.
+    expect(rule(".case-study :is(article, [data-puck-dropzone])")).toMatch(/display: grid; row-gap: var\(--block-gap\); align-items: start;/);
+    expect(rule(".case-study article")).toMatch(/grid-template-columns: repeat\(var\(--seam-columns\), minmax\(0, 1fr\)\);/);
+    expect(rule(".case-study [data-puck-dropzone]")).toMatch(/grid-template-columns: subgrid;/);
+    expect(rule(".case-study :is(article, [data-puck-dropzone]) > *")).toMatch(/grid-column: 1 \/ -1; min-width: 0;/);
   });
 
   it("keeps type on columns 2 to 9, a quote on 3 to 9 and a wide image on 1 to 10 from 700px, and everything on 1 to 12 under it", () => {
@@ -94,10 +95,11 @@ describe("page frame", () => {
 
   it("places a block that carries data-start and data-span on its own columns from 768px, and fills them", () => {
     const from768 = squash(section.match(/@media \(min-width: 768px\) {\n  \/\* Keyed on data-start[\s\S]*?\n}\n/)?.[0] ?? "");
-    expect(from768).toContain(".case-study article > [data-start] { margin-inline: 0; max-width: none; }");
+    const parents = ".case-study :is(article, [data-puck-dropzone]) >";
+    expect(from768).toContain(`${parents} [data-start] { margin-inline: 0; max-width: none; }`);
     for (let n = 1; n <= 12; n++) {
-      expect(from768).toContain(`.case-study article > [data-start="${n}"] { grid-column-start: ${n}; }`);
-      expect(from768).toContain(`.case-study article > [data-span="${n}"] { grid-column-end: span ${n}; }`);
+      expect(from768).toContain(`${parents} [data-start="${n}"] { grid-column-start: ${n}; }`);
+      expect(from768).toContain(`${parents} [data-span="${n}"] { grid-column-end: span ${n}; }`);
     }
     // The attributes are on the block's root, only when it has a placement.
     const placement = { start: 3, span: 6 };

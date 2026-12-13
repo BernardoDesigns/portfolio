@@ -5,6 +5,8 @@ import { fold, menu, pageTools, status } from "./chrome";
 /** Resize (docs/specs/resize.md) on the real canvas, on a throwaway made with the New button and deleted at the end. */
 const TITLE = `E2E resize ${crypto.randomUUID().slice(0, 8)}`;
 const SLUG = `e2e-resize-${TITLE.split(" ").at(-1)}`;
+const PAIR = `E2E pair ${crypto.randomUUID().slice(0, 8)}`;
+const PAIR_SLUG = `e2e-pair-${PAIR.split(" ").at(-1)}`;
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -95,6 +97,78 @@ test("resize: a point's key and a point's drag write the columns, one undo step 
   await expect(placed(page, 0)).toHaveAttribute("data-span", String(span));
 
   // Gone again: delete the throwaway.
+  await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
+  await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Delete case study…" }).click();
+  await page.getByRole("button", { name: "Delete case study" }).click();
+  await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+});
+
+/** The columns the nth block keeps, read off the drop zone's child. */
+async function columnsOf(page: Page, n: number) {
+  const [start, span] = await Promise.all(["data-start", "data-span"].map((name) => placed(page, n).getAttribute(name)));
+  return { start: Number(start), end: Number(start) + Number(span) - 1 };
+}
+/** One seam step on a point of the selected block, waited for: the stored columns change. */
+async function step(page: Page, n: number, point: "Resize left edge" | "Resize right edge", key: "ArrowLeft" | "ArrowRight") {
+  const before = await columnsOf(page, n);
+  await canvas(page).locator("[data-puck-dropzone] > *").nth(n).getByRole("button", { name: point }).first().focus();
+  await page.keyboard.press(key);
+  await expect.poll(async () => JSON.stringify(await columnsOf(page, n))).not.toBe(JSON.stringify(before));
+  return columnsOf(page, n);
+}
+
+// The editor canvas grid (docs/specs/editor-canvas-grid.md) in the real canvas iframe, under Puck's own stylesheet:
+// the spec's core task, "Put the text beside the picture", then the drop back to a row of its own.
+test("canvas grid: text and picture pulled onto one row sit side by side on the canvas, and an overlap drops the later one", async ({ page }) => {
+  await page.goto("/edit/sign-in");
+  await page.getByLabel("Password").fill(TEST_PASSWORD);
+  await page.getByRole("button", { name: "Start editing" }).click();
+  await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await page.getByLabel("Title").fill(PAIR);
+  await page.getByRole("button", { name: "New case study" }).click();
+  await expect(page).toHaveURL(`/edit/work/${PAIR_SLUG}`, { timeout: 10_000 });
+  await expect(placed(page, 0)).toBeAttached({ timeout: 20_000 });
+
+  // The drop zone is the grid, on the article's own columns.
+  const zone = canvas(page).locator("[data-puck-dropzone]");
+  await expect(zone).toHaveCSS("display", "grid");
+
+  // Two blocks, each on a row of its own: the text, then a picture under it.
+  await canvas(page).getByRole("button", { name: "Add block" }).last().click();
+  await canvas(page).getByRole("dialog", { name: "Add block" }).getByRole("option", { name: "Image", exact: true }).click();
+  await expect(bar(page)).toHaveAttribute("aria-label", "Image tools");
+  await step(page, 1, "Resize right edge", "ArrowLeft");
+  await selectText(page);
+  let text = await step(page, 0, "Resize right edge", "ArrowLeft");
+  const box = async (n: number) => (await placed(page, n).boundingBox())!;
+  expect((await box(1)).y).toBeGreaterThanOrEqual((await box(0)).y + (await box(0)).height - 1);
+
+  // The text's right point pulled in until it keeps four columns.
+  while (text.end - text.start + 1 > 4) text = await step(page, 0, "Resize right edge", "ArrowLeft");
+  // The picture's left point pulled over until it starts past the text, and its right point in until four columns.
+  await canvas(page).getByRole("button", { name: /^Image/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect(bar(page)).toHaveAttribute("aria-label", "Image tools");
+  let image = await columnsOf(page, 1);
+  while (image.start <= text.end) image = await step(page, 1, "Resize left edge", "ArrowRight");
+  while (image.end - image.start + 1 > 4) image = await step(page, 1, "Resize right edge", "ArrowLeft");
+
+  // One row: the same top, the picture to the text's right, each as wide as its columns.
+  const seam = (await zone.boundingBox())!.width / 12;
+  const [a, b] = [await box(0), await box(1)];
+  expect(Math.abs(a.y - b.y)).toBeLessThanOrEqual(1);
+  expect(b.x).toBeGreaterThanOrEqual(a.x + a.width - 1);
+  expect(Math.abs(a.width - seam * (text.end - text.start + 1))).toBeLessThanOrEqual(1);
+  expect(Math.abs(b.x - a.x - seam * (image.start - text.start))).toBeLessThanOrEqual(1);
+
+  // Back over the text's last column: the later block drops to a row of its own, still on its columns.
+  await page.waitForTimeout(400);
+  while (image.start > text.end) image = await step(page, 1, "Resize left edge", "ArrowLeft");
+  const [c, d] = [await box(0), await box(1)];
+  expect(d.y).toBeGreaterThanOrEqual(c.y + c.height - 1);
+  expect(Math.abs(d.x - c.x - seam * (image.start - text.start))).toBeLessThanOrEqual(1);
+
+  await toPage(page);
   await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
   await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Delete case study…" }).click();
   await page.getByRole("button", { name: "Delete case study" }).click();

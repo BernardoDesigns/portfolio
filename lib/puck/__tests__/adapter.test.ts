@@ -18,7 +18,7 @@ const page = (slug: string) => {
 function sourceFiles(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) return /^(node_modules|\.next|\.git|\.atelier)$/.test(entry.name) ? [] : sourceFiles(full);
+    if (entry.isDirectory()) return /^(node_modules|\.next|\.git|\.atelier|\.claude)$/.test(entry.name) ? [] : sourceFiles(full);
     return /\.tsx?$/.test(entry.name) ? [full] : [];
   });
 }
