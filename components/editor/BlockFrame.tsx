@@ -33,7 +33,8 @@ const POINT_REACH_PX = 28;
 type Callbacks = {
   onMove: (direction: "up" | "down") => void;
   onDragStart: () => void;
-  onDrag: (distance: number) => void;
+  // Both distances are pixels from the press, down and to the right as they grow. A caller that takes one argument keeps working.
+  onDrag: (y: number, x: number) => void;
   onDragEnd: () => void;
 };
 
@@ -52,6 +53,9 @@ type Props = {
   // its handle and no points, and says no columns line. Move and drag work as ever.
   resizable?: boolean;
   onResize?: (columns: Columns) => void;
+  // Left or Right on the handle asks to step the block one column that way. The kit reports the direction only: the parent
+  // moves the start, keeps the span and does nothing at the grid's edge. Left out, or with `resizable` off, the keys do nothing.
+  onShift?: (direction: "left" | "right") => void;
   // The block's name ("Image", "Case study header"): it names the frame's Tab stop and is read as "<label> selected".
   // Pass it on every block, or a screen reader hears "Block" fifteen times.
   label?: string;
@@ -81,10 +85,10 @@ const capture = (event: PointerEvent<HTMLElement>) => {
 
 // Wraps one block. Selected, it draws a frame over the block's own box: a 2px outline outside it, a drag handle on its left
 // edge and four corner points. The frame sets only width and position (the columns), never a height.
-export function BlockFrame({ children, after, selected = false, fixed = false, resizable = true, start, span, label = "Block", onSelect, onDeselect, onResize, onMove, onDragStart, onDrag, onDragEnd }: Props) {
+export function BlockFrame({ children, after, selected = false, fixed = false, resizable = true, start, span, label = "Block", onSelect, onDeselect, onResize, onShift, onMove, onDragStart, onDrag, onDragEnd }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const stop = useRef<HTMLButtonElement>(null);
-  const origin = useRef(0);
+  const origin = useRef({ x: 0, y: 0 });
   const [box, setBox] = useState({ x: 0, y: 0, width: 0, height: 0, from: 0, to: COLUMNS, flush: false });
   const [stacked, setStacked] = useState(false);
   // The handle is held, from the press to the release or the cancel.
@@ -94,7 +98,7 @@ export function BlockFrame({ children, after, selected = false, fixed = false, r
     if (!held.current) return;
     held.current = false;
     setCarried(false);
-    onDrag?.(0);
+    onDrag?.(0, 0);
     onDragEnd?.();
   };
   // The handle going (deselected, or stacked) while it is held is a cancel too, so carried never outlives the handle and the
@@ -168,6 +172,14 @@ export function BlockFrame({ children, after, selected = false, fixed = false, r
     onResize?.({ start: edges[0] + 1, span: edges[1] - edges[0] });
   };
 
+  // The handle's Left and Right. The columns line is said only when the block can go that way: at the grid's edge the parent
+  // writes nothing, so nothing new would be heard.
+  const shift = (side: "left" | "right") => {
+    const now = seams();
+    if (side === "left" ? now.from > 0 : now.to < COLUMNS) setStepped(true);
+    onShift?.(side);
+  };
+
   const pointKeys = (side: "left" | "right") => (event: KeyboardEvent) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
@@ -208,18 +220,23 @@ export function BlockFrame({ children, after, selected = false, fixed = false, r
                 className="editor-handle"
                 aria-label="Move block"
                 onKeyDown={(event) => {
+                  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                    if (!onShift || !resizable) return;
+                    event.preventDefault();
+                    return shift(event.key === "ArrowLeft" ? "left" : "right");
+                  }
                   if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
                   event.preventDefault();
                   onMove?.(event.key === "ArrowUp" ? "up" : "down");
                 }}
                 onPointerDown={(event) => {
                   capture(event);
-                  origin.current = event.clientY;
+                  origin.current = { x: event.clientX, y: event.clientY };
                   held.current = true;
                   setCarried(true);
                   onDragStart?.();
                 }}
-                onPointerMove={(event) => event.buttons === 1 && onDrag?.(event.clientY - origin.current)}
+                onPointerMove={(event) => event.buttons === 1 && onDrag?.(event.clientY - origin.current.y, event.clientX - origin.current.x)}
                 onPointerUp={() => {
                   held.current = false;
                   setCarried(false);

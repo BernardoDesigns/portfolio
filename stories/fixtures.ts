@@ -86,6 +86,10 @@ export const stress = {
   alt: "Table comparing Casetext's CARA with Cicero. The machine: ML and data science rank and surface cases, versus an LLM that reads the contract and drafts language. Where it lives: a research platform of its own, versus inside Microsoft Word. What the lawyer brings: a brief, memo or rough draft, versus a contract plus a playbook. How we earned trust: sources and expert commentary beside the case, versus every redline waiting for attorney approval.",
 };
 
+// The drop strip's label is the columns line the frame says, without "of 12" until the last columns. The longest the SPEC names
+// is "Columns 10 to 12 of 12", in a 2-column strip.
+export const stripLabels = { beside: "Columns 7 to 12", ownRow: "Columns 4 to 9", longest: "Columns 10 to 12 of 12" };
+
 const flow = sampleGallery.images;
 /** 12 gallery images: the sample's three, cycled. */
 export const manyImages = Array.from({ length: 12 }, (_, i) => ({ ...flow[i % flow.length], alt: `Step ${i + 1} of the flow` }));

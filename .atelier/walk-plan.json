@@ -1,6 +1,6 @@
 {
-  "slug": "editor-canvas-grid",
+  "slug": "drag-beside-kit",
   "baseUrl": "http://localhost:6006",
-  "start": "/iframe.html?id=editor-canvas-grid--whole-page&viewMode=story",
-  "task": "Put the text beside the picture."
+  "start": "/iframe.html?id=editor-canvas-grid--text-to-move&viewMode=story",
+  "task": "Move the text one column to the right."
 }
