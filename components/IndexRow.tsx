@@ -14,7 +14,7 @@ const twoDigits = (position: number) => String(position).padStart(2, "0");
 export function IndexRow({ position, title, year, href }: IndexEntry & { position: number }) {
   return (
     <Link href={href} className="slab index-row" transitionTypes={[CASE_OPEN]}>
-      <span className="index-num">{twoDigits(position)}</span>
+      <span className="index-num" aria-hidden="true">{twoDigits(position)}</span>
       <ViewTransition {...morphProps(title)}>
         <span className="index-title">{title}</span>
       </ViewTransition>
