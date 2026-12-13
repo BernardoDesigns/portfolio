@@ -801,6 +801,15 @@ main > ol > li > a > span:not([class])::before {
   }
 }
 
+/* A placed Metrics wraps its figures onto more rows as it narrows: each cell keeps room for a figure of 3.2 type sizes, so the
+   type stays on the scale and the cells share the row when there is room. Under 768px a placed block is the full width and
+   keeps the rule above. */
+@media (min-width: 768px) {
+  .metrics[data-start] {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--type-index) * 3.2)), 1fr));
+  }
+}
+
 /* Divider: a 6px rule whose room above and below replaces the block gap. Spacer: an empty box. */
 .divider {
   height: 0;
@@ -2454,6 +2463,17 @@ main > ol > li > a > span:not([class])::before {
 [data-edit-canvas] .case-header h1[data-edit-hover] {
   --hover-edge: var(--ground);
   --hover-inset: calc(var(--rule-divider) * -1);
+}
+
+/* A block's wrapper spans the grid, and the block keeps its own columns inside it (a heading's 2 to 9, a quote's 3 to 9), so the
+   outline is drawn on the block's own box, the box the selected frame draws around, and never on the wrapper. */
+[data-edit-canvas] .editor-block[data-edit-hover] {
+  outline-style: none;
+}
+
+[data-edit-canvas] .editor-block[data-edit-hover] > .editor-pick + * {
+  outline: var(--rule-divider) dashed var(--hover-edge, var(--fg));
+  outline-offset: var(--hover-inset, 4px);
 }
 
 /* A block placed in the drop zone (it carries a start) sits against its neighbours, so its outline is drawn 1px inside its own

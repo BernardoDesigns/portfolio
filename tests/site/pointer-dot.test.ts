@@ -229,8 +229,15 @@ describe("the stylesheet", () => {
     const wall = rule("[data-edit-canvas] .case-header h1[data-edit-hover]");
     expect(wall).toMatch(/--hover-edge: var\(--ground\);/);
     expect(wall).toMatch(/--hover-inset: calc\(var\(--rule-divider\) \* -1\);/);
-    // One outline rule, so the kit test's allow-list holds it with one entry.
-    expect(plain.match(/(?<![-\w])outline\s*:/g)).toHaveLength(1);
+    // Two outline shorthands: the rule above, and the one that draws it on a block's own box (below), so the kit test's allow-list holds two entries.
+    expect(plain.match(/(?<![-\w])outline\s*:/g)).toHaveLength(2);
+  });
+
+  it("draws the outline on a block's own box, the one the frame draws around, and never on its wrapper, which spans the grid", () => {
+    expect(rule("[data-edit-canvas] .editor-block[data-edit-hover]")).toMatch(/outline-style: none;/);
+    const own = rule("[data-edit-canvas] .editor-block[data-edit-hover] > .editor-pick + *");
+    expect(own).toMatch(/outline: var\(--rule-divider\) dashed var\(--hover-edge, var\(--fg\)\);/);
+    expect(own).toMatch(/outline-offset: var\(--hover-inset, 4px\);/);
   });
 
   it("hides the cursor on the canvas for a hovering, fine pointer, outside open fields, menus, layers, the frame and the add line", () => {

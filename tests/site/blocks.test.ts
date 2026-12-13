@@ -112,6 +112,34 @@ describe("page frame", () => {
     );
     for (const [name, node] of blocks) expect(render(node), name).not.toMatch(/data-(?:start|span)/);
   });
+
+  it("lets the other five content blocks take a placement, written on their root the same way and only when given", () => {
+    const placement = { start: 4, span: 5 };
+    const at = 'data-start="4" data-span="5"';
+    expect(render(createElement(SectionHeading, { title: "T", placement }))).toContain(`<div class="section-heading" ${at}>`);
+    expect(render(createElement(SectionHeading, { title: "T", anchor: "t", placement }))).toContain(`<div id="t" class="section-heading" ${at}>`);
+    expect(render(createElement(Quote, { id: "q", text: "A", placement }))).toContain(`<figure class="quote" ${at}>`);
+    expect(render(createElement(Metrics, { id: "m", items: [{ value: "3x", label: "L" }], placement }))).toContain(`<dl class="metrics" ${at}>`);
+    expect(render(createElement(Gallery, { id: "g", layout: "grid", columns: 3, images: [img], placement }))).toContain(`<ul class="gallery gallery-3" ${at}>`);
+    expect(render(createElement(BeforeAfter, { ...beforeAfter, placement }))).toContain(`class="before-after" ${at}>`);
+    // Divider and Spacer take no placement.
+    expect(render(createElement(Divider, { id: "d", size: "md", placement } as never))).not.toMatch(/data-(?:start|span)/);
+    expect(render(createElement(Spacer, { id: "s", size: "lg", placement } as never))).not.toMatch(/data-(?:start|span)/);
+  });
+
+  it("places those five by the shared rules, which key on the attribute and name no block, so a block with none keeps its columns", () => {
+    // The placed rule matches a root by data-start alone, and is more specific than the side margins' rule (three parts against two),
+    // so a placed heading, quote, metrics, gallery or before and after gives up its margins and an unplaced one keeps them.
+    const placed = ".case-study :is(article, [data-puck-dropzone]) > [data-start]";
+    expect(section).toContain(`${placed} {`);
+    // Besides it, the one rule keyed on data-start alone is the placed Metrics' (below): no other block has a rule of its own for it.
+    expect(section.match(/\[data-start\]/g)).toHaveLength(2);
+    // A placed Metrics wraps its figures onto more rows as it narrows, from 768px, in cells sized by the type; unplaced keeps 2 and 4 a row.
+    expect(section).toMatch(
+      /@media \(min-width: 768px\) {\s*\.metrics\[data-start\] {\s*grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, calc\(var\(--type-index\) \* 3\.2\)\), 1fr\)\);\s*}\s*}/,
+    );
+    expect(section.match(/\.metrics\[data-start\]/g)).toHaveLength(1);
+  });
 });
 
 describe("image and gallery", () => {

@@ -41,6 +41,7 @@ function Scene({ point, over, follow, field }: { point: Point | null; over?: "qu
         <CaseStudyHeader title={title} client={client} role={role} year={year} summary={renderRichText(summary)} cover={cover} />
       </div>
       <div className="editor-block" data-edit-hover={over === "quote" ? "" : undefined}>
+        <button type="button" className="editor-pick" aria-label="Quote" tabIndex={-1} />
         <Quote {...sampleQuote} />
       </div>
       {field && <p contentEditable suppressContentEditableWarning tabIndex={0} aria-label="Open field" style={{ marginInline: "var(--col)" }}>Text being typed</p>}
@@ -91,7 +92,10 @@ export const Default: Story = {
 export const Hover: Story = {
   render: (args) => <Scene point={args.point} over="quote" />,
   play: async ({ canvasElement }) => {
-    const style = getComputedStyle(canvasElement.querySelector("[data-edit-hover]")!);
+    // The outline is on the quote's own box, the one the frame draws around, and the wrapper that spans the grid has none.
+    const wrapper = canvasElement.querySelector("[data-edit-hover]")!;
+    await expect(getComputedStyle(wrapper).outlineStyle).toBe("none");
+    const style = getComputedStyle(wrapper.querySelector(".quote")!);
     await expect([style.outlineStyle, style.outlineWidth]).toEqual(["dashed", "1px"]);
     await expect(style.outlineOffset).toBe("4px");
   },
