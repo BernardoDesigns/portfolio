@@ -139,6 +139,10 @@ export function BlockFrame({ children, after, selected = false, fixed = false, r
     // A canvas that changes width alone (the host window stays as it is) moves no box the two above watch.
     watch.observe(doc.documentElement);
     return () => watch.disconnect();
+    // `seams` and `gridOf` are left out on purpose. They close over nothing but the `wrap` ref and read the DOM when they are
+    // called, the nearest drop zone included, so an older copy measures exactly what a new one would: there is no stale value
+    // to write wrong columns from. Listing them would re-run this effect, and rebuild the observer, on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, start, span]);
 
   // The selected block's two live lines mount with its frame, empty, so what arrives in them is heard: its name a frame

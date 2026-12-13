@@ -53,6 +53,17 @@ describe("the canvas grid and the public grid", () => {
     }
     expect(rules.find((r) => r.selector === "[data-puck-dropzone] > * > .editor-block:has(> .divider)")!.body).toMatch(/margin-block: 0;/);
   });
+
+  // A grid item doesn't collapse margins, so a margin on the frame inside the cms wrapper breaks the room under the rule.
+  it("never puts a divider's room back on the frame inside the zone: there the frame's margin is only ever zero", () => {
+    // The rules that end on the frame itself, inside the zone: the last compound of the selector is .editor-block.
+    const onFrame = rules.filter((r) => r.selector.includes(ZONE) && /\.editor-block(?:\[[^\]]*\]|:has\([^)]*\))*$/.test(r.selector) && /margin-block/.test(r.body));
+    expect(onFrame.length).toBeGreaterThan(0);
+    for (const { selector, body } of onFrame) expect(body, selector).toMatch(/margin-block: 0;/);
+    // And the room is held by the wrapper, the zone's direct child, for all three sizes.
+    const onWrapper = rules.filter((r) => /\[data-puck-dropzone\] > :has\(> \.editor-block > \.divider-(?:sm|md|lg)\)$/.test(r.selector));
+    expect(onWrapper).toHaveLength(3);
+  });
 });
 
 describe("Puck's own stylesheet", () => {
