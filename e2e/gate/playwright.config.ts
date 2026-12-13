@@ -37,7 +37,8 @@ export default defineConfig({
   retries: 0,
   reporter: "list",
   timeout: 60_000,
-  use: { browserName: "chromium", baseURL: "http://localhost:3200" },
+  // A step that can't act fails in 15s and names its locator, instead of hanging until the test's own timeout says nothing.
+  use: { browserName: "chromium", baseURL: "http://localhost:3200", actionTimeout: 15_000 },
   webServer: {
     command: "npm run build && npm run start",
     cwd: "../..",
