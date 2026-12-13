@@ -84,7 +84,8 @@ const look = (args: Story["args"]): Story => ({
   args,
   play: async ({ canvasElement }) => {
     await expectInsidePill(canvasElement);
-    if (args?.mode === "block") return;
+    // Block and image modes hold no toggle, so no selected look to check.
+    if (args?.mode === "block" || args?.mode === "image") return;
     await expectFilledSelected(canvasElement);
   },
 });

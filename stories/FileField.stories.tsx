@@ -11,7 +11,7 @@ const meta = {
   parameters: { layout: "centered" },
   decorators: [
     (Story) => (
-      <div className="editor-surface editor-popover">
+      <div className="editor-surface editor-popover" style={{ width: "min(360px, calc(100vw - 2rem))" }}>
         <Story />
       </div>
     ),
