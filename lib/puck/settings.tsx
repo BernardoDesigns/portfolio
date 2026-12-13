@@ -206,6 +206,50 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
       </>
     );
   }
+  if (block.type === "Divider" || block.type === "Spacer") {
+    const size = (props as unknown as BlockProps<"Divider">).size;
+    fields = (
+      <label>
+        Size
+        <select value={size} onChange={(e) => set({ size: e.target.value })}>
+          <option value="sm">Small</option>
+          <option value="md">Medium</option>
+          <option value="lg">Large</option>
+        </select>
+      </label>
+    );
+  }
+  if (block.type === "BeforeAfter") {
+    const pair = props as unknown as BlockProps<"BeforeAfter">;
+    fields = (
+      <>
+        {/* An upload lands on the block as it is then, so one side's upload never undoes the other's. */}
+        <ImagePicker value={pair.before} onChange={(before) => set({ before })} field={{ label: "Before image" }} />
+        <ImagePicker value={pair.after} onChange={(after) => set({ after })} field={{ label: "After image" }} />
+        <label>
+          Before label
+          <input type="text" value={pair.labels.before} onChange={(e) => set({ labels: { ...pair.labels, before: e.target.value } })} />
+        </label>
+        <label>
+          After label
+          <input type="text" value={pair.labels.after} onChange={(e) => set({ labels: { ...pair.labels, after: e.target.value } })} />
+        </label>
+        <label>
+          Slider starts at (%)
+          <input
+            type="number"
+            min={0}
+            max={100}
+            value={pair.startPosition}
+            onChange={(e) => {
+              const at = Number(e.target.value);
+              if (e.target.value !== "" && at >= 0 && at <= 100) set({ startPosition: at });
+            }}
+          />
+        </label>
+      </>
+    );
+  }
   return (
     <div ref={box} style={{ display: "contents" }}>
       <Popover title={`${BLOCK_NAMES[block.type]} block · Settings`} onClose={onClose}>
