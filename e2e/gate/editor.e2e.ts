@@ -37,7 +37,8 @@ const layer = (page: Page) => page.locator(".editor-layer");
 
 test("type → autosave → reload → a second tab conflicts → preview shows the draft, signed out doesn't → discard",async ({ page, browser, context }) => {
   await signIn(page);
-  await page.getByRole("listitem").filter({ hasText: SLUG }).getByRole("link").click();
+  // By its address, exactly: a copy of the sample (sample-clinic-scheduling-copy) may be in the list too.
+  await page.locator(`a[href="/edit/work/${SLUG}"]`).click();
   // Chromeless: the bar and the canvas, none of Puck's panels.
   await pageTools(page);
   await expect(page.getByRole("button", { name: "Toggle left sidebar" })).toHaveCount(0);
