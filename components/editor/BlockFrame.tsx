@@ -86,8 +86,6 @@ export function BlockFrame({ children, after, selected = false, fixed = false, s
   const [stacked, setStacked] = useState(false);
   // The handle is held, from the press to the release or the cancel.
   const [carried, setCarried] = useState(false);
-  // The handle going (deselected, or stacked) lets go of the block: carried never outlives the handle.
-  useEffect(() => () => setCarried(false), [selected, stacked, fixed]);
   const held = useRef(false);
   const cancel = () => {
     if (!held.current) return;
@@ -96,6 +94,13 @@ export function BlockFrame({ children, after, selected = false, fixed = false, s
     onDrag?.(0);
     onDragEnd?.();
   };
+  // The handle going (deselected, or stacked) while it is held is a cancel too, so carried never outlives the handle and the
+  // parent's drag never stays open. The cleanup runs the callbacks the last render held, not the ones of the render it was made in.
+  const latest = useRef(cancel);
+  useEffect(() => {
+    latest.current = cancel;
+  });
+  useEffect(() => () => latest.current(), [selected, stacked, fixed]);
 
   // The block is the wrapper's second element, after the frame's Tab stop.
   const block = (): Element => wrap.current!.children[1];

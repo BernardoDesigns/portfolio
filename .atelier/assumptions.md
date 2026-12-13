@@ -36,14 +36,14 @@
 - Verdict:
 
 ## A6
-- Choice: `held` ref: a lostpointercapture counts as a cancel only while the handle is held; the carried state is cleared when the handle goes (deselect, stacked, fixed) by an effect cleanup.
+- Choice: `held` ref: a lostpointercapture counts as a cancel only while the handle is held; the carried state is cleared, and a held drag cancelled, when the handle goes (deselect, stacked, fixed); see A17.
 - Why: criterion 3 and 4, so data-carried can never stick and onDragEnd never runs twice.
 - Kind: unspecified
 - Where: components/editor/BlockFrame.tsx
 - Verdict:
 
 ## A7
-- Choice: CSS classes and rules added: `.editor-block[data-carried]` (fill, shadow, grabbing cursor, also on its handle) beside `.editor-block`; `.editor-point[data-corner^="t"]::before`, `[data-corner^="b"]::before` and `[data-flush]::before` beside the left points' patch. No new tokens.
+- Choice: CSS classes and rules added: `.editor-block[data-carried]` (grabbing cursor, also on its handle) and `.editor-block[data-carried] > .editor-pick + *` (fill and shadow, on the block's box; see A16) beside `.editor-block`; `.editor-point[data-corner^="t"]::before`, `[data-corner^="b"]::before` and `[data-flush]::before` beside the left points' patch. No new tokens.
 - Why: G1 exception lists every new class and token.
 - Kind: unspecified
 - Where: app/globals.css
@@ -78,7 +78,7 @@
 - Verdict:
 
 ## A12
-- Choice: tests/site/editor-kit.test.ts: the shadow-selector list test now expects `.editor-block[data-carried]` between `.editor-surface` and `.pointer-dot`. That line may conflict with PR 92 at merge.
+- Choice: tests/site/editor-kit.test.ts: the shadow-selector list test now expects `.editor-block[data-carried] > .editor-pick + *` between `.editor-surface` and `.pointer-dot`. That line may conflict with PR 92 at merge.
 - Why: the carried look is a second place that takes the one shadow.
 - Kind: unspecified
 - Where: tests/site/editor-kit.test.ts
@@ -103,6 +103,19 @@
 - Why: per the walk-plan rule.
 - Kind: unspecified
 - Where: .atelier/walk-plan.json
+- Verdict:
+
+## A16
+- Choice: pass 2: criterion 4 says ".editor-block has" the fill and the shadow. The wrapper spans the whole 12-column row while the block sits on fewer columns, so the paint is drawn on the block's own box inside it: `.editor-block[data-carried] > .editor-pick + *` (`background-color: var(--ground)`, `box-shadow: var(--editor-shadow)`). `data-carried` and the grabbing cursor stay on `.editor-block`; the cms wrapper is untouched. Owner to rule on the wording.
+- Why: the lifted shape must be the box the frame's outline is drawn around. A block with its own fill (not draggable today: the fixed header is the only one) would have it replaced by the ground while carried.
+- Kind: unspecified
+- Where: app/globals.css
+- Verdict:
+
+## A17
+- Choice: pass 2: when the handle goes while held (deselect, stacked, fixed, unmount), the frame runs the same cancel as a pointercancel (`onDrag(0)`, then `onDragEnd()`, once), through a ref to the latest render's cancel so the cleanup calls current callbacks.- Why: "Cancel means nothing moves"; the parent's drag must not stay open.
+- Kind: unspecified
+- Where: components/editor/BlockFrame.tsx
 - Verdict:
 
 Noticed and not done: lib/puck/frames.tsx still passes no-op callbacks and calls BlockFrame without `blockLabel` or `fixed` (cms lane).

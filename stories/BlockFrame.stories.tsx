@@ -507,25 +507,40 @@ const resolved = (property: "background-color" | "box-shadow", token: string) =>
   return value;
 };
 
+// The wrapper carries the mark and spans the whole row; the fill and the shadow land on the block's own box inside it, the box
+// the frame's outline is drawn around, which is narrower than the row here (a wide image is 10 columns, the line 8).
+const carriedPlay: Story["play"] = async ({ canvasElement, canvas, userEvent, args }) => {
+  await loadAllImages(canvasElement);
+  if (!WIDE()) return;
+  const wrapper = canvasElement.querySelector<HTMLElement>(".editor-block")!;
+  const block = wrapper.children[1] as HTMLElement;
+  await expect(wrapper).not.toHaveAttribute("data-carried");
+  await userEvent.pointer({ keys: "[MouseLeft>]", target: canvas.getByRole("button", { name: "Move block" }) });
+  await expect(args.onDragStart).toHaveBeenCalledTimes(1);
+  await expect(wrapper).toHaveAttribute("data-carried");
+  const style = getComputedStyle(block);
+  await expect(style.backgroundColor).toBe(resolved("background-color", "--ground"));
+  await expect(style.boxShadow).toBe(resolved("box-shadow", "--editor-shadow"));
+  await expect(style.boxShadow).not.toBe("none");
+  await expect(block.getBoundingClientRect().width).toBeLessThan(wrapper.getBoundingClientRect().width - 20);
+  await expect(getComputedStyle(wrapper).boxShadow).toBe("none");
+  await expect(getComputedStyle(wrapper).cursor).toBe("grabbing");
+  // Instant: no transition on the block.
+  await expect(style.transitionDuration).toBe("0s");
+};
+
 export const Carried: Story = {
   args: { selected: true },
   parameters: { harness: { hover: false } },
-  play: async ({ canvasElement, canvas, userEvent, args }) => {
-    await loadAllImages(canvasElement);
-    if (!WIDE()) return;
-    const wrapper = canvasElement.querySelector<HTMLElement>(".editor-block")!;
-    await expect(wrapper).not.toHaveAttribute("data-carried");
-    await userEvent.pointer({ keys: "[MouseLeft>]", target: canvas.getByRole("button", { name: "Move block" }) });
-    await expect(args.onDragStart).toHaveBeenCalledTimes(1);
-    await expect(wrapper).toHaveAttribute("data-carried");
-    const style = getComputedStyle(wrapper);
-    await expect(style.backgroundColor).toBe(resolved("background-color", "--ground"));
-    await expect(style.boxShadow).toBe(resolved("box-shadow", "--editor-shadow"));
-    await expect(style.boxShadow).not.toBe("none");
-    await expect(style.cursor).toBe("grabbing");
-    // Instant: no transition on the wrapper.
-    await expect(style.transitionDuration).toBe("0s");
-  },
+  play: carriedPlay,
+};
+
+// An inline text block, narrower than its row too.
+export const CarriedText: Story = {
+  args: { selected: true },
+  parameters: { harness: { hover: false } },
+  render: (args) => <FramedLine {...args} />,
+  play: carriedPlay,
 };
 
 // Criterion 3, proven by a play and not a render (a cancelled drag looks like default). A pointercancel, or a lost capture while
@@ -533,7 +548,7 @@ export const Carried: Story = {
 // capture that follows it (the browser fires one) does nothing, so the end never runs twice for one drag.
 export const DragCancelled: Story = {
   args: { selected: true },
-  play: async ({ canvasElement, canvas, args }) => {
+  play: async ({ canvasElement, canvas, userEvent, args }) => {
     await loadAllImages(canvasElement);
     if (!WIDE()) return;
     const wrapper = canvasElement.querySelector<HTMLElement>(".editor-block")!;
@@ -561,6 +576,7 @@ export const DragCancelled: Story = {
       send("lostpointercapture");
       await expect(end).toHaveBeenCalledTimes(1);
     }
+    // A release: one end, no drag back to 0, and the lost capture after it adds nothing.
     carry();
     drag.mockClear();
     send("pointerup", 180);
@@ -568,6 +584,16 @@ export const DragCancelled: Story = {
     await expect(end).toHaveBeenCalledTimes(1);
     await expect(drag).not.toHaveBeenCalled();
     await waitFor(() => expect(wrapper).not.toHaveAttribute("data-carried"));
+    // Esc while held: the handle goes with the selection, and the drag the parent opened is cancelled, once.
+    carry();
+    drag.mockClear();
+    handle.focus();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvasElement.querySelector(".editor-handle")).toBeNull());
+    await expect(drag).toHaveBeenCalledTimes(1);
+    await expect(drag).toHaveBeenCalledWith(0);
+    await expect(end).toHaveBeenCalledTimes(1);
+    await expect(wrapper).not.toHaveAttribute("data-carried");
   },
 };
 

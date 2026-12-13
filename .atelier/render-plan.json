@@ -8,6 +8,7 @@
     { "state": "bottom-point-focused", "url": "/iframe.html?id=editor-blockframe--bottom-point-focus&viewMode=story", "scale": 2 },
     { "state": "stacked-in-a-narrow-canvas", "url": "/iframe.html?id=editor-blockframe--stacked-in-narrow-canvas&viewMode=story" },
     { "state": "carried", "url": "/iframe.html?id=editor-blockframe--carried&viewMode=story", "scale": 2 },
+    { "state": "play-carried-text", "url": "/iframe.html?id=editor-blockframe--carried-text&viewMode=story", "scale": 2 },
     { "state": "play-drag-cancelled", "url": "/iframe.html?id=editor-blockframe--drag-cancelled&viewMode=story" },
     { "state": "play-names-follow-move", "url": "/iframe.html?id=editor-whole-page-in-edit-mode--names-follow-move&viewMode=story" },
     { "state": "header-selected", "url": "/iframe.html?id=editor-whole-page-in-edit-mode--header-selected&viewMode=story" },

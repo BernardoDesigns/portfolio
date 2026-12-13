@@ -54,7 +54,7 @@ describe("kit rules", () => {
     expect(rules).not.toMatch(/blur|glow|gradient/i);
     // The one shadow is the token, set on .editor-surface (the bar and the layers that hang from it) and on a carried block.
     const shadows = [...rules.matchAll(/([^{}]*){[^}]*shadow[^}]*}/gi)];
-    expect(shadows.map((m) => m[1].trim())).toEqual([".editor-surface", ".editor-block[data-carried]", ".pointer-dot"]);
+    expect(shadows.map((m) => m[1].trim())).toEqual([".editor-surface", ".editor-block[data-carried] > .editor-pick + *", ".pointer-dot"]);
     expect(rules).toMatch(/\.editor-surface\s*{[^}]*box-shadow: var\(--editor-shadow\);/);
   });
 
@@ -1579,21 +1579,33 @@ describe("block frame in a DOM", () => {
 
   it("never leaves the wrapper carried when the handle goes while it is held", () => {
     stub({ from: 0, to: 12 }, 1280);
-    const spies = { onSelect: noop, onResize: noop, onMove: noop, onDragStart: noop, onDrag: noop, onDragEnd: noop };
+    const spies = { onSelect: noop, onResize: noop, onMove: noop, onDragStart: vi.fn(), onDrag: vi.fn(), onDragEnd: vi.fn() };
     let deselect = noop;
+    let reselect = noop;
     function Host() {
       const [on, setOn] = useState(true);
       deselect = () => setOn(false);
+      reselect = () => setOn(true);
       return createElement("article", null, withKids(BlockFrame, { ...spies, selected: on, label: "Image" }, createElement("figure", { className: "block-stand-in" })));
     }
     const { box: root, unmount } = mountTree(() => createElement(Host));
     mounted.push(unmount);
-    const handle = root.querySelector(".editor-handle")!;
-    act(() => void handle.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1, clientY: 10, buttons: 1 })));
+    const send = (type: string) => act(() => void root.querySelector(".editor-handle")!.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, clientY: 10, buttons: 1 })));
+    send("pointerdown");
     expect(root.querySelector(".editor-block")!.hasAttribute("data-carried")).toBe(true);
     act(() => deselect());
     expect(root.querySelector(".editor-handle")).toBeNull();
     expect(root.querySelector(".editor-block")!.hasAttribute("data-carried")).toBe(false);
+    // The drag the parent opened is cancelled as it would be by a pointercancel: back to 0, then the end, once.
+    expect(spies.onDrag.mock.calls).toEqual([[0]]);
+    expect(spies.onDragEnd).toHaveBeenCalledTimes(1);
+    // A release is exactly one end, and the handle going after it adds none.
+    act(() => reselect());
+    send("pointerdown");
+    send("pointerup");
+    act(() => deselect());
+    expect(spies.onDragEnd).toHaveBeenCalledTimes(2);
+    expect(spies.onDrag).toHaveBeenCalledTimes(1);
   });
 
   it("draws a fixed frame's outline, its Tab stop and its name, and no handle, no points and no columns line", async () => {
@@ -1702,8 +1714,9 @@ describe("editor polish 2", () => {
   });
 
   it("fills a carried block with the ground token and lifts it on the one shadow, with the grabbing cursor and no transition", () => {
-    const carried = rule(".editor-block[data-carried]");
-    expect(carried).toMatch(/background: var\(--ground\);/);
+    // Painted on the block's own box inside the wrapper, which spans the whole row.
+    const carried = rule(".editor-block[data-carried] > .editor-pick + *");
+    expect(carried).toMatch(/background-color: var\(--ground\);/);
     expect(carried).toMatch(/box-shadow: var\(--editor-shadow\);/);
     expect(rule(".editor-block[data-carried],\n.editor-block[data-carried] .editor-handle")).toMatch(/cursor: grabbing;/);
     expect(carried).not.toMatch(/transition|animation/);

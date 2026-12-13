@@ -1745,14 +1745,15 @@ main > ol > li > a > span:not([class])::before {
 }
 
 /* A block held by its handle is carried: the page's ground fills behind it (it trades in dark) and the editor's one shadow
-   lifts it, with the grabbing cursor, at once. It is set on press and gone on release or cancel. */
+   lifts it, with the grabbing cursor, at once. It is set on press and gone on release or cancel. The wrapper spans the whole
+   row, so the fill and the shadow land on the block's own box inside it, the box the frame's outline is drawn around. */
 .editor-block[data-carried],
 .editor-block[data-carried] .editor-handle {
   cursor: grabbing;
 }
 
-.editor-block[data-carried] {
-  background: var(--ground);
+.editor-block[data-carried] > .editor-pick + * {
+  background-color: var(--ground);
   box-shadow: var(--editor-shadow);
 }
 

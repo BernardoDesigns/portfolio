@@ -4,6 +4,9 @@ Command: node ~/.claude/atelier/render/cli.mjs --plan .atelier/render-plan.json 
 Result: Rendered 246 shots for editor-polish-2, ok:246 error:0 (exit 0). A play that throws marks its shots error, so none threw.
 Widths: 375 (sm), 768 (md), 1280 (lg), light and dark. 41 stories, 6 shots each.
 
+Pass 2 re-run: 42 stories, 252 shots, all ok. Added carried-text (play-carried-text: the fill and shadow land on the block's own
+box, the wrapper has no shadow, grabbing cursor). drag-cancelled now also covers Esc while held (one onDrag(0), one onDragEnd).
+
 Plays that ran (state names in .atelier/render-plan.json):
   Editor/BlockFrame: default, focus, selected (block-selected), bottom-point-focus, stacked-in-narrow-canvas, carried,
     drag-cancelled (play-drag-cancelled: pointercancel, lostpointercapture while held, release then lostpointercapture),
