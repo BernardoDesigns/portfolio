@@ -22,7 +22,7 @@
 - Verdict:
 
 ## A4
-- Choice: Rendered against the owner's running Storybook at localhost:6006 (no rebuild of storybook-static). The hidden-row play asserting 0.5 passing shows that server serves the changed CSS.
+- Choice: Rendered against a Storybook dev server on localhost:6007 that Bernardo started from this worktree (`npm run storybook -- -p 6007`), not the static build the SPEC's Proof line names. The first run hit his 6006 Storybook, which serves his own checkout at 62 percent, and was replaced.
 - Why: the Builder never starts servers; the plays ran through the render harness.
 - Kind: unspecified
 - Where: .atelier/plays.txt
