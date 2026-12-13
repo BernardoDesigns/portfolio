@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "slug": "casetext-ai-research",
-  "updatedAt": "2026-12-11T12:00:00Z",
+  "updatedAt": "2026-12-13T17:37:35.006Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
@@ -23,10 +23,10 @@
         ]
       },
       "cover": {
-        "src": "/media/casetext-ai-research/9ccc68a9b3af31565e8a14b9.webp",
+        "src": "/media/casetext-ai-research/ce9bfb718de79743485e754d.webp",
         "alt": "A Casetext case opinion with its key passages highlighted and related secondary sources beside it",
-        "width": 2560,
-        "height": 1600
+        "width": 1910,
+        "height": 1064
       },
       "tags": [
         "AI",
@@ -43,19 +43,6 @@
     }
   },
   "content": [
-    {
-      "type": "Image",
-      "props": {
-        "id": "img-384b246e",
-        "image": {
-          "src": "/media/casetext-ai-research/27d73ae8a9e14b1f586c924a.webp",
-          "alt": "Reading glasses on papers beside a laptop and coffee mug at a desk overlooking a city",
-          "width": 1920,
-          "height": 1277
-        },
-        "size": "full"
-      }
-    },
     {
       "type": "RichText",
       "props": {
@@ -91,6 +78,10 @@
               ]
             }
           ]
+        },
+        "placement": {
+          "start": 2,
+          "span": 7
         }
       }
     },
@@ -98,8 +89,12 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-1",
+        "eyebrow": "The status quo",
         "title": "Trusted tools that felt like relics",
-        "eyebrow": "The status quo"
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
       }
     },
     {
@@ -141,15 +136,23 @@
           "width": 2208,
           "height": 1553
         },
-        "size": "wide"
+        "size": "wide",
+        "placement": {
+          "start": 1,
+          "span": 12
+        }
       }
     },
     {
       "type": "SectionHeading",
       "props": {
         "id": "sh-2",
+        "eyebrow": "The challenge",
         "title": "Four things stood between attorneys and a better tool",
-        "eyebrow": "The challenge"
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
       }
     },
     {
@@ -170,12 +173,12 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "Discovering.",
                           "marks": [
                             {
                               "type": "bold"
                             }
-                          ]
+                          ],
+                          "text": "Discovering."
                         },
                         {
                           "type": "text",
@@ -193,12 +196,12 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "Understanding.",
                           "marks": [
                             {
                               "type": "bold"
                             }
-                          ]
+                          ],
+                          "text": "Understanding."
                         },
                         {
                           "type": "text",
@@ -216,12 +219,12 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "Staying focused.",
                           "marks": [
                             {
                               "type": "bold"
                             }
-                          ]
+                          ],
+                          "text": "Staying focused."
                         },
                         {
                           "type": "text",
@@ -239,12 +242,12 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "Earning trust.",
                           "marks": [
                             {
                               "type": "bold"
                             }
-                          ]
+                          ],
+                          "text": "Earning trust."
                         },
                         {
                           "type": "text",
@@ -273,8 +276,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-3",
-        "title": "Getting close to how attorneys actually research",
-        "eyebrow": "The process"
+        "eyebrow": "The process",
+        "title": "Getting close to how attorneys actually research"
       }
     },
     {
@@ -304,12 +307,12 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "Listen.",
                           "marks": [
                             {
                               "type": "bold"
                             }
-                          ]
+                          ],
+                          "text": "Listen."
                         },
                         {
                           "type": "text",
@@ -327,12 +330,12 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "Shadow.",
                           "marks": [
                             {
                               "type": "bold"
                             }
-                          ]
+                          ],
+                          "text": "Shadow."
                         },
                         {
                           "type": "text",
@@ -350,12 +353,12 @@
                       "content": [
                         {
                           "type": "text",
-                          "text": "Iterate.",
                           "marks": [
                             {
                               "type": "bold"
                             }
-                          ]
+                          ],
+                          "text": "Iterate."
                         },
                         {
                           "type": "text",
@@ -375,8 +378,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-4",
-        "title": "The first \"AI\" assistant",
-        "eyebrow": "Discovering · CARA"
+        "eyebrow": "Discovering · CARA",
+        "title": "The first \"AI\" assistant"
       }
     },
     {
@@ -447,8 +450,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-5",
-        "title": "Find the needle in the haystack",
-        "eyebrow": "Understanding"
+        "eyebrow": "Understanding",
+        "title": "Find the needle in the haystack"
       }
     },
     {
@@ -497,8 +500,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-6",
-        "title": "Document outline on hover",
-        "eyebrow": "Understanding"
+        "eyebrow": "Understanding",
+        "title": "Document outline on hover"
       }
     },
     {
@@ -538,8 +541,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-7",
-        "title": "Key passages",
-        "eyebrow": "Designing for trust"
+        "eyebrow": "Designing for trust",
+        "title": "Key passages"
       }
     },
     {
@@ -604,8 +607,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-8",
-        "title": "Deep links to secondary sources",
-        "eyebrow": "Earning trust"
+        "eyebrow": "Earning trust",
+        "title": "Deep links to secondary sources"
       }
     },
     {
@@ -654,8 +657,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-9",
-        "title": "Research was faster on Casetext",
-        "eyebrow": "The results"
+        "eyebrow": "The results",
+        "title": "Research was faster on Casetext"
       }
     },
     {
@@ -702,8 +705,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-10",
-        "title": "Strong growth led to the next funding round",
-        "eyebrow": "Tracked metrics"
+        "eyebrow": "Tracked metrics",
+        "title": "Strong growth led to the next funding round"
       }
     },
     {
@@ -763,8 +766,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-11",
-        "title": "The technology behind CoCounsel",
-        "eyebrow": "The outcome"
+        "eyebrow": "The outcome",
+        "title": "The technology behind CoCounsel"
       }
     },
     {
