@@ -166,8 +166,8 @@ describe("the look", () => {
     expect(rule(".index-edit-btn")).toMatch(/min-width: 44px;[\s\S]*min-height: 44px;/);
   });
 
-  it("holds a hidden row at half strength and a carried row on the ground, the one shadow and the grabbing cursor, with no transition", () => {
-    expect(rule(".index-edit-row[data-hidden] .index-row")).toContain("opacity: 0.5");
+  it("holds a hidden row at 62 percent and a carried row on the ground, the one shadow and the grabbing cursor, with no transition", () => {
+    expect(rule(".index-edit-row[data-hidden] .index-row")).toContain("opacity: 0.62");
     const carried = rule(".index-edit-row[data-carried]");
     expect(carried).toContain("background-color: var(--ground)");
     expect(carried).toContain("box-shadow: var(--editor-shadow)");
@@ -181,8 +181,12 @@ describe("the look", () => {
     expect(rule(".index-edit-list > .index-new")).toContain("font-family: var(--font-mono)");
   });
 
+  it("draws the new row's title field in Ink", () => {
+    expect(rule(".index-new .editor-input")).toContain("border-color: var(--fg)");
+  });
+
   it("is named in the direction", () => {
-    for (const phrase of ["index row's type at 50 percent opacity", "dashed 1px outline of the new case study row", "index row carried by its grip"])
+    for (const phrase of ["index row's type at 62 percent opacity", "dashed 1px outline of the new case study row", "1px outline of its title field", "index row carried by its grip"])
       expect(direction).toContain(phrase);
   });
 });

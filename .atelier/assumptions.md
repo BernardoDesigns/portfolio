@@ -64,8 +64,8 @@
 - Verdict:
 
 ## A10
-- Choice: For the owner's ruling: a hidden row's small type (the year, 12 to 16px mono) and its Anton title are at `opacity: 0.5`, which is about 2.9:1 against the ground in both themes (computed from the two tokens, grain not counted), below 4.5:1 for the small year and just below 3:1 for the large title. The SPEC asks for half strength, so it is built as asked; the eye and the grip stay at full strength.
-- Why: The SPEC says half strength. The direction's lowest dimmed text is 62 percent (4.5:1). A hidden study is meant to read as set back, but the contrast should be ruled on. A change is one value in `.index-edit-row[data-hidden] .index-row`.
+- Choice: Revised in pass 2: a hidden row is at `opacity: 0.62`, as the SPEC's criterion 2 now says. Computed from the two tokens (grain not counted), Ink over Poured grey at 62 percent is about 4.6:1 in light, and the trade is symmetric in dark, so the year and the Anton title both clear 4.5:1. The eye and the grip stay at full strength. (Pass 1 had 0.5, about 2.9:1, which failed.)
+- Why: The SPEC and docs/direction.md name 62 percent as the lowest that keeps 4.5:1 in both themes. The value lives in `.index-edit-row[data-hidden] .index-row`.
 - Kind: unspecified
 - Where: app/globals.css
 - Verdict:
