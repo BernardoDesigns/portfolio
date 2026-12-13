@@ -202,8 +202,9 @@ describe("C11 fields: promise, hoverLine, Metrics method", () => {
     return doc;
   }
 
-  it("every existing study and the draft fixture leave them out, and still pass", () => {
-    for (const file of sampleFiles) {
+  // Only the two samples: a real study, or a copy made in the editor, may fill these fields at any time.
+  it("the two samples and the draft fixture leave them out, and still pass", () => {
+    for (const file of ["sample-clinic-scheduling.json", "sample-field-notes.json"]) {
       const doc = readJson(path.join(SAMPLES_DIR, file));
       expect(doc.root.props).not.toHaveProperty("promise");
       expect(doc.root.props).not.toHaveProperty("hoverLine");

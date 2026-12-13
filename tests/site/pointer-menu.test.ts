@@ -165,7 +165,9 @@ describe("pointer menu", () => {
     const box = mount(createElement(PointerMenu, menuProps(), createElement("div", { className: "editor-layer" }, "layer")));
     expect(box.querySelector(".editor-pointer > .editor-layer")?.textContent).toBe("layer");
     expect(rule(".editor-pointer > .editor-layer")).toMatch(/left: 0;/);
-    expect(rule('.editor-pointer[data-side="over"] > .editor-layer')).toMatch(/bottom: calc\(100% \+ 8px\);/);
+    // The layer picks its own side of the menu, and takes the room it has there: taller, it scrolls inside itself.
+    expect(rule('.editor-pointer[data-layer="over"] > .editor-layer')).toMatch(/bottom: calc\(100% \+ 8px\);/);
+    expect(rule(".editor-pointer > .editor-layer")).toMatch(/max-height: var\(--room-y, calc\(100vh - 16px\)\);\s*overflow-y: auto;/);
   });
 
   it("unfolds in 320ms on the pour and folds back, with none under reduced motion", () => {
