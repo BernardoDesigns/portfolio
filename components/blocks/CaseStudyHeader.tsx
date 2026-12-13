@@ -7,7 +7,7 @@ type Props = {
   year: number;
   summary: ReactNode;
   cover: { src: string; alt: string; width: number; height: number };
-  metrics?: { value: string; label: string }[];
+  metrics?: { value: ReactNode; label: ReactNode }[];
 };
 
 const MAX_METRICS = 3;
