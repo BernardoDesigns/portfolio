@@ -7,19 +7,10 @@ import {
 } from "../icons";
 import { onEscape } from "./keys";
 
-export type BarMode = "page" | "text" | "image" | "block";
-export type SaveStatus = "saved" | "saving" | "unpublished" | "live" | "error";
-export type Device = "phone" | "tablet" | "desktop";
-export type Mark = "h2" | "h3" | "bold" | "italic" | "link" | "list" | "quote" | "clear";
-export type ImageSize = "inline" | "wide" | "full";
-export type BarAction =
-  | Mark
-  | ImageSize
-  | Device
-  | "undo" | "redo" | "retry" | "publish" | "page"
-  | "replace" | "alt" | "caption" | "settings" | "up" | "down" | "duplicate" | "delete"
-  // Sent by Esc while `pickerOpen` is set: close the block picker.
-  | "picker";
+import type { BarAction, BarMode, Device, ElementToolsProps, Mark, SaveStatus } from "./types";
+
+// The types live in ./types and are re-exported here, so lib/ keeps importing them from the bar until it is deleted.
+export type { BarAction, BarMode, Device, ElementToolsProps, Mark, SaveStatus };
 
 // The bar's 1px outline, once on each side, added to its content's width.
 const BORDER_PX = 2;
@@ -108,8 +99,6 @@ type Props = {
   pickerOpen?: boolean;
   marks?: Mark[];
   activeMarks?: Mark[];
-  // Accepted and ignored: the image tools hold no size control, the corner points size an image.
-  size?: ImageSize | "";
   canMoveUp?: boolean;
   canMoveDown?: boolean;
   // False gives Publish its disabled look, and pressing it fires nothing. Default true.
@@ -220,13 +209,8 @@ export function Pill({ label, margin, end, children }: PillProps) {
   );
 }
 
-export type ElementToolsProps = Pick<Props, "marks" | "activeMarks" | "size" | "canMoveUp" | "canMoveDown" | "disabled"> & {
-  mode: Exclude<BarMode, "page">;
-  onAction: (action: BarAction) => void;
-};
-
-// The tools of a selected element: the bar's text, image and block modes, and the pointer menu's. `size` is still accepted
-// (lib/puck passes it) and ignored: the corner points are the one way to size an image.
+// The tools of a selected element: the bar's text, image and block modes, and the pointer menu's. The corner points are the
+// one way to size an image.
 export function ElementTools({
   mode,
   onAction,
@@ -333,7 +317,6 @@ export function FloatingBar({
   pickerOpen = false,
   marks = [],
   activeMarks = [],
-  size = "",
   canMoveUp = true,
   canMoveDown = true,
   canPublish = true,
@@ -418,7 +401,6 @@ export function FloatingBar({
             onAction={onAction}
             marks={marks}
             activeMarks={activeMarks}
-            size={size}
             canMoveUp={canMoveUp}
             canMoveDown={canMoveDown}
             disabled={disabled}

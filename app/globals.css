@@ -2277,26 +2277,85 @@ main > ol > li > a > span:not([class])::before {
   border-color: var(--ground);
 }
 
-/* The file control's button is a popover control too; the chosen file's name follows it. */
-.editor-popover input[type="file"] {
-  padding-left: 0;
+/* The file field (FileField): one boxed row, the action in its left cell and the file's name in its right. The row is drawn
+   by spans; the real input lies over it, unseen, so a press anywhere opens the file dialog and the keyboard reaches it. */
+.editor-file {
+  position: relative;
+  min-width: 0;
 }
 
-.editor-popover input[type="file"]::file-selector-button {
-  min-height: 42px;
-  margin-right: 0.75rem;
+.editor-file-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  min-height: 44px;
+  overflow: hidden;
+  border: var(--rule-divider) solid var(--ground);
+  border-radius: var(--editor-radius);
+}
+
+.editor-file-action {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
   padding: 0 0.75rem;
-  border: 0;
   border-right: var(--rule-divider) solid var(--ground);
-  background: transparent;
-  color: inherit;
-  font: inherit;
+  white-space: nowrap;
+}
+
+.editor-file-name {
+  padding: 0 0.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-file-row:hover .editor-file-action {
+  background: var(--ground);
+  color: var(--fg);
+}
+
+.editor-file .editor-file-row input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
   cursor: pointer;
 }
 
-.editor-popover input[type="file"]:hover::file-selector-button {
-  background: var(--ground);
-  color: var(--fg);
+/* The ring is on the row, which the input covers: the global ring, and --ground inside a surface, as the popover's fields have it. */
+.editor-file-row:has(input:focus-visible) {
+  outline: var(--rule-outline) solid var(--fg);
+  outline-offset: var(--rule-outline);
+}
+
+.editor-surface .editor-file-row:has(input:focus-visible) {
+  outline-color: var(--ground);
+  outline-offset: calc(var(--rule-outline) * -1);
+}
+
+/* The status line stays mounted so a screen reader hears it arrive. Empty, it leaves the grid flow (an absolute item makes no
+   track, so no row gap is added under the row); with words it is a grid item again. */
+.editor-file [role="status"]:empty {
+  position: absolute;
+}
+
+/* An error status wears the editor's error icon beside its words, 20px like the save status's. */
+.editor-file [role="status"][data-error] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.editor-file [role="status"] svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
 }
 
 /* ==== Editor kit: index rows in edit mode ====

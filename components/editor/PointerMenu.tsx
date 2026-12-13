@@ -5,11 +5,9 @@
 
 import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { ErrorGlyph } from "../icons";
-import {
-  ANNOUNCE, ElementTools, Group, PageTools, Pill, PublishTool, STATUS, Tool,
-  type BarAction, type Device, type ElementToolsProps, type SaveStatus,
-} from "./FloatingBar";
+import { ANNOUNCE, ElementTools, Group, PageTools, Pill, PublishTool, STATUS, Tool } from "./FloatingBar";
 import { onEscape, useReturnFocus } from "./keys";
+import type { BarAction, Device, ElementToolsProps, SaveStatus } from "./types";
 
 // A box in top-window coordinates (CSS pixels from the top left of the browser window, as getBoundingClientRect gives
 // them in the top document). lib/puck adds the canvas iframe's own offset to the element's rect inside the iframe.
@@ -18,7 +16,7 @@ export type Box = { top: number; left: number; width: number; height: number };
 // The tools for one selected element. Page tools are not here: they open from the StatusChip.
 export type ElementMode = "text" | "image" | "block";
 
-// The tool props (marks, activeMarks, size, canMoveUp, canMoveDown, disabled) are the old bar's own: ElementToolsProps.
+// The tool props (marks, activeMarks, canMoveUp, canMoveDown, disabled) are the old bar's own: ElementToolsProps.
 export type PointerMenuProps = Omit<ElementToolsProps, "mode" | "onAction"> & {
   mode: ElementMode;
   // The selected element's box, or null when nothing is selected (the menu is folded). lib/puck sends a new box at most

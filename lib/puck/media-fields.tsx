@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
+import { FileField } from "../../components/editor/FileField";
 import type { BlockProps } from "../content/schema";
 import { MAX_UPLOAD_BYTES, tooBigMessage } from "../media/limits";
 import type { editorConfig } from "./config";
@@ -69,30 +70,30 @@ export function ImagePicker({ value, onChange, field, picked }: PickerProps) {
   }
 
   return (
-    <div className="editor-field">
-      <label htmlFor={`${id}-file`}>{label}</label>{" "}
-      <input
-        id={`${id}-file`}
-        data-field="replace"
-        type="file"
+    <>
+      <FileField
+        label={label}
+        hasFile={Boolean(image.src)}
+        fileName={image.src ? image.name || image.src.split("/").pop() : undefined}
         accept="image/jpeg,image/png,image/webp,image/avif"
-        onChange={(e) => {
-          void pick(e.target.files?.[0]);
-          e.target.value = ""; // so picking the same file again, after a failure, still counts
-        }}
+        onPick={(file) => void pick(file)}
+        status={note || (image.src ? `${image.width} × ${image.height}` : undefined)}
+        statusIsError={note.startsWith("Couldn't upload")}
+        data-field="replace"
       />
-      <p role="status">{note || (image.src ? `Image set, ${image.width} × ${image.height}.` : "No image yet.")}</p>
-      <label htmlFor={`${id}-alt`}>Alt text (optional)</label>{" "}
-      <input
-        id={`${id}-alt`}
-        data-field="alt"
-        type="text"
-        value={image.alt}
-        aria-describedby={`${id}-hint`}
-        onChange={(e) => onChange({ ...image, alt: e.target.value })}
-      />
-      <p id={`${id}-hint`}>Say what the image shows, for someone who can&apos;t see it.</p>
-    </div>
+      <div className="editor-field">
+        <label htmlFor={`${id}-alt`}>Alt text (optional)</label>{" "}
+        <input
+          id={`${id}-alt`}
+          data-field="alt"
+          type="text"
+          value={image.alt}
+          aria-describedby={`${id}-hint`}
+          onChange={(e) => onChange({ ...image, alt: e.target.value })}
+        />
+        <p id={`${id}-hint`}>Say what the image shows, for someone who can&apos;t see it.</p>
+      </div>
+    </>
   );
 }
 

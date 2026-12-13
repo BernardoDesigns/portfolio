@@ -58,6 +58,16 @@ export const mismatchedAfter: BlockProps<"BeforeAfter">["after"] = {
   height: 900,
 };
 
+/** The file field's data, from the SPEC: the longest name is the one a Figma export gives (82 characters), the error is the upload's own. */
+export const fileField = {
+  short: "hero.png",
+  longest: "Casetext CARA – research results, desktop, light mode, final v3 (2560×1600)@2x.png",
+  uploading: "Uploading…",
+  uploaded: "Uploaded, 2560 × 1600.",
+  error: "Couldn't upload: That file is too big for the server to take. Try a smaller export.",
+  accept: "image/jpeg,image/png,image/webp,image/avif",
+};
+
 /** A marked stand-in pair of about 30 characters each, on the owner's say-so, until the C10 import brings real labels. */
 export const stressLabels = { before: "Before the redesign, March 2023", after: "After the redesign, June 2023" };
 
@@ -86,9 +96,9 @@ export const stress = {
   alt: "Table comparing Casetext's CARA with Cicero. The machine: ML and data science rank and surface cases, versus an LLM that reads the contract and drafts language. Where it lives: a research platform of its own, versus inside Microsoft Word. What the lawyer brings: a brief, memo or rough draft, versus a contract plus a playbook. How we earned trust: sources and expert commentary beside the case, versus every redline waiting for attorney approval.",
 };
 
-// The drop strip's label is the columns line the frame says, without "of 12" until the last columns. The longest the SPEC names
-// is "Columns 10 to 12 of 12", in a 2-column strip.
-export const stripLabels = { beside: "Columns 7 to 12", ownRow: "Columns 4 to 9", longest: "Columns 10 to 12 of 12" };
+// The drop strip's label is the columns line the cms writes, `Columns ${start} to ${start + span - 1}`, with no "of 12". The
+// longest is "Columns 11 to 12", which a 2-column strip at the right edge says.
+export const stripLabels = { beside: "Columns 7 to 12", ownRow: "Columns 4 to 9", longest: "Columns 11 to 12" };
 
 const flow = sampleGallery.images;
 /** 12 gallery images: the sample's three, cycled. */

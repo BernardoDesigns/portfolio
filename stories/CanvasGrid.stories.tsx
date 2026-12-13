@@ -174,7 +174,7 @@ function Canvas({ first, selected: firstSelected, menu, compare = false, strip, 
         </article>
       </main>
       {menu && (
-        <PointerMenu mode="text" anchor={anchor} onOutside={idle} onAction={() => setSettings((on) => !on)} marks={["bold", "italic", "link"]} activeMarks={[]} size="wide" canMoveUp settingsOpen={settings}>
+        <PointerMenu mode="text" anchor={anchor} onOutside={idle} onAction={() => setSettings((on) => !on)} marks={["bold", "italic", "link"]} activeMarks={[]} canMoveUp settingsOpen={settings}>
           {settings && (
             <SettingsPopover title="Text block · Settings" onClose={() => setSettings(false)}>
               <label>
@@ -503,7 +503,7 @@ export const DragAtThePageFloor: Story = {
   },
 };
 
-// The longest label, "Columns 10 to 12 of 12", in a 2-column strip: it wraps inside the strip and is never cut.
+// The longest label, "Columns 11 to 12", in a 2-column strip: it wraps inside the strip and is never cut.
 export const LongestStripLabel: Story = {
   args: { first: [picture("Picture", { start: 1, span: 10 }), text("Words", SHORT)], strip: { start: 11, span: 2, label: stripLabels.longest, beside: "Picture" } },
   play: async ({ canvasElement }) => expectStrip(canvasElement, stripLabels.longest, { start: 11, span: 2 }),

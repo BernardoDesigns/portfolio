@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
+import { FileField } from "@/components/editor/FileField";
 import { FloatingBar } from "@/components/editor/FloatingBar";
 import { SettingsPopover } from "@/components/editor/SettingsPopover";
-import { sampleHeader, sampleVideo } from "./fixtures";
+import { fileField, sampleHeader, sampleVideo } from "./fixtures";
 import { expectFocusRing } from "./focus-ring";
 
 const onExit = fn();
@@ -166,16 +167,14 @@ export const EscapeClosesPopover: Story = {
   },
 };
 
-// Editor polish 1: an upload built in pieces, as the cms window's image field is. Each piece sits in an .editor-field, a
-// gallery's images in fieldsets, and its buttons are popover controls. The loop box shows its tick.
+// An upload built in pieces, as the cms window's image field is. The file field names the file and its action, the alt text
+// is optional, each piece sits in an .editor-field, a gallery's images in fieldsets, and its buttons are popover controls.
 const upload = (n: number) => (
   <div className="editor-field">
-    <label htmlFor={`file-${n}`}>Image file</label>
-    <input id={`file-${n}`} type="file" accept="image/jpeg,image/png,image/webp,image/avif" />
-    <p role="status">Image set, 2400 × 1600.</p>
+    <FileField label="Image" hasFile fileName={fileField.short} accept={fileField.accept} onPick={fn()} status={fileField.uploaded} />
     <label htmlFor={`alt-${n}`}>Alt text</label>
     <input id={`alt-${n}`} type="text" defaultValue="The intake screen, with the clinic picker open" />
-    <p>Say what the image shows, for someone who can&apos;t see it. Needed to publish.</p>
+    <p>Say what the image shows, for someone who can&apos;t see it.</p>
   </div>
 );
 
@@ -199,11 +198,17 @@ export const UploadFields: Story = {
   },
   play: async (context) => {
     await open(context);
-    const { canvas } = context;
+    const { canvas, canvasElement } = context;
     for (const name of ["Remove image 1", "Add an image"]) {
       const box = canvas.getByRole("button", { name }).getBoundingClientRect();
       await expect(box.height).toBeGreaterThanOrEqual(44);
     }
     await expect(canvas.getByRole("checkbox")).toBeChecked();
+    // The file field says what is there and what a press does, inside the popover's width.
+    await expect(canvas.getByText("Replace file")).toBeVisible();
+    await expect(canvas.getByText(fileField.short)).toBeVisible();
+    await expect(canvas.getByRole("status")).toHaveTextContent(fileField.uploaded);
+    const popover = canvas.getByRole("dialog").getBoundingClientRect();
+    await expect(canvasElement.querySelector(".editor-file-row")!.getBoundingClientRect().right).toBeLessThanOrEqual(popover.right);
   },
 };

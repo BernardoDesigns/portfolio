@@ -84,13 +84,14 @@ const look = (args: Story["args"]): Story => ({
   args,
   play: async ({ canvasElement }) => {
     await expectInsidePill(canvasElement);
-    if (args?.mode === "block") return;
+    // Block and image modes hold no toggle, so no selected look to check.
+    if (args?.mode === "block" || args?.mode === "image") return;
     await expectFilledSelected(canvasElement);
   },
 });
 
 const text: Story["args"] = { mode: "text", marks: ALL_MARKS, activeMarks: ["h2", "bold", "italic"] };
-const image: Story["args"] = { mode: "image", size: "wide" };
+const image: Story["args"] = { mode: "image" };
 const block: Story["args"] = { mode: "block" };
 const page: Story["args"] = { mode: "page", device: "tablet", canUndo: true, status: "unpublished" };
 
