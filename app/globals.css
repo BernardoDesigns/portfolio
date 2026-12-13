@@ -8,6 +8,8 @@
   --color-*: initial;
   --color-poured: #d8d7d1;
   --color-ink: #111110;
+  /* Marking pink: the editor chrome's one signal, on Publish's fill and the Live dot. The same in both themes, so no theme block sets it. */
+  --color-signal: #ff2e88;
 
   --seam-columns: 12;
   /* The seam layer is drawn this many content widths wide, so it reaches the edges of any window up to that size. */
@@ -1432,7 +1434,7 @@ main > ol > li > a > span:not([class])::before {
   background: var(--fg);
 }
 
-/* An enabled Publish is a Poured grey fill of its own, so nothing under it. */
+/* An enabled Publish is a Marking pink fill of its own, so nothing under it. */
 .editor-pinned:has(> .editor-fill:not([aria-disabled="true"])) {
   background: none;
 }
@@ -1533,10 +1535,12 @@ main > ol > li > a > span:not([class])::before {
   border-end-end-radius: min(var(--editor-radius-bar), 22px);
 }
 
-/* The one full fill, traded against the bar. */
+/* The one full fill: Marking pink in both themes, its label Ink at 700 (5.4:1), and a 1px ring in the pill's type color so
+   its edge reads on the bar in dark. */
 .editor-surface .editor-fill {
-  background: var(--ground);
-  color: var(--fg);
+  background: var(--color-signal);
+  color: var(--color-ink);
+  border-color: var(--ground);
   font-weight: 700;
 }
 
@@ -1576,7 +1580,7 @@ main > ol > li > a > span:not([class])::before {
 }
 
 /* The global ring is --fg, the bar's own fill, so on the bar it is --ground and drawn inside the control.
-   Where a control's fill is Poured grey (hovered, or Publish) the ring is Ink. */
+   Where a control's fill is Poured grey (hovered) the ring is --fg, and on Publish's pink it is Ink in both themes. */
 .editor-surface :focus-visible {
   outline-color: var(--ground);
   outline-offset: calc(var(--rule-outline) * -1);
@@ -1587,9 +1591,12 @@ main > ol > li > a > span:not([class])::before {
   outline-offset: -4px;
 }
 
-.editor-surface:not(.editor-bar, .editor-chip) .editor-btn:hover:not([aria-disabled="true"]):focus-visible,
-.editor-surface .editor-fill:not([aria-disabled="true"]):focus-visible {
+.editor-surface:not(.editor-bar, .editor-chip) .editor-btn:hover:not([aria-disabled="true"]):focus-visible {
   outline-color: var(--fg);
+}
+
+.editor-surface .editor-fill:not([aria-disabled="true"]):focus-visible {
+  outline-color: var(--color-ink);
 }
 
 .editor-surface .editor-fill:hover:not([aria-disabled="true"]):focus-visible {
@@ -1720,12 +1727,30 @@ main > ol > li > a > span:not([class])::before {
   transform: none;
 }
 
+/* One shape per status, in the pill's type color: solid (saved, unpublished), a 2px ring (saving), a dashed 2px ring
+   (publishing) and Marking pink with a 1px ring (live). Nothing on it moves. */
 .editor-dot {
   flex: none;
-  width: 8px;
-  height: 8px;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: currentColor;
+}
+
+.editor-dot[data-shape="ring"],
+.editor-dot[data-shape="dashed"] {
+  border: 2px solid currentColor;
+  background: transparent;
+}
+
+.editor-dot[data-shape="dashed"] {
+  border-style: dashed;
+}
+
+.editor-dot[data-shape="live"] {
+  border: var(--rule-divider) solid currentColor;
+  background: var(--color-signal);
 }
 
 .editor-chip-wrap > .editor-layer {
