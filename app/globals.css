@@ -2263,9 +2263,9 @@ main > ol > li > a > span:not([class])::before {
   overflow-wrap: anywhere;
 }
 
-/* A hidden study is the row at 62 percent, the lowest that keeps 4.5:1 in both themes, with its eye closed. The grip and the eye stay whole. */
+/* A hidden study is the row at 50 percent, with its eye closed. The year misses 4.5:1 at this strength: Bernardo's accepted exception, ruled Dec 13, 2026. The grip and the eye stay whole. */
 .index-edit-row[data-hidden] .index-row {
-  opacity: 0.62;
+  opacity: 0.5;
 }
 
 /* A row held by its grip is carried: the page's ground fills behind it, the editor's one shadow lifts it, and the cursor

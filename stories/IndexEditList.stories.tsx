@@ -90,7 +90,7 @@ export const HiddenRow: Story = {
   play: async ({ canvas, canvasElement }) => {
     const eye = canvas.getByRole("button", { name: "Show Field notes for researchers" });
     await expect(eye).toHaveAttribute("aria-pressed", "true");
-    await expect(getComputedStyle(rowsOf(canvasElement)[1].querySelector(".index-row")!).opacity).toBe("0.62");
+    await expect(getComputedStyle(rowsOf(canvasElement)[1].querySelector(".index-row")!).opacity).toBe("0.5");
     // The title is still a link.
     await expect(canvas.getByRole("link", { name: /Field notes for researchers/ })).toHaveAttribute("href", "/work/field-notes");
   },
