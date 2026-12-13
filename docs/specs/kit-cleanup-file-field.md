@@ -28,12 +28,12 @@ Promises:
 
 - [ ] 1. `components/editor/types.ts` holds the editor's shared types: `BarMode`, `SaveStatus`, `Device`, `Mark`, `BarAction` and `ElementToolsProps`. `PointerMenu.tsx` imports its types from it. `FloatingBar.tsx` imports them from it and re-exports each one under the same name, so `lib/puck/chrome.tsx`, `lib/puck/text-mode.tsx` and `lib/edit/bar-state.ts` compile unchanged. `FloatingBar`, its stories and its tests stay; deleting them is a later PR.
 - [ ] 2. The kit no longer exports `ImageSize`, `BarAction` no longer holds `"inline"`, `"wide"` or `"full"`, and neither `FloatingBar` nor `PointerMenu` nor `ElementTools` takes a `size` prop. Stories and `tests/site/` stop passing one. `lib/content/layout.ts` keeps its own `ImageSize`, untouched.
-- [ ] 3. `components/editor/FileField.tsx` exports `FileField` with these props: `label` (the field's name, as "Image"), `hasFile` (boolean), `fileName?` (the current file's name), `accept` (the input's accept list), `onPick(file: File)`, `status?` (a line of text), and any `data-*` attribute, which lands on the real input.
+- [ ] 3. `components/editor/FileField.tsx` exports `FileField` with these props: `label` (the field's name, as "Image"), `hasFile` (boolean), `fileName?` (the current file's name), `accept` (the input's accept list), `onPick(file: File)`, `status?` (a line of text), `statusIsError?` (boolean), and any `data-*` attribute, which lands on the real input.
 - [ ] 4. Look: the label above, then one boxed row the width of the popover, the same box as today's file control (a 1px Poured grey rule, 2px corners, at least 44px high, JetBrains Mono at the popover's size). Its left cell is the action, "Choose file" when `hasFile` is false and "Replace file" when it is true, with a 1px rule on its right. Its right cell shows `fileName`, or "No image yet" when there is none. Hover on the row fills the action cell Poured grey with Ink type, as the file button does today. No other colour, no red or green, no portal, no transition.
 - [ ] 5. A long file name stays on one line and is cut at its end with an ellipsis inside the right cell. The row and the popover never grow wider for it.
 - [ ] 6. A real `input[type=file]` stays in the DOM, takes keyboard focus by Tab, and opens the file dialog on Enter or Space. Its accessible name is the label and then the action ("Image Replace file"), and it is described by the file name. With focus on it, the row shows the editor's focus ring. A press anywhere on the row opens the file dialog.
 - [ ] 7. Choosing a file calls `onPick` once with that file, and the input is cleared after, so choosing the same file again still calls it.
-- [ ] 8. `status`, when given, shows in a `role="status"` line under the row ("Uploading…", "Uploaded, 2560 × 1600.", an error in words). With no `status` the line is there and empty.
+- [ ] 8. `status`, when given, shows in a `role="status"` line under the row ("Uploading…", "Uploaded, 2560 × 1600.", an error in words). With no `status` the line is there and empty, and takes no room. A `statusIsError` prop (boolean) marks the status as an error: the line then shows the editor's existing Ink error icon beside the words, as every editor error does; the cms sets it on a failed upload. Bernardo's ruling, Dec 13, 1:40 PM ET.
 - [ ] 9. The `UploadFields` story in `stories/SettingsPopover.stories.tsx` uses `FileField` in place of the bare file input, and its alt text hint no longer says "Needed to publish". Nothing in `components/` or `stories/` marks alt text required or says it is needed to publish. The Alt text control in the image tools stays, as an optional control.
 - [ ] 10. An Image block with empty alt text still renders `alt=""` on its `img`.
 - [ ] 11. The drop strip's longest label in `stories/fixtures.ts` is "Columns 11 to 12", which a 2-column strip at the right edge says, and the comment above it and the CanvasGrid story's comment say so. `docs/specs/drag-beside-kit.md` names the same label.
@@ -94,6 +94,7 @@ Protected paths:
 In scope outside the usual site files, on the owner's yes:
 
 - `docs/specs/drag-beside-kit.md`, for the one label in criterion 11
+- `docs/direction.md`, to add one place to the Poured grey palette line: "the file field's 1px divider and its action cell's fill under the pointer" (Bernardo's ruling, Dec 13, 1:40 PM ET)
 - `docs/atelier-status.md`, updated at wrap
 
 ## Definition of done
