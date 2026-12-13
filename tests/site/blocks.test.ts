@@ -354,7 +354,7 @@ describe("reading text and headings", () => {
   it("sets the headline straight on the ground, in Anton at --type-headline on the statement leading, with no fill", () => {
     expect(css).toMatch(/--type-headline: clamp\(64px, 11\.7vw, 150px\);/);
     const h1 = rule(".case-header h1");
-    expect(h1).toMatch(/font-family: var\(--font-display\); font-size: var\(--type-headline\); line-height: var\(--leading-statement\); text-transform: uppercase; overflow-wrap: anywhere;/);
+    expect(h1).toMatch(/font-family: var\(--font-display\); font-size: min\(var\(--type-headline\), calc\(var\(--headline-room\) \/ var\(--headline-fit, 1\)\)\); line-height: var\(--leading-statement\); text-transform: uppercase; overflow-wrap: normal; hyphens: manual;/);
     expect(h1).not.toMatch(/background|color:|padding/);
   });
 
@@ -382,8 +382,8 @@ describe("reading text and headings", () => {
   it("draws the header in order, with up to 3 metrics under the cover and nothing for none", () => {
     const base = { title: "T", client: "C", role: "R", year: 2016, summary: null, cover: { src: "/c.png", alt: "", width: 1910, height: 1064 } };
     const html = render(createElement(CaseStudyHeader, { ...base, metrics: [1, 2, 3, 4].map((n) => ({ value: `v${n}`, label: `l${n}` })) }));
-    expect(html.indexOf("case-eyebrow")).toBeLessThan(html.indexOf("<h1>"));
-    expect(html.indexOf("<h1>")).toBeLessThan(html.indexOf("<img"));
+    expect(html.indexOf("case-eyebrow")).toBeLessThan(html.indexOf("<h1"));
+    expect(html.indexOf("<h1")).toBeLessThan(html.indexOf("<img"));
     expect(html.indexOf("<img")).toBeLessThan(html.indexOf("<dl>"));
     expect(html.match(/<dt>/g)).toHaveLength(3);
     expect(html).toContain("<dt>l1</dt><dd>v1</dd>");
@@ -400,12 +400,16 @@ describe("both themes, markup and direction", () => {
     expect([...tokens].filter((t) => !["fg", "ground", "color-seam", "rule-slab", "rule-outline", "rule-divider"].includes(t))).toEqual([]);
   });
 
-  it("renders no style attribute in a block, the header or the layout", () => {
-    for (const [name, node] of blocks) expect(render(node), name).not.toMatch(/ style=/);
+  it("renders no style attribute in a block, the header or the layout, but the headline's --headline-fit", () => {
+    // The one exception is the header's h1, which carries its longest word's width (components/headline-fit.ts).
+    const fit = / style="--headline-fit:[\d.]+"/g;
+    for (const [name, node] of blocks) expect(render(node).replace(fit, ""), name).not.toMatch(/ style=/);
     expect(render(createElement(CaseStudyLayout, null, "x"))).not.toMatch(/ style=/);
     // The slider's runtime custom property is set through the DOM (style.setProperty), never as a style attribute.
-    const files = readdirSync(path.join(root, "components/blocks")).filter((f) => f.endsWith(".tsx"));
+    const files = readdirSync(path.join(root, "components/blocks")).filter((f) => f.endsWith(".tsx") && f !== "CaseStudyHeader.tsx");
     for (const file of files) expect(read(`components/blocks/${file}`), file).not.toMatch(/\bstyle=/);
+    expect(read("components/blocks/CaseStudyHeader.tsx").match(/\bstyle=/g)).toHaveLength(1);
+    expect(read("components/blocks/CaseStudyHeader.tsx")).toContain('style={{ "--headline-fit"');
     expect(read("app/(site)/work/[slug]/layout.tsx")).not.toMatch(/\bstyle=/);
   });
 

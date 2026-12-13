@@ -34,6 +34,44 @@ export async function loadAllImages(root: ParentNode) {
   await Promise.all(images.map((img) => img.decode().catch(() => undefined)));
 }
 
+/**
+ * Every word of the headline (split at spaces and after hyphens), by DOM range, sits on one line and inside the h1's box.
+ * Returns the widest word's width, so a play can also ask how close to the h1's edge the longest word sets.
+ */
+export function expectWordsWhole(h1: Element): number {
+  const box = h1.getBoundingClientRect();
+  const walker = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
+  let widest = 0;
+  let words = 0;
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    for (const match of (node.textContent ?? "").matchAll(/[^\s-]+-?/g)) {
+      const range = document.createRange();
+      range.setStart(node, match.index!);
+      range.setEnd(node, match.index! + match[0].length);
+      const rects = [...range.getClientRects()].filter((r) => r.width > 0);
+      expect(rects, match[0]).toHaveLength(1);
+      expect(rects[0].left, match[0]).toBeGreaterThanOrEqual(box.left - 0.5);
+      expect(rects[0].right, match[0]).toBeLessThanOrEqual(box.right + 0.5);
+      widest = Math.max(widest, rects[0].width);
+      words++;
+    }
+  }
+  expect(words).toBeGreaterThan(0);
+  expect(h1.scrollWidth).toBeLessThanOrEqual(Math.ceil(box.width));
+  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth);
+  return widest;
+}
+
+/** The headline's computed size, and --type-headline resolved to pixels beside it. */
+export function headlineSizes(h1: Element) {
+  const probe = document.createElement("div");
+  probe.style.fontSize = "var(--type-headline)";
+  h1.parentElement!.append(probe);
+  const full = parseFloat(getComputedStyle(probe).fontSize);
+  probe.remove();
+  return { size: parseFloat(getComputedStyle(h1).fontSize), full };
+}
+
 /** Criterion 6: reading text is at least 16px and no line holds more than 80 characters. */
 export function expectReadingLines(root: ParentNode) {
   const texts = [...root.querySelectorAll(READING)];

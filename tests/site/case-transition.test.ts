@@ -30,7 +30,7 @@ describe("where they are used", () => {
     expect(row).toMatch(/<ViewTransition \{\.\.\.morphProps\(title\)\}>\s*<span className="index-title">/);
     expect(row).toMatch(/<ViewTransition \{\.\.\.drainProps\}>\s*<ul className="index-list">/);
     const header = read("components/blocks/CaseStudyHeader.tsx");
-    expect(header).toMatch(/typeof title === "string"[\s\S]*<ViewTransition \{\.\.\.morphProps\(title\)\}>\s*<h1>/);
+    expect(header).toMatch(/typeof title === "string"[\s\S]*<ViewTransition \{\.\.\.morphProps\(title\)\}>\s*<h1 style=/);
     expect(header).toMatch(/<ViewTransition \{\.\.\.pourProps\}>\s*<header className="case-header">/);
   });
 });
