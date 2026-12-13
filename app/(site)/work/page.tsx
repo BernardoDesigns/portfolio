@@ -1,23 +1,20 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { IndexList } from "@/components/IndexRow";
 import { listPublicCaseStudies } from "@/lib/content/repo";
 
 export const metadata: Metadata = { title: "Work" };
 
-/** Every public case study in `order`. Hidden ones never reach this list. Bare until the site lane styles the index row. */
+/** Every public case study in `order`, as index rows. Hidden ones never reach this list. */
 export default function WorkIndex() {
+  const rows = listPublicCaseStudies().map(({ slug, root: { props } }) => ({
+    title: props.title,
+    year: props.year,
+    href: `/work/${slug}`,
+  }));
   return (
     <main>
       <h1>Work</h1>
-      <ol>
-        {listPublicCaseStudies().map(({ slug, root: { props } }) => (
-          <li key={slug}>
-            <Link href={`/work/${slug}`}>
-              {props.title} <span>{props.year}</span>
-            </Link>
-          </li>
-        ))}
-      </ol>
+      <IndexList rows={rows} />
     </main>
   );
 }
