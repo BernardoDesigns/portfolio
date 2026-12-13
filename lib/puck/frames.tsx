@@ -2,15 +2,17 @@
 
 import { createUsePuck, useGetPuck, type ComponentConfig } from "@puckeditor/core";
 import { createContext, use, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { AddBlockLine } from "../../components/editor/AddBlockLine";
 import { BlockFrame, blockLabel } from "../../components/editor/BlockFrame";
 import { BlockPicker } from "../../components/editor/BlockPicker";
+import { DropStrip } from "../../components/editor/DropStrip";
 import { RESIZABLE, type Placement } from "../content/layout";
 import type { BlockType } from "../content/schema";
 import { archivoItalic } from "../../app/fonts/italic";
 import { EDITOR_MAIN, studyArticle, type editorConfig } from "./config";
 import { NEW_BLOCKS } from "./new-blocks";
-import { dropIndex } from "./reorder";
+import { dropPlace, type Drop, type Resting } from "./reorder";
 
 const usePuck = createUsePuck();
 // The page's one zone: the root's.
@@ -47,6 +49,11 @@ export const OpenLayer = createContext<{ open: boolean; close: () => void; picke
 });
 
 type Place = { index: number; zone: string };
+
+/** A block held by its handle: what was measured at the press, how far it has gone, and where it would land. */
+type Carry = { zone: HTMLElement; view: Window; blocks: Resting[]; from: number; left: number; width: number; seam: number; scrolled: number; x: number; y: number; pointer: number | null; drop: Drop | null };
+/** How near the window's top or bottom edge a held pointer starts the page scrolling, in px. */
+const SCROLL_EDGE = 48;
 
 /**
  * The add line under a block or the header, with its picker. A pick goes in just after the line, selected,
@@ -160,8 +167,11 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
   const wrap = useRef<HTMLDivElement>(null);
   // How far the handle has carried the block, while held: drawn from state, dropped from the ref, which the last move
   // has always reached even when its render hasn't.
-  const [lift, setLift] = useState<number | null>(null);
-  const carried = useRef(0);
+  const [lift, setLift] = useState<{ x: number; y: number } | null>(null);
+  // The carry, from the press: the blocks at rest, the zone they sit in, where the pointer is and where the block would
+  // land if let go now. The strip shows that place (docs/specs/drag-beside.md).
+  const carry = useRef<Carry | null>(null);
+  const [strip, setStrip] = useState<{ zone: HTMLElement; seam: number; drop: Drop } | null>(null);
   const getPuck = useGetPuck();
   // A point held by the pointer: its moves write the columns as they go, and letting go makes them one step in history.
   const resizing = useRef<"held" | "moved" | null>(null);
@@ -189,25 +199,93 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
     resizing.current = null;
   };
 
-  const moveTo = (to: number) => {
+  // A new place in page order, new columns, or both: one step in history. Puck's selection is a place, not a block: it
+  // follows the block to where it went, and as Puck's own drop does it, the step is recorded with the selection moved.
+  const moveTo = (to: number, columns?: Placement) => {
     const from = selectorOf(id);
-    if (!from || to === from.index || to < 0 || to >= count) return;
-    // Puck's selection is a place, not a block: it follows the block to where it went. As Puck's own drop does it, the
-    // step is recorded with the selection already moved.
-    dispatch({ type: "move", sourceIndex: from.index, sourceZone: from.zone, destinationIndex: to, destinationZone: from.zone, recordHistory: false });
+    const block = from && getPuck().getItemBySelector(from);
+    if (!from || !block || to < 0 || to >= count) return;
+    const now = (block.props as { placement?: Placement }).placement;
+    const placed = resizable && columns !== undefined && (columns.start !== now?.start || columns.span !== now?.span);
+    if (to === from.index && !placed) return;
+    if (placed) dispatch({ type: "replace", destinationIndex: from.index, destinationZone: from.zone, data: { ...block, props: { ...block.props, placement: columns } }, recordHistory: false });
+    if (to !== from.index) dispatch({ type: "move", sourceIndex: from.index, sourceZone: from.zone, destinationIndex: to, destinationZone: from.zone, recordHistory: false });
     dispatch({ type: "setUi", ui: { itemSelector: { index: to, zone: from.zone } }, recordHistory: true });
   };
 
-  // Let go: the place its middle was carried to, among the blocks as they stand (this one less the lift).
-  const drop = () => {
-    const blocks = [...wrap.current!.parentElement!.children].filter((el) => el.querySelector(":scope > .editor-block"));
-    const from = blocks.indexOf(wrap.current!);
-    const middles = blocks.map((el, index) => {
+  // The press: every block measured at rest, from the zone's top left, so the page scrolling under a carry changes nothing.
+  const lifted = () => {
+    const zone = wrap.current?.parentElement;
+    const view = zone?.ownerDocument.defaultView;
+    if (!zone || !view) return;
+    const items = [...zone.children].filter((el) => el.querySelector(":scope > .editor-block"));
+    const content = getPuck().appState.data.content;
+    const frame = zone.getBoundingClientRect();
+    const blocks: Resting[] = items.map((el, index) => {
       const box = el.getBoundingClientRect();
-      return box.top + box.height / 2 - (index === from ? lift ?? 0 : 0);
+      const block = content[index];
+      return { top: box.top - frame.top, bottom: box.bottom - frame.top, placement: (block?.props as { placement?: Placement } | undefined)?.placement, pairs: (RESIZABLE as readonly string[]).includes(block?.type ?? "") };
     });
+    const own = wrap.current!.querySelector(":scope > .editor-block")!.getBoundingClientRect();
+    carry.current = { zone, view, blocks, from: items.indexOf(wrap.current!), left: own.left - frame.left, width: own.width, seam: frame.width / 12, scrolled: view.scrollY, x: 0, y: 0, pointer: null, drop: null };
+    setLift({ x: 0, y: 0 });
+  };
+  // Each move, and each step the page scrolls under a held block: how far it is from where it rested, and where it would land.
+  const carried = (y = carry.current?.y ?? 0, x = carry.current?.x ?? 0) => {
+    const held = carry.current;
+    if (!held) return;
+    Object.assign(held, { x, y });
+    const far = { x, y: y + held.view.scrollY - held.scrolled };
+    const own = held.blocks[held.from];
+    // Sideways only past half a column, and only on a canvas wide enough to have columns.
+    const sideways = Math.abs(far.x) > held.seam / 2 && held.view.innerWidth >= 768;
+    held.drop = dropPlace(held.blocks, held.from, { y: (own.top + own.bottom) / 2 + far.y, start: sideways ? Math.round((held.left + far.x) / held.seam) + 1 : undefined }, Math.round(held.width / held.seam));
+    setLift(far);
+    setStrip({ zone: held.zone, seam: held.seam, drop: held.drop });
+  };
+  // Let go: the block goes where the strip was. A cancel (the kit reports no distance first) writes nothing.
+  const drop = () => {
+    const held = carry.current;
+    carry.current = null;
     setLift(null);
-    moveTo(dropIndex(middles, from, carried.current));
+    setStrip(null);
+    if (held?.drop && (held.x || held.y || held.view.scrollY !== held.scrolled)) moveTo(held.drop.index, held.drop.placement);
+  };
+  // Held near the window's top or bottom edge, the page scrolls under the block, faster the nearer the edge, so a long
+  // study can be laid out by drag. With reduced motion it goes a step at a time.
+  const carrying = lift !== null;
+  useEffect(() => {
+    const view = carry.current?.view;
+    if (!carrying || !view) return;
+    const still = view.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let [frame, last] = [0, 0];
+    const tick = (now: number) => {
+      frame = view.requestAnimationFrame(tick);
+      const at = carry.current?.pointer;
+      if (at === null || at === undefined) return;
+      const past = at < SCROLL_EDGE ? at - SCROLL_EDGE : at > view.innerHeight - SCROLL_EDGE ? at - (view.innerHeight - SCROLL_EDGE) : 0;
+      if (!past || (still && now - last < 250)) return;
+      last = now;
+      const before = view.scrollY;
+      view.scrollBy(0, still ? Math.sign(past) * SCROLL_EDGE : Math.max(-16, Math.min(16, past / 3)));
+      if (view.scrollY !== before) carried();
+    };
+    frame = view.requestAnimationFrame(tick);
+    return () => view.cancelAnimationFrame(frame);
+  }, [carrying]);
+
+  // Left and Right on the handle: the start one column that way, the span kept, nothing at the grid's edge.
+  const shift = (direction: "left" | "right") => {
+    const el = wrap.current?.querySelector(":scope > .editor-block");
+    const zone = wrap.current?.parentElement;
+    if (!el || !zone) return;
+    const [box, frame] = [el.getBoundingClientRect(), zone.getBoundingClientRect()];
+    const seam = frame.width / 12;
+    const span = Math.max(1, Math.round(box.width / seam));
+    const start = Math.round((box.left - frame.left) / seam) + 1 + (direction === "left" ? -1 : 1);
+    if (start < 1 || start + span > 13) return;
+    moveTo(selectorOf(id)?.index ?? 0, { start, span });
+    requestAnimationFrame(() => wrap.current?.querySelector<HTMLElement>(".editor-handle")?.focus());
   };
 
   const look = { opacity: 1 };
@@ -219,12 +297,13 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
       data-start={placement?.start}
       data-span={placement?.span}
       onPointerDownCapture={(event) => void (resizing.current = (event.target as Element).closest(".editor-point") ? "held" : null)}
+      onPointerMoveCapture={(event) => void (carry.current && (carry.current.pointer = event.clientY))}
       onPointerUpCapture={letGo}
       onPointerCancelCapture={letGo}
       // The point went (Esc mid-drag): the gesture ends there too.
       onLostPointerCaptureCapture={letGo}
       // Puck's stylesheet hides a drop zone's children that aren't its own wrappers: this one is shown.
-      style={lift === null ? look : { ...look, position: "relative", zIndex: 1, transform: `translateY(${lift}px)` }}
+      style={lift === null ? look : { ...look, position: "relative", zIndex: 1, transform: `translate(${lift.x}px, ${lift.y}px)` }}
     >
       <BlockFrame
         selected={selected}
@@ -247,12 +326,24 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
           // keep working and Esc still reaches the frame.
           requestAnimationFrame(() => wrap.current?.querySelector<HTMLElement>(".editor-handle")?.focus());
         }}
-        onDragStart={() => setLift((carried.current = 0))}
-        onDrag={(distance) => setLift((carried.current = distance))}
+        onShift={shift}
+        onDragStart={lifted}
+        onDrag={carried}
         onDragEnd={drop}
       >
         {children}
       </BlockFrame>
+      {/* The strip is the zone's child, placed from its top left. No box of its own: it adds no row to the grid. */}
+      {strip &&
+        createPortal(
+          <div style={{ display: "contents" }}>
+            <DropStrip
+              box={{ top: strip.drop.strip.top, left: (strip.drop.strip.start - 1) * strip.seam, width: strip.drop.strip.span * strip.seam, height: strip.drop.strip.height }}
+              label={`Columns ${strip.drop.strip.start} to ${strip.drop.strip.start + strip.drop.strip.span - 1}`}
+            />
+          </div>,
+          strip.zone,
+        )}
     </div>
   );
 }
