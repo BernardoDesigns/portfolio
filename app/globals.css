@@ -2538,9 +2538,16 @@ body:has(.case-study) {
   height: 16px;
 }
 
+/* An inline field on the edit canvas being typed in shows its real case. Puck saves the field's innerText, which applies
+   text-transform, so an uppercase headline, eyebrow or metric would store capitals. Only on focus (Puck sets plaintext-only
+   on hover too), so hover never flickers; the uppercase comes back when the field is left. */
+[data-edit-canvas] [contenteditable="plaintext-only"]:focus {
+  text-transform: none;
+}
+
 /* ==== Pointer dot ====
    In edit mode the mouse wears an Ink dot with a pencil in it, 32px, with a 1px Poured grey edge so it reads on the Ink
-   header wall, and on the editor's one shadow. Script moves it with the translate property once a frame, so no
+   slab fills, and on the editor's one shadow. Script moves it with the translate property once a frame, so no
    rule here moves it. It takes no click: the pointer goes through it. Without a hovering, fine pointer it is not drawn. */
 .pointer-dot {
   position: fixed;
