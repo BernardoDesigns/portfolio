@@ -1,8 +1,16 @@
-PointerMenu, FloatingBar and EditorLook story plays, static Storybook build, 2026-12-12, claude/editor-selected-weight
-Command: env WIDTHS=375,768,1280 node <scratchpad>/play.mjs storybook-static "floatingbar|editorlook|pointermenu"
-Result: 222 runs (74 stories x 3 widths), 222 ok, 0 failed.
-- editor-pointermenu: 31 stories x 3 widths, all ok (SelectedFirst now checks weight 700, no fill, H3 at 62 percent)
-- editor-floatingbar: 32 stories x 3 widths, all ok
-- editor-editorlook: 11 stories x 3 widths, all ok (TextMode, ImageMode, SelectedHover check weight 700, full strength, no fill, and the same width at 400 once the mono has loaded)
-After the Critic fixes (label span, Italic stroke, reduce on the ::after), same command: 222 runs, 222 ok, 0 failed.
-First run after the CSS change: 12 failed, the 4 stories that asserted the old chip (EditorLook TextMode, ImageMode, SelectedHover; PointerMenu SelectedFirst). Rewritten for the new look. One more run failed ImageMode at 768 and 1280 on width: the play measured before the mono loaded (fallback faux bold is wider); in the loaded JetBrains Mono, Wide measures 51.6px at 400 and at 700. The play now waits for document.fonts.ready.
+Story play functions, run through the render harness against Storybook at http://localhost:6006.
+
+Command: node ~/.claude/atelier/render/cli.mjs --plan .atelier/render-plan.json --motion-tokens atelier.motion.json --spec docs/specs/editor-polish-2.md
+Result: Rendered 246 shots for editor-polish-2, ok:246 error:0 (exit 0). A play that throws marks its shots error, so none threw.
+Widths: 375 (sm), 768 (md), 1280 (lg), light and dark. 41 stories, 6 shots each.
+
+Plays that ran (state names in .atelier/render-plan.json):
+  Editor/BlockFrame: default, focus, selected (block-selected), bottom-point-focus, stacked-in-narrow-canvas, carried,
+    drag-cancelled (play-drag-cancelled: pointercancel, lostpointercapture while held, release then lostpointercapture),
+    one-line-selected, one-line-tab-face (dot press resizes; tab face between the edges is the handle's), one-line-resize,
+    short-block-selected, short-block-press, keyboard-select, select-by-click, stacked, on-header-wall, hover, active,
+    resizing, keyboard-limits, pointer-drag, handle-keys, longest-string
+  Editor/Whole page in edit mode: header-selected, named-blocks, longest-string, names-follow-move, whole-page,
+    first-picture-full, keyboard-only, settings-esc-canvas, picker-esc-from-bar, settings-padding-esc, header-settings,
+    settings-esc, block-selected, disabled, layout-unchanged, one-layer, add-a-block, move-with-handle
+Carried, drag-cancelled, one-line-tab-face and bottom-point-focus return early under 768 (no handle is drawn there).

@@ -15,7 +15,7 @@ import { SectionHeading } from "@/components/blocks/SectionHeading";
 import { Spacer } from "@/components/blocks/Spacer";
 import { Video } from "@/components/blocks/Video";
 import { AddBlockLine } from "@/components/editor/AddBlockLine";
-import { BlockFrame, type Columns } from "@/components/editor/BlockFrame";
+import { BlockFrame, blockLabel, type Columns } from "@/components/editor/BlockFrame";
 import { BlockPicker } from "@/components/editor/BlockPicker";
 import { FloatingBar, type BarAction, type ImageSize, type SaveStatus } from "@/components/editor/FloatingBar";
 import { PageMenu } from "@/components/editor/PageMenu";
@@ -40,8 +40,9 @@ import {
 } from "./fixtures";
 import { loadAllImages } from "./measure";
 
-// A block on the page: what it is called in the picker, what it draws, and the columns it was set to (none: the public layout).
-type Item = { id: number; type: string; node: ReactNode; size?: ImageSize; columns?: Columns };
+// A block on the page: what it is called in the picker, what it draws, the alt text it was given (an image's) and the columns it
+// was set to (none: the public layout).
+type Item = { id: number; type: string; node: ReactNode; alt?: string; size?: ImageSize; columns?: Columns };
 type Layer = "page" | "settings" | { picker: number | "header" } | null;
 type Start = "header" | "first" | "image" | null;
 
@@ -52,7 +53,8 @@ const make = (type: string): ReactNode =>
   ({
     "Section heading": <SectionHeading {...sampleSectionHeading} />,
     Text: <RichText doc={fullDoc} />,
-    Image: <ImageBlock {...sampleImage} size="inline" />,
+    // A block the picker adds has no alt yet.
+    Image: <ImageBlock {...sampleImage} image={{ ...sampleImage.image, alt: "" }} size="inline" />,
     Gallery: <Gallery {...sampleGallery} columns={3} />,
     Video: <Video {...sampleVideo} />,
     "Before / after": <BeforeAfter {...sampleBeforeAfter} />,
@@ -66,12 +68,11 @@ const make = (type: string): ReactNode =>
 const firstItems = (): Item[] => [
   { id: 1, type: "Section heading", node: make("Section heading") },
   { id: 2, type: "Text", node: make("Text") },
-  ...(["inline", "wide", "full"] as const).map((size, index) => ({
-    id: 3 + index,
-    type: "Image",
-    size,
-    node: <ImageBlock {...sampleImage} size={size} />,
-  })),
+  // Three images that tell the frames' names apart: the sample's alt, no alt, and the longest alt in the repo (cut to 60).
+  ...(["inline", "wide", "full"] as const).map((size, index) => {
+    const alt = [sampleImage.image.alt, "", stress.alt][index];
+    return { id: 3 + index, type: "Image", size, alt, node: <ImageBlock {...sampleImage} image={{ ...sampleImage.image, alt }} size={size} /> };
+  }),
   { id: 6, type: "Gallery", node: <Gallery {...sampleGallery} columns={2} images={manyImages.slice(0, 4)} /> },
   { id: 7, type: "Gallery", node: make("Gallery") },
   { id: 8, type: "Gallery", node: <Gallery {...sampleGallery} columns={4} images={manyImages.slice(0, 8)} /> },
@@ -189,22 +190,33 @@ function EditPage({ stressed = false, start = null, kit = true }: Props) {
     setLayer(null);
     return false as const;
   };
-  const frame = (id: number | "header", name: string, node: ReactNode, line: ReactNode, columns?: Columns) => (
+  // A block's name: its alt, or its place among the blocks of its own type, or just its type (the kit's `blockLabel`).
+  const labelOf = (item: Item) => {
+    const same = items.filter((other) => other.type === item.type);
+    return blockLabel(item.type, { alt: item.alt, index: same.indexOf(item) + 1, total: same.length });
+  };
+  // The header keeps its place, so its frame is fixed and has nothing to report.
+  const headerFrame = (node: ReactNode, line: ReactNode) => (
+    <BlockFrame key="header" fixed selected={selected === "header"} after={line} label={HEADER} onSelect={() => select("header")} onDeselect={closeOrDeselect}>
+      {node}
+    </BlockFrame>
+  );
+  const frame = (item: Item, line: ReactNode) => (
     <BlockFrame
-      key={id}
-      selected={selected === id}
+      key={item.id}
+      selected={selected === item.id}
       after={line}
-      label={name}
-      {...columns}
-      onSelect={() => select(id)}
+      label={labelOf(item)}
+      {...item.columns}
+      onSelect={() => select(item.id)}
       onDeselect={closeOrDeselect}
-      onResize={(next) => typeof id === "number" && setColumns(id, next)}
+      onResize={(next) => setColumns(item.id, next)}
       onMove={move}
       onDragStart={() => {}}
       onDrag={() => {}}
       onDragEnd={() => {}}
     >
-      {node}
+      {item.node}
     </BlockFrame>
   );
 
@@ -241,8 +253,8 @@ function EditPage({ stressed = false, start = null, kit = true }: Props) {
       )}
       <main className="seam case-study">
         <article>
-          {kit ? frame("header", HEADER, header, picker("header", -1)) : header}
-          {items.map((item, index) => (kit ? frame(item.id, item.type, item.node, picker(item.id, index), item.columns) : <Fragment key={item.id}>{item.node}</Fragment>))}
+          {kit ? headerFrame(header, picker("header", -1)) : header}
+          {items.map((item, index) => (kit ? frame(item, picker(item.id, index)) : <Fragment key={item.id}>{item.node}</Fragment>))}
         </article>
       </main>
     </div>
@@ -296,6 +308,13 @@ const tabTo = async (userEvent: PlayContext["userEvent"], match: (el: Element) =
   await expect(match(document.activeElement!)).toBe(true);
 };
 const called = (name: string) => (el: Element) => el.getAttribute("aria-label") === name || el.textContent === name;
+// The three images on the page tell their frames apart: the first by its alt, the second by its place, the third by its cut alt.
+const imageNames = [
+  blockLabel("Image", { alt: sampleImage.image.alt, index: 1, total: 3 }),
+  blockLabel("Image", { index: 2, total: 3 }),
+  blockLabel("Image", { alt: stress.alt, index: 3, total: 3 }),
+];
+const firstImageName = imageNames[0];
 
 // The core task by keyboard alone: Tab to the first captioned image, Enter selects it (the bar reads Image tools), Full from the bar,
 // Done. Esc on the frame deselects and gives focus back to the frame.
@@ -311,11 +330,11 @@ export const KeyboardOnly: Story = {
       stops.push(document.activeElement!.getAttribute("aria-label") ?? document.activeElement!.textContent!);
     }
     await expect(stops).toEqual(["Case study header", "Add block", "Section heading", "Add block", "Text", "link"]);
-    await tabTo(userEvent, (el) => el.getAttribute("aria-label") === "Image");
+    await tabTo(userEvent, called(firstImageName));
     await expect(document.activeElement).toBe(canvasElement.querySelectorAll(".editor-pick")[3]);
     await userEvent.keyboard("{Enter}");
     await expect(canvas.getByRole("group", { name: "Image tools" })).toBeVisible();
-    await waitFor(() => expect(canvas.getByText("Image selected")).toBeInTheDocument());
+    await waitFor(() => expect(canvas.getByText(`${firstImageName} selected`)).toBeInTheDocument());
     await userEvent.keyboard("{Escape}");
     await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
     await expect(document.activeElement).toBe(canvasElement.querySelectorAll(".editor-pick")[3]);
@@ -462,6 +481,51 @@ export const LongestString: Story = {
     const frame = canvasElement.querySelector(".editor-frame")!.getBoundingClientRect();
     await expect(frame.right - 2).toBeGreaterThanOrEqual(wall.right - 1);
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth);
+    // The longest alt in the repo is cut in its block's name: 60 characters and an ellipsis.
+    const cut = canvasElement.querySelectorAll<HTMLElement>(".editor-pick")[5].getAttribute("aria-label")!;
+    await expect(cut).toBe(imageNames[2]);
+    await expect(cut).toBe(`Image: ${stress.alt.slice(0, 60)}…`);
+  },
+};
+
+// The header's frame is fixed: its outline, its Tab stop and "Case study header selected", and nothing that moves or resizes it.
+// Tab goes from the frame into the header, then to the add line, with no handle or point between.
+export const HeaderSelected: Story = {
+  args: { start: "header" },
+  play: async ({ canvas, canvasElement, userEvent }: PlayContext) => {
+    await loadAllImages(canvasElement);
+    const frame = canvasElement.querySelector(".editor-frame")!;
+    await expect(frame).not.toBeNull();
+    await expect(frame.querySelectorAll("button")).toHaveLength(0);
+    await expect(canvas.queryByRole("button", { name: "Move block" })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: /Resize/ })).toBeNull();
+    await waitFor(() => expect(canvas.getByText(`${HEADER} selected`)).toBeInTheDocument());
+    // Only the name line: no columns line is ever said, whatever the width.
+    await expect(canvasElement.querySelectorAll(".editor-block")[0].querySelectorAll("[role=status]")).toHaveLength(1);
+    const stop = canvas.getByRole("button", { name: HEADER });
+    stop.focus();
+    const stops: string[] = [];
+    for (let step = 0; step < 6 && stops.at(-1) !== "Add block"; step++) {
+      await userEvent.tab();
+      stops.push(document.activeElement!.getAttribute("aria-label") ?? document.activeElement!.textContent!);
+    }
+    await expect(stops.at(-1)).toBe("Add block");
+    await expect(stops.some((name) => /Move block|Resize/.test(name))).toBe(false);
+  },
+};
+
+// Same-type blocks are told apart by name: an alt, a place among the type ("Image 2 of 3"), or the bare name for a block alone.
+export const NamedBlocks: Story = {
+  play: async ({ canvas, canvasElement }: PlayContext) => {
+    await loadAllImages(canvasElement);
+    const names = [...canvasElement.querySelectorAll(".editor-pick")].map((pick) => pick.getAttribute("aria-label")!);
+    await expect(names).toHaveLength(15);
+    await expect(new Set(names).size).toBe(names.length);
+    await expect(names.slice(0, 3)).toEqual([HEADER, "Section heading", "Text"]);
+    await expect(names.slice(3, 6)).toEqual(imageNames);
+    await expect(names.slice(6, 9)).toEqual(["Gallery 1 of 3", "Gallery 2 of 3", "Gallery 3 of 3"]);
+    await expect(names[9]).toBe("Video");
+    await expect(canvas.getByRole("button", { name: imageNames[1] })).toBeVisible();
   },
 };
 
@@ -532,5 +596,20 @@ export const MoveWithHandle: Story = {
     canvas.getByRole("button", { name: "Move block" }).focus();
     await userEvent.keyboard("{ArrowUp}");
     await waitFor(() => expect(canvasElement.querySelector(".editor-block .block-image")!.closest(".editor-block")!.nextElementSibling).toBe(before));
+  },
+};
+
+// Criterion 5: the names number by position on the page, so they follow a move. The first image (named by its alt) moves down past
+// the one with no alt, which becomes "Image 1 of 3", and the names are still all different.
+export const NamesFollowMove: Story = {
+  args: { start: "image" },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    if (!WIDE()) return;
+    const names = () => [...canvasElement.querySelectorAll(".editor-pick")].map((pick) => pick.getAttribute("aria-label")!);
+    await expect(names().slice(3, 6)).toEqual(imageNames);
+    canvas.getByRole("button", { name: "Move block" }).focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await waitFor(() => expect(names().slice(3, 6)).toEqual([blockLabel("Image", { index: 1, total: 3 }), imageNames[0], imageNames[2]]));
+    await expect(new Set(names()).size).toBe(names().length);
   },
 };

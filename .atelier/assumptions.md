@@ -1,28 +1,108 @@
-# Assumptions: the editor's selected and hover look
+# Assumptions
 
-## A1. Weight 700, not 800 (spec decision)
-Choice: a pressed label is 700. `app/fonts/index.ts` declares JetBrains Mono 400 to 700, so 800 would clamp to 700 anyway; widening the range is a fonts change outside this ticket. In the loaded font 400 and 700 have the same advance (Wide is 51.6px at both, 14px), so nothing moves.
+## A1
+- Choice: `stress.alt` did not exist in `stories/fixtures.ts`; I added it, the longest alt in `content/` word for word (447 characters, from case-studies/smart-contracts.json).
+- Why: the SPEC names it as the fixture source for the longest string, and it must be real data.
+- Kind: unspecified
+- Where: stories/fixtures.ts
+- Verdict:
 
-## A2. 62 percent, not 60 (criterion 2's own fallback)
-Choice: the element menus' resting type is 62 percent. 60 percent gives 5.30:1 in light (Poured grey on Ink) but 4.36:1 in dark (Ink on Poured grey). 61 gives 4.49:1, 62 gives 4.63:1. tests/site/editor-kit.test.ts computes both themes from the two token values.
+## A2
+- Choice: "cut to 60 characters with …" is read as 60 characters of alt, then the ellipsis (so 61 characters of name text at most). Counted in code points, and a whitespace-only alt counts as no alt.
+- Why: the SPEC tests exactly-60 and 61; this reading keeps a 60-character alt whole.
+- Kind: unspecified
+- Where: components/editor/BlockFrame.tsx (blockLabel)
+- Verdict:
 
-## A3. How the bar knows it holds element tools
-Choice: FloatingBar's Pill sets `data-tools="page"` when its label is ANNOUNCE.page ("Page tools"), else `data-tools="element"`. That covers the bar's text, image and block modes and the pointer menu's tools; the bar's page mode and the status chip's tools stay undimmed. No new prop.
+## A3
+- Choice: `blockLabel` lives in BlockFrame.tsx, exported beside it, because keys.ts is fenced.
+- Why: lead's instruction.
+- Kind: unspecified
+- Where: components/editor/BlockFrame.tsx
+- Verdict:
 
-## A4. The underscore hangs from a label span (Critic finding 3)
-Choice: Tool wraps its label in `<span class="editor-label">` (and the status chip wraps its dot and words in one), a 20px tall inline-flex band centred in the cell. The rule is that span's `::after`: absolute, 2px (--rule-outline), 3px under the band, full span width, scaleX 0 to 1 from the centre over --duration-pour on --ease-pour. So it is the label's width on every control, B and Italic included. On the chip at 768 and up the label is the dot and the words together, so the rule runs under both. The 20px band and 3px drop are hand numbers, not tokens. New class `.editor-label`; the earlier `--pad` custom property is gone.
+## A4
+- Choice: `Props` is a union on `fixed`: a fixed frame has the five callbacks optional, a non-fixed one still requires them. The old call shape in lib/puck/frames.tsx (no `fixed`, no-op callbacks) still typechecks. Stories derive their non-fixed props with `Extract`.
+- Why: keeps a non-fixed frame honest, as the SPEC allows when readable.
+- Kind: unspecified
+- Where: components/editor/BlockFrame.tsx, stories/BlockFrame.stories.tsx
+- Verdict:
 
-## A4b. A pressed Italic is heavier by stroke (Critic finding 2)
-Choice: weight can't reach a drawn glyph, so a pressed non-device glyph's stroke goes from 1.5 to 2.5 units, the glyph's version of 700. Device previews keep their filled glyph.
+## A5
+- Choice: the canvas width change is watched by also observing the canvas document's root element; the ResizeObserver stays the global one (it observes elements in another document).
+- Why: a canvas that narrows alone moves no box the frame already watched.
+- Kind: unspecified
+- Where: components/editor/BlockFrame.tsx
+- Verdict:
 
-## A5. Scope of "every bar, menu or chip control"
-Choice: the pills only (.editor-bar, .editor-chip). The page menu's rows, the block picker and the settings popover keep their traded fill under the pointer, per the spec's out of scope. Publish (.editor-fill) keeps its fill trade under the pointer and takes no underscore, so the one filled control has one hover cue.
+## A6
+- Choice: `held` ref: a lostpointercapture counts as a cancel only while the handle is held; the carried state is cleared when the handle goes (deselect, stacked, fixed) by an effect cleanup.
+- Why: criterion 3 and 4, so data-carried can never stick and onDragEnd never runs twice.
+- Kind: unspecified
+- Where: components/editor/BlockFrame.tsx
+- Verdict:
 
-## A6. Hover brings the label to full strength
-Choice: under hover the label's color is var(--ground), the bar's type color, so a 62 percent control comes up to 100 on hover. A pressed control is already 100.
+## A7
+- Choice: CSS classes and rules added: `.editor-block[data-carried]` (fill, shadow, grabbing cursor, also on its handle) beside `.editor-block`; `.editor-point[data-corner^="t"]::before`, `[data-corner^="b"]::before` and `[data-flush]::before` beside the left points' patch. No new tokens.
+- Why: G1 exception lists every new class and token.
+- Kind: unspecified
+- Where: app/globals.css
+- Verdict:
 
-## A7. Focus ring stays Poured grey under the pointer
-Choice: the rule that turned the ring Ink on a hovered control now applies only to the page menu's rows (which still fill). On the pills, with no fill under the pointer, the ring stays --ground (criterion 6).
+## A8
+- Choice: a flush top left point (a block under 28px from the page top) keeps the whole 44px patch, because its whole hit area stands inside the block and a press on its dot or centre must still resize. On a one-line block at the page top the handle therefore loses the tab's right 9px over that point's height. The cms editor has the header there, which is tall, so no overlap.
+- Why: the pinned rule has no outside part for a flush point; the nearest thing that keeps the dot-and-centre promise.
+- Kind: unspecified
+- Where: app/globals.css
+- Verdict:
 
-## A8. The chip-first inset rule goes
-Choice: `.editor-bar .editor-track > :first-child > :first-child[aria-pressed]::before { inset-inline: 9px }` was only for the chip clearing the pill's curve. With no chip it is removed, with its test.
+## A9
+- Choice: the pinned "9 by 4px slivers" measured differently: the sliver is 9px of patch plus the dot's 1px outline (hit-tested), so 10 to 11 columns in samples, and its height is (36 - block height) / 2: 4.6px at 768 (line 26.8px) and 2.7px at 1280 (line 30.6px). It is 4px only on a 28px line. The CSS is the pinned rule (patch only outside the top and bottom edges); the play asserts at most 11 by 5 and that everything between the edges is the handle's.
+- Why: the owner can rule on whether 9 by 4 meant a 28px line.
+- Kind: unspecified
+- Where: stories/BlockFrame.stories.tsx (OneLineTabFace)
+- Verdict:
+
+## A10
+- Choice: `InCanvas` in BlockFrame.stories.tsx, a story-only helper: an iframe (srcDoc), the page's style and link tags cloned in, the frame portalled into its body.
+- Why: proves criterion 2 in a real browser; no component of the system fits.
+- Kind: invented-component
+- Where: stories/BlockFrame.stories.tsx
+- Verdict:
+
+## A11
+- Choice: the whole-page story's three images get an alt each (the sample's, none, `stress.alt`), and the picker's new Image has no alt, so every frame name differs. EditPage's header frame is a separate `headerFrame` with `fixed`.
+- Why: criterion 5, "no two frames on that page share a name".
+- Kind: unspecified
+- Where: stories/EditPage.stories.tsx
+- Verdict:
+
+## A12
+- Choice: tests/site/editor-kit.test.ts: the shadow-selector list test now expects `.editor-block[data-carried]` between `.editor-surface` and `.pointer-dot`. That line may conflict with PR 92 at merge.
+- Why: the carried look is a second place that takes the one shadow.
+- Kind: unspecified
+- Where: tests/site/editor-kit.test.ts
+- Verdict:
+
+## A13
+- Choice: "drag cancelled" has a `play-drag-cancelled` target in the render plan, as a play run only (the harness runs plays by rendering), not as a state to judge. Play-only targets (`play-*`) cover every other BlockFrame and whole-page story so the plays run at 375, 768 and 1280.
+- Why: the SPEC says proven by a play, not a render; the harness is the only runner.
+- Kind: unspecified
+- Where: .atelier/render-plan.json
+- Verdict:
+
+## A14
+- Choice: the carried and drag plays return early under 768, where the handle is not drawn.
+- Why: no handle, nothing to carry.
+- Kind: unspecified
+- Where: stories/BlockFrame.stories.tsx
+- Verdict:
+
+## A15
+- Choice: the Core task names a place ("the divider"); the walk is not blind on that point. The walk plan starts on the whole-page story's iframe URL.
+- Why: per the walk-plan rule.
+- Kind: unspecified
+- Where: .atelier/walk-plan.json
+- Verdict:
+
+Noticed and not done: lib/puck/frames.tsx still passes no-op callbacks and calls BlockFrame without `blockLabel` or `fixed` (cms lane).

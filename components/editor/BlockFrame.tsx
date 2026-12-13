@@ -11,10 +11,32 @@ const COLUMNS = 12;
 const MIN_SPAN = 2;
 // Under this viewport width the block is full width and the frame draws no points and no handle.
 const STACKED_BELOW_PX = 768;
-// The corners, top then bottom on each side. Only the top points are Tab stops: each bottom point moves the same edge.
+// The corners, left side then right, top then bottom. All four are Tab stops, in this order, and a bottom point moves the
+// same edge as the top point on its side.
 const CORNERS = ["tl", "bl", "tr", "br"] as const;
+// An alt text longer than this is cut in a block's name.
+const ALT_MAX = 60;
+
+/**
+ * A block's name for its frame: with alt text, "Image: " and the alt (cut to 60 characters with "…" when longer); with none,
+ * "Image 2 of 3" when the page holds more than one block of that type, and the bare name when it holds one. `index` is the
+ * block's 1-based place among the blocks of its own type, and `total` how many of that type there are.
+ */
+export function blockLabel(name: string, { alt, index, total }: { alt?: string; index: number; total: number }) {
+  const text = [...(alt?.trim() ?? "")];
+  if (text.length) return `${name}: ${text.slice(0, ALT_MAX).join("")}${text.length > ALT_MAX ? "…" : ""}`;
+  return total > 1 ? `${name} ${index} of ${total}` : name;
+}
 // How far a top point's focus ring reaches above the block's top edge. A block nearer the page top than this tucks its top points in.
 const POINT_REACH_PX = 28;
+
+type Callbacks = {
+  onResize: (columns: Columns) => void;
+  onMove: (direction: "up" | "down") => void;
+  onDragStart: () => void;
+  onDrag: (distance: number) => void;
+  onDragEnd: () => void;
+};
 
 type Props = {
   // The block, one element. The frame's Tab stop is drawn before it, so Tab reads the page in order: the frame, what is
@@ -40,12 +62,12 @@ type Props = {
   // `pickerOpen` while a layer is open. The layer must close inside this callback and that handler, never after an await
   // or a transition: a parent that closes late loses the return of focus to the opener.
   onDeselect?: () => void | false;
-  onResize: (columns: Columns) => void;
-  onMove: (direction: "up" | "down") => void;
-  onDragStart: () => void;
-  onDrag: (distance: number) => void;
-  onDragEnd: () => void;
-};
+} & (
+  // A fixed block (the case study header) keeps its place: selected, it draws its outline and its Tab stop and says its name,
+  // with no handle, no points and no columns line, so it has nothing to report.
+  | ({ fixed: true } & Partial<Callbacks>)
+  | ({ fixed?: false } & Callbacks)
+);
 
 // A pointer a script made is not live, and the browser refuses to capture it. The drag still follows moves over the control.
 const capture = (event: PointerEvent<HTMLElement>) => {
@@ -56,12 +78,24 @@ const capture = (event: PointerEvent<HTMLElement>) => {
 
 // Wraps one block. Selected, it draws a frame over the block's own box: a 2px outline outside it, a drag handle on its left
 // edge and four corner points. The frame sets only width and position (the columns), never a height.
-export function BlockFrame({ children, after, selected = false, start, span, label = "Block", onSelect, onDeselect, onResize, onMove, onDragStart, onDrag, onDragEnd }: Props) {
+export function BlockFrame({ children, after, selected = false, fixed = false, start, span, label = "Block", onSelect, onDeselect, onResize, onMove, onDragStart, onDrag, onDragEnd }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const stop = useRef<HTMLButtonElement>(null);
   const origin = useRef(0);
   const [box, setBox] = useState({ x: 0, y: 0, width: 0, height: 0, from: 0, to: COLUMNS, flush: false });
   const [stacked, setStacked] = useState(false);
+  // The handle is held, from the press to the release or the cancel.
+  const [carried, setCarried] = useState(false);
+  // The handle going (deselected, or stacked) lets go of the block: carried never outlives the handle.
+  useEffect(() => () => setCarried(false), [selected, stacked, fixed]);
+  const held = useRef(false);
+  const cancel = () => {
+    if (!held.current) return;
+    held.current = false;
+    setCarried(false);
+    onDrag?.(0);
+    onDragEnd?.();
+  };
 
   // The block is the wrapper's second element, after the frame's Tab stop.
   const block = (): Element => wrap.current!.children[1];
@@ -74,20 +108,24 @@ export function BlockFrame({ children, after, selected = false, start, span, lab
     return { grid, column, inner, from: Math.round((inner.left - grid.left) / column), to: Math.round((inner.right - grid.left) / column) };
   };
 
-  // Script measures and never moves: where the block sits in its wrapper, and whether the viewport is narrow.
+  // Script measures and never moves: where the block sits in its wrapper, and whether its canvas is narrow. The canvas is the
+  // block's own document and window, which is an iframe's when the editor draws the page there, never the host page's.
   // The server render takes the wide case, and this settles it before paint.
   useLayoutEffect(() => {
     const watched = wrap.current!.children[1];
+    const doc = wrap.current!.ownerDocument;
     const read = () => {
       const { inner, from, to } = seams();
       const outer = wrap.current!.getBoundingClientRect();
-      setBox({ x: inner.left - outer.left, y: inner.top - outer.top, width: inner.width, height: inner.height, from, to, flush: inner.top + window.scrollY < POINT_REACH_PX });
-      setStacked(document.documentElement.clientWidth < STACKED_BELOW_PX);
+      setBox({ x: inner.left - outer.left, y: inner.top - outer.top, width: inner.width, height: inner.height, from, to, flush: inner.top + (doc.defaultView?.scrollY ?? 0) < POINT_REACH_PX });
+      setStacked(doc.documentElement.clientWidth < STACKED_BELOW_PX);
     };
     read();
     const watch = new ResizeObserver(read);
     watch.observe(watched);
     watch.observe(wrap.current!.parentElement!);
+    // A canvas that changes width alone (the host window stays as it is) moves no box the two above watch.
+    watch.observe(doc.documentElement);
     return () => watch.disconnect();
   }, [selected, start, span]);
 
@@ -111,7 +149,7 @@ export function BlockFrame({ children, after, selected = false, start, span, lab
     const edges = side === "left" ? [Math.max(0, Math.min(seam, now.to - MIN_SPAN)), now.to] : [now.from, Math.min(COLUMNS, Math.max(seam, now.from + MIN_SPAN))];
     if (edges[0] === now.from && edges[1] === now.to) return;
     setStepped(true);
-    onResize({ start: edges[0] + 1, span: edges[1] - edges[0] });
+    onResize?.({ start: edges[0] + 1, span: edges[1] - edges[0] });
   };
 
   const pointKeys = (side: "left" | "right") => (event: KeyboardEvent) => {
@@ -135,7 +173,7 @@ export function BlockFrame({ children, after, selected = false, start, span, lab
   };
 
   return (
-    <div ref={wrap} className="editor-block" data-span={custom || undefined} style={style} onKeyDown={escape} onClick={(event) => !selected && block().contains(event.target as Node) && onSelect()}>
+    <div ref={wrap} className="editor-block" data-span={custom || undefined} data-carried={carried || undefined} style={style} onKeyDown={escape} onClick={(event) => !selected && block().contains(event.target as Node) && onSelect()}>
       <button
         ref={stop}
         type="button"
@@ -147,7 +185,7 @@ export function BlockFrame({ children, after, selected = false, start, span, lab
       {children}
       {selected && (
         <div className="editor-frame" style={{ left: box.x, top: box.y, width: box.width, height: box.height }}>
-          {!stacked && (
+          {!stacked && !fixed && (
             <>
               <button
                 type="button"
@@ -156,16 +194,25 @@ export function BlockFrame({ children, after, selected = false, start, span, lab
                 onKeyDown={(event) => {
                   if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
                   event.preventDefault();
-                  onMove(event.key === "ArrowUp" ? "up" : "down");
+                  onMove?.(event.key === "ArrowUp" ? "up" : "down");
                 }}
                 onPointerDown={(event) => {
                   capture(event);
                   origin.current = event.clientY;
-                  onDragStart();
+                  held.current = true;
+                  setCarried(true);
+                  onDragStart?.();
                 }}
-                onPointerMove={(event) => event.buttons === 1 && onDrag(event.clientY - origin.current)}
-                onPointerUp={onDragEnd}
-                onPointerCancel={onDragEnd}
+                onPointerMove={(event) => event.buttons === 1 && onDrag?.(event.clientY - origin.current)}
+                onPointerUp={() => {
+                  held.current = false;
+                  setCarried(false);
+                  onDragEnd?.();
+                }}
+                // Cancelled, or the capture lost while held: the block goes back where it was, a drag of nothing, then the
+                // end. The capture the browser drops after a release finds the handle let go, and does nothing.
+                onPointerCancel={cancel}
+                onLostPointerCapture={cancel}
               >
                 <HandleGlyph />
               </button>
@@ -179,7 +226,6 @@ export function BlockFrame({ children, after, selected = false, start, span, lab
                     data-flush={(box.flush && corner[0] === "t") || undefined}
                     className="editor-point"
                     aria-label={`Resize ${side} edge`}
-                    tabIndex={corner[0] === "t" ? 0 : -1}
                     onKeyDown={pointKeys(side)}
                     onPointerDown={capture}
                     onPointerMove={(event) => event.buttons === 1 && setEdge(side, Math.round((event.clientX - seams().grid.left) / seams().column))}
@@ -194,7 +240,7 @@ export function BlockFrame({ children, after, selected = false, start, span, lab
       {selected && (
         <>
           <p className="sr-only" role="status">{named ? `${label} selected` : ""}</p>
-          <p className="sr-only" role="status">{stepped && !stacked ? `Columns ${box.from + 1} to ${box.to} of ${COLUMNS}` : ""}</p>
+          {!fixed && <p className="sr-only" role="status">{stepped && !stacked ? `Columns ${box.from + 1} to ${box.to} of ${COLUMNS}` : ""}</p>}
         </>
       )}
     </div>
