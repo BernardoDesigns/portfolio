@@ -82,6 +82,8 @@ export const stress = {
   longValue: "12,400+",
   shortValue: "3x",
   label: "Average minutes saved for each front desk shift in the pilot",
+  // The longest image alt in content/ (case-studies/smart-contracts.json), word for word: 447 characters.
+  alt: "Table comparing Casetext's CARA with Cicero. The machine: ML and data science rank and surface cases, versus an LLM that reads the contract and drafts language. Where it lives: a research platform of its own, versus inside Microsoft Word. What the lawyer brings: a brief, memo or rough draft, versus a contract plus a playbook. How we earned trust: sources and expert commentary beside the case, versus every redline waiting for attorney approval.",
 };
 
 const flow = sampleGallery.images;

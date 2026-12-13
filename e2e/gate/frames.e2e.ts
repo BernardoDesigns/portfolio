@@ -22,7 +22,8 @@ async function toPage(page: Page) {
 }
 /** Selects the nth block from its frame's Tab stop. (A press on a text block lands in its text: that's text mode.) */
 async function select(page: Page, n: number) {
-  await canvas(page).getByRole("button", { name: "Text", exact: true }).nth(n).focus();
+  // With more than one text block each frame is named by its place: "Text 1 of 2".
+  await canvas(page).getByRole("button", { name: /^Text \d+ of \d+$/ }).nth(n).focus();
   await page.keyboard.press("Enter");
   await expect(bar(page)).toHaveAttribute("aria-label", "Block tools");
 }
@@ -66,7 +67,9 @@ test("frames: select by keyboard, Esc, block mode, reorder by the handle's keys 
   await expect.poll(() => order(page)).toEqual(["Alpha", "Alpha Beta"]);
 
   // Esc on the selected frame deselects, and focus stays on the frame.
-  const first = canvas(page).getByRole("button", { name: "Text", exact: true }).first();
+  // Two of a type are told apart by name.
+  const first = canvas(page).getByRole("button", { name: "Text 1 of 2", exact: true });
+  await expect(canvas(page).getByRole("button", { name: "Text 2 of 2", exact: true })).toBeAttached();
   await first.focus();
   await page.keyboard.press("Space");
   await expect(bar(page)).toHaveAttribute("aria-label", "Block tools");

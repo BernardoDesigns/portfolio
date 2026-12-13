@@ -1744,6 +1744,19 @@ main > ol > li > a > span:not([class])::before {
   max-width: none;
 }
 
+/* A block held by its handle is carried: the page's ground fills behind it (it trades in dark) and the editor's one shadow
+   lifts it, with the grabbing cursor, at once. It is set on press and gone on release or cancel. The wrapper spans the whole
+   row, so the fill and the shadow land on the block's own box inside it, the box the frame's outline is drawn around. */
+.editor-block[data-carried],
+.editor-block[data-carried] .editor-handle {
+  cursor: grabbing;
+}
+
+.editor-block[data-carried] > .editor-pick + * {
+  background-color: var(--ground);
+  box-shadow: var(--editor-shadow);
+}
+
 /* A divider's room above and below replaces the block gap, through margins that go negative where the gap is bigger. The wrapper
    holds the box that sits in the stack, so it takes those margins and the rule keeps none: the page lays out as it did. */
 .editor-block:has(> .divider-sm) {
@@ -1862,6 +1875,9 @@ main > ol > li > a > span:not([class])::before {
 
 /* A left point keeps the column its dot stands in, from the dot's left edge (12px out from the block edge) to its hit area's
    right edge, over the handle (2 against 1): on a short block a press on the dot resizes, the rest of the tab still grabs.
+   It keeps it only where its hit area stands outside the block, above the top edge for a top point and below the bottom edge
+   for a bottom one: the tab's face between the two edges is the handle's, up to its right edge. The dot and the centre stand
+   outside the edge, so they stay the point's. A flush top point sits inside the block and keeps the whole column.
    The point makes no stacking context, so this patch stacks against the handle; a press on it is a press on the point. */
 .editor-point[data-corner$="l"]::before {
   content: "";
@@ -1871,6 +1887,18 @@ main > ol > li > a > span:not([class])::before {
   right: 0;
   bottom: 0;
   width: 28px;
+}
+
+.editor-point[data-corner^="t"]::before {
+  bottom: 16px;
+}
+
+.editor-point[data-corner^="b"]::before {
+  top: 16px;
+}
+
+.editor-point[data-flush]::before {
+  bottom: 0;
 }
 
 .editor-point[data-corner$="r"] {

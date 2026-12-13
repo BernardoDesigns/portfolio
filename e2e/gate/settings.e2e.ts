@@ -78,6 +78,9 @@ test("study settings from Page > Settings and the header's frame: saved, reloade
   await page.keyboard.press("Enter");
   await expect(bar(page)).toHaveAttribute("aria-label", "Block tools");
   await expect(canvas(page).getByText("Case study header selected")).toBeAttached();
+  // The header keeps its place: its frame draws no handle and no points.
+  await expect(canvas(page).locator(".editor-frame")).toHaveCount(1);
+  await expect(canvas(page).locator(".editor-handle, .editor-point")).toHaveCount(0);
   await expect(bar(page).getByRole("button", { name: "Move up" })).toHaveAttribute("aria-disabled", "true");
   await expect(bar(page).getByRole("button", { name: "Move down" })).toHaveAttribute("aria-disabled", "true");
   // Its Settings are the study's. Esc closes them and the header stays selected; the next Esc lets it go.

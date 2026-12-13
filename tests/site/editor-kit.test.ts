@@ -6,7 +6,7 @@ import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AddBlockLine } from "../../components/editor/AddBlockLine";
-import { BlockFrame } from "../../components/editor/BlockFrame";
+import { BlockFrame, blockLabel } from "../../components/editor/BlockFrame";
 import { BlockPicker } from "../../components/editor/BlockPicker";
 import { FloatingBar } from "../../components/editor/FloatingBar";
 import { SettingsPopover } from "../../components/editor/SettingsPopover";
@@ -52,9 +52,9 @@ describe("kit rules", () => {
     for (const value of colors) expect(value.replace(/color-mix\(in srgb, /, "(").replace(/var\(--(fg|ground|rule-\w+)\)/g, "")).not.toMatch(/#|rgb|hsl|[a-z]{4,}\(/);
     const rules = kitCss.replace(/^[\s\S]*?\*\//, "").replace(/\/\*[\s\S]*?\*\//g, "");
     expect(rules).not.toMatch(/blur|glow|gradient/i);
-    // The one shadow is the token, set once, on .editor-surface: the bar and the layers that hang from it.
+    // The one shadow is the token, set on .editor-surface (the bar and the layers that hang from it) and on a carried block.
     const shadows = [...rules.matchAll(/([^{}]*){[^}]*shadow[^}]*}/gi)];
-    expect(shadows.map((m) => m[1].trim())).toEqual([".editor-surface", ".pointer-dot"]);
+    expect(shadows.map((m) => m[1].trim())).toEqual([".editor-surface", ".editor-block[data-carried] > .editor-pick + *", ".pointer-dot"]);
     expect(rules).toMatch(/\.editor-surface\s*{[^}]*box-shadow: var\(--editor-shadow\);/);
   });
 
@@ -1270,12 +1270,15 @@ describe("block frame in a DOM", () => {
     document.body.replaceChildren();
   });
 
-  it("draws the outline, the handle and four points on a selected block, and only the first two points are Tab stops", () => {
+  it("draws the outline, the handle and four points on a selected block, and all four points are Tab stops", () => {
     const { box: root, named, say } = mount();
     expect(root.querySelector(".editor-frame")).not.toBeNull();
     expect(named("Move block")).toHaveLength(1);
-    expect(named("Resize left edge").map((b) => b.tabIndex)).toEqual([0, -1]);
-    expect(named("Resize right edge").map((b) => b.tabIndex)).toEqual([0, -1]);
+    expect(named("Resize left edge").map((b) => b.tabIndex)).toEqual([0, 0]);
+    expect(named("Resize right edge").map((b) => b.tabIndex)).toEqual([0, 0]);
+    // Tab reads them in turn after the handle: top left, bottom left, top right, bottom right.
+    const order = [...root.querySelectorAll<HTMLElement>(".editor-frame button")].map((b) => b.dataset.corner ?? "handle");
+    expect(order).toEqual(["handle", "tl", "bl", "tr", "br"]);
     // The columns line is mounted with the frame and says nothing until a point moves an edge.
     expect(say()).toBe("");
   });
@@ -1330,7 +1333,7 @@ describe("block frame in a DOM", () => {
         withKids(BlockFrame, { ...props, key: "a", label: "First", selected: true, after: line }, blockOf("First")),
         withKids(BlockFrame, { ...props, key: "b", label: "Second", after: line }, blockOf("Second"))));
     const order = [...tree.box.querySelectorAll<HTMLElement>("button")].filter((b) => b.tabIndex >= 0).map((b) => b.getAttribute("aria-label") ?? b.textContent);
-    expect(order).toEqual(["First", "First control", "Move block", "Resize left edge", "Resize right edge", "Add block", "Second", "Second control", "Add block"]);
+    expect(order).toEqual(["First", "First control", "Move block", "Resize left edge", "Resize left edge", "Resize right edge", "Resize right edge", "Add block", "Second", "Second control", "Add block"]);
     expect([...tree.box.querySelectorAll("button")].every((b) => b.tabIndex <= 0)).toBe(true);
     tree.unmount();
   });
@@ -1503,6 +1506,145 @@ describe("block frame in a DOM", () => {
     expect(onDragEnd).toHaveBeenCalledTimes(1);
   });
 
+  it("moves the same edge from a bottom point as from the top point on its side, and keeps focus on it", () => {
+    const { named, press, say, onResize } = mount({ from: 2, to: 10 });
+    const [, bottomLeft] = named("Resize left edge");
+    bottomLeft.focus();
+    press("ArrowLeft");
+    expect(onResize).toHaveBeenLastCalledWith({ start: 2, span: 9 });
+    expect(say()).toBe("Columns 2 to 10 of 12");
+    expect(document.activeElement).toBe(bottomLeft);
+    const [, bottomRight] = named("Resize right edge");
+    bottomRight.focus();
+    press("ArrowRight");
+    expect(onResize).toHaveBeenLastCalledWith({ start: 2, span: 10 });
+    expect(document.activeElement).toBe(bottomRight);
+  });
+
+  it("calls onDrag(0) then onDragEnd once each when the handle's pointer is cancelled, and onDragEnd alone on a release", () => {
+    const { named, pointer, onDrag, onDragEnd } = mount();
+    const handle = named("Move block")[0];
+    const order: string[] = [];
+    onDrag.mockImplementation((distance: number) => order.push(`drag ${distance}`));
+    onDragEnd.mockImplementation(() => order.push("end"));
+    pointer(handle, "pointerdown", { clientY: 100, buttons: 1 });
+    pointer(handle, "pointermove", { clientY: 160, buttons: 1 });
+    order.length = 0;
+    onDrag.mockClear();
+    onDragEnd.mockClear();
+    pointer(handle, "pointercancel", {});
+    expect(onDrag.mock.calls).toEqual([[0]]);
+    expect(onDragEnd).toHaveBeenCalledTimes(1);
+    expect(order).toEqual(["drag 0", "end"]);
+    pointer(handle, "pointerdown", { clientY: 100, buttons: 1 });
+    onDrag.mockClear();
+    onDragEnd.mockClear();
+    pointer(handle, "pointerup", { clientY: 130 });
+    expect(onDrag).not.toHaveBeenCalled();
+    expect(onDragEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it("treats a lost capture while held as a cancel, and the lost capture after a release as nothing", () => {
+    const { named, pointer, onDrag, onDragEnd } = mount();
+    const handle = named("Move block")[0];
+    pointer(handle, "pointerdown", { clientY: 100, buttons: 1 });
+    pointer(handle, "lostpointercapture", {});
+    expect(onDrag.mock.calls).toEqual([[0]]);
+    expect(onDragEnd).toHaveBeenCalledTimes(1);
+    // The browser drops the capture after the release, and after a cancel: neither runs the end again.
+    pointer(handle, "lostpointercapture", {});
+    expect(onDragEnd).toHaveBeenCalledTimes(1);
+    onDrag.mockClear();
+    onDragEnd.mockClear();
+    pointer(handle, "pointerdown", { clientY: 100, buttons: 1 });
+    pointer(handle, "pointerup", { clientY: 100 });
+    pointer(handle, "lostpointercapture", {});
+    expect(onDragEnd).toHaveBeenCalledTimes(1);
+    expect(onDrag).not.toHaveBeenCalled();
+  });
+
+  it("marks the wrapper carried from the press on the handle to the release, the cancel or a lost capture", () => {
+    const { box: root, named, pointer } = mount();
+    const wrapper = root.querySelector<HTMLElement>(".editor-block")!;
+    const handle = named("Move block")[0];
+    expect(wrapper.hasAttribute("data-carried")).toBe(false);
+    for (const end of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      pointer(handle, "pointerdown", { clientY: 100, buttons: 1 });
+      expect(wrapper.hasAttribute("data-carried"), `held before ${end}`).toBe(true);
+      pointer(handle, end, {});
+      expect(wrapper.hasAttribute("data-carried"), `gone after ${end}`).toBe(false);
+    }
+    // A press on a point carries nothing.
+    pointer(named("Resize right edge")[0], "pointerdown", { clientX: 1200, buttons: 1 });
+    expect(wrapper.hasAttribute("data-carried")).toBe(false);
+  });
+
+  it("never leaves the wrapper carried when the handle goes while it is held", () => {
+    stub({ from: 0, to: 12 }, 1280);
+    const spies = { onSelect: noop, onResize: noop, onMove: noop, onDragStart: vi.fn(), onDrag: vi.fn(), onDragEnd: vi.fn() };
+    let deselect = noop;
+    let reselect = noop;
+    function Host() {
+      const [on, setOn] = useState(true);
+      deselect = () => setOn(false);
+      reselect = () => setOn(true);
+      return createElement("article", null, withKids(BlockFrame, { ...spies, selected: on, label: "Image" }, createElement("figure", { className: "block-stand-in" })));
+    }
+    const { box: root, unmount } = mountTree(() => createElement(Host));
+    mounted.push(unmount);
+    const send = (type: string) => act(() => void root.querySelector(".editor-handle")!.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, clientY: 10, buttons: 1 })));
+    send("pointerdown");
+    expect(root.querySelector(".editor-block")!.hasAttribute("data-carried")).toBe(true);
+    act(() => deselect());
+    expect(root.querySelector(".editor-handle")).toBeNull();
+    expect(root.querySelector(".editor-block")!.hasAttribute("data-carried")).toBe(false);
+    // The drag the parent opened is cancelled as it would be by a pointercancel: back to 0, then the end, once.
+    expect(spies.onDrag.mock.calls).toEqual([[0]]);
+    expect(spies.onDragEnd).toHaveBeenCalledTimes(1);
+    // A release is exactly one end, and the handle going after it adds none.
+    act(() => reselect());
+    send("pointerdown");
+    send("pointerup");
+    act(() => deselect());
+    expect(spies.onDragEnd).toHaveBeenCalledTimes(2);
+    expect(spies.onDrag).toHaveBeenCalledTimes(1);
+  });
+
+  it("draws a fixed frame's outline, its Tab stop and its name, and no handle, no points and no columns line", async () => {
+    stub({ from: 0, to: 12 }, 1280);
+    const tree = mountTree(() =>
+      createElement("article", null, withKids(BlockFrame, { fixed: true, selected: true, label: "Case study header", onSelect: noop }, createElement("figure", { className: "block-stand-in" }))));
+    mounted.push(tree.unmount);
+    expect(tree.box.querySelector(".editor-frame")).not.toBeNull();
+    expect(tree.box.querySelectorAll(".editor-frame button")).toHaveLength(0);
+    expect(tree.button("Case study header").tabIndex).toBe(0);
+    await act(() => new Promise<void>((done) => requestAnimationFrame(() => done())));
+    expect([...tree.box.querySelectorAll('[role="status"]')].map((s) => s.textContent)).toEqual(["Case study header selected"]);
+  });
+
+  it("reads the width and the scroll of its own document, not the host page's", () => {
+    // The host is 1280 wide and scrolled 500px. The canvas is another document (an iframe's, which happy-dom does not load), at the top.
+    stub({ from: 0, to: 12 }, 1280);
+    Object.defineProperty(window, "scrollY", { configurable: true, value: 500 });
+    const canvas = document.implementation.createHTMLDocument("canvas");
+    Object.defineProperty(canvas, "defaultView", { configurable: true, value: Object.create(window, { scrollY: { value: 0 } }) });
+    const spies = { onSelect: noop, onResize: noop, onMove: noop, onDragStart: noop, onDrag: noop, onDragEnd: noop };
+    const draw = (width: number) => {
+      Object.defineProperty(canvas.documentElement, "clientWidth", { configurable: true, value: width });
+      const host = canvas.body.appendChild(canvas.createElement("div"));
+      const root = createRoot(host);
+      act(() => root.render(createElement("article", null, withKids(BlockFrame, { ...spies, selected: true, label: "Image" }, createElement("figure", { className: "block-stand-in" })))));
+      const out = { points: host.querySelectorAll(".editor-point").length, handle: host.querySelectorAll(".editor-handle").length, flush: host.querySelector<HTMLElement>('[data-corner="tl"]')?.dataset.flush };
+      act(() => root.unmount());
+      host.remove();
+      return out;
+    };
+    expect(draw(375)).toEqual({ points: 0, handle: 0, flush: undefined });
+    // A 1280 canvas draws both, and its own scroll (0) is what tucks the top points in, not the host's 500.
+    expect(draw(1280)).toEqual({ points: 4, handle: 1, flush: "true" });
+    Reflect.deleteProperty(window, "scrollY");
+  });
+
   it("draws no points and no handle under 768px, and says nothing", () => {
     const { box: root, say } = mount({ from: 0, to: 12 }, 375);
     expect(root.querySelector(".editor-frame")).not.toBeNull();
@@ -1540,8 +1682,66 @@ describe("block frame in a DOM", () => {
   });
 });
 
+// Editor polish 2 (docs/specs/editor-polish-2.md).
+describe("editor polish 2", () => {
+  const plain = kitCss.replace(/\/\*[\s\S]*?\*\//g, "");
+  const rule = (selector: string) => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return plain.match(new RegExp(`(?:^|[}\\n])\\s*${escaped}\\s*{([^}]*)}`))?.[1] ?? "";
+  };
+
+  describe("blockLabel", () => {
+    const long = (length: number) => "a".repeat(length);
+    it("names a block with alt text by its alt, whatever its place", () => {
+      expect(blockLabel("Image", { alt: "A dashboard", index: 2, total: 3 })).toBe("Image: A dashboard");
+      expect(blockLabel("Image", { alt: "A dashboard", index: 1, total: 1 })).toBe("Image: A dashboard");
+    });
+    it("cuts an alt of 61 characters or more to 60 with an ellipsis, and leaves exactly 60 whole", () => {
+      expect(blockLabel("Image", { alt: long(60), index: 1, total: 1 })).toBe(`Image: ${long(60)}`);
+      expect(blockLabel("Image", { alt: long(61), index: 1, total: 1 })).toBe(`Image: ${long(60)}…`);
+      expect(blockLabel("Image", { alt: long(492), index: 1, total: 1 })).toBe(`Image: ${long(60)}…`);
+    });
+    it("counts characters, not code units, so a cut never splits an emoji", () => {
+      expect(blockLabel("Image", { alt: "🙂".repeat(61), index: 1, total: 1 })).toBe(`Image: ${"🙂".repeat(60)}…`);
+    });
+    it("names a block with no alt by its place among its type when there is more than one", () => {
+      expect(blockLabel("Image", { index: 2, total: 3 })).toBe("Image 2 of 3");
+      expect(blockLabel("Gallery", { alt: "", index: 1, total: 2 })).toBe("Gallery 1 of 2");
+      expect(blockLabel("Gallery", { alt: "   ", index: 3, total: 3 })).toBe("Gallery 3 of 3");
+    });
+    it("names the only block of its type by the bare name", () => {
+      expect(blockLabel("Quote", { index: 1, total: 1 })).toBe("Quote");
+      expect(blockLabel("Quote", { alt: undefined, index: 1, total: 1 })).toBe("Quote");
+    });
+  });
+
+  it("fills a carried block with the ground token and lifts it on the one shadow, with the grabbing cursor and no transition", () => {
+    // Painted on the block's own box inside the wrapper, which spans the whole row.
+    const carried = rule(".editor-block[data-carried] > .editor-pick + *");
+    expect(carried).toMatch(/background-color: var\(--ground\);/);
+    expect(carried).toMatch(/box-shadow: var\(--editor-shadow\);/);
+    expect(rule(".editor-block[data-carried],\n.editor-block[data-carried] .editor-handle")).toMatch(/cursor: grabbing;/);
+    expect(carried).not.toMatch(/transition|animation/);
+  });
+
+  it("keeps a left point's column over the handle only where its hit area stands outside the block", () => {
+    // A top point's patch ends at the block's top edge (its box reaches 16px into the block), a bottom point's begins at the bottom one.
+    expect(rule('.editor-point[data-corner^="t"]::before')).toMatch(/bottom: 16px;/);
+    expect(rule('.editor-point[data-corner^="b"]::before')).toMatch(/top: 16px;/);
+    // A flush top point sits inside the block, so it keeps the whole column.
+    expect(rule(".editor-point[data-flush]::before")).toMatch(/bottom: 0;/);
+  });
+});
+
 describe("direction", () => {
   const direction = read("docs/direction.md");
+
+  it("names the carried block in its shadow lines and its palette lines", () => {
+    const palette = direction.match(/^## Palette\n([\s\S]*?)\n## /m)![1];
+    expect(palette).toMatch(/a carried block's fill behind it/);
+    expect(palette).toMatch(/and under a block carried by its handle, at 18 and 28 percent/);
+    for (const line of direction.match(/^.*(The one exception is the editor's|the one shadow on the site).*$/gm)!) expect(line).toMatch(/block carried by its handle/);
+  });
 
   it("has an Editor chrome section, and the palette places the bar, its outline and the frame", () => {
     expect(direction).toMatch(/^## Editor chrome$/m);

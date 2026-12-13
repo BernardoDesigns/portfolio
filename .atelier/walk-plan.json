@@ -1,8 +1,7 @@
 {
-  "slug": "pointer-menu",
-  "baseUrl": "http://fixture.test",
-  "fixturesDir": "storybook-static",
-  "start": "/",
-  "task": "Make the case study title bold, then publish the page.",
-  "doneWhen": { "all": ["Live"] }
+  "slug": "editor-polish-2",
+  "baseUrl": "http://localhost:6006",
+  "start": "/iframe.html?id=editor-whole-page-in-edit-mode--whole-page&viewMode=story",
+  "task": "Move the divider down one place.",
+  "doneWhen": { "all": ["Unpublished changes"] }
 }

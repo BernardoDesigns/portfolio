@@ -30,7 +30,7 @@ async function toPage(page: Page) {
 }
 /** The image's popover, from image mode's Caption. */
 async function openImage(page: Page) {
-  await canvas(page).getByRole("button", { name: "Image", exact: true }).focus();
+  await canvas(page).getByRole("button", { name: /^Image(: .+)?$/ }).focus();
   await page.keyboard.press("Enter");
   await expect(bar(page)).toHaveAttribute("aria-label", "Image tools");
   await bar(page).getByRole("button", { name: "Caption" }).click();
