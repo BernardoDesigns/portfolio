@@ -1,5 +1,5 @@
 {
-  "baseUrl": "http://localhost:6006",
+  "baseUrl": "http://localhost:6007",
   "slug": "hidden-row-50",
   "targets": [
     { "state": "default", "url": "/iframe.html?id=editor-indexeditlist--default&viewMode=story", "scale": 2 },

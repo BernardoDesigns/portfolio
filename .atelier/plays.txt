@@ -1,4 +1,4 @@
-Story play functions, run through the render harness against Storybook at http://localhost:6006.
+Story play functions, run through the render harness against Storybook at http://localhost:6007, started by Bernardo from this worktree (the first run hit 6006, which serves his own checkout at 62 percent, and was replaced).
 
 Command: node ~/.claude/atelier/render/cli.mjs --plan .atelier/render-plan.json --motion-tokens atelier.motion.json --spec docs/specs/hidden-row-50.md
 Result: Rendered 120 shots for hidden-row-50, ok:120 error:0. A play that throws marks its shots error, so none threw.
