@@ -347,6 +347,44 @@ main > ol > li > a > span:not([class])::before {
   }
 }
 
+/* Opening a case study (a navigation that carries the type case-open): the clicked row's box grows into the headline's
+   over one pour while its two snapshots, the Ink fill and the headline on the ground, crossfade on the same time and
+   curve, so the fill drains to the ground. Then the eyebrow, summary, cover and metrics pour in a pour later. Every
+   other navigation, and browser back and forward, runs none of it. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(.case-morph),
+::view-transition-image-pair(.case-morph),
+::view-transition-old(.case-morph),
+::view-transition-new(.case-morph) {
+  animation-duration: var(--duration-pour);
+  animation-timing-function: var(--ease-pour);
+}
+
+::view-transition-new(.case-pour) {
+  animation: case-pour var(--duration-pour) var(--ease-pour) var(--duration-pour) backwards;
+}
+
+@keyframes case-pour {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(.case-morph),
+  ::view-transition-image-pair(.case-morph),
+  ::view-transition-old(.case-morph),
+  ::view-transition-new(.case-morph),
+  ::view-transition-new(.case-pour) {
+    animation-duration: 0s;
+    animation-delay: 0s;
+  }
+}
+
 /* Grain: one fixed viewport layer, above the ground and below all type and
    images. The tile only masks a layer filled from the foreground token. */
 .grain {

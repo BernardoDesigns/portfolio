@@ -88,8 +88,9 @@ describe("index row", () => {
     expect(css).toMatch(/\.index-list > li,\s*\.index-list \.index-row\s*{[^}]*grid-template-columns: subgrid;/);
   });
 
-  it("is a plain link: no View Transition and no lift", () => {
-    expect(sources.filter((f) => /view-transition|startViewTransition|viewTransition/i.test(read(f)))).toEqual([]);
+  it("is a plain link that opens a case study through one shared transition name, and nothing else uses a View Transition", () => {
+    const users = sources.filter((f) => /view-transition|startViewTransition|viewTransition/i.test(read(f)) && !f.endsWith(".css"));
+    expect(users.sort()).toEqual(["components/IndexRow.tsx", "components/blocks/CaseStudyHeader.tsx"].sort());
   });
 });
 
@@ -192,10 +193,11 @@ describe("carry-overs", () => {
     );
     expect(declared.length).toBeGreaterThan(0);
     const loose = declared.filter((d) => {
-      const value = d.split(": ").slice(1).join(": ").replace(/var\(--(duration|ease)-pour\)/g, "");
+      // A duration or delay of 0s is the reduced-motion reset, not a loose value.
+      const value = d.split(": ").slice(1).join(": ").replace(/var\(--(duration|ease)-pour\)/g, "").replace(/^0s$/, "");
       return /\d+m?s\b|cubic-bezier|\bease\b|ease-|\blinear\b|\bsteps\(/.test(value);
     });
     expect(loose).toEqual([]);
-    expect(sources.filter((f) => /@keyframes|\b(?:duration|delay|ease)-\d|\bduration-\[|\bease-\[|animate-/.test(read(f)))).toEqual([]);
+    expect(sources.filter((f) => /@keyframes(?! case-pour\b)|\b(?:duration|delay|ease)-\d|\bduration-\[|\bease-\[|animate-/.test(read(f)))).toEqual([]);
   });
 });
