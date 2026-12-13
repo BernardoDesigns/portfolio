@@ -2255,12 +2255,6 @@ main > ol > li > a > span:not([class])::before {
   transition: transform var(--duration-pour) var(--ease-pour);
 }
 
-/* A carried row is at the pointer at once. A row stepping to its new place after a reorder has made room already. */
-.index-edit-row[data-carried],
-.index-edit-row[data-instant] {
-  transition: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .index-edit-row {
     transition: none;
@@ -2291,6 +2285,7 @@ main > ol > li > a > span:not([class])::before {
   background-color: var(--ground);
   box-shadow: var(--editor-shadow);
   cursor: grabbing;
+  transition: none;
 }
 
 .index-edit-btn {

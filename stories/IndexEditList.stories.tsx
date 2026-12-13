@@ -152,23 +152,35 @@ export const MakeRoomThenCancel: Story = {
   },
 };
 
-// Let go over the top row: one move, the rows that made room stay where they are (no second slide), the held row glides in.
+// Let go over the top row while the rows are still sliding aside: one move, and no row jumps. Each row that made room is
+// on screen where it was a moment before, and finishes its slide from there. The held row glides in.
 export const ReleaseIntoSlot: Story = {
   args: { rows: entries },
   play: async ({ canvas, canvasElement, args }) => {
     const grip = canvas.getByRole("button", { name: `Move ${entries[3].title}` });
     const y = await hold(grip, () => rowsOf(canvasElement)[0].getBoundingClientRect().top + 2);
     await waitFor(() => expect(slides(canvasElement)[0]).not.toBe(""));
+    const before = rowsOf(canvasElement);
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const sliding = (row: HTMLElement) => row.getAnimations().filter((a) => a instanceof CSSTransition && a.transitionProperty === "transform");
+    // Still partway through the slide: it has not reached its slot.
+    if (!reduced) await expect(sliding(before[0])).toHaveLength(1);
+    const tops = before.map((row) => row.getBoundingClientRect().top);
     fireEvent.pointerUp(grip, { pointerId: 1, clientY: y });
     await expect(args.onMove).toHaveBeenCalledTimes(1);
     await expect(args.onMove).toHaveBeenCalledWith(3, 0);
     const rows = rowsOf(canvasElement);
     await expect(rows[0]).toHaveTextContent(entries[3].title);
-    await expect(slides(canvasElement).slice(1)).toEqual(Array(7).fill(""));
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const sliding = (row: HTMLElement) => row.getAnimations().filter((a) => a instanceof CSSTransition && a.transitionProperty === "transform");
+    // Right after the reorder no row that made room has moved on screen, and the rows below the slot never did.
+    if (!reduced)
+      before.forEach((row, i) => {
+        if (i !== 3) expect(Math.abs(row.getBoundingClientRect().top - tops[i])).toBeLessThanOrEqual(1);
+      });
+    if (reduced) return;
+    // The held row glides in; every row finishes its own slide to nothing.
     await waitFor(() => expect(sliding(rows[0])).toHaveLength(1));
-    for (const row of rows.slice(1)) await expect(sliding(row)).toHaveLength(0);
+    await waitFor(() => expect(rows.flatMap(sliding)).toHaveLength(0), { timeout: 2000 });
+    await expect(slides(canvasElement)).toEqual(Array(8).fill(""));
   },
 };
 

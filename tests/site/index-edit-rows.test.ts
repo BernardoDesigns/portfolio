@@ -196,12 +196,11 @@ describe("the look", () => {
     expect(carried).toContain("background-color: var(--ground)");
     expect(carried).toContain("box-shadow: var(--editor-shadow)");
     expect(carried).toContain("cursor: grabbing");
-    expect(carried).not.toContain("transition");
+    expect(carried).toContain("transition: none;");
   });
 
-  it("slides a row by transform over the pour, steps under reduced motion, and never slides a carried row or a reordered one", () => {
+  it("slides a row by transform over the pour, steps under reduced motion, and never slides a carried row", () => {
     expect(rule(".index-edit-row")).toContain("transition: transform var(--duration-pour) var(--ease-pour);");
-    expect(css).toMatch(/\.index-edit-row\[data-carried\],\s*\.index-edit-row\[data-instant\]\s*{\s*transition: none;/);
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) {\s*\.index-edit-row {\s*transition: none;/);
   });
 

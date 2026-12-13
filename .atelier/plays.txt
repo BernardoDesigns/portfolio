@@ -1,10 +1,29 @@
-Story play functions, run through the render harness against Storybook at http://localhost:6007, started by Bernardo from this worktree (the first run hit 6006, which serves his own checkout at 62 percent, and was replaced).
+Revise pass 2: re-run after the FLIP fix, 144 of 144 ok; ReleaseIntoSlot now releases mid-slide. Typecheck and lint are in .atelier/checks.txt.
+Story plays, IndexEditList, run by the render harness against http://localhost:6007 (Storybook started from this worktree, pid 35299, cwd checked).
+A play that throws makes its shot status "error" in the manifest; 144 of 144 shots are "ok" (24 stories x 2 themes x 3 breakpoints).
+Manifest: .atelier/renders/index-row-make-room/manifest.json
 
-Command: node ~/.claude/atelier/render/cli.mjs --plan .atelier/render-plan.json --motion-tokens atelier.motion.json --spec docs/specs/hidden-row-50.md
-Result: Rendered 120 shots for hidden-row-50, ok:120 error:0. A play that throws marks its shots error, so none threw.
-Widths: 375 (sm), 768 (md), 1280 (lg), light and dark. 20 stories, 6 shots each.
-
-Plays that ran (Editor/IndexEditList): default, hidden-row (eye named "Show ...", aria-pressed true, row at opacity 0.5, title still a link), hover, focus, row-carried,
-  drag-by-grip, cancelled-drag, keyboard-move, hide-then-move-to-top, new-row-closed, new-row-open, new-row-empty-title, new-row-escape, new-row-pending, new-row-error,
-  new-row-created, one-study, no-studies, many-rows, longest-string. All passed.
-The play-* targets that end where another state starts (play-cancelled-drag, play-new-row-escape) are reported by the harness as pixel-identical to focus and new-row-open, which is expected.
+pass editor-indexeditlist--default
+pass editor-indexeditlist--row-carried
+pass editor-indexeditlist--rows-making-room (new: 4th row held over the top row, rows 1 to 3 slid one slot down, rest still, transform over 0.32s on cubic-bezier(0.7, 0, 0.2, 1), held row 0s)
+pass editor-indexeditlist--make-room-then-cancel (new: rows between moved, rest not, Esc and pointercancel slide all back, onMove not called, grip keeps focus)
+pass editor-indexeditlist--release-into-slot (new: onMove(3, 0) once, rows that made room hold no slide after the reorder, one transform transition on the held row only)
+pass editor-indexeditlist--reduced-motion (new: the prefers-reduced-motion rule sets transition none on .index-edit-row)
+pass editor-indexeditlist--hidden-row (adds the visually hidden "Hidden" after the study)
+pass editor-indexeditlist--new-row-open (adds the visible label "Case study title" above the field, which names it)
+pass editor-indexeditlist--many-rows
+pass editor-indexeditlist--longest-string
+pass editor-indexeditlist--drag-by-grip
+pass editor-indexeditlist--cancelled-drag
+pass editor-indexeditlist--keyboard-move
+pass editor-indexeditlist--hide-then-move-to-top
+pass editor-indexeditlist--hover
+pass editor-indexeditlist--focus
+pass editor-indexeditlist--new-row-closed
+pass editor-indexeditlist--new-row-empty-title
+pass editor-indexeditlist--new-row-escape
+pass editor-indexeditlist--new-row-pending
+pass editor-indexeditlist--new-row-error
+pass editor-indexeditlist--new-row-created
+pass editor-indexeditlist--one-study
+pass editor-indexeditlist--no-studies
