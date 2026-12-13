@@ -276,11 +276,6 @@ describe("video, before and after and the /work separator", () => {
     expect(rule(".ba-box input:active")).toMatch(/cursor: grabbing;/);
   });
 
-  it("puts a slash and one space before the /work year by CSS only, with empty alternative text", () => {
-    expect(css).toMatch(/main > ol > li > a > span:not\(\[class\]\)::before {\s*content: "\/ " \/ "";\s*}/);
-    expect(read("app/(site)/work/page.tsx")).toContain("{props.title} <span>{props.year}</span>");
-  });
-
   it("adds the loop and divider lines and the three palette places to the direction", () => {
     const direction = read("docs/direction.md");
     expect(direction).toContain("A loop video plays only while at least half of it is in view and after the visitor's first scroll, pointer or key input");

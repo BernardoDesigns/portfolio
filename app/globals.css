@@ -268,13 +268,6 @@ html {
   }
 }
 
-/* The /work list's bare year span (the page's markup is cms's, and no other page has a classless span in a list
-   link): a slash and one space before the year, with empty alternative text so a screen reader skips it. The
-   space before the span is already in the markup. */
-main > ol > li > a > span:not([class])::before {
-  content: "/ " / "";
-}
-
 /* Button and icon link: hover trades the two colors with no transition. */
 .btn,
 .icon-link {
