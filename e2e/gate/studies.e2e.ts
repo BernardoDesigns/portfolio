@@ -16,8 +16,10 @@ const layer = (page: Page) => page.locator(".editor-layer");
 const menu = (page: Page) => page.getByRole("menu", { name: "Page menu" });
 const heading = (page: Page) => page.frameLocator("iframe").locator("header h1");
 const editorReady = (page: Page) => expect(page.frameLocator("iframe").locator("body")).not.toBeEmpty({ timeout: 10_000 });
-const row = (page: Page, slug: string) =>
-  page.getByRole("list", { name: "Case studies" }).getByRole("listitem").filter({ has: page.locator("code").getByText(slug, { exact: true }) });
+const rows = (page: Page) => page.getByRole("region", { name: "Case studies" }).locator("li[data-row]");
+const row = (page: Page, slug: string) => rows(page).filter({ has: page.locator(`a[href="/edit/work/${slug}"]`) });
+const saved = (page: Page) => page.getByRole("region", { name: "Case studies" }).locator("[data-index-saved]");
+const place = (page: Page, slug: string) => rows(page).evaluateAll((all, href) => all.findIndex((li) => li.querySelector(`a[href="${href}"]`)), `/edit/work/${slug}`);
 const page_ = async (page: Page) => (await pageTools(page)).getByRole("button", { name: "Page" });
 const text = (page: Page) => page.frameLocator("iframe").locator(".ProseMirror[contenteditable=true]").last();
 
@@ -58,8 +60,9 @@ test("a study's whole life: new → the page menu → duplicate → move between
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
 
   // New: a title makes a hidden draft and opens it.
-  await page.getByLabel("Title").fill(TITLE);
-  await page.getByRole("button", { name: "New case study" }).click();
+  await page.getByRole("button", { name: "+ New case study" }).click();
+  await page.getByLabel("Case study title").fill(TITLE);
+  await page.keyboard.press("Enter");
   await expect(page).toHaveURL(`/edit/work/${SLUG}`, { timeout: 10_000 });
   await expect(heading(page)).toHaveText(TITLE);
 
@@ -100,8 +103,35 @@ test("a study's whole life: new → the page menu → duplicate → move between
   await (await page_(page)).click();
   await menu(page).getByRole("menuitem", { name: "All case studies" }).click();
   await expect(page).toHaveURL("/edit");
-  await expect(row(page, COPY)).toContainText(`Copy of ${TITLE} ${COPY} · Hidden · Draft`);
-  await expect(row(page, SLUG)).toContainText(`${TITLE} ${SLUG} · Hidden · Draft`);
+  await expect(row(page, COPY)).toContainText(`Copy of ${TITLE}`);
+  await expect(row(page, COPY)).toHaveAttribute("data-hidden", "true");
+  await expect(row(page, SLUG)).toHaveAttribute("data-hidden", "true");
+
+  // The index in edit mode. The eye shows the study, saved straight away: a reload still says so. Then hides it again.
+  await row(page, SLUG).getByRole("button", { name: `Show ${TITLE}` }).click();
+  await expect(saved(page)).toHaveText("Saved.");
+  await page.reload();
+  await expect(row(page, SLUG)).not.toHaveAttribute("data-hidden");
+  await row(page, SLUG).getByRole("button", { name: `Hide ${TITLE}` }).click();
+  await expect(saved(page)).toHaveText("Saved.");
+
+  // Up on the grip moves the study one place, and the order is kept: a reload lists it there.
+  const from = await place(page, SLUG);
+  expect(from).toBeGreaterThan(0);
+  await row(page, SLUG).getByRole("button", { name: `Move ${TITLE}` }).focus();
+  await page.keyboard.press("ArrowUp");
+  await expect.poll(() => place(page, SLUG)).toBe(from - 1);
+  await expect(saved(page)).not.toHaveText("Saving");
+  await expect(saved(page)).toHaveText(/^(Saved|Live)/);
+  await page.reload();
+  await expect(row(page, SLUG)).toHaveAttribute("data-hidden", "true");
+  expect(await place(page, SLUG)).toBe(from - 1);
+
+  // An empty title makes nothing.
+  await page.getByRole("button", { name: "+ New case study" }).click();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Give it a title")).toBeVisible();
+  await page.keyboard.press("Escape");
   await openFromList(page, SLUG);
 
   // Exit from a hidden study goes home, never to its 404.

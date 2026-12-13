@@ -52,9 +52,9 @@ describe("kit rules", () => {
     for (const value of colors) expect(value.replace(/color-mix\(in srgb, /, "(").replace(/var\(--(fg|ground|rule-\w+)\)/g, "")).not.toMatch(/#|rgb|hsl|[a-z]{4,}\(/);
     const rules = kitCss.replace(/^[\s\S]*?\*\//, "").replace(/\/\*[\s\S]*?\*\//g, "");
     expect(rules).not.toMatch(/blur|glow|gradient/i);
-    // The one shadow is the token, set on .editor-surface (the bar and the layers that hang from it) and on a carried block.
+    // The one shadow is the token, set on .editor-surface (the bar and the layers that hang from it), on a carried block and on a carried index row.
     const shadows = [...rules.matchAll(/([^{}]*){[^}]*shadow[^}]*}/gi)];
-    expect(shadows.map((m) => m[1].trim())).toEqual([".editor-surface", ".editor-block[data-carried] > .editor-pick + *", ".pointer-dot"]);
+    expect(shadows.map((m) => m[1].trim())).toEqual([".editor-surface", ".editor-block[data-carried] > .editor-pick + *", ".index-edit-row[data-carried]", ".pointer-dot"]);
     expect(rules).toMatch(/\.editor-surface\s*{[^}]*box-shadow: var\(--editor-shadow\);/);
   });
 
@@ -1765,8 +1765,11 @@ describe("direction", () => {
   it("names the carried block in its shadow lines and its palette lines", () => {
     const palette = direction.match(/^## Palette\n([\s\S]*?)\n## /m)![1];
     expect(palette).toMatch(/a carried block's fill behind it/);
-    expect(palette).toMatch(/and under a block carried by its handle, at 18 and 28 percent/);
-    for (const line of direction.match(/^.*(The one exception is the editor's|the one shadow on the site).*$/gm)!) expect(line).toMatch(/block carried by its handle/);
+    expect(palette).toMatch(/and under a block carried by its handle and under an index row carried by its grip, at 18 and 28 percent/);
+    for (const line of direction.match(/^.*(The one exception is the editor's|the one shadow on the site).*$/gm)!) {
+      expect(line).toMatch(/block carried by its handle/);
+      expect(line).toMatch(/index row carried by its grip/);
+    }
   });
 
   it("has an Editor chrome section, and the palette places the bar, its outline and the frame", () => {
@@ -1874,7 +1877,8 @@ describe("editor look, stylesheet", () => {
     expect(plain.match(/--editor-radius-bar:\s*999px;/g)).toHaveLength(1);
     const readers = [...plain.matchAll(/([^{}]+){[^{}]*var\(--editor-radius/g)].map((m) => m[1].trim());
     expect(readers.length).toBeGreaterThan(10);
-    for (const selector of readers) for (const part of selector.split(",")) expect(part).toMatch(/\.editor-/);
+    // The index rows in edit mode are editor rules too: their classes are .index-edit-* and .index-new-*.
+    for (const selector of readers) for (const part of selector.split(",")) expect(part).toMatch(/\.(editor|index-edit|index-new)-/);
   });
 
   it("gives each editor surface the 2px corner, and keeps the block frame and its points square", () => {

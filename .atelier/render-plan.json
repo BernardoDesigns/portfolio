@@ -1,14 +1,26 @@
 {
   "baseUrl": "http://localhost:6006",
-  "slug": "drag-beside-kit",
+  "slug": "index-edit-rows",
   "targets": [
-    { "state": "default", "url": "/iframe.html?id=editor-canvas-grid--default&viewMode=story" },
-    { "state": "focus", "url": "/iframe.html?id=editor-canvas-grid--focus&viewMode=story", "scale": 2 },
-    { "state": "strip-beside-a-block", "url": "/iframe.html?id=editor-canvas-grid--strip-beside-block&viewMode=story", "scale": 2 },
-    { "state": "strip-in-its-own-row", "url": "/iframe.html?id=editor-canvas-grid--strip-in-its-own-row&viewMode=story" },
-    { "state": "pair-after-the-drop-with-one-selected", "url": "/iframe.html?id=editor-canvas-grid--pair-with-one-selected&viewMode=story", "scale": 2 },
-    { "state": "drag-at-the-page-floor", "url": "/iframe.html?id=editor-canvas-grid--drag-at-the-page-floor&viewMode=story" },
-    { "state": "hover-in-a-pair", "url": "/iframe.html?id=editor-canvas-grid--hover-in-a-pair&viewMode=story", "scale": 2 },
-    { "state": "longest-string", "url": "/iframe.html?id=editor-canvas-grid--longest-strip-label&viewMode=story", "scale": 2 }
+    { "state": "default", "url": "/iframe.html?id=editor-indexeditlist--default&viewMode=story", "scale": 2 },
+    { "state": "hover", "url": "/iframe.html?id=editor-indexeditlist--hover&viewMode=story", "scale": 2 },
+    { "state": "focus", "url": "/iframe.html?id=editor-indexeditlist--focus&viewMode=story", "scale": 2 },
+    { "state": "hidden-row", "url": "/iframe.html?id=editor-indexeditlist--hidden-row&viewMode=story", "scale": 2 },
+    { "state": "row-carried", "url": "/iframe.html?id=editor-indexeditlist--row-carried&viewMode=story", "scale": 2 },
+    { "state": "new-row-closed", "url": "/iframe.html?id=editor-indexeditlist--new-row-closed&viewMode=story", "scale": 2 },
+    { "state": "new-row-open", "url": "/iframe.html?id=editor-indexeditlist--new-row-open&viewMode=story", "scale": 2 },
+    { "state": "new-row-empty-title-message", "url": "/iframe.html?id=editor-indexeditlist--new-row-empty-title&viewMode=story", "scale": 2 },
+    { "state": "new-row-pending", "url": "/iframe.html?id=editor-indexeditlist--new-row-pending&viewMode=story", "scale": 2 },
+    { "state": "new-row-error", "url": "/iframe.html?id=editor-indexeditlist--new-row-error&viewMode=story", "scale": 2 },
+    { "state": "one-study-only", "url": "/iframe.html?id=editor-indexeditlist--one-study&viewMode=story" },
+    { "state": "no-studies", "url": "/iframe.html?id=editor-indexeditlist--no-studies&viewMode=story" },
+    { "state": "many-rows", "url": "/iframe.html?id=editor-indexeditlist--many-rows&viewMode=story" },
+    { "state": "longest-string", "url": "/iframe.html?id=editor-indexeditlist--longest-string&viewMode=story", "scale": 2 },
+    { "state": "play-drag-by-grip", "url": "/iframe.html?id=editor-indexeditlist--drag-by-grip&viewMode=story" },
+    { "state": "play-cancelled-drag", "url": "/iframe.html?id=editor-indexeditlist--cancelled-drag&viewMode=story" },
+    { "state": "play-keyboard-move", "url": "/iframe.html?id=editor-indexeditlist--keyboard-move&viewMode=story" },
+    { "state": "play-hide-then-move-to-top", "url": "/iframe.html?id=editor-indexeditlist--hide-then-move-to-top&viewMode=story" },
+    { "state": "play-new-row-escape", "url": "/iframe.html?id=editor-indexeditlist--new-row-escape&viewMode=story" },
+    { "state": "play-new-row-created", "url": "/iframe.html?id=editor-indexeditlist--new-row-created&viewMode=story" }
   ]
 }

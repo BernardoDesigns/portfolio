@@ -44,8 +44,9 @@ test("image link: a bad address is refused in words and never stored; a good one
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
-  await page.getByLabel("Title").fill(TITLE);
-  await page.getByRole("button", { name: "New case study" }).click();
+  await page.getByRole("button", { name: "+ New case study" }).click();
+  await page.getByLabel("Case study title").fill(TITLE);
+  await page.keyboard.press("Enter");
   await expect(page).toHaveURL(`/edit/work/${SLUG}`, { timeout: 10_000 });
   await canvas(page).getByRole("button", { name: "Add block" }).last().click({ timeout: 20_000 });
   await canvas(page).getByRole("dialog", { name: "Add block" }).getByRole("option", { name: "Image", exact: true }).click();

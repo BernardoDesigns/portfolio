@@ -1,0 +1,192 @@
+// @vitest-environment happy-dom
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { act, createElement, type ComponentProps } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { IndexEditList } from "../../components/editor/IndexEditList";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+const css = readFileSync(path.resolve(__dirname, "../../app/globals.css"), "utf8");
+const direction = readFileSync(path.resolve(__dirname, "../../docs/direction.md"), "utf8");
+
+const rows = ["Atlas", "Field notes", "Clinic"].map((title, i) => ({ id: `s${i}`, title, year: 2024, href: `/work/${i}` }));
+let host: HTMLElement;
+let root: Root;
+
+afterEach(() => {
+  act(() => root.unmount());
+  host.remove();
+});
+
+function mount(props: Partial<ComponentProps<typeof IndexEditList>> = {}) {
+  const fns = { onMove: vi.fn(), onHide: vi.fn(), onCreate: vi.fn() };
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+  const draw = (next: Partial<ComponentProps<typeof IndexEditList>> = {}) =>
+    act(() => root.render(createElement(IndexEditList, { rows, ...fns, ...props, ...next })));
+  draw();
+  return { ...fns, draw };
+}
+
+const button = (name: string) => [...host.querySelectorAll("button")].find((b) => b.getAttribute("aria-label") === name || b.textContent === name)!;
+const key = (el: Element, k: string) => act(() => void el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true })));
+const status = () => host.querySelector("p.sr-only[role=status]")!;
+const field = () => host.querySelector<HTMLInputElement>("input")!;
+const type = (value: string) =>
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field(), value);
+    field().dispatchEvent(new Event("input", { bubbles: true }));
+  });
+
+describe("a row", () => {
+  it("numbers the studies by place and links each title", () => {
+    mount();
+    expect([...host.querySelectorAll(".index-num")].map((n) => n.textContent)).toEqual(["01", "02", "03"]);
+    expect(host.querySelectorAll("a")[1].getAttribute("href")).toBe("/work/1");
+  });
+
+  it("hides and shows with the eye: once per press, named for what a press does", () => {
+    const { onHide, draw } = mount();
+    act(() => button("Hide Field notes").click());
+    expect(onHide).toHaveBeenCalledTimes(1);
+    expect(onHide).toHaveBeenCalledWith("s1", true);
+    draw({ rows: rows.map((row) => (row.id === "s1" ? { ...row, hidden: true } : row)) });
+    expect(button("Show Field notes").getAttribute("aria-pressed")).toBe("true");
+    expect(host.querySelector("li[data-hidden]")?.textContent).toContain("Field notes");
+  });
+
+  it("moves one place per Up or Down and says it, and reports nothing at the ends", () => {
+    const { onMove } = mount();
+    key(button("Move Field notes"), "ArrowUp");
+    expect(onMove).toHaveBeenLastCalledWith(1, 0);
+    expect(status().textContent).toBe("Moved to 1 of 3");
+    key(button("Move Atlas"), "ArrowUp");
+    key(button("Move Clinic"), "ArrowDown");
+    expect(onMove).toHaveBeenCalledTimes(1);
+  });
+
+  it("clears its status once it has been heard", () => {
+    vi.useFakeTimers();
+    mount();
+    key(button("Move Field notes"), "ArrowDown");
+    expect(status().textContent).toBe("Moved to 3 of 3");
+    act(() => void vi.advanceTimersByTime(1000));
+    expect(status().textContent).toBe("");
+    vi.useRealTimers();
+  });
+
+  it("with one study reports nothing on Up and Down", () => {
+    const { onMove } = mount({ rows: rows.slice(0, 1) });
+    key(button("Move Atlas"), "ArrowUp");
+    key(button("Move Atlas"), "ArrowDown");
+    expect(onMove).not.toHaveBeenCalled();
+  });
+});
+
+describe("the new row", () => {
+  const open = () => act(() => button("+ New case study").click());
+
+  it("shows alone with no studies, closed, until pressed", () => {
+    mount({ rows: [] });
+    expect(host.querySelectorAll("li[data-row]")).toHaveLength(0);
+    expect(host.querySelector("input")).toBeNull();
+    open();
+    expect(document.activeElement).toBe(field());
+  });
+
+  it("creates once with the trimmed title, and says a blank one", () => {
+    const { onCreate } = mount();
+    open();
+    type("   ");
+    key(field(), "Enter");
+    expect(onCreate).not.toHaveBeenCalled();
+    expect(host.querySelector(".index-new-message")?.textContent).toBe("Give it a title");
+    type("  New study ");
+    expect(host.querySelector(".index-new-message")?.textContent).toBe("");
+    key(field(), "Enter");
+    expect(onCreate).toHaveBeenCalledTimes(1);
+    expect(onCreate).toHaveBeenCalledWith("New study");
+  });
+
+  it("waits while pending: read-only, a second Enter does nothing, and it says Creating", () => {
+    const { onCreate, draw } = mount();
+    open();
+    type("New study");
+    key(field(), "Enter");
+    draw({ pending: true });
+    expect(field().readOnly).toBe(true);
+    expect(host.querySelector(".index-new-message")?.textContent).toBe("Creating New study");
+    key(field(), "Enter");
+    key(field(), "Escape");
+    expect(onCreate).toHaveBeenCalledTimes(1);
+    expect(host.querySelector("input")).not.toBeNull();
+  });
+
+  it("keeps the title and says the error, and closes when the wait ends with no error", () => {
+    const { draw } = mount();
+    open();
+    type("New study");
+    draw({ pending: true });
+    draw({ pending: false, error: "Could not create it." });
+    expect(field().value).toBe("New study");
+    expect(field().readOnly).toBe(false);
+    expect(host.querySelector(".index-new-message")?.textContent).toBe("Could not create it.");
+    draw({ pending: true, error: undefined });
+    draw({ pending: false });
+    expect(host.querySelector("input")).toBeNull();
+    expect(document.activeElement).toBe(button("+ New case study"));
+  });
+
+  it("closes on Esc, drops what was typed and gives focus back", () => {
+    mount();
+    open();
+    type("Half");
+    key(field(), "Escape");
+    expect(host.querySelector("input")).toBeNull();
+    expect(document.activeElement).toBe(button("+ New case study"));
+    open();
+    expect(field().value).toBe("");
+  });
+
+  it("points the field at a message that exists (C74)", () => {
+    mount();
+    open();
+    const id = field().getAttribute("aria-describedby")!;
+    expect(host.querySelector(`[id="${id}"]`)).not.toBeNull();
+  });
+});
+
+describe("the look", () => {
+  const rule = (selector: string) => css.match(new RegExp(`${selector.replace(/[.[\]()]/g, "\\$&")}\\s*{([^}]*)}`))?.[1] ?? "";
+
+  it("gives the grip and the eye a 44 by 44px hit area", () => {
+    expect(rule(".index-edit-btn")).toMatch(/min-width: 44px;[\s\S]*min-height: 44px;/);
+  });
+
+  it("holds a hidden row at 62 percent and a carried row on the ground, the one shadow and the grabbing cursor, with no transition", () => {
+    expect(rule(".index-edit-row[data-hidden] .index-row")).toContain("opacity: 0.62");
+    const carried = rule(".index-edit-row[data-carried]");
+    expect(carried).toContain("background-color: var(--ground)");
+    expect(carried).toContain("box-shadow: var(--editor-shadow)");
+    expect(carried).toContain("cursor: grabbing");
+    expect(carried).not.toContain("transition");
+  });
+
+  it("draws the new row dashed in Ink with the editor's 2px corner, in the mono", () => {
+    expect(rule(".index-new-btn")).toContain("border: var(--rule-divider) dashed var(--fg)");
+    expect(rule(".index-new-btn")).toContain("border-radius: var(--editor-radius)");
+    expect(rule(".index-edit-list > .index-new")).toContain("font-family: var(--font-mono)");
+  });
+
+  it("draws the new row's title field in Ink", () => {
+    expect(rule(".index-new .editor-input")).toContain("border-color: var(--fg)");
+  });
+
+  it("is named in the direction", () => {
+    for (const phrase of ["index row's type at 62 percent opacity", "dashed 1px outline of the new case study row", "1px outline of its title field", "index row carried by its grip"])
+      expect(direction).toContain(phrase);
+  });
+});

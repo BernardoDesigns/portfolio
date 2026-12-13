@@ -254,7 +254,7 @@ describe("grain", () => {
     const boxes = css
       .replace(/[^{}]*::selection\s*{[^}]*}/g, "")
       .replace(/\.(?:video-box \.btn|ba-grip)\s*{[^}]*}/g, "")
-      .replace(/[^{}]*\.editor-[^{}]*{[^}]*}/g, "");
+      .replace(/[^{}]*\.(?:editor|index-edit)-[^{}]*{[^}]*}/g, "");
     expect(boxes.match(/background(-color)?:\s*var\(--ground\)/g)).toHaveLength(1);
   });
 

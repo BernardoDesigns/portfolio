@@ -2233,6 +2233,145 @@ main > ol > li > a > span:not([class])::before {
   color: var(--fg);
 }
 
+/* ==== Editor kit: index rows in edit mode ====
+   The public row inside a grip column and an eye column, in the list's own subgrid, so the numbers and titles still share
+   their columns. The same two colors. Nothing here moves: a carried row follows the pointer with no transition. */
+.index-list.index-edit-list {
+  grid-template-columns: 44px auto 1fr 44px;
+  column-gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .index-list.index-edit-list {
+    grid-template-columns: 44px auto 1fr auto 44px;
+  }
+}
+
+/* The slab runs the whole row, grip to eye, so it sits on the row's box and not on the link between them. */
+.index-edit-row {
+  border-top: var(--rule-slab) solid var(--fg);
+}
+
+.index-edit-list .index-row {
+  grid-column: 2 / -2;
+  column-gap: 0.75rem;
+  border-top: 0;
+}
+
+.index-edit-list .index-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A hidden study is the row at 62 percent, the lowest that keeps 4.5:1 in both themes, with its eye closed. The grip and the eye stay whole. */
+.index-edit-row[data-hidden] .index-row {
+  opacity: 0.62;
+}
+
+/* A row held by its grip is carried: the page's ground fills behind it, the editor's one shadow lifts it, and the cursor
+   grabs, at once. */
+.index-edit-row[data-carried] {
+  position: relative;
+  z-index: 1;
+  background-color: var(--ground);
+  box-shadow: var(--editor-shadow);
+  cursor: grabbing;
+}
+
+.index-edit-btn {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--editor-radius);
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.index-edit-btn:hover {
+  background: var(--fg);
+  color: var(--ground);
+}
+
+.index-edit-grip {
+  grid-column: 1;
+  cursor: grab;
+  touch-action: none;
+}
+
+.index-edit-row[data-carried] .index-edit-grip {
+  cursor: grabbing;
+}
+
+/* The six dots are drawn small in their grid; at 28px they read on a row this tall. */
+.index-edit-grip svg {
+  width: 28px;
+  height: 28px;
+}
+
+.index-edit-eye {
+  grid-column: -2 / -1;
+}
+
+/* The new row: a slab above it like every row, a dashed 1px outline in place of the fill, in the mono. */
+.index-edit-list > .index-new {
+  display: block;
+  padding-block: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--type-mono-min);
+}
+
+@media (min-width: 1024px) {
+  .index-edit-list > .index-new {
+    font-size: 14px;
+  }
+}
+
+.index-new-btn {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: var(--rule-divider) dashed var(--fg);
+  border-radius: var(--editor-radius);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.index-new-btn:hover {
+  background: var(--fg);
+  color: var(--ground);
+}
+
+/* The field's outline is the editor's, which is Poured grey for the Ink layers: on the page it is Ink. */
+.index-new .editor-input {
+  border-color: var(--fg);
+}
+
+.index-new-message {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.index-new-message:not(:empty) {
+  margin-top: 0.5rem;
+}
+
+.index-new-message svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
 /* ==== Pointer dot ====
    In edit mode the mouse wears an Ink dot with a pencil in it, 32px, with a 1px Poured grey edge so it reads on the Ink
    header wall, and on the editor's one shadow. Script moves it with the translate property once a frame, so no
@@ -2347,7 +2486,7 @@ main > ol > li > a > span:not([class])::before {
 @media (hover: hover) and (pointer: fine) {
   [data-edit-canvas],
   [data-edit-canvas] :not(
-    .editor-surface, .editor-surface *, .editor-frame, .editor-frame *, .editor-add, .editor-add *,
+    .editor-surface, .editor-surface *, .editor-frame, .editor-frame *, .editor-add, .editor-add *, .index-edit-grip, .index-edit-grip *,
     :is(input, textarea, [contenteditable]:not([contenteditable="false"])):focus,
     :is(input, textarea, [contenteditable]:not([contenteditable="false"])):focus *
   ) {

@@ -1,110 +1,162 @@
 # Assumptions
 
 ## A1
-- Choice: New component `DropStrip` (`components/editor/DropStrip.tsx`), classes `.editor-strip` (root) and, inside it, an `aria-hidden` span for the visible label plus a `p.sr-only[role=status]` for the said label. No new token: it uses `--fg`, `--color-seam`, `--rule-divider`, `--font-mono`.
-- Why: the SPEC asks for a kit element the parent places; no existing component draws a drop strip (manifest checked).
+- Choice: New components `IndexEditList` and `IndexEditRow` (and a private `NewRow`), in one file. The edit row wraps the public `IndexRow` unchanged, between a grip button and an eye button.
+- Why: The SPEC says the edit row wraps `IndexRow` and `components/IndexRow.tsx` is not edited; nothing in the manifest does reorder, hide or create on a list.
 - Kind: invented-component
-- Where: components/editor/DropStrip.tsx, app/globals.css (`.editor-strip`)
+- Where: components/editor/IndexEditList.tsx
 - Verdict:
 
 ## A2
-- Choice: The strip's dashed edge is a `border` (box-sizing border-box), not an `outline` with a negative offset. Same look, and the box is exactly the box the parent passed, so no pixel can fall outside it.
-- Why: SPEC criterion 4 says "outline"; a border in a border-box is the surest way to meet criterion 6 and it keeps the editor-kit outline test's allow-list untouched.
+- Choice: G1 exception, every new class: `.index-edit-list`, `.index-edit-row` (with `[data-row]`, `[data-hidden]`, `[data-carried]`), `.index-edit-btn`, `.index-edit-grip`, `.index-edit-eye`, `.index-new`, `.index-new-btn`, `.index-new-message`. Selectors: `.index-list.index-edit-list`, `.index-edit-list .index-row`, `.index-edit-list .index-title`, `.index-edit-list > .index-new`, `.index-new .editor-input`, `.index-new-message:not(:empty)`, `.index-new-message svg`, `.index-edit-row[data-hidden] .index-row`, `.index-edit-row[data-carried] .index-edit-grip`. Also `.index-edit-grip svg` (the grip's glyph at 28px so the dots read). One edit to the existing pointer-dot cursor rule: `.index-edit-grip` is added to its `:not()` list so the grip keeps its own grab cursor over the edit canvas.
+- Why: No manifest exists yet; the SPEC's G1 exception asks for every new class and selector to be listed here.
 - Kind: unspecified
-- Where: app/globals.css (`.editor-strip`)
+- Where: app/globals.css
 - Verdict:
 
 ## A3
-- Choice: `.case-study [data-puck-dropzone]` gets `position: relative`, so the strip's `top` and `left` are pixels from the drop zone's top left as the SPEC says.
-- Why: the zone was not positioned, so an absolute strip would measure from some ancestor. The zone's children that are positioned (`.editor-block`) are unaffected.
-- Kind: unspecified
-- Where: app/globals.css (`.case-study [data-puck-dropzone]`)
+- Choice: G1 exception, new tokens: none. No new custom property; every value is `--fg`, `--ground`, `--rule-slab`, `--rule-divider`, `--editor-shadow`, `--editor-radius`, `--font-mono`, `--type-mono-min`, `--type-mono-max`. New glyphs `EyeGlyph` and `EyeOffGlyph` in `components/icons.tsx`, drawn like the others (24 grid, 1.5 stroke).
+- Why: Same G1 exception as A2.
+- Kind: invented-component
+- Where: components/icons.tsx
 - Verdict:
 
 ## A4
-- Choice: The strip is `display: none` under 768 and `display: block` from 768 (a `@media (min-width: 768px)` rule), so "none is drawn at 375" holds even if a parent places one.
-- Why: SPEC says no strip is drawn at 375 and gives the kit no other way to know.
+- Choice: "(added)" item, for the owner's ruling: the "no studies" state. The list shows the new row alone, with its slab above and the list's slab below.
+- Why: The SPEC marks it "(added)" and lists it under Open questions.
 - Kind: unspecified
-- Where: app/globals.css (`.editor-strip`)
+- Where: components/editor/IndexEditList.tsx
 - Verdict:
 
 ## A5
-- Choice: Strip label type is JetBrains Mono 12px, 14px from 1024, weight 400, line-height 1.2, 4px 8px padding; the label wraps inside the strip and the strip clips (`overflow: hidden`) so nothing leaves its box.
-- Why: "the chrome mono" in the SPEC; sizes copied from the bar's rule in direction.md. Padding is my own pick. In a 2-column strip at 768 the longest label wraps to two lines.
+- Choice: "(added)" item, for the owner's ruling: `onHide(id, hidden)` and `onMove(from, to)` carry the study's `id` (a new field on `IndexEditEntry`, beside `hidden`) and places counted from 0.
+- Why: The SPEC marks it "(added)". The public `IndexEntry` has no id, so the edit entry adds one rather than guessing from `href`.
 - Kind: unspecified
-- Where: app/globals.css (`.editor-strip`)
+- Where: components/editor/IndexEditList.tsx
 - Verdict:
 
 ## A6
-- Choice: New selector for the pair hover: `[data-edit-canvas] [data-puck-dropzone] > [data-start] > .editor-block[data-edit-hover]` only sets `--hover-inset: calc(var(--rule-divider) * -1)`, reusing the existing variable (as the header wall rule does). "Placed" means the drop zone child carries `data-start`, which the cms sets only when the block has a placement.
-- Why: SPEC criterion 7; the edit-hover attribute lands on `.editor-block` (lib/puck/chrome.tsx), whose parent is the zone child.
+- Choice: "(added)" item, for the owner's ruling: the eye's names are "Hide <title>" and "Show <title>", with `aria-pressed` true when the study is hidden. The grip is named "Move <title>".
+- Why: The SPEC says the name says what a press does and the button carries `aria-pressed`. A name that flips with a pressed state is read by some screen readers as a double signal; the SPEC asked for both.
 - Kind: unspecified
-- Where: app/globals.css
+- Where: components/editor/IndexEditList.tsx
 - Verdict:
 
 ## A7
-- Choice: New selector for the carry: `[data-edit-canvas]:has([data-carried]) [data-edit-hover]:not([data-carried])` sets `--hover-edge: transparent`, rather than `outline: none`.
-- Why: SPEC criterion 8. A variable override keeps every `outline` rule in the stylesheet on the editor-kit test's allow-list. The carried block itself keeps its own hover look (criterion 9: carried look unchanged). In the real cms the pointer is captured by the handle, so the cms already marks nothing while carried; this is the guard.
+- Choice: "(added)" item, for the owner's ruling: the pending wording is "Creating <title>" (the trimmed title), shown in the same live line as the other messages.
+- Why: The SPEC marks it "(added)".
+- Kind: unspecified
+- Where: components/editor/IndexEditList.tsx
+- Verdict:
+
+## A8
+- Choice: "(added)" item, for the owner's ruling: Esc in the new row's field discards a typed title with no warning, and focus returns to "+ New case study".
+- Why: The SPEC marks it "(added)".
+- Kind: unspecified
+- Where: components/editor/IndexEditList.tsx
+- Verdict:
+
+## A9
+- Choice: For the owner's ruling: the dashed new row KEEPS a 6px slab rule above it (the `li` is `.slab`), and the dashed 1px outline is on the button inside it. The list's closing slab stays below. The edit row's own slab runs grip to eye (on the `li`), not on the link, so the rules are one length.
+- Why: `docs/direction.md` says "Never: an index row ... without a slab rule above it", and the SPEC does not say whether the new row counts as an index row. Keeping the slab follows the direction to the letter. The alternative is a dashed row with no slab, one line to change.
+- Kind: unspecified
+- Where: app/globals.css, components/editor/IndexEditList.tsx
+- Verdict:
+
+## A10
+- Choice: Revised in pass 2: a hidden row is at `opacity: 0.62`, as the SPEC's criterion 2 now says. Computed from the two tokens (grain not counted), Ink over Poured grey at 62 percent is about 4.6:1 in light, and the trade is symmetric in dark, so the year and the Anton title both clear 4.5:1. The eye and the grip stay at full strength. (Pass 1 had 0.5, about 2.9:1, which failed.)
+- Why: The SPEC and docs/direction.md name 62 percent as the lowest that keeps 4.5:1 in both themes. The value lives in `.index-edit-row[data-hidden] .index-row`.
 - Kind: unspecified
 - Where: app/globals.css
 - Verdict:
 
-## A8
-- Choice: `onDrag` is typed `(y: number, x: number) => void` and `lib/puck/frames.tsx`'s one-argument callback still typechecks unchanged (tsc is clean). `onShift` is a prop on every frame (fixed ones included, where it never fires since a fixed block has no handle).
-- Why: criteria 1 and 3.
-- Kind: unspecified
-- Where: components/editor/BlockFrame.tsx
-- Verdict:
-
-## A9
-- Choice: When Left or Right is pressed on the handle at the grid's edge (block starts on 1 going left, or ends on 12 going right), the kit still calls `onShift` once but does not arm the columns status line (`stepped`), so nothing is said. In the middle of the grid the line is armed on the press and says the new columns after the parent writes them.
-- Why: criterion 3 says "nothing when the block is already at the edge" while the cms (not the kit) decides the step. Reading the edge from the measured seams is the only way the line stays empty on a first press at the edge.
-- Kind: unspecified
-- Where: components/editor/BlockFrame.tsx (`shift`)
-- Verdict:
-
-## A10
-- Choice: Stories: the strip and hover states live in `stories/CanvasGrid.stories.tsx` (cms-markup stand-in) with new `strip` and `hover` props on its `Canvas`; the stand-in `onShift` moves the start by 1, keeps the span, and does nothing at the edge. Strip boxes are computed from the zone's width (12 columns) and a neighbour's box, never from drop rules. `data-edit-canvas` is set on the story's stage only when `hover` is set, because the pointer-dot cursor rules hide the cursor under it.
-- Why: SPEC says stories show the strip at fixed boxes and none runs the drop rules.
-- Kind: unspecified
-- Where: stories/CanvasGrid.stories.tsx
-- Verdict:
-
 ## A11
-- Choice: Fixture `stripLabels` added to `stories/fixtures.ts`: "Columns 7 to 12", "Columns 4 to 9" and the SPEC's longest, "Columns 10 to 12 of 12". The SPEC names that longest label "in a 2-column strip", so the longest-string story puts it in a 2-column strip (11 to 12) although the words say 3 columns: a fixed stand-in, not a drop result.
-- Why: Data to cover names the label and `stories/fixtures.ts` as the source.
+- Choice: The row's reorder by pointer follows the pointer with a `translateY` on the row, and finds the new place on release as the count of other rows whose middle is above the pointer. The other rows do not shift out of the way while it is held.
+- Why: The SPEC only asks for `onMove(from, to)` once on release and the carried look. Shifting the rest would need a transition or a per-move re-layout, and the SPEC says no motion that starts on its own.
 - Kind: unspecified
-- Where: stories/fixtures.ts, stories/CanvasGrid.stories.tsx (`LongestStripLabel`)
+- Where: components/editor/IndexEditList.tsx
 - Verdict:
 
 ## A12
-- Choice: State to story mapping: default, focus, pair-after-the-drop-with-one-selected reuse the existing Canvas grid stories `Default`, `Focus`, `PairWithOneSelected`. New stories: `StripBesideBlock`, `StripInItsOwnRow`, `DragAtThePageFloor`, `HoverInAPair`, `LongestStripLabel` (the "longest string" state). `HoverWithNoPlacement`, `HoverWhileCarried`, `ShiftedByKey`, `ShiftAtTheEdge`, `TextToMove` are plays only. The strip at 375 is a branch in the strip stories' play (display none); the cancelled drag is the existing `DragCancelled` play in `BlockFrame.stories.tsx`, now on two arguments.
-- Why: SPEC lists two plays-only cases and the states to render.
+- Choice: The grip's hit area is 44 by 44px (`min-width`, `min-height`) and centred on the row's height; the eye the same. At 375 the two columns and the 0.75rem gaps leave the title about 115px at the first line; the longest title wraps to seven lines and nothing scrolls sideways. `overflow-wrap: anywhere` on the edit list's title so a long word cannot push the eye out.
+- Why: Criterion 14 needs 44px targets that the title does not cover, which costs width at 375.
 - Kind: unspecified
-- Where: stories/CanvasGrid.stories.tsx, stories/BlockFrame.stories.tsx
+- Where: app/globals.css
 - Verdict:
 
 ## A13
-- Choice: The walk story `TextToMove` has a text block on columns 4 to 9 at the very top of the page and a full-width picture under it, nothing selected. No done-when line, as the SPEC says.
-- Why: the last walk never selected a block; the text is the first thing in the page and takes a large share of the first screen.
+- Choice: The list's move status line clears itself 1000ms after it is set (`STATUS_MS`), so the same words can be heard again and an old move is not left in the status (F37).
+- Why: The SPEC says the status mounts empty and says each move. It does not say when it clears.
 - Kind: unspecified
-- Where: stories/CanvasGrid.stories.tsx, .atelier/walk-plan.json
+- Where: components/editor/IndexEditList.tsx
 - Verdict:
 
 ## A14
-- Choice: The old DOM tests in `tests/site/editor-kit.test.ts` that asserted `onDrag` calls with one number now assert two (`[0, 0]` for a cancel, `[40, 40]`, `[-30, -30]` on moves), because the SPEC changes the call to two arguments. New `tests/site/drop-strip.test.ts` holds the style and direction.md checks.
-- Why: criteria 1, 2, 4, 7, 8 and 10.
+- Choice: When `pending` goes from true to false with no `error`, the new row closes (title cleared) and focus goes back to "+ New case study". Esc is ignored while pending.
+- Why: The SPEC covers pending and error but not what a success looks like to the kit. The parent shows the new study by passing a longer `rows`; the row has to close for the list to read as it was.
 - Kind: unspecified
-- Where: tests/site/editor-kit.test.ts, tests/site/drop-strip.test.ts
+- Where: components/editor/IndexEditList.tsx
 - Verdict:
 
 ## A15
-- Choice: direction.md: the Ink palette line gains "the drop strip's fill at 9 percent opacity and its dashed 1px outline" and "(4px outside its edge, or 1px inside it when the block is placed in a pair)" on the hover outline; the editor chrome section gains one bullet about the strip and the carry. The Poured grey line is untouched (the strip trades in dark by the palette's own rule).
-- Why: criterion 10.
+- Choice: The messages ("Give it a title", "Creating <title>", the error) share one always-mounted `role="status"` line under the field, mounted empty when the row opens, and the field points at it with `aria-describedby` and takes `aria-invalid` for the blank and error messages. An Ink error glyph sits beside the blank and error messages (not "Creating"), as the direction says errors do.
+- Why: One live line is heard whatever the message; the direction asks for an icon beside error words, and F29 asks for a real mounted box.
+- Kind: unspecified
+- Where: components/editor/IndexEditList.tsx
+- Verdict:
+
+## A16
+- Choice: Words on the new row: "+ New case study" is plain text in the button (the "+" is a character, not a glyph), and the field's name is "Case study title". The field takes `.editor-input` with its border set to Ink (`.index-new .editor-input`), since the editor's own is Poured grey for Ink layers.
+- Why: The SPEC gives the closed words but not the field's name; the editor field's grey border would not show on the Poured ground.
+- Kind: unspecified
+- Where: components/editor/IndexEditList.tsx, app/globals.css
+- Verdict:
+
+## A17
+- Choice: The carried row follows the pointer with an inline `transform`, and the grip's `touch-action` is `none` (F10) so a touch drag is not taken as a scroll. The press also focuses the grip, because Safari does not focus a button on press and Esc would then miss it.
+- Why: F10 and the cancel rule in criterion 6.
+- Kind: unspecified
+- Where: components/editor/IndexEditList.tsx, app/globals.css
+- Verdict:
+
+## A18
+- Choice: Focus follows a moved row by a layout effect that refocuses the grip when focus has fallen to the body after a move the row itself asked for.
+- Why: React may move the row's DOM node, and a browser drops focus from a node it moves; criterion 5 says focus stays on the grip.
+- Kind: unspecified
+- Where: components/editor/IndexEditList.tsx
+- Verdict:
+
+## A19
+- Choice: Stories for the extra behaviors (`DragByGrip`, `CancelledDrag`, `KeyboardMove`, `HideThenMoveToTop`, `NewRowEscape`, `NewRowCreated`) are in the render plan as `play-*` targets so their play functions run in the harness. They are not SPEC states. The story `Stateful` wrapper stands in for the cms and holds the rows. Fixture rows come from `manyRows` in `stories/fixtures.ts` (8 rows, with the 71-character title).
+- Why: The play run is the proof for moves said in a status line; the SPEC's walk has no done-when.
+- Kind: unspecified
+- Where: stories/IndexEditList.stories.tsx, .atelier/render-plan.json
+- Verdict:
+
+## A20
+- Choice: Core task names no control ("Hide the second study, then move it to the top."), so the walk is blind. The walk starts on the Default story's iframe, which holds local state.
+- Why: Brief from the parent session.
+- Kind: unspecified
+- Where: .atelier/walk-plan.json
+- Verdict:
+
+## A21
+- Choice: `docs/direction.md` edits for criterion 16: the hidden row's half strength and the dashed outline are added to Ink's "only on" list, the carried row's fill to Poured grey's, the carried row to the shadow lines (palette, Light and motion, Editor chrome), and one new Editor chrome bullet describes the edit row and the new row.
+- Why: The SPEC says direction.md changes with the PR where a color is drawn in a new place.
 - Kind: unspecified
 - Where: docs/direction.md
 - Verdict:
 
-## Noticed and not done
-- The selected frame in a pair keeps its handle outside the block's left edge (as the SPEC says, listed under "Rulings needed" in the PR body). Not changed.
-- Under 768 a hovered placed block still takes the 1px inset (the rule keys on `data-start`, which is present at any width). Harmless: the blocks stack there. Location: app/globals.css, hover rule.
+## A22
+- Choice: Four existing site tests were updated because they pin the editor's rules by name: the one-shadow list (adds `.index-edit-row[data-carried]`), the direction's carried-block wording (adds the index row carried by its grip), "only editor rules read the corner token" (also `.index-edit-*` and `.index-new-*`), and the grain test's list of rules that may paint the ground (also `.index-edit-*`, since a carried row is an opaque fill on purpose, as a carried block is). The new chrome words are 12px, 14px from 1024px, as the direction says.
+- Why: These tests would otherwise fail on a change the SPEC asks for. tests/site is the site lane's.
+- Kind: unspecified
+- Where: tests/site/editor-kit.test.ts, tests/site/tokens.test.ts
+- Verdict:
+
+## A23
+- Choice: Noticed and not done: the public `/work` page and `IndexList` still have no way to show a hidden study differently; the cms decides which rows it passes. Also the pointer dot's `cursor: none` rule excludes the grip but the carried row's own `cursor: grabbing` is overridden by it on the `li` inside `[data-edit-canvas]`; the grip's own cursor shows. Not changed.
+- Why: Out of the SPEC's scope.
+- Kind: unspecified
+- Where: app/globals.css (pointer-dot section)
+- Verdict:

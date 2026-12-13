@@ -1,12 +1,16 @@
 Story play functions, run through the render harness against Storybook at http://localhost:6006.
 
-Command: node ~/.claude/atelier/render/cli.mjs --plan .atelier/render-plan.json --motion-tokens atelier.motion.json --spec docs/specs/drag-beside-kit.md
-Result: Rendered 48 shots for drag-beside-kit, ok:48 error:0. A play that throws marks its shots error, so none threw.
-Widths: 375 (sm), 768 (md), 1280 (lg), light and dark. 8 stories, 6 shots each.
-(An earlier run of the same plan had 16 errors: the strip's font check compared a hashed font name to "mono". Fixed in the story, rerun clean.)
+Command: node ~/.claude/atelier/render/cli.mjs --plan .atelier/render-plan.json --motion-tokens atelier.motion.json --spec docs/specs/index-edit-rows.md
+Result: Rendered 120 shots for index-edit-rows, ok:120 error:0. A play that throws marks its shots error, so none threw.
+Widths: 375 (sm), 768 (md), 1280 (lg), light and dark. 20 stories, 6 shots each.
 
-Plays that ran (Editor/Canvas grid): default, focus, pair-with-one-selected,
-  strip-beside-block (look: dashed 1px --fg, --color-seam fill, no pointer, no motion, mono; box on the asked columns; label inside and said once; no block under it; none drawn at 375),
-  strip-in-its-own-row (same, under the last block), drag-at-the-page-floor (same, and wholly in the window at the page floor),
-  longest-strip-label ("Columns 10 to 12 of 12" wraps in a 2-column strip, not cut), hover-in-a-pair (dashed 1px, offset -1px, beside block clear of it).
-Plays that need a handle return early under 768. Not in the render plan, run as a second plan of 11 stories (66 shots, ok:66 error:0, output in the scratchpad, not kept): hover-with-no-placement (4px), hover-while-carried, shifted-by-key, shift-at-the-edge, text-to-move; Editor/BlockFrame handle-shift-keys, handle-shift-needs-columns, handle-shift-not-passed, drag-cancelled (two arguments).
+Plays that ran (Editor/IndexEditList): focus (grip takes the 2px ring in the --fg token), hidden-row (eye named "Show ...", aria-pressed true, row at opacity 0.62, title still a link),
+  row-carried (data-carried, grabbing cursor, box shadow, 0s transition, ground fill), drag-by-grip (onMove(0, 2) once on release, "Moved to 3 of 7", grip keeps focus, a release on the own place reports nothing),
+  cancelled-drag (Esc, pointercancel and lostpointercapture put the row back, onMove not called, no status),
+  keyboard-move (ArrowUp reports (1, 0), "Moved to 1 of 7", grip keeps focus, nothing at the top going up or the bottom going down),
+  hide-then-move-to-top (the core task: one onHide(id, true), the eye keeps focus and says "Show ...", then ArrowUp puts the hidden row first),
+  new-row-closed (dashed border, focus ring), new-row-open (focus lands in the field), new-row-empty-title ("Give it a title", onCreate not called, focus stays),
+  new-row-escape (Esc closes, focus back on "+ New case study", typed text gone), new-row-pending (onCreate once with the trimmed title, "Creating Atlas two", read-only, second Enter does nothing),
+  new-row-error (title kept, field editable, error in words), new-row-created (a created study is added and the row closes), one-study (Up and Down report nothing),
+  longest-string (eye inside the viewport, clear of the title, at least 44 by 44, no sideways scroll).
+The play-* targets that end where another state starts are reported by the harness as pixel-identical to it, which is expected.

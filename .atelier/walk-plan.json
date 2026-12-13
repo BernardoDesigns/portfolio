@@ -1,6 +1,6 @@
 {
-  "slug": "drag-beside-kit",
+  "slug": "index-edit-rows",
   "baseUrl": "http://localhost:6006",
-  "start": "/iframe.html?id=editor-canvas-grid--text-to-move&viewMode=story",
-  "task": "Move the text one column to the right."
+  "start": "/iframe.html?id=editor-indexeditlist--default&viewMode=story",
+  "task": "Hide the second study, then move it to the top."
 }

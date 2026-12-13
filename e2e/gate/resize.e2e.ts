@@ -30,8 +30,9 @@ test("resize: a point's key and a point's drag write the columns, one undo step 
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
-  await page.getByLabel("Title").fill(TITLE);
-  await page.getByRole("button", { name: "New case study" }).click();
+  await page.getByRole("button", { name: "+ New case study" }).click();
+  await page.getByLabel("Case study title").fill(TITLE);
+  await page.keyboard.press("Enter");
   await expect(page).toHaveURL(`/edit/work/${SLUG}`, { timeout: 10_000 });
   await expect(placed(page, 0)).toBeAttached({ timeout: 20_000 });
   // A new block keeps the default placement: nothing stored.
@@ -124,8 +125,9 @@ test("canvas grid: text and picture pulled onto one row sit side by side on the 
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
-  await page.getByLabel("Title").fill(PAIR);
-  await page.getByRole("button", { name: "New case study" }).click();
+  await page.getByRole("button", { name: "+ New case study" }).click();
+  await page.getByLabel("Case study title").fill(PAIR);
+  await page.keyboard.press("Enter");
   await expect(page).toHaveURL(`/edit/work/${PAIR_SLUG}`, { timeout: 10_000 });
   await expect(placed(page, 0)).toBeAttached({ timeout: 20_000 });
 
