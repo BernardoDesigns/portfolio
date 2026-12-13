@@ -120,6 +120,21 @@ export const PlusGlyph = glyph(<path d="M12 5v14M5 12h14" />);
 // Two columns of three dots, each a zero-length stroke the round caps swell into a dot.
 export const HandleGlyph = glyph(<path d="M9 7h.01M15 7h.01M9 12h.01M15 12h.01M9 17h.01M15 17h.01" />);
 
+// The index row's eye: open for a shown study, struck through for a hidden one.
+export const EyeGlyph = glyph(
+  <>
+    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+    <circle cx="12" cy="12" r="3" />
+  </>,
+);
+
+export const EyeOffGlyph = glyph(
+  <>
+    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+    <path d="M4 20L20 4" />
+  </>,
+);
+
 // A slanted I with its two serifs, drawn as a glyph so no italic type is used. It stands 12 units tall,
 // which at the bar's 20px drawing is the cap height of its letters (10px at 14px type).
 export const ItalicGlyph = glyph(<path d="M9.5 6h6.5M8 18h6.5M13.5 6l-3 12" />);

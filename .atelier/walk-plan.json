@@ -1,6 +1,6 @@
 {
-  "slug": "editor-canvas-grid",
+  "slug": "index-edit-rows",
   "baseUrl": "http://localhost:6006",
-  "start": "/iframe.html?id=editor-canvas-grid--whole-page&viewMode=story",
-  "task": "Put the text beside the picture."
+  "start": "/iframe.html?id=editor-indexeditlist--default&viewMode=story",
+  "task": "Hide the second study, then move it to the top."
 }

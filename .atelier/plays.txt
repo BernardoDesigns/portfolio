@@ -1,12 +1,16 @@
 Story play functions, run through the render harness against Storybook at http://localhost:6006.
 
-Command: node ~/.claude/atelier/render/cli.mjs --plan .atelier/render-plan.json --motion-tokens atelier.motion.json --spec docs/specs/editor-canvas-grid.md
-Result: Rendered 72 shots for editor-canvas-grid, ok:72 error:0. A play that throws marks its shots error, so none threw.
-Widths: 375 (sm), 768 (md), 1280 (lg), light and dark. 12 stories, 6 shots each.
+Command: node ~/.claude/atelier/render/cli.mjs --plan .atelier/render-plan.json --motion-tokens atelier.motion.json --spec docs/specs/index-edit-rows.md
+Result: Rendered 120 shots for index-edit-rows, ok:120 error:0. A play that throws marks its shots error, so none threw.
+Widths: 375 (sm), 768 (md), 1280 (lg), light and dark. 20 stories, 6 shots each.
 
-Plays that ran (Editor/Canvas grid): default, focus, whole-page, two-blocks-paired (public against cms markup, left, width, top and bottom within 1px),
-  pair-with-one-selected (points 7 to 12, ArrowLeft writes start 6 span 7, drops, "Columns 6 to 12 of 12", back beside, focus kept),
-  pair-stacked-at-375, resized-past-its-neighbour ("Columns 1 to 8 of 12", text on its own row on 7 to 12, focus kept),
-  divider-in-the-grid (sm, md, lg room above and below against the public page), add-line-under-the-short-block (own width, takes a press, added block next in order with no placement),
-  least-room (menu and settings inside the viewport at the page floor), not-resizable-selected, longest-string.
-Plays that need a handle or points return early under 768. Both pair compares run at 768 and 1280 as well as 375.
+Plays that ran (Editor/IndexEditList): focus (grip takes the 2px ring in the --fg token), hidden-row (eye named "Show ...", aria-pressed true, row at opacity 0.5, title still a link),
+  row-carried (data-carried, grabbing cursor, box shadow, 0s transition, ground fill), drag-by-grip (onMove(0, 2) once on release, "Moved to 3 of 7", grip keeps focus, a release on the own place reports nothing),
+  cancelled-drag (Esc, pointercancel and lostpointercapture put the row back, onMove not called, no status),
+  keyboard-move (ArrowUp reports (1, 0), "Moved to 1 of 7", grip keeps focus, nothing at the top going up or the bottom going down),
+  hide-then-move-to-top (the core task: one onHide(id, true), the eye keeps focus and says "Show ...", then ArrowUp puts the hidden row first),
+  new-row-closed (dashed border, focus ring), new-row-open (focus lands in the field), new-row-empty-title ("Give it a title", onCreate not called, focus stays),
+  new-row-escape (Esc closes, focus back on "+ New case study", typed text gone), new-row-pending (onCreate once with the trimmed title, "Creating Atlas two", read-only, second Enter does nothing),
+  new-row-error (title kept, field editable, error in words), new-row-created (a created study is added and the row closes), one-study (Up and Down report nothing),
+  longest-string (eye inside the viewport, clear of the title, at least 44 by 44, no sideways scroll).
+The play-* targets that end where another state starts are reported by the harness as pixel-identical to it, which is expected.
