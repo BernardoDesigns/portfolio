@@ -1,31 +1,19 @@
-Story plays, run by the render harness against http://localhost:6007 (Storybook cwd checked: this worktree, pid 35299).
-A play that throws makes its shot "error" in the manifest. 156 of 156 shots ok (26 stories x 2 themes x 3 breakpoints), axe serious 0, critical 0, overflow 0.
-Manifest: .atelier/renders/resize-every-block-site/manifest.json
-Revise pass 3: QuoteBeside now checks the ruled 4b: the Text block keeps a full row gap on its right and none on its left, the quote on its right has no padding on either side (0 under 768px for all). GalleryBeside and GalleryNarrowed still check images per row (4a) and that a touching gallery stays flush. Render of this pass: 156 of 156 ok on the first run. Two harness warnings (narrowed-gallery sm identical to default-gallery sm) are expected: under 768px every block stacks.
+Story plays, run against the Storybook served from this worktree on http://localhost:6008
+(one headless Chromium, 1280x800, each story loaded alone; a story passes when its render
+phase reaches finished with no error display and no thrown play).
 
-pass blocks-casestudy--full
-pass blocks-placed--unplaced-keeps-its-columns
-pass blocks-sectionheading--default
-pass blocks-quote--default
-pass blocks-metrics--default
-pass blocks-gallery--four-columns
-pass blocks-beforeafter--slider-start
-pass blocks-placed--heading-beside
-pass blocks-placed--quote-beside
-pass blocks-placed--metrics-beside
-pass blocks-placed--gallery-beside
-pass blocks-placed--before-after-beside
-pass blocks-placed--heading-narrowed
-pass blocks-placed--quote-narrowed
-pass blocks-placed--metrics-narrowed
-pass blocks-placed--gallery-narrowed
-pass blocks-placed--before-after-narrowed
-pass blocks-placed--hover-outline
-pass editor-pointerdot--hover
-pass editor-canvas-grid--hover-in-a-pair
-pass editor-canvas-grid--hover-with-no-placement
-pass editor-pointermenu--image-menu-under
-pass editor-floatingbar--image-mode
-pass editor-floatingbar--image-mode-disabled
-pass editor-whole-page-in-edit-mode--first-picture-wider
-pass editor-whole-page-in-edit-mode--keyboard-only
+PASS 85 of 85, FAIL 0
+
+Editor/Whole page in edit mode (EditPage), 18 of 18
+Editor/EditorLook, 11 of 11
+Editor/PageMenu, 17 of 17
+Editor/PointerMenu, 31 of 31
+Editor/SettingsPopover, 8 of 8
+
+Every story id passed: whole-page, first-picture-wider, keyboard-only, settings-esc-canvas,
+picker-esc-from-menu, settings-padding-esc, header-settings, settings-esc, block-selected,
+disabled, longest-string, header-selected, named-blocks, layout-unchanged, one-layer,
+add-a-block, move-with-handle, names-follow-move (EditPage); page-mode, text-mode,
+image-mode, block-mode, selected-hover, strip-scrolled, page-menu-layer, settings-layer,
+link-layer, picker-layer, sign-in-layer (EditorLook); and every PageMenu, PointerMenu and
+SettingsPopover story in the index.

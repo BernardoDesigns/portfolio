@@ -69,3 +69,10 @@
 - Kind: unspecified
 - Where: docs/atelier-status.md, docs/specs/*.md
 - Verdict:
+
+## A11
+- Choice: The repo has no story test runner, so the plays were run with a throwaway Playwright script (in the session scratchpad, not the repo) that loads each of the 85 stories in one headless Chromium and passes it when Storybook's render phase reaches finished with no error display. The render plan uses nine story-backed targets (chip at rest, page menu open, settings popover, image tools, text tools, phone width, two longest-string stories, a selected block on the whole page), light and dark at sm, md, lg.
+- Why: the coordinator asked for every play in the five touched files and a render of every SPEC state.
+- Kind: unspecified
+- Where: .atelier/plays.txt, .atelier/render-plan.json
+- Verdict:
