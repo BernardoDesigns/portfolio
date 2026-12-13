@@ -9,11 +9,13 @@ import {
   gitBlobSha,
   mediaKey,
   MissingMediaError,
+  orderIn,
   parseDraft,
   parsePublished,
   PublishConflictError,
   serialize,
   slugsIn,
+  withOrder,
   type DraftStore,
   type MediaStore,
   type PublishedStore,
@@ -112,9 +114,20 @@ async function writeAtomic(file: string, bytes: Buffer | string) {
  * the JSON there and media to <mediaDir>/<slug>/: in dev that's the working tree, to commit by hand; e2e points both
  * at temp folders.
  */
-export function fsPublishedStore(dir: string, mediaDir = path.join(dir, "../../public/media")): PublishedStore {
+export function fsPublishedStore(dir: string, mediaDir = path.join(dir, "../../public/media"), siteFile = path.join(dir, "../site.json")): PublishedStore {
   let queue: Promise<unknown> = Promise.resolve();
+  const siteText = async () => (await readIfThere(siteFile))?.toString("utf8") ?? null;
   return {
+    order: async () => orderIn(await siteText()),
+    async setOrder(slugs) {
+      const run = queue.then(async () => {
+        const body = withOrder(await siteText(), slugs);
+        await writeAtomic(siteFile, body);
+        return { commit: gitBlobSha(Buffer.from(body)) };
+      });
+      queue = run.catch(() => {});
+      return run;
+    },
     async commit(commit) {
       const body = checkCommit(commit);
       const { slug, expect, media, readMedia } = commit;
