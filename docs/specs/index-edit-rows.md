@@ -27,7 +27,7 @@ Promises:
 ## Acceptance criteria
 
 - [ ] 1. A row in edit mode shows the study as the public index row does (number, title, year, the slab above it), plus a grip on its left and an eye on its right. `components/IndexRow.tsx` is not edited.
-- [ ] 2. Hidden: a hidden study's row shows at half strength with the eye closed. The eye toggles: one press calls `onHide(id, hidden)` with the new value, once. No confirm. The eye is a button whose name says what a press does, "Hide <title>" or "Show <title>", with `aria-pressed`. announced: the button's new name and state. focus: stays on the eye.
+- [ ] 2. Hidden: a hidden study's row shows at reduced strength with the eye closed. The approved wording is "half strength"; it is drawn at 62 percent, the lowest `docs/direction.md` allows for 4.5:1 text contrast in both themes, because 50 percent fails that on the year (added, after the first critique). The eye toggles: one press calls `onHide(id, hidden)` with the new value, once. No confirm. The eye is a button whose name says what a press does, "Hide <title>" or "Show <title>", with `aria-pressed`. announced: the button's new name and state. focus: stays on the eye.
 - [ ] 3. The title is a link: a press opens that study's editor, at the `href` passed in. A hidden study's title is still a link.
 - [ ] 4. Grip by pointer: dragging a row by its grip reorders it, reported as `onMove(from, to)` once on release, with both as places counted from 0. A release on the row's own place reports nothing. While held, the row wears the carried look from BlockFrame (ground token fill, the editor's one shadow, `grabbing` cursor), at once and with no transition.
 - [ ] 5. Grip by keyboard: with the grip focused, Up and Down move the row one place, one `onMove(from, to)` per press. Nothing is reported at the top going up or at the bottom going down. announced: "Moved to 2 of 7". focus: stays on the grip, which follows its row.
@@ -41,7 +41,7 @@ Promises:
 - [ ] 13. One study only: its grip shows and its Up and Down report nothing. No studies: the list shows the new row alone (added).
 - [ ] 14. At 375 the grip and the eye stay reachable: each has a hit area of at least 44 by 44 pixels, neither is covered by the title, and the row does not scroll sideways.
 - [ ] 15. Chrome follows `docs/direction.md`: JetBrains Mono for the chrome (the new row's words, the field, the messages), Ink and Poured grey only, no red or green, 2px corners on the field, and no motion that starts on its own. The study's own number, title and year keep the public row's type.
-- [ ] 16. `docs/direction.md` names what is new, in this PR: the hidden row's half strength, the dashed new row, and the row carried by its grip in the shadow lines.
+- [ ] 16. `docs/direction.md` names what is new, in this PR: the hidden row's reduced strength, the dashed new row, the title field's outline, and the row carried by its grip in the shadow lines.
 - [ ] 17. `typecheck`, `lint` and `test` pass.
 
 ## States to cover
@@ -137,4 +137,4 @@ Build-session artefacts the PR gate checks:
 
 ## Open questions
 
-- Added to the approved behavior, for Bernardo's ruling in the PR: the "no studies" state, `onHide` and `onMove` carrying an id and places counted from 0, the eye's names "Hide <title>" and "Show <title>", the pending wording "Creating", and Esc discarding a typed title with no warning. Owner: Bernardo.
+- Added to the approved behavior, for Bernardo's ruling in the PR: the hidden row at 62 percent in place of half strength, the "no studies" state, `onHide` and `onMove` carrying an id and places counted from 0, the eye's names "Hide <title>" and "Show <title>", the pending wording "Creating", and Esc discarding a typed title with no warning. Owner: Bernardo.
