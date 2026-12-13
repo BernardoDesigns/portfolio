@@ -1,0 +1,4061 @@
+{
+  "slug": "edit-dot-yield",
+  "shots": [
+    {
+      "state": "default",
+      "theme": "light",
+      "bp": "sm",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 23,
+          "y": 0,
+          "w": 330,
+          "h": 84,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "36px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 23,
+          "y": 582,
+          "w": 330,
+          "h": 80,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 22,
+          "y": 662,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-the-selected-block",
+      "theme": "light",
+      "bp": "sm",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 23,
+          "y": 0,
+          "w": 330,
+          "h": 84,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "36px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 23,
+          "y": 582,
+          "w": 330,
+          "h": 80,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 22,
+          "y": 662,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-an-open-field",
+      "theme": "light",
+      "bp": "sm",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 23,
+          "y": 0,
+          "w": 330,
+          "h": 84,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "36px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 23,
+          "y": 582,
+          "w": 330,
+          "h": 80,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 22,
+          "y": 662,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-the-add-line",
+      "theme": "light",
+      "bp": "sm",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 23,
+          "y": 0,
+          "w": 330,
+          "h": 84,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "36px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 23,
+          "y": 582,
+          "w": 330,
+          "h": 80,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Add block",
+          "x": 166,
+          "y": 661,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 22,
+          "y": 662,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-the-handle",
+      "theme": "light",
+      "bp": "sm",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 23,
+          "y": 0,
+          "w": 330,
+          "h": 84,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "36px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 23,
+          "y": 582,
+          "w": 330,
+          "h": 80,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 22,
+          "y": 662,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "light",
+      "bp": "sm",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 23,
+          "y": 0,
+          "w": 330,
+          "h": 84,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "36px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 23,
+          "y": 582,
+          "w": 330,
+          "h": 80,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 22,
+          "y": 662,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "dark",
+      "theme": "light",
+      "bp": "sm",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 23,
+          "y": 0,
+          "w": 330,
+          "h": 84,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "36px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 23,
+          "y": 582,
+          "w": 330,
+          "h": 80,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 22,
+          "y": 662,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "phone-width",
+      "theme": "light",
+      "bp": "sm",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 23,
+          "y": 0,
+          "w": 330,
+          "h": 84,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "36px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 23,
+          "y": 582,
+          "w": 330,
+          "h": 80,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 22,
+          "y": 662,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "default",
+      "theme": "light",
+      "bp": "md",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 46,
+          "y": 0,
+          "w": 676,
+          "h": 104,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "46.1px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 159,
+          "y": 746,
+          "w": 394,
+          "h": 86,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 122,
+          "y": 767,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 45,
+          "y": 831,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-the-selected-block",
+      "theme": "light",
+      "bp": "md",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 46,
+          "y": 0,
+          "w": 676,
+          "h": 104,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "46.1px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 159,
+          "y": 746,
+          "w": 394,
+          "h": 86,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 122,
+          "y": 767,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 45,
+          "y": 831,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-an-open-field",
+      "theme": "light",
+      "bp": "md",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 46,
+          "y": 0,
+          "w": 676,
+          "h": 104,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "46.1px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 159,
+          "y": 746,
+          "w": 394,
+          "h": 86,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 122,
+          "y": 767,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 45,
+          "y": 831,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-the-add-line",
+      "theme": "light",
+      "bp": "md",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 46,
+          "y": 0,
+          "w": 676,
+          "h": 104,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "46.1px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 159,
+          "y": 746,
+          "w": 394,
+          "h": 86,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 122,
+          "y": 767,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Add block",
+          "x": 362,
+          "y": 830,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 45,
+          "y": 831,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-the-handle",
+      "theme": "light",
+      "bp": "md",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 46,
+          "y": 0,
+          "w": 676,
+          "h": 104,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "46.1px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 159,
+          "y": 746,
+          "w": 394,
+          "h": 86,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 122,
+          "y": 767,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 45,
+          "y": 831,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "light",
+      "bp": "md",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 46,
+          "y": 0,
+          "w": 676,
+          "h": 104,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "46.1px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 159,
+          "y": 746,
+          "w": 394,
+          "h": 86,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 122,
+          "y": 767,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 45,
+          "y": 831,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "dark",
+      "theme": "light",
+      "bp": "md",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 46,
+          "y": 0,
+          "w": 676,
+          "h": 104,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "46.1px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 159,
+          "y": 746,
+          "w": 394,
+          "h": 86,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 122,
+          "y": 767,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 45,
+          "y": 831,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "phone-width",
+      "theme": "light",
+      "bp": "md",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 46,
+          "y": 0,
+          "w": 676,
+          "h": 104,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "46.1px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 159,
+          "y": 746,
+          "w": 394,
+          "h": 86,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 122,
+          "y": 767,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 45,
+          "y": 831,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "default",
+      "theme": "light",
+      "bp": "lg",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 77,
+          "y": 0,
+          "w": 1126,
+          "h": 166,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "76.8px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 265,
+          "y": 1115,
+          "w": 657,
+          "h": 67,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 228,
+          "y": 1126,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 76,
+          "y": 1181,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-the-selected-block",
+      "theme": "light",
+      "bp": "lg",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 77,
+          "y": 0,
+          "w": 1126,
+          "h": 166,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "76.8px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 265,
+          "y": 1115,
+          "w": 657,
+          "h": 67,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 228,
+          "y": 1126,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 76,
+          "y": 1181,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-an-open-field",
+      "theme": "light",
+      "bp": "lg",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 77,
+          "y": 0,
+          "w": 1126,
+          "h": 166,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "76.8px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 265,
+          "y": 1115,
+          "w": 657,
+          "h": 67,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 228,
+          "y": 1126,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 76,
+          "y": 1181,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-the-add-line",
+      "theme": "light",
+      "bp": "lg",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 77,
+          "y": 0,
+          "w": 1126,
+          "h": 166,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "76.8px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 265,
+          "y": 1115,
+          "w": 657,
+          "h": 67,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 228,
+          "y": 1126,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Add block",
+          "x": 618,
+          "y": 1192,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 76,
+          "y": 1181,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-the-handle",
+      "theme": "light",
+      "bp": "lg",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 77,
+          "y": 0,
+          "w": 1126,
+          "h": 166,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "76.8px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 265,
+          "y": 1115,
+          "w": 657,
+          "h": 67,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 228,
+          "y": 1126,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 76,
+          "y": 1181,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "light",
+      "bp": "lg",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 77,
+          "y": 0,
+          "w": 1126,
+          "h": 166,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "76.8px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 265,
+          "y": 1115,
+          "w": 657,
+          "h": 67,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 228,
+          "y": 1126,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 76,
+          "y": 1181,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "dark",
+      "theme": "light",
+      "bp": "lg",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 77,
+          "y": 0,
+          "w": 1126,
+          "h": 166,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "76.8px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 265,
+          "y": 1115,
+          "w": 657,
+          "h": 67,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 228,
+          "y": 1126,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 76,
+          "y": 1181,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "phone-width",
+      "theme": "light",
+      "bp": "lg",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 77,
+          "y": 0,
+          "w": 1126,
+          "h": 166,
+          "color": "#d8d7d1",
+          "background": "#111110",
+          "border": "none",
+          "type": "76.8px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 265,
+          "y": 1115,
+          "w": 657,
+          "h": 67,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 228,
+          "y": 1126,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 76,
+          "y": 1181,
+          "w": 1,
+          "h": 1,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "default",
+      "theme": "dark",
+      "bp": "sm",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 23,
+          "y": 0,
+          "w": 330,
+          "h": 84,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "36px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 23,
+          "y": 582,
+          "w": 330,
+          "h": 80,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 22,
+          "y": 662,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-the-selected-block",
+      "theme": "dark",
+      "bp": "sm",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 23,
+          "y": 0,
+          "w": 330,
+          "h": 84,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "36px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 23,
+          "y": 582,
+          "w": 330,
+          "h": 80,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 22,
+          "y": 662,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-an-open-field",
+      "theme": "dark",
+      "bp": "sm",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 23,
+          "y": 0,
+          "w": 330,
+          "h": 84,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "36px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 23,
+          "y": 582,
+          "w": 330,
+          "h": 80,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 22,
+          "y": 662,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-the-add-line",
+      "theme": "dark",
+      "bp": "sm",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 23,
+          "y": 0,
+          "w": 330,
+          "h": 84,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "36px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 23,
+          "y": 582,
+          "w": 330,
+          "h": 80,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Add block",
+          "x": 166,
+          "y": 661,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 22,
+          "y": 662,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-the-handle",
+      "theme": "dark",
+      "bp": "sm",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 23,
+          "y": 0,
+          "w": 330,
+          "h": 84,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "36px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 23,
+          "y": 582,
+          "w": 330,
+          "h": 80,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 22,
+          "y": 662,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "dark",
+      "bp": "sm",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 23,
+          "y": 0,
+          "w": 330,
+          "h": 84,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "36px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 23,
+          "y": 582,
+          "w": 330,
+          "h": 80,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 22,
+          "y": 662,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "dark",
+      "theme": "dark",
+      "bp": "sm",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 23,
+          "y": 0,
+          "w": 330,
+          "h": 84,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "36px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 23,
+          "y": 582,
+          "w": 330,
+          "h": 80,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 22,
+          "y": 662,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "phone-width",
+      "theme": "dark",
+      "bp": "sm",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 23,
+          "y": 0,
+          "w": 330,
+          "h": 84,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "36px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 23,
+          "y": 582,
+          "w": 330,
+          "h": 80,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 22,
+          "y": 662,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "default",
+      "theme": "dark",
+      "bp": "md",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 46,
+          "y": 0,
+          "w": 676,
+          "h": 104,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "46.1px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 159,
+          "y": 746,
+          "w": 394,
+          "h": 86,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 122,
+          "y": 767,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 45,
+          "y": 831,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-the-selected-block",
+      "theme": "dark",
+      "bp": "md",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 46,
+          "y": 0,
+          "w": 676,
+          "h": 104,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "46.1px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 159,
+          "y": 746,
+          "w": 394,
+          "h": 86,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 122,
+          "y": 767,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 45,
+          "y": 831,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-an-open-field",
+      "theme": "dark",
+      "bp": "md",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 46,
+          "y": 0,
+          "w": 676,
+          "h": 104,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "46.1px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 159,
+          "y": 746,
+          "w": 394,
+          "h": 86,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 122,
+          "y": 767,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 45,
+          "y": 831,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-the-add-line",
+      "theme": "dark",
+      "bp": "md",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 46,
+          "y": 0,
+          "w": 676,
+          "h": 104,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "46.1px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 159,
+          "y": 746,
+          "w": 394,
+          "h": 86,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 122,
+          "y": 767,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Add block",
+          "x": 362,
+          "y": 830,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 45,
+          "y": 831,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-the-handle",
+      "theme": "dark",
+      "bp": "md",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 46,
+          "y": 0,
+          "w": 676,
+          "h": 104,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "46.1px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 159,
+          "y": 746,
+          "w": 394,
+          "h": 86,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 122,
+          "y": 767,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 45,
+          "y": 831,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "dark",
+      "bp": "md",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 46,
+          "y": 0,
+          "w": 676,
+          "h": 104,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "46.1px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 159,
+          "y": 746,
+          "w": 394,
+          "h": 86,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 122,
+          "y": 767,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 45,
+          "y": 831,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "dark",
+      "theme": "dark",
+      "bp": "md",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 46,
+          "y": 0,
+          "w": 676,
+          "h": 104,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "46.1px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 159,
+          "y": 746,
+          "w": 394,
+          "h": 86,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 122,
+          "y": 767,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 45,
+          "y": 831,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "phone-width",
+      "theme": "dark",
+      "bp": "md",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 46,
+          "y": 0,
+          "w": 676,
+          "h": 104,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "46.1px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 159,
+          "y": 746,
+          "w": 394,
+          "h": 86,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 122,
+          "y": 767,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 131,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 718,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 537,
+          "y": 816,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 45,
+          "y": 831,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "default",
+      "theme": "dark",
+      "bp": "lg",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 77,
+          "y": 0,
+          "w": 1126,
+          "h": 166,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "76.8px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 265,
+          "y": 1115,
+          "w": 657,
+          "h": 67,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 228,
+          "y": 1126,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 76,
+          "y": 1181,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-the-selected-block",
+      "theme": "dark",
+      "bp": "lg",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 77,
+          "y": 0,
+          "w": 1126,
+          "h": 166,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "76.8px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 265,
+          "y": 1115,
+          "w": 657,
+          "h": 67,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 228,
+          "y": 1126,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 76,
+          "y": 1181,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-an-open-field",
+      "theme": "dark",
+      "bp": "lg",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 77,
+          "y": 0,
+          "w": 1126,
+          "h": 166,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "76.8px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 265,
+          "y": 1115,
+          "w": 657,
+          "h": 67,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 228,
+          "y": 1126,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 76,
+          "y": 1181,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-the-add-line",
+      "theme": "dark",
+      "bp": "lg",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 77,
+          "y": 0,
+          "w": 1126,
+          "h": 166,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "76.8px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 265,
+          "y": 1115,
+          "w": 657,
+          "h": 67,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 228,
+          "y": 1126,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Add block",
+          "x": 618,
+          "y": 1192,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 76,
+          "y": 1181,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "over-the-handle",
+      "theme": "dark",
+      "bp": "lg",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 77,
+          "y": 0,
+          "w": 1126,
+          "h": 166,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "76.8px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 265,
+          "y": 1115,
+          "w": 657,
+          "h": 67,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 228,
+          "y": 1126,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 76,
+          "y": 1181,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "dark",
+      "bp": "lg",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 77,
+          "y": 0,
+          "w": 1126,
+          "h": 166,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "76.8px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 265,
+          "y": 1115,
+          "w": 657,
+          "h": 67,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 228,
+          "y": 1126,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 76,
+          "y": 1181,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "dark",
+      "theme": "dark",
+      "bp": "lg",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 77,
+          "y": 0,
+          "w": 1126,
+          "h": 166,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "76.8px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 265,
+          "y": 1115,
+          "w": 657,
+          "h": 67,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 228,
+          "y": 1126,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 76,
+          "y": 1181,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    },
+    {
+      "state": "phone-width",
+      "theme": "dark",
+      "bp": "lg",
+      "elements": [
+        {
+          "role": "h1",
+          "name": "Sample: Rethinking clinic scheduling",
+          "x": 77,
+          "y": 0,
+          "w": 1126,
+          "h": 166,
+          "color": "#111110",
+          "background": "#d8d7d1",
+          "border": "none",
+          "type": "76.8px/400 font-d78706"
+        },
+        {
+          "role": "button",
+          "name": "Quote",
+          "x": 265,
+          "y": 1115,
+          "w": 657,
+          "h": 67,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "transparent",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Move block",
+          "x": 228,
+          "y": 1126,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize left edge",
+          "x": 237,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1087,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "button",
+          "name": "Resize right edge",
+          "x": 906,
+          "y": 1166,
+          "w": 44,
+          "h": 44,
+          "color": "#111110",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        },
+        {
+          "role": "status",
+          "name": "Quote selected",
+          "x": 76,
+          "y": 1181,
+          "w": 1,
+          "h": 1,
+          "color": "#d8d7d1",
+          "background": "transparent",
+          "border": "none",
+          "type": "16px/400 font-a98a7d"
+        }
+      ]
+    }
+  ]
+}

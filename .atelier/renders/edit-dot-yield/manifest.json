@@ -1,0 +1,473 @@
+{
+  "slug": "edit-dot-yield",
+  "baseUrl": "http://fixture.test",
+  "generatedAt": "2026-12-13T00:02:27.523Z",
+  "shots": [
+    {
+      "state": "default",
+      "theme": "light",
+      "bp": "sm",
+      "path": "default.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "default.light.sm@2x.png"
+    },
+    {
+      "state": "over-the-selected-block",
+      "theme": "light",
+      "bp": "sm",
+      "path": "over-the-selected-block.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-the-selected-block.light.sm@2x.png"
+    },
+    {
+      "state": "over-an-open-field",
+      "theme": "light",
+      "bp": "sm",
+      "path": "over-an-open-field.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-an-open-field.light.sm@2x.png"
+    },
+    {
+      "state": "over-the-add-line",
+      "theme": "light",
+      "bp": "sm",
+      "path": "over-the-add-line.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-the-add-line.light.sm@2x.png"
+    },
+    {
+      "state": "over-the-handle",
+      "theme": "light",
+      "bp": "sm",
+      "path": "over-the-handle.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-the-handle.light.sm@2x.png"
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "light",
+      "bp": "sm",
+      "path": "reduced-motion.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "reduced-motion.light.sm@2x.png"
+    },
+    {
+      "state": "dark",
+      "theme": "light",
+      "bp": "sm",
+      "path": "dark.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "dark.light.sm@2x.png"
+    },
+    {
+      "state": "phone-width",
+      "theme": "light",
+      "bp": "sm",
+      "path": "phone-width.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "phone-width.light.sm@2x.png"
+    },
+    {
+      "state": "default",
+      "theme": "light",
+      "bp": "md",
+      "path": "default.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "default.light.md@2x.png"
+    },
+    {
+      "state": "over-the-selected-block",
+      "theme": "light",
+      "bp": "md",
+      "path": "over-the-selected-block.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-the-selected-block.light.md@2x.png"
+    },
+    {
+      "state": "over-an-open-field",
+      "theme": "light",
+      "bp": "md",
+      "path": "over-an-open-field.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-an-open-field.light.md@2x.png"
+    },
+    {
+      "state": "over-the-add-line",
+      "theme": "light",
+      "bp": "md",
+      "path": "over-the-add-line.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-the-add-line.light.md@2x.png"
+    },
+    {
+      "state": "over-the-handle",
+      "theme": "light",
+      "bp": "md",
+      "path": "over-the-handle.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-the-handle.light.md@2x.png"
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "light",
+      "bp": "md",
+      "path": "reduced-motion.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "reduced-motion.light.md@2x.png"
+    },
+    {
+      "state": "dark",
+      "theme": "light",
+      "bp": "md",
+      "path": "dark.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "dark.light.md@2x.png"
+    },
+    {
+      "state": "phone-width",
+      "theme": "light",
+      "bp": "md",
+      "path": "phone-width.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "phone-width.light.md@2x.png"
+    },
+    {
+      "state": "default",
+      "theme": "light",
+      "bp": "lg",
+      "path": "default.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "default.light.lg@2x.png"
+    },
+    {
+      "state": "over-the-selected-block",
+      "theme": "light",
+      "bp": "lg",
+      "path": "over-the-selected-block.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-the-selected-block.light.lg@2x.png"
+    },
+    {
+      "state": "over-an-open-field",
+      "theme": "light",
+      "bp": "lg",
+      "path": "over-an-open-field.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-an-open-field.light.lg@2x.png"
+    },
+    {
+      "state": "over-the-add-line",
+      "theme": "light",
+      "bp": "lg",
+      "path": "over-the-add-line.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-the-add-line.light.lg@2x.png"
+    },
+    {
+      "state": "over-the-handle",
+      "theme": "light",
+      "bp": "lg",
+      "path": "over-the-handle.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-the-handle.light.lg@2x.png"
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "light",
+      "bp": "lg",
+      "path": "reduced-motion.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "reduced-motion.light.lg@2x.png"
+    },
+    {
+      "state": "dark",
+      "theme": "light",
+      "bp": "lg",
+      "path": "dark.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "dark.light.lg@2x.png"
+    },
+    {
+      "state": "phone-width",
+      "theme": "light",
+      "bp": "lg",
+      "path": "phone-width.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "phone-width.light.lg@2x.png"
+    },
+    {
+      "state": "default",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "default.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "default.dark.sm@2x.png"
+    },
+    {
+      "state": "over-the-selected-block",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "over-the-selected-block.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-the-selected-block.dark.sm@2x.png"
+    },
+    {
+      "state": "over-an-open-field",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "over-an-open-field.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-an-open-field.dark.sm@2x.png"
+    },
+    {
+      "state": "over-the-add-line",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "over-the-add-line.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-the-add-line.dark.sm@2x.png"
+    },
+    {
+      "state": "over-the-handle",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "over-the-handle.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-the-handle.dark.sm@2x.png"
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "reduced-motion.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "reduced-motion.dark.sm@2x.png"
+    },
+    {
+      "state": "dark",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "dark.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "dark.dark.sm@2x.png"
+    },
+    {
+      "state": "phone-width",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "phone-width.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "phone-width.dark.sm@2x.png"
+    },
+    {
+      "state": "default",
+      "theme": "dark",
+      "bp": "md",
+      "path": "default.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "default.dark.md@2x.png"
+    },
+    {
+      "state": "over-the-selected-block",
+      "theme": "dark",
+      "bp": "md",
+      "path": "over-the-selected-block.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-the-selected-block.dark.md@2x.png"
+    },
+    {
+      "state": "over-an-open-field",
+      "theme": "dark",
+      "bp": "md",
+      "path": "over-an-open-field.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-an-open-field.dark.md@2x.png"
+    },
+    {
+      "state": "over-the-add-line",
+      "theme": "dark",
+      "bp": "md",
+      "path": "over-the-add-line.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-the-add-line.dark.md@2x.png"
+    },
+    {
+      "state": "over-the-handle",
+      "theme": "dark",
+      "bp": "md",
+      "path": "over-the-handle.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-the-handle.dark.md@2x.png"
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "dark",
+      "bp": "md",
+      "path": "reduced-motion.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "reduced-motion.dark.md@2x.png"
+    },
+    {
+      "state": "dark",
+      "theme": "dark",
+      "bp": "md",
+      "path": "dark.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "dark.dark.md@2x.png"
+    },
+    {
+      "state": "phone-width",
+      "theme": "dark",
+      "bp": "md",
+      "path": "phone-width.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "phone-width.dark.md@2x.png"
+    },
+    {
+      "state": "default",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "default.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "default.dark.lg@2x.png"
+    },
+    {
+      "state": "over-the-selected-block",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "over-the-selected-block.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-the-selected-block.dark.lg@2x.png"
+    },
+    {
+      "state": "over-an-open-field",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "over-an-open-field.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-an-open-field.dark.lg@2x.png"
+    },
+    {
+      "state": "over-the-add-line",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "over-the-add-line.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-the-add-line.dark.lg@2x.png"
+    },
+    {
+      "state": "over-the-handle",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "over-the-handle.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "over-the-handle.dark.lg@2x.png"
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "reduced-motion.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "reduced-motion.dark.lg@2x.png"
+    },
+    {
+      "state": "dark",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "dark.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "dark.dark.lg@2x.png"
+    },
+    {
+      "state": "phone-width",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "phone-width.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "phone-width.dark.lg@2x.png"
+    }
+  ],
+  "axe": {
+    "minor": 0,
+    "moderate": 0,
+    "serious": 0,
+    "critical": 0
+  },
+  "overflow": 0,
+  "crossState": "cross-state.md",
+  "warnings": [
+    "over-the-handle.light.sm.png is pixel-identical to over-the-selected-block.light.sm.png: two states, one picture. Check that the setup of \"over-the-handle\" took effect.",
+    "reduced-motion.light.sm.png is pixel-identical to over-the-selected-block.light.sm.png: two states, one picture. Check that the setup of \"reduced-motion\" took effect.",
+    "dark.light.sm.png is pixel-identical to over-the-selected-block.light.sm.png: two states, one picture. Check that the setup of \"dark\" took effect.",
+    "phone-width.light.sm.png is pixel-identical to default.light.sm.png: two states, one picture. Check that the setup of \"phone-width\" took effect.",
+    "over-the-handle.light.md.png is pixel-identical to over-the-selected-block.light.md.png: two states, one picture. Check that the setup of \"over-the-handle\" took effect.",
+    "reduced-motion.light.md.png is pixel-identical to over-the-selected-block.light.md.png: two states, one picture. Check that the setup of \"reduced-motion\" took effect.",
+    "dark.light.md.png is pixel-identical to over-the-selected-block.light.md.png: two states, one picture. Check that the setup of \"dark\" took effect.",
+    "phone-width.light.md.png is pixel-identical to default.light.md.png: two states, one picture. Check that the setup of \"phone-width\" took effect.",
+    "over-the-handle.light.lg.png is pixel-identical to over-the-selected-block.light.lg.png: two states, one picture. Check that the setup of \"over-the-handle\" took effect.",
+    "reduced-motion.light.lg.png is pixel-identical to over-the-selected-block.light.lg.png: two states, one picture. Check that the setup of \"reduced-motion\" took effect.",
+    "dark.light.lg.png is pixel-identical to over-the-selected-block.light.lg.png: two states, one picture. Check that the setup of \"dark\" took effect.",
+    "phone-width.light.lg.png is pixel-identical to default.light.lg.png: two states, one picture. Check that the setup of \"phone-width\" took effect.",
+    "over-the-handle.dark.sm.png is pixel-identical to over-the-selected-block.dark.sm.png: two states, one picture. Check that the setup of \"over-the-handle\" took effect.",
+    "reduced-motion.dark.sm.png is pixel-identical to over-the-selected-block.dark.sm.png: two states, one picture. Check that the setup of \"reduced-motion\" took effect.",
+    "dark.dark.sm.png is pixel-identical to over-the-selected-block.dark.sm.png: two states, one picture. Check that the setup of \"dark\" took effect.",
+    "phone-width.dark.sm.png is pixel-identical to default.dark.sm.png: two states, one picture. Check that the setup of \"phone-width\" took effect.",
+    "over-the-handle.dark.md.png is pixel-identical to over-the-selected-block.dark.md.png: two states, one picture. Check that the setup of \"over-the-handle\" took effect.",
+    "reduced-motion.dark.md.png is pixel-identical to over-the-selected-block.dark.md.png: two states, one picture. Check that the setup of \"reduced-motion\" took effect.",
+    "dark.dark.md.png is pixel-identical to over-the-selected-block.dark.md.png: two states, one picture. Check that the setup of \"dark\" took effect.",
+    "phone-width.dark.md.png is pixel-identical to default.dark.md.png: two states, one picture. Check that the setup of \"phone-width\" took effect.",
+    "over-the-handle.dark.lg.png is pixel-identical to over-the-selected-block.dark.lg.png: two states, one picture. Check that the setup of \"over-the-handle\" took effect.",
+    "reduced-motion.dark.lg.png is pixel-identical to over-the-selected-block.dark.lg.png: two states, one picture. Check that the setup of \"reduced-motion\" took effect.",
+    "dark.dark.lg.png is pixel-identical to over-the-selected-block.dark.lg.png: two states, one picture. Check that the setup of \"dark\" took effect.",
+    "phone-width.dark.lg.png is pixel-identical to default.dark.lg.png: two states, one picture. Check that the setup of \"phone-width\" took effect."
+  ]
+}

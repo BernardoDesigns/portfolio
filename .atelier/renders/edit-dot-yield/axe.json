@@ -1,0 +1,299 @@
+{
+  "slug": "edit-dot-yield",
+  "shots": [
+    {
+      "state": "default",
+      "theme": "light",
+      "bp": "sm",
+      "violations": []
+    },
+    {
+      "state": "over-the-selected-block",
+      "theme": "light",
+      "bp": "sm",
+      "violations": []
+    },
+    {
+      "state": "over-an-open-field",
+      "theme": "light",
+      "bp": "sm",
+      "violations": []
+    },
+    {
+      "state": "over-the-add-line",
+      "theme": "light",
+      "bp": "sm",
+      "violations": []
+    },
+    {
+      "state": "over-the-handle",
+      "theme": "light",
+      "bp": "sm",
+      "violations": []
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "light",
+      "bp": "sm",
+      "violations": []
+    },
+    {
+      "state": "dark",
+      "theme": "light",
+      "bp": "sm",
+      "violations": []
+    },
+    {
+      "state": "phone-width",
+      "theme": "light",
+      "bp": "sm",
+      "violations": []
+    },
+    {
+      "state": "default",
+      "theme": "light",
+      "bp": "md",
+      "violations": []
+    },
+    {
+      "state": "over-the-selected-block",
+      "theme": "light",
+      "bp": "md",
+      "violations": []
+    },
+    {
+      "state": "over-an-open-field",
+      "theme": "light",
+      "bp": "md",
+      "violations": []
+    },
+    {
+      "state": "over-the-add-line",
+      "theme": "light",
+      "bp": "md",
+      "violations": []
+    },
+    {
+      "state": "over-the-handle",
+      "theme": "light",
+      "bp": "md",
+      "violations": []
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "light",
+      "bp": "md",
+      "violations": []
+    },
+    {
+      "state": "dark",
+      "theme": "light",
+      "bp": "md",
+      "violations": []
+    },
+    {
+      "state": "phone-width",
+      "theme": "light",
+      "bp": "md",
+      "violations": []
+    },
+    {
+      "state": "default",
+      "theme": "light",
+      "bp": "lg",
+      "violations": []
+    },
+    {
+      "state": "over-the-selected-block",
+      "theme": "light",
+      "bp": "lg",
+      "violations": []
+    },
+    {
+      "state": "over-an-open-field",
+      "theme": "light",
+      "bp": "lg",
+      "violations": []
+    },
+    {
+      "state": "over-the-add-line",
+      "theme": "light",
+      "bp": "lg",
+      "violations": []
+    },
+    {
+      "state": "over-the-handle",
+      "theme": "light",
+      "bp": "lg",
+      "violations": []
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "light",
+      "bp": "lg",
+      "violations": []
+    },
+    {
+      "state": "dark",
+      "theme": "light",
+      "bp": "lg",
+      "violations": []
+    },
+    {
+      "state": "phone-width",
+      "theme": "light",
+      "bp": "lg",
+      "violations": []
+    },
+    {
+      "state": "default",
+      "theme": "dark",
+      "bp": "sm",
+      "violations": []
+    },
+    {
+      "state": "over-the-selected-block",
+      "theme": "dark",
+      "bp": "sm",
+      "violations": []
+    },
+    {
+      "state": "over-an-open-field",
+      "theme": "dark",
+      "bp": "sm",
+      "violations": []
+    },
+    {
+      "state": "over-the-add-line",
+      "theme": "dark",
+      "bp": "sm",
+      "violations": []
+    },
+    {
+      "state": "over-the-handle",
+      "theme": "dark",
+      "bp": "sm",
+      "violations": []
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "dark",
+      "bp": "sm",
+      "violations": []
+    },
+    {
+      "state": "dark",
+      "theme": "dark",
+      "bp": "sm",
+      "violations": []
+    },
+    {
+      "state": "phone-width",
+      "theme": "dark",
+      "bp": "sm",
+      "violations": []
+    },
+    {
+      "state": "default",
+      "theme": "dark",
+      "bp": "md",
+      "violations": []
+    },
+    {
+      "state": "over-the-selected-block",
+      "theme": "dark",
+      "bp": "md",
+      "violations": []
+    },
+    {
+      "state": "over-an-open-field",
+      "theme": "dark",
+      "bp": "md",
+      "violations": []
+    },
+    {
+      "state": "over-the-add-line",
+      "theme": "dark",
+      "bp": "md",
+      "violations": []
+    },
+    {
+      "state": "over-the-handle",
+      "theme": "dark",
+      "bp": "md",
+      "violations": []
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "dark",
+      "bp": "md",
+      "violations": []
+    },
+    {
+      "state": "dark",
+      "theme": "dark",
+      "bp": "md",
+      "violations": []
+    },
+    {
+      "state": "phone-width",
+      "theme": "dark",
+      "bp": "md",
+      "violations": []
+    },
+    {
+      "state": "default",
+      "theme": "dark",
+      "bp": "lg",
+      "violations": []
+    },
+    {
+      "state": "over-the-selected-block",
+      "theme": "dark",
+      "bp": "lg",
+      "violations": []
+    },
+    {
+      "state": "over-an-open-field",
+      "theme": "dark",
+      "bp": "lg",
+      "violations": []
+    },
+    {
+      "state": "over-the-add-line",
+      "theme": "dark",
+      "bp": "lg",
+      "violations": []
+    },
+    {
+      "state": "over-the-handle",
+      "theme": "dark",
+      "bp": "lg",
+      "violations": []
+    },
+    {
+      "state": "reduced-motion",
+      "theme": "dark",
+      "bp": "lg",
+      "violations": []
+    },
+    {
+      "state": "dark",
+      "theme": "dark",
+      "bp": "lg",
+      "violations": []
+    },
+    {
+      "state": "phone-width",
+      "theme": "dark",
+      "bp": "lg",
+      "violations": []
+    }
+  ],
+  "totals": {
+    "minor": 0,
+    "moderate": 0,
+    "serious": 0,
+    "critical": 0
+  }
+}

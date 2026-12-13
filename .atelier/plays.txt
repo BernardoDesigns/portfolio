@@ -1,8 +1,8 @@
-PointerMenu, FloatingBar and EditorLook story plays, static Storybook build, 2026-12-12, claude/editor-selected-weight
-Command: env WIDTHS=375,768,1280 node <scratchpad>/play.mjs storybook-static "floatingbar|editorlook|pointermenu"
-Result: 222 runs (74 stories x 3 widths), 222 ok, 0 failed.
-- editor-pointermenu: 31 stories x 3 widths, all ok (SelectedFirst now checks weight 700, no fill, H3 at 62 percent)
-- editor-floatingbar: 32 stories x 3 widths, all ok
-- editor-editorlook: 11 stories x 3 widths, all ok (TextMode, ImageMode, SelectedHover check weight 700, full strength, no fill, and the same width at 400 once the mono has loaded)
-After the Critic fixes (label span, Italic stroke, reduce on the ::after), same command: 222 runs, 222 ok, 0 failed.
-First run after the CSS change: 12 failed, the 4 stories that asserted the old chip (EditorLook TextMode, ImageMode, SelectedHover; PointerMenu SelectedFirst). Rewritten for the new look. One more run failed ImageMode at 768 and 1280 on width: the play measured before the mono loaded (fallback faux bold is wider); in the loaded JetBrains Mono, Wide measures 51.6px at 400 and at 700. The play now waits for document.fonts.ready.
+Story play functions, run 2026-12-12 from the static build (npm run build-storybook) through Playwright request routing, no server, at 375, 768 and 1280.
+
+editor-pointerdot (15 stories x 3 widths = 45): 0 failed.
+New: Yield (no play, a real mouse story), YieldOpenPage, YieldOverSelected, YieldOverField, YieldOverAdd, YieldOverHandle, YieldReducedMotion.
+At 375 the frame stacks and drops its handle, so YieldOverHandle checks the dot is hidden there.
+
+The rest of the editor kit, because the cursor rule now covers the selected block:
+editor-addblockline, blockframe, editorlook, floatingbar, pointermenu (100 stories x 3 widths = 300): 0 failed.
