@@ -96,10 +96,11 @@ describe("media in a case study", () => {
     },
   );
 
-  it("needs alt text on every image before it can publish", () => {
+  it("publishes an image with no alt text, and keeps an uploaded file's name", () => {
     const doc = sample();
     block(doc, "Gallery").images[0].alt = "";
-    expect(parse(doc)).toThrow("images[0].alt is required");
+    block(doc, "Gallery").images[0].name = "wall study.png";
+    expect(parse(doc)).not.toThrow();
   });
 
   it("accepts an https URL next to the sample's site paths", () => {

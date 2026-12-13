@@ -10,7 +10,7 @@
       "year": 2026,
       "summary": {
         "type": "doc",
-        "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Draft fixture. Its cover has no alt text yet, so it saves as a draft but can't publish." }] }]
+        "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Draft fixture. Its cover has no alt text, which is allowed." }] }]
       },
       "cover": { "src": "/samples/draft-cover.png", "alt": "", "width": 1600, "height": 1000 },
       "tags": [],

@@ -23,7 +23,7 @@ describe("checkForPublish", () => {
     if (result.ok) expect(result.doc).not.toHaveProperty("baseSha");
   });
 
-  it("names every block that fails the strict bar: alt text, title, an empty link", async () => {
+  it("names every block that fails the strict bar: title, an empty link, and lets empty alt text through", async () => {
     const doc = copy("sample-clinic-scheduling");
     doc.root.props.title = "  ";
     const at = indexOf(doc, "Image");
@@ -40,7 +40,7 @@ describe("checkForPublish", () => {
     expect(result.ok).toBe(false);
     const problems = result.ok ? [] : result.problems;
     expect(problems).toContain("root.props.title is required");
-    expect(problems).toContain(`content[${at}] Image ${image.props.id}: image.alt is required`);
+    expect(problems.some((p) => p.includes("alt"))).toBe(false);
     expect(problems.find((p) => p.includes("rt-link"))).toMatch(/^content\[\d+\] RichText rt-link: .*href is an empty link$/);
   });
 

@@ -7,7 +7,7 @@ New fields in the content model for the home hero and the case study header. Dat
 1. **Site settings** (`content/site.json`, `lib/content/site.ts`). A new published JSON for site-wide settings, read from the repo at build time like the case studies. No editor UI and no draft for it.
    - `schemaVersion: 1`, and `reel`: an ordered list of clips for the home hero, each `{ src, poster, alt, studySlug? }`.
    - `src` and `poster` follow the one media rule the case studies use: an https URL or a site path, never embedded data.
-   - `alt` is required and not blank. `studySlug`, when given, must be a public case study's slug, so a clip never links to a 404 or a hidden study.
+   - `alt` may be empty (Dec 13 2026: alt text is optional everywhere). `studySlug`, when given, must be a public case study's slug, so a clip never links to a 404 or a hidden study.
    - The reel may be empty. The hero decides what an empty reel draws.
    - Sample value: one clip pointing at a stand-in, `public/samples/reel-stand-in.webm` (3 s, made for this) with its poster `reel-stand-in-poster.png`, linked to `sample-field-notes`. The real clips are picked with Bernardo later.
    - Loader for the site lane: `getSiteSettings()` from `@/lib/content/site`, typed `SiteSettings`. It throws a `ContentError` naming the field, like the case study reader, so a bad file fails the build rather than a page.

@@ -10,7 +10,7 @@ export function mediaIn(slug: string, doc: CaseStudy): string[] {
 export type PublishCheck = { ok: true; doc: CaseStudy } | { ok: false; problems: string[] };
 
 /**
- * The publish bar, stricter than a save: the full schema (alt text on every image, a title, no empty links, every
+ * The publish bar, stricter than a save: the full schema (a title, no empty links, every
  * media slot filled), then every Vimeo video must still resolve. One line per problem, each naming its block.
  * The doc that passes is the one to commit, without the draft's baseSha.
  */

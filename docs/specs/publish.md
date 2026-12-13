@@ -10,9 +10,9 @@ Split on size (estimate ~330 counted lines; C7a ran +22% after Critic fixes, whi
 ## C8a scope
 
 1. **Publish checks** (`lib/content/publish-checks.ts`), stricter than a save:
-   - The full publish schema: alt text on every image, a title, every media slot filled, no empty links. An empty link at this bar reads "is an empty link", not "must be an http… URL".
+   - The full publish schema: a title, every media slot filled, no empty links. An empty link at this bar reads "is an empty link", not "must be an http… URL".
    - Then every Video's `vimeoUrl` must still resolve through the C7b lookup (`lookupVimeo`, the code behind `/api/edit/vimeo`, cached the same way). Videos in zones count.
-   - The answer is one line per problem, each naming its block the way save errors do: `content[3] Image img-2: image.alt is required`, `content[5] Video v-1: vimeoUrl: No public Vimeo video has that link…`. Unstyled; site styles the list in S11.
+   - The answer is one line per problem, each naming its block the way save errors do: `content[3] Image img-2: image.src is required`, `content[5] Video v-1: vimeoUrl: No public Vimeo video has that link…`. Unstyled; site styles the list in S11.
    - A passing check returns the doc to commit, without `baseSha`.
    - The build plan's "embeds on allowlist" check has no block to check yet (there's no Embed block).
 2. **Publish button, C8a half.** Shown while a draft exists. It waits out Puck's late rich text keystrokes (250 ms, as Cmd/Ctrl-S), waits for a save already in flight, saves the rest, then pauses autosave while `checkPublish(slug, etag)` runs on the stored draft, so the tab's own timer can't move the etag mid-check:

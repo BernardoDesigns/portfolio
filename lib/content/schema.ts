@@ -3,7 +3,7 @@ import { CURRENT_SCHEMA_VERSION, migrate } from "./migrations";
 import { isSafeHref, isSafeUrl, isSitePath, protocolOf } from "./urls";
 
 /**
- * Drafts may be half written: empty titles, empty alt text, empty galleries.
+ * Drafts may be half written: empty titles, empty galleries. Alt text is optional everywhere.
  * Publish holds the full bar. Everything else is the same shape in both modes.
  */
 export type ValidationMode = "draft" | "publish";
@@ -55,7 +55,10 @@ const pixels = z.number().int().positive();
 const imageRef = (mode: ValidationMode) =>
   z.strictObject({
     src: orEmpty(mode, mediaSrc),
-    alt: required(mode),
+    /** Optional: an image with none renders alt="", which screen readers skip. */
+    alt: z.string(),
+    /** The uploaded file's own name, shown in the editor. Never rendered on the public pages. */
+    name: oneLine.optional(),
     width: pixels,
     height: pixels,
     focalPoint: z.strictObject({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).optional(),
