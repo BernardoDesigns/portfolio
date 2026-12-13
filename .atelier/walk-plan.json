@@ -1,6 +1,6 @@
 {
-  "slug": "index-edit-rows",
-  "baseUrl": "http://localhost:6006",
+  "slug": "index-row-make-room",
+  "baseUrl": "http://localhost:6007",
   "start": "/iframe.html?id=editor-indexeditlist--default&viewMode=story",
-  "task": "Hide the second study, then move it to the top."
+  "task": "Drag the fourth study to the top of the list."
 }

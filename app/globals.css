@@ -2235,7 +2235,9 @@ main > ol > li > a > span:not([class])::before {
 
 /* ==== Editor kit: index rows in edit mode ====
    The public row inside a grip column and an eye column, in the list's own subgrid, so the numbers and titles still share
-   their columns. The same two colors. Nothing here moves: a carried row follows the pointer with no transition. */
+   their columns. The same two colors. A carried row follows the pointer with no transition. The rows between it and its
+   landing place slide aside, and it glides into its slot on release, by transform only, over the pour; script sets the
+   transforms, and under prefers-reduced-motion they step. */
 .index-list.index-edit-list {
   grid-template-columns: 44px auto 1fr 44px;
   column-gap: 0.75rem;
@@ -2250,6 +2252,13 @@ main > ol > li > a > span:not([class])::before {
 /* The slab runs the whole row, grip to eye, so it sits on the row's box and not on the link between them. */
 .index-edit-row {
   border-top: var(--rule-slab) solid var(--fg);
+  transition: transform var(--duration-pour) var(--ease-pour);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .index-edit-row {
+    transition: none;
+  }
 }
 
 .index-edit-list .index-row {
@@ -2276,6 +2285,7 @@ main > ol > li > a > span:not([class])::before {
   background-color: var(--ground);
   box-shadow: var(--editor-shadow);
   cursor: grabbing;
+  transition: none;
 }
 
 .index-edit-btn {
@@ -2353,6 +2363,12 @@ main > ol > li > a > span:not([class])::before {
 /* The field's outline is the editor's, which is Poured grey for the Ink layers: on the page it is Ink. */
 .index-new .editor-input {
   border-color: var(--fg);
+}
+
+/* The field's label sits above it, in the row's mono. */
+.index-new-field {
+  display: grid;
+  gap: 0.5rem;
 }
 
 .index-new-message {
