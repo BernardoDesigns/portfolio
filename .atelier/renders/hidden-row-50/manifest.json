@@ -1,0 +1,1001 @@
+{
+  "slug": "hidden-row-50",
+  "baseUrl": "http://localhost:6006",
+  "generatedAt": "2026-12-13T15:22:53.309Z",
+  "shots": [
+    {
+      "state": "default",
+      "theme": "light",
+      "bp": "sm",
+      "path": "default.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "default.light.sm@2x.png"
+    },
+    {
+      "state": "hidden-row",
+      "theme": "light",
+      "bp": "sm",
+      "path": "hidden-row.light.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "hidden-row.light.sm@2x.png"
+    },
+    {
+      "state": "hover",
+      "theme": "light",
+      "bp": "sm",
+      "path": "hover.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "focus",
+      "theme": "light",
+      "bp": "sm",
+      "path": "focus.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "row-carried",
+      "theme": "light",
+      "bp": "sm",
+      "path": "row-carried.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-closed",
+      "theme": "light",
+      "bp": "sm",
+      "path": "new-row-closed.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-open",
+      "theme": "light",
+      "bp": "sm",
+      "path": "new-row-open.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-empty-title-message",
+      "theme": "light",
+      "bp": "sm",
+      "path": "new-row-empty-title-message.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-pending",
+      "theme": "light",
+      "bp": "sm",
+      "path": "new-row-pending.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-error",
+      "theme": "light",
+      "bp": "sm",
+      "path": "new-row-error.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "one-study-only",
+      "theme": "light",
+      "bp": "sm",
+      "path": "one-study-only.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "no-studies",
+      "theme": "light",
+      "bp": "sm",
+      "path": "no-studies.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "many-rows",
+      "theme": "light",
+      "bp": "sm",
+      "path": "many-rows.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "longest-string",
+      "theme": "light",
+      "bp": "sm",
+      "path": "longest-string.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-drag-by-grip",
+      "theme": "light",
+      "bp": "sm",
+      "path": "play-drag-by-grip.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-cancelled-drag",
+      "theme": "light",
+      "bp": "sm",
+      "path": "play-cancelled-drag.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-keyboard-move",
+      "theme": "light",
+      "bp": "sm",
+      "path": "play-keyboard-move.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-hide-then-move-to-top",
+      "theme": "light",
+      "bp": "sm",
+      "path": "play-hide-then-move-to-top.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-new-row-escape",
+      "theme": "light",
+      "bp": "sm",
+      "path": "play-new-row-escape.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-new-row-created",
+      "theme": "light",
+      "bp": "sm",
+      "path": "play-new-row-created.light.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default",
+      "theme": "light",
+      "bp": "md",
+      "path": "default.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "default.light.md@2x.png"
+    },
+    {
+      "state": "hidden-row",
+      "theme": "light",
+      "bp": "md",
+      "path": "hidden-row.light.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "hidden-row.light.md@2x.png"
+    },
+    {
+      "state": "hover",
+      "theme": "light",
+      "bp": "md",
+      "path": "hover.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "focus",
+      "theme": "light",
+      "bp": "md",
+      "path": "focus.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "row-carried",
+      "theme": "light",
+      "bp": "md",
+      "path": "row-carried.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-closed",
+      "theme": "light",
+      "bp": "md",
+      "path": "new-row-closed.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-open",
+      "theme": "light",
+      "bp": "md",
+      "path": "new-row-open.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-empty-title-message",
+      "theme": "light",
+      "bp": "md",
+      "path": "new-row-empty-title-message.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-pending",
+      "theme": "light",
+      "bp": "md",
+      "path": "new-row-pending.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-error",
+      "theme": "light",
+      "bp": "md",
+      "path": "new-row-error.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "one-study-only",
+      "theme": "light",
+      "bp": "md",
+      "path": "one-study-only.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "no-studies",
+      "theme": "light",
+      "bp": "md",
+      "path": "no-studies.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "many-rows",
+      "theme": "light",
+      "bp": "md",
+      "path": "many-rows.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "longest-string",
+      "theme": "light",
+      "bp": "md",
+      "path": "longest-string.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-drag-by-grip",
+      "theme": "light",
+      "bp": "md",
+      "path": "play-drag-by-grip.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-cancelled-drag",
+      "theme": "light",
+      "bp": "md",
+      "path": "play-cancelled-drag.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-keyboard-move",
+      "theme": "light",
+      "bp": "md",
+      "path": "play-keyboard-move.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-hide-then-move-to-top",
+      "theme": "light",
+      "bp": "md",
+      "path": "play-hide-then-move-to-top.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-new-row-escape",
+      "theme": "light",
+      "bp": "md",
+      "path": "play-new-row-escape.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-new-row-created",
+      "theme": "light",
+      "bp": "md",
+      "path": "play-new-row-created.light.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default",
+      "theme": "light",
+      "bp": "lg",
+      "path": "default.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "default.light.lg@2x.png"
+    },
+    {
+      "state": "hidden-row",
+      "theme": "light",
+      "bp": "lg",
+      "path": "hidden-row.light.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "hidden-row.light.lg@2x.png"
+    },
+    {
+      "state": "hover",
+      "theme": "light",
+      "bp": "lg",
+      "path": "hover.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "focus",
+      "theme": "light",
+      "bp": "lg",
+      "path": "focus.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "row-carried",
+      "theme": "light",
+      "bp": "lg",
+      "path": "row-carried.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-closed",
+      "theme": "light",
+      "bp": "lg",
+      "path": "new-row-closed.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-open",
+      "theme": "light",
+      "bp": "lg",
+      "path": "new-row-open.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-empty-title-message",
+      "theme": "light",
+      "bp": "lg",
+      "path": "new-row-empty-title-message.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-pending",
+      "theme": "light",
+      "bp": "lg",
+      "path": "new-row-pending.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-error",
+      "theme": "light",
+      "bp": "lg",
+      "path": "new-row-error.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "one-study-only",
+      "theme": "light",
+      "bp": "lg",
+      "path": "one-study-only.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "no-studies",
+      "theme": "light",
+      "bp": "lg",
+      "path": "no-studies.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "many-rows",
+      "theme": "light",
+      "bp": "lg",
+      "path": "many-rows.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "longest-string",
+      "theme": "light",
+      "bp": "lg",
+      "path": "longest-string.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-drag-by-grip",
+      "theme": "light",
+      "bp": "lg",
+      "path": "play-drag-by-grip.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-cancelled-drag",
+      "theme": "light",
+      "bp": "lg",
+      "path": "play-cancelled-drag.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-keyboard-move",
+      "theme": "light",
+      "bp": "lg",
+      "path": "play-keyboard-move.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-hide-then-move-to-top",
+      "theme": "light",
+      "bp": "lg",
+      "path": "play-hide-then-move-to-top.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-new-row-escape",
+      "theme": "light",
+      "bp": "lg",
+      "path": "play-new-row-escape.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-new-row-created",
+      "theme": "light",
+      "bp": "lg",
+      "path": "play-new-row-created.light.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "default.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "default.dark.sm@2x.png"
+    },
+    {
+      "state": "hidden-row",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "hidden-row.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "hidden-row.dark.sm@2x.png"
+    },
+    {
+      "state": "hover",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "hover.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "focus",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "focus.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "row-carried",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "row-carried.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-closed",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "new-row-closed.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-open",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "new-row-open.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-empty-title-message",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "new-row-empty-title-message.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-pending",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "new-row-pending.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-error",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "new-row-error.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "one-study-only",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "one-study-only.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "no-studies",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "no-studies.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "many-rows",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "many-rows.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "longest-string",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "longest-string.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-drag-by-grip",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "play-drag-by-grip.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-cancelled-drag",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "play-cancelled-drag.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-keyboard-move",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "play-keyboard-move.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-hide-then-move-to-top",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "play-hide-then-move-to-top.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-new-row-escape",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "play-new-row-escape.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-new-row-created",
+      "theme": "dark",
+      "bp": "sm",
+      "path": "play-new-row-created.dark.sm.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default",
+      "theme": "dark",
+      "bp": "md",
+      "path": "default.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "default.dark.md@2x.png"
+    },
+    {
+      "state": "hidden-row",
+      "theme": "dark",
+      "bp": "md",
+      "path": "hidden-row.dark.md.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "hidden-row.dark.md@2x.png"
+    },
+    {
+      "state": "hover",
+      "theme": "dark",
+      "bp": "md",
+      "path": "hover.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "focus",
+      "theme": "dark",
+      "bp": "md",
+      "path": "focus.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "row-carried",
+      "theme": "dark",
+      "bp": "md",
+      "path": "row-carried.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-closed",
+      "theme": "dark",
+      "bp": "md",
+      "path": "new-row-closed.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-open",
+      "theme": "dark",
+      "bp": "md",
+      "path": "new-row-open.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-empty-title-message",
+      "theme": "dark",
+      "bp": "md",
+      "path": "new-row-empty-title-message.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-pending",
+      "theme": "dark",
+      "bp": "md",
+      "path": "new-row-pending.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-error",
+      "theme": "dark",
+      "bp": "md",
+      "path": "new-row-error.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "one-study-only",
+      "theme": "dark",
+      "bp": "md",
+      "path": "one-study-only.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "no-studies",
+      "theme": "dark",
+      "bp": "md",
+      "path": "no-studies.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "many-rows",
+      "theme": "dark",
+      "bp": "md",
+      "path": "many-rows.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "longest-string",
+      "theme": "dark",
+      "bp": "md",
+      "path": "longest-string.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-drag-by-grip",
+      "theme": "dark",
+      "bp": "md",
+      "path": "play-drag-by-grip.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-cancelled-drag",
+      "theme": "dark",
+      "bp": "md",
+      "path": "play-cancelled-drag.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-keyboard-move",
+      "theme": "dark",
+      "bp": "md",
+      "path": "play-keyboard-move.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-hide-then-move-to-top",
+      "theme": "dark",
+      "bp": "md",
+      "path": "play-hide-then-move-to-top.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-new-row-escape",
+      "theme": "dark",
+      "bp": "md",
+      "path": "play-new-row-escape.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-new-row-created",
+      "theme": "dark",
+      "bp": "md",
+      "path": "play-new-row-created.dark.md.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "default",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "default.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "default.dark.lg@2x.png"
+    },
+    {
+      "state": "hidden-row",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "hidden-row.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0,
+      "path2x": "hidden-row.dark.lg@2x.png"
+    },
+    {
+      "state": "hover",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "hover.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "focus",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "focus.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "row-carried",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "row-carried.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-closed",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "new-row-closed.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-open",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "new-row-open.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-empty-title-message",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "new-row-empty-title-message.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-pending",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "new-row-pending.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "new-row-error",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "new-row-error.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "one-study-only",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "one-study-only.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "no-studies",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "no-studies.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "many-rows",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "many-rows.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "longest-string",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "longest-string.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-drag-by-grip",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "play-drag-by-grip.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-cancelled-drag",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "play-cancelled-drag.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-keyboard-move",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "play-keyboard-move.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-hide-then-move-to-top",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "play-hide-then-move-to-top.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-new-row-escape",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "play-new-row-escape.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    },
+    {
+      "state": "play-new-row-created",
+      "theme": "dark",
+      "bp": "lg",
+      "path": "play-new-row-created.dark.lg.png",
+      "status": "ok",
+      "overflowX": 0
+    }
+  ],
+  "axe": {
+    "minor": 0,
+    "moderate": 354,
+    "serious": 0,
+    "critical": 0
+  },
+  "overflow": 0,
+  "crossState": "cross-state.md",
+  "warnings": [
+    "play-cancelled-drag.light.sm.png is pixel-identical to focus.light.sm.png: two states, one picture. Check that the setup of \"play-cancelled-drag\" took effect.",
+    "play-new-row-escape.light.sm.png is pixel-identical to new-row-open.light.sm.png: two states, one picture. Check that the setup of \"play-new-row-escape\" took effect.",
+    "play-cancelled-drag.light.md.png is pixel-identical to focus.light.md.png: two states, one picture. Check that the setup of \"play-cancelled-drag\" took effect.",
+    "play-new-row-escape.light.md.png is pixel-identical to new-row-open.light.md.png: two states, one picture. Check that the setup of \"play-new-row-escape\" took effect.",
+    "play-cancelled-drag.light.lg.png is pixel-identical to focus.light.lg.png: two states, one picture. Check that the setup of \"play-cancelled-drag\" took effect.",
+    "play-new-row-escape.light.lg.png is pixel-identical to new-row-open.light.lg.png: two states, one picture. Check that the setup of \"play-new-row-escape\" took effect.",
+    "play-cancelled-drag.dark.sm.png is pixel-identical to focus.dark.sm.png: two states, one picture. Check that the setup of \"play-cancelled-drag\" took effect.",
+    "play-new-row-escape.dark.sm.png is pixel-identical to new-row-open.dark.sm.png: two states, one picture. Check that the setup of \"play-new-row-escape\" took effect.",
+    "play-cancelled-drag.dark.md.png is pixel-identical to focus.dark.md.png: two states, one picture. Check that the setup of \"play-cancelled-drag\" took effect.",
+    "play-new-row-escape.dark.md.png is pixel-identical to new-row-open.dark.md.png: two states, one picture. Check that the setup of \"play-new-row-escape\" took effect.",
+    "play-cancelled-drag.dark.lg.png is pixel-identical to focus.dark.lg.png: two states, one picture. Check that the setup of \"play-cancelled-drag\" took effect.",
+    "play-new-row-escape.dark.lg.png is pixel-identical to new-row-open.dark.lg.png: two states, one picture. Check that the setup of \"play-new-row-escape\" took effect."
+  ]
+}
