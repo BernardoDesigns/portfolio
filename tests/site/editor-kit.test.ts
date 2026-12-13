@@ -1918,7 +1918,7 @@ describe("editor look, stylesheet", () => {
     expect(line).toMatch(/background: currentColor;/);
     expect(line).toMatch(/transform: scaleX\(0\);/);
     expect(line).toMatch(/transition: transform var\(--duration-pour\) var\(--ease-pour\);/);
-    expect(plain).toMatch(/@media \(hover: hover\)\s*{[^@]*:is\(\.editor-bar, \.editor-chip\) \.editor-btn:hover:not\(\[aria-disabled="true"\], \.editor-fill\) \.editor-label::after\s*{\s*transform: scaleX\(1\);/);
+    expect(plain).toMatch(/@media \(hover: hover\)\s*{[^@]*:is\(\.editor-bar, \.editor-chip\) \.editor-btn:hover:not\(\[aria-disabled="true"\]\) \.editor-label::after\s*{\s*transform: scaleX\(1\);/);
     // The transition lives on the ::after, so reduce turns off the ::after's own.
     expect(plain).toMatch(/prefers-reduced-motion: reduce\)\s*{[^}]*:is\(\.editor-bar, \.editor-chip\) \.editor-label::after\s*{\s*transition: none;/);
     // A pressed drawn glyph (Italic) is heavier by stroke.

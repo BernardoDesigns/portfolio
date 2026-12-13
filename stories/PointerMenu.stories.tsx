@@ -11,7 +11,7 @@ import { SettingsPopover } from "@/components/editor/SettingsPopover";
 import { renderRichText } from "@/lib/puck/rich-text";
 import { sampleHeader, sampleImage, sampleQuote } from "./fixtures";
 import { caseStudyFrame } from "./frame";
-import { expectFocusRing } from "./focus-ring";
+import { expectFocusRing, tokenColor } from "./focus-ring";
 import { loadAllImages } from "./measure";
 
 // Pointer menu, part 1 (docs/specs/pointer-menu.md): the tools under the selected element and the status chip. The stand-in
@@ -30,6 +30,9 @@ type DemoProps = {
   start?: ElementMode | null;
   layer?: Layer | null;
   status?: SaveStatus;
+  // The chip's `publishing` prop and Publish's `canPublish`, as the cms window would hand them.
+  publishing?: boolean;
+  canPublish?: boolean;
   tools?: boolean;
   page?: boolean;
   disabled?: BarAction[];
@@ -42,14 +45,14 @@ const boxOf = (element: Element): Box => {
   return { top, left, width, height };
 };
 
-function Demo({ layout = "page", start = null, layer: firstLayer = null, status: firstStatus = "unpublished", tools: firstTools = false, page: firstPage = false, disabled, on = [] }: DemoProps) {
+function Demo({ layout = "page", start = null, layer: firstLayer = null, status: firstStatus = "unpublished", publishing: firstPublishing = false, canPublish = true, tools: firstTools = false, page: firstPage = false, disabled, on = [] }: DemoProps) {
   const stage = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState(start);
   const [anchor, setAnchor] = useState<Box | null>(null);
   const [layer, setLayer] = useState(firstLayer);
   const [bold, setBold] = useState(false);
   const [status, setStatus] = useState(firstStatus);
-  const [publishing, setPublishing] = useState(false);
+  const [publishing, setPublishing] = useState(firstPublishing);
   const [tools, setTools] = useState(firstTools);
   const [page, setPage] = useState(firstPage);
 
@@ -170,7 +173,7 @@ function Demo({ layout = "page", start = null, layer: firstLayer = null, status:
           </form>
         )}
       </PointerMenu>
-      <StatusChip status={status} publishing={publishing} canUndo toolsOpen={tools} pageOpen={page} onAction={chipAct}>
+      <StatusChip status={status} publishing={publishing} canPublish={canPublish} canUndo toolsOpen={tools} pageOpen={page} onAction={chipAct}>
         {page && <PageMenu title={title} onAction={() => setPage(false)} onDelete={() => setPage(false)} onClose={() => setPage(false)} />}
       </StatusChip>
     </div>
@@ -443,7 +446,11 @@ export const TitleBoldDisabled: Story = {
 };
 
 // The chip: parked 16px from the bottom right, never moving, with the words at 768 and up and its dot alone under.
-async function expectParked(canvas: Parameters<NonNullable<Story["play"]>>[0]["canvas"], canvasElement: HTMLElement, words: string) {
+// `shape` is the dot's data-shape, or null where the chip shows the error glyph and no dot (criteria 6 and 9).
+async function expectParked(canvas: Parameters<NonNullable<Story["play"]>>[0]["canvas"], canvasElement: HTMLElement, words: string, shape: string | null) {
+  const dot = canvasElement.querySelector<HTMLElement>(".editor-dot");
+  await expect(dot?.dataset.shape ?? null).toBe(shape);
+  if (dot) await expect([rect(dot).width, rect(dot).height]).toEqual([10, 10]);
   const chip = rect(chipOf(canvasElement));
   await expect(Math.abs(window.innerWidth - chip.right - 16)).toBeLessThanOrEqual(1);
   await expect(Math.abs(window.innerHeight - chip.bottom - 16)).toBeLessThanOrEqual(1);
@@ -462,17 +469,90 @@ async function expectParked(canvas: Parameters<NonNullable<Story["play"]>>[0]["c
 
 export const ChipSaved: Story = {
   args: { layout: "low", status: "saved" },
-  play: ({ canvas, canvasElement }) => expectParked(canvas, canvasElement, "Saved · draft"),
+  play: ({ canvas, canvasElement }) => expectParked(canvas, canvasElement, "Saved · draft", "solid"),
 };
 
 export const ChipUnpublished: Story = {
   args: { layout: "low", status: "unpublished" },
-  play: ({ canvas, canvasElement }) => expectParked(canvas, canvasElement, "Unpublished changes"),
+  play: ({ canvas, canvasElement }) => expectParked(canvas, canvasElement, "Unpublished changes", "solid"),
 };
 
 export const ChipNotSaved: Story = {
   args: { layout: "low", status: "error" },
-  play: ({ canvas, canvasElement }) => expectParked(canvas, canvasElement, "Not saved"),
+  play: ({ canvas, canvasElement }) => expectParked(canvas, canvasElement, "Not saved", null),
+};
+
+// Saving is a hollow ring with a 2px edge.
+export const ChipSaving: Story = {
+  args: { layout: "low", status: "saving" },
+  play: async ({ canvas, canvasElement }) => {
+    await expectParked(canvas, canvasElement, "Saving", "ring");
+    const style = getComputedStyle(canvasElement.querySelector(".editor-dot")!);
+    await expect([style.borderTopWidth, style.borderTopStyle]).toEqual(["2px", "solid"]);
+  },
+};
+
+// Publishing is a dashed 2px ring, whatever the status the chip is in.
+export const ChipPublishing: Story = {
+  args: { layout: "low", status: "unpublished", publishing: true },
+  play: async ({ canvas, canvasElement }) => {
+    await expectParked(canvas, canvasElement, "Unpublished changes", "dashed");
+    const style = getComputedStyle(canvasElement.querySelector(".editor-dot")!);
+    await expect([style.borderTopWidth, style.borderTopStyle]).toEqual(["2px", "dashed"]);
+  },
+};
+
+// Live is a solid Marking pink dot with a 1px ring in the pill's type color.
+export const ChipLive: Story = {
+  args: { layout: "low", status: "live" },
+  play: async ({ canvas, canvasElement }) => {
+    await expectParked(canvas, canvasElement, "Live", "live");
+    const style = getComputedStyle(canvasElement.querySelector(".editor-dot")!);
+    await expect(style.backgroundColor).toBe(tokenColor("--color-signal"));
+    await expect([style.borderTopWidth, style.borderTopColor]).toEqual(["1px", tokenColor("--ground")]);
+  },
+};
+
+// The page tools with Publish ready: a Marking pink fill, its label Ink, a 1px ring in the pill's type color.
+export const PublishReady: Story = {
+  args: { layout: "high", tools: true },
+  play: async ({ canvas }) => {
+    const publish = canvas.getByRole("button", { name: "Publish" });
+    const style = getComputedStyle(publish);
+    await expect(publish).not.toHaveAttribute("aria-disabled", "true");
+    await expect([style.backgroundColor, style.color]).toEqual([tokenColor("--color-signal"), tokenColor("--color-ink")]);
+    await expect([style.borderTopWidth, style.borderTopColor]).toEqual(["1px", tokenColor("--ground")]);
+    await expect(style.fontWeight).toBe("700");
+  },
+};
+
+// Publishing: Publish is disabled, no fill and no pink, and the chip's dot is the dashed ring.
+export const PublishPublishing: Story = {
+  args: { layout: "high", tools: true, publishing: true },
+  play: async ({ canvas, canvasElement }) => {
+    const publish = canvas.getByRole("button", { name: "Publishing" });
+    await expect(publish).toHaveAttribute("aria-disabled", "true");
+    await expect(getComputedStyle(publish).backgroundColor).not.toBe(tokenColor("--color-signal"));
+    await expect(canvasElement.querySelector<HTMLElement>(".editor-dot")!.dataset.shape).toBe("dashed");
+  },
+};
+
+// A disabled Publish (here canPublish is false) is as before: no fill, its label at 40 percent inside a 1px outline.
+export const PublishDisabled: Story = {
+  args: { layout: "high", tools: true, canPublish: false },
+  play: async ({ canvas }) => {
+    const publish = canvas.getByRole("button", { name: "Publish" });
+    const style = getComputedStyle(publish);
+    await expect(publish).toHaveAttribute("aria-disabled", "true");
+    await expect(style.backgroundColor).not.toBe(tokenColor("--color-signal"));
+    await expect([style.borderTopWidth, style.borderTopColor]).toEqual(["1px", tokenColor("--ground")]);
+  },
+};
+
+// Under the pointer Publish stays Marking pink (Bernardo, Dec 13) and only gains the Ink underscore under its label.
+export const PublishHover: Story = {
+  args: { layout: "high", tools: true },
+  parameters: { harness: { hover: ".editor-fill" } },
 };
 
 // Criterion 7: the chip is the only parked thing, and at scroll top it never covers the case study title.

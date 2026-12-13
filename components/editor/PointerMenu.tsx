@@ -187,6 +187,11 @@ function Tools({ chip, status, publishing, canPublish, onAction, ...page }: Tool
   );
 }
 
+// One shape per state, so the dot reads without color but for Live: a ring saves, a dashed ring publishes (whatever the status),
+// Marking pink is live, and a solid dot is saved or unpublished.
+const dotShape = ({ status, publishing }: Pick<StatusChipProps, "status" | "publishing">) =>
+  publishing ? "dashed" : status === "saving" ? "ring" : status === "live" ? "live" : "solid";
+
 // Parked 16px from the bottom right of the window, the only parked thing on the page. A normal Tab stop, last in the chrome.
 export function StatusChip({ statusText, toolsOpen = false, onAction, children, ...tools }: StatusChipProps) {
   const chip = useRef<HTMLButtonElement>(null);
@@ -221,7 +226,7 @@ export function StatusChip({ statusText, toolsOpen = false, onAction, children, 
       <div className="editor-surface editor-chip">
         <button type="button" ref={chip} className="editor-btn" aria-expanded={toolsOpen} onClick={() => onAction("tools")}>
           <span className="editor-label">
-            {tools.status === "error" ? <ErrorGlyph /> : <span className="editor-dot" aria-hidden="true" />}
+            {tools.status === "error" ? <ErrorGlyph /> : <span className="editor-dot" data-shape={dotShape(tools)} aria-hidden="true" />}
             <span className="editor-chip-words">{words}</span>
           </span>
         </button>

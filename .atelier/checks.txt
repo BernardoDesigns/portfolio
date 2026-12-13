@@ -1,8 +1,9 @@
-Checks on the revise pass (pass 2), one at a time, from the worktree, after the last code change.
+Checks, pass 2, run one at a time on the tree of commit b539b25 (tree 2d888d8c30d0c00b0220b1eba418eba21ef93f2b).
+The only change after is docs/direction.md wording, which none of these read.
 
-npm run typecheck   (next typegen && tsc --noEmit)   exit 0   no errors
-npm run lint        (eslint)                         exit 0   no errors, no warnings
-npm test            (vitest run, via run-tests.sh)   exit 0   46 files, 944 tests passed; record in .atelier/tests.json
-
-Run after the play fixes in stories/EditPage.stories.tsx and stories/EditorLook.stories.tsx.
-The same three also passed on pass 1 (commit 7b8ecd2) and after the first revise commit (ab32ac4).
+npm run lint        exit 0   real 3.14s   no output
+npm run typecheck   exit 0   real 0.99s   next typegen && tsc --noEmit, no errors (first run also exit 0)
+npm test            exit 1   real 1.79s   950 passed, 1 failed of 951 (46 of 47 files)
+  failed: lib/edit/__tests__/load.test.ts "lists each study once, with the title, year and hidden it opens with, and where it stands"
+  cause: sample order and years (sample-field-notes 2024 vs sample-draft 2026); cms lane, pre-existing, no lib/ or content/ change on this branch. Not fixed.
+npx vitest run tests/site   exit 0   319 of 319   (the record in .atelier/tests.json)

@@ -18,10 +18,10 @@ function filesUnder(dir: string): string[] {
 
 
 describe("tokens and theme", () => {
-  it("defines the two colors in @theme and no other color value", () => {
+  it("defines the two colors and Marking pink in @theme and no other color value", () => {
     expect(css).toMatch(/@theme\s*{[^}]*--color-poured:\s*#d8d7d1;[^}]*--color-ink:\s*#111110;/i);
     expect(new Set(css.match(/#[0-9a-f]{6}\b/gi)?.map((h) => h.toLowerCase()))).toEqual(
-      new Set(["#d8d7d1", "#111110"]),
+      new Set(["#d8d7d1", "#111110", "#ff2e88"]),
     );
   });
 
@@ -34,7 +34,7 @@ describe("tokens and theme", () => {
       ...dirs.flatMap(filesUnder).filter((file) => /\.stories\.[a-z]+$/.test(file)),
     ].filter((file, i, all) => /\.(css|tsx?)$/.test(file) && all.indexOf(file) === i);
     const found = files.flatMap((file) =>
-      findLiteralColors(read(file), file.endsWith(".css"), file === "app/globals.css" ? /^\s*--color-(poured|ink):/ : undefined).map(
+      findLiteralColors(read(file), file.endsWith(".css"), file === "app/globals.css" ? /^\s*--color-(poured|ink|signal):/ : undefined).map(
         (hit) => `${file}:${hit}`,
       ),
     );
@@ -64,7 +64,7 @@ describe("tokens and theme", () => {
     expect(built).toMatch(/\.bg-ground/);
     expect(built).toMatch(/\.bg-ink/);
     expect(built).not.toMatch(/\.bg-white|\.text-black|\.border-red-500|--color-red|--color-white|--color-black/);
-    expect(new Set(built.match(/#[0-9a-f]{3,8}\b/gi)?.map((h) => h.toLowerCase()))).toEqual(new Set(["#d8d7d1", "#111110"]));
+    expect(new Set(built.match(/#[0-9a-f]{3,8}\b/gi)?.map((h) => h.toLowerCase()))).toEqual(new Set(["#d8d7d1", "#111110", "#ff2e88"]));
     // Tailwind's own @supports feature queries (its @property fallback tests
     // rgb(from red r g b)) are not colors in the output, so they are cut out first.
     expect(built.replace(/@supports[^{]*{/g, "{")).not.toMatch(/\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(/);

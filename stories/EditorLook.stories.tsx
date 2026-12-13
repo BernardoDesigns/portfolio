@@ -8,7 +8,7 @@ import { SettingsPopover } from "@/components/editor/SettingsPopover";
 import { SignInDialog } from "@/components/editor/SignInDialog";
 import type { BarAction, Device, Mark, SaveStatus } from "@/components/editor/types";
 import { blockTypes } from "./fixtures";
-import { expectFocusRing } from "./focus-ring";
+import { expectFocusRing, tokenColor } from "./focus-ring";
 import { Seam } from "./seam";
 import { Selected } from "./selected";
 
@@ -235,7 +235,7 @@ export const WholeControlsImage: Story = {
   play: ({ canvasElement }) => expectWholeControls(canvasElement),
 };
 
-// Tab reaches the first control, ringed in --ground inside it. Publish is a Poured grey fill, so its ring is --fg.
+// Tab reaches the first control, ringed in --ground inside it. Publish is Marking pink, so its ring is Ink in both themes.
 export const PublishFocus: Story = {
   args: { mode: "page", status: "unpublished" },
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -247,7 +247,8 @@ export const PublishFocus: Story = {
     expectFocusRing(first, undefined, "--ground");
     for (let i = 0; i < 12 && document.activeElement !== publish; i++) await userEvent.tab();
     await expect(publish).toHaveFocus();
-    expectFocusRing(publish, undefined, "--fg");
+    expectFocusRing(publish, undefined, "--color-ink");
+    await expect(getComputedStyle(publish).backgroundColor).toBe(tokenColor("--color-signal"));
   },
 };
 
