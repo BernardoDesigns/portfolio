@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "slug": "sample-clinic-scheduling-copy",
-  "updatedAt": "2026-12-13T01:58:26.328Z",
+  "updatedAt": "2026-12-13T14:57:12.462Z",
   "root": {
     "props": {
       "title": "Copy of Sample: Rethinking clinic scheduling",
@@ -105,6 +105,9 @@
                         {
                           "type": "text",
                           "text": "Nobody trusted the shared calendar"
+                        },
+                        {
+                          "type": "hardBreak"
                         }
                       ]
                     }
@@ -145,6 +148,15 @@
       }
     },
     {
+      "type": "Quote",
+      "props": {
+        "id": "q-desk",
+        "text": "Placeholder quote: I stopped keeping the paper list.",
+        "attribution": "Sample person",
+        "role": "Front desk lead"
+      }
+    },
+    {
       "type": "Image",
       "props": {
         "id": "img-detail",
@@ -159,7 +171,38 @@
           }
         },
         "caption": "Placeholder for the new booking screen.",
-        "size": "wide"
+        "size": "inline",
+        "placement": {
+          "start": 2,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-781ff681-4482-475e-9c38-56dd44cd6641",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "there is text here and its sitting next to a column"
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 11,
+          "span": 2
+        }
       }
     },
     {
@@ -195,15 +238,6 @@
       "props": {
         "id": "div-1",
         "size": "md"
-      }
-    },
-    {
-      "type": "Quote",
-      "props": {
-        "id": "q-desk",
-        "text": "Placeholder quote: I stopped keeping the paper list.",
-        "attribution": "Sample person",
-        "role": "Front desk lead"
       }
     },
     {
