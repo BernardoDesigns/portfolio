@@ -1,17 +1,12 @@
 {
   "baseUrl": "http://localhost:6008",
-  "slug": "status-signal-color",
+  "slug": "case-study-hero-c2",
   "targets": [
-    { "state": "saved-draft", "url": "/iframe.html?id=editor-pointermenu--chip-saved&viewMode=story", "scale": 2 },
-    { "state": "saving", "url": "/iframe.html?id=editor-pointermenu--chip-saving&viewMode=story", "scale": 2 },
-    { "state": "unpublished", "url": "/iframe.html?id=editor-pointermenu--chip-unpublished&viewMode=story", "scale": 2 },
-    { "state": "publishing", "url": "/iframe.html?id=editor-pointermenu--chip-publishing&viewMode=story", "scale": 2 },
-    { "state": "live", "url": "/iframe.html?id=editor-pointermenu--chip-live&viewMode=story", "scale": 2 },
-    { "state": "error", "url": "/iframe.html?id=editor-pointermenu--chip-not-saved&viewMode=story", "scale": 2 },
-    { "state": "publish-ready", "url": "/iframe.html?id=editor-pointermenu--publish-ready&viewMode=story", "scale": 2 },
-    { "state": "publish-publishing", "url": "/iframe.html?id=editor-pointermenu--publish-publishing&viewMode=story", "scale": 2 },
-    { "state": "publish-disabled", "url": "/iframe.html?id=editor-pointermenu--publish-disabled&viewMode=story", "scale": 2 },
-    { "state": "publish-hover", "url": "/iframe.html?id=editor-pointermenu--publish-hover&viewMode=story", "scale": 2 },
-    { "state": "publish-focus", "url": "/iframe.html?id=editor-editorlook--publish-focus&viewMode=story", "scale": 2 }
+    { "state": "many-items", "url": "/iframe.html?id=blocks-casestudyheader--default&viewMode=story" },
+    { "state": "one-item", "url": "/iframe.html?id=blocks-casestudyheader--one-metric&viewMode=story" },
+    { "state": "empty", "url": "/iframe.html?id=blocks-casestudyheader--no-metrics&viewMode=story" },
+    { "state": "missing-optional-fields", "url": "/iframe.html?id=blocks-casestudyheader--missing-optional-fields&viewMode=story" },
+    { "state": "multi-paragraph-summary", "url": "/iframe.html?id=blocks-casestudyheader--multi-paragraph-summary&viewMode=story" },
+    { "state": "longest-string", "url": "/iframe.html?id=blocks-casestudyheader--longest-string&viewMode=story" }
   ]
 }

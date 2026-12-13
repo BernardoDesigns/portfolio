@@ -1,7 +1,12 @@
-Story plays, first pass, against the Storybook served from this worktree on http://localhost:6008.
-Run by the render harness (it fails a shot on a thrown play): 11 targets, light and dark at 375, 768 and 1280, 1x and @2x,
-66 shots, ok:66 of 66. Manifest: .atelier/renders/status-signal-color/manifest.json.
-Plays that ran: PointerMenu ChipSaved, ChipSaving, ChipUnpublished, ChipPublishing, ChipLive, ChipNotSaved (data-shape, 10 by 10px,
-border width and style, Live pink and 1px ring), PublishReady, PublishPublishing, PublishDisabled, PublishHover; EditorLook PublishFocus
-(Ink ring on the pink fill in both themes).
-Warning: unpublished.{light,dark}.sm.png is pixel-identical to saved-draft: both are the solid dot by the SPEC.
+Story plays run by the render harness against http://localhost:6008 (the parent's Storybook from this worktree). A play that throws makes its shot status "error"; every shot is "ok".
+Manifest: .atelier/renders/case-study-hero-c2/manifest.json (5 states x 2 themes x 3 breakpoints = 30 of 30 ok).
+
+pass blocks-casestudyheader--default (3 metrics: title no fill, cover spans window, one 6px rule, no item border)
+pass blocks-casestudyheader--one-metric
+pass blocks-casestudyheader--no-metrics (no rule, no list)
+pass blocks-casestudyheader--missing-optional-fields (no rule, no summary paragraph)
+pass blocks-casestudyheader--longest-string
+pass blocks-casestudyheader--multi-paragraph-summary (revise pass 3: headline to summary, and 20px between summary nodes)
+pass blocks-casestudyheader--fourth-dropped
+pass blocks-casestudyheader--eyebrow-reading
+Also run, 78 of 78 ok, for stories that draw the header: blocks-casestudy--full, --longest-string, editor-pointerdot--hover-on-the-headline, --open-field, editor-blockframe--on-headline, --longest-string, editor-whole-page-in-edit-mode--whole-page, --longest-string, --header-selected, --header-settings, --layout-unchanged.

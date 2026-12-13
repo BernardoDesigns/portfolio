@@ -525,14 +525,14 @@ export const Disabled: Story = {
   },
 };
 
-// The case study title at its longest (71 characters) on the wall, with the wall selected: the frame wraps the wall.
+// The case study title at its longest (71 characters) as the headline, with the header selected: the frame wraps the headline.
 export const LongestString: Story = {
   args: { stressed: true, start: "header" },
   play: async ({ canvasElement }) => {
     await loadAllImages(canvasElement);
-    const wall = canvasElement.querySelector("h1")!.getBoundingClientRect();
+    const title = canvasElement.querySelector("h1")!.getBoundingClientRect();
     const frame = canvasElement.querySelector(".editor-frame")!.getBoundingClientRect();
-    await expect(frame.right - 2).toBeGreaterThanOrEqual(wall.right - 1);
+    await expect(frame.right - 2).toBeGreaterThanOrEqual(title.right - 1);
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth);
     // The longest alt in the repo is cut in its block's name: 60 characters and an ellipsis.
     const cut = canvasElement.querySelectorAll<HTMLElement>(".editor-pick")[5].getAttribute("aria-label")!;

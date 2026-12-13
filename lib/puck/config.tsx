@@ -18,11 +18,13 @@ type RootProps = CaseStudy["root"]["props"];
 
 /** The study's article: its header, then the blocks. `frame` wraps the header: the editor puts it in a frame. */
 export const studyArticle = (
-  { children, title, client, role, year, summary, cover }: Pick<RootProps, "title" | "client" | "role" | "year" | "summary" | "cover"> & { children: ReactNode },
+  { children, title, client, role, year, summary, cover, metrics }: Pick<RootProps, "title" | "client" | "role" | "year" | "summary" | "cover" | "metrics"> & {
+    children: ReactNode;
+  },
   frame = (header: ReactNode) => header,
 ) => (
   <article>
-    {frame(<CaseStudyHeader title={title} client={client} role={role} year={year} summary={renderRichText(summary)} cover={cover} />)}
+    {frame(<CaseStudyHeader title={title} client={client} role={role} year={year} summary={renderRichText(summary)} cover={cover} metrics={metrics} />)}
     {children}
   </article>
 );
@@ -147,6 +149,8 @@ export const puckConfig: Config<{
       // Data only until the settings popover gives them a home.
       promise: stub,
       hoverLine: stub,
+      // Typed in place on the hero; added and removed in the study's settings.
+      metrics: { type: "array", max: 3, arrayFields: { value: inline, label: inline } },
       seo: stub,
     },
     render: (props) => studyArticle(props),

@@ -111,6 +111,13 @@ export const manyMetrics: BlockProps<"Metrics">["items"] = [
   ...Array.from({ length: 6 }, (_, i) => ({ value: `${(i + 2) * 7}%`, label: `Sample measure ${i + 3}` })),
 ];
 
+/** The header's metrics: Casetext's real three, from artboard 26. The first label is 53 characters, the second 60 (the longest in the set; stress.label is also 60). */
+export const headerMetrics = [
+  { value: "3.18x", label: "More efficient research, a 213% productivity increase" },
+  { value: "90K+", label: "New users, as trust in the platform grew across the industry" },
+  { value: "$650M", label: "Acquisition by Thomson Reuters in 2023" },
+];
+
 /** The ten block types of the schema (lib/content/schema.ts), named as the picker lists them. */
 export const blockTypes = ["Section heading", "Text", "Image", "Gallery", "Video", "Before / after", "Divider", "Quote", "Metrics", "Spacer"];
 
@@ -127,6 +134,16 @@ const samplePara = "Sample copy. Staff juggled three calendars and a paper list,
 const longParagraph = Array.from({ length: 5 }, () => samplePara).join(" ");
 
 /** Every node and mark the rich text schema allows, in one doc. */
+/** A header summary of several nodes: two paragraphs and a list. */
+export const multiSummary: RichTextDoc = {
+  type: "doc",
+  content: [
+    para(text("Placeholder case study. It exists so every launch block has real data to render and test against.")),
+    para(text("A second paragraph, so the summary has more than one node to space.")),
+    { type: "bulletList", content: [item("A first point"), item("A second point")] },
+  ],
+};
+
 export const fullDoc: RichTextDoc = {
   type: "doc",
   content: [

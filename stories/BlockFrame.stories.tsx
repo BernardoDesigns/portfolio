@@ -16,10 +16,10 @@ import { expectFocusRing } from "./focus-ring";
 import { loadAllImages } from "./measure";
 
 // A frame that is not fixed: the one that reports its resizes, moves and drags.
-type Props = Omit<Extract<ComponentProps<typeof BlockFrame>, { fixed?: false }>, "children" | "fixed"> & { wall?: boolean; title?: string };
+type Props = Omit<Extract<ComponentProps<typeof BlockFrame>, { fixed?: false }>, "children" | "fixed"> & { headline?: boolean; title?: string };
 
 // Stands in for the page that holds the frame: it keeps the selection and the columns the frame reports back.
-function Framed({ wall = false, title = sampleHeader.title, selected = false, start, span, onSelect, onDeselect, onResize, ...rest }: Props) {
+function Framed({ headline = false, title = sampleHeader.title, selected = false, start, span, onSelect, onDeselect, onResize, ...rest }: Props) {
   const [on, setOn] = useState(selected);
   const [columns, setColumns] = useState<Columns | undefined>(start && span ? { start, span } : undefined);
   return (
@@ -40,7 +40,7 @@ function Framed({ wall = false, title = sampleHeader.title, selected = false, st
         setColumns(next);
       }}
     >
-      {wall ? (
+      {headline ? (
         <CaseStudyHeader
           title={title}
           client={sampleHeader.client}
@@ -176,15 +176,15 @@ export const Stacked: Story = {
   },
 };
 
-export const OnHeaderWall: Story = {
-  args: { selected: true, wall: true },
+export const OnHeadline: Story = {
+  args: { selected: true, headline: true },
   play: async ({ canvasElement }) => {
     await loadAllImages(canvasElement);
-    const wall = canvasElement.querySelector("h1")!.getBoundingClientRect();
+    const title = canvasElement.querySelector("h1")!.getBoundingClientRect();
     const frame = canvasElement.querySelector(".editor-frame")!.getBoundingClientRect();
-    // The outline is outside the wall and never covers its title.
-    await expect(frame.left + 2).toBeLessThanOrEqual(wall.left + 1);
-    await expect(frame.right - 2).toBeGreaterThanOrEqual(wall.right - 1);
+    // The outline is outside the header and never covers the headline.
+    await expect(frame.left + 2).toBeLessThanOrEqual(title.left + 1);
+    await expect(frame.right - 2).toBeGreaterThanOrEqual(title.right - 1);
   },
 };
 
@@ -299,9 +299,9 @@ export const HandleKeys: Story = {
   },
 };
 
-// The 71-character title on the wall, selected: the outline wraps the wall as it grows.
+// The 71-character title in the header, selected: the outline wraps the header as it grows.
 export const LongestString: Story = {
-  args: { selected: true, wall: true, title: stress.title },
+  args: { selected: true, headline: true, title: stress.title },
 };
 
 // Editor polish 1: a divider, a 6px rule, selected. The handle wins over the points: a press anywhere on its tab finds the

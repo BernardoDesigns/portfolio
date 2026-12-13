@@ -236,6 +236,35 @@ describe("C11 fields: promise, hoverLine, Metrics method", () => {
   });
 });
 
+describe("hero metrics", () => {
+  const withMetrics = (metrics: unknown) => {
+    const doc = clinic();
+    doc.root.props.metrics = metrics;
+    return doc;
+  };
+  const three = [
+    { value: "3.18x", label: "More efficient research" },
+    { value: "90K+", label: "New users" },
+    { value: "$650M", label: "Acquisition" },
+  ];
+
+  it("are optional, and up to 3 pass at both bars", () => {
+    expect(problems(clinic())).toBe("");
+    expect(problems(withMetrics(three))).toBe("");
+    expect(problems(withMetrics(three), "draft")).toBe("");
+  });
+
+  it("refuse a fourth", () => {
+    expect(problems(withMetrics([...three, { value: "1", label: "One" }]), "draft")).toContain("root.props.metrics");
+  });
+
+  it("let a half-typed number save as a draft, but not publish", () => {
+    const half = withMetrics([{ value: "", label: "" }]);
+    expect(problems(half, "draft")).toBe("");
+    expect(problems(half)).toContain("root.props.metrics[0].value is required");
+  });
+});
+
 describe("migrate on read (unknown version)", () => {
   it("is a no-op at v1", () => {
     const doc = clinic();
