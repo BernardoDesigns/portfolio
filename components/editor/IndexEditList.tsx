@@ -11,6 +11,9 @@ const STATUS_MS = 1000;
 /** A study in the list. `id` names it to the parent in `onHide`. */
 export type IndexEditEntry = IndexEntry & { id: string; hidden?: boolean };
 
+/** The slot a held row is making: it is moving from place `from` to place `to`, and its own height is the room to make. */
+type Room = { from: number; to: number; height: number };
+
 type RowProps = IndexEditEntry & {
   // The row's place counted from 0, and how many studies the list holds.
   index: number;
@@ -19,18 +22,35 @@ type RowProps = IndexEditEntry & {
   onMove: (from: number, to: number) => void;
   // Called once per press of the eye with the new value of `hidden`.
   onHide: (id: string, hidden: boolean) => void;
+  // How far this row slides to make room for a held row, in px. Called with the slot as the held row moves, null when it lets go.
+  shift?: number;
+  instant?: boolean;
+  onRoom?: (room: Room | null) => void;
 };
+
+// Where a held row would land: the number of other rows whose middle is above the pointer. The middles come from the
+// rows' layout, not from where a slide has them, so a row sliding aside never changes the answer.
+function landing(held: HTMLElement, y: number) {
+  const list = held.parentElement!;
+  const rows = [...list.querySelectorAll<HTMLElement>(":scope > li[data-row]")];
+  const top = list.getBoundingClientRect().top - rows[0].offsetTop;
+  return rows.filter((row) => row !== held && top + row.offsetTop + row.offsetHeight / 2 < y).length;
+}
 
 /**
  * One study in edit mode: the public IndexRow (not edited) between a grip and an eye. The grip drags the row, or with
  * Up and Down moves it one place, and the eye hides or shows it. The row holds no study data: the parent reorders `rows`
  * and passes the new places back. A held row is carried: ground fill, the editor's one shadow, grabbing cursor, at once.
  */
-export function IndexEditRow({ id, title, year, href, hidden = false, index, total, onMove, onHide }: RowProps) {
+export function IndexEditRow({ id, title, year, href, hidden = false, index, total, onMove, onHide, shift = 0, instant = false, onRoom }: RowProps) {
   const grip = useRef<HTMLButtonElement>(null);
+  const item = useRef<HTMLLIElement>(null);
   const held = useRef(false);
   const origin = useRef(0);
+  const place = useRef(0);
   const refocus = useRef(false);
+  // Where the row was on screen when it was let go, until it has glided from there into its slot.
+  const letGo = useRef<number | null>(null);
   // How far the carried row is from where it was pressed. Null when the grip is not held.
   const [offset, setOffset] = useState<number | null>(null);
 
@@ -40,6 +60,18 @@ export function IndexEditRow({ id, title, year, href, hidden = false, index, tot
     if (refocus.current && (!at || at === document.body)) grip.current?.focus();
     refocus.current = false;
   });
+  // A released row is in its slot now: it starts where it was let go and glides to nothing, from its new place.
+  useLayoutEffect(() => {
+    const el = item.current;
+    if (!el || letGo.current === null) return;
+    const from = letGo.current;
+    letGo.current = null;
+    el.style.transition = "none";
+    el.style.transform = `translateY(${from - el.getBoundingClientRect().top}px)`;
+    void el.offsetHeight;
+    el.style.transition = "";
+    el.style.transform = "";
+  });
 
   const move = (to: number) => {
     refocus.current = true;
@@ -48,19 +80,28 @@ export function IndexEditRow({ id, title, year, href, hidden = false, index, tot
   const cancel = () => {
     held.current = false;
     setOffset(null);
+    onRoom?.(null);
   };
-  // The row's new place is the number of other rows whose middle is above the pointer.
   const release = (event: PointerEvent<HTMLButtonElement>) => {
     if (!held.current) return;
+    const to = landing(item.current!, event.clientY);
+    const at = item.current!.getBoundingClientRect().top;
     cancel();
-    const rows = [...event.currentTarget.closest("ul")!.querySelectorAll<HTMLElement>(":scope > li[data-row]")];
-    const middle = (row: Element) => row.getBoundingClientRect().top + row.getBoundingClientRect().height / 2;
-    const to = rows.filter((row, i) => i !== index && middle(row) < event.clientY).length;
-    if (to !== index) move(to);
+    if (to === index) return;
+    letGo.current = at;
+    move(to);
   };
 
   return (
-    <li className="index-edit-row" data-row data-hidden={hidden || undefined} data-carried={offset !== null || undefined} style={offset ? { transform: `translateY(${offset}px)` } : undefined}>
+    <li
+      ref={item}
+      className="index-edit-row"
+      data-row
+      data-hidden={hidden || undefined}
+      data-carried={offset !== null || undefined}
+      data-instant={instant || undefined}
+      style={offset ? { transform: `translateY(${offset}px)` } : shift ? { transform: `translateY(${shift}px)` } : undefined}
+    >
       <button
         ref={grip}
         type="button"
@@ -79,10 +120,18 @@ export function IndexEditRow({ id, title, year, href, hidden = false, index, tot
           } catch {}
           event.currentTarget.focus();
           origin.current = event.clientY;
+          place.current = index;
           held.current = true;
           setOffset(0);
         }}
-        onPointerMove={(event) => held.current && setOffset(event.clientY - origin.current)}
+        onPointerMove={(event) => {
+          if (!held.current) return;
+          setOffset(event.clientY - origin.current);
+          const to = landing(item.current!, event.clientY);
+          if (to === place.current) return;
+          place.current = to;
+          onRoom?.({ from: index, to, height: item.current!.offsetHeight });
+        }}
         onPointerUp={release}
         // Cancelled, or the capture lost while held: the row goes back and nothing is reported. The capture the browser
         // drops after a release finds the grip let go, and does nothing.
@@ -92,6 +141,7 @@ export function IndexEditRow({ id, title, year, href, hidden = false, index, tot
         <HandleGlyph />
       </button>
       <IndexRow position={index + 1} title={title} year={year} href={href} />
+      {hidden && <span className="sr-only">Hidden</span>}
       <button type="button" className="index-edit-btn index-edit-eye" aria-pressed={hidden} aria-label={`${hidden ? "Show" : "Hide"} ${title}`} onClick={() => onHide(id, !hidden)}>
         {hidden ? <EyeOffGlyph /> : <EyeGlyph />}
       </button>
@@ -153,20 +203,22 @@ function NewRow({ onCreate, pending, error }: NewRowProps) {
     <li className="slab index-new">
       {open ? (
         <>
-          <input
-            ref={field}
-            className="editor-input"
-            value={title}
-            readOnly={pending}
-            aria-label="Case study title"
-            aria-invalid={failed || undefined}
-            aria-describedby={messageId}
-            onChange={(event) => {
-              setTitle(event.target.value);
-              setBlank(false);
-            }}
-            onKeyDown={keys}
-          />
+          <label className="index-new-field">
+            Case study title
+            <input
+              ref={field}
+              className="editor-input"
+              value={title}
+              readOnly={pending}
+              aria-invalid={failed || undefined}
+              aria-describedby={messageId}
+              onChange={(event) => {
+                setTitle(event.target.value);
+                setBlank(false);
+              }}
+              onKeyDown={keys}
+            />
+          </label>
           <p id={messageId} role="status" className="index-new-message">
             {failed && <ErrorGlyph />}
             {message}
@@ -195,6 +247,23 @@ export function IndexEditList({ rows, onMove, onHide, onCreate, pending = false,
     return () => clearTimeout(later);
   }, [said]);
 
+  // The rows make room for a held row: those between its place and its landing place slide one slot toward its place.
+  const [room, setRoom] = useState<Room | null>(null);
+  // The id of a row let go into its slot. Every other row has made room already, so the reorder is no move for them:
+  // they step to their new places with no slide, for two frames.
+  const [settling, setSettling] = useState<string | null>(null);
+  useEffect(() => {
+    if (settling === null) return;
+    let frame = requestAnimationFrame(() => (frame = requestAnimationFrame(() => setSettling(null))));
+    return () => cancelAnimationFrame(frame);
+  }, [settling]);
+
+  const shiftOf = (i: number) => {
+    if (!room || i === room.from) return 0;
+    if (room.to > room.from) return i > room.from && i <= room.to ? -room.height : 0;
+    return i >= room.to && i < room.from ? room.height : 0;
+  };
+
   return (
     <>
       <ul className="index-list index-edit-list">
@@ -205,7 +274,11 @@ export function IndexEditList({ rows, onMove, onHide, onCreate, pending = false,
             index={i}
             total={rows.length}
             onHide={onHide}
+            shift={shiftOf(i)}
+            instant={settling !== null && settling !== row.id}
+            onRoom={setRoom}
             onMove={(from, to) => {
+              setSettling(row.id);
               onMove(from, to);
               setSaid(`Moved to ${to + 1} of ${rows.length}`);
             }}

@@ -68,6 +68,21 @@ describe("a row", () => {
     expect(onMove).toHaveBeenCalledTimes(1);
   });
 
+  it("says a hidden study is hidden, after the study, in a visually hidden element", () => {
+    mount({ rows: rows.map((row) => (row.id === "s1" ? { ...row, hidden: true } : row)) });
+    const words = host.querySelectorAll("li[data-row] .sr-only");
+    expect(words).toHaveLength(1);
+    expect(words[0].textContent).toBe("Hidden");
+    expect(words[0].previousElementSibling?.textContent).toContain("Field notes");
+    expect(words[0].closest("li")?.contains(button("Show Field notes"))).toBe(true);
+  });
+
+  it("leaves a key move with no slide set on any row", () => {
+    mount();
+    key(button("Move Field notes"), "ArrowUp");
+    expect([...host.querySelectorAll<HTMLElement>("li[data-row]")].map((row) => row.style.transform)).toEqual(["", "", ""]);
+  });
+
   it("clears its status once it has been heard", () => {
     vi.useFakeTimers();
     mount();
@@ -151,6 +166,15 @@ describe("the new row", () => {
     expect(field().value).toBe("");
   });
 
+  it("names the field from a visible label above it", () => {
+    mount();
+    open();
+    const label = field().closest("label")!;
+    expect(label.firstChild?.textContent?.trim()).toBe("Case study title");
+    expect(field().hasAttribute("aria-label")).toBe(false);
+    expect(label.contains(field())).toBe(true);
+  });
+
   it("points the field at a message that exists (C74)", () => {
     mount();
     open();
@@ -175,6 +199,12 @@ describe("the look", () => {
     expect(carried).not.toContain("transition");
   });
 
+  it("slides a row by transform over the pour, steps under reduced motion, and never slides a carried row or a reordered one", () => {
+    expect(rule(".index-edit-row")).toContain("transition: transform var(--duration-pour) var(--ease-pour);");
+    expect(css).toMatch(/\.index-edit-row\[data-carried\],\s*\.index-edit-row\[data-instant\]\s*{\s*transition: none;/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) {\s*\.index-edit-row {\s*transition: none;/);
+  });
+
   it("draws the new row dashed in Ink with the editor's 2px corner, in the mono", () => {
     expect(rule(".index-new-btn")).toContain("border: var(--rule-divider) dashed var(--fg)");
     expect(rule(".index-new-btn")).toContain("border-radius: var(--editor-radius)");
@@ -186,7 +216,7 @@ describe("the look", () => {
   });
 
   it("is named in the direction", () => {
-    for (const phrase of ["index row's type at 50 percent opacity", "dashed 1px outline of the new case study row", "1px outline of its title field", "index row carried by its grip"])
+    for (const phrase of ["index row's type at 50 percent opacity", "dashed 1px outline of the new case study row", "1px outline of its title field", "index row carried by its grip", "slide one slot toward its place", "glides from where it was let go into its slot", "every row slides back to its place", "setting the transforms of the index rows during a drag", 'the label "Case study title" in JetBrains Mono at the chrome size'])
       expect(direction).toContain(phrase);
   });
 });

@@ -93,6 +93,96 @@ export const HiddenRow: Story = {
     await expect(getComputedStyle(rowsOf(canvasElement)[1].querySelector(".index-row")!).opacity).toBe("0.5");
     // The title is still a link.
     await expect(canvas.getByRole("link", { name: /Field notes for researchers/ })).toHaveAttribute("href", "/work/field-notes");
+    // The row says it is hidden to a screen reader, after the study, in a visually hidden element: and only the hidden row does.
+    const word = rowsOf(canvasElement)[1].querySelector(".sr-only");
+    await expect(word).toHaveTextContent("Hidden");
+    await expect(rowsOf(canvasElement)[1].textContent).toMatch(/Field notes for researchers.*Hidden/);
+    await expect(canvasElement.querySelectorAll("li[data-row] .sr-only")).toHaveLength(1);
+  },
+};
+
+// Takes the grip of a row down and on to a height, as a drag by hand does, and does not let go. The height is read after
+// the press, since the press focuses the grip and the page may scroll to it. Waits for the fonts first: rows that grow
+// when the type loads move under a pointer already pressed. Returns the height.
+const hold = async (grip: HTMLElement, over: () => number) => {
+  await document.fonts.ready;
+  fireEvent.pointerDown(grip, { pointerId: 1, clientY: middle(grip), button: 0, buttons: 1 });
+  const y = over();
+  fireEvent.pointerMove(grip, { pointerId: 1, clientY: y, buttons: 1 });
+  return y;
+};
+// What each row's slide is set to, by place. The held row's own is where the pointer has it.
+const slides = (root: HTMLElement) => rowsOf(root).map((row) => row.style.transform);
+
+// The core task: the fourth study held over the top row. The three above it have slid down one slot, the rest have not.
+export const RowsMakingRoom: Story = {
+  args: { rows: entries },
+  play: async ({ canvas, canvasElement }) => {
+    const rows = rowsOf(canvasElement);
+    await hold(canvas.getByRole("button", { name: `Move ${entries[3].title}` }), () => rows[0].getBoundingClientRect().top + 2);
+    const slot = `translateY(${rows[3].offsetHeight}px)`;
+    await waitFor(() => expect(slides(canvasElement).filter((_, i) => i !== 3)).toEqual([slot, slot, slot, "", "", "", ""]));
+    // They slide, by transform, over the pour, and the held row does not.
+    const look = getComputedStyle(rows[0]);
+    await expect(look.transitionProperty).toBe("transform");
+    await expect(look.transitionDuration).toBe("0.32s");
+    await expect(look.transitionTimingFunction).toBe("cubic-bezier(0.7, 0, 0.2, 1)");
+    await expect(getComputedStyle(rows[3]).transitionDuration).toBe("0s");
+  },
+};
+
+// A row held over the third row's middle: the rows between have moved and the rest have not. Esc slides them back, and nothing is reported.
+export const MakeRoomThenCancel: Story = {
+  play: async ({ canvas, canvasElement, args, userEvent }) => {
+    const rows = rowsOf(canvasElement);
+    const grip = canvas.getByRole("button", { name: "Move Atlas" });
+    await hold(grip, () => middle(rows[2]) + 4);
+    const slot = `translateY(-${rows[0].offsetHeight}px)`;
+    await waitFor(() => expect(slides(canvasElement).slice(1)).toEqual([slot, slot, "", "", "", ""]));
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(slides(canvasElement)).toEqual(Array(7).fill("")));
+    await expect(args.onMove).not.toHaveBeenCalled();
+    await expect(grip).toHaveFocus();
+    // A pointercancel puts them back the same way.
+    await hold(grip, () => middle(rows[2]) + 4);
+    await waitFor(() => expect(slides(canvasElement)[1]).toBe(slot));
+    fireEvent.pointerCancel(grip, { pointerId: 1 });
+    await waitFor(() => expect(slides(canvasElement)).toEqual(Array(7).fill("")));
+    await expect(args.onMove).not.toHaveBeenCalled();
+  },
+};
+
+// Let go over the top row: one move, the rows that made room stay where they are (no second slide), the held row glides in.
+export const ReleaseIntoSlot: Story = {
+  args: { rows: entries },
+  play: async ({ canvas, canvasElement, args }) => {
+    const grip = canvas.getByRole("button", { name: `Move ${entries[3].title}` });
+    const y = await hold(grip, () => rowsOf(canvasElement)[0].getBoundingClientRect().top + 2);
+    await waitFor(() => expect(slides(canvasElement)[0]).not.toBe(""));
+    fireEvent.pointerUp(grip, { pointerId: 1, clientY: y });
+    await expect(args.onMove).toHaveBeenCalledTimes(1);
+    await expect(args.onMove).toHaveBeenCalledWith(3, 0);
+    const rows = rowsOf(canvasElement);
+    await expect(rows[0]).toHaveTextContent(entries[3].title);
+    await expect(slides(canvasElement).slice(1)).toEqual(Array(7).fill(""));
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const sliding = (row: HTMLElement) => row.getAnimations().filter((a) => a instanceof CSSTransition && a.transitionProperty === "transform");
+    await waitFor(() => expect(sliding(rows[0])).toHaveLength(1));
+    for (const row of rows.slice(1)) await expect(sliding(row)).toHaveLength(0);
+  },
+};
+
+// Under prefers-reduced-motion nothing glides: the rows step. A still cannot turn the setting on, so the rule is read out of the stylesheet.
+export const ReducedMotion: Story = {
+  play: async ({ canvas, canvasElement }) => {
+    const rules = [...document.styleSheets]
+      .flatMap((sheet) => [...sheet.cssRules])
+      .filter((rule): rule is CSSMediaRule => rule instanceof CSSMediaRule && rule.conditionText.includes("prefers-reduced-motion"))
+      .flatMap((media) => [...media.cssRules] as CSSStyleRule[]);
+    await expect(rules.find((rule) => rule.selectorText === ".index-edit-row")?.style.transitionProperty).toBe("none");
+    // The held row still follows the pointer, and the rows still make room, at once.
+    await hold(canvas.getByRole("button", { name: "Move Field notes for researchers" }), () => middle(rowsOf(canvasElement)[3]) + 4);
+    await waitFor(() => expect(slides(canvasElement)[2]).not.toBe(""));
   },
 };
 
@@ -217,7 +307,13 @@ export const NewRowOpen: Story = {
   args: { rows: seven.slice(0, 2) },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: NEW }));
-    await expect(canvas.getByRole("textbox", { name: "Case study title" })).toHaveFocus();
+    const field = canvas.getByRole("textbox", { name: "Case study title" });
+    await expect(field).toHaveFocus();
+    // The label is on the page, above the field, and it is what names it.
+    const label = canvas.getByText("Case study title");
+    await expect(label).toBeVisible();
+    await expect(label.getBoundingClientRect().top).toBeLessThan(field.getBoundingClientRect().top);
+    await expect(field.closest("label")).toBe(label);
   },
 };
 

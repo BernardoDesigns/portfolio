@@ -969,8 +969,9 @@ describe("add line", () => {
     expect(frameCss).toMatch(/\.editor-add\s*{[^}]*position: absolute;[^}]*top: 100%;/);
     expect(frameCss).toMatch(/\.editor-add:is\(:hover, :focus-within, \[data-open\], \[data-drop\]\)::before/);
     // The one transform is the checkbox tick, turned once and never moved.
-    // The pointer dot's block comes after the kit's in the file and has its own fade, checked in pointer-dot.test.ts.
-    const kit = frameCss.slice(0, frameCss.indexOf("/* ==== Pointer dot ===="));
+    // The index rows' block comes after the kit's in the file and slides its rows, checked in index-edit-rows.test.ts.
+    // The pointer dot's block comes after that and has its own fade, checked in pointer-dot.test.ts.
+    const kit = frameCss.slice(0, frameCss.indexOf("/* ==== Editor kit: index rows in edit mode"));
     const still = kit.replace(/\/\*[\s\S]*?\*\//g, "").replace(/transform: rotate\(45deg\);/, "");
     expect(still).not.toMatch(/transition|animation|translate|(^|[^-])transform:/);
   });
