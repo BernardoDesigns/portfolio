@@ -198,6 +198,6 @@ describe("carry-overs", () => {
       return /\d+m?s\b|cubic-bezier|\bease\b|ease-|\blinear\b|\bsteps\(/.test(value);
     });
     expect(loose).toEqual([]);
-    expect(sources.filter((f) => /@keyframes(?! case-pour\b)|\b(?:duration|delay|ease)-\d|\bduration-\[|\bease-\[|animate-/.test(read(f)))).toEqual([]);
+    expect(sources.filter((f) => /@keyframes(?! case-(?:pour|fade-out|fade-in|grow-out|grow-in)\b)|\b(?:duration|delay|ease)-\d|\bduration-\[|\bease-\[|animate-/.test(read(f)))).toEqual([]);
   });
 });

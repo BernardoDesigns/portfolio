@@ -349,11 +349,18 @@ main > ol > li > a > span:not([class])::before {
 
 /* Opening a case study (a navigation that carries the type case-open): the clicked row's title, which is the headline's
    pair, grows from its place in the row into the headline's box over one pour. The row it sat in (its Ink fill, number
-   and year, and every other row) drains to the ground over the same pour. The title's two snapshots do not overlap: the
-   row's type is gone by the time the headline's is mostly there. Then the eyebrow, summary, cover and metrics pour in a
-   pour later. Every other navigation, and browser back and forward, runs none of it. */
+   and year, and every other row) drains to the ground over the same pour. The group carries the title's position. The
+   two snapshots keep their own size and scale from the top left on the same curve, the row's type from 1 up to the
+   headline's size and the headline's from the row's size up to 1, so one title grows while the two crossfade. Then the
+   eyebrow, summary, cover and metrics pour in a pour later. Every other navigation, and browser back and forward, runs
+   none of it. */
 ::view-transition {
   pointer-events: none;
+}
+
+/* The row's type over the headline's: 36px over 64px at 375, 76.8px over 149.8px at 1280. One start for both. */
+:root {
+  --case-grow: 0.52;
 }
 
 ::view-transition-group(.case-morph),
@@ -366,13 +373,41 @@ main > ol > li > a > span:not([class])::before {
 
 ::view-transition-old(.case-morph),
 ::view-transition-new(.case-morph) {
-  animation-duration: calc(var(--duration-pour) * 0.6);
-  animation-timing-function: var(--ease-pour);
+  width: auto;
+  height: auto;
+  transform-origin: top left;
+}
+
+::view-transition-old(.case-morph) {
+  animation: case-fade-out var(--duration-pour) var(--ease-pour) both, case-grow-out var(--duration-pour) var(--ease-pour) both;
 }
 
 ::view-transition-new(.case-morph) {
-  animation-delay: calc(var(--duration-pour) * 0.4);
-  animation-fill-mode: backwards;
+  animation: case-fade-in var(--duration-pour) var(--ease-pour) both, case-grow-in var(--duration-pour) var(--ease-pour) both;
+}
+
+@keyframes case-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes case-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes case-grow-out {
+  to {
+    scale: calc(1 / var(--case-grow));
+  }
+}
+
+@keyframes case-grow-in {
+  from {
+    scale: var(--case-grow);
+  }
 }
 
 ::view-transition-new(.case-pour) {

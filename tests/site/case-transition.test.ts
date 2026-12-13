@@ -42,7 +42,11 @@ describe("the stylesheet", () => {
     }
     expect(rule("::view-transition-group(.case-morph)")).toMatch(/animation-duration: var\(--duration-pour\);\s*animation-timing-function: var\(--ease-pour\);/);
     expect(css).toMatch(/::view-transition-group\(\.case-drain\)/);
-    expect(css).toMatch(/::view-transition-new\(\.case-morph\)\s*{\s*animation-delay: calc\(var\(--duration-pour\) \* 0\.4\);/);
+    // The title grows: the row's type scales up and the headline's up from the row's size, both from the top left.
+    expect(css).toMatch(/--case-grow: 0\.52;/);
+    expect(rule("::view-transition-old(.case-morph)")).toMatch(/transform-origin: top left;/);
+    expect(rule("@keyframes case-grow-out")).toMatch(/scale: calc\(1 \/ var\(--case-grow\)\);/);
+    expect(rule("@keyframes case-grow-in")).toMatch(/scale: var\(--case-grow\);/);
   });
 
   it("pours the rest in after the morph: from 0 and 24px low, delayed a pour, filled backwards", () => {
