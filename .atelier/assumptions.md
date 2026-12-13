@@ -19,7 +19,7 @@
 - Where: app/globals.css
 
 ## A5
-- Choice: gaps are the header's existing 1.5rem; phone metric stack gap 1.375rem (22px from the artboard), 3-up column gap 1.5rem (24px), rule padding-top 1rem (16px).
+- Choice (revise pass): header spacing follows the artboard, as a top margin on each part and no flex gap, so an absent summary or metrics leaves no gap. Eyebrow to headline clamp(14px, 1.4vw, 18px), headline to summary clamp(18px, 2.2vw, 28px), summary to cover clamp(32px, 4.4vw, 56px), cover to metrics clamp(28px, 3.1vw, 40px). With no summary the cover keeps its own 56px under the headline. Also: phone metric stack gap 1.375rem (22px from the artboard), 3-up column gap 1.5rem (24px), rule padding-top 1rem (16px).
 - Where: app/globals.css
 
 ## A6
@@ -31,7 +31,7 @@
 - Where: stories/fixtures.ts
 
 ## A8
-- Choice: stories keep their old export names where a story elsewhere points at them; WallSelection and Empty are replaced by OneMetric, NoMetrics, MissingOptionalFields, FourthDropped and EyebrowReading. PointerDot's `HoverOnTheHeaderWall` kept its name and now asserts the plain 4px Ink outline.
+- Choice: stories keep their old export names where a story elsewhere points at them; WallSelection and Empty are replaced by OneMetric, NoMetrics, MissingOptionalFields, FourthDropped and EyebrowReading. Revise pass: PointerDot's `HoverOnTheHeaderWall` is now `HoverOnTheHeadline` (plain 4px Ink outline), BlockFrame's `OnHeaderWall` is `OnHeadline` with a `headline` prop, and the wall comments in EditPage are reworded.
 - Where: stories/CaseStudyHeader.stories.tsx, stories/PointerDot.stories.tsx
 
 ## A9
@@ -43,9 +43,10 @@
 - Where: app/globals.css, tests/site/pointer-dot.test.ts
 
 ## A11
-- Choice: direction.md also lost "wall" wording in the palette, Anton, frame and motion lines, and the slab line's old "thickens into the header wall" clause. PR 2's motion is described in the motion lines as approved but built later.
+- Choice: direction.md also lost "wall" wording in the palette, Anton, frame and motion lines, and the slab line's old "thickens into the header wall" clause. Revise pass: the seam motif (line 46) and the Never line on images off a seam now except the case study cover. PR 2's motion is described in the motion lines as approved but built later.
 - Where: docs/direction.md
 
 ## Noticed, not done
-- stories/BlockFrame.stories.tsx (`wall` prop, `OnHeaderWall`) and stories/EditPage.stories.tsx comments still say "wall"; their plays pass, the names are stale. Not asked for.
+- tests/site/tokens.test.ts:250 comment mentions "the header wall's" ::selection; left as it is (comment only, outside the finding's files).
+- lib/puck/__tests__/adapter.test.ts:68-70 still asserts the old `<dd>` markup (cms lane, owed).
 - lib/puck/config.tsx does not pass `metrics` yet: the cms half.

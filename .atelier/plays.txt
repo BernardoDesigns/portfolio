@@ -8,4 +8,4 @@ pass blocks-casestudyheader--missing-optional-fields (no rule, no summary paragr
 pass blocks-casestudyheader--longest-string
 pass blocks-casestudyheader--fourth-dropped
 pass blocks-casestudyheader--eyebrow-reading
-Also run, 78 of 78 ok, for stories that draw the header: blocks-casestudy--full, --longest-string, editor-pointerdot--hover-on-the-header-wall, --open-field, editor-blockframe--on-header-wall, --longest-string, editor-whole-page-in-edit-mode--whole-page, --longest-string, --header-selected, --header-settings, --layout-unchanged.
+Also run, 78 of 78 ok, for stories that draw the header: blocks-casestudy--full, --longest-string, editor-pointerdot--hover-on-the-headline, --open-field, editor-blockframe--on-headline, --longest-string, editor-whole-page-in-edit-mode--whole-page, --longest-string, --header-selected, --header-settings, --layout-unchanged.

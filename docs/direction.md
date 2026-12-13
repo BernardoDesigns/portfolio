@@ -43,7 +43,7 @@ A concrete elevation poured at poster scale, where block capitals carry the load
 ## Motifs
 
 - The slab: a 6px Ink rule the full width of its column, above every index row, every page heading, every section title and the footer, and below the last index row, and the one 6px rule over a case study's metrics, across columns 1 to 12, which no metric repeats (none when there are no metrics).
-- The seam: 1px vertical lines one column apart, where a column is one twelfth of the content width and one line sits on the content's left edge, so 13 of them divide the content into 12 columns and the same lines repeat at that pitch past both content edges out to both window edges, drawn on one fixed layer the size of the viewport, above the grain and below all type and images, visible from top to bottom on home, /work, /work/[slug] and /contact, with every line of type and every image starting on one.
+- The seam: 1px vertical lines one column apart, where a column is one twelfth of the content width and one line sits on the content's left edge, so 13 of them divide the content into 12 columns and the same lines repeat at that pitch past both content edges out to both window edges, drawn on one fixed layer the size of the viewport, above the grain and below all type and images, visible from top to bottom on home, /work, /work/[slug] and /contact, with every line of type and every image starting on one, except the case study cover, which runs past the seams to both window edges.
 - The content frame: on home, /work, /work/[slug] and /contact the content is at most 1280px wide and centered in the window, with clamp(20px, 6vw, 96px) between it and each window edge, set by one shared rule, so the seams are the only thing drawn in that margin.
 - The case study header: a mono eyebrow, "Client · Role · Year", then the headline set straight on the ground with no fill, then the summary, then the cover, then up to 3 metrics (an Anton value over a mono label) hanging under the one 6px rule, 3 up in thirds from 768px and stacked with plain space between them under it. The cover is the one image that leaves the seams: it runs to both window edges at every width, on purpose, and keeps its own aspect ratio.
 - The columns: from 700px wide the case study's eyebrow, headline and summary, reading text, section titles and inline images sit on columns 2 to 9, a quote on columns 3 to 9, a wide image on columns 1 to 10, and the header's metrics, full images, galleries, videos, before and afters, metrics blocks and dividers on columns 1 to 12, and under 700px everything sits on columns 1 to 12.
@@ -75,7 +75,7 @@ A concrete elevation poured at poster scale, where block capitals carry the load
 - Never: an index row, a page heading, a section title or the footer without a slab rule above it.
 - Never: an activity window that is not a real day from GitHub, so no placeholder pattern, no random fill and no sample data on the public site.
 - Never: motion that starts on its own, because everything that moves is moved by a scroll, a pointer, a key or a navigation.
-- Never: an image whose left and right edges do not both sit on a formwork seam, except the inner edges of gallery images, which sit half a gap off the seam that runs through the gap.
+- Never: an image whose left and right edges do not both sit on a formwork seam, except the inner edges of gallery images, which sit half a gap off the seam that runs through the gap, and the case study cover, which runs to both window edges.
 
 ## References
 

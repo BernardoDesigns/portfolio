@@ -389,7 +389,7 @@ describe("reading text and headings", () => {
     expect(section).not.toMatch(/top: calc\(var\(--type-reading\)/);
     // Every slab heading is 0.9, in SlabHeading and in text.
     expect(rule(`${text} :is(h2, h3)`)).toMatch(/line-height: var\(--leading-statement\);/);
-    // The wall is gone, so selected title text looks as it does everywhere else.
+    // The fill behind the headline is gone, so selected title text looks as it does everywhere else.
     expect(css).not.toContain(".case-header h1::selection");
     expect(rule(`${text} code`)).toMatch(/font-family: var\(--font-mono\); font-size: max\(0\.9em, var\(--type-body-min\)\);/);
   });
@@ -430,7 +430,7 @@ describe("reading text and headings", () => {
 
   it("sets the eyebrow in mono at 0.06em, and the cover to the window edges with its own aspect ratio", () => {
     expect(rule(".case-eyebrow")).toMatch(/font-family: var\(--font-mono\); font-size: var\(--mono-size\); letter-spacing: 0\.06em; text-transform: uppercase;/);
-    expect(rule(".case-header > img")).toMatch(/width: 100vw; max-width: none; height: auto; margin-inline: calc\(50% - 50vw\);/);
+    expect(rule(".case-header > img")).toMatch(/width: 100vw; max-width: none; height: auto; margin-top: clamp\(2rem, 4\.4vw, 3\.5rem\); margin-inline: calc\(50% - 50vw\);/);
   });
 
   it("hangs the metrics under one 6px rule in --fg, 3 up from 768px, and gives no item a rule of its own", () => {

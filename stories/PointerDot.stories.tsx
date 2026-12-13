@@ -11,12 +11,12 @@ import { sampleHeader, sampleQuote } from "./fixtures";
 const { title, client, role, year, summary, cover } = sampleHeader;
 
 // The canvas the cms marks with data-edit-canvas: the header and a quote, each in the editor's block wrapper. `over` puts
-// the edit outline on the quote or on the header wall, with the dot on it; `follow` makes the dot ride the real pointer.
-function Scene({ point, over, follow, field }: { point: Point | null; over?: "quote" | "wall"; follow?: boolean; field?: boolean }) {
+// the edit outline on the quote or on the headline, with the dot on it; `follow` makes the dot ride the real pointer.
+function Scene({ point, over, follow, field }: { point: Point | null; over?: "quote" | "headline"; follow?: boolean; field?: boolean }) {
   const [at, setAt] = useState(point);
   const scene = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (over === "wall") scene.current!.querySelector("h1")!.setAttribute("data-edit-hover", "");
+    if (over === "headline") scene.current!.querySelector("h1")!.setAttribute("data-edit-hover", "");
     // The block's box moves while fonts and images settle above it, so the dot is put on it again each time the scene resizes.
     const place = () => {
       const box = scene.current?.querySelector("[data-edit-hover]")?.getBoundingClientRect();
@@ -101,9 +101,9 @@ export const Hover: Story = {
   },
 };
 
-// On the header's title, which has no wall under it, the outline is the same as anywhere else: Ink, 4px outside the edge.
-export const HoverOnTheHeaderWall: Story = {
-  render: (args) => <Scene point={args.point} over="wall" />,
+// On the headline, which has no fill under it, the outline is the same as anywhere else: Ink, 4px outside the edge.
+export const HoverOnTheHeadline: Story = {
+  render: (args) => <Scene point={args.point} over="headline" />,
   play: async ({ canvasElement }) => {
     const title = canvasElement.querySelector("h1")!;
     const style = getComputedStyle(title);

@@ -499,7 +499,17 @@ main > ol > li > a > span:not([class])::before {
 .case-header {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+}
+
+/* The rhythm is the artboard's: eyebrow to headline 18px, headline to summary 28px, summary to cover 56px, cover to metrics
+   40px at 1280, and 14, 18, 32 and 28px at 390. The room is each part's own top margin, so a part that is not drawn leaves
+   none. */
+.case-header > h1 {
+  margin-top: clamp(0.875rem, 1.4vw, 1.125rem);
+}
+
+.case-header > h1 + :is(p, ul, ol, blockquote) {
+  margin-top: clamp(1.125rem, 2.2vw, 1.75rem);
 }
 
 .case-eyebrow {
@@ -524,6 +534,7 @@ main > ol > li > a > span:not([class])::before {
   width: 100vw;
   max-width: none;
   height: auto;
+  margin-top: clamp(2rem, 4.4vw, 3.5rem);
   margin-inline: calc(50% - 50vw);
 }
 
@@ -537,6 +548,7 @@ body:has(.case-study) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.375rem;
+  margin-top: clamp(1.75rem, 3.1vw, 2.5rem);
   padding-top: 1rem;
   border-top: var(--rule-slab) solid var(--fg);
 }

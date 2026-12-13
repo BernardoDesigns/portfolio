@@ -226,7 +226,7 @@ describe("the stylesheet", () => {
     const hover = rule("[data-edit-canvas] [data-edit-hover]");
     expect(hover).toMatch(/outline: var\(--rule-divider\) dashed var\(--hover-edge, var\(--fg\)\);/);
     expect(hover).toMatch(/outline-offset: var\(--hover-inset, 4px\);/);
-    // There is no wall under the title, so it draws the outline like any other element.
+    // There is no fill under the headline, so it draws the outline like any other element.
     expect(plain).not.toContain(".case-header h1[data-edit-hover]");
     // Two outline shorthands: the rule above, and the one that draws it on a block's own box (below), so the kit test's allow-list holds two entries.
     expect(plain.match(/(?<![-\w])outline\s*:/g)).toHaveLength(2);
