@@ -1,18 +1,14 @@
 {
   "baseUrl": "http://localhost:6006",
-  "slug": "editor-canvas-grid",
+  "slug": "drag-beside-kit",
   "targets": [
     { "state": "default", "url": "/iframe.html?id=editor-canvas-grid--default&viewMode=story" },
     { "state": "focus", "url": "/iframe.html?id=editor-canvas-grid--focus&viewMode=story", "scale": 2 },
-    { "state": "two-blocks-paired", "url": "/iframe.html?id=editor-canvas-grid--two-blocks-paired&viewMode=story" },
-    { "state": "pair-with-one-selected", "url": "/iframe.html?id=editor-canvas-grid--pair-with-one-selected&viewMode=story", "scale": 2 },
-    { "state": "pair-stacked-at-375", "url": "/iframe.html?id=editor-canvas-grid--pair-stacked&viewMode=story" },
-    { "state": "resized-past-its-neighbour", "url": "/iframe.html?id=editor-canvas-grid--resized-past-neighbour&viewMode=story" },
-    { "state": "divider-in-the-grid", "url": "/iframe.html?id=editor-canvas-grid--divider-in-the-grid&viewMode=story" },
-    { "state": "add-line-under-the-short-block", "url": "/iframe.html?id=editor-canvas-grid--add-line-under-short-block&viewMode=story" },
-    { "state": "least-room", "url": "/iframe.html?id=editor-canvas-grid--least-room&viewMode=story" },
-    { "state": "not-resizable-selected", "url": "/iframe.html?id=editor-canvas-grid--not-resizable-selected&viewMode=story", "scale": 2 },
-    { "state": "longest-string", "url": "/iframe.html?id=editor-canvas-grid--longest-string&viewMode=story" },
-    { "state": "whole-page", "url": "/iframe.html?id=editor-canvas-grid--whole-page&viewMode=story" }
+    { "state": "strip-beside-a-block", "url": "/iframe.html?id=editor-canvas-grid--strip-beside-block&viewMode=story", "scale": 2 },
+    { "state": "strip-in-its-own-row", "url": "/iframe.html?id=editor-canvas-grid--strip-in-its-own-row&viewMode=story" },
+    { "state": "pair-after-the-drop-with-one-selected", "url": "/iframe.html?id=editor-canvas-grid--pair-with-one-selected&viewMode=story", "scale": 2 },
+    { "state": "drag-at-the-page-floor", "url": "/iframe.html?id=editor-canvas-grid--drag-at-the-page-floor&viewMode=story" },
+    { "state": "hover-in-a-pair", "url": "/iframe.html?id=editor-canvas-grid--hover-in-a-pair&viewMode=story", "scale": 2 },
+    { "state": "longest-string", "url": "/iframe.html?id=editor-canvas-grid--longest-strip-label&viewMode=story", "scale": 2 }
   ]
 }

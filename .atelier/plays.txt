@@ -1,12 +1,12 @@
 Story play functions, run through the render harness against Storybook at http://localhost:6006.
 
-Command: node ~/.claude/atelier/render/cli.mjs --plan .atelier/render-plan.json --motion-tokens atelier.motion.json --spec docs/specs/editor-canvas-grid.md
-Result: Rendered 72 shots for editor-canvas-grid, ok:72 error:0. A play that throws marks its shots error, so none threw.
-Widths: 375 (sm), 768 (md), 1280 (lg), light and dark. 12 stories, 6 shots each.
+Command: node ~/.claude/atelier/render/cli.mjs --plan .atelier/render-plan.json --motion-tokens atelier.motion.json --spec docs/specs/drag-beside-kit.md
+Result: Rendered 48 shots for drag-beside-kit, ok:48 error:0. A play that throws marks its shots error, so none threw.
+Widths: 375 (sm), 768 (md), 1280 (lg), light and dark. 8 stories, 6 shots each.
+(An earlier run of the same plan had 16 errors: the strip's font check compared a hashed font name to "mono". Fixed in the story, rerun clean.)
 
-Plays that ran (Editor/Canvas grid): default, focus, whole-page, two-blocks-paired (public against cms markup, left, width, top and bottom within 1px),
-  pair-with-one-selected (points 7 to 12, ArrowLeft writes start 6 span 7, drops, "Columns 6 to 12 of 12", back beside, focus kept),
-  pair-stacked-at-375, resized-past-its-neighbour ("Columns 1 to 8 of 12", text on its own row on 7 to 12, focus kept),
-  divider-in-the-grid (sm, md, lg room above and below against the public page), add-line-under-the-short-block (own width, takes a press, added block next in order with no placement),
-  least-room (menu and settings inside the viewport at the page floor), not-resizable-selected, longest-string.
-Plays that need a handle or points return early under 768. Both pair compares run at 768 and 1280 as well as 375.
+Plays that ran (Editor/Canvas grid): default, focus, pair-with-one-selected,
+  strip-beside-block (look: dashed 1px --fg, --color-seam fill, no pointer, no motion, mono; box on the asked columns; label inside and said once; no block under it; none drawn at 375),
+  strip-in-its-own-row (same, under the last block), drag-at-the-page-floor (same, and wholly in the window at the page floor),
+  longest-strip-label ("Columns 10 to 12 of 12" wraps in a 2-column strip, not cut), hover-in-a-pair (dashed 1px, offset -1px, beside block clear of it).
+Plays that need a handle return early under 768. Not in the render plan, run as a second plan of 11 stories (66 shots, ok:66 error:0, output in the scratchpad, not kept): hover-with-no-placement (4px), hover-while-carried, shifted-by-key, shift-at-the-edge, text-to-move; Editor/BlockFrame handle-shift-keys, handle-shift-needs-columns, handle-shift-not-passed, drag-cancelled (two arguments).

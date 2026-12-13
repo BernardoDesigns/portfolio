@@ -554,21 +554,22 @@ export const DragCancelled: Story = {
     const wrapper = canvasElement.querySelector<HTMLElement>(".editor-block")!;
     const handle = canvas.getByRole("button", { name: "Move block" });
     const [drag, end] = [mocked(args.onDrag), mocked(args.onDragEnd)];
-    const send = (type: string, clientY = 0) => handle.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, clientY, buttons: type === "pointermove" ? 1 : 0 }));
+    const send = (type: string, clientY = 0, clientX = 0) => handle.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, clientY, clientX, buttons: type === "pointermove" ? 1 : 0 }));
     const carry = () => {
       drag.mockClear();
       end.mockClear();
-      send("pointerdown", 100);
-      send("pointermove", 180);
+      send("pointerdown", 100, 40);
+      send("pointermove", 180, 25);
     };
     for (const cancel of ["pointercancel", "lostpointercapture"]) {
       carry();
-      await expect(drag).toHaveBeenLastCalledWith(80);
+      // Both axes, in pixels from the press: down 80, left 15.
+      await expect(drag).toHaveBeenLastCalledWith(80, -15);
       await expect(wrapper, `carried before ${cancel}`).toHaveAttribute("data-carried");
       drag.mockClear();
       send(cancel);
       await expect(drag).toHaveBeenCalledTimes(1);
-      await expect(drag).toHaveBeenCalledWith(0);
+      await expect(drag).toHaveBeenCalledWith(0, 0);
       await expect(end).toHaveBeenCalledTimes(1);
       await expect(drag.mock.invocationCallOrder[0]).toBeLessThan(end.mock.invocationCallOrder[0]);
       await waitFor(() => expect(wrapper, `gone after ${cancel}`).not.toHaveAttribute("data-carried"));
@@ -591,9 +592,51 @@ export const DragCancelled: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(canvasElement.querySelector(".editor-handle")).toBeNull());
     await expect(drag).toHaveBeenCalledTimes(1);
-    await expect(drag).toHaveBeenCalledWith(0);
+    await expect(drag).toHaveBeenCalledWith(0, 0);
     await expect(end).toHaveBeenCalledTimes(1);
     await expect(wrapper).not.toHaveAttribute("data-carried");
+  },
+};
+
+// Criterion 3: on the handle, Left and Right report a direction once each and Up and Down still ask to move. With no onShift, or a
+// block that keeps no columns, the two keys do nothing.
+export const HandleShiftKeys: Story = {
+  args: { selected: true, onShift: fn() },
+  play: async ({ canvas, userEvent, args }) => {
+    if (!WIDE()) return;
+    const handle = canvas.getByRole("button", { name: "Move block" });
+    handle.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(args.onShift).toHaveBeenCalledTimes(1);
+    await expect(args.onShift).toHaveBeenLastCalledWith("right");
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(args.onShift).toHaveBeenCalledTimes(2);
+    await expect(args.onShift).toHaveBeenLastCalledWith("left");
+    await userEvent.keyboard("{ArrowUp}{ArrowDown}");
+    await expect(args.onMove).toHaveBeenCalledTimes(2);
+    await expect(args.onShift).toHaveBeenCalledTimes(2);
+    await expect(handle).toHaveFocus();
+  },
+};
+
+export const HandleShiftNeedsColumns: Story = {
+  args: { selected: true, resizable: false, onShift: fn() },
+  play: async ({ canvas, userEvent, args }) => {
+    if (!WIDE()) return;
+    canvas.getByRole("button", { name: "Move block" }).focus();
+    await userEvent.keyboard("{ArrowRight}{ArrowLeft}");
+    await expect(args.onShift).not.toHaveBeenCalled();
+  },
+};
+
+export const HandleShiftNotPassed: Story = {
+  args: { selected: true },
+  play: async ({ canvas, userEvent, args }) => {
+    if (!WIDE()) return;
+    canvas.getByRole("button", { name: "Move block" }).focus();
+    await userEvent.keyboard("{ArrowRight}{ArrowLeft}");
+    await expect(args.onMove).not.toHaveBeenCalled();
+    await expect(canvas.getByRole("button", { name: "Move block" })).toHaveFocus();
   },
 };
 
