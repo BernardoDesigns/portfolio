@@ -50,7 +50,7 @@ describe("the public bundle check", () => {
     expect(problems({ "/(site)/page": [LINK] })).toEqual(["/(site)/page: lib/shortcut/edit-shortcut.tsx not found, so Cmd+Shift+E does nothing there"]);
   });
 
-  it.each(["lib/puck/editor.tsx", "lib/edit/autosave.ts", "components/editor/FloatingBar.tsx"])("fails on this repo's editor code: %s", (file) => {
+  it.each(["lib/puck/editor.tsx", "lib/edit/autosave.ts", "components/editor/PointerMenu.tsx"])("fails on this repo's editor code: %s", (file) => {
     const sources = [`../../../../${LISTENER}`, `../../../../${file}`];
     expect(problems({ "/(site)/page": sources })).toEqual([`/(site)/page ships editor code: ../../../../${file}`]);
   });
@@ -61,7 +61,7 @@ describe("the public bundle check", () => {
     expect(problems({ "/(site)/page": sources })).toEqual([]);
     expect(problems({ "/(site)/page": [listener, "[project]/lib/puck/editor.tsx"] })).toEqual(["/(site)/page ships editor code: [project]/lib/puck/editor.tsx"]);
     // If Turbopack's source format changes, this repo's editor code still counts.
-    for (const source of ["turbopack:///[project]/lib/edit/autosave.ts", "components/editor/FloatingBar.tsx"]) {
+    for (const source of ["turbopack:///[project]/lib/edit/autosave.ts", "components/editor/PointerMenu.tsx"]) {
       expect(problems({ "/(site)/page": [listener, source] })).toEqual([`/(site)/page ships editor code: ${source}`]);
     }
   });

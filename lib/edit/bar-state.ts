@@ -1,4 +1,4 @@
-import type { Device, SaveStatus } from "../../components/editor/FloatingBar";
+import type { Device, SaveStatus } from "../../components/editor/types";
 import type { Status } from "./autosave";
 import type { BuildLine } from "./build-poll";
 

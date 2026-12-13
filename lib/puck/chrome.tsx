@@ -3,7 +3,7 @@
 import { Puck, usePuck } from "@puckeditor/core";
 import type { Editor } from "@tiptap/core";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { BarAction, Mark, SaveStatus } from "../../components/editor/FloatingBar";
+import type { BarAction, Mark, SaveStatus } from "../../components/editor/types";
 import { onEscape } from "../../components/editor/keys";
 import { PointerDot, pointFromEvent, type Point } from "../../components/editor/PointerDot";
 import { PointerMenu, StatusChip, type Box, type ElementMode } from "../../components/editor/PointerMenu";

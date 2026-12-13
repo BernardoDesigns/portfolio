@@ -51,7 +51,7 @@ test("upload a cover and replace an image: re-encoded, saved, private until publ
     await altTyped;
     await route.continue();
   });
-  await study(page).getByLabel("Cover", { exact: true }).setInputFiles({ name: "cover.jpg", mimeType: "image/jpeg", buffer: big });
+  await study(page).locator('input[data-field="replace"]').setInputFiles({ name: "cover.jpg", mimeType: "image/jpeg", buffer: big });
   await expect(study(page).getByText("Uploading…")).toBeVisible();
   const alt = study(page).getByLabel("Alt text");
   await alt.fill("A sage-green field, typed while uploading");
@@ -86,7 +86,9 @@ test("upload a cover and replace an image: re-encoded, saved, private until publ
   await expect(bar(page).getByRole("button", { name: "Replace image" })).toBeFocused();
   // Opened again, it shows the image set and uploads nothing again.
   await bar(page).getByRole("button", { name: "Alt text" }).click();
-  await expect(imageBlock(page).getByText("Image set, 1200 × 800.")).toBeVisible();
+  await expect(imageBlock(page).getByText("Replace file", { exact: true })).toBeVisible();
+  await expect(imageBlock(page).getByText("sketch.png")).toBeVisible();
+  await expect(imageBlock(page).getByText("1200 × 800", { exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await saved(page);
 

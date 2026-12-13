@@ -2,7 +2,7 @@
 
 import type { Editor } from "@tiptap/core";
 import { useCallback, useEffect, useReducer, useState } from "react";
-import type { Mark } from "../../components/editor/FloatingBar";
+import type { Mark } from "../../components/editor/types";
 
 /** What the bar offers in rich text: the schema's own marks, as the kit names them. A plain inline field gets none. */
 export const RICH_MARKS: Mark[] = ["h2", "h3", "bold", "italic", "link", "list", "quote", "clear"];
