@@ -231,6 +231,7 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
         label={label}
         start={placement?.start}
         span={placement?.span}
+        resizable={resizable}
         after={<AddLine owner={id} at={() => selectorOf(id)} after={wrap} />}
         onSelect={() => dispatch({ type: "setUi", ui: { itemSelector: selectorOf(id) } })}
         // The kit's Esc contract: an open layer closes first and the block stays selected.
