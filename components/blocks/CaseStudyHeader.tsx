@@ -1,5 +1,7 @@
-import { ViewTransition, type ReactNode } from "react";
+import { ViewTransition, type CSSProperties, type ReactNode } from "react";
 import { morphProps, pourProps } from "../case-transition";
+import { FitHeadline } from "../FitHeadline";
+import { headlineFit } from "../headline-fit";
 
 type Props = {
   title: string;
@@ -29,10 +31,10 @@ export function CaseStudyHeader({ title, client, role, year, summary, cover, met
         {/* In the editor Puck may hand over an inline field instead of a string: that carries no name to pair with a row. */}
         {typeof title === "string" ? (
           <ViewTransition {...morphProps(title)}>
-            <h1>{title}</h1>
+            <h1 style={{ "--headline-fit": headlineFit(title) } as CSSProperties}>{title}</h1>
           </ViewTransition>
         ) : (
-          <h1>{title}</h1>
+          <FitHeadline>{title}</FitHeadline>
         )}
         {summary}
         {/* eslint-disable-next-line @next/next/no-img-element -- the cover keeps its own width and height from the content */}

@@ -91,6 +91,10 @@ export const stress = {
   alt: "Table comparing Casetext's CARA with Cicero. The machine: ML and data science rank and surface cases, versus an LLM that reads the contract and drafts language. Where it lives: a research platform of its own, versus inside Microsoft Word. What the lawyer brings: a brief, memo or rough draft, versus a contract plus a playbook. How we earned trust: sources and expert commentary beside the case, versus every redline waiting for attorney approval.",
 };
 
+// The headline-fit titles: two that fit at full size (index titles), the one that broke today (an index title) and the ticket's
+// 20-letter word (Internationalization), set alone.
+export const fitTitles = { short: shortestTitle.title, clinic: "Clinic scheduling", long: "Field notes for researchers", word: "Internationalization" };
+
 // The drop strip's label is the columns line the cms writes, `Columns ${start} to ${start + span - 1}`, with no "of 12". The
 // longest is "Columns 11 to 12", which a 2-column strip at the right edge says.
 export const stripLabels = { beside: "Columns 7 to 12", ownRow: "Columns 4 to 9", longest: "Columns 11 to 12" };

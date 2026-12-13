@@ -609,12 +609,29 @@ main > ol > li > a > span:not([class])::before {
   overflow-wrap: break-word;
 }
 
+/* The headline steps down only as far as its longest word needs. components/headline-fit.ts sets --headline-fit on the h1: the
+   longest word's width in ems. The size is the headline's own width over that, or --type-headline when the word fits. The
+   header is the size container, and the h1's width is its own less the columns around it (none under 700px, 1 and 3 from
+   700px, as above). With no --headline-fit the fallback of 1 em makes the quotient far larger than --type-headline. Breaks
+   fall only at spaces and after hyphens: never inside a word, and no hyphen of its own. */
+.case-header {
+  container-type: inline-size;
+  --headline-room: 100cqw;
+}
+
+@media (min-width: 700px) {
+  .case-header {
+    --headline-room: calc(100cqw * (var(--seam-columns) - 4) / var(--seam-columns));
+  }
+}
+
 .case-header h1 {
   font-family: var(--font-display);
-  font-size: var(--type-headline);
+  font-size: min(var(--type-headline), calc(var(--headline-room) / var(--headline-fit, 1)));
   line-height: var(--leading-statement);
   text-transform: uppercase;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  hyphens: manual;
 }
 
 /* The cover is the one image that leaves the seams: it runs to both window edges. The header sits centered in the window, so
