@@ -508,8 +508,14 @@ main > ol > li > a > span:not([class])::before {
   margin-top: clamp(0.875rem, 1.4vw, 1.125rem);
 }
 
-.case-header > h1 + :is(p, ul, ol, blockquote) {
+/* Whatever follows the headline but the cover and the metrics is the summary: on the editor canvas it is Tiptap's root element,
+   not a bare paragraph. Its next nodes keep the reading text's 1.25rem between them. */
+.case-header > h1 + :not(img, dl) {
   margin-top: clamp(1.125rem, 2.2vw, 1.75rem);
+}
+
+.case-header > h1 ~ :not(img, dl) + :not(img, dl) {
+  margin-top: 1.25rem;
 }
 
 .case-eyebrow {

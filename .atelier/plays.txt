@@ -6,6 +6,7 @@ pass blocks-casestudyheader--one-metric
 pass blocks-casestudyheader--no-metrics (no rule, no list)
 pass blocks-casestudyheader--missing-optional-fields (no rule, no summary paragraph)
 pass blocks-casestudyheader--longest-string
+pass blocks-casestudyheader--multi-paragraph-summary (revise pass 3: headline to summary, and 20px between summary nodes)
 pass blocks-casestudyheader--fourth-dropped
 pass blocks-casestudyheader--eyebrow-reading
 Also run, 78 of 78 ok, for stories that draw the header: blocks-casestudy--full, --longest-string, editor-pointerdot--hover-on-the-headline, --open-field, editor-blockframe--on-headline, --longest-string, editor-whole-page-in-edit-mode--whole-page, --longest-string, --header-selected, --header-settings, --layout-unchanged.

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 import { CaseStudyHeader } from "@/components/blocks/CaseStudyHeader";
 import { renderRichText } from "@/lib/puck/rich-text";
-import { emptyDoc, headerMetrics, sampleHeader, stress } from "./fixtures";
+import { emptyDoc, headerMetrics, multiSummary, sampleHeader, stress } from "./fixtures";
 import { caseStudyFrame } from "./frame";
 import { loadAllImages } from "./measure";
 
@@ -77,6 +77,21 @@ export const LongestString: Story = {
 // Only the first 3 draw: a 4th is dropped.
 export const FourthDropped: Story = {
   args: { metrics: [...headerMetrics, { value: "4th", label: "Dropped" }] },
+};
+
+// A summary of several nodes: the headline sits 18px or more above the first, and the nodes are 20px apart.
+export const MultiParagraphSummary: Story = {
+  args: { summary: renderRichText(multiSummary) },
+  play: async ({ canvasElement }) => {
+    await expectHeader(canvasElement, 3);
+    const nodes = [...canvasElement.querySelectorAll(".case-header > :is(p, ul)")];
+    expect(nodes).toHaveLength(3);
+    const title = canvasElement.querySelector(".case-header h1")!.getBoundingClientRect();
+    expect(nodes[0].getBoundingClientRect().top - title.bottom).toBeGreaterThanOrEqual(17);
+    for (let i = 1; i < nodes.length; i++) {
+      expect(Math.round(nodes[i].getBoundingClientRect().top - nodes[i - 1].getBoundingClientRect().bottom)).toBe(20);
+    }
+  },
 };
 
 // The three values are read in order, the middots not at all.

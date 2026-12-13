@@ -134,6 +134,16 @@ const samplePara = "Sample copy. Staff juggled three calendars and a paper list,
 const longParagraph = Array.from({ length: 5 }, () => samplePara).join(" ");
 
 /** Every node and mark the rich text schema allows, in one doc. */
+/** A header summary of several nodes: two paragraphs and a list. */
+export const multiSummary: RichTextDoc = {
+  type: "doc",
+  content: [
+    para(text("Placeholder case study. It exists so every launch block has real data to render and test against.")),
+    para(text("A second paragraph, so the summary has more than one node to space.")),
+    { type: "bulletList", content: [item("A first point"), item("A second point")] },
+  ],
+};
+
 export const fullDoc: RichTextDoc = {
   type: "doc",
   content: [

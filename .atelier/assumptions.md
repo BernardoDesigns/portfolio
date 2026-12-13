@@ -22,6 +22,8 @@
 - Choice (revise pass): header spacing follows the artboard, as a top margin on each part and no flex gap, so an absent summary or metrics leaves no gap. Eyebrow to headline clamp(14px, 1.4vw, 18px), headline to summary clamp(18px, 2.2vw, 28px), summary to cover clamp(32px, 4.4vw, 56px), cover to metrics clamp(28px, 3.1vw, 40px). With no summary the cover keeps its own 56px under the headline. Also: phone metric stack gap 1.375rem (22px from the artboard), 3-up column gap 1.5rem (24px), rule padding-top 1rem (16px).
 - Where: app/globals.css
 
+Revise pass 3: the summary is whatever follows the headline except the cover and metrics (`h1 + :not(img, dl)`), which takes the headline-to-summary margin, and its later nodes sit 1.25rem apart (the reading text's rhythm), so a multi-node summary and the editor canvas's Tiptap root both space correctly. Added the `multiSummary` fixture and the MultiParagraphSummary story (state `multi-paragraph-summary`).
+
 ## A6
 - Choice: the metrics `dl` is the child of the header, and the 700px margin rule excludes it with `:not(img, dl)`, so it takes columns 1 to 12.
 - Where: app/globals.css

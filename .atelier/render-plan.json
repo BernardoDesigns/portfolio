@@ -6,6 +6,7 @@
     { "state": "one-item", "url": "/iframe.html?id=blocks-casestudyheader--one-metric&viewMode=story" },
     { "state": "empty", "url": "/iframe.html?id=blocks-casestudyheader--no-metrics&viewMode=story" },
     { "state": "missing-optional-fields", "url": "/iframe.html?id=blocks-casestudyheader--missing-optional-fields&viewMode=story" },
+    { "state": "multi-paragraph-summary", "url": "/iframe.html?id=blocks-casestudyheader--multi-paragraph-summary&viewMode=story" },
     { "state": "longest-string", "url": "/iframe.html?id=blocks-casestudyheader--longest-string&viewMode=story" }
   ]
 }

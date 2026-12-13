@@ -428,6 +428,14 @@ describe("reading text and headings", () => {
     expect(h1).not.toMatch(/background|color:|padding/);
   });
 
+  it("spaces the header by top margins: the headline's, whatever follows it as the summary, and the summary's own nodes", () => {
+    expect(rule(".case-header > h1")).toMatch(/margin-top: clamp\(0\.875rem, 1\.4vw, 1\.125rem\);/);
+    expect(rule(".case-header > h1 + :not(img, dl)")).toMatch(/margin-top: clamp\(1\.125rem, 2\.2vw, 1\.75rem\);/);
+    expect(rule(".case-header > h1 ~ :not(img, dl) + :not(img, dl)")).toMatch(/margin-top: 1\.25rem;/);
+    expect(rule(".case-header > dl")).toMatch(/margin-top: clamp\(1\.75rem, 3\.1vw, 2\.5rem\);/);
+    expect(rule(".case-header")).not.toMatch(/gap/);
+  });
+
   it("sets the eyebrow in mono at 0.06em, and the cover to the window edges with its own aspect ratio", () => {
     expect(rule(".case-eyebrow")).toMatch(/font-family: var\(--font-mono\); font-size: var\(--mono-size\); letter-spacing: 0\.06em; text-transform: uppercase;/);
     expect(rule(".case-header > img")).toMatch(/width: 100vw; max-width: none; height: auto; margin-top: clamp\(2rem, 4\.4vw, 3\.5rem\); margin-inline: calc\(50% - 50vw\);/);
