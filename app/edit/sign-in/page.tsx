@@ -25,8 +25,28 @@ async function Scene({ searchParams }: Pick<PageProps<"/edit/sign-in">, "searchP
     <>
       <Grain />
       {/* Only what the public can already see. A hidden, unpublished or unknown study gets the bare ground. */}
-      {study ? <main className="seam case-study">{renderCaseStudy(study)}</main> : <main />}
+      {study ? <main className="seam case-study">{renderCaseStudy(study)}</main> : <Print />}
       <SignInForm next={next} back={back} />
+    </>
+  );
+}
+
+/** The bare ground is Bernardo's fingerprint, under a wash of the ground at 55 percent so the dark dialog doesn't sit on
+ *  stark white, and darker in dark mode for the same reason. The dialog's usual dim is off here: the wash does its job. */
+function Print() {
+  return (
+    <>
+      <style>{"body:has(main[data-print]) .editor-dialog::backdrop { background: transparent; }"}</style>
+      <main
+        data-print=""
+        aria-hidden
+        style={{
+          position: "fixed",
+          inset: 0,
+          background:
+            "linear-gradient(color-mix(in srgb, var(--ground) 55%, transparent), color-mix(in srgb, var(--ground) 55%, transparent)), url(/fingerprint.webp) center / cover no-repeat",
+        }}
+      />
     </>
   );
 }
