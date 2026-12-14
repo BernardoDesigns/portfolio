@@ -208,10 +208,10 @@ describe("carry-overs", () => {
     expect(declared.length).toBeGreaterThan(0);
     const loose = declared.filter((d) => {
       // A duration or delay of 0s is the reduced-motion reset, not a loose value.
-      const value = d.split(": ").slice(1).join(": ").replace(/var\(--(?:(?:duration|ease)-pour|(?:duration|ease)-case[\w-]*|case-[\w-]+)\)/g, "").replace(/^0s$/, "");
+      const value = d.split(": ").slice(1).join(": ").replace(/var\(--(?:(?:duration|ease)-(?:pour|spin)|(?:duration|ease)-case[\w-]*|case-[\w-]+)\)/g, "").replace(/^0s$/, "");
       return /\d+m?s\b|cubic-bezier|\bease\b|ease-|\blinear\b|\bsteps\(/.test(value);
     });
     expect(loose).toEqual([]);
-    expect(sources.filter((f) => /@keyframes(?! case-(?:hold|slide|fade)\b)|\b(?:duration|delay|ease)-\d|\bduration-\[|\bease-\[|animate-/.test(read(f)))).toEqual([]);
+    expect(sources.filter((f) => /@keyframes(?! case-(?:hold|slide|fade)\b| editor-spin\b)|\b(?:duration|delay|ease)-\d|\bduration-\[|\bease-\[|animate-/.test(read(f)))).toEqual([]);
   });
 });

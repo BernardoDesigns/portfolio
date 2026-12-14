@@ -43,7 +43,7 @@ type StatefulProps = Pick<React.ComponentProps<typeof PageMenu>, "title" | "canD
   status?: SaveStatus;
   confirm?: boolean | "discard";
 };
-function Stateful({ title, status = "unpublished", confirm = false, canDiscard, disabledItems }: StatefulProps) {
+function Stateful({ title, status = "live", confirm = false, canDiscard, disabledItems }: StatefulProps) {
   const [tools, setTools] = useState(false);
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);

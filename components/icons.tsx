@@ -121,7 +121,9 @@ export const UpGlyph = glyph(<path d="M12 19V5M6 11l6-6 6 6" />);
 
 export const DownGlyph = glyph(<path d="M12 5v14M6 13l6 6 6-6" />);
 
-export const CaretGlyph = glyph(<path d="M7 10l5 5 5-5" />);
+export const CheckGlyph = glyph(<path d="M5.5 12.5l4 4 9-9" />);
+
+export const CaretGlyph =glyph(<path d="M7 10l5 5 5-5" />);
 
 export const PlusGlyph = glyph(<path d="M12 5v14M5 12h14" />);
 
