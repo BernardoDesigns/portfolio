@@ -157,6 +157,9 @@ export type StatusChipProps = {
   // Whether the page menu, which hangs above the bar, is open. Exit edit mode stays in the page menu.
   pageOpen?: boolean;
   onAction: (action: BarAction | "tools") => void;
+  // The bar's tools in place of the page tools (the previews, undo and redo, Page), for a page that has none of those:
+  // the home page's bar holds Discard alone. Publish and the status stay as they are.
+  pageTools?: ReactNode;
   // A layer that hangs above the bar: the page menu, the messages layer. Trouble (role alert) joins the bar as its own line.
   children?: ReactNode;
 };
@@ -175,7 +178,7 @@ type ToolsProps = Omit<StatusChipProps, "statusText" | "toolsOpen" | "children" 
 };
 
 // The page tools, where the dot was. Mounted only while up, so focus goes back to the dot as they fold.
-function Tools({ chip, status, publishing, saving, done, canPublish, asked, onAction, ...page }: ToolsProps) {
+function Tools({ chip, status, publishing, saving, done, canPublish, asked, onAction, pageTools, ...page }: ToolsProps) {
   useReturnFocus({ opener: () => chip.current });
   useLayoutEffect(() => {
     if (asked) chip.current?.closest(".editor-chip-wrap")?.querySelector<HTMLElement>(".editor-bar .editor-btn")?.focus();
@@ -196,7 +199,7 @@ function Tools({ chip, status, publishing, saving, done, canPublish, asked, onAc
           </>
         }
       >
-        <PageTools onAction={onAction} {...page} />
+        {pageTools ?? <PageTools onAction={onAction} {...page} />}
       </Pill>
   );
 }

@@ -18,7 +18,8 @@ const heading = (page: Page) => page.frameLocator("iframe").locator("header h1")
 const editorReady = (page: Page) => expect(page.frameLocator("iframe").locator("body")).not.toBeEmpty({ timeout: 10_000 });
 const rows = (page: Page) => page.getByRole("region", { name: "Case studies" }).locator("li[data-row]");
 const row = (page: Page, slug: string) => rows(page).filter({ has: page.locator(`a[href="/edit/work/${slug}"]`) });
-const saved = (page: Page) => page.getByRole("region", { name: "Case studies" }).locator("[data-index-saved]");
+/** The home bar's Publish, ready to press: the edit is in the home draft. */
+const drafted = (page: Page) => expect(page.locator(".editor-chip-wrap").getByRole("button", { name: "Publish" })).not.toHaveAttribute("aria-disabled", { timeout: 10_000 });
 const place = (page: Page, slug: string) => rows(page).evaluateAll((all, href) => all.findIndex((li) => li.querySelector(`a[href="${href}"]`)), `/edit/work/${slug}`);
 const page_ = async (page: Page) => (await pageTools(page)).getByRole("button", { name: "Page" });
 const text = (page: Page) => page.frameLocator("iframe").locator(".ProseMirror[contenteditable=true]").last();
@@ -107,13 +108,13 @@ test("a study's whole life: new → the page menu → duplicate → move between
   await expect(row(page, COPY)).toHaveAttribute("data-hidden", "true");
   await expect(row(page, SLUG)).toHaveAttribute("data-hidden", "true");
 
-  // The index in edit mode. The eye shows the study, saved straight away: a reload still says so. Then hides it again.
+  // The index in edit mode. The eye shows the study, saved into the home draft: a reload still says so. Then hides it again.
   await row(page, SLUG).getByRole("button", { name: `Show ${TITLE}` }).click();
-  await expect(saved(page)).toHaveText("Saved.");
+  await drafted(page);
   await page.reload();
   await expect(row(page, SLUG)).not.toHaveAttribute("data-hidden");
   await row(page, SLUG).getByRole("button", { name: `Hide ${TITLE}` }).click();
-  await expect(saved(page)).toHaveText("Saved.");
+  await drafted(page);
 
   // Up on the grip moves the study one place, and the order is kept: a reload lists it there.
   const from = await place(page, SLUG);
@@ -121,8 +122,7 @@ test("a study's whole life: new → the page menu → duplicate → move between
   await row(page, SLUG).getByRole("button", { name: `Move ${TITLE}` }).focus();
   await page.keyboard.press("ArrowUp");
   await expect.poll(() => place(page, SLUG)).toBe(from - 1);
-  await expect(saved(page)).not.toHaveText("Saving");
-  await expect(saved(page)).toHaveText(/^(Saved|Live)/);
+  await drafted(page);
   await page.reload();
   await expect(row(page, SLUG)).toHaveAttribute("data-hidden", "true");
   expect(await place(page, SLUG)).toBe(from - 1);

@@ -178,6 +178,12 @@ describe("pointer menu", () => {
 });
 
 describe("status chip", () => {
+  it("shows a page's own tools in place of the page tools, with Publish kept (the home page's bar)", () => {
+    const box = mount(createElement(StatusChip, chipProps({ status: "saved", pageTools: createElement("button", { type: "button", className: "editor-btn" }, "Discard draft") })));
+    const names = [...box.querySelectorAll(".editor-bar button")].map((button) => button.getAttribute("aria-label") ?? button.textContent);
+    expect(names).toEqual(["Discard draft", "Publish"]);
+  });
+
   it("folds to a 44px dot once live, a normal Tab stop named by the words it is given, which stay for a reader", () => {
     const box = mount(createElement(StatusChip, chipProps({ statusText: "Live", status: "live" })));
     const button = box.querySelector<HTMLButtonElement>(".editor-chip button")!;

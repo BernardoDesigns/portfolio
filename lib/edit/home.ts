@@ -61,8 +61,10 @@ export async function publishHome(): Promise<HomePublishResult> {
   }
 }
 
+export type HomeDiscardResult = { ok: true } | { ok: false; error: string };
+
 /** Deletes the home draft. The page then loads again, as the site has it. */
-export async function discardHomeDraft(): Promise<{ ok: true } | { ok: false; error: string }> {
+export async function discardHomeDraft(): Promise<HomeDiscardResult> {
   await requireEditor();
   try {
     await getStores().home.delete();
