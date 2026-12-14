@@ -30,6 +30,15 @@ describe("where it is used", () => {
   });
 });
 
+describe("on a real route change", () => {
+  // React runs an enter or an exit only for a boundary that no host element mounting or unmounting with it wraps, so on a
+  // navigation the boundaries sit outside each route's <main>; the ones in IndexList and CaseStudyHeader serve the story.
+  it("enters the case study route and drains home, each boundary outside its <main>", () => {
+    expect(read("app/(site)/work/[slug]/layout.tsx")).toMatch(/return \(\s*<ViewTransition \{\.\.\.pourProps\}>\s*<main className=\{`case-study/);
+    expect(read("app/(site)/page.tsx")).toMatch(/return \(\s*<ViewTransition \{\.\.\.drainProps\}>\s*<main>/);
+  });
+});
+
 describe("the stylesheet: Bernardo's values of Dec 13, 2026", () => {
   it("sets the slide, the wait, the fades and the curve", () => {
     for (const value of ["--case-slide: 48px;", "--case-wait: 340ms;", "--duration-case-slide: 770ms;", "--duration-case-fade: 450ms;", "--case-rest-lag: 120ms;", "--duration-case-rest: 430ms;", "--ease-case: cubic-bezier(0.1, 0.9, 0.2, 1);", "--ease-case-fade: linear;", "--ease-case-rest: ease-out;"]) {
