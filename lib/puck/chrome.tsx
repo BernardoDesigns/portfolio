@@ -162,12 +162,25 @@ export function Chrome({ canvas, status, publishing, canPublish, onPublish, onRe
     opener.current = null;
     onSettings(null);
   };
+  // Keys and presses, here and in the canvas, counted: a focus return a frame later is dropped if one came meanwhile.
+  const inputs = useRef(0);
+  useEffect(() => {
+    const count = () => void inputs.current++;
+    const docs = canvas && canvas !== document ? [document, canvas] : [document];
+    for (const doc of docs) for (const type of ["keydown", "pointerdown"]) doc.addEventListener(type, count, true);
+    return () => {
+      for (const doc of docs) for (const type of ["keydown", "pointerdown"]) doc.removeEventListener(type, count, true);
+    };
+  }, [canvas]);
   // Focus goes back to what opened the popover. The kit's own return can't: the bar holds presses, so its controls
   // never take focus from a click, and the page menu's item is gone. Page stands in for the menu.
   const closeSettings = () => {
     const name = opener.current;
     putAway();
+    const before = inputs.current;
     requestAnimationFrame(() => {
+      // Unless a key or a press came before this frame: a person (or a test) has moved on, and focus stays theirs.
+      if (inputs.current !== before) return;
       const controls = [...document.querySelectorAll<HTMLElement>(`:is(${CHROME}) button`)];
       const back = name ? controls.find((control) => control.textContent === name) : document.querySelector<HTMLElement>(".editor-chip-wrap [aria-haspopup=menu]");
       back?.focus();
@@ -262,7 +275,9 @@ export function Chrome({ canvas, status, publishing, canPublish, onPublish, onRe
     const stop = canvas?.querySelector(".editor-frame")?.parentElement?.querySelector<HTMLElement>(":scope > .editor-pick");
     if (field || link) leaveText();
     deselect();
-    if (onMenu) requestAnimationFrame(() => stop?.focus());
+    // Unless a key or a press came before this frame (another element chosen): focus is left where it went.
+    const before = inputs.current;
+    if (onMenu) requestAnimationFrame(() => inputs.current === before && stop?.focus());
   };
 
   // The same rule inside the canvas, where the kit's listener can't hear: a press that lands on no element lets go. An
