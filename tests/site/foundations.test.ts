@@ -88,9 +88,9 @@ describe("index row", () => {
     expect(css).toMatch(/\.index-list > li,\s*\.index-list \.index-row\s*{[^}]*grid-template-columns: subgrid;/);
   });
 
-  it("is a plain link that opens a case study through one shared transition name, and nothing else uses a View Transition", () => {
+  it("opens a case study through the case-open boundaries, and nothing else uses a View Transition", () => {
     const users = sources.filter((f) => /view-transition|startViewTransition|viewTransition/i.test(read(f)) && !f.endsWith(".css"));
-    expect(users.sort()).toEqual(["components/IndexRow.tsx", "components/blocks/CaseStudyHeader.tsx"].sort());
+    expect(users.sort()).toEqual(["app/(site)/page.tsx", "app/(site)/work/[slug]/layout.tsx", "components/IndexRow.tsx", "components/blocks/CaseStudyHeader.tsx"].sort());
   });
 });
 
