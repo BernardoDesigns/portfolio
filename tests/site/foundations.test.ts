@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { IndexList } from "../../components/IndexRow";
+import { SiteNav } from "../../components/SiteNav";
 import { SlabHeading } from "../../components/SlabHeading";
 import { SocialRow } from "../../components/SocialRow";
 import { setTheme } from "../../components/theme";
@@ -42,9 +43,21 @@ describe("slab", () => {
     expect(block(".slab-heading")).toMatch(/font-size: var\(--slab-heading-size, var\(--type-heading-min\)\);[\s\S]*line-height: var\(--leading-statement\);/);
   });
 
-  it("shows a footer story with the slab and one line of mono text, and builds no footer component", () => {
+  it("shows a footer story with the slab and one line of mono text, and builds one footer component", () => {
     expect(read("stories/SlabHeading.stories.tsx")).toMatch(/<footer className="slab[^"]*font-mono/);
-    expect(filesUnder("components").filter((f) => /footer/i.test(f))).toEqual([]);
+    expect(filesUnder("components").filter((f) => /footer/i.test(f))).toEqual(["components/SiteFooter.tsx"]);
+  });
+
+  it("draws the one footer on the home page and under a case study, and the site bar above a case study", () => {
+    expect(read("components/home/HomePage.tsx")).toContain("<SiteFooter data-wipe />");
+    const layout = read("app/(site)/work/[slug]/layout.tsx");
+    expect(layout).toMatch(/<SiteNav \/>\s*<ViewTransition[^>]*>\s*<main[\s\S]*<\/main>\s*<\/ViewTransition>\s*<SiteFooter className="case-foot" \/>/);
+    const bar = renderToStaticMarkup(createElement(SiteNav));
+    expect(bar).toMatch(/<a[^>]*href="\/"[^>]*>Bernardo Garcia<\/a>/);
+    expect(bar).toMatch(/<a[^>]*href="\/#work"[^>]*>Work<\/a>/);
+    for (const { href } of siteConfig.social) expect(bar).toContain(`href="${href}"`);
+    expect(bar).toMatch(/<\/ul><button[^>]*role="switch"[^>]*aria-label="Dark theme"/);
+    expect(read("components/home/HomePage.tsx")).toContain('id="work"');
   });
 
   it("shows the slab, outline and divider rules on the Tokens page", () => {

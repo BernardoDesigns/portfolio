@@ -34,7 +34,7 @@ describe("on a real route change", () => {
   // React runs an enter or an exit only for a boundary that no host element mounting or unmounting with it wraps, so on a
   // navigation the boundaries sit outside each route's <main>; the ones in IndexList and CaseStudyHeader serve the story.
   it("enters the case study route and drains home, each boundary outside its <main>", () => {
-    expect(read("app/(site)/work/[slug]/layout.tsx")).toMatch(/return \(\s*<ViewTransition \{\.\.\.pourProps\}>\s*<main className=\{`case-study/);
+    expect(read("app/(site)/work/[slug]/layout.tsx")).toMatch(/<>\s*<SiteNav \/>\s*<ViewTransition \{\.\.\.pourProps\}>\s*<main className=\{`case-study/);
     expect(read("app/(site)/page.tsx")).toMatch(/return \(\s*<ViewTransition \{\.\.\.drainProps\}>\s*<main>/);
   });
 });
