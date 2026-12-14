@@ -9,6 +9,8 @@ export const STORY = {
   overlap: 0.35,
   lag: 0.23,
   fit: 0.86,
+  /** The fingerprint mark sits centered, then slides to the right, clear of the lines, over this share of the scrub. */
+  mark: 0.22,
 } as const;
 
 const pour = bezier(0.7, 0, 0.2, 1);
@@ -34,24 +36,28 @@ export function HomeStory({
   const track = useRef<HTMLDivElement>(null);
   const pin = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (still) return;
     const trackEl = track.current!,
       pinEl = pin.current!,
-      listEl = list.current!;
+      listEl = list.current!,
+      stageEl = stage.current!;
     const items = [...listEl.querySelectorAll<HTMLElement>("li > span")];
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const shown = items.map(() => 0);
     let frame = 0,
       last = 0,
-      scrub = 1;
+      scrub = 1,
+      mark = 0;
 
     const layout = () => {
       listEl.style.removeProperty("--words-size");
       if (reduced.matches) {
         trackEl.style.removeProperty("height");
         trackEl.removeAttribute("data-armed");
+        stageEl.style.removeProperty("--mark");
         return;
       }
       // Size the words so the widest line fills STORY.fit of the frame, then shrink them if the pinned header
@@ -88,6 +94,11 @@ export function HomeStory({
         span = 1 / (n - (n - 1) * o);
       const k = 1 - Math.exp(-dt / STORY.lag);
       let moving = false;
+      const markTarget = clamp(progress / STORY.mark);
+      mark += (markTarget - mark) * k;
+      if (Math.abs(markTarget - mark) < 0.0005) mark = markTarget;
+      else moving = true;
+      stageEl.style.setProperty("--mark", pour(mark).toFixed(4));
       items.forEach((item, i) => {
         const target = clamp((progress - i * span * (1 - o)) / span);
         shown[i] += (target - shown[i]) * k;
@@ -127,14 +138,17 @@ export function HomeStory({
       <div ref={pin} className="home-pin">
         {header}
         {words ? null : <p className="sr-only">{lines.join(". ")}.</p>}
-        <ul ref={list} className="home-words" aria-hidden={words ? undefined : "true"}>
-          {words ??
-            lines.map((line, at) => (
-              <li key={`${at}-${line}`}>
-                <span>{line}</span>
-              </li>
-            ))}
-        </ul>
+        <div ref={stage} className="home-stage">
+          <div className="home-mark" aria-hidden="true" />
+          <ul ref={list} className="home-words" aria-hidden={words ? undefined : "true"}>
+            {words ??
+              lines.map((line, at) => (
+                <li key={`${at}-${line}`}>
+                  <span>{line}</span>
+                </li>
+              ))}
+          </ul>
+        </div>
       </div>
     </div>
   );
