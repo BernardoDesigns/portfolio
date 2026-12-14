@@ -17,20 +17,23 @@ const clamp = (x: number) => Math.min(1, Math.max(0, x));
 /**
  * The sticky header and the scrub story. The name, the sentence and the four lines stay pinned while the page
  * scrolls STORY.screens screens; the lines rise out of the floor one after another, then the whole header lets go.
- * Without script, or with reduced motion, the lines simply sit there and nothing pins.
+ * Without script, with reduced motion, or `still` (home in edit mode), the lines simply sit there and nothing pins.
  */
 export function HomeStory({
   header,
   lines,
+  still = false,
 }: {
   header: ReactNode;
   lines: string[];
+  still?: boolean;
 }) {
   const track = useRef<HTMLDivElement>(null);
   const pin = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
+    if (still) return;
     const trackEl = track.current!,
       pinEl = pin.current!,
       listEl = list.current!;
@@ -109,7 +112,7 @@ export function HomeStory({
       removeEventListener("scroll", onScroll);
       reduced.removeEventListener("change", layout);
     };
-  }, []);
+  }, [still]);
 
   return (
     <div ref={track} className="home-track">

@@ -474,6 +474,12 @@ html {
   line-height: 1.3;
 }
 
+/* The page passes a paragraph in public and a field in edit mode: both take the sentence's type. */
+.home-sentence > * {
+  margin: 0;
+  font: inherit;
+}
+
 .home-rule {
   height: var(--rule-outline);
   margin: clamp(14px, 1.8vw, 28px) 0 0;
@@ -611,8 +617,8 @@ html {
   opacity: 1;
 }
 
-.dot-cursor .home,
-.dot-cursor .home * {
+.dot-cursor .home:not([data-editing]),
+.dot-cursor .home:not([data-editing]) * {
   cursor: none;
 }
 

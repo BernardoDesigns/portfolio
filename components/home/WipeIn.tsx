@@ -5,19 +5,21 @@ import { useEffect, useRef, type ReactNode } from "react";
 /**
  * Wipes its pieces in from the left, once each, as they come into view (Bernardo's pick: wipe, plays once). The
  * pieces are the elements marked data-wipe and each row of an index list inside it. Nothing is hidden without
- * script, with reduced motion, or for a piece already on screen when the page loads.
+ * script, with reduced motion, with `still` (home in edit mode), or for a piece already on screen when the page loads.
  */
 export function WipeIn({
   children,
   className,
+  still = false,
 }: {
   children: ReactNode;
   className?: string;
+  still?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (still || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const pieces = [
       ...ref.current!.querySelectorAll<HTMLElement>(
         "[data-wipe], .index-list > li",
@@ -45,7 +47,7 @@ export function WipeIn({
         observer.observe(piece);
       });
     return () => observer.disconnect();
-  }, []);
+  }, [still]);
 
   return (
     <div ref={ref} className={className}>

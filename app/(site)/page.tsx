@@ -1,18 +1,12 @@
 import type { Metadata } from "next";
-import { Facade } from "@/components/home/Facade";
-import { HomeStory } from "@/components/home/HomeStory";
-import { ScrollDot } from "@/components/home/ScrollDot";
-import { WipeIn } from "@/components/home/WipeIn";
+import { HomePage } from "@/components/home/HomePage";
 import { IndexList } from "@/components/IndexRow";
-import { SocialRow } from "@/components/SocialRow";
-import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { getGitHubActivity } from "@/lib/github/activity";
 import { listPublicCaseStudies } from "@/lib/content/repo";
 
 export const metadata: Metadata = { title: "Bernardo Garcia" };
 
-const LINES = ["Understand it", "Sketch it", "Build it", "Ship it"];
-// Placeholder from the Figma sketch until Bernardo writes his line (it moves to content/site.json later).
+// Placeholder from the Figma sketch until Bernardo writes his line (it moves to content/site.json with the cms PR).
 const SENTENCE =
   "One line about what I do and who I do it for. Two lines at most, so it reads at a glance.";
 
@@ -29,38 +23,11 @@ export default async function Home() {
   }));
   return (
     <main>
-      <div className="home">
-        <HomeStory
-          lines={LINES}
-          header={
-            <>
-              <div className="home-top">
-                <ThemeSwitch />
-              </div>
-              <h1 className="home-mast">
-                <span>Bernardo</span> <span>Garcia</span>
-              </h1>
-              <p className="home-sentence">{SENTENCE}</p>
-              <hr className="home-rule" />
-              <ScrollDot />
-            </>
-          }
-        />
-        <WipeIn className="home-rest">
-          <div data-wipe>
-            <hr className="home-rule" />
-            <Facade activity={activity} />
-          </div>
-          <p className="home-label" data-wipe>
-            Selected work
-          </p>
-          <IndexList rows={rows} />
-          <footer className="home-foot" data-wipe>
-            <SocialRow />
-            <p>© 2026 Bellwether Designs</p>
-          </footer>
-        </WipeIn>
-      </div>
+      <HomePage
+        activity={activity}
+        sentence={<p>{SENTENCE}</p>}
+        index={<IndexList rows={rows} />}
+      />
     </main>
   );
 }
