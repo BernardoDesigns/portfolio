@@ -34,8 +34,8 @@ describe("processImage", () => {
     expect([out.width, out.height]).toEqual([300, 200]);
   });
 
-  it("keeps a flat PNG (under 1 MB lossless) as PNG, and turns a photo PNG into WebP", async () => {
-    expect((await processImage(await flat(1600, 1000).png().toBuffer())).name).toMatch(/\.png$/);
+  it("turns every PNG into WebP, a flat screenshot as well as a photo", async () => {
+    expect((await processImage(await flat(1600, 1000).png().toBuffer())).name).toMatch(/\.webp$/);
     expect((await processImage(await noise(1200, 1200).png().toBuffer())).name).toMatch(/\.webp$/);
   });
 

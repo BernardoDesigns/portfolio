@@ -6,8 +6,6 @@ export { MAX_UPLOAD_BYTES };
 export const MAX_EDGE = 2560;
 /** 100 megapixels (10,000 × 10,000): more than any camera or screenshot, less than a decompression bomb. */
 const MAX_PIXELS = 100_000_000;
-/** A PNG that stays lossless under this, at the capped size, is flat (a UI screenshot, a diagram) and stays PNG. */
-const FLAT_PNG_BYTES = 1_000_000;
 
 export type Processed = { bytes: Buffer; name: string; width: number; height: number };
 
@@ -28,8 +26,8 @@ export const tooBig = (bytes: number, cap = MAX_UPLOAD_BYTES) => new MediaError(
 
 /**
  * Checks the file is a JPEG, PNG, WebP or AVIF by its own bytes (not its name or the browser's word), then re-encodes:
- * turned upright, long edge at most 2560px, metadata (EXIF, GPS) dropped. Output is WebP q85, except a PNG that stays
- * under 1 MB losslessly. Animated images and ones over 100 megapixels are refused. The name is a hash of the output,
+ * turned upright, long edge at most 2560px, metadata (EXIF, GPS) dropped. Output is WebP q85 (lib/media/variants makes the
+ * smaller and AVIF copies). Animated images and ones over 100 megapixels are refused. The name is a hash of the output,
  * so the same image uploaded twice is stored once.
  */
 export async function processImage(input: Buffer, cap = MAX_UPLOAD_BYTES): Promise<Processed> {
@@ -48,11 +46,7 @@ export async function processImage(input: Buffer, cap = MAX_UPLOAD_BYTES): Promi
     .rotate()
     .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: "inside", withoutEnlargement: true });
 
-  const encode = async () => {
-    const png = format === "png" ? await base.clone().png({ compressionLevel: 9 }).toBuffer({ resolveWithObject: true }) : null;
-    if (png && png.data.length <= FLAT_PNG_BYTES) return { out: png, ext: "png" };
-    return { out: await base.webp({ quality: 85 }).toBuffer({ resolveWithObject: true }), ext: "webp" };
-  };
+  const encode = async () => ({ out: await base.webp({ quality: 85 }).toBuffer({ resolveWithObject: true }), ext: "webp" });
   // The header read fine but the pixels didn't: an export cut short or damaged. Anything else is ours, and stays a 500.
   const { out, ext } = await encode().catch((error: unknown) => {
     if (!(error instanceof Error && /read error|premature end|corrupt|unable to parse|truncated/i.test(error.message))) throw error;

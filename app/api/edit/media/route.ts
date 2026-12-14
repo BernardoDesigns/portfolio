@@ -1,5 +1,6 @@
 import { editorResponse } from "@/lib/auth/gate";
 import { MAX_UPLOAD_BYTES, MediaError, processImage, tooBig } from "@/lib/media/image";
+import { makeCopies } from "@/lib/media/variants";
 import { isOriginalPath, MAX_ORIGINAL_BYTES } from "@/lib/media/limits";
 import { getDraftStores, isSlug } from "@/lib/stores";
 
@@ -45,6 +46,9 @@ async function fromForm(request: Request) {
 
 async function store(slug: string, input: Buffer, cap: number) {
   const image = await processImage(input, cap);
-  await getDraftStores().media.put(slug, image.name, image.bytes);
+  const { media } = getDraftStores();
+  // The smaller sizes and AVIF copies are made now, while the bytes are in hand, so publish only has to copy them.
+  const copies = await makeCopies(image.bytes, image.name, image.width);
+  await Promise.all([{ name: image.name, bytes: image.bytes }, ...copies].map((file) => media.put(slug, file.name, file.bytes)));
   return Response.json({ src: `/media/${slug}/${image.name}`, width: image.width, height: image.height });
 }

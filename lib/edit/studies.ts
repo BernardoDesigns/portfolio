@@ -3,6 +3,7 @@
 import { requireEditor } from "../auth/gate";
 import { CURRENT_SCHEMA_VERSION } from "../content/migrations";
 import { mediaIn } from "../content/publish-checks";
+import { readOrMake } from "../media/variants";
 import { ContentError, type DraftDoc } from "../content/schema";
 import { cleanLines, DraftConflictError, getStores, isSlug, PublishConflictError } from "../stores";
 import { isProtected, slugify, uniqueSlug } from "./slugs";
@@ -178,7 +179,7 @@ export async function duplicateStudy(slug: string): Promise<StudyResult> {
   const source = draft?.doc ?? (await published.read(slug))?.doc;
   if (!source) return { ok: false, error: "There's nothing saved to copy yet." };
   const images = await Promise.all(
-    mediaIn(slug, source).map(async (name) => [name, (await media.get(slug, name)) ?? (await published.readMedia(slug, name))] as const),
+    mediaIn(slug, source).map(async (name) => [name, await readOrMake(async (file) => (await media.get(slug, file)) ?? (await published.readMedia(slug, file)), name)] as const),
   );
   const missing = images.find(([, bytes]) => !bytes);
   if (missing) return { ok: false, error: `Couldn't copy the image /media/${slug}/${missing[0]}, so nothing was copied.` };
