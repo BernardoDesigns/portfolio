@@ -533,8 +533,9 @@ html {
   background: var(--fg);
 }
 
-/* The fingerprint mark shares the story's stage. At rest (no script, reduced motion, edit mode) it is a faint
-   backdrop at the left; the story drives --mark from 0 (centered, full ink) to 1 as the first lines rise. */
+/* The fingerprint mark shares the story's stage, always a faint backdrop. The story drives --mark from 0 (centered)
+   to 1 (at the right, clear of the lines) as the first lines rise; at rest (no script, reduced motion, edit mode) it
+   sits at the right. */
 .home-stage {
   position: relative;
   isolation: isolate;
@@ -547,11 +548,11 @@ html {
   top: 0;
   left: 0;
   height: 100%;
-  aspect-ratio: 1334 / 1908;
+  aspect-ratio: 1357 / 1913;
   background: var(--fg);
-  mask: url("/fingerprint-mark.svg") center / contain no-repeat;
-  opacity: calc(1 - 0.88 * var(--mark, 1));
-  transform: translateX(calc((1 - var(--mark, 1)) * (50cqi - 50%)));
+  mask: url("/fingerprint-mark.webp") center / contain no-repeat;
+  opacity: 0.12;
+  transform: translateX(calc((1 + var(--mark, 1)) * (50cqi - 50%)));
   pointer-events: none;
 }
 

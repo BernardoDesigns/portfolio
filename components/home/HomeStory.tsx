@@ -9,7 +9,7 @@ export const STORY = {
   overlap: 0.35,
   lag: 0.23,
   fit: 0.86,
-  /** The fingerprint mark sits centered at full ink, then slides left and thins to a backdrop over this share of the scrub. */
+  /** The fingerprint mark sits centered, then slides to the right, clear of the lines, over this share of the scrub. */
   mark: 0.22,
 } as const;
 
