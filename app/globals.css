@@ -826,7 +826,8 @@ html {
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-right: -10px;
+  /* The theme switch is last: its pill sits 5px inside its 44px target. */
+  margin-right: -5px;
 }
 
 .site-nav-link {
@@ -841,7 +842,7 @@ html {
   margin-left: -10px;
 }
 
-/* On phones the bar is the name and Work: the social links are in the footer only (Bernardo, Dec 13, 2026). */
+/* On phones the bar is the name, Work and the theme switch: the social links are in the footer only (Bernardo, Dec 13, 2026). */
 @media (max-width: 699px) {
   .site-nav > nav > ul {
     display: none;

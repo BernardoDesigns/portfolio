@@ -56,6 +56,7 @@ describe("slab", () => {
     expect(bar).toMatch(/<a[^>]*href="\/"[^>]*>Bernardo Garcia<\/a>/);
     expect(bar).toMatch(/<a[^>]*href="\/#work"[^>]*>Work<\/a>/);
     for (const { href } of siteConfig.social) expect(bar).toContain(`href="${href}"`);
+    expect(bar).toMatch(/<\/ul><button[^>]*role="switch"[^>]*aria-label="Dark theme"/);
     expect(read("components/home/HomePage.tsx")).toContain('id="work"');
   });
 
