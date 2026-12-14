@@ -1,8 +1,15 @@
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
+import { pourProps } from "@/components/case-transition";
 import { archivoItalic } from "../../../fonts/italic";
 
 /** The one `<main>` of a case study: the content frame, whose content box is the 12 columns. The site layout draws the
- *  seams. It carries Archivo Italic: declared here, the file preloads on case study routes and nowhere else. */
+ *  seams. It carries Archivo Italic: declared here, the file preloads on case study routes and nowhere else.
+ *  Opening a study from an index row (a navigation typed `case-open`) enters this whole route: React only runs an enter
+ *  for a boundary that no host element mounting with it wraps, so the boundary sits outside the `<main>`. */
 export default function CaseStudyLayout({ children }: { children: ReactNode }) {
-  return <main className={`case-study ${archivoItalic.variable}`}>{children}</main>;
+  return (
+    <ViewTransition {...pourProps}>
+      <main className={`case-study ${archivoItalic.variable}`}>{children}</main>
+    </ViewTransition>
+  );
 }

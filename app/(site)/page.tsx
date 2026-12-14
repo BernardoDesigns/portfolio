@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ViewTransition } from "react";
+import { drainProps } from "@/components/case-transition";
 import { HomePage } from "@/components/home/HomePage";
 import { IndexList } from "@/components/IndexRow";
 import { getGitHubActivity } from "@/lib/github/activity";
@@ -20,13 +22,17 @@ export default async function Home() {
     year: props.year,
     href: `/work/${slug}`,
   }));
+  // Opening a study from a row (case-open) drains this whole page. The boundary sits outside the `<main>`, because React
+  // only runs an exit for a boundary that no removed host element wraps.
   return (
-    <main>
-      <HomePage
-        activity={activity}
-        sentence={sentence ? <p>{sentence}</p> : null}
-        index={<IndexList rows={rows} />}
-      />
-    </main>
+    <ViewTransition {...drainProps}>
+      <main>
+        <HomePage
+          activity={activity}
+          sentence={sentence ? <p>{sentence}</p> : null}
+          index={<IndexList rows={rows} />}
+        />
+      </main>
+    </ViewTransition>
   );
 }
