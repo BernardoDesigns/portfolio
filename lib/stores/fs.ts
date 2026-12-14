@@ -22,7 +22,13 @@ import {
   sentenceIn,
   withLines,
   withSentence,
+  homeDraftOf,
+  parseHomeChange,
+  parseHomeDraft,
+  withHidden,
+  withHome,
   type DraftStore,
+  type HomeDraftStore,
   type MediaStore,
   type PublishedStore,
 } from "./types";
@@ -91,6 +97,22 @@ export function fsDraftStore(dir: string): DraftStore {
   };
 }
 
+/** The home draft as one file. Write then rename, so a reader never sees half of it. */
+export function fsHomeDraftStore(file: string): HomeDraftStore {
+  return {
+    async load() {
+      const bytes = await readIfThere(file);
+      return bytes ? parseHomeDraft(JSON.parse(bytes.toString("utf8"))) : null;
+    },
+    async save(change) {
+      const draft = homeDraftOf(change);
+      await writeAtomic(file, `${JSON.stringify(draft, null, 2)}\n`);
+      return draft;
+    },
+    delete: () => fs.rm(file, { force: true }),
+  };
+}
+
 /** Media as files: <dir>/<slug>/<name>. Write then rename, so a reader never sees half an image. */
 export function fsMediaStore(dir: string): MediaStore {
   return {
@@ -152,6 +174,28 @@ export function fsPublishedStore(dir: string, mediaDir = path.join(dir, "../../p
         const body = withOrder(await siteText(), slugs);
         await writeAtomic(siteFile, body);
         return { commit: gitBlobSha(Buffer.from(body)) };
+      });
+      queue = run.catch(() => {});
+      return run;
+    },
+    async publishHome(raw) {
+      const change = parseHomeChange(raw);
+      const run = queue.then(async () => {
+        const writes: [string, string][] = [];
+        const shas: Record<string, string> = {};
+        const before = await siteText();
+        const site = withHome(before, change);
+        if (site !== null && site !== before) writes.push([siteFile, site]);
+        for (const [slug, hidden] of Object.entries(change.hidden ?? {})) {
+          const file = path.join(dir, `${slug}.json`);
+          const current = await readIfThere(file);
+          const body = current && withHidden(slug, current.toString("utf8"), hidden);
+          if (!body) continue;
+          writes.push([file, body]);
+          shas[slug] = gitBlobSha(Buffer.from(body));
+        }
+        for (const [file, body] of writes) await writeAtomic(file, body);
+        return { commit: writes.length ? gitBlobSha(Buffer.from(writes.map(([, body]) => body).join(""))) : null, shas };
       });
       queue = run.catch(() => {});
       return run;

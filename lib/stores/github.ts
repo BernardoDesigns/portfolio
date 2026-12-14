@@ -16,6 +16,9 @@ import {
   sentenceIn,
   withLines,
   withSentence,
+  parseHomeChange,
+  withHidden,
+  withHome,
   type PublishedStore,
 } from "./types";
 
@@ -51,7 +54,9 @@ export function githubPublishedStore(config: GitHubConfig, fetcher: typeof fetch
    * One commit on the branch under one fresh token: files(head) checks and lists the tree entries against that head,
    * then the ref moves only as a fast-forward. If main moved meanwhile, it tries again from the new head.
    */
-  async function land(message: string, files: (gh: Calls, head: string) => Promise<object[]>): Promise<string> {
+  async function land(message: string, files: (gh: Calls, head: string) => Promise<object[]>): Promise<string>;
+  async function land(message: string, files: (gh: Calls, head: string) => Promise<object[]>, orNothing: true): Promise<string | null>;
+  async function land(message: string, files: (gh: Calls, head: string) => Promise<object[]>, orNothing = false): Promise<string | null> {
     const token = await config.token(true);
     const gh = calls(config, async () => token, fetcher);
     for (let attempt = 1; ; attempt++) {
@@ -59,6 +64,8 @@ export function githubPublishedStore(config: GitHubConfig, fetcher: typeof fetch
       if (!ref) throw new Error(`GitHub: no branch ${config.branch} on ${config.owner}/${config.repo}`);
       const head = ref.object.sha;
       const tree = await files(gh, head);
+      // Nothing differs from the head: no empty commit, so no build for nothing.
+      if (orNothing && !tree.length) return null;
       const baseTree = (await gh<{ tree: { sha: string } }>(`git/commits/${head}`))!.tree.sha;
       const made = await gh<{ sha: string }>("git/trees", { method: "POST", body: { base_tree: baseTree, tree } });
       const commit = await gh<{ sha: string }>("git/commits", { method: "POST", body: { message, tree: made!.sha, parents: [head] } });
@@ -90,6 +97,32 @@ export function githubPublishedStore(config: GitHubConfig, fetcher: typeof fetch
         { path: SITE, mode: "100644", type: "blob", content: withLines(textOf(await gh<FileEntry>(`contents/${SITE}?ref=${head}`)), clean) },
       ]);
       return { commit };
+    },
+    async publishHome(raw) {
+      const change = parseHomeChange(raw);
+      let shas: Record<string, string> = {};
+      // Every file is read at the head the commit lands on, so a push meanwhile is kept and a retry starts clean.
+      const commit = await land(
+        "home: publish",
+        async (gh, head) => {
+          shas = {};
+          const at = async (path: string) => textOf(await gh<FileEntry>(`contents/${path}?ref=${head}`));
+          const tree: object[] = [];
+          const before = await at(SITE);
+          const site = withHome(before, change);
+          if (site !== null && site !== before) tree.push({ path: SITE, mode: "100644", type: "blob", content: site });
+          for (const [slug, hidden] of Object.entries(change.hidden ?? {})) {
+            const current = await at(`${DIR}/${slug}.json`);
+            const body = current && withHidden(slug, current, hidden);
+            if (!body) continue;
+            tree.push({ path: `${DIR}/${slug}.json`, mode: "100644", type: "blob", content: body });
+            shas[slug] = gitBlobSha(Buffer.from(body));
+          }
+          return tree;
+        },
+        true,
+      );
+      return { commit, shas };
     },
     async setOrder(slugs) {
       // Read at the head the commit lands on, so a reel edit pushed meanwhile is kept.

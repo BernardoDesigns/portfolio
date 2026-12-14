@@ -1,0 +1,112 @@
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { getPublicCaseStudy } from "../../content/repo";
+
+const cookie = vi.hoisted(() => ({ value: undefined as string | undefined }));
+vi.mock("next/cache", () => ({ io: async () => {}, cacheLife: () => {} }));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: () => (cookie.value ? { value: cookie.value } : undefined) }),
+}));
+vi.mock("next/navigation", () => ({
+  redirect: (to: string) => {
+    throw new Error(`redirect ${to}`);
+  },
+  notFound: () => {
+    throw new Error("404");
+  },
+}));
+const { discardHomeDraft, publishHome, saveHomeDraft } = await import("../home");
+const { homeForEditing } = await import("../load");
+const { issueSession } = await import("../../auth/tokens");
+const { getStores, serialize } = await import("../../stores");
+
+const SLUG = "test-notes";
+const study = () => {
+  const doc = structuredClone({ ...getPublicCaseStudy("sample-field-notes")!, slug: SLUG });
+  doc.root.props.cover = { ...doc.root.props.cover, src: `/media/${SLUG}/${"c".repeat(24)}.webp` };
+  doc.root.props.hidden = false;
+  return doc;
+};
+let published: string;
+
+beforeEach(async () => {
+  vi.stubEnv("EDIT_SESSION_SECRET", "k".repeat(32));
+  vi.stubEnv("STORE", "fs");
+  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "edit-home-"));
+  published = path.join(tmp, "content", "case-studies");
+  vi.stubEnv("STORE_FS_DRAFTS_DIR", path.join(tmp, "drafts"));
+  vi.stubEnv("STORE_FS_MEDIA_DIR", path.join(tmp, "media"));
+  vi.stubEnv("STORE_FS_PUBLISHED_DIR", published);
+  vi.stubEnv("STORE_FS_PUBLIC_MEDIA_DIR", path.join(tmp, "public-media"));
+  await fs.cp(path.join(import.meta.dirname, "../../../content/case-studies"), published, { recursive: true });
+  await fs.writeFile(path.join(published, `${SLUG}.json`), serialize(study()));
+  cookie.value = issueSession();
+});
+
+describe("the home draft", () => {
+  it("saves the edits as a draft and leaves the site alone, and the editor opens with the draft laid over the site", async () => {
+    const site = await homeForEditing();
+    expect(site.drafted).toBe(false);
+    expect(site.change).toEqual({});
+    const order = [SLUG, ...site.studies.map((s) => s.slug).filter((slug) => slug !== SLUG)].slice(0, 2);
+    const saved = await saveHomeDraft({ sentence: "  Calm,  shipped. ", lines: ["Sketch it", " ", "Ship it"], order, hidden: { [SLUG]: true } });
+    expect(saved).toEqual({ ok: true, savedAt: expect.any(String), change: { sentence: "Calm, shipped.", lines: ["Sketch it", "Ship it"], order, hidden: { [SLUG]: true } } });
+    const { published: store } = getStores();
+    expect(await store.sentence()).toBe(site.sentence);
+    expect((await store.read(SLUG))!.doc.root.props.hidden).toBe(false);
+
+    const home = await homeForEditing();
+    expect(home.drafted).toBe(true);
+    expect(home.sentence).toBe("Calm, shipped.");
+    expect(home.lines).toEqual(["Sketch it", "Ship it"]);
+    expect(home.studies.slice(0, 2).map((s) => s.slug)).toEqual(order);
+    expect(home.studies).toHaveLength(site.studies.length);
+    expect(home.studies[0].hidden).toBe(true);
+  });
+
+  it("says what is wrong with a bad edit, refuses an eye on a sample, and needs a session", async () => {
+    expect(await saveHomeDraft({ lines: ["a".repeat(41)] })).toMatchObject({ ok: false, error: expect.stringContaining("40 at most") });
+    expect(await saveHomeDraft({ hidden: { "sample-field-notes": true } })).toMatchObject({ ok: false, error: expect.stringContaining("Sample") });
+    expect(await getStores().home.load()).toBeNull();
+    cookie.value = undefined;
+    await expect(saveHomeDraft({ sentence: "Nope" })).rejects.toThrow("Unauthorized");
+    await expect(publishHome()).rejects.toThrow("Unauthorized");
+    await expect(discardHomeDraft()).rejects.toThrow("Unauthorized");
+  });
+
+  it("publishes the draft to the site, deletes it, and keeps a study's own draft in step with its eye", async () => {
+    const { drafts, home, published: store } = getStores();
+    expect(await publishHome()).toEqual({ ok: false, error: "There's nothing to publish." });
+    const base = (await store.read(SLUG))!.sha;
+    await drafts.save(SLUG, { ...study(), baseSha: base });
+    await saveHomeDraft({ sentence: "Calm, shipped.", order: [SLUG], hidden: { [SLUG]: true } });
+    expect(await publishHome()).toEqual({ ok: true, commit: expect.any(String) });
+    expect(await store.sentence()).toBe("Calm, shipped.");
+    expect(await store.order()).toEqual([SLUG]);
+    const page = (await store.read(SLUG))!;
+    expect(page.doc.root.props.hidden).toBe(true);
+    const own = (await drafts.load(SLUG))!.doc;
+    expect(own.root.props.hidden).toBe(true);
+    expect(own.baseSha).toBe(page.sha);
+    expect(await home.load()).toBeNull();
+    expect((await homeForEditing()).drafted).toBe(false);
+  });
+
+  it("only changes the draft of a study that was never published", async () => {
+    const { drafts } = getStores();
+    await drafts.save("never-out", { ...study(), slug: "never-out" });
+    await saveHomeDraft({ hidden: { "never-out": true } });
+    expect(await publishHome()).toEqual({ ok: true, commit: null });
+    expect((await drafts.load("never-out"))!.doc.root.props.hidden).toBe(true);
+    expect(await getStores().published.read("never-out")).toBeNull();
+  });
+
+  it("discards the draft, and the editor opens as the site has it", async () => {
+    const before = await homeForEditing();
+    await saveHomeDraft({ sentence: "Not this." });
+    expect(await discardHomeDraft()).toEqual({ ok: true });
+    expect(await homeForEditing()).toEqual(before);
+  });
+});

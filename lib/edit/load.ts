@@ -2,9 +2,9 @@ import { notFound, redirect } from "next/navigation";
 import { editorSession } from "../auth/gate";
 import { sortByOrder } from "../content/repo";
 import { ContentError, type CaseStudy } from "../content/schema";
-import { getStores, isSlug, type DraftStore, type PublishedStore } from "../stores";
+import { getStores, isSlug, type DraftStore, type HomeChange, type HomeDraftStore, type PublishedStore } from "../stores";
 
-type Stores = { drafts: DraftStore; published: PublishedStore };
+type Stores = { drafts: DraftStore; published: PublishedStore; home?: HomeDraftStore };
 
 /** Signed out goes to sign-in. Proxy does this first; every editor page asks again, the way actions do. */
 async function signedIn() {
@@ -47,6 +47,32 @@ export async function sentenceForEditing(stores?: Stores): Promise<string> {
 export async function linesForEditing(stores?: Stores): Promise<string[]> {
   await signedIn();
   return (stores ?? getStores()).published.lines().catch(() => []);
+}
+
+/** change: the stored draft's edits, empty when there is none. drafted: a draft is stored. The rest is as the draft leaves it. */
+export type HomeLoaded = { studies: Listed[]; sentence: string; lines: string[]; change: HomeChange; drafted: boolean };
+
+/**
+ * The home page as the editor opens it: the site's own, with the home draft laid over it. The draft's order comes
+ * first, then any study it doesn't name, as they were. A draft that can't be read counts as none.
+ */
+export async function homeForEditing(stores?: Stores): Promise<HomeLoaded> {
+  await signedIn();
+  const all = stores ?? getStores();
+  const [listed, sentence, lines, draft] = await Promise.all([
+    listForEditing(all),
+    sentenceForEditing(all),
+    linesForEditing(all),
+    all.home?.load().catch(() => null) ?? null,
+  ]);
+  const change: HomeChange = { ...draft };
+  delete (change as { updatedAt?: string }).updatedAt;
+  const place = new Map((change.order ?? []).map((slug, at) => [slug, at]));
+  const studies = listed
+    .map((study, at) => ({ study: { ...study, hidden: change.hidden?.[study.slug] ?? study.hidden }, at: place.get(study.slug) ?? place.size + at }))
+    .sort((a, b) => a.at - b.at)
+    .map(({ study }) => study);
+  return { studies, sentence: change.sentence ?? sentence, lines: change.lines ?? lines, change, drafted: draft !== null };
 }
 
 /**
