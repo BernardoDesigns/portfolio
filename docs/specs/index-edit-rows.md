@@ -35,6 +35,8 @@ Promises:
 - [ ] 7. The new row: the last row is dashed and says "+ New case study". Tab reaches it. Enter or a press opens it into an inline title field in the row. focus: lands in the field.
 - [ ] 8. Creating: Enter with a title calls `onCreate(title)` once, with the title trimmed. With an empty or blank title the row stays open and says "Give it a title", and `onCreate` is not called. announced: "Give it a title". focus: stays in the field.
 - [ ] 9. Esc in the field closes the row and returns focus to it. What was typed is discarded, with no warning.
+- [ ] 9a. Cancel (added Dec 14, 2026, Bernardo's ask): a Cancel button sits beside the open field and does what Esc does. Nothing is made before Enter, so it only closes the row. It is gone while a study is being made.
+- [ ] 9b. The pointer (added Dec 14, 2026, Bernardo's ask): in edit mode the edit dot makes way for the normal hand over the grip, the eye, the new row and Sign out. The dot is for what a click would edit.
 - [ ] 10. Pending: while the parent passes `pending`, the row stays open, the field is read-only, a second Enter does nothing, and the row says "Creating" with the title. announced: "Creating <title>". focus: stays in the field.
 - [ ] 11. Error: when the parent passes `error`, the row stays open with the typed title kept, the field is editable again, and the error shows under the field in words, with no color beyond Ink and Poured grey. announced: the error text. focus: stays in the field.
 - [ ] 12. The list wrapper holds the rows and the new row in one list, numbers the rows by place, and says moves in a status line that mounts empty: "Moved to 2 of 7".

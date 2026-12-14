@@ -38,7 +38,7 @@ async function Home() {
       />
       <HomePointer />
       <form action={signOut}>
-        <button type="submit">Sign out</button>
+        <button type="submit" className="edit-control">Sign out</button>
       </form>
     </>
   );
