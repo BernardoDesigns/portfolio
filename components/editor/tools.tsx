@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import {
-  CaretGlyph, DesktopFilledGlyph, DesktopGlyph, DownGlyph, ItalicGlyph, PhoneFilledGlyph,
+  CaretGlyph, CheckGlyph, DesktopFilledGlyph, DesktopGlyph, DownGlyph, ItalicGlyph, PhoneFilledGlyph,
   PhoneGlyph, RedoGlyph, TabletFilledGlyph, TabletGlyph, UndoGlyph, UpGlyph,
 } from "../icons";
 
@@ -96,7 +96,9 @@ export function Pill({ label, margin, end, children }: PillProps) {
   useEffect(() => {
     const widthOf = (element: HTMLElement | null) => element?.getBoundingClientRect().width ?? 0;
     const fit = () => {
-      const box = strip.current!;
+      // A size change already queued when the bar folds away still calls in, with nothing left to read.
+      if (!strip.current || !track.current || !bar.current) return;
+      const box = strip.current;
       const pinnedWidth = widthOf(pinned.current);
       const room = document.documentElement.clientWidth - 2 * margin - BORDER_PX - pinnedWidth;
       const origin = track.current!.getBoundingClientRect().left;
@@ -259,17 +261,30 @@ export function PageTools({ onAction, device = "desktop", canUndo = false, canRe
 type PublishToolProps = {
   status?: SaveStatus;
   publishing?: boolean;
+  // A save that has run past the hold: Publish says Saving.
+  saving?: boolean;
+  // A publish that just went live: Publish says Published, until the bar folds.
+  done?: boolean;
   // False gives Publish its disabled look, and pressing it fires nothing. Default true.
   canPublish?: boolean;
   onAction: (action: BarAction) => void;
 };
 
-// Publish, the one full fill. It is disabled while it waits, once the page is live, and when `canPublish` is false.
-export function PublishTool({ onAction, status = "saved", publishing = false, canPublish = true }: PublishToolProps) {
+// Publish, the one full fill, and the one place the bar says where the page stands: Publish, Saving, Publishing,
+// Published. The mark sits in front of the words: a ring saves, a dashed ring spins while publishing, a check is done.
+// It is disabled while it waits or says done, once the page is live, and when `canPublish` is false.
+export function PublishTool({ onAction, status = "saved", publishing = false, saving = false, done = false, canPublish = true }: PublishToolProps) {
+  const [words, mark] = publishing
+    ? ["Publishing", <span key="mark" className="editor-dot" data-shape="dashed" aria-hidden="true" />]
+    : done
+      ? ["Published", <CheckGlyph key="mark" />]
+      : saving
+        ? ["Saving", <span key="mark" className="editor-dot" data-shape="ring" aria-hidden="true" />]
+        : ["Publish", null];
   return (
     <Tool
-      label={publishing ? "Publishing" : "Publish"}
-      disabled={publishing || status === "live" || !canPublish}
+      label={<>{mark}{words}</>}
+      disabled={publishing || done || saving || status === "live" || !canPublish}
       onPress={() => onAction("publish")}
       className="editor-fill"
     />

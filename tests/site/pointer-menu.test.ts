@@ -178,29 +178,69 @@ describe("pointer menu", () => {
 });
 
 describe("status chip", () => {
-  it("says the words it is given at 768 and up, in a normal Tab stop named by them", () => {
-    const box = mount(createElement(StatusChip, chipProps({ statusText: "Saved · draft", status: "saved" })));
+  it("folds to a 44px dot once live, a normal Tab stop named by the words it is given, which stay for a reader", () => {
+    const box = mount(createElement(StatusChip, chipProps({ statusText: "Live", status: "live" })));
     const button = box.querySelector<HTMLButtonElement>(".editor-chip button")!;
-    expect(button.textContent).toBe("Saved · draft");
+    expect(button.textContent).toBe("Live");
     expect(button.tabIndex).toBe(0);
     expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(box.querySelector(".editor-bar")).toBeNull();
     expect(box.querySelectorAll(".editor-chip")).toHaveLength(1);
-    // Under 768 only the dot shows and the words stay for a reader.
-    expect(css).toMatch(/max-width: 767px\)[\s\S]*\.editor-chip-words\s*{\s*position: absolute;\s*width: 1px;/);
+    expect(rule(".editor-chip .editor-btn")).toMatch(/width: 44px;\s*padding: 0;/);
+    expect(rule(".editor-chip-words")).toMatch(/position: absolute;\s*width: 1px;/);
   });
 
-  it("falls back to the five status words, and draws the error glyph for Not saved", () => {
+  it("is the page tools whenever the page isn't live, the dot hidden but kept, and the words always there for a reader", () => {
     const words = (status: StatusChipProps["status"]) => {
       const box = mount(createElement(StatusChip, chipProps({ status })));
-      const out = [box.querySelector(".editor-chip button")!.textContent, box.querySelector(".editor-chip svg") !== null];
+      const out = [box.querySelector(".editor-chip-words")!.textContent, box.querySelector(".editor-bar") !== null, box.querySelector(".editor-chip button") !== null];
       act(() => mounted!.unmount());
       return out;
     };
-    expect(words("saved")).toEqual(["Saved · draft", false]);
-    expect(words("saving")).toEqual(["Saving", false]);
-    expect(words("unpublished")).toEqual(["Unpublished changes", false]);
-    expect(words("live")).toEqual(["Live", false]);
-    expect(words("error")).toEqual(["Not saved", true]);
+    expect(words("saved")).toEqual(["Saved · draft", true, true]);
+    expect(words("saving")).toEqual(["Saving", true, true]);
+    expect(words("unpublished")).toEqual(["Unpublished changes", true, true]);
+    expect(words("error")).toEqual(["Not saved", true, true]);
+    expect(words("live")).toEqual(["Live", false, true]);
+    expect(rule(".editor-chip-wrap[data-open] > .editor-chip")).toMatch(/display: none;/);
+  });
+
+  it("says Saving on Publish only once a save runs past the hold, and Published before folding once a publish goes live", () => {
+    vi.useFakeTimers();
+    try {
+      const box = document.createElement("div");
+      document.body.append(box);
+      const tree = createRoot(box);
+      mounted = { unmount: () => tree.unmount(), box };
+      const set = (props: Partial<StatusChipProps>) => act(() => tree.render(createElement(StatusChip, chipProps(props))));
+      const publish = () => box.querySelector(".editor-fill")?.textContent;
+      set({ status: "saving" });
+      expect(publish()).toBe("Publish");
+      act(() => void vi.advanceTimersByTime(400));
+      expect(publish()).toBe("Saving");
+      expect(box.querySelector('.editor-fill .editor-dot[data-shape="ring"]')).not.toBeNull();
+      set({ status: "unpublished", publishing: true });
+      expect(publish()).toBe("Publishing");
+      expect(box.querySelector('.editor-fill .editor-dot[data-shape="dashed"]')).not.toBeNull();
+      set({ status: "live", publishing: false });
+      expect(publish()).toBe("Published");
+      act(() => void vi.advanceTimersByTime(1499));
+      expect(box.querySelector(".editor-bar")).not.toBeNull();
+      act(() => void vi.advanceTimersByTime(1));
+      expect(box.querySelector(".editor-bar")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("turns the ring in front of Publishing, and holds it still under Reduce Motion", () => {
+    expect(rule('.editor-fill .editor-dot[data-shape="dashed"]')).toMatch(/animation: editor-spin var\(--duration-spin\) var\(--ease-spin\) infinite;/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*\.editor-fill \.editor-dot\[data-shape="dashed"\]\s*{\s*animation: none;/);
+  });
+
+  it("joins trouble to the bar as its own line", () => {
+    expect(rule('.editor-chip-wrap[data-open]:has(> .editor-layer[role="alert"])')).toMatch(/align-items: stretch;\s*gap: 0;/);
+    expect(rule('.editor-chip-wrap[data-open] > .editor-layer[role="alert"]')).toMatch(/border-bottom: 0;/);
   });
 
   it("says a change of status once in a polite live region, and the page tools when they open", () => {
@@ -220,7 +260,7 @@ describe("status chip", () => {
 
   it("asks for the page tools with onAction('tools'), and draws them above the chip only while open", () => {
     const onAction = vi.fn();
-    const closed = mount(createElement(StatusChip, chipProps({ onAction })));
+    const closed = mount(createElement(StatusChip, chipProps({ onAction, status: "live" })));
     expect(closed.querySelector(".editor-bar")).toBeNull();
     act(() => void closed.querySelector<HTMLButtonElement>(".editor-chip button")!.click());
     expect(onAction).toHaveBeenCalledWith("tools");

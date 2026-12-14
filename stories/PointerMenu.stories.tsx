@@ -42,6 +42,8 @@ type DemoProps = {
   on?: Mark[];
   // An element that keeps its place (the case study cover).
   fixed?: boolean;
+  // Trouble's line, as lib/puck's messages layer hands it in: an alert with the reason and the fix.
+  trouble?: boolean;
 };
 
 const boxOf = (element: Element): Box => {
@@ -49,7 +51,7 @@ const boxOf = (element: Element): Box => {
   return { top, left, width, height };
 };
 
-function Demo({ layout = "page", start = null, layer: firstLayer = null, status: firstStatus = "unpublished", publishing: firstPublishing = false, canPublish = true, tools: firstTools = false, page: firstPage = false, pageSettings = false, disabled, on = [], fixed }: DemoProps) {
+function Demo({ layout = "page", start = null, layer: firstLayer = null, status: firstStatus = "unpublished", publishing: firstPublishing = false, canPublish = true, tools: firstTools = false, page: firstPage = false, pageSettings = false, disabled, on = [], fixed, trouble = false }: DemoProps) {
   const stage = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState(start);
   const [anchor, setAnchor] = useState<Box | null>(null);
@@ -83,7 +85,11 @@ function Demo({ layout = "page", start = null, layer: firstLayer = null, status:
     setLayer(null);
   };
   const act = (action: BarAction) => {
-    if (action === "bold") setBold((on) => !on);
+    if (action === "bold") {
+      setBold((on) => !on);
+      // An edit: there is something to publish again.
+      setStatus("unpublished");
+    }
     if (action === "settings" || action === "link") setLayer((open) => (open === action ? null : action));
   };
   const chipAct = (action: BarAction | "tools") => {
@@ -97,7 +103,7 @@ function Demo({ layout = "page", start = null, layer: firstLayer = null, status:
       setTimeout(() => {
         setPublishing(false);
         setStatus("live");
-      }, 400);
+      }, 1200);
     }
   };
 
@@ -180,6 +186,11 @@ function Demo({ layout = "page", start = null, layer: firstLayer = null, status:
       </PointerMenu>
       <StatusChip status={status} publishing={publishing} canPublish={canPublish} canUndo toolsOpen={tools} pageOpen={page} onAction={chipAct}>
         {pageSettings && <StudySettings />}
+        {trouble && (
+          <div className="editor-layer editor-surface" role="alert">
+            Couldn&apos;t save: the connection dropped. Your edits are kept here.
+          </div>
+        )}
         {page && !pageSettings && <PageMenu title={title} onAction={() => setPage(false)} onDelete={() => setPage(false)} onClose={() => setPage(false)} />}
       </StatusChip>
     </div>
@@ -230,7 +241,9 @@ type Story = StoryObj<typeof meta>;
 
 const rect = (element: Element) => element.getBoundingClientRect();
 const menuOf = (root: HTMLElement) => root.querySelector<HTMLElement>(".editor-pointer")!;
-const chipOf = (root: HTMLElement) => root.querySelector<HTMLElement>(".editor-chip")!;
+// The parked thing: the page tools while they are up, else the dot.
+const chipOf = (root: HTMLElement) =>
+  root.querySelector<HTMLElement>(".editor-chip-wrap[data-open] > .editor-bar, .editor-chip-wrap:not([data-open]) > .editor-chip")!;
 const partOf = (root: HTMLElement, mode: ElementMode) => measured(root.querySelector<HTMLElement>(`[data-pick="${mode}"]`)!, mode);
 const overlap = (a: DOMRect, b: DOMRect) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 const WIDE = () => window.innerWidth >= 768;
@@ -332,7 +345,7 @@ export const Folded: Story = {
     await userEvent.click(canvasElement);
     await waitFor(() => expect(canvas.queryByRole("group", { name: "Text tools" })).toBeNull());
     await expect(getComputedStyle(menuOf(canvasElement)).visibility).toBe("hidden");
-    await expect(canvas.queryByRole("group", { name: "Page tools" })).toBeNull();
+    await expect(canvasElement.querySelectorAll("[aria-live=polite]")[1]).not.toHaveTextContent("Page tools");
   },
 };
 
@@ -360,7 +373,7 @@ export const FoldFlow: Story = {
     canvas.getByRole("button", { name: "Bold" }).focus();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(canvas.queryByRole("group", { name: "Text tools" })).toBeNull());
-    await expect(canvas.queryByRole("group", { name: "Page tools" })).toBeNull();
+    await expect(canvasElement.querySelectorAll("[aria-live=polite]")[1]).not.toHaveTextContent("Page tools");
     // A press on another element moves the menu there.
     await userEvent.click(partOf(canvasElement, "image"));
     await expect(await canvas.findByRole("group", { name: "Image tools" })).toBeVisible();
@@ -495,69 +508,86 @@ export const TitleBoldDisabled: Story = {
   },
 };
 
-// The chip: parked 16px from the bottom right, never moving, with the words at 768 and up and its dot alone under.
-// `shape` is the dot's data-shape, or null where the chip shows the error glyph and no dot (criteria 6 and 9).
-async function expectParked(canvas: Parameters<NonNullable<Story["play"]>>[0]["canvas"], canvasElement: HTMLElement, words: string, shape: string | null) {
-  const dot = canvasElement.querySelector<HTMLElement>(".editor-dot");
-  await expect(dot?.dataset.shape ?? null).toBe(shape);
-  if (dot) await expect([rect(dot).width, rect(dot).height]).toEqual([10, 10]);
-  const chip = rect(chipOf(canvasElement));
-  await expect(Math.abs(window.innerWidth - chip.right - 16)).toBeLessThanOrEqual(1);
-  await expect(Math.abs(window.innerHeight - chip.bottom - 16)).toBeLessThanOrEqual(1);
-  const button = canvas.getByRole("button", { name: words });
-  await expect(button).toBeVisible();
-  const label = canvasElement.querySelector<HTMLElement>(".editor-chip-words")!;
-  // Under 768 the words are for a reader and the chip is its 44px dot.
-  if (WIDE()) await expect(rect(label).width).toBeGreaterThan(8);
-  else {
-    await expect(rect(label).width).toBeLessThanOrEqual(1);
-    await expect(rect(button).width).toBeGreaterThanOrEqual(44);
-  }
+// Parked 16px from the bottom right, never moving: the page tools while there is something to say, else the 44px dot.
+async function expectParked(canvasElement: HTMLElement) {
+  const parked = rect(chipOf(canvasElement));
+  await expect(Math.abs(window.innerWidth - parked.right - 16)).toBeLessThanOrEqual(1);
+  await expect(Math.abs(window.innerHeight - parked.bottom - 16)).toBeLessThanOrEqual(1);
   window.scrollTo(0, 50);
-  await expect(rect(chipOf(canvasElement)).top).toBe(chip.top);
+  await expect(rect(chipOf(canvasElement)).top).toBe(parked.top);
 }
+
+const publishOf = (root: HTMLElement) => root.querySelector<HTMLElement>(".editor-fill")!;
+
+// Criterion: with something to publish the bar is up on its own, Publish pink, and no second pill beside it.
+export const ChipUnpublished: Story = {
+  args: { layout: "low", status: "unpublished" },
+  play: async ({ canvas, canvasElement }) => {
+    await expectParked(canvasElement);
+    await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Publish" })).not.toHaveAttribute("aria-disabled", "true");
+    await expect(canvasElement.querySelector(".editor-chip")).not.toBeVisible();
+    await expect(canvasElement.querySelector(".editor-chip-words")).toHaveTextContent("Unpublished changes");
+  },
+};
 
 export const ChipSaved: Story = {
   args: { layout: "low", status: "saved" },
-  play: ({ canvas, canvasElement }) => expectParked(canvas, canvasElement, "Saved · draft", "solid"),
+  play: async ({ canvas, canvasElement }) => {
+    await expectParked(canvasElement);
+    await expect(canvas.getByRole("button", { name: "Publish" })).toBeVisible();
+  },
 };
 
-export const ChipUnpublished: Story = {
-  args: { layout: "low", status: "unpublished" },
-  play: ({ canvas, canvasElement }) => expectParked(canvas, canvasElement, "Unpublished changes", "solid"),
-};
-
-export const ChipNotSaved: Story = {
-  args: { layout: "low", status: "error" },
-  play: ({ canvas, canvasElement }) => expectParked(canvas, canvasElement, "Not saved", null),
-};
-
-// Saving is a hollow ring with a 2px edge.
+// Saving: Publish keeps its word through a quick save, then says Saving behind the 2px ring once the save runs 400ms.
 export const ChipSaving: Story = {
   args: { layout: "low", status: "saving" },
   play: async ({ canvas, canvasElement }) => {
-    await expectParked(canvas, canvasElement, "Saving", "ring");
-    const style = getComputedStyle(canvasElement.querySelector(".editor-dot")!);
+    await waitFor(() => expect(canvas.getByRole("button", { name: "Saving" })).toBeVisible());
+    const ring = publishOf(canvasElement).querySelector<HTMLElement>('.editor-dot[data-shape="ring"]')!;
+    const style = getComputedStyle(ring);
     await expect([style.borderTopWidth, style.borderTopStyle]).toEqual(["2px", "solid"]);
+    await expect(style.animationName).toBe("none");
   },
 };
 
-// Publishing is a dashed 2px ring, whatever the status the chip is in.
+// Publishing: the dashed ring sits in front of the word and turns.
 export const ChipPublishing: Story = {
   args: { layout: "low", status: "unpublished", publishing: true },
   play: async ({ canvas, canvasElement }) => {
-    await expectParked(canvas, canvasElement, "Unpublished changes", "dashed");
-    const style = getComputedStyle(canvasElement.querySelector(".editor-dot")!);
+    await expectParked(canvasElement);
+    const publish = canvas.getByRole("button", { name: "Publishing" });
+    await expect(publish).toHaveAttribute("aria-disabled", "true");
+    const ring = publish.querySelector<HTMLElement>('.editor-dot[data-shape="dashed"]')!;
+    const style = getComputedStyle(ring);
     await expect([style.borderTopWidth, style.borderTopStyle]).toEqual(["2px", "dashed"]);
+    await expect(style.animationName).toBe(matchMedia("(prefers-reduced-motion: reduce)").matches ? "none" : "editor-spin");
   },
 };
 
-// Live is a solid Marking pink dot with a 1px ring in the pill's type color.
+// Not saved: Try again behind the error glyph, beside Publish, and the reason as the bar's own line above its tools.
+export const ChipNotSaved: Story = {
+  args: { layout: "low", status: "error", trouble: true },
+  play: async ({ canvas, canvasElement }) => {
+    await expectParked(canvasElement);
+    await expect(canvas.getByRole("button", { name: "Try again" }).querySelector("svg")).not.toBeNull();
+    const [line, bar] = [canvas.getByRole("alert"), canvas.getByRole("group", { name: "Page tools" })];
+    await waitFor(() => {
+      expect(Math.abs(rect(line).bottom - rect(bar).top)).toBeLessThanOrEqual(1);
+      expect(Math.abs(rect(line).width - rect(bar).width)).toBeLessThanOrEqual(1);
+    });
+  },
+};
+
+// Live: folded to the dot, Marking pink with a 1px ring in the pill's type color, named by its words.
 export const ChipLive: Story = {
   args: { layout: "low", status: "live" },
   play: async ({ canvas, canvasElement }) => {
-    await expectParked(canvas, canvasElement, "Live", "live");
-    const style = getComputedStyle(canvasElement.querySelector(".editor-dot")!);
+    await expectParked(canvasElement);
+    await expect(canvas.queryByRole("group", { name: "Page tools" })).toBeNull();
+    const dot = canvas.getByRole("button", { name: "Live" });
+    await expect([rect(dot).width, rect(dot).height]).toEqual([44, 44]);
+    const style = getComputedStyle(canvasElement.querySelector(".editor-chip .editor-dot")!);
     await expect(style.backgroundColor).toBe(tokenColor("--color-signal"));
     await expect([style.borderTopWidth, style.borderTopColor]).toEqual(["1px", tokenColor("--ground")]);
   },
@@ -565,7 +595,7 @@ export const ChipLive: Story = {
 
 // The page tools with Publish ready: a Marking pink fill, its label Ink, a 1px ring in the pill's type color.
 export const PublishReady: Story = {
-  args: { layout: "high", tools: true },
+  args: { layout: "high" },
   play: async ({ canvas }) => {
     const publish = canvas.getByRole("button", { name: "Publish" });
     const style = getComputedStyle(publish);
@@ -576,20 +606,19 @@ export const PublishReady: Story = {
   },
 };
 
-// Publishing: Publish is disabled, no fill and no pink, and the chip's dot is the dashed ring.
+// Publishing: Publish is disabled, no fill and no pink.
 export const PublishPublishing: Story = {
-  args: { layout: "high", tools: true, publishing: true },
-  play: async ({ canvas, canvasElement }) => {
+  args: { layout: "high", publishing: true },
+  play: async ({ canvas }) => {
     const publish = canvas.getByRole("button", { name: "Publishing" });
     await expect(publish).toHaveAttribute("aria-disabled", "true");
     await expect(getComputedStyle(publish).backgroundColor).not.toBe(tokenColor("--color-signal"));
-    await expect(canvasElement.querySelector<HTMLElement>(".editor-dot")!.dataset.shape).toBe("dashed");
   },
 };
 
 // A disabled Publish (here canPublish is false) is as before: no fill, its label at 40 percent inside a 1px outline.
 export const PublishDisabled: Story = {
-  args: { layout: "high", tools: true, canPublish: false },
+  args: { layout: "high", canPublish: false },
   play: async ({ canvas }) => {
     const publish = canvas.getByRole("button", { name: "Publish" });
     const style = getComputedStyle(publish);
@@ -601,73 +630,78 @@ export const PublishDisabled: Story = {
 
 // Under the pointer Publish stays Marking pink (Bernardo, Dec 13) and only gains the Ink underscore under its label.
 export const PublishHover: Story = {
-  args: { layout: "high", tools: true },
+  args: { layout: "high" },
   parameters: { harness: { hover: ".editor-fill" } },
 };
 
-// Criterion 7: the chip is the only parked thing, and at scroll top it never covers the case study title.
+// The publish, start to fold: Publish, Publishing behind the turning ring, Published for 1.5s, then the dot. An edit (Bold
+// on the title) brings pink Publish back. Replay presses through it again.
+export const PublishToFold: Story = {
+  args: { layout: "high", start: null },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Publish" }));
+    await expect(canvas.getByRole("button", { name: "Publishing" })).toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("button", { name: "Published" })).toBeVisible(), { timeout: 3000 });
+    await waitFor(() => expect(canvas.queryByRole("group", { name: "Page tools" })).toBeNull(), { timeout: 3000 });
+    await expect(canvas.getByRole("button", { name: "Live" })).toBeVisible();
+    await userEvent.click(canvasElement.querySelector<HTMLElement>('[data-pick="text"]')!);
+    await userEvent.click(canvas.getByRole("button", { name: "Bold" }));
+    await waitFor(() => expect(canvas.getByRole("button", { name: "Publish" })).not.toHaveAttribute("aria-disabled", "true"));
+  },
+};
+
+// Criterion 7: one parked thing, and at scroll top it never covers the case study title.
 export const ChipOverTitle: Story = {
   decorators: [caseStudyFrame],
   args: { layout: "page" },
   play: async ({ canvas, canvasElement }) => {
     await loadAllImages(canvasElement);
-    await expect(canvasElement.querySelectorAll(".editor-chip")).toHaveLength(1);
+    await expect(canvasElement.querySelectorAll(".editor-chip-wrap")).toHaveLength(1);
     await expect(overlap(rect(chipOf(canvasElement)), rect(canvas.getByRole("heading", { level: 1 })))).toBe(false);
   },
 };
 
-// The page tools open above the chip: the state as it rests.
-export const PageToolsOpen: Story = {
-  args: { layout: "high", tools: true },
-  play: async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
-    await waitFor(() => expect(rect(canvas.getByRole("group", { name: "Page tools" })).bottom).toBeLessThanOrEqual(rect(chipOf(canvasElement)).top));
-  },
-};
-
-// Criteria 8 and 13: a press on the chip opens the page tools above it, named "Page tools", with every control named as before.
+// Folded on a live page, a press on the dot opens the page tools in its place, named "Page tools", focus in the bar, and
+// every control named as before. Esc folds them back with focus on the dot; an outside press does too.
 export const PageToolsFlow: Story = {
-  args: { layout: "high", start: null },
+  args: { layout: "high", start: null, status: "live" },
   play: async ({ canvas, canvasElement, userEvent }) => {
-    const chip = canvas.getByRole("button", { name: "Unpublished changes" });
-    await expect(chip).toHaveAttribute("aria-expanded", "false");
-    await userEvent.click(chip);
-    await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
-    await expect(chip).toHaveAttribute("aria-expanded", "true");
+    const dot = canvas.getByRole("button", { name: "Live" });
+    await expect(dot).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(dot);
+    const tools = canvas.getByRole("group", { name: "Page tools" });
+    await expect(tools).toBeVisible();
+    await expect(tools.contains(document.activeElement)).toBe(true);
     await expect(canvasElement.querySelectorAll("[aria-live=polite]")[1]).toHaveTextContent("Page tools");
-    const names = [...canvas.getByRole("group", { name: "Page tools" }).querySelectorAll("button")].map((b) => b.getAttribute("aria-label") ?? b.textContent);
+    const names = [...tools.querySelectorAll("button")].map((b) => b.getAttribute("aria-label") ?? b.textContent);
     await expect(names).toEqual(["Phone preview", "Tablet preview", "Desktop preview", "Undo", "Redo", "Page", "Publish"]);
-    // Above the chip, 8px clear of it, and the whole bar inside the window less 16px each side.
     await waitFor(() => {
-      const [tools, parked] = [rect(canvas.getByRole("group", { name: "Page tools" })), rect(chipOf(canvasElement))];
-      expect(Math.abs(tools.bottom - (parked.top - 8))).toBeLessThanOrEqual(1);
-      expect(tools.left).toBeGreaterThanOrEqual(16 - 1);
-      expect(tools.right).toBeLessThanOrEqual(window.innerWidth - 16 + 1);
+      expect(Math.abs(window.innerHeight - rect(tools).bottom - 16)).toBeLessThanOrEqual(1);
+      expect(rect(tools).left).toBeGreaterThanOrEqual(16 - 1);
+      expect(rect(tools).right).toBeLessThanOrEqual(window.innerWidth - 16 + 1);
     });
-    // Esc closes them with focus back on the chip; an outside press does too.
     canvas.getByRole("button", { name: "Undo" }).focus();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(canvas.queryByRole("group", { name: "Page tools" })).toBeNull());
-    await expect(chip).toHaveFocus();
-    await userEvent.click(chip);
+    await expect(dot).toHaveFocus();
+    await userEvent.click(dot);
     await userEvent.click(canvasElement);
     await waitFor(() => expect(canvas.queryByRole("group", { name: "Page tools" })).toBeNull());
   },
 };
 
-// Criteria 9 and 11: Exit edit mode stays in the Page menu, which hangs above the chip, over the tools. Esc closes it alone.
+// Criteria 9 and 11: Exit edit mode stays in the Page menu, which hangs above the page tools. Esc closes it alone.
 export const PageMenuOpen: Story = {
   args: { layout: "high", start: null, tools: true, page: true },
-  play: async ({ canvas, canvasElement }) => {
+  play: async ({ canvas }) => {
     const menu = canvas.getByRole("menu", { name: "Page menu" });
     await expect(canvas.getByRole("menuitem", { name: /Exit edit mode/ })).toBeVisible();
     await waitFor(() => expect(rect(menu).bottom).toBeLessThanOrEqual(rect(canvas.getByRole("group", { name: "Page tools" })).top - 8 + 1));
-    await expect(overlap(rect(menu), rect(chipOf(canvasElement)))).toBe(false);
   },
 };
 
-// The study's Settings above the chip never pass the window top (8px clear), and scroll inside themselves when the window
-// is short, so Hover line, the last field, can be reached. Run it in a 1280x420 window to see the scroll.
+// The study's Settings above the page tools never pass the window top (8px clear), and scroll inside themselves when the
+// window is short, so Hover line, the last field, can be reached. Run it in a 1280x420 window to see the scroll.
 export const PageSettingsRoom: Story = {
   args: { layout: "high", start: null, tools: true, pageSettings: true },
   play: async ({ canvas, canvasElement }) => {
@@ -696,13 +730,12 @@ export const PageMenuEscape: Story = {
   },
 };
 
-// Criterion 10: under 768 the page tools span the window less the margin, scroll as the strip did, and open above the chip.
+// Criterion 10: under 768 the page tools span the window less the margin and scroll as the strip did.
 export const PhoneWidth: Story = {
-  args: { layout: "high", tools: true, status: "error" },
+  args: { layout: "high", status: "error" },
   play: async ({ canvas, canvasElement }) => {
     const tools = canvas.getByRole("group", { name: "Page tools" });
     await waitFor(() => {
-      expect(rect(tools).bottom).toBeLessThanOrEqual(rect(chipOf(canvasElement)).top);
       expect(rect(tools).right).toBeLessThanOrEqual(window.innerWidth - 16 + 1);
       expect(rect(tools).left).toBeGreaterThanOrEqual(16 - 1);
     });
@@ -713,23 +746,23 @@ export const PhoneWidth: Story = {
 };
 
 export const ChipHover: Story = {
-  args: { layout: "high" },
+  args: { layout: "high", status: "live" },
   parameters: { harness: { hover: ".editor-chip .editor-btn" } },
 };
 
 export const ChipFocus: Story = {
-  args: { layout: "high" },
+  args: { layout: "high", status: "live" },
   play: async ({ canvas, userEvent }) => {
-    const chip = canvas.getByRole("button", { name: "Unpublished changes" });
-    // The chip is the last Tab stop of the edit chrome.
-    for (let i = 0; i < 4 && document.activeElement !== chip; i++) await userEvent.tab();
-    expectFocusRing(chip, undefined, "--ground");
-    await expect(getComputedStyle(chip).outlineOffset).toBe("-4px");
+    const dot = canvas.getByRole("button", { name: "Live" });
+    // The dot is the last Tab stop of the edit chrome.
+    for (let i = 0; i < 4 && document.activeElement !== dot; i++) await userEvent.tab();
+    expectFocusRing(dot, undefined, "--ground");
+    await expect(getComputedStyle(dot).outlineOffset).toBe("-4px");
   },
 };
 
-// Criterion 15: under reduced motion the menu appears in place and folds with no movement. The harness cannot switch the
-// preference, so this reads the stylesheet's own reduce rules.
+// Criterion 15: under reduced motion the menu appears in place and folds with no movement, and the publishing ring holds
+// still. The harness cannot switch the preference, so this reads the stylesheet's own reduce rules.
 export const ReducedMotion: Story = {
   args: { layout: "high", start: "text", on: ["bold"] },
   play: async ({ canvasElement }) => {
@@ -738,11 +771,12 @@ export const ReducedMotion: Story = {
       .filter((rule): rule is CSSMediaRule => rule instanceof CSSMediaRule && rule.conditionText.includes("prefers-reduced-motion: reduce"))
       .flatMap((rule) => [...rule.cssRules].map((inner) => inner.cssText));
     await expect(reduce.some((text) => /\.editor-pointer/.test(text) && /transition: none/.test(text))).toBe(true);
+    await expect(reduce.some((text) => /\.editor-fill \.editor-dot/.test(text) && /animation[^;]*\bnone\b/.test(text))).toBe(true);
     await expect(canvasElement.querySelector(".editor-pointer")).not.toBeNull();
   },
 };
 
-// The core task, pressed through on the stand-in wiring: the title bold, then publish. The chip says Live.
+// The core task, pressed through on the stand-in wiring: the title bold, then publish. The page folds to the Live dot.
 export const WholePage: Story = {
   decorators: [caseStudyFrame as Decorator],
   args: { layout: "page", start: null },
@@ -754,8 +788,7 @@ export const WholePage: Story = {
     await expect(canvas.getByRole("button", { name: "Bold" })).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(canvasElement);
     await waitFor(() => expect(canvas.queryByRole("group", { name: "Text tools" })).toBeNull());
-    await userEvent.click(canvas.getByRole("button", { name: "Unpublished changes" }));
     await userEvent.click(canvas.getByRole("button", { name: "Publish" }));
-    await waitFor(() => expect(canvas.getByRole("button", { name: "Live" })).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("button", { name: "Live" })).toBeVisible(), { timeout: 5000 });
   },
 };

@@ -23,6 +23,9 @@
 
   --duration-pour: 320ms;
   --ease-pour: cubic-bezier(0.7, 0, 0.2, 1);
+  /* The one turn of the publishing ring: steady, so it reads as work going on, not as a move. */
+  --duration-spin: 1200ms;
+  --ease-spin: linear;
 
   --type-mast-vw: 13.5vw;
   --type-mast-min: 64px;
@@ -2197,17 +2200,48 @@ body:has(.case-study) {
   overflow: hidden;
 }
 
+/* Folded, the chip is a 44px dot; its words are for a reader. While the page tools are up it hides, kept in the page so
+   their fold hands focus back to it. */
 .editor-chip .editor-btn {
-  padding: 0 1rem;
+  justify-content: center;
+  width: 44px;
+  padding: 0;
   border-radius: min(var(--editor-radius-bar), 22px);
 }
 
-.editor-chip .editor-btn[aria-expanded="true"] svg {
-  transform: none;
+.editor-chip-wrap[data-open] > .editor-chip {
+  display: none;
+}
+
+.editor-chip-words {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Trouble joins the bar as its own line: the alert sits on the bar, the two one surface, and stays until it's handled. */
+.editor-chip-wrap[data-open]:has(> .editor-layer[role="alert"]) {
+  align-items: stretch;
+  gap: 0;
+}
+
+.editor-chip-wrap[data-open] > .editor-layer[role="alert"] {
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  padding: 0.75rem 1rem 0.5rem;
+}
+
+.editor-chip-wrap[data-open]:has(> .editor-layer[role="alert"]) > .editor-bar {
+  width: auto;
+  border-radius: 0 0 22px 22px;
 }
 
 /* One shape per status, in the pill's type color: solid (saved, unpublished), a 2px ring (saving), a dashed 2px ring
-   (publishing) and Marking pink with a 1px ring (live). Nothing on it moves. */
+   (publishing) and Marking pink with a 1px ring (live). In front of Publishing the dashed ring turns, and holds still
+   under Reduce Motion. */
 .editor-dot {
   flex: none;
   box-sizing: border-box;
@@ -2230,6 +2264,22 @@ body:has(.case-study) {
 .editor-dot[data-shape="live"] {
   border: var(--rule-divider) solid currentColor;
   background: var(--color-signal);
+}
+
+@keyframes editor-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.editor-fill .editor-dot[data-shape="dashed"] {
+  animation: editor-spin var(--duration-spin) var(--ease-spin) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editor-fill .editor-dot[data-shape="dashed"] {
+    animation: none;
+  }
 }
 
 /* The stack never reaches past 8px under the window top: the layer above the chip (the page menu, the settings popover)
@@ -2256,21 +2306,8 @@ body:has(.case-study) {
     width: 100%;
   }
 
-  .editor-chip-wrap {
+  .editor-chip-wrap[data-open] {
     left: 16px;
-  }
-
-  .editor-chip .editor-btn {
-    padding: 0;
-  }
-
-  .editor-chip-words {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 }
 
