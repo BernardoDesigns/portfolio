@@ -35,6 +35,8 @@ type DemoProps = {
   canPublish?: boolean;
   tools?: boolean;
   page?: boolean;
+  // The study's Settings, opened from Page > Settings: a tall popover above the chip.
+  pageSettings?: boolean;
   disabled?: BarAction[];
   // Marks that start on.
   on?: Mark[];
@@ -47,7 +49,7 @@ const boxOf = (element: Element): Box => {
   return { top, left, width, height };
 };
 
-function Demo({ layout = "page", start = null, layer: firstLayer = null, status: firstStatus = "unpublished", publishing: firstPublishing = false, canPublish = true, tools: firstTools = false, page: firstPage = false, disabled, on = [], fixed }: DemoProps) {
+function Demo({ layout = "page", start = null, layer: firstLayer = null, status: firstStatus = "unpublished", publishing: firstPublishing = false, canPublish = true, tools: firstTools = false, page: firstPage = false, pageSettings = false, disabled, on = [], fixed }: DemoProps) {
   const stage = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState(start);
   const [anchor, setAnchor] = useState<Box | null>(null);
@@ -177,9 +179,43 @@ function Demo({ layout = "page", start = null, layer: firstLayer = null, status:
         )}
       </PointerMenu>
       <StatusChip status={status} publishing={publishing} canPublish={canPublish} canUndo toolsOpen={tools} pageOpen={page} onAction={chipAct}>
-        {page && <PageMenu title={title} onAction={() => setPage(false)} onDelete={() => setPage(false)} onClose={() => setPage(false)} />}
+        {pageSettings && <StudySettings />}
+        {page && !pageSettings && <PageMenu title={title} onAction={() => setPage(false)} onDelete={() => setPage(false)} onClose={() => setPage(false)} />}
       </StatusChip>
     </div>
+  );
+}
+
+// The study's settings as lib/puck/settings.tsx lays them out, without Puck: six fields, Hover line last.
+function StudySettings() {
+  return (
+    <SettingsPopover title="Case study · Settings" onClose={() => {}}>
+      <label>
+        Slug
+        <input type="text" defaultValue="atlas" readOnly />
+      </label>
+      <p>Set when the study was made. Renaming comes later.</p>
+      <label>
+        <input type="checkbox" />
+        Hidden from the work page
+      </label>
+      <label>
+        Order on the work page
+        <input type="text" inputMode="numeric" defaultValue="0" />
+      </label>
+      <label>
+        Promise, first part
+        <input type="text" />
+      </label>
+      <label>
+        Promise, second part
+        <input type="text" />
+      </label>
+      <label>
+        Hover line
+        <input type="text" />
+      </label>
+    </SettingsPopover>
   );
 }
 
@@ -627,6 +663,26 @@ export const PageMenuOpen: Story = {
     await expect(canvas.getByRole("menuitem", { name: /Exit edit mode/ })).toBeVisible();
     await waitFor(() => expect(rect(menu).bottom).toBeLessThanOrEqual(rect(canvas.getByRole("group", { name: "Page tools" })).top - 8 + 1));
     await expect(overlap(rect(menu), rect(chipOf(canvasElement)))).toBe(false);
+  },
+};
+
+// The study's Settings above the chip never pass the window top (8px clear), and scroll inside themselves when the window
+// is short, so Hover line, the last field, can be reached. Run it in a 1280x420 window to see the scroll.
+export const PageSettingsRoom: Story = {
+  args: { layout: "high", start: null, tools: true, pageSettings: true },
+  play: async ({ canvas, canvasElement }) => {
+    const popover = canvasElement.querySelector<HTMLElement>(".editor-popover")!;
+    await waitFor(() => expect(rect(popover).top).toBeGreaterThanOrEqual(8 - 1));
+    await expect(rect(popover).bottom).toBeLessThanOrEqual(rect(canvas.getByRole("group", { name: "Page tools" })).top - 8 + 1);
+    if (popover.scrollHeight > popover.clientHeight + 1) await expect(getComputedStyle(popover).overflowY).toBe("auto");
+    const last = canvas.getByLabelText("Hover line");
+    last.scrollIntoView({ block: "nearest" });
+    await waitFor(() => {
+      const [field, box] = [rect(last), rect(popover)];
+      expect(field.top).toBeGreaterThanOrEqual(box.top - 1);
+      expect(field.bottom).toBeLessThanOrEqual(box.bottom + 1);
+      expect(field.top).toBeGreaterThanOrEqual(0);
+    });
   },
 };
 

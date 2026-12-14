@@ -261,6 +261,16 @@ describe("status chip", () => {
     expect(rule(".editor-chip-wrap > .editor-layer")).toMatch(/position: static;/);
     expect(readFileSync(path.join(root, "components/editor/PointerMenu.tsx"), "utf8")).not.toMatch(/createPortal|react-dom"/);
   });
+
+  it("keeps the chip's stack inside the window, its layer taking the room left and scrolling inside itself", () => {
+    expect(css).toMatch(/\.editor-chip-wrap\s*{\s*max-height: calc\(100dvh - 24px - env\(safe-area-inset-bottom\)\);\s*}/);
+    expect(css).toMatch(/\.editor-chip-wrap > \*\s*{\s*flex-shrink: 0;\s*}/);
+    const layer = rule(".editor-chip-wrap > .editor-layer");
+    expect(layer).toMatch(/flex-shrink: 1;/);
+    expect(layer).toMatch(/min-height: 0;/);
+    expect(layer).toMatch(/overflow-y: auto;/);
+    expect(layer).toMatch(/overscroll-behavior: contain;/);
+  });
 });
 
 describe("the look items carried from the editor look", () => {
