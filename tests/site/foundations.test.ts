@@ -51,7 +51,7 @@ describe("slab", () => {
   it("draws the one footer on the home page and under a case study, and the site bar above a case study", () => {
     expect(read("components/home/HomePage.tsx")).toContain("<SiteFooter data-wipe />");
     const layout = read("app/(site)/work/[slug]/layout.tsx");
-    expect(layout).toMatch(/<SiteNav \/>\s*<main[\s\S]*<\/main>\s*<SiteFooter className="case-foot" \/>/);
+    expect(layout).toMatch(/<SiteNav \/>\s*<ViewTransition[^>]*>\s*<main[\s\S]*<\/main>\s*<\/ViewTransition>\s*<SiteFooter className="case-foot" \/>/);
     const bar = renderToStaticMarkup(createElement(SiteNav));
     expect(bar).toMatch(/<a[^>]*href="\/"[^>]*>Bernardo Garcia<\/a>/);
     expect(bar).toMatch(/<a[^>]*href="\/#work"[^>]*>Work<\/a>/);
@@ -101,9 +101,9 @@ describe("index row", () => {
     expect(css).toMatch(/\.index-list > li,\s*\.index-list \.index-row\s*{[^}]*grid-template-columns: subgrid;/);
   });
 
-  it("is a plain link that opens a case study through one shared transition name, and nothing else uses a View Transition", () => {
+  it("opens a case study through the case-open boundaries, and nothing else uses a View Transition", () => {
     const users = sources.filter((f) => /view-transition|startViewTransition|viewTransition/i.test(read(f)) && !f.endsWith(".css"));
-    expect(users.sort()).toEqual(["components/IndexRow.tsx", "components/blocks/CaseStudyHeader.tsx"].sort());
+    expect(users.sort()).toEqual(["app/(site)/page.tsx", "app/(site)/work/[slug]/layout.tsx", "components/IndexRow.tsx", "components/blocks/CaseStudyHeader.tsx"].sort());
   });
 });
 
@@ -120,6 +120,7 @@ describe("icon controls", () => {
     expect(config.map((e) => e.href)).toEqual([
       "https://github.com/BernardoDesigns",
       "https://www.linkedin.com/in/bellwetherdesigns/",
+      "https://www.flickr.com/photos/76783207@N05",
       "mailto:hello@bellwetherdesigns.io",
     ]);
     expect(config.map((e) => e.network)).not.toContain("x");
@@ -130,17 +131,17 @@ describe("icon controls", () => {
 
   it("renders one link per entry in order, named for the network, none for no entries", () => {
     const html = renderToStaticMarkup(createElement(SocialRow, { entries: siteConfig.social }));
-    expect([...html.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1])).toEqual(["GitHub", "LinkedIn", "Email"]);
+    expect([...html.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1])).toEqual(["GitHub", "LinkedIn", "Flickr", "Email"]);
     expect(html).toContain('href="mailto:hello@bellwetherdesigns.io"');
     expect(html).not.toMatch(/target=/);
     expect(renderToStaticMarkup(createElement(SocialRow, { entries: [] }))).toBe("");
   });
 
-  it("draws four glyphs with a 1.5px stroke, no fill, currentColor, hidden from screen readers", () => {
+  it("draws five glyphs with a 1.5px stroke, no fill, currentColor, hidden from screen readers", () => {
     const icons = read("components/icons.tsx");
     expect(icons).toMatch(/viewBox="0 0 24 24"[\s\S]*fill="none"[\s\S]*stroke="currentColor"[\s\S]*strokeWidth="1\.5"[\s\S]*aria-hidden="true"/);
     expect(icons).not.toMatch(/\d\.\d*0\b/);
-    for (const name of ["LinkedInGlyph", "GitHubGlyph", "XGlyph", "EmailGlyph"]) expect(icons).toContain(`export const ${name}`);
+    for (const name of ["LinkedInGlyph", "GitHubGlyph", "FlickrGlyph", "XGlyph", "EmailGlyph"]) expect(icons).toContain(`export const ${name}`);
   });
 });
 

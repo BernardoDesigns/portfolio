@@ -38,6 +38,14 @@ export const GitHubGlyph = glyph(
   />,
 );
 
+// Flickr's two dots, as two rings side by side.
+export const FlickrGlyph = glyph(
+  <>
+    <circle cx="6.75" cy="12" r="4.25" />
+    <circle cx="17.25" cy="12" r="4.25" />
+  </>,
+);
+
 export const XGlyph = glyph(
   <>
     <path d="M4 4h4l12 16h-4Z" />
