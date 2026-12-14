@@ -8,10 +8,10 @@ import { BlockFrame, blockLabel } from "../../components/editor/BlockFrame";
 import { BlockPicker } from "../../components/editor/BlockPicker";
 import { DropStrip } from "../../components/editor/DropStrip";
 import { RESIZABLE, type Placement } from "../content/layout";
-import type { BlockType } from "../content/schema";
+import type { BlockType, CaseStudy } from "../content/schema";
 import { archivoItalic } from "../../app/fonts/italic";
 import { FitHeadline } from "../../components/FitHeadline";
-import { EDITOR_MAIN, studyArticle, type editorConfig } from "./config";
+import { EDITOR_MAIN, studyArticle, type editorConfig, type HeaderSlots } from "./config";
 import { NEW_BLOCKS } from "./new-blocks";
 import { dropPlace, type Drop, type Resting } from "./reorder";
 
@@ -96,51 +96,170 @@ function AddLine({ owner, at, after }: { owner: string; at: () => Place | null |
   );
 }
 
-/** Whether the study's header is selected, and how to set it. The header isn't a Puck item, so the chrome keeps this. */
+/** Whether the study's cover is selected, and how to set it. The cover isn't a Puck item, so the chrome keeps this. */
 export const HeaderState = createContext<{ selected: boolean; select: (on: boolean) => void }>({ selected: false, select: () => {} });
 
+/** The cover on the canvas: the one part of the header that is selected, not typed in. */
+export const COVER = ".case-header > img";
+type RootProps = CaseStudy["root"]["props"];
+const YEARS = { min: 1990, max: 2100 };
+
+/** The study's root props as they are now, and a change to them: one step in history, like any edit. */
+function useRoot() {
+  const getPuck = useGetPuck();
+  const dispatch = usePuck((s) => s.dispatch);
+  const now = () => getPuck().appState.data.root.props as RootProps;
+  return { now, set: (change: Partial<RootProps>) => dispatch({ type: "replaceRoot", root: { props: { ...now(), ...change } } }) };
+}
+
 /**
- * The study's header in a frame, with the add line under it that puts a block first (an empty page's one way in). It
- * doesn't move or resize: the frame is fixed, with no handle and no points. A press anywhere else on the canvas lets
- * it go; selecting a block does too, in the chrome.
+ * The year, typed in place. It is a number in the content, so Puck's inline text field can't hold it: this one keeps what
+ * is typed until the field is left, then stores a whole year in range, or shows the stored year again.
+ */
+function YearField({ year }: { year: number }) {
+  const root = useRoot();
+  return (
+    <span
+      contentEditable="plaintext-only"
+      suppressContentEditableWarning
+      role="textbox"
+      aria-label="Year"
+      inputMode="numeric"
+      onKeyDown={(event) => event.key === "Enter" && (event.preventDefault(), event.currentTarget.blur())}
+      onBlur={(event) => {
+        const typed = event.currentTarget.textContent?.trim() ?? "";
+        const next = Number(typed);
+        if (/^\d{4}$/.test(typed) && next >= YEARS.min && next <= YEARS.max && next !== year) root.set({ year: next });
+        else event.currentTarget.textContent = String(year);
+      }}
+    >
+      {year}
+    </span>
+  );
+}
+
+/** Says a change to the hero's numbers aloud, from the header's one status line, which outlives the cell that changed. */
+const say = (from: Element, words: string) => {
+  const status = from.closest(".editor-block")?.parentElement?.querySelector("[data-hero-status]");
+  if (status) status.textContent = words;
+};
+
+/** "Add a number", the hero's last cell while it has fewer than 3: an empty number goes in, and the caret into its value. */
+function AddMetric() {
+  const root = useRoot();
+  return (
+    <button
+      type="button"
+      onClick={(event) => {
+        const header = event.currentTarget.closest(".case-header");
+        const metrics = [...(root.now().metrics ?? []), { value: "", label: "" }];
+        root.set({ metrics });
+        say(event.currentTarget, `Number ${metrics.length} added`);
+        // Once the new cell is drawn. Puck's field can't take focus until it is hovered, so it is told it is, for the
+        // moment it takes the caret.
+        setTimeout(() => {
+          const field = header?.querySelectorAll<HTMLElement>("dd [contenteditable]")[metrics.length - 1];
+          field?.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+          setTimeout(() => {
+            field?.focus();
+            field?.dispatchEvent(new MouseEvent("mouseout", { bubbles: true }));
+          }, 50);
+        }, 50);
+      }}
+    >
+      Add a number
+    </button>
+  );
+}
+
+/**
+ * A number's small remove control. The last one removed leaves the field out of the study. Focus goes to the next
+ * number's control, or to "Add a number" after the last.
+ */
+function RemoveMetric({ index }: { index: number }) {
+  const root = useRoot();
+  return (
+    <button
+      type="button"
+      aria-label={`Remove number ${index + 1}`}
+      onClick={(event) => {
+        const header = event.currentTarget.closest(".case-header");
+        const metrics = (root.now().metrics ?? []).filter((_, at) => at !== index);
+        root.set({ metrics: metrics.length ? metrics : undefined });
+        say(event.currentTarget, `Number ${index + 1} removed`);
+        setTimeout(() => (header?.querySelectorAll<HTMLElement>(".editor-metric-remove button")[index] ?? header?.querySelector<HTMLElement>(".case-add-metric button"))?.focus(), 50);
+      }}
+    >
+      ×
+    </button>
+  );
+}
+
+/** What the canvas adds to the header: see HeaderSlots. */
+const headerSlots = (year: number, numbers: number): HeaderSlots => ({
+  frame: (header) => <HeaderFrame>{header}</HeaderFrame>,
+  headline: (title) => <FitHeadline>{title}</FitHeadline>,
+  year: <YearField key={year} year={year} />,
+  addMetric: numbers < 3 ? <AddMetric /> : undefined,
+  removeMetric: (index) => <RemoveMetric index={index} />,
+});
+
+/**
+ * The study's header on the canvas, with the add line under it that puts a block first (an empty page's one way in). Its
+ * layout is fixed: the header itself is never selected and has no tools. Its words are typed where they sit, and its
+ * cover is selected by a click (or from the frame's Tab stop) for Replace image and Alt text. A press anywhere but the
+ * cover lets it go; selecting a block does too, in the chrome.
  */
 function HeaderFrame({ children }: { children: ReactNode }) {
-  const header = use(HeaderState);
+  const { selected, select } = use(HeaderState);
   const layer = use(OpenLayer);
   const wrap = useRef<HTMLDivElement>(null);
-  const { selected, select } = header;
+  // What the last click landed on: the kit's frame reports a click anywhere on the header, and only the cover counts.
+  const clicked = useRef<Element | null>(null);
   useEffect(() => {
+    const cover = wrap.current?.querySelector(COVER);
+    cover?.toggleAttribute("data-edit-selected", selected);
     if (!selected) return;
     const doc = wrap.current?.ownerDocument;
     // With the iframe off (walks) the canvas is this page: the bar and its layers aren't "elsewhere".
     const away = (event: PointerEvent) => {
       const target = event.target as Element;
-      if (!wrap.current?.contains(target) && !target.closest?.(".editor-pointer, .editor-chip-wrap")) select(false);
+      if (target !== cover && !target.closest?.(".editor-pointer, .editor-chip-wrap")) select(false);
+    };
+    // Esc closes the open layer first, then lets the cover go.
+    const esc = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (layer.open) layer.close();
+      else select(false);
     };
     doc?.addEventListener("pointerdown", away);
-    return () => doc?.removeEventListener("pointerdown", away);
-  }, [selected, select]);
+    doc?.addEventListener("keydown", esc);
+    return () => {
+      doc?.removeEventListener("pointerdown", away);
+      doc?.removeEventListener("keydown", esc);
+    };
+  }, [selected, select, layer]);
   return (
-    <div ref={wrap} onClick={(event) => event.stopPropagation()}>
+    <div ref={wrap} onClickCapture={(event) => void (clicked.current = event.target as Element)} onClick={(event) => event.stopPropagation()}>
       {/* Puck keeps an empty zone open as a drop target. Nothing drops here (blocks move by their handles), so the
           blocks start right under the header's add line. */}
       {/* A running player is another window: a press on it would reach neither its block nor the editor, so the block
           couldn't be chosen there and a press on it wouldn't let go of another. On the canvas it takes none. */}
-      <style>{"[data-puck-dropzone][data-puck-dropzone] { min-height: 0; } .editor-block iframe { pointer-events: none; }"}</style>
+      {/* Anton's tall glyphs reach above the headline's line box, over the eyebrow: lifted, the eyebrow's fields take their
+          own clicks. */}
+      <style>{"[data-puck-dropzone][data-puck-dropzone] { min-height: 0; } .editor-block iframe { pointer-events: none; } .case-eyebrow { position: relative; z-index: 1; }"}</style>
       <BlockFrame
         fixed
-        selected={selected}
-        label="Case study header"
+        label="Cover image"
         after={<AddLine owner="header" at={() => null} after={wrap} />}
-        onSelect={() => select(true)}
-        onDeselect={() => {
-          if (!layer.open) return select(false);
-          layer.close();
-          return false;
+        onSelect={() => {
+          const on = clicked.current;
+          if (on?.matches(`${COVER}, .editor-pick`)) select(true);
         }}
       >
         {children}
       </BlockFrame>
+      <p className="sr-only" role="status" data-hero-status />
     </div>
   );
 }
@@ -376,11 +495,7 @@ export function withFrames(config: EditorConfig): EditorConfig {
     ...config.root,
     render: (props: Parameters<RootRender>[0]) => (
       <main className={`${EDITOR_MAIN} ${archivoItalic.variable}`}>
-        {studyArticle(
-          props,
-          (header) => <HeaderFrame>{header}</HeaderFrame>,
-          (title) => <FitHeadline>{title}</FitHeadline>,
-        )}
+        {studyArticle(props, headerSlots(Number(props.year), (props.metrics ?? []).length))}
       </main>
     ),
   };

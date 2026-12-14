@@ -10,12 +10,11 @@ import { fillVideo, ImagePicker, VideoLink, type Picked } from "./media-fields";
 
 const usePuck = createUsePuck();
 type RootProps = CaseStudy["root"]["props"];
-type Metric = NonNullable<RootProps["metrics"]>[number];
 
 const Popover = SettingsPopover;
 
 /**
- * The study's settings, from Page > Settings or the header's Settings. Each change is a root change, so it saves and
+ * The study's settings, from Page > Settings: what the page itself doesn't show. Each change is a root change, so it saves and
  * undoes like any edit. An empty optional field is left out of the study rather than kept as "", so it never blocks
  * a save or reads as set.
  */
@@ -30,11 +29,6 @@ export function StudySettings({ slug, onClose }: { slug: string; onClose: () => 
     const next = { lead: props.promise?.lead ?? "", rest: props.promise?.rest ?? "", [part]: value };
     set({ promise: next.lead || next.rest ? next : undefined });
   };
-
-  // The hero's numbers: typed in place on the page, or here. The last one removed leaves the field out.
-  const metrics = props.metrics ?? [];
-  const setMetrics = (next: Metric[]) => set({ metrics: next.length ? next : undefined });
-  const metric$ = (at: number, change: Partial<Metric>) => setMetrics(metrics.map((m, i) => (i === at ? { ...m, ...change } : m)));
 
   return (
     <Popover title="Case study · Settings" onClose={onClose}>
@@ -70,30 +64,6 @@ export function StudySettings({ slug, onClose }: { slug: string; onClose: () => 
         Promise, second part
         <input type="text" value={props.promise?.rest ?? ""} onChange={(e) => promise("rest", e.target.value)} />
       </label>
-      <ImagePicker value={props.cover} onChange={(cover) => set({ cover })} field={{ label: "Cover" }} />
-      <fieldset>
-        <legend>Hero numbers (up to 3)</legend>
-        {metrics.map((metric, i) => (
-          <div key={i} className="editor-field">
-            <label>
-              Number {i + 1}
-              <input type="text" value={metric.value} onChange={(e) => metric$(i, { value: e.target.value })} />
-            </label>
-            <label>
-              Label {i + 1}
-              <input type="text" value={metric.label} onChange={(e) => metric$(i, { label: e.target.value })} />
-            </label>
-            <button type="button" onClick={() => setMetrics(metrics.filter((_, at) => at !== i))}>
-              Remove number {i + 1}
-            </button>
-          </div>
-        ))}
-        {metrics.length < 3 && (
-          <button type="button" onClick={() => setMetrics([...metrics, { value: "", label: "" }])}>
-            Add a number
-          </button>
-        )}
-      </fieldset>
       <label>
         Hover line
         <input type="text" value={props.hoverLine ?? ""} onChange={(e) => set({ hoverLine: e.target.value || undefined })} />
@@ -140,6 +110,39 @@ type Block = { type: keyof typeof BLOCK_NAMES; props: Record<string, unknown> & 
 /** Which field the bar asked for: image mode's Replace image, Alt text and Caption open this popover there. */
 export type FieldAsked = "replace" | "alt" | "caption" | undefined;
 
+/** The kit focuses a popover's first field; the one the bar asked for takes it after. */
+function useAsked(asked: FieldAsked, n: number) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!asked) return;
+    requestAnimationFrame(() => box.current?.querySelector<HTMLElement>(`[data-field=${asked}]`)?.focus());
+  }, [asked, n]);
+  return box;
+}
+
+/** The cover's file and alt text, from the cover's Replace image and Alt text. A root change, so it saves and undoes. */
+export function CoverSettings({ asked, n, picked, onClose }: { asked: FieldAsked; n: number; picked?: Picked; onClose: () => void }) {
+  const getPuck = useGetPuck();
+  const cover = usePuck((s) => (s.appState.data.root.props as RootProps).cover);
+  const dispatch = usePuck((s) => s.dispatch);
+  const box = useAsked(asked, n);
+  return (
+    <div ref={box} style={{ display: "contents" }}>
+      <Popover title="Cover" onClose={onClose}>
+        {/* An upload lands on the study as it is then: what was typed meanwhile stays. */}
+        <ImagePicker
+          value={cover}
+          onChange={(next) => {
+            const props: RootProps = { ...(getPuck().appState.data.root.props as RootProps), cover: next };
+            dispatch({ type: "replaceRoot", root: { props } });
+          }}
+          picked={picked}
+        />
+      </Popover>
+    </div>
+  );
+}
+
 /**
  * The selected block's settings, from the bar's Settings (block mode) or Alt text and Caption (image mode). A change
  * replaces the block in place, so it saves and undoes like any edit. An emptied optional field is left out.
@@ -152,15 +155,7 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
   // A Vimeo lookup answers later: it lands on the block as it is then.
   const latest = useRef(block);
   useEffect(() => void (latest.current = block));
-  const box = useRef<HTMLDivElement>(null);
-  // The kit focuses the first field; the one the bar asked for takes it after.
-  useEffect(() => {
-    if (!asked) return;
-    requestAnimationFrame(() => {
-      const field = box.current?.querySelector<HTMLElement>(`[data-field=${asked}]`);
-      field?.focus();
-    });
-  }, [asked, n]);
+  const box = useAsked(asked, n);
   if (!block) return null;
 
   const set = (change: Record<string, unknown>) => {

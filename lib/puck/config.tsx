@@ -14,18 +14,27 @@ import { renderRichText } from "./rich-text";
 type RootProps = CaseStudy["root"]["props"];
 
 /**
- * The study's article: its header, then the blocks. `frame` wraps the header: the editor puts it in a frame. `headline`
- * draws a title that isn't a string (the editor's inline field): the editor passes FitHeadline, so the public page never loads it.
+ * What the editor adds to the header, none of it on the public page. `frame` wraps the header; `headline` draws a title
+ * that isn't a string (the inline field), so FitHeadline loads only on the canvas; `year` stands in for the year so it can
+ * be typed in place; `addMetric` and `removeMetric` are the hero numbers' controls.
  */
+export type HeaderSlots = {
+  frame?: (header: ReactNode) => ReactNode;
+  headline?: (title: ReactNode) => ReactNode;
+  year?: ReactNode;
+  addMetric?: ReactNode;
+  removeMetric?: (index: number) => ReactNode;
+};
+
+/** The study's article: its header, then the blocks. */
 export const studyArticle = (
   { children, title, client, role, year, summary, cover, metrics }: Pick<RootProps, "title" | "client" | "role" | "year" | "summary" | "cover" | "metrics"> & {
     children: ReactNode;
   },
-  frame = (header: ReactNode) => header,
-  headline?: (title: ReactNode) => ReactNode,
+  { frame = (header) => header, ...slots }: HeaderSlots = {},
 ) => (
   <article>
-    {frame(<CaseStudyHeader title={title} client={client} role={role} year={year} summary={renderRichText(summary)} cover={cover} metrics={metrics} headline={headline} />)}
+    {frame(<CaseStudyHeader title={title} client={client} role={role} summary={renderRichText(summary)} cover={cover} metrics={metrics} {...slots} year={slots.year ?? year} />)}
     {children}
   </article>
 );

@@ -13,7 +13,7 @@ test.use({ viewport: { width: 1280, height: 800 } });
 
 const bar = menu;
 const canvas = (page: Page) => page.frameLocator("iframe");
-const study = (page: Page) => page.getByRole("dialog", { name: "Case study · Settings" });
+const study = (page: Page) => page.getByRole("dialog", { name: "Cover" });
 const imageBlock = (page: Page) => page.getByRole("dialog", { name: "Image block · Settings" });
 const publishButton = (page: Page) => chip(page).getByRole("button", { name: /^Publish(ing)?$/ });
 
@@ -40,10 +40,11 @@ test("upload a cover and replace an image: re-encoded, saved, private until publ
   await expect(canvas(page).locator("header h1")).toBeVisible({ timeout: 20_000 });
   expect(await italic(canvas(page).locator("main.case-study"))).not.toBe("");
 
-  // The cover, from Page > Settings. A 3000px JPEG comes back capped at 2560 on the long edge, as WebP.
+  // The cover, from a click on it: Replace image goes straight to the file chooser. A 3000px JPEG comes back capped at
+  // 2560 on the long edge, as WebP.
   const big = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: "#7a9e7e" } }).jpeg().toBuffer();
-  await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
-  await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: /^Settings/ }).click();
+  await canvas(page).locator("header.case-header > img").click();
+  await expect(bar(page)).toHaveAttribute("aria-label", "Image tools");
   // The upload is held until alt text is typed: what's typed meanwhile survives the upload landing.
   let typed!: () => void;
   const altTyped = new Promise<void>((resolve) => (typed = resolve));
@@ -51,7 +52,9 @@ test("upload a cover and replace an image: re-encoded, saved, private until publ
     await altTyped;
     await route.continue();
   });
-  await study(page).locator('input[data-field="replace"]').setInputFiles({ name: "cover.jpg", mimeType: "image/jpeg", buffer: big });
+  const coverChooser = page.waitForEvent("filechooser");
+  await bar(page).getByRole("button", { name: "Replace image" }).click();
+  await (await coverChooser).setFiles({ name: "cover.jpg", mimeType: "image/jpeg", buffer: big });
   await expect(study(page).getByText("Uploading…")).toBeVisible();
   const alt = study(page).getByLabel("Alt text");
   await alt.fill("A sage-green field, typed while uploading");
@@ -60,6 +63,7 @@ test("upload a cover and replace an image: re-encoded, saved, private until publ
   await expect(alt).toHaveValue("A sage-green field, typed while uploading");
   await page.unroute("**/api/edit/media");
   await page.keyboard.press("Escape");
+  await toPage(page);
 
   // The canvas shows it through the signed-in-only draft route, so the image really loads.
   const cover = canvas(page).locator(`header img[src^="/media/${SLUG}/"]`);
