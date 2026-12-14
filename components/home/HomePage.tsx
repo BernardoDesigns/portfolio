@@ -1,0 +1,64 @@
+import type { ReactNode } from "react";
+import { SocialRow } from "@/components/SocialRow";
+import { ThemeSwitch } from "@/components/ThemeSwitch";
+import type { GitHubActivity } from "@/lib/github/activity";
+import { Facade } from "./Facade";
+import { HomeStory } from "./HomeStory";
+import { ScrollDot } from "./ScrollDot";
+import { WipeIn } from "./WipeIn";
+
+export const LINES = ["Understand it", "Sketch it", "Build it", "Ship it"];
+
+/**
+ * The home page body, shared by the public home and /edit (home in edit mode), so the editor looks like the site.
+ * The page passes the sentence and the index: plain text and IndexList in public, a field and the index editor in
+ * edit mode. With `editing`, the story and the wipe-ins sit at rest and the scroll dot stays out, so every row can be
+ * clicked at once. Imports nothing from the editor, so public pages stay editor-JS-free.
+ */
+export function HomePage({
+  sentence,
+  index,
+  activity,
+  editing = false,
+}: {
+  sentence: ReactNode;
+  index: ReactNode;
+  activity: GitHubActivity;
+  editing?: boolean;
+}) {
+  return (
+    <div className="home" data-editing={editing ? "" : undefined}>
+      <HomeStory
+        lines={LINES}
+        still={editing}
+        header={
+          <>
+            <div className="home-top">
+              <ThemeSwitch />
+            </div>
+            <h1 className="home-mast">
+              <span>Bernardo</span> <span>Garcia</span>
+            </h1>
+            <div className="home-sentence">{sentence}</div>
+            <hr className="home-rule" />
+            {editing ? null : <ScrollDot />}
+          </>
+        }
+      />
+      <WipeIn className="home-rest" still={editing}>
+        <div data-wipe>
+          <hr className="home-rule" />
+          <Facade activity={activity} />
+        </div>
+        <p className="home-label" data-wipe>
+          Selected work
+        </p>
+        {index}
+        <footer className="home-foot" data-wipe>
+          <SocialRow />
+          <p>© 2026 Bellwether Designs</p>
+        </footer>
+      </WipeIn>
+    </div>
+  );
+}
