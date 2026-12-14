@@ -9,7 +9,7 @@ export const DOT = { size: 48, small: 14, lag: 0.05 } as const;
 /**
  * The scroll dot. It sits parked under the rule on load. With a fine pointer it takes over the cursor and trails it,
  * with a ring for the story's progress, then shrinks to a small dot once the story is done, and reads "Open" over an
- * index row, and steps aside for the regular pointer over the theme switch. On touch, or with reduced motion, it stays parked and fades on the first scroll. Decoration only:
+ * index row, and steps aside for the regular pointer over the header's social links and theme switch. On touch, or with reduced motion, it stays parked and fades on the first scroll. Decoration only:
  * the page reads the same without it.
  */
 export function ScrollDot() {
@@ -63,8 +63,8 @@ export function ScrollDot() {
       const under = event.target as Element;
       el.dataset.over = under.closest?.(".index-row")
         ? "row"
-        : under.closest?.(".theme-switch")
-          ? "switch"
+        : under.closest?.(".home-top :is(a, button)")
+          ? "control"
           : "";
       el.hidden = false;
       paint();
