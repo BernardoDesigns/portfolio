@@ -1,0 +1,147 @@
+"use client";
+
+import { useEffect, useRef, type ReactNode } from "react";
+import { writeReveal } from "./reveal-progress";
+
+/** Bernardo's picked feel (Dec 13, 2026, home reveal sketch): Rise, 2.2 screens, 35% overlap, pour, 230ms lag. */
+export const STORY = {
+  screens: 2.2,
+  overlap: 0.35,
+  lag: 0.23,
+  fit: 0.86,
+} as const;
+
+const pour = bezier(0.7, 0, 0.2, 1);
+const clamp = (x: number) => Math.min(1, Math.max(0, x));
+
+/**
+ * The sticky header and the scrub story. The name, the sentence and the four lines stay pinned while the page
+ * scrolls STORY.screens screens; the lines rise out of the floor one after another, then the whole header lets go.
+ * Without script, or with reduced motion, the lines simply sit there and nothing pins.
+ */
+export function HomeStory({
+  header,
+  lines,
+}: {
+  header: ReactNode;
+  lines: string[];
+}) {
+  const track = useRef<HTMLDivElement>(null);
+  const pin = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    const trackEl = track.current!,
+      pinEl = pin.current!,
+      listEl = list.current!;
+    const items = [...listEl.querySelectorAll<HTMLElement>("li > span")];
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const shown = items.map(() => 0);
+    let frame = 0,
+      last = 0,
+      scrub = 1;
+
+    const layout = () => {
+      listEl.style.removeProperty("--words-size");
+      if (reduced.matches) {
+        trackEl.style.removeProperty("height");
+        trackEl.removeAttribute("data-armed");
+        return;
+      }
+      // Size the words so the widest line fills STORY.fit of the frame, then shrink them if the pinned header
+      // would be taller than the window.
+      const frameWidth = pinEl.clientWidth;
+      const widest = Math.max(...items.map((item) => item.scrollWidth)) || 1;
+      let size =
+        (parseFloat(getComputedStyle(listEl).fontSize) *
+          STORY.fit *
+          frameWidth) /
+        widest;
+      listEl.style.setProperty("--words-size", `${size}px`);
+      const over = pinEl.offsetHeight - innerHeight;
+      if (over > 0) {
+        size *= Math.max(0.3, 1 - over / listEl.offsetHeight);
+        listEl.style.setProperty("--words-size", `${size}px`);
+      }
+      scrub = STORY.screens * innerHeight;
+      trackEl.style.height = `${pinEl.offsetHeight + scrub}px`;
+      trackEl.dataset.armed = "";
+      tick(performance.now());
+    };
+
+    const tick = (now: number) => {
+      cancelAnimationFrame(frame);
+      const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+      last = now;
+      const progress = reduced.matches
+        ? 1
+        : clamp(-trackEl.getBoundingClientRect().top / scrub);
+      writeReveal(progress);
+      const n = items.length,
+        o = STORY.overlap,
+        span = 1 / (n - (n - 1) * o);
+      const k = 1 - Math.exp(-dt / STORY.lag);
+      let moving = false;
+      items.forEach((item, i) => {
+        const target = clamp((progress - i * span * (1 - o)) / span);
+        shown[i] += (target - shown[i]) * k;
+        if (Math.abs(target - shown[i]) < 0.0005) shown[i] = target;
+        else moving = true;
+        item.style.transform = reduced.matches
+          ? ""
+          : `translateY(${(1 - pour(shown[i])) * 108}%)`;
+      });
+      if (moving) frame = requestAnimationFrame(tick);
+      else last = 0;
+    };
+
+    const onScroll = () => {
+      if (!last) tick(performance.now());
+    };
+    const observer = new ResizeObserver(layout);
+    observer.observe(document.documentElement);
+    addEventListener("scroll", onScroll, { passive: true });
+    reduced.addEventListener("change", layout);
+    document.fonts?.ready.then(layout);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      removeEventListener("scroll", onScroll);
+      reduced.removeEventListener("change", layout);
+    };
+  }, []);
+
+  return (
+    <div ref={track} className="home-track">
+      <div ref={pin} className="home-pin">
+        {header}
+        <p className="sr-only">{lines.join(". ")}.</p>
+        <ul ref={list} className="home-words" aria-hidden="true">
+          {lines.map((line) => (
+            <li key={line}>
+              <span>{line}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/** A CSS cubic-bezier as a function of x, by Newton steps. */
+function bezier(x1: number, y1: number, x2: number, y2: number) {
+  const at = (a: number, b: number, t: number) =>
+    3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t;
+  return (x: number) => {
+    let t = x;
+    for (let i = 0; i < 6; i++) {
+      const slope =
+        3 * (1 - t) * (1 - t) * x1 +
+        6 * (1 - t) * t * (x2 - x1) +
+        3 * t * t * (1 - x2);
+      if (Math.abs(slope) < 1e-5) break;
+      t = clamp(t - (at(x1, x2, t) - x) / slope);
+    }
+    return at(y1, y2, t);
+  };
+}
