@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "slug": "casetext-ai-research",
-  "updatedAt": "2026-12-13T17:37:35.006Z",
+  "updatedAt": "2026-12-14T00:19:13.533Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
@@ -24,7 +24,7 @@
       },
       "cover": {
         "src": "/media/casetext-ai-research/ce9bfb718de79743485e754d.webp",
-        "alt": "A Casetext case opinion with its key passages highlighted and related secondary sources beside it",
+        "alt": "",
         "width": 1910,
         "height": 1064
       },
@@ -35,25 +35,25 @@
       ],
       "order": 1,
       "hidden": false,
-      "seo": {
-        "title": "Casetext: from hours to minutes",
-        "description": "How pairing AI with a research experience built for attorneys made legal research 3x faster at Casetext, on the way to a $650M acquisition by Thomson Reuters.",
-        "ogImage": null
-      },
       "metrics": [
         {
           "value": "3.18x",
           "label": "More efficient, a 213% productivity increase"
         },
         {
-          "value": "90K+",
-          "label": "New users, as trust in the platform grew across the industry"
+          "value": "14+ min",
+          "label": "Westlaw and LexisNexis"
         },
         {
-          "value": "$650M",
-          "label": "Acquisition by Thomson Reuters in 2023"
+          "value": "4:40 min",
+          "label": "Casetext"
         }
-      ]
+      ],
+      "seo": {
+        "title": "Casetext: from hours to minutes",
+        "description": "How pairing AI with a research experience built for attorneys made legal research 3x faster at Casetext, on the way to a $650M acquisition by Thomson Reuters.",
+        "ogImage": null
+      }
     }
   },
   "content": [
@@ -291,7 +291,35 @@
       "props": {
         "id": "sh-3",
         "eyebrow": "The process",
-        "title": "Getting close to how attorneys actually research"
+        "title": "Getting close to how attorneys actually research",
+        "placement": {
+          "start": 2,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-0988826e-0452-421b-9ad1-a0b56e37bc82",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "This is"
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 2,
+          "span": 9
+        }
       }
     },
     {
@@ -393,7 +421,11 @@
       "props": {
         "id": "sh-4",
         "eyebrow": "Discovering · CARA",
-        "title": "The first \"AI\" assistant"
+        "title": "The first \"AI\" assistant",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
       }
     },
     {
@@ -406,7 +438,35 @@
           "width": 2000,
           "height": 1158
         },
-        "size": "wide"
+        "size": "wide",
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "Divider",
+      "props": {
+        "id": "Divider-27c887ce-cc19-4689-b85a-b06091220a0d",
+        "size": "md"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "Image-8f505ea3-27fa-4e89-b60d-d49c2104ed45",
+        "image": {
+          "src": "/media/casetext-ai-research/c455c9662ab6d306f90141ed.webp",
+          "alt": "CARA upload screen reading Hi, meet CARA, with a drag a brief here drop zone",
+          "width": 2000,
+          "height": 1158
+        },
+        "size": "wide",
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
       }
     },
     {
@@ -573,6 +633,26 @@
       }
     },
     {
+      "type": "Video",
+      "props": {
+        "id": "vid-1",
+        "vimeoUrl": "https://vimeo.com/201476928",
+        "videoId": "201476928",
+        "mode": "loop",
+        "poster": {
+          "src": "/media/casetext-ai-research/605468c67764132641495039.webp",
+          "width": 1280,
+          "height": 738
+        },
+        "aspect": 1.7778,
+        "caption": "Key Passages and the context panel in use.",
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
       "type": "RichText",
       "props": {
         "id": "rt-8",
@@ -599,22 +679,6 @@
             }
           ]
         }
-      }
-    },
-    {
-      "type": "Video",
-      "props": {
-        "id": "vid-1",
-        "vimeoUrl": "https://vimeo.com/201476928",
-        "videoId": "201476928",
-        "mode": "player",
-        "poster": {
-          "src": "/media/casetext-ai-research/605468c67764132641495039.webp",
-          "width": 1280,
-          "height": 738
-        },
-        "aspect": 1.7778,
-        "caption": "Key Passages and the context panel in use."
       }
     },
     {
@@ -713,7 +777,11 @@
           "width": 2560,
           "height": 766
         },
-        "size": "wide"
+        "size": "wide",
+        "placement": {
+          "start": 1,
+          "span": 12
+        }
       }
     },
     {
