@@ -33,7 +33,7 @@ Cms lane:
 - [ ] 6. A click on the headline, the client, the role, the year, or a number's value or label puts the caret there; typing changes it in place, and no pointer menu shows while it is typed in. The headline stays uppercase while typed in and saves the case as typed. The year takes digits: a value that is not a year from 1990 to 2100 is not saved, and the field shows the stored year again when it is left.
 - [ ] 7. A click in the summary brings the text tools, as today.
 - [ ] 8. A click on the cover selects it (the dashed outline) and brings the fixed image tools from criterion 3. Replace image opens the file chooser in the press itself and opens the "Cover" popover, where the chosen file uploads ("Uploading…", then the new image on the page) and becomes the study's cover. Alt text opens the same popover with focus in its Alt text field. announced: the popover's title, "Cover". focus: the popover's image field for Replace image, its Alt text field for Alt text; on close, back to the control that opened it.
-- [ ] 9. With fewer than 3 numbers the canvas passes `addMetric`: a button reading "Add a number". A click, Enter or Space adds an empty number at the end and puts the caret in its value. announced: "Number <n> added". focus: the new number's value field. A number whose value and label are both empty when its fields are left is removed.
+- [ ] 9. With fewer than 3 numbers the canvas passes `addMetric`: a button reading "Add a number". A click, Enter or Space adds an empty number at the end and puts the caret in its value. announced: "Number <n> added". focus: the new number's value field. Each number has a small remove control, `<button type="button" aria-label="Remove number <n>">×</button>`, passed through `CaseStudyHeader`'s `removeMetric?: (index: number) => ReactNode` and shown at its cell's top right while the cell is hovered or holds focus (Bernardo, Dec 13, 2026: "a small remove control will work"). A press removes that number. announced: "Number <n> removed". focus: the next number's remove control, or the add slot when it was the last.
 - [ ] 10. Page > Settings ("Settings (slug, hidden, order)" in the page menu) holds slug, hidden, order, the two promise parts and the hover line. Cover, alt text and hero numbers leave that form.
 - [ ] 11. Each in-place change is one undo step: a cover replaced, an alt text changed, a number added, a number removed, a field typed in.
 - [ ] 12. e2e covers criteria 5 to 11 on a draft study.
@@ -139,5 +139,4 @@ Build-session artefacts the PR gate checks:
 
 ## Open questions
 
-- Removing a number by emptying both its fields (criterion 9) is my proposal, with no button on the canvas. Owner: Bernardo.
-- The year as a typed field: whether a typed year outside 1990 to 2100 should say why it was not kept, or only go back. Owner: the cms lane.
+None. Settled on Dec 13, 2026: a number is removed by a small remove control (Bernardo), and a typed year outside 1990 to 2100 goes back to the stored year with no message (the cms lane).

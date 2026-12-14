@@ -180,6 +180,30 @@ export const AddNumberOne: Story = {
   play: async ({ canvasElement }) => expectAddCell(canvasElement, 1),
 };
 
+// Each number's remove control: hidden until its cell is hovered or holds focus, then at the cell's top right.
+export const RemoveNumber: Story = {
+  args: {
+    metrics: headerMetrics.slice(0, 2),
+    addMetric: addButton,
+    removeMetric: (i) => (
+      <button type="button" aria-label={`Remove number ${i + 1}`}>
+        ×
+      </button>
+    ),
+  },
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button", { name: "Remove number 1" });
+    const cell = button.closest<HTMLElement>(".case-header > dl > div")!;
+    await expect(getComputedStyle(button).opacity).toBe("0");
+    button.focus();
+    await expect(getComputedStyle(button).opacity).toBe("1");
+    const [b, c] = [button.getBoundingClientRect(), cell.getBoundingClientRect()];
+    await expect(Math.abs(b.right - c.right)).toBeLessThanOrEqual(1);
+    await expect(Math.abs(b.top - c.top)).toBeLessThanOrEqual(1);
+    await expect(b.width).toBe(24);
+  },
+};
+
 export const AddNumberFull: Story = {
   args: { addMetric: addButton },
   play: async ({ canvasElement }) => expectAddCell(canvasElement, 3),

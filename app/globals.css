@@ -2604,6 +2604,66 @@ body:has(.case-study) {
   --hover-inset: calc(var(--rule-divider) * -1);
 }
 
+/* On /edit only: a number's remove control, a small square mono "×" at its cell's top right, shown while the cell is
+   hovered or holds focus, no hue. The cms passes the button. */
+.case-header > dl > div:has(> .editor-metric-remove) {
+  position: relative;
+}
+
+.case-header > dl > div > .editor-metric-remove > button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: var(--rule-divider) solid var(--fg);
+  background: var(--ground);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: var(--type-mono-min);
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.case-header > dl > div:is(:hover, :focus-within) > .editor-metric-remove > button {
+  opacity: 1;
+}
+
+.case-header > dl > div > .editor-metric-remove > button:hover {
+  background: var(--fg);
+  color: var(--ground);
+}
+
+/* An empty number or label typed in place shows a faint stand-in, so it can be seen and clicked, with room for the caret. */
+[data-edit-canvas] .case-header dd [contenteditable]:empty::before,
+[data-edit-canvas] .case-header dt [contenteditable]:empty::before {
+  opacity: 0.4;
+}
+
+[data-edit-canvas] .case-header dd [contenteditable]:empty::before {
+  content: "0";
+}
+
+[data-edit-canvas] .case-header dt [contenteditable]:empty::before {
+  content: "Label";
+}
+
+[data-edit-canvas] .case-header :is(dd, dt) [contenteditable] {
+  display: inline-block;
+  min-width: 2ch;
+}
+
+/* The cover runs to both window edges, so an outline outside it would be clipped: hovered or selected, it is drawn 1px
+   inside its edge. */
+[data-edit-canvas] .case-header > img:is([data-edit-hover], [data-edit-selected]) {
+  outline: var(--rule-divider) dashed var(--hover-edge, var(--fg));
+  outline-offset: calc(-1 * var(--rule-divider));
+}
+
 /* While a block is carried the dashed Ink look means one thing, where it lands (the drop strip), so no other block wears it. */
 [data-edit-canvas]:has([data-carried]) [data-edit-hover]:not([data-carried]) {
   --hover-edge: transparent;

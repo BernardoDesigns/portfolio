@@ -43,6 +43,33 @@ describe("hero fixed: the add-a-number slot", () => {
   });
 });
 
+describe("hero fixed: the remove control, the year and the canvas styles", () => {
+  const remove = (i: number) => createElement("button", { type: "button", "aria-label": `Remove number ${i + 1}` }, "×");
+
+  it("sets each metric's remove control in its own cell, and none on the public page", () => {
+    const html = header({ metrics: [metric(1), metric(2)], removeMetric: remove });
+    expect(html).toContain('<dd>1x</dd><span class="editor-metric-remove"><button type="button" aria-label="Remove number 1">×</button></span></div>');
+    expect(html).toContain('aria-label="Remove number 2"');
+    expect(header({ metrics: [metric(1)] })).not.toContain("editor-metric-remove");
+  });
+
+  it("takes the year as a field as well as a number", () => {
+    expect(header({ year: 2016 })).toContain("<span>2016</span>");
+    expect(header({ year: createElement("span", { contentEditable: true }, "2016") })).toContain("<span><span contentEditable=\"true\">2016</span></span>");
+  });
+
+  it("shows the remove control only on the cell's hover or focus, in the text colour", () => {
+    expect(css).toMatch(/\.case-header > dl > div > \.editor-metric-remove > button \{[^}]*width: 24px; height: 24px;[^}]*color: var\(--fg\);[^}]*opacity: 0;/);
+    expect(css).toContain(".case-header > dl > div:is(:hover, :focus-within) > .editor-metric-remove > button { opacity: 1; }");
+  });
+
+  it("draws the cover's edit outline inside its edge, and faint stand-ins in empty number fields", () => {
+    expect(css).toMatch(/\[data-edit-canvas\] \.case-header > img:is\(\[data-edit-hover\], \[data-edit-selected\]\) \{ outline: var\(--rule-divider\) dashed [^;]*; outline-offset: calc\(-1 \* var\(--rule-divider\)\); \}/);
+    expect(css).toContain('[data-edit-canvas] .case-header dd [contenteditable]:empty::before { content: "0"; }');
+    expect(css).toContain('[data-edit-canvas] .case-header dt [contenteditable]:empty::before { content: "Label"; }');
+  });
+});
+
 describe("hero fixed: the cover's image tools", () => {
   it("are Replace image and Alt text only when fixed", () => {
     const html = renderToStaticMarkup(createElement(ElementTools, { mode: "image", onAction: () => {}, fixed: true }));
