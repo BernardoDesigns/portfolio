@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "slug": "design-priority-map",
-  "updatedAt": "2026-12-13T20:50:50.218Z",
+  "updatedAt": "2026-12-14T00:34:14.580Z",
   "root": {
     "props": {
       "title": "Confidence in Your Roadmap",
@@ -34,7 +34,7 @@
         "Product strategy"
       ],
       "order": 5,
-      "hidden": true,
+      "hidden": false,
       "seo": {
         "title": "Priority Map: confidence in your roadmap",
         "description": "An internal AI tool that turns customer feedback, the company mission and engineering effort into a priority map for quarterly planning. People still make the call.",
