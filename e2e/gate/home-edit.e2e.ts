@@ -27,7 +27,7 @@ test("home in edit mode: the sentence saves in place, Esc puts it back, the rows
   const field = page.getByRole("textbox", { name: "Home sentence" });
   await field.click();
   await page.keyboard.press("ControlOrMeta+A");
-  await page.keyboard.type("I make  hard things\nfeel calm, then ship them.");
+  await page.keyboard.type("  I make  hard things feel calm, then ship them. ");
   await page.keyboard.press("Enter");
   await expect(page.locator("[data-sentence-status]")).toHaveText("Saved. On the site in a minute or two.", { timeout: 10_000 });
   expect(site().sentence).toBe("I make hard things feel calm, then ship them.");
@@ -44,6 +44,21 @@ test("home in edit mode: the sentence saves in place, Esc puts it back, the rows
   // A reload reads it from storage.
   await page.reload();
   await expect(page.getByRole("textbox", { name: "Home sentence" })).toHaveText("I make hard things feel calm, then ship them.");
+
+  // Emptied, the field keeps its line and its stand-in, and can be clicked again.
+  const kept = page.getByRole("textbox", { name: "Home sentence" });
+  await kept.click();
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-sentence-status]")).toHaveText("Saved. On the site in a minute or two.");
+  expect(site().sentence).toBe("");
+  expect((await kept.boundingBox())!.height).toBeGreaterThan(10);
+  await kept.click();
+  await expect(kept).toBeFocused();
+  await page.keyboard.type("A first line.");
+  await page.keyboard.press("Enter");
+  await expect.poll(() => site().sentence).toBe("A first line.");
 
   // A row opens its study's editor.
   const row = page.locator('.home a[href^="/edit/work/sample-field-notes"]').first();
