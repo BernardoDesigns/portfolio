@@ -15,8 +15,8 @@ export const metadata: Metadata = { title: "Bernardo Garcia" };
  */
 export default async function Home() {
   const activity = await getGitHubActivity();
-  // The sentence under the name is edited on /edit and lives in content/site.json.
-  const { sentence } = getSiteSettings();
+  // The sentence under the name and the story's lines are edited on /edit and lives in content/site.json.
+  const { sentence, lines } = getSiteSettings();
   const rows = listPublicCaseStudies().map(({ slug, root: { props } }) => ({
     title: props.title,
     year: props.year,
@@ -30,6 +30,7 @@ export default async function Home() {
         <HomePage
           activity={activity}
           sentence={sentence ? <p>{sentence}</p> : null}
+          lines={lines}
           index={<IndexList rows={rows} />}
         />
       </main>

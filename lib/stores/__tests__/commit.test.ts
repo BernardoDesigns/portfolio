@@ -292,6 +292,25 @@ describe("GitHub order list", () => {
     await expect(store.setSentence("a".repeat(241))).rejects.toThrow("240 at most");
     expect(repo.head).toBe(before);
   });
+
+  it("writes the home story's lines as one commit, each one plain line, emptied ones dropped, the rest of site.json as it was", async () => {
+    const { repo, store } = made({ ...published(), [SITE]: site({ order: ["b", "a"] }) });
+    expect(await store.lines()).toEqual([]);
+    const { commit } = await store.setLines(["  Understand  it ", "", "Ship\nit"]);
+    expect(commit).toBe(repo.head);
+    expect(repo.message()).toBe("home: story lines");
+    expect(JSON.parse(repo.file(SITE)!.toString())).toEqual({ ...JSON.parse(site({ order: ["b", "a"] }).toString()), lines: ["Understand it", "Ship it"] });
+    expect(await store.lines()).toEqual(["Understand it", "Ship it"]);
+  });
+
+  it("refuses no lines, more than six, or a line over 40 characters, and commits nothing", async () => {
+    const { repo, store } = made({ ...published(), [SITE]: site() });
+    const before = repo.head;
+    await expect(store.setLines([" ", ""])).rejects.toThrow("at least one line");
+    await expect(store.setLines(Array(7).fill("Line"))).rejects.toThrow("6 at most");
+    await expect(store.setLines(["a".repeat(41)])).rejects.toThrow("40 at most");
+    expect(repo.head).toBe(before);
+  });
 });
 
 describe("GitHub build status", () => {
@@ -378,6 +397,9 @@ describe("fs order list (dev and e2e)", () => {
     expect(JSON.parse(fs.readFileSync(path.join(root, "site.json"), "utf8"))).toEqual({ schemaVersion: 1, reel: [{ src: "/a.webm", poster: "/a.png", alt: "A" }], order: ["a", "b"] });
     await expect(store.setOrder(["Not A Slug"])).rejects.toThrow("not a valid slug");
     await store.setSentence("Calm, shipped.");
+    expect(await store.sentence()).toBe("Calm, shipped.");
+    await store.setLines(["Sketch it", " ", "Ship it"]);
+    expect(await store.lines()).toEqual(["Sketch it", "Ship it"]);
     expect(await store.sentence()).toBe("Calm, shipped.");
     expect(await store.order()).toEqual(["a", "b"]);
   });

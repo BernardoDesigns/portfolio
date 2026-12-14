@@ -59,6 +59,10 @@ export interface PublishedStore {
   sentence(): Promise<string>;
   /** Writes the sentence as one commit, the rest of site.json untouched. The last write wins: there is one editor. */
   setSentence(sentence: string): Promise<{ commit: string }>;
+  /** The home page's scrub story lines, kept in content/site.json. Empty when none are kept (the page has its own). */
+  lines(): Promise<string[]>;
+  /** Writes the lines as one commit, the rest of site.json untouched. The last write wins: there is one editor. */
+  setLines(lines: string[]): Promise<{ commit: string }>;
 }
 
 /** The order list in site.json's text: slugs only, each once. A missing file, or one with no list, has none. */
@@ -93,6 +97,32 @@ export function cleanSentence(sentence: string): string {
 export function withSentence(text: string | null, sentence: string): string {
   const site: Record<string, unknown> = text === null ? { schemaVersion: 1, reel: [] } : JSON.parse(text);
   return `${JSON.stringify({ ...site, sentence: cleanSentence(sentence) }, null, 2)}\n`;
+}
+
+/** The scrub story: six lines at most, each short enough to set as a slab. */
+export const LINES_MAX = 6;
+export const LINE_MAX = 40;
+
+/** The story lines in site.json's text. A missing file, or one with none, has none. */
+export function linesIn(text: string | null): string[] {
+  const lines = text === null ? undefined : (JSON.parse(text) as { lines?: unknown }).lines;
+  return Array.isArray(lines) ? lines.filter((line): line is string => typeof line === "string" && line.trim() !== "") : [];
+}
+
+/** Each line made one plain line; emptied lines dropped. At least one must be left, LINES_MAX at most, none over LINE_MAX. */
+export function cleanLines(lines: string[]): string[] {
+  const clean = lines.map((line) => line.replace(/\s+/g, " ").trim()).filter(Boolean);
+  if (clean.length === 0) throw new Error("The story needs at least one line.");
+  if (clean.length > LINES_MAX) throw new Error(`The story has ${clean.length} lines; ${LINES_MAX} at most.`);
+  const long = clean.find((line) => line.length > LINE_MAX);
+  if (long) throw new Error(`"${long}" is ${long.length} characters; ${LINE_MAX} at most.`);
+  return clean;
+}
+
+/** site.json's text with the story lines set and everything else as it was. No file yet: the smallest valid one. */
+export function withLines(text: string | null, lines: string[]): string {
+  const site: Record<string, unknown> = text === null ? { schemaVersion: 1, reel: [] } : JSON.parse(text);
+  return `${JSON.stringify({ ...site, lines: cleanLines(lines) }, null, 2)}\n`;
 }
 
 export type BuildState = "building" | "live" | "failed";

@@ -22,10 +22,13 @@ const clamp = (x: number) => Math.min(1, Math.max(0, x));
 export function HomeStory({
   header,
   lines,
+  words,
   still = false,
 }: {
   header: ReactNode;
   lines: string[];
+  /** Edit mode: the lines as fields, in place of the plain ones. They are list items, and they speak for themselves. */
+  words?: ReactNode;
   still?: boolean;
 }) {
   const track = useRef<HTMLDivElement>(null);
@@ -123,13 +126,14 @@ export function HomeStory({
     <div ref={track} className="home-track">
       <div ref={pin} className="home-pin">
         {header}
-        <p className="sr-only">{lines.join(". ")}.</p>
-        <ul ref={list} className="home-words" aria-hidden="true">
-          {lines.map((line) => (
-            <li key={line}>
-              <span>{line}</span>
-            </li>
-          ))}
+        {words ? null : <p className="sr-only">{lines.join(". ")}.</p>}
+        <ul ref={list} className="home-words" aria-hidden={words ? undefined : "true"}>
+          {words ??
+            lines.map((line, at) => (
+              <li key={`${at}-${line}`}>
+                <span>{line}</span>
+              </li>
+            ))}
         </ul>
       </div>
     </div>

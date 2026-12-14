@@ -537,6 +537,24 @@ html {
   will-change: transform;
 }
 
+/* In edit mode each line is typed in place, as the sentence is: the dashed edit line under the pointer or with focus,
+   and an emptied line keeps its height and a faint stand-in until it is left (then it is dropped). */
+.home[data-editing] .home-words [contenteditable] {
+  min-width: 2em;
+  min-height: 1lh;
+  will-change: auto;
+}
+
+.home[data-editing] .home-words [contenteditable]:empty::before {
+  content: "Line";
+  opacity: 0.4;
+}
+
+.home[data-editing] .home-words [contenteditable]:is(:hover, :focus) {
+  outline: var(--rule-divider) dashed var(--fg);
+  outline-offset: 4px;
+}
+
 /* The scroll dot. Parked under the rule until a fine pointer moves; then it is fixed to the pointer and the cursor
    hides on the home page. Over an index row it turns into an Ink "Open" pill (the cursor pill decision, Dec 11). */
 .home-dot-anchor {

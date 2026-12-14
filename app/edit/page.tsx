@@ -1,13 +1,16 @@
 import { Suspense } from "react";
-import { HomePage } from "@/components/home/HomePage";
+import { HomePage, LINES } from "@/components/home/HomePage";
 import { signOut } from "@/lib/auth/actions";
 import { getGitHubActivity } from "@/lib/github/activity";
 import { IndexEditor } from "@/lib/edit/index-editor";
-import { listForEditing, sentenceForEditing } from "@/lib/edit/load";
+import { HomePointer } from "@/lib/edit/home-pointer";
+import { LinesField } from "@/lib/edit/lines-field";
+import { linesForEditing, listForEditing, sentenceForEditing } from "@/lib/edit/load";
 import { SentenceField } from "@/lib/edit/sentence-field";
 
 /**
- * Home in edit mode: the same page as the public home, at rest, with its sentence typed in place and the index's rows
+ * Home in edit mode: the same page as the public home, at rest, under the edit dot, with its sentence and its story's
+ * lines typed in place and the index's rows
  * in their edit states (open, hide, reorder, and New case study as the last row). Proxy gates this route; the loaders
  * check again.
  */
@@ -23,15 +26,17 @@ export default function EditHome() {
 }
 
 async function Home() {
-  const [studies, sentence, activity] = await Promise.all([listForEditing(), sentenceForEditing(), getGitHubActivity()]);
+  const [studies, sentence, lines, activity] = await Promise.all([listForEditing(), sentenceForEditing(), linesForEditing(), getGitHubActivity()]);
   return (
     <>
       <HomePage
         editing
         activity={activity}
         sentence={<SentenceField initial={sentence} />}
+        words={<LinesField initial={lines.length ? lines : LINES} />}
         index={<IndexEditor studies={studies.map(({ slug, title, year, hidden }) => ({ id: slug, title, year, hidden, href: `/edit/work/${slug}` }))} />}
       />
+      <HomePointer />
       <form action={signOut}>
         <button type="submit">Sign out</button>
       </form>

@@ -11,17 +11,23 @@ export const LINES = ["Understand it", "Sketch it", "Build it", "Ship it"];
 
 /**
  * The home page body, shared by the public home and /edit (home in edit mode), so the editor looks like the site.
- * The page passes the sentence and the index: plain text and IndexList in public, a field and the index editor in
- * edit mode. With `editing`, the story and the wipe-ins sit at rest and the scroll dot stays out, so every row can be
+ * The page passes the sentence, the story's lines and the index: plain text and IndexList in public, fields and the
+ * index editor in edit mode. With `editing`, the story and the wipe-ins sit at rest and the scroll dot stays out, so every row can be
  * clicked at once. Imports nothing from the editor, so public pages stay editor-JS-free.
  */
 export function HomePage({
   sentence,
+  lines = LINES,
+  words,
   index,
   activity,
   editing = false,
 }: {
   sentence: ReactNode;
+  /** The scrub story's lines, from content/site.json. Missing: the built-in four. */
+  lines?: string[];
+  /** Edit mode: the lines as fields (list items), in place of the plain ones. */
+  words?: ReactNode;
   index: ReactNode;
   activity: GitHubActivity;
   editing?: boolean;
@@ -29,7 +35,8 @@ export function HomePage({
   return (
     <div className="home" data-editing={editing ? "" : undefined}>
       <HomeStory
-        lines={LINES}
+        lines={lines}
+        words={words}
         still={editing}
         header={
           <>
