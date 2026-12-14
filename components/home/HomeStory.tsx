@@ -101,6 +101,8 @@ export function HomeStory({
     const onScroll = () => {
       if (!last) tick(performance.now());
     };
+    // Lay out now, before the wipe below measures what is under the fold; the observer keeps it right afterwards.
+    layout();
     const observer = new ResizeObserver(layout);
     observer.observe(document.documentElement);
     addEventListener("scroll", onScroll, { passive: true });

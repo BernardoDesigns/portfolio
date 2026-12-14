@@ -440,9 +440,12 @@ html {
   padding-top: clamp(14px, 2.4vw, 34px);
 }
 
+/* Sticky makes the pin a stacking context, and the scroll dot lives in it: lifted, so the dot's "Open" pill draws
+   over an index row's fill instead of under it. */
 .home-track[data-armed] > .home-pin {
   position: sticky;
   top: 0;
+  z-index: 1;
 }
 
 .home-top {
@@ -630,8 +633,10 @@ html {
   width: 76px;
   height: 32px;
   margin: -16px 0 0 -38px;
-  /* A Poured ring keeps the Ink pill visible on the row's Ink fill. */
-  outline: var(--rule-outline) solid var(--ground);
+  /* The pill trades colors against the row's fill, as in the sketch, with a ring for the moment it is off a row. */
+  background: var(--ground);
+  color: var(--fg);
+  outline: var(--rule-outline) solid var(--fg);
 }
 
 .home-dot[data-over="row"] .home-dot-open {
@@ -668,30 +673,60 @@ html {
 .facade-week {
   display: grid;
   grid-template-rows: repeat(7, auto);
+  align-content: start;
   gap: 2px;
 }
 
+/* Each window is a solid mix of the two tokens, never a see-through one, so the seams behind do not show through. */
 .facade i {
+  position: relative;
   display: block;
+  width: 100%;
   aspect-ratio: 1;
+  background: color-mix(in srgb, var(--fg) var(--lit, 10%), var(--ground));
+}
+
+/* The hover label: the day's count and date, above the window. Near the right edge it hangs to the left. */
+.facade i:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  z-index: 2;
+  padding: 5px 8px;
   background: var(--fg);
-  opacity: 0.1;
+  color: var(--ground);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-style: normal;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.facade-week[data-late] i:hover::after {
+  right: 0;
+  left: auto;
+}
+
+.facade i:hover {
+  outline: var(--rule-outline) solid var(--fg);
 }
 
 .facade i[data-level="1"] {
-  opacity: 0.28;
+  --lit: 28%;
 }
 
 .facade i[data-level="2"] {
-  opacity: 0.5;
+  --lit: 50%;
 }
 
 .facade i[data-level="3"] {
-  opacity: 0.75;
+  --lit: 75%;
 }
 
 .facade i[data-level="4"] {
-  opacity: 1;
+  --lit: 100%;
 }
 
 .facade-half {
