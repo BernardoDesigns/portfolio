@@ -187,17 +187,17 @@ describe("carry-overs", () => {
     expect(readers).toEqual([]);
   });
 
-  it("uses only the two tokens for any transition or animation duration and curve", () => {
+  it("uses only the pour's tokens, or the case-open move's, for any transition or animation duration and curve", () => {
     const declared = sources.flatMap((f) =>
       [...read(f).matchAll(/\b(transition|animation)(?:-duration|-timing-function)?\s*:\s*([^;}]+)/g)].map((m) => `${f}: ${m[2]}`),
     );
     expect(declared.length).toBeGreaterThan(0);
     const loose = declared.filter((d) => {
       // A duration or delay of 0s is the reduced-motion reset, not a loose value.
-      const value = d.split(": ").slice(1).join(": ").replace(/var\(--(duration|ease)-pour\)/g, "").replace(/^0s$/, "");
+      const value = d.split(": ").slice(1).join(": ").replace(/var\(--(?:(?:duration|ease)-pour|(?:duration|ease)-case[\w-]*|case-[\w-]+)\)/g, "").replace(/^0s$/, "");
       return /\d+m?s\b|cubic-bezier|\bease\b|ease-|\blinear\b|\bsteps\(/.test(value);
     });
     expect(loose).toEqual([]);
-    expect(sources.filter((f) => /@keyframes(?! case-(?:pour|fade-out|fade-in|grow-out|grow-in)\b)|\b(?:duration|delay|ease)-\d|\bduration-\[|\bease-\[|animate-/.test(read(f)))).toEqual([]);
+    expect(sources.filter((f) => /@keyframes(?! case-(?:hold|slide|fade)\b)|\b(?:duration|delay|ease)-\d|\bduration-\[|\bease-\[|animate-/.test(read(f)))).toEqual([]);
   });
 });

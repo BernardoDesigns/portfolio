@@ -168,14 +168,13 @@ describe("tokens and theme", () => {
 });
 
 describe("atelier.motion.json", () => {
-  it("holds the one duration and the one curve of the stylesheet", () => {
+  it("holds the pour, and the case-open move's own durations and curves (Bernardo's tuned values)", () => {
     const motion = JSON.parse(read("atelier.motion.json"));
-    const duration = css.match(/--duration-pour:\s*(\d+)ms;/)?.[1];
-    const ease = css.match(/--ease-pour:\s*([^;]+);/)?.[1];
-    expect(motion.durations).toHaveLength(1);
-    expect(motion.easings).toHaveLength(1);
-    expect(motion.durations[0]).toBe(Number(duration));
-    expect(squash(motion.easings[0])).toBe(squash(ease ?? ""));
+    const ms = (name: string) => Number(css.match(new RegExp(`--${name}:\\s*(\\d+)ms;`))?.[1]);
+    const ease = (name: string) => squash(css.match(new RegExp(`--${name}:\\s*([^;]+);`))?.[1] ?? "");
+    // The header's group holds for the wait plus the slide.
+    expect(motion.durations).toEqual([ms("duration-pour"), ms("duration-case-slide"), ms("duration-case-fade"), ms("duration-case-rest"), ms("case-wait") + ms("duration-case-slide")]);
+    expect(motion.easings.map(squash)).toEqual([ease("ease-pour"), ease("ease-case"), "linear", "ease-out"]);
   });
 });
 

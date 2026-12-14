@@ -1,4 +1,4 @@
 {
-  "durations": [320],
-  "easings": ["cubic-bezier(0.7, 0, 0.2, 1)"]
+  "durations": [320, 770, 450, 430, 1110],
+  "easings": ["cubic-bezier(0.7, 0, 0.2, 1)", "cubic-bezier(0.1, 0.9, 0.2, 1)", "linear", "ease-out"]
 }
