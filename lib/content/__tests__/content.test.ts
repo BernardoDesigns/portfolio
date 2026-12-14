@@ -9,6 +9,7 @@ import {
   listPublicCaseStudies,
   listPublicSlugs,
   loadAllCaseStudies,
+  offPublic,
 } from "../repo";
 import { caseStudyDraftSchema, parseCaseStudy } from "../schema";
 
@@ -369,6 +370,22 @@ describe("repo (hidden)", () => {
     const dir = contentDir({ "secret.json": study("secret", 1, true) });
     expect(getCaseStudy("secret", dir)?.slug).toBe("secret");
     expect(getPublicCaseStudy("secret", dir)).toBeUndefined();
+  });
+
+  it("keeps the sample-* studies off live production only, where the tests never read them", () => {
+    const dir = contentDir({ "sample-a.json": study("sample-a", 1), "real.json": study("real", 2) });
+    expect(listPublicCaseStudies(dir).map((s) => s.slug)).toEqual(["sample-a", "real"]);
+    const before = process.env.VERCEL_ENV;
+    process.env.VERCEL_ENV = "production";
+    try {
+      expect(listPublicCaseStudies(dir).map((s) => s.slug)).toEqual(["real"]);
+      expect(getPublicCaseStudy("sample-a", dir)).toBeUndefined();
+      expect(getCaseStudy("sample-a", dir)?.slug).toBe("sample-a");
+    } finally {
+      if (before === undefined) delete process.env.VERCEL_ENV;
+      else process.env.VERCEL_ENV = before;
+    }
+    expect(offPublic(study("sample-b", 1), { VERCEL_ENV: "preview" })).toBe(false);
   });
 
   it("lists every bad file in one error", () => {
