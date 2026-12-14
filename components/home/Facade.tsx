@@ -1,10 +1,21 @@
 import type { GitHubActivity } from "@/lib/github/activity";
 
-const dateLabel = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
+const monthLabel = new Intl.DateTimeFormat("en-US", {
+  month: "long",
   timeZone: "UTC",
 });
+const ordinal = new Intl.PluralRules("en-US", { type: "ordinal" });
+const suffix = { one: "st", two: "nd", few: "rd", other: "th" } as Record<
+  string,
+  string
+>;
+
+/** "13 contributions on October 31st". */
+function dayLine(count: number, iso: string): string {
+  const date = new Date(iso);
+  const day = date.getUTCDate();
+  return `${count === 0 ? "No" : count} contribution${count === 1 ? "" : "s"} on ${monthLabel.format(date)} ${day}${suffix[ordinal.select(day)]}`;
+}
 
 /** Five steps of ink, from an empty day to the busiest quarter of the year. */
 function levels(counts: number[]): (count: number) => number {
@@ -17,7 +28,7 @@ function levels(counts: number[]): (count: number) => number {
 
 /**
  * The lit-window facade: one column per week, one window per day, from real GitHub data. Phones show the last 26
- * weeks. Each window's title says its day; the facade as a whole is one image with a summary for screen readers.
+ * weeks. Each window shows its day's count on hover; the facade as a whole is one image with a summary for screen readers.
  */
 export function Facade({ activity }: { activity: GitHubActivity }) {
   const days = activity.weeks.flatMap((week) => week.days);
@@ -42,12 +53,13 @@ export function Facade({ activity }: { activity: GitHubActivity }) {
             key={week.days[0].date}
             className="facade-week"
             data-recent={w >= activity.weeks.length - 26 ? "" : undefined}
+            data-late={w >= activity.weeks.length - 9 ? "" : undefined}
           >
             {week.days.map((day) => (
               <i
                 key={day.date}
                 data-level={level(day.count)}
-                title={`${day.count === 0 ? "No" : day.count} contribution${day.count === 1 ? "" : "s"} on ${dateLabel.format(new Date(day.date))}`}
+                data-tip={dayLine(day.count, day.date)}
               />
             ))}
           </div>

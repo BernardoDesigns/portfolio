@@ -3,12 +3,9 @@ import { HomePage } from "@/components/home/HomePage";
 import { IndexList } from "@/components/IndexRow";
 import { getGitHubActivity } from "@/lib/github/activity";
 import { listPublicCaseStudies } from "@/lib/content/repo";
+import { getSiteSettings } from "@/lib/content/site";
 
 export const metadata: Metadata = { title: "Bernardo Garcia" };
-
-// Placeholder from the Figma sketch until Bernardo writes his line (it moves to content/site.json with the cms PR).
-const SENTENCE =
-  "One line about what I do and who I do it for. Two lines at most, so it reads at a glance.";
 
 /**
  * Home, top to bottom as in Bernardo's Figma (Dec 13, 2026): the name and sentence pinned while the four lines rise
@@ -16,6 +13,8 @@ const SENTENCE =
  */
 export default async function Home() {
   const activity = await getGitHubActivity();
+  // The sentence under the name is edited on /edit and lives in content/site.json.
+  const { sentence } = getSiteSettings();
   const rows = listPublicCaseStudies().map(({ slug, root: { props } }) => ({
     title: props.title,
     year: props.year,
@@ -25,7 +24,7 @@ export default async function Home() {
     <main>
       <HomePage
         activity={activity}
-        sentence={<p>{SENTENCE}</p>}
+        sentence={sentence ? <p>{sentence}</p> : null}
         index={<IndexList rows={rows} />}
       />
     </main>
