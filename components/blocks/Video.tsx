@@ -5,6 +5,7 @@ import type { BlockProps } from "../../lib/content/schema";
 import { Button } from "../Button";
 import { PauseGlyph, PlayGlyph } from "../icons";
 import { browserSignals, createLoop, type Loop, type LoopState } from "./loop-playback";
+import { Picture, sizesFor } from "./Picture";
 
 /** The poster's own size sets the shape, so aspect waits for the site lane; vimeoUrl is for the editor. */
 type Props = Omit<BlockProps<"Video">, "id" | "vimeoUrl" | "aspect">;
@@ -47,9 +48,8 @@ function Frame({ videoId, hash, mode, poster, caption, frameRef, onLoad }: Frame
 }
 
 /** The poster stays mounted in every state: its own size sets the box, and the player sits over it. */
-function Poster({ poster }: Pick<Props, "poster">) {
-  // eslint-disable-next-line @next/next/no-img-element -- next/image adds a style attribute, and this page is bare HTML
-  return <img src={poster.src} alt="" width={poster.width} height={poster.height} loading="lazy" decoding="async" />;
+function Poster({ poster, placement }: Pick<Props, "poster" | "placement">) {
+  return <Picture src={poster.src} alt="" width={poster.width} height={poster.height} sizes={sizesFor(placement?.span ?? 12)} />;
 }
 
 /** On the facade the button's hit area is the whole box, which the class tells the stylesheet. */
@@ -72,7 +72,7 @@ function PlayerVideo(props: Props) {
 
   return (
     <Figure caption={props.caption} placement={props.placement} facade={!playing}>
-      <Poster poster={props.poster} />
+      <Poster poster={props.poster} placement={props.placement} />
       {playing ? (
         <Frame {...props} frameRef={frame} />
       ) : (
@@ -93,7 +93,7 @@ export function LoopFigure(
   const { reduced, started, state, onToggle, figureRef, frameRef = null } = props;
   return (
     <Figure caption={props.caption} placement={props.placement} figureRef={figureRef}>
-      <Poster poster={props.poster} />
+      <Poster poster={props.poster} placement={props.placement} />
       {started && !reduced ? <Frame {...props} frameRef={frameRef} /> : null}
       {reduced ? null : (
         // The label says what a press does. No aria-pressed on top: a changing name and a pressed state contradict.

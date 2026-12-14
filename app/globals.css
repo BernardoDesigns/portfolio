@@ -391,7 +391,8 @@ html {
     case-fade var(--duration-case-fade) var(--ease-case-fade) var(--case-wait) both;
 }
 
-:root:active-view-transition-type(case-open) .case-header > :not(h1) {
+:root:active-view-transition-type(case-open) .case-header > :not(h1),
+:root:active-view-transition-type(case-open) .case-header > picture > img {
   animation: case-fade var(--duration-case-rest) var(--ease-case-rest) calc(var(--case-wait) + var(--case-rest-lag)) both;
 }
 
@@ -412,7 +413,8 @@ html {
   ::view-transition-old(.case-drain),
   ::view-transition-new(.case-pour),
   :root:active-view-transition-type(case-open) .case-header > h1,
-  :root:active-view-transition-type(case-open) .case-header > :not(h1) {
+  :root:active-view-transition-type(case-open) .case-header > :not(h1),
+  :root:active-view-transition-type(case-open) .case-header > picture > img {
     animation: none;
   }
 }
@@ -952,7 +954,7 @@ html {
    editor markup has a .rich-text inside ours, and a class alone would step that one in a second time. */
 @media (min-width: 700px) {
   :is(article, .editor-block) > :is(.rich-text, .section-heading, .block-image-inline),
-  .case-header > :not(img, dl) {
+  .case-header > :not(img, picture, dl) {
     margin-inline: var(--col) calc(var(--col) * 3);
   }
 
@@ -1086,7 +1088,13 @@ html {
 
 /* The cover is the one image that leaves the seams: it runs to both window edges. The header sits centered in the window, so
    half its width less half the window is the room to each side. 100vw counts a scrollbar, so the page clips its overflow. */
-.case-header > img {
+/* An upload's picture adds no box (components/blocks/Picture.tsx): its img is laid out as the parent's own child. */
+picture {
+  display: contents;
+}
+
+.case-header > img,
+.case-header > picture > img {
   width: 100vw;
   max-width: none;
   height: auto;
@@ -1440,7 +1448,8 @@ body:has(.case-study) {
   width: 100%;
 }
 
-.ba-box > img + img {
+.ba-box > :is(img, picture) + img,
+.ba-box > :is(img, picture) + picture > img {
   position: absolute;
   inset: 0;
   height: 100%;
