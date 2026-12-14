@@ -173,8 +173,10 @@ describe("atelier.motion.json", () => {
     const ms = (name: string) => Number(css.match(new RegExp(`--${name}:\\s*(\\d+)ms;`))?.[1]);
     const ease = (name: string) => squash(css.match(new RegExp(`--${name}:\\s*([^;]+);`))?.[1] ?? "");
     // The header's group holds for the wait plus the slide.
-    expect(motion.durations).toEqual([ms("duration-pour"), ms("duration-case-slide"), ms("duration-case-fade"), ms("duration-case-rest"), ms("case-wait") + ms("duration-case-slide")]);
+    expect(motion.durations).toEqual([ms("duration-pour"), ms("duration-case-slide"), ms("duration-case-fade"), ms("duration-case-rest"), ms("case-wait") + ms("duration-case-slide"), ms("duration-spin")]);
     expect(motion.easings.map(squash)).toEqual([ease("ease-pour"), ease("ease-case"), "linear", "ease-out"]);
+    // The publishing ring turns at a steady rate: one of the curves already listed.
+    expect(motion.easings.map(squash)).toContain(ease("ease-spin"));
   });
 });
 

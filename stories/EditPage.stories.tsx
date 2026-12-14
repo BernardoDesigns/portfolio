@@ -309,7 +309,7 @@ const firstImage = (canvasElement: HTMLElement) => canvasElement.querySelector<H
 export const WholePage: Story = {
   play: async ({ canvas, canvasElement }) => {
     await loadAllImages(canvasElement);
-    await expect(canvas.getByRole("button", { name: "Saved · draft" })).toBeVisible();
+    await expect(canvasElement.querySelector(".editor-chip-words")).toHaveTextContent("Saved · draft");
     await expect(canvasElement.querySelector(".editor-frame")).toBeNull();
     await expect(canvasElement.querySelectorAll(".editor-chip")).toHaveLength(1);
     await expect(canvasElement.querySelector(".editor-pointer")).toBeNull();
@@ -334,7 +334,7 @@ export const FirstPictureWider: Story = {
     canvasElement.querySelectorAll<HTMLElement>(".editor-pick")[3].focus();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(canvas.queryByRole("group", { name: "Image tools" })).toBeNull());
-    if (WIDE()) await expect(canvas.getByRole("button", { name: "Unpublished changes" })).toBeVisible();
+    if (WIDE()) await expect(canvasElement.querySelector(".editor-chip-words")).toHaveTextContent("Unpublished changes");
   },
 };
 
@@ -357,9 +357,9 @@ const firstImageName = imageNames[0];
 export const KeyboardOnly: Story = {
   play: async ({ canvas, canvasElement, userEvent }: PlayContext) => {
     await loadAllImages(canvasElement);
-    // Tab follows the page: from the chip, the last of the chrome, the header's frame, the "+" under it, the next block's frame,
+    // Tab follows the page: from Publish, the last of the chrome, the header's frame, the "+" under it, the next block's frame,
     // its "+", then a block's frame ahead of the link inside it.
-    canvasElement.querySelector<HTMLElement>(".editor-chip .editor-btn")!.focus();
+    canvasElement.querySelector<HTMLElement>(".editor-chip-wrap .editor-fill")!.focus();
     const stops: string[] = [];
     for (let step = 0; step < 6; step++) {
       await userEvent.tab();
@@ -380,7 +380,7 @@ export const KeyboardOnly: Story = {
     await userEvent.keyboard("{Enter}");
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(canvas.queryByRole("group", { name: "Image tools" })).toBeNull());
-    await expect(canvas.getByRole("button", { name: "Unpublished changes" })).toBeVisible();
+    await expect(canvasElement.querySelector(".editor-chip-words")).toHaveTextContent("Unpublished changes");
   },
 };
 
@@ -493,7 +493,7 @@ export const BlockSelected: Story = {
   play: async ({ canvas, canvasElement }) => {
     await loadAllImages(canvasElement);
     await expect(canvas.getByRole("group", { name: "Image tools" })).toBeVisible();
-    await expect(canvasElement.querySelectorAll(".editor-bar")).toHaveLength(1);
+    await expect(canvasElement.querySelectorAll(".editor-pointer .editor-bar")).toHaveLength(1);
     await expect(canvasElement.querySelectorAll(".editor-pointer")).toHaveLength(1);
     await expect(canvasElement.querySelectorAll(".editor-chip")).toHaveLength(1);
     await expect(canvasElement.querySelectorAll(".editor-frame")).toHaveLength(1);
@@ -615,7 +615,7 @@ export const OneLayer: Story = {
 
 // Adding a block: "+" on a seam, a pick, and the new block is selected with the status changed.
 export const AddABlock: Story = {
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getAllByRole("button", { name: "Add block" })[0]);
     await userEvent.type(canvas.getByRole("combobox"), "divider");
     await userEvent.keyboard("{Enter}");
@@ -624,7 +624,7 @@ export const AddABlock: Story = {
     canvas.getByRole("button", { name: "Duplicate" }).focus();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(canvas.queryByRole("group", { name: "Block tools" })).toBeNull());
-    await expect(canvas.getByRole("button", { name: "Unpublished changes" })).toBeVisible();
+    await expect(canvasElement.querySelector(".editor-chip-words")).toHaveTextContent("Unpublished changes");
   },
 };
 
