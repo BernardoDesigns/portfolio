@@ -157,7 +157,9 @@ export function checkCommit({ slug, doc, media }: Commit): string {
 export interface MediaStore {
   put(slug: string, name: string, bytes: Buffer): Promise<void>;
   get(slug: string, name: string): Promise<Buffer | null>;
-  /** Deletes every file under media/<slug>/. */
+  /** An original the browser sent straight to the store (originals/<slug>/…, see lib/media/limits), or null. */
+  original(pathname: string): Promise<Buffer | null>;
+  /** Deletes every file under media/<slug>/, and the study's originals. */
   clear(slug: string): Promise<void>;
 }
 

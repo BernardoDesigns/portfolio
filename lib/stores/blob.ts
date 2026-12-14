@@ -50,13 +50,23 @@ export function blobMediaStore(): MediaStore {
       if (!found || found.statusCode !== 200) return null;
       return Buffer.from(await new Response(found.stream).arrayBuffer());
     },
+    async original(pathname) {
+      const found = await get(pathname, { access: "private", useCache: false }).catch((error: unknown) => {
+        if (error instanceof BlobNotFoundError) return null;
+        throw error;
+      });
+      if (!found || found.statusCode !== 200) return null;
+      return Buffer.from(await new Response(found.stream).arrayBuffer());
+    },
     async clear(slug) {
-      let cursor: string | undefined;
-      do {
-        const page = await list({ prefix: `media/${checkSlug(slug)}/`, cursor });
-        if (page.blobs.length) await del(page.blobs.map((blob) => blob.pathname));
-        cursor = page.hasMore ? page.cursor : undefined;
-      } while (cursor);
+      for (const prefix of [`media/${checkSlug(slug)}/`, `originals/${slug}/`]) {
+        let cursor: string | undefined;
+        do {
+          const page = await list({ prefix, cursor });
+          if (page.blobs.length) await del(page.blobs.map((blob) => blob.pathname));
+          cursor = page.hasMore ? page.cursor : undefined;
+        } while (cursor);
+      }
     },
   };
 }

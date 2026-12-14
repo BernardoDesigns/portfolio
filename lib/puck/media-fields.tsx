@@ -3,7 +3,8 @@
 import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import { FileField } from "../../components/editor/FileField";
 import type { BlockProps } from "../content/schema";
-import { MAX_UPLOAD_BYTES, tooBigMessage } from "../media/limits";
+import { uploadPresigned } from "@vercel/blob/client";
+import { MAX_ORIGINAL_BYTES, MAX_UPLOAD_BYTES, ORIGINAL_TYPES, tooBigMessage } from "../media/limits";
 import type { editorConfig } from "./config";
 
 /**
@@ -17,18 +18,48 @@ const EMPTY: ImageRef = { src: "", alt: "", width: 1, height: 1 };
 export const MediaSlug = createContext("");
 const SIGNED_OUT = "You've been signed out. Sign in again in another tab, then try again here.";
 
+/** How this deployment takes uploads: "blob" on Vercel (straight to the private store), "direct" locally. Asked once. */
+let mode: Promise<"blob" | "direct"> | undefined;
+function uploadMode() {
+  mode ??= fetch("/api/edit/media/upload")
+    .then(async (response) => {
+      if (!response.ok) throw new Error(`mode ${response.status}`);
+      return (await response.json()).mode === "blob" ? ("blob" as const) : ("direct" as const);
+    })
+    .catch((error: unknown) => {
+      // Signed out or offline: ask again next time rather than guess.
+      mode = undefined;
+      throw error;
+    });
+  return mode;
+}
+
 async function upload(slug: string, file: File): Promise<{ src: string; width: number; height: number } | string> {
-  if (file.size > MAX_UPLOAD_BYTES) return tooBigMessage(file.size);
-  const body = new FormData();
-  body.set("slug", slug);
-  body.set("file", file);
-  const response = await fetch("/api/edit/media", { method: "POST", body }).catch(() => null);
+  const how = await uploadMode().catch(() => null);
+  if (!how) return "The upload didn't go through. Check you're signed in, then try again.";
+  let response: Response | null;
+  if (how === "blob") {
+    if (file.size > MAX_ORIGINAL_BYTES) return tooBigMessage(file.size, MAX_ORIGINAL_BYTES);
+    const ext = ORIGINAL_TYPES[file.type];
+    if (!ext) return "That isn't an image this site takes. Use a JPEG, PNG, WebP or AVIF.";
+    // The original goes straight to the private store, past the 4.5 MB cap on a function's request body.
+    const original = `originals/${slug}/${crypto.randomUUID()}.${ext}`;
+    const sent = await uploadPresigned(original, file, { access: "private", handleUploadUrl: "/api/edit/media/upload", clientPayload: slug, contentType: file.type })
+      .then(() => true)
+      .catch(() => false);
+    if (!sent) return "The upload didn't go through. Check your connection, then try again.";
+    response = await fetch("/api/edit/media", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug, original }) }).catch(() => null);
+  } else {
+    if (file.size > MAX_UPLOAD_BYTES) return tooBigMessage(file.size);
+    const body = new FormData();
+    body.set("slug", slug);
+    body.set("file", file);
+    response = await fetch("/api/edit/media", { method: "POST", body }).catch(() => null);
+  }
   const answer = await response?.json().catch(() => null);
   if (response?.ok && answer?.src) return answer;
   if (response?.status === 401) return SIGNED_OUT;
   if (answer?.error) return answer.error;
-  // Vercel refuses a request body over 4.5 MB before the route runs, with its own non-JSON answer.
-  if (response?.status === 413) return "That file is too big for the server to take. Try a smaller export.";
   return "The upload didn't go through. Check you're signed in, then try again.";
 }
 

@@ -24,7 +24,7 @@ const isAnimatedPng = (bytes: Buffer) => {
   return actl !== -1 && actl < bytes.indexOf("IDAT");
 };
 
-export const tooBig =(bytes: number) => new MediaError(tooBigMessage(bytes), 413);
+export const tooBig = (bytes: number, cap = MAX_UPLOAD_BYTES) => new MediaError(tooBigMessage(bytes, cap), 413);
 
 /**
  * Checks the file is a JPEG, PNG, WebP or AVIF by its own bytes (not its name or the browser's word), then re-encodes:
@@ -32,8 +32,8 @@ export const tooBig =(bytes: number) => new MediaError(tooBigMessage(bytes), 413
  * under 1 MB losslessly. Animated images and ones over 100 megapixels are refused. The name is a hash of the output,
  * so the same image uploaded twice is stored once.
  */
-export async function processImage(input: Buffer): Promise<Processed> {
-  if (input.length > MAX_UPLOAD_BYTES) throw tooBig(input.length);
+export async function processImage(input: Buffer, cap = MAX_UPLOAD_BYTES): Promise<Processed> {
+  if (input.length > cap) throw tooBig(input.length, cap);
   const meta = await sharp(input).metadata().catch(() => null);
   const format = meta?.format === "heif" && meta.compression === "av1" ? "avif" : meta?.format;
   if (!meta || !format || !["jpeg", "png", "webp", "avif"].includes(format)) {

@@ -103,6 +103,9 @@ export function fsMediaStore(dir: string): MediaStore {
       await fs.rename(tmp, file);
     },
     get: (slug, name) => readIfThere(path.join(dir, mediaKey(slug, name))),
+    // Locally the browser posts the file itself, so nothing lands here but what a test puts in <dir>/_originals/. The
+    // underscore keeps it apart from every slug's folder. The route checks the path's shape before it gets here.
+    original: (pathname) => readIfThere(path.join(dir, "_originals", pathname.replace(/^originals\//, ""))),
     clear: (slug) => fs.rm(path.join(dir, checkSlug(slug)), { recursive: true, force: true }),
   };
 }
