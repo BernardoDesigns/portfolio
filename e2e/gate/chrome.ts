@@ -23,4 +23,13 @@ export async function fold(page: Page) {
     if (await menu(page).count()) await page.evaluate(() => document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })));
     await expect(menu(page)).toHaveCount(0, { timeout: 500 });
   }).toPass({ timeout: 5000 });
+  await settle(page);
 }
+
+/**
+ * Two frames on the host page. Closing a layer hands focus back a frame later (lib/puck/chrome.tsx), and only a key or a
+ * press cancels that. A test's focus() is neither, so without this the late return can take the focus it just set and
+ * its Enter lands on the bar.
+ */
+export const settle = (page: Page) =>
+  page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
