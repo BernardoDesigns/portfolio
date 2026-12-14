@@ -87,7 +87,7 @@ describe("a rendered case study", () => {
       { value: "$650M", label: "Acquisition" },
     ];
     const html = header(renderToStaticMarkup(renderCaseStudy(study)).replace(/ class="[^"]*"/g, ""));
-    expect(html).toContain("<dl><div><dt>More efficient research</dt><dd>3.18x</dd></div><div><dt>Acquisition</dt><dd>$650M</dd></div></dl>");
+    expect(html).toContain("<dl><div><dt>More efficient research</dt><dd>3.18<span>x</span></dd></div><div><dt>Acquisition</dt><dd>$650<span>M</span></dd></div></dl>");
     expect(html.indexOf("<img")).toBeLessThan(html.indexOf("<dl"));
   });
 
