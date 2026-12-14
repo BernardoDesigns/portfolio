@@ -10,6 +10,9 @@ import {
   PublishConflictError,
   slugsIn,
   withOrder,
+  cleanSentence,
+  sentenceIn,
+  withSentence,
   type PublishedStore,
 } from "./types";
 
@@ -68,6 +71,15 @@ export function githubPublishedStore(config: GitHubConfig, fetcher: typeof fetch
 
   return {
     order: async () => orderIn(textOf(await contents<FileEntry>(SITE))),
+    sentence: async () => sentenceIn(textOf(await contents<FileEntry>(SITE))),
+    async setSentence(sentence) {
+      const clean = cleanSentence(sentence);
+      // Read at the head the commit lands on, so an order or reel edit pushed meanwhile is kept.
+      const commit = await land("home: sentence", async (gh, head) => [
+        { path: SITE, mode: "100644", type: "blob", content: withSentence(textOf(await gh<FileEntry>(`contents/${SITE}?ref=${head}`)), clean) },
+      ]);
+      return { commit };
+    },
     async setOrder(slugs) {
       // Read at the head the commit lands on, so a reel edit pushed meanwhile is kept.
       const commit = await land("reorder: case studies", async (gh, head) => [

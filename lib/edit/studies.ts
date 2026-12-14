@@ -28,6 +28,20 @@ export async function reorderStudies(slugs: string[]): Promise<OrderResult> {
   }
 }
 
+/**
+ * Sets the home page's sentence, on the site straight away: one commit to content/site.json. One line of plain words,
+ * 240 characters at most; empty is allowed and leaves the line out.
+ */
+export async function saveSentence(sentence: string): Promise<OrderResult> {
+  await requireEditor();
+  if (typeof sentence !== "string") return { ok: false, error: "That isn't a sentence." };
+  try {
+    return { ok: true, ...(await getStores().published.setSentence(sentence)) };
+  } catch (error) {
+    return { ok: false, error: `Couldn't save the sentence: ${words(error)}` };
+  }
+}
+
 const NOT_A_STUDY = { ok: false as const, error: "That isn't a case study." };
 const words = (error: unknown) => (error instanceof Error ? error.message : String(error));
 /** A stored file that can't be parsed, as opposed to storage that didn't answer. */

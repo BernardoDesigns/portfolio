@@ -37,6 +37,12 @@ export async function listForEditing(stores?: Stores): Promise<Listed[]> {
   );
 }
 
+/** The home sentence as it is in storage now (the site's build may lag a save). Empty when none is kept or it can't be read. */
+export async function sentenceForEditing(stores?: Stores): Promise<string> {
+  await signedIn();
+  return (stores ?? getStores()).published.sentence().catch(() => "");
+}
+
 /**
  * etag: the draft's, for the first save's ifMatch; null when there's no draft, so that save is ifAbsent. baseSha: the
  * published sha the draft began from, or the published page's own when opened from it; null when never published.

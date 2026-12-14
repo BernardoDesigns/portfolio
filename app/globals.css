@@ -480,6 +480,27 @@ html {
   font: inherit;
 }
 
+/* In edit mode the sentence is typed in place, as the case study hero's words are. It sits above the mast, whose capitals
+   reach below their line box, so a click on it always lands in it; empty, it keeps one line and a faint stand-in. */
+.home[data-editing] .home-sentence {
+  position: relative;
+  z-index: 1;
+}
+
+.home[data-editing] .home-sentence > [contenteditable] {
+  min-height: 1lh;
+}
+
+.home[data-editing] .home-sentence > [contenteditable]:empty::before {
+  content: "One line about what you do";
+  opacity: 0.4;
+}
+
+.home[data-editing] .home-sentence > [contenteditable]:is(:hover, :focus) {
+  outline: var(--rule-divider) dashed var(--fg);
+  outline-offset: 4px;
+}
+
 .home-rule {
   height: var(--rule-outline);
   margin: clamp(14px, 1.8vw, 28px) 0 0;

@@ -275,6 +275,23 @@ describe("GitHub order list", () => {
     await expect(store.setOrder(["a", "../etc"])).rejects.toThrow("not a valid slug");
     expect(repo.head).toBe(before);
   });
+
+  it("writes the home sentence as one commit, made one plain line, and leaves the rest of site.json as it was", async () => {
+    const { repo, store } = made({ ...published(), [SITE]: site({ order: ["b", "a"] }) });
+    expect(await store.sentence()).toBe("");
+    const { commit } = await store.setSentence("  I make  hard things\nfeel calm. ");
+    expect(commit).toBe(repo.head);
+    expect(repo.message()).toBe("home: sentence");
+    expect(JSON.parse(repo.file(SITE)!.toString())).toEqual({ ...JSON.parse(site({ order: ["b", "a"] }).toString()), sentence: "I make hard things feel calm." });
+    expect(await store.sentence()).toBe("I make hard things feel calm.");
+  });
+
+  it("refuses a sentence over 240 characters, and commits nothing", async () => {
+    const { repo, store } = made({ ...published(), [SITE]: site() });
+    const before = repo.head;
+    await expect(store.setSentence("a".repeat(241))).rejects.toThrow("240 at most");
+    expect(repo.head).toBe(before);
+  });
 });
 
 describe("GitHub build status", () => {
@@ -360,6 +377,9 @@ describe("fs order list (dev and e2e)", () => {
     await store.setOrder(["a", "b"]);
     expect(JSON.parse(fs.readFileSync(path.join(root, "site.json"), "utf8"))).toEqual({ schemaVersion: 1, reel: [{ src: "/a.webm", poster: "/a.png", alt: "A" }], order: ["a", "b"] });
     await expect(store.setOrder(["Not A Slug"])).rejects.toThrow("not a valid slug");
+    await store.setSentence("Calm, shipped.");
+    expect(await store.sentence()).toBe("Calm, shipped.");
+    expect(await store.order()).toEqual(["a", "b"]);
   });
 });
 

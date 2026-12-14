@@ -55,6 +55,10 @@ export interface PublishedStore {
   order(): Promise<string[]>;
   /** Writes that list as one commit, the rest of site.json untouched. The last write wins: there is one editor. */
   setOrder(slugs: string[]): Promise<{ commit: string }>;
+  /** The home page's sentence, kept in content/site.json. Empty when none is kept. */
+  sentence(): Promise<string>;
+  /** Writes the sentence as one commit, the rest of site.json untouched. The last write wins: there is one editor. */
+  setSentence(sentence: string): Promise<{ commit: string }>;
 }
 
 /** The order list in site.json's text: slugs only, each once. A missing file, or one with no list, has none. */
@@ -67,6 +71,28 @@ export function orderIn(text: string | null): string[] {
 export function withOrder(text: string | null, slugs: string[]): string {
   const site: Record<string, unknown> = text === null ? { schemaVersion: 1, reel: [] } : JSON.parse(text);
   return `${JSON.stringify({ ...site, order: [...new Set(slugs.map(checkSlug))] }, null, 2)}\n`;
+}
+
+/** The longest home sentence kept: two lines at most, so it reads at a glance. */
+export const SENTENCE_MAX = 240;
+
+/** The sentence in site.json's text. A missing file, or one with none, has an empty one. */
+export function sentenceIn(text: string | null): string {
+  const sentence = text === null ? undefined : (JSON.parse(text) as { sentence?: unknown }).sentence;
+  return typeof sentence === "string" ? sentence : "";
+}
+
+/** One line of plain words: no line breaks, runs of space made one, trimmed, and no longer than SENTENCE_MAX. */
+export function cleanSentence(sentence: string): string {
+  const clean = sentence.replace(/\s+/g, " ").trim();
+  if (clean.length > SENTENCE_MAX) throw new Error(`The sentence is ${clean.length} characters; ${SENTENCE_MAX} at most.`);
+  return clean;
+}
+
+/** site.json's text with the sentence set and everything else as it was. No file yet: the smallest valid one. */
+export function withSentence(text: string | null, sentence: string): string {
+  const site: Record<string, unknown> = text === null ? { schemaVersion: 1, reel: [] } : JSON.parse(text);
+  return `${JSON.stringify({ ...site, sentence: cleanSentence(sentence) }, null, 2)}\n`;
 }
 
 export type BuildState = "building" | "live" | "failed";

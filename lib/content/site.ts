@@ -25,6 +25,8 @@ const siteSettings = (publicSlugs: readonly string[]) =>
     reel: z.array(clip(publicSlugs)),
     /** The order the index lists case studies in, by slug. A study not named comes after, by its own order. */
     order: z.array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, { error: "must be a slug" })).optional(),
+    /** The home page's sentence under the name: one line of plain words. Optional: may be missing or empty. */
+    sentence: z.string().max(240, { error: "must be 240 characters at most" }).optional(),
   });
 
 /** Site-wide settings, published in content/site.json. */

@@ -19,5 +19,6 @@
     "sample-clinic-scheduling",
     "sample-clinic-scheduling-copy",
     "sample-field-notes"
-  ]
+  ],
+  "sentence": "One line about what I do and who I do it for. Two lines at most, so it reads at a glance."
 }
