@@ -23,7 +23,7 @@
   "lines": [
     "find problems",
     "build solutions",
-    "test them",
+    "validate them",
     "Ship products"
   ]
 }
