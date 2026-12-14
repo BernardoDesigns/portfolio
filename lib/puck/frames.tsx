@@ -10,6 +10,7 @@ import { DropStrip } from "../../components/editor/DropStrip";
 import { RESIZABLE, type Placement } from "../content/layout";
 import type { BlockType } from "../content/schema";
 import { archivoItalic } from "../../app/fonts/italic";
+import { FitHeadline } from "../../components/FitHeadline";
 import { EDITOR_MAIN, studyArticle, type editorConfig } from "./config";
 import { NEW_BLOCKS } from "./new-blocks";
 import { dropPlace, type Drop, type Resting } from "./reorder";
@@ -374,7 +375,13 @@ export function withFrames(config: EditorConfig): EditorConfig {
   const root = {
     ...config.root,
     render: (props: Parameters<RootRender>[0]) => (
-      <main className={`${EDITOR_MAIN} ${archivoItalic.variable}`}>{studyArticle(props, (header) => <HeaderFrame>{header}</HeaderFrame>)}</main>
+      <main className={`${EDITOR_MAIN} ${archivoItalic.variable}`}>
+        {studyArticle(
+          props,
+          (header) => <HeaderFrame>{header}</HeaderFrame>,
+          (title) => <FitHeadline>{title}</FitHeadline>,
+        )}
+      </main>
     ),
   };
   return { ...config, root, components: components as unknown as EditorConfig["components"] };

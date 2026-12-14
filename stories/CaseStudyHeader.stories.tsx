@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect } from "storybook/test";
+import { expect, userEvent, waitFor } from "storybook/test";
 import { CaseStudyHeader } from "@/components/blocks/CaseStudyHeader";
+import { FitHeadline } from "@/components/FitHeadline";
 import { renderRichText } from "@/lib/puck/rich-text";
-import { emptyDoc, headerMetrics, multiSummary, sampleHeader, stress } from "./fixtures";
+import { emptyDoc, fitTitles, headerMetrics, multiSummary, sampleHeader, stress } from "./fixtures";
 import { caseStudyFrame } from "./frame";
-import { loadAllImages } from "./measure";
+import { expectWordsWhole, headlineSizes, loadAllImages } from "./measure";
 
 const { title, client, role, year, summary, cover } = sampleHeader;
 
@@ -91,6 +92,53 @@ export const MultiParagraphSummary: Story = {
     for (let i = 1; i < nodes.length; i++) {
       expect(Math.round(nodes[i].getBoundingClientRect().top - nodes[i - 1].getBoundingClientRect().bottom)).toBe(20);
     }
+  },
+};
+
+// Headline fit: the short titles keep --type-headline, the title that broke today and a 20-letter word step down to fit.
+export const Fit: Story = {
+  render: (args) => (
+    <>
+      {Object.values(fitTitles).map((text) => (
+        <CaseStudyHeader key={text} {...args} title={text} metrics={[]} />
+      ))}
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    const [short, clinic, long, word] = [...canvasElement.querySelectorAll<HTMLElement>(".case-header h1")];
+    for (const h1 of [short, clinic]) {
+      const { size, full } = headlineSizes(h1);
+      expect(size).toBe(full);
+    }
+    const { size: wordSize, full } = headlineSizes(word);
+    expect(wordSize).toBeLessThan(full);
+    for (const h1 of [short, clinic, long, word]) expectWordsWhole(h1);
+    // The title that broke: RESEARCHERS sets at --type-headline when it fits, else within 2px of the size that exactly fills the h1.
+    const { size } = headlineSizes(long);
+    const widest = expectWordsWhole(long);
+    if (size < full) expect(size * (long.clientWidth / widest - 1)).toBeLessThanOrEqual(2);
+    else expect(widest).toBeLessThanOrEqual(long.clientWidth);
+  },
+};
+
+// Editing: the canvas hands the header an inline field, so the fit follows what is typed.
+export const FitWhileTyping: Story = {
+  args: {
+    title: (<span contentEditable suppressContentEditableWarning>Atlas</span>) as unknown as string,
+    headline: (title) => <FitHeadline>{title}</FitHeadline>,
+    metrics: [],
+  },
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    const h1 = canvasElement.querySelector<HTMLElement>(".case-header h1")!;
+    const field = h1.querySelector<HTMLElement>("[contenteditable]")!;
+    expect(headlineSizes(h1).size).toBe(headlineSizes(h1).full);
+    await userEvent.click(field);
+    await userEvent.keyboard("{End} " + fitTitles.word);
+    await waitFor(() => expect(h1.style.getPropertyValue("--headline-fit")).not.toBe(""));
+    expect(headlineSizes(h1).size).toBeLessThan(headlineSizes(h1).full);
+    expectWordsWhole(h1);
   },
 };
 

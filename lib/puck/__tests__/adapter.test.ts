@@ -64,14 +64,14 @@ describe("a rendered case study", () => {
     const { title, client, role, year, summary } = getPublicCaseStudy("sample-clinic-scheduling")!.root.props;
 
     expect(html.match(/<h1[ >]/g)).toHaveLength(1);
-    expect(html).toContain(`<h1>${title}</h1>`);
+    expect(html).toMatch(new RegExp(`<h1 style="--headline-fit:[\\d.]+">${title}</h1>`));
     // The eyebrow: client, role and year, in that order.
     expect(html).toContain(`<span>${client}</span> <span aria-hidden="true">·</span> <span>${role}</span> <span aria-hidden="true">·</span> <span>${year}</span>`);
     expect(html).toContain(JSON.stringify(summary).match(/"text":"([^"]+)"/)![1]);
     expect(html).toContain('<img src="/samples/clinic-cover.png" alt="Soft blue gradient standing in for a cover image"');
     expect(html).toContain('<div id="problem"><p>The problem</p><h2>Front desks were booking by memory</h2></div>');
 
-    const order = ["<h1>", "The problem", "Sample copy.", "<h3>What we heard</h3>", "Placeholder pull quote"].map((s) => html.indexOf(s));
+    const order = ["<h1", "The problem", "Sample copy.", "<h3>What we heard</h3>", "Placeholder pull quote"].map((s) => html.indexOf(s));
     expect(order).not.toContain(-1);
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
@@ -132,7 +132,9 @@ describe("a rendered case study", () => {
     expect(imgs[1]).toContain('src="/samples/clinic-detail.png" alt="Warm beige gradient standing in for a booking screen" width="1600" height="900"');
   });
 
-  it.each(["sample-clinic-scheduling", "sample-field-notes"])("puts no inline style attribute on %s", (slug) => {
-    expect(page(slug)).not.toMatch(/\sstyle=/);
+  // One allowed: the headline's measured fit (--headline-fit), set on the server so the public page needs no script.
+  it.each(["sample-clinic-scheduling", "sample-field-notes"])("puts no inline style attribute on %s but the headline's fit", (slug) => {
+    const html = page(slug).replace(/<h1 style="--headline-fit:[\d.]+">/, "<h1>");
+    expect(html).not.toMatch(/\sstyle=/);
   });
 });
