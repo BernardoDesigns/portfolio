@@ -179,6 +179,8 @@ test("the whole loop: type inline → saved → reload keeps it → publish → 
   await expect(status(page)).toHaveText("Live", { timeout: 25_000 });
   await expect(layer(page)).toContainText("Published. Live.");
   await expect(layer(page).getByRole("link", { name: "Open the live page" })).toHaveAttribute("href", `/work/${LOOP}`);
+  // Published shows for a beat, then the bar folds to its dot; a press on the dot brings it back.
+  await expect(chip(page)).not.toHaveAttribute("data-open", { timeout: 5_000 });
   await pageTools(page);
   await expect(publishButton(page)).toHaveAttribute("aria-disabled", "true");
 
