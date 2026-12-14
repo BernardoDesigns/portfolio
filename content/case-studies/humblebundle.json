@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "slug": "humblebundle",
-  "updatedAt": "2026-12-14T14:53:11.715Z",
+  "updatedAt": "2026-12-14T20:24:04.095Z",
   "root": {
     "props": {
       "title": "Systems Approach, Four Wins",
@@ -73,7 +73,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Humble Bundle had a unique business model."
+                  "text": "Humble Bundle had a unique model."
                 }
               ]
             },
