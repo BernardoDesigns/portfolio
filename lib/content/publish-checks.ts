@@ -1,10 +1,38 @@
+import { mediaFamily } from "../media/names";
 import { lookupVimeo } from "../media/vimeo";
 import { ContentError, parseCaseStudy, type CaseStudy, type DraftDoc } from "./schema";
 
-/** Media names the doc references under /media/<slug>/: the files publish copies to public/media/<slug>/. */
-export function mediaIn(slug: string, doc: CaseStudy): string[] {
+/** The base names the doc references under /media/<slug>/ (its own uploads), sorted. */
+function basesIn(slug: string, doc: CaseStudy): string[] {
   const src = new RegExp(`"/media/${slug}/([0-9a-f]{24}\\.(?:webp|png))"`, "g");
   return [...new Set([...JSON.stringify(doc).matchAll(src)].map((match) => match[1]))].sort();
+}
+
+/** Each base's width, from the { src, width } it sits in. A base found only elsewhere has none. */
+function widthsIn(doc: CaseStudy): Map<string, number> {
+  const widths = new Map<string, number>();
+  const walk = (value: unknown): void => {
+    if (Array.isArray(value)) return value.forEach(walk);
+    if (!value || typeof value !== "object") return;
+    const { src, width } = value as { src?: unknown; width?: unknown };
+    if (typeof src === "string" && typeof width === "number") {
+      const name = src.slice(src.lastIndexOf("/") + 1);
+      widths.set(name, Math.max(widths.get(name) ?? 0, width));
+    }
+    Object.values(value).forEach(walk);
+  };
+  walk(doc);
+  return widths;
+}
+
+/**
+ * Media names the doc needs under /media/<slug>/: the files publish copies to public/media/<slug>/. That's each upload
+ * the doc names, with its AVIF and smaller copies (lib/media/names).
+ */
+export function mediaIn(slug: string, doc: CaseStudy): string[] {
+  const widths = widthsIn(doc);
+  // Each base before its copies, so a missing upload is named by the file the editor knows.
+  return [...new Set(basesIn(slug, doc).flatMap((name) => mediaFamily(name, widths.get(name) ?? 0)))];
 }
 
 export type PublishCheck = { ok: true; doc: CaseStudy } | { ok: false; problems: string[] };
@@ -31,7 +59,7 @@ export async function checkForPublish(draft: DraftDoc): Promise<PublishCheck> {
   const answers = await Promise.all(videos.map(({ link }) => lookupVimeo(link)));
   const problems = answers.flatMap((answer, i) => (answer.ok ? [] : [`${videos[i].where}: vimeoUrl: ${answer.error}`]));
   // Only this study's own uploads get copied, so any other /media/ path would go live pointing at nothing public.
-  const ours = new Set(mediaIn(doc.slug, doc).map((name) => `/media/${doc.slug}/${name}`));
+  const ours = new Set(basesIn(doc.slug, doc).map((name) => `/media/${doc.slug}/${name}`));
   const parts = [["root", doc.root] as const, ...lists.flatMap(([at, list]) => list.map((b, i) => [`${at}[${i}] ${b.type} ${b.props.id}`, b] as const))];
   for (const [where, part] of parts) {
     for (const [, src] of JSON.stringify(part).matchAll(/"(\/media\/[^"]*)"/g)) {

@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import sharp from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getPublicCaseStudy } from "../../content/repo";
 import { toEditorData } from "../../puck/editor-data";
@@ -113,7 +114,8 @@ describe("publishDraft (GitHub faked by the fs store)", () => {
   });
 
   it("commits the checked doc and the images it references, deletes the draft, and returns the new sha", async () => {
-    await getStores().media.put(slug, COVER, Buffer.from("cover bytes"));
+    const cover = await sharp({ create: { width: 1600, height: 900, channels: 3, background: "#d8d7d1" } }).webp().toBuffer();
+    await getStores().media.put(slug, COVER, cover);
     const saved = (await saveDraft(slug, titled("Published title", `/media/${slug}/${COVER}`), null, false, await baseSha())) as { etag: string };
     const result = await publishDraft(slug, saved.etag);
     expect(result).toEqual({ ok: true, sha: await baseSha(), commit: expect.stringMatching(/^[0-9a-f]{40}$/) });
@@ -121,7 +123,12 @@ describe("publishDraft (GitHub faked by the fs store)", () => {
     const file = await readPublished();
     expect(file.root.props.title).toBe("Published title");
     expect(file).not.toHaveProperty("baseSha");
-    expect(await fs.readFile(path.join(process.env.STORE_FS_PUBLIC_MEDIA_DIR!, slug, COVER), "utf8")).toBe("cover bytes");
+    const live = path.join(process.env.STORE_FS_PUBLIC_MEDIA_DIR!, slug);
+    expect(await fs.readFile(path.join(live, COVER))).toEqual(cover);
+    // Its copies go with it, made from the base where the draft has none (an upload from before copies were made).
+    const hash = "c".repeat(24);
+    expect((await fs.readdir(live)).sort()).toEqual([`${hash}-1024.avif`, `${hash}-1024.webp`, `${hash}-640.avif`, `${hash}-640.webp`, `${hash}.avif`, COVER].sort());
+    expect((await sharp(path.join(live, `${hash}-640.webp`)).metadata()).width).toBe(640);
     expect(await getStores().drafts.load(slug)).toBeNull();
   });
 

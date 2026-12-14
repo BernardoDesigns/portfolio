@@ -1,5 +1,8 @@
 import { createHash } from "node:crypto";
 import { ContentError, parseCaseStudy, type CaseStudy, type DraftDoc } from "../content/schema";
+import { isMediaName } from "../media/names";
+
+export { isMediaName, mediaType } from "../media/names";
 
 /** A draft as stored: the doc, and the etag a later save or delete can pass as ifMatch. */
 export interface Draft {
@@ -163,15 +166,10 @@ export interface MediaStore {
   clear(slug: string): Promise<void>;
 }
 
-/** A media file's name as lib/media makes it, and nothing else, so no name can walk out of its folder. */
-export const isMediaName = (name: string) => /^[0-9a-f]{24}\.(webp|png)$/.test(name);
-
 export function mediaKey(slug: string, name: string): string {
   if (!isMediaName(name)) throw new ContentError(`"${name}" is not a media file name`);
   return `${checkSlug(slug)}/${name}`;
 }
-
-export const mediaType = (name: string) => (name.endsWith(".png") ? "image/png" : "image/webp");
 
 /** An empty ifMatch is a caller bug (say, a missing If-Match header read as ""): never let it mean "no check". */
 export function checkIfMatch(ifMatch: string | undefined): string | undefined {

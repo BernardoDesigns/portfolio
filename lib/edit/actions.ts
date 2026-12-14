@@ -2,6 +2,7 @@
 
 import { requireEditor } from "../auth/gate";
 import { checkForPublish, mediaIn } from "../content/publish-checks";
+import { readMedia } from "../media/variants";
 import { ContentError } from "../content/schema";
 import { fromEditorData } from "../puck/editor-data";
 import {
@@ -76,7 +77,7 @@ export async function publishDraft(slug: string, etag: string | null, overwrite 
       doc: check.doc,
       expect: overwrite ? "any" : (draft.doc.baseSha ?? null),
       media: mediaIn(slug, check.doc),
-      readMedia: (name) => media.get(slug, name),
+      readMedia: (name) => readMedia(media, slug, name),
     });
     // Published either way, so a failed delete doesn't turn this into an error, but the tab says so. A draft another
     // tab saved meanwhile stays (ifMatch) and is that tab's to publish.

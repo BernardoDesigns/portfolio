@@ -39,7 +39,10 @@ describe("POST /api/edit/media", () => {
     const response = await upload(new Blob([await jpeg()], { type: "image/jpeg" }));
     const answer = await response.json();
     expect(answer).toEqual({ src: expect.stringMatching(/^\/media\/sample-field-notes\/[0-9a-f]{24}\.webp$/), width: 900, height: 600 });
-    expect(await stored()).toEqual([`sample-field-notes/${answer.src.split("/").pop()}`]);
+    // The base, its AVIF, and AVIF + WebP at each width under its 900.
+    const hash = answer.src.split("/").pop().slice(0, 24);
+    const names = [`${hash}.webp`, `${hash}.avif`, `${hash}-640.avif`, `${hash}-640.webp`];
+    expect((await stored()).sort()).toEqual(names.map((name) => `sample-field-notes/${name}`).sort());
   });
 
   it("stores the same image once when it's uploaded twice", async () => {
@@ -47,7 +50,7 @@ describe("POST /api/edit/media", () => {
     const first = await (await upload(new Blob([bytes]))).json();
     const second = await (await upload(new Blob([bytes]))).json();
     expect(second.src).toBe(first.src);
-    expect(await stored()).toHaveLength(1);
+    expect(await stored()).toHaveLength(4);
   });
 
   it("refuses a file that isn't a JPEG, PNG, WebP or AVIF, whatever its name or type claims", async () => {

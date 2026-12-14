@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import sharp from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getPublicCaseStudy } from "../../content/repo";
 import { slugify, uniqueSlug } from "../slugs";
@@ -16,6 +17,10 @@ const { getStores, serialize } = await import("../../stores");
 
 const SLUG = "test-notes";
 const IMAGE = `${"c".repeat(24)}.webp`;
+/** A real image, so its smaller copies can be made from it. */
+const pixels = (background: string) => sharp({ create: { width: 800, height: 400, channels: 3, background } }).webp().toBuffer();
+const DRAFT_IMAGE = await pixels("#d8d7d1");
+const PUBLISHED_IMAGE = await pixels("#111110");
 const study = () => {
   const doc = structuredClone({ ...getPublicCaseStudy("sample-field-notes")!, slug: SLUG });
   doc.root.props.cover = { ...doc.root.props.cover, src: `/media/${SLUG}/${IMAGE}` };
@@ -41,7 +46,7 @@ beforeEach(async () => {
 async function publishTestNotes() {
   await fs.writeFile(path.join(dirs.published, `${SLUG}.json`), serialize(study()));
   await fs.mkdir(path.join(dirs.publicMedia, SLUG), { recursive: true });
-  await fs.writeFile(path.join(dirs.publicMedia, SLUG, IMAGE), "published image");
+  await fs.writeFile(path.join(dirs.publicMedia, SLUG, IMAGE), PUBLISHED_IMAGE);
   return (await getStores().published.read(SLUG))!.sha;
 }
 
@@ -96,13 +101,15 @@ describe("duplicateStudy", () => {
   it("copies the draft to <slug>-copy as a hidden draft, with its images under the new slug", async () => {
     const { drafts, media } = getStores();
     await drafts.save(SLUG, { ...study(), baseSha: "a".repeat(40) });
-    await media.put(SLUG, IMAGE, Buffer.from("draft image"));
+    await media.put(SLUG, IMAGE, DRAFT_IMAGE);
     expect(await duplicateStudy(SLUG)).toEqual({ ok: true, to: `/edit/work/${SLUG}-copy` });
     const { doc } = (await drafts.load(`${SLUG}-copy`))!;
     expect(doc.root.props).toMatchObject({ title: `Copy of ${study().root.props.title}`, hidden: true });
     expect(doc.root.props.cover.src).toBe(`/media/${SLUG}-copy/${IMAGE}`);
     expect(doc.baseSha).toBeUndefined();
-    expect(String(await media.get(`${SLUG}-copy`, IMAGE))).toBe("draft image");
+    expect(await media.get(`${SLUG}-copy`, IMAGE)).toEqual(DRAFT_IMAGE);
+    // The copies come too (the sample cover is 1600 wide), made from the base where they weren't stored yet.
+    expect((await sharp((await media.get(`${SLUG}-copy`, `${"c".repeat(24)}-640.webp`))!).metadata()).width).toBe(640);
     // Again: the next number. Nothing is published.
     expect(await duplicateStudy(SLUG)).toEqual({ ok: true, to: `/edit/work/${SLUG}-copy-2` });
     expect(await getStores().published.list()).not.toContain(`${SLUG}-copy`);
@@ -111,7 +118,7 @@ describe("duplicateStudy", () => {
   it("copies the published page when there's no draft, its images from public/media", async () => {
     await publishTestNotes();
     expect(await duplicateStudy(SLUG)).toMatchObject({ ok: true });
-    expect(String(await getStores().media.get(`${SLUG}-copy`, IMAGE))).toBe("published image");
+    expect(await getStores().media.get(`${SLUG}-copy`, IMAGE)).toEqual(PUBLISHED_IMAGE);
   });
 
   it("copies nothing when an image can't be read", async () => {
