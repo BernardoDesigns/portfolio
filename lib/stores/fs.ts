@@ -16,6 +16,9 @@ import {
   serialize,
   slugsIn,
   withOrder,
+  cleanSentence,
+  sentenceIn,
+  withSentence,
   type DraftStore,
   type MediaStore,
   type PublishedStore,
@@ -119,6 +122,17 @@ export function fsPublishedStore(dir: string, mediaDir = path.join(dir, "../../p
   const siteText = async () => (await readIfThere(siteFile))?.toString("utf8") ?? null;
   return {
     order: async () => orderIn(await siteText()),
+    sentence: async () => sentenceIn(await siteText()),
+    async setSentence(sentence) {
+      const clean = cleanSentence(sentence);
+      const run = queue.then(async () => {
+        const body = withSentence(await siteText(), clean);
+        await writeAtomic(siteFile, body);
+        return { commit: gitBlobSha(Buffer.from(body)) };
+      });
+      queue = run.catch(() => {});
+      return run;
+    },
     async setOrder(slugs) {
       const run = queue.then(async () => {
         const body = withOrder(await siteText(), slugs);
