@@ -84,12 +84,11 @@ test("pointer menu: folded → text tools with the field's marks → a press on 
   await page.keyboard.press("Escape");
   await expect(page.getByRole("group", { name: "Text tools" })).toHaveCount(0);
 
-  // A plain inline field (the title) has no marks: the header's own tools stay up while it is typed in.
+  // A plain inline field in the hero (the title) has no marks, and the hero's layout is fixed: it is typed in with no tools.
   await canvas(page).locator("header h1 [contenteditable]").click();
-  await expect(bar(page)).toHaveAttribute("aria-label", "Block tools");
-  await expect(bar(page).getByRole("button", { name: "Bold" })).toHaveCount(0);
+  await expect(menu(page)).toHaveCount(0);
   // One click is a live caret: what's typed lands in the field.
-  await page.keyboard.press("End");
+  await page.keyboard.press("ControlOrMeta+End");
   await page.keyboard.type("!");
   await expect(canvas(page).locator("header h1")).toContainText("!");
   await page.waitForTimeout(400);

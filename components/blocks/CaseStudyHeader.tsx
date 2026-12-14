@@ -11,10 +11,18 @@ type Props = {
   headline?: (title: ReactNode) => ReactNode;
   client: ReactNode;
   role: ReactNode;
-  year: number;
+  // A number on the public page; on /edit an in-place field.
+  year: ReactNode;
   summary: ReactNode;
   cover: { src: string; alt: string; width: number; height: number };
   metrics?: { value: ReactNode; label: ReactNode }[];
+  /**
+   * The editor's "Add a number" control, set as the metrics row's last cell while there are fewer than 3. With no
+   * metrics the row and its rule still draw to hold it. The public page passes none, so its markup is unchanged.
+   */
+  addMetric?: ReactNode;
+  /** The editor's remove control for the metric at `index`, set in that metric's cell. The public page passes none. */
+  removeMetric?: (index: number) => ReactNode;
 };
 
 const MAX_METRICS = 3;
@@ -26,8 +34,9 @@ const MAX_METRICS = 3;
  */
 const plainHeadline = (title: ReactNode) => <h1>{title}</h1>;
 
-export function CaseStudyHeader({ title, headline = plainHeadline, client, role, year, summary, cover, metrics = [] }: Props) {
+export function CaseStudyHeader({ title, headline = plainHeadline, client, role, year, summary, cover, metrics = [], addMetric, removeMetric }: Props) {
   const shown = metrics.slice(0, MAX_METRICS);
+  const adding = addMetric !== undefined && shown.length < MAX_METRICS;
   return (
     <ViewTransition {...pourProps}>
       <header className="case-header">
@@ -43,14 +52,16 @@ export function CaseStudyHeader({ title, headline = plainHeadline, client, role,
         {summary}
         {/* eslint-disable-next-line @next/next/no-img-element -- the cover keeps its own width and height from the content */}
         <img src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} />
-        {shown.length > 0 && (
+        {(shown.length > 0 || adding) && (
           <dl>
             {shown.map(({ value, label }, i) => (
               <div key={i}>
                 <dt>{label}</dt>
                 <dd>{value}</dd>
+                {removeMetric && <span className="editor-metric-remove">{removeMetric(i)}</span>}
               </div>
             ))}
+            {adding && <div className="case-add-metric">{addMetric}</div>}
           </dl>
         )}
       </header>

@@ -86,12 +86,12 @@ describe("kit rules", () => {
     // frame, its handle, its points and the add button draw outside themselves, the checked box's Ink ring, and the 2px ring
     // a held control draws inside itself in its type's color.
     const outlines = kitCss.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]*{[^}]*(?<![-\w])outline[^}]*}/g)!;
-    const own = /^\s*(:is\(\.editor-bar, \.editor-chip\) \.editor-btn:focus-visible \{|\.editor-surface[ :]|\.editor-frame \{|\.editor-pick:focus-visible \{|\.editor-handle::before \{|\.editor-point::after \{|\.editor-add-btn \{|\.editor-add-btn:active \{|\.editor-popover input\[type="checkbox"\]:checked:focus-visible \{|\.editor-file-row:has\(input:focus-visible\) \{|\[data-edit-canvas\] \[data-edit-hover\] \{|\[data-edit-canvas\] \.editor-block\[data-edit-hover\] (> \.editor-pick \+ \* )?\{)/;
+    const own = /^\s*(:is\(\.editor-bar, \.editor-chip\) \.editor-btn:focus-visible \{|\.editor-surface[ :]|\.editor-frame \{|\.editor-pick:focus-visible \{|\.editor-handle::before \{|\.editor-point::after \{|\.editor-add-btn \{|\.editor-add-btn:active \{|\.editor-popover input\[type="checkbox"\]:checked:focus-visible \{|\.editor-file-row:has\(input:focus-visible\) \{|\[data-edit-canvas\] \[data-edit-hover\] \{|\[data-edit-canvas\] \.case-header > img:is\(\[data-edit-hover\], \[data-edit-selected\]\) \{|\[data-edit-canvas\] \.editor-block\[data-edit-hover\] (> \.editor-pick \+ \* )?\{)/;
     for (const rule of outlines) expect(rule).toMatch(own);
     const held = outlines.filter((r) => /:active/.test(r));
     expect(held).toHaveLength(2);
     for (const rule of held) expect(rule).toMatch(/outline: var\(--rule-outline\) solid currentColor;\s*outline-offset: -4px;/);
-    for (const rule of outlines.filter((r) => !/^\s*\.editor-surface[ :]|checkbox|\.editor-file-row:has|\.editor-pick|:active|:is\(\.editor-bar|^\s*\[data-edit-canvas\] (\.editor-block)?\[data-edit-hover\] |^\s*\[data-edit-canvas\] \[data-edit-hover\] \{/.test(r))) expect(rule).toMatch(/outline: var\(--rule-divider\) solid var\(--ground\);/);
+    for (const rule of outlines.filter((r) => !/^\s*\.editor-surface[ :]|checkbox|\.editor-file-row:has|\.editor-pick|:active|:is\(\.editor-bar|^\s*\[data-edit-canvas\] (\.editor-block)?\[data-edit-hover\] |^\s*\[data-edit-canvas\] \[data-edit-hover\] \{|^\s*\[data-edit-canvas\] \.case-header > img/.test(r))) expect(rule).toMatch(/outline: var\(--rule-divider\) solid var\(--ground\);/);
     // On a pill the focus ring sits 4px inside its control, as the held ring does, never a full-height box against the curve.
     expect(kitCss).toMatch(/:is\(\.editor-bar, \.editor-chip\) \.editor-btn:focus-visible\s*{\s*outline-offset: -4px;/);
     // The block's own focus ring lies inside the block: a 1px Poured grey border at its edge and a 2px Ink ring just inside it.

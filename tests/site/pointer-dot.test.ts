@@ -228,8 +228,10 @@ describe("the stylesheet", () => {
     expect(hover).toMatch(/outline-offset: var\(--hover-inset, 4px\);/);
     // There is no fill under the headline, so it draws the outline like any other element.
     expect(plain).not.toContain(".case-header h1[data-edit-hover]");
-    // Two outline shorthands: the rule above, and the one that draws it on a block's own box (below), so the kit test's allow-list holds two entries.
-    expect(plain.match(/(?<![-\w])outline\s*:/g)).toHaveLength(2);
+    // Three outline shorthands: the rule above, the one that draws it on a block's own box (below), and the full-bleed
+    // cover's, drawn 1px inside its edge when hovered or selected; the kit test's allow-list holds all three.
+    expect(plain.match(/(?<![-\w])outline\s*:/g)).toHaveLength(3);
+    expect(plain).toMatch(/\[data-edit-canvas\] \.case-header > img:is\(\[data-edit-hover\], \[data-edit-selected\]\) \{\s*outline: var\(--rule-divider\) dashed var\(--hover-edge, var\(--fg\)\);\s*outline-offset: calc\(-1 \* var\(--rule-divider\)\);/);
   });
 
   it("draws the outline on a block's own box, the one the frame draws around, and never on its wrapper, which spans the grid", () => {
