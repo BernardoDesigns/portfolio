@@ -480,7 +480,12 @@ html {
   text-transform: uppercase;
 }
 
+/* Stacked on phones, the name takes the story words' leading so its two lines keep the same gap. */
 @media (max-width: 699px) {
+  .home-mast {
+    line-height: var(--leading-statement);
+  }
+
   .home-mast span {
     display: block;
   }
