@@ -1,5 +1,5 @@
 import { ViewTransition, type CSSProperties, type ReactNode } from "react";
-import { morphProps, pourProps } from "../case-transition";
+import { pourProps } from "../case-transition";
 import { headlineFit } from "../headline-fit";
 
 type Props = {
@@ -30,7 +30,7 @@ const MAX_METRICS = 3;
 /**
  * The case study's header: an eyebrow, the headline, the summary, the full-bleed cover and up to 3 metrics under one rule.
  * React does not enter a ViewTransition that sits inside a host element which mounts with it, so the pour boundary wraps
- * the header itself. The headline has its own name, which takes it out of that snapshot: what pours in is the rest.
+ * the header itself. Inside it the headline slides in and the rest fades in after it (app/globals.css, case-open).
  */
 const plainHeadline = (title: ReactNode) => <h1>{title}</h1>;
 
@@ -43,11 +43,9 @@ export function CaseStudyHeader({ title, headline = plainHeadline, client, role,
         <div className="case-eyebrow">
           <span>{client}</span> <span aria-hidden="true">·</span> <span>{role}</span> <span aria-hidden="true">·</span> <span>{year}</span>
         </div>
-        {/* In the editor Puck may hand over an inline field instead of a string: that carries no name to pair with a row. */}
+        {/* In the editor Puck may hand over an inline field instead of a string, which the server can't measure. */}
         {typeof title === "string" ? (
-          <ViewTransition {...morphProps(title)}>
-            <h1 style={{ "--headline-fit": headlineFit(title) } as CSSProperties}>{title}</h1>
-          </ViewTransition>
+          <h1 style={{ "--headline-fit": headlineFit(title) } as CSSProperties}>{title}</h1>
         ) : (
           headline(title)
         )}

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { addTransitionType, startTransition, useEffect, useState } from "react";
 import { expect, waitFor } from "storybook/test";
+import { flushSync } from "react-dom";
 import { CASE_OPEN } from "@/components/case-transition";
 import { IndexList, type IndexEntry } from "@/components/IndexRow";
 import { CaseStudyHeader } from "@/components/blocks/CaseStudyHeader";
@@ -12,7 +13,8 @@ import { loadAllImages } from "./measure";
 const { client, role, summary, cover } = sampleHeader;
 
 // The real list and the real header, one same-page transition apart: a click on a row starts a transition with the type
-// `case-open` and swaps the list for that study's header, as the navigation does on the site.
+// `case-open` and swaps the list for that study's header, as the navigation does on the site: the list drains, the headline
+// slides in from 48px left and the rest of the header fades in after it. Replay runs the move again for the same row.
 function RowToHeadline({ rows }: { rows: IndexEntry[] }) {
   const [open, setOpen] = useState<IndexEntry | null>(null);
   // On the document, so no host element wraps the list: React exits a boundary only when none does.
@@ -31,7 +33,21 @@ function RowToHeadline({ rows }: { rows: IndexEntry[] }) {
     return () => document.removeEventListener("click", openRow, true);
   }, [rows]);
   if (open) {
-    return <CaseStudyHeader title={open.title} client={client} role={role} year={open.year} summary={renderRichText(summary)} cover={cover} metrics={headerMetrics} />;
+    const replay = () => {
+      flushSync(() => setOpen(null));
+      startTransition(() => {
+        addTransitionType(CASE_OPEN);
+        setOpen(open);
+      });
+    };
+    return (
+      <>
+        <CaseStudyHeader title={open.title} client={client} role={role} year={open.year} summary={renderRichText(summary)} cover={cover} metrics={headerMetrics} />
+        <button type="button" onClick={replay}>
+          Replay
+        </button>
+      </>
+    );
   }
   return <IndexList rows={rows} />;
 }
