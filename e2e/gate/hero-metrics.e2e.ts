@@ -25,6 +25,10 @@ test("hero numbers: added on the page, typed in place, saved, removed", async ({
   await expect(page).toHaveURL(`/edit/work/${SLUG}`, { timeout: 20_000 });
   await expect(hero(page)).toBeVisible({ timeout: 20_000 });
 
+  // A new study's company and role are empty: each shows a faint stand-in, wide enough to click and type into.
+  const eyebrow = hero(page).locator(".case-eyebrow [contenteditable]");
+  for (const field of [eyebrow.nth(0), eyebrow.nth(1)]) expect((await field.boundingBox())!.width).toBeGreaterThan(20);
+
   // None yet: the row holds only "Add a number".
   await expect(hero(page).locator("dd")).toHaveCount(0);
   await expect(add(page)).toBeVisible();

@@ -177,8 +177,8 @@ test("the whole loop: type inline → saved → reload keeps it → publish → 
   await expect(publishButton(page)).toHaveText("Publishing");
   // The fs fake has nothing to build, so the first ask, 5 s on, says Live.
   await expect(status(page)).toHaveText("Live", { timeout: 25_000 });
-  await expect(layer(page)).toContainText("Published. Live.");
-  await expect(layer(page).getByRole("link", { name: "Open the live page" })).toHaveAttribute("href", `/work/${LOOP}`);
+  // No note over the page: the button's Published is the news.
+  await expect(layer(page)).toHaveCount(0);
   // Published shows for a beat, then the bar folds to its dot; a press on the dot brings it back.
   await expect(chip(page)).not.toHaveAttribute("data-open", { timeout: 5_000 });
   await pageTools(page);

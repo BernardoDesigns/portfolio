@@ -64,13 +64,12 @@ type Props = {
   unreadable: boolean;
   iframe: boolean;
   /** The public page on the production domain, linked once a publish is live. */
-  liveUrl: string;
   /** Where Cmd/Ctrl+Shift+E and Exit go: the public page, or the home page if the public can't see this study. */
   exitTo: string;
 };
 
 /** The iframe is off for walks (WALK=1), since the walker can't reach into frames. */
-export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe, liveUrl, exitTo }: Props) {
+export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe, exitTo }: Props) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [discard, setDiscard] = useState<Discard>("idle");
   const [publish, setPublish] = useState<Publish>(null);
@@ -245,7 +244,6 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       build={build}
       discard={discard}
       unreadable={unreadable}
-      liveUrl={liveUrl}
       menu={menu}
       drafted={drafted}
       title={title}
