@@ -44,13 +44,15 @@ describe("reading type CSS", () => {
     expect(rule(".case-header > dl dd .metric-unit")).toMatch(/display: inline-block;.*font-size: 0\.46em; line-height: 1; vertical-align: top; margin-top: 0\.12em;/);
   });
 
-  it("hangs a bold mono + in the gutter, so a bullet item's text starts on the paragraphs' seam", () => {
+  it("hangs every list's mark in the gutter, so an item's text starts on the paragraphs' seam", () => {
     const text = ":is(.rich-text, .case-header)";
-    expect(rule(`${text} ul > li`)).toMatch(
-      /display: grid; grid-template-columns: calc\(0\.6em \+ 0\.6 \* var\(--type-mono-max\)\) minmax\(0, 1fr\); align-items: baseline; margin-left: calc\(-0\.6em - 0\.6 \* var\(--type-mono-max\)\); padding-left: 0;/,
+    expect(rule(`${text} :is(ul, ol) > li`)).toMatch(
+      /display: grid; grid-template-columns: calc\(0\.6 \* var\(--type-mono-max\)\) minmax\(0, 1fr\); column-gap: 0\.6em; align-items: baseline; margin-left: calc\(-0\.6em - 0\.6 \* var\(--type-mono-max\)\);/,
     );
-    expect(rule(`${text} ul > li::before`)).toMatch(/content: "\+"; content: "\+" \/ ""; grid-column: 1; grid-row: 1; font-family: var\(--font-mono\); font-size: var\(--type-mono-max\); font-weight: 700;/);
-    // No filled square is left.
+    expect(rule(`${text} :is(ul, ol) > li::before`)).toMatch(/grid-column: 1; grid-row: 1; justify-self: end; font-family: var\(--font-mono\); font-size: var\(--type-mono-max\);/);
+    // A bullet is a bold +, hidden from screen readers; no filled square is left. A number is the item's count.
+    expect(rule(`${text} ul > li::before`)).toMatch(/content: "\+"; content: "\+" \/ ""; font-weight: 700;/);
     expect(rule(`${text} ul > li::before`)).not.toMatch(/background/);
+    expect(rule(`${text} ol > li::before`)).toMatch(/content: counter\(item\);/);
   });
 });

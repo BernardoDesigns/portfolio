@@ -1262,34 +1262,34 @@ body:has(.case-study) {
   font-size: max(0.9em, var(--type-body-min));
 }
 
-/* Lists: an ordered item's number starts on the seam and its text is indented 1.5em. */
-:is(.rich-text, .case-header) li {
-  position: relative;
-  padding-left: 1.5em;
-}
-
-/* A bullet is a mono + hung in the gutter, so the item's text starts on the same seam as the paragraphs around the
-   list. The item is a two-column grid with baseline alignment, as an ordered item is, pulled left by the first
-   column: the + (0.6 of the 16px mono) and 0.6em of air, under the 20px page margin at the narrowest phone. */
-:is(.rich-text, .case-header) ul > li {
+/* Lists: every item's text starts on the same seam as the paragraphs around the list, and its mark (a bullet's
+   mono + or an ordered item's mono number) hangs in the gutter to its left. The item is a two-column grid with
+   baseline alignment, so the mark and the text share a first baseline from the two fonts, pulled left by the first
+   column and the gap: one 16px mono glyph and 0.6em of air, under the 20px page margin at the narrowest phone. A
+   number of two digits reaches one glyph further into the margin. */
+:is(.rich-text, .case-header) :is(ul, ol) > li {
   display: grid;
-  grid-template-columns: calc(0.6em + 0.6 * var(--type-mono-max)) minmax(0, 1fr);
+  grid-template-columns: calc(0.6 * var(--type-mono-max)) minmax(0, 1fr);
+  column-gap: 0.6em;
   align-items: baseline;
   margin-left: calc(-0.6em - 0.6 * var(--type-mono-max));
-  padding-left: 0;
 }
 
-:is(.rich-text, .case-header) ul > li > * {
+:is(.rich-text, .case-header) :is(ul, ol) > li > * {
   grid-column: 2;
+}
+
+:is(.rich-text, .case-header) :is(ul, ol) > li::before {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+  font-family: var(--font-mono);
+  font-size: var(--type-mono-max);
 }
 
 :is(.rich-text, .case-header) ul > li::before {
   content: "+";
   content: "+" / "";
-  grid-column: 1;
-  grid-row: 1;
-  font-family: var(--font-mono);
-  font-size: var(--type-mono-max);
   font-weight: 700;
 }
 
@@ -1297,27 +1297,12 @@ body:has(.case-study) {
   counter-reset: item;
 }
 
-/* The number and the item's text share a first baseline: the item is a two-column grid with
-   baseline alignment, so it follows from the two fonts and no offset is tuned by hand. */
 :is(.rich-text, .case-header) ol > li {
-  display: grid;
-  grid-template-columns: 1.5em minmax(0, 1fr);
-  align-items: baseline;
-  padding-left: 0;
   counter-increment: item;
-}
-
-:is(.rich-text, .case-header) ol > li > * {
-  grid-column: 2;
 }
 
 :is(.rich-text, .case-header) ol > li::before {
   content: counter(item);
-  grid-column: 1;
-  grid-row: 1;
-  /* The number is mono at 16px, inside the direction's limit. */
-  font-family: var(--font-mono);
-  font-size: var(--type-mono-max);
 }
 
 /* Headings inside text: h2 is a section title, h3 a smaller slab, h4 a mono label. */

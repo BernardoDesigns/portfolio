@@ -320,9 +320,9 @@ describe("reading text and headings", () => {
     expect(css).toMatch(/\nhtml {[^}]*font-synthesis-style: none;/);
     expect(rule(`${text} a`)).toMatch(/color: var\(--fg\); text-decoration: underline; text-decoration-thickness: 1px;/);
     expect(rule(`${text} a:hover`)).toMatch(/text-decoration-thickness: 2px;/);
-    // List numbers are mono at 16px, inside the direction's 12 to 16px limit, and share a baseline with the item's text.
-    expect(rule(`${text} ol > li::before`)).toMatch(/font-family: var\(--font-mono\); font-size: var\(--type-mono-max\);/);
-    expect(rule(`${text} ol > li`)).toMatch(/display: grid; grid-template-columns: 1\.5em minmax\(0, 1fr\); align-items: baseline;/);
+    // List marks are mono at 16px, inside the direction's 12 to 16px limit, and share a baseline with the item's text.
+    expect(rule(`${text} :is(ul, ol) > li::before`)).toMatch(/font-family: var\(--font-mono\); font-size: var\(--type-mono-max\);/);
+    expect(rule(`${text} :is(ul, ol) > li`)).toMatch(/display: grid; grid-template-columns: calc\(0\.6 \* var\(--type-mono-max\)\) minmax\(0, 1fr\); column-gap: 0\.6em; align-items: baseline;/);
     expect(section).not.toMatch(/top: calc\(var\(--type-reading\)/);
     // Every slab heading is 0.9, in SlabHeading and in text.
     expect(rule(`${text} :is(h2, h3)`)).toMatch(/line-height: var\(--leading-statement\);/);
