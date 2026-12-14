@@ -427,6 +427,307 @@ html {
   mask-repeat: repeat;
 }
 
+/* ==== Home ====
+   Bernardo's Figma, Dec 13, 2026). The name and sentence are a sticky header while the four lines rise in;
+   the track is as tall as the header plus the scroll the story takes, set by HomeStory. Without script it is just
+   the header and the lines, in flow. */
+.home-track {
+  position: relative;
+}
+
+.home-pin {
+  position: relative;
+  padding-top: clamp(14px, 2.4vw, 34px);
+}
+
+.home-track[data-armed] > .home-pin {
+  position: sticky;
+  top: 0;
+}
+
+.home-top {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: -12px;
+}
+
+.home-mast {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(48px, 7.2vw, 104px);
+  font-weight: 400;
+  line-height: var(--leading-mast);
+  text-transform: uppercase;
+}
+
+@media (max-width: 699px) {
+  .home-mast span {
+    display: block;
+  }
+}
+
+.home-sentence {
+  max-width: 34em;
+  margin: 0.6em 0 0;
+  font-family: var(--font-sans);
+  font-size: clamp(15px, 0.8vw + 10px, 22px);
+  line-height: 1.3;
+}
+
+/* The page passes a paragraph in public and a field in edit mode: both take the sentence's type. */
+.home-sentence > * {
+  margin: 0;
+  font: inherit;
+}
+
+.home-rule {
+  height: var(--rule-outline);
+  margin: clamp(14px, 1.8vw, 28px) 0 0;
+  border: 0;
+  background: var(--fg);
+}
+
+.home-words {
+  margin: clamp(14px, 2vw, 30px) 0 0;
+  padding: 0 0 clamp(14px, 2vw, 30px);
+  list-style: none;
+  font-family: var(--font-display);
+  font-size: var(--words-size, clamp(56px, 11vw, 150px));
+  line-height: var(--leading-statement);
+  text-transform: uppercase;
+}
+
+.home-words li {
+  white-space: nowrap;
+}
+
+/* Each line rises from behind its own floor: the mask is the line's box. */
+.home-track[data-armed] .home-words li {
+  clip-path: inset(-0.06em -2em -0.03em -0.1em);
+}
+
+.home-words span {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* The scroll dot. Parked under the rule until a fine pointer moves; then it is fixed to the pointer and the cursor
+   hides on the home page. Over an index row it turns into an Ink "Open" pill (the cursor pill decision, Dec 11). */
+.home-dot-anchor {
+  position: relative;
+  height: 0;
+}
+
+.home-dot {
+  --dot: 48px;
+  position: absolute;
+  top: clamp(28px, 5vh, 56px);
+  left: 63%;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: var(--dot);
+  height: var(--dot);
+  margin-left: calc(var(--dot) / -2);
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--ground);
+  pointer-events: none;
+  transition:
+    width var(--duration-pour) var(--ease-pour),
+    height var(--duration-pour) var(--ease-pour),
+    margin var(--duration-pour) var(--ease-pour),
+    opacity calc(var(--duration-pour) / 2) var(--ease-pour);
+}
+
+@media (max-width: 699px) {
+  .home-dot {
+    left: 50%;
+  }
+}
+
+.home-dot[data-follow] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  margin: calc(var(--dot) / -2) 0 0 calc(var(--dot) / -2);
+}
+
+.home-dot svg {
+  width: 42%;
+  height: 42%;
+}
+
+.home-dot-label {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 50%;
+  translate: -50% 0;
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.home-dot:not([data-label="scroll"]) .home-dot-label {
+  opacity: 0;
+}
+
+.home-dot-open {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  opacity: 0;
+}
+
+/* The ring: the story's progress, drawn around the dot while it plays. */
+.home-dot::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: conic-gradient(var(--fg) calc(var(--progress, 0) * 1turn), color-mix(in srgb, var(--fg) 14%, transparent) 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), var(--fg) calc(100% - 2px));
+  opacity: 0;
+  transition: opacity calc(var(--duration-pour) / 2) var(--ease-pour);
+}
+
+.home-dot[data-ring="on"]::before {
+  opacity: 1;
+}
+
+.home-dot[data-done="on"]:not([data-over="row"]) {
+  --dot: 14px;
+}
+
+.home-dot[data-done="on"] svg,
+.home-dot[data-over="row"] svg {
+  opacity: 0;
+}
+
+.home-dot[data-over="row"] {
+  width: 76px;
+  height: 32px;
+  margin: -16px 0 0 -38px;
+  /* A Poured ring keeps the Ink pill visible on the row's Ink fill. */
+  outline: var(--rule-outline) solid var(--ground);
+}
+
+.home-dot[data-over="row"] .home-dot-open {
+  opacity: 1;
+}
+
+.dot-cursor .home:not([data-editing]),
+.dot-cursor .home:not([data-editing]) * {
+  cursor: none;
+}
+
+/* The rest of the page: the facade, the index and the footer wipe in from the left, once each. */
+.home-rest {
+  padding-bottom: 28px;
+}
+
+.home-label {
+  margin: 14px 0 8px;
+  font-family: var(--font-mono);
+  font-size: clamp(11px, 0.4vw + 9px, 13px);
+}
+
+.facade-block {
+  margin: 0;
+}
+
+.facade {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+}
+
+.facade-week {
+  display: grid;
+  grid-template-rows: repeat(7, auto);
+  gap: 2px;
+}
+
+.facade i {
+  display: block;
+  aspect-ratio: 1;
+  background: var(--fg);
+  opacity: 0.1;
+}
+
+.facade i[data-level="1"] {
+  opacity: 0.28;
+}
+
+.facade i[data-level="2"] {
+  opacity: 0.5;
+}
+
+.facade i[data-level="3"] {
+  opacity: 0.75;
+}
+
+.facade i[data-level="4"] {
+  opacity: 1;
+}
+
+.facade-half {
+  display: none;
+}
+
+@media (max-width: 699px) {
+  .facade-week:not([data-recent]) {
+    display: none;
+  }
+
+  .facade-year {
+    display: none;
+  }
+
+  .facade-half {
+    display: inline;
+  }
+}
+
+.home .index-list {
+  margin-top: 0;
+}
+
+/* Home's index is quieter than /work's, as in the Figma: about a third of the words' size. */
+.home .index-row {
+  font-size: clamp(24px, 3.1vw, 44px);
+}
+
+.home-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-top: 22px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+[data-wipe-state="armed"] {
+  clip-path: inset(-8px 100% -8px -8px);
+}
+
+[data-wipe-state="in"] {
+  clip-path: inset(-8px -8px -8px -8px);
+  transition: clip-path calc(var(--duration-pour) * 2.2) var(--ease-pour);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-dot,
+  .home-dot::before,
+  [data-wipe-state] {
+    transition: none;
+  }
+}
+
 /* ==== Case study blocks ====
    One frame, one stack. Every color here is --fg, --ground or the seam token.
    Nothing in this section moves. */
@@ -2715,3 +3016,4 @@ body:has(.case-study) {
     cursor: auto;
   }
 }
+
