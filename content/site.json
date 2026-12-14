@@ -10,14 +10,14 @@
   ],
   "order": [
     "casetext-ai-research",
-    "atelier",
-    "design-priority-map",
-    "digital-dividend",
-    "gridspace-sift",
     "humblebundle",
+    "smart-contracts",
+    "design-priority-map",
+    "gridspace-sift",
+    "atelier",
+    "digital-dividend",
     "sample-clinic-scheduling",
     "sample-clinic-scheduling-copy",
-    "sample-field-notes",
-    "smart-contracts"
+    "sample-field-notes"
   ]
 }

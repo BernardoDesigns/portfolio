@@ -34,8 +34,8 @@
         "height": 1000
       },
       "tags": [],
-      "order": 2,
-      "hidden": false,
+      "order": 6,
+      "hidden": true,
       "seo": {
         "title": "",
         "description": "",
@@ -43,27 +43,6 @@
       }
     }
   },
-  "content": [
-    {
-      "type": "RichText",
-      "props": {
-        "id": "rt-coming-soon",
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Case study coming soon."
-                }
-              ]
-            }
-          ]
-        }
-      }
-    }
-  ],
+  "content": [],
   "zones": {}
 }
