@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "slug": "smart-contracts",
-  "updatedAt": "2026-12-11T12:00:00Z",
+  "updatedAt": "2026-12-14T15:47:48.588Z",
   "root": {
     "props": {
       "title": "AI Assisted Contract Review",
@@ -23,18 +23,28 @@
         ]
       },
       "cover": {
-        "src": "/media/smart-contracts/c4ac9cc5c4ddf0b940b6decc.png",
+        "src": "/media/smart-contracts/8cfd7da7f1d651361cd93403.webp",
         "alt": "Generated redlines in the Cicero panel, with an accepted change tracked in the Word document",
-        "width": 2560,
-        "height": 1461
+        "width": 1910,
+        "height": 1064
       },
       "tags": [
         "AI",
         "Legal tech",
         "Product design"
       ],
-      "order": 3,
+      "order": 4,
       "hidden": false,
+      "metrics": [
+        {
+          "value": "Easiest path to yes",
+          "label": "Microsoft Word Plugin"
+        },
+        {
+          "value": "First Designer",
+          "label": "Global Remote Team"
+        }
+      ],
       "seo": {
         "title": "Cicero: AI assisted contract review",
         "description": "An AI plugin inside Microsoft Word that reads contracts, sorts risk by playbook category and drafts redlines, with every change waiting for the attorney's approval.",
@@ -42,6 +52,651 @@
       }
     }
   },
-  "content": [],
+  "content": [
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-1",
+        "image": {
+          "src": "/media/smart-contracts/8cfd7da7f1d651361cd93403.webp",
+          "alt": "A lawyer at a desk buried in contracts and sticky notes, with the Cicero logo centered",
+          "width": 1910,
+          "height": 1064
+        },
+        "size": "full"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-1",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Fast forward past ChatGPT. Now the model can read a full contract and write replacement language on its own. That's an advantage and a liability at the same time, especially for people whose names go on the document."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Cicero is an AI plugin that lives inside Microsoft Word. It reads a contract, flags risky language by category, and drafts new language for the attorney to approve. Same lawyers, same fear of getting it wrong, so the design job is keeping the attorney in charge of what the AI writes."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-1",
+        "eyebrow": "The challenge",
+        "title": "Two constraints shaped everything"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-2",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Inside Microsoft's walls."
+                },
+                {
+                  "type": "text",
+                  "text": " Living in Word meant working within the Microsoft ecosystem, and a lot of the UX ideas we had, we honestly didn't know if we could pull off. So I was developing the prototype at the same time engineering was parsing out what was technically feasible. That took a lot of check-ins, and a willingness to redesign when the answer came back \"not in Word.\""
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "A team across time zones."
+                },
+                {
+                  "type": "text",
+                  "text": " The team was fully remote and distributed globally. I presented a lot over Zoom and kept asynchronous communication and feedback organized, so decisions didn't stall between time zones."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-2",
+        "eyebrow": "The process",
+        "title": "From everyday contracts to collective bargaining"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-2",
+        "image": {
+          "src": "/media/smart-contracts/d3e392dce034eb821cc5d23d.png",
+          "alt": "The Cicero panel docked inside Microsoft Word, asking the attorney to select a playbook for a master service agreement",
+          "width": 2560,
+          "height": 1461
+        },
+        "size": "wide"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-3",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "This is the plugin docked right inside Word, with the attorney picking a playbook for the contract."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "We had a lot of former attorneys on the team, so I could huddle with them any time I needed a gut check. I also interviewed General Counsels at Fortune 500 companies about what they expected from their legal teams, as we took on everything from standard contracts to collective bargaining agreements, which are a whole different level of complexity."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "I worked directly with leadership and engineering to iterate and validate quickly, testing what Word could support as we went."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-3",
+        "eyebrow": "The approach",
+        "title": "Bring the AI to the lawyer, then let the lawyer decide"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-4",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Four principles came out of that research:"
+                }
+              ]
+            },
+            {
+              "type": "orderedList",
+              "content": [
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ],
+                          "text": "In Word."
+                        },
+                        {
+                          "type": "text",
+                          "text": " Meet lawyers where the drafting already happens."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ],
+                          "text": "Playbooks."
+                        },
+                        {
+                          "type": "text",
+                          "text": " Ground the model in domain specific legal playbooks."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ],
+                          "text": "Risk."
+                        },
+                        {
+                          "type": "text",
+                          "text": " Sort what the AI finds into clear risk categories."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ],
+                          "text": "Review."
+                        },
+                        {
+                          "type": "text",
+                          "text": " Every suggested edit waits for an attorney's approval."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The LLM was trained on domain specific playbooks, the same guides firms use to decide what's acceptable in a deal. Picking the playbook up front tells the AI which standard to measure the contract against. Instead of narrowing results like a filter did at Casetext, you're narrowing the model's judgment."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-4",
+        "eyebrow": "Assessing risk",
+        "title": "Risk, sorted by category"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-3",
+        "image": {
+          "src": "/media/smart-contracts/ae7a7750602e2599c5df96c6.png",
+          "alt": "Assessed risks list grouping the contract's issues into rated categories",
+          "width": 1687,
+          "height": 963
+        },
+        "size": "wide"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-5",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "With a playbook and summary type picked, Cicero returns its risk analysis grouped by category. Each category carries a severity, so a lawyer knows where to look first instead of reading top to bottom."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Same instinct as Key Passages at Casetext: show people where to look, don't make them hunt."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-5",
+        "eyebrow": "Talking back",
+        "title": "Lawyers steer the AI in plain English"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-4",
+        "image": {
+          "src": "/media/smart-contracts/9d8104a7cc443b9a5f2fa0ce.png",
+          "alt": "A payment terms risk with its suggested mitigation, and a lawyer's typed instruction to replace the limitation on liability with language used with a prior supplier",
+          "width": 2560,
+          "height": 1461
+        },
+        "size": "inline",
+        "placement": {
+          "start": 2,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-6",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Opening a category drills into the clauses that matter, with the exact language Cicero flagged highlighted in the document. Open a risk and you get the clause, the issue, an explanation and a suggested mitigation."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Then the lawyer can just tell the AI what they know: \"we've had damages with prior contracts, use the liability language from supplier X.\" At Casetext the model couldn't take notes from you. Here the attorney's judgment goes straight into the draft, which is exactly how you keep the machine in its lane."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-6",
+        "eyebrow": "Review redlines",
+        "title": "Accept a fix, get a redline"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-5",
+        "image": {
+          "src": "/media/smart-contracts/c4ac9cc5c4ddf0b940b6decc.png",
+          "alt": "Generated redlines in the Cicero panel, with an accepted change tracked in the Word document",
+          "width": 2560,
+          "height": 1461
+        },
+        "size": "wide"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-7",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "This is the payoff moment. Cicero writes replacement language, and when the lawyer accepts it, the change lands in the doc as a tracked redline. Nothing changes without the attorney clicking accept."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "Video",
+      "props": {
+        "id": "vid-1",
+        "vimeoUrl": "https://vimeo.com/1103943646",
+        "videoId": "1103943646",
+        "mode": "player",
+        "poster": {
+          "src": "/media/smart-contracts/f1a6f9ef32e8975b86014cb6.webp",
+          "width": 1280,
+          "height": 731
+        },
+        "aspect": 1.751,
+        "caption": "The prototype, showing the whole flow live."
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-7",
+        "eyebrow": "The outcome",
+        "title": "Building in Word lowered the bar to yes"
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-8",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "bulletList",
+              "content": [
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ],
+                          "text": "A new AI platform"
+                        },
+                        {
+                          "type": "text",
+                          "text": " means another vendor to approve, another tool to learn, another place for contracts to live."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ],
+                          "text": "AI inside Microsoft Word"
+                        },
+                        {
+                          "type": "text",
+                          "text": " means fewer hurdles to approve it, and nothing new for attorneys to learn."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "I was a contractor on Cicero, so I never saw the usage numbers. What we did hear, consistently, was that the choice to integrate with Word instead of building a whole new AI-powered contract management platform was an advantage. It lowered the number of hurdles companies had to clear for compliance and adoption."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "That decision came straight out of the research: meet lawyers where they already work."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-8",
+        "eyebrow": "Then vs now",
+        "title": "What changed, and what stayed put"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-6",
+        "image": {
+          "src": "/media/smart-contracts/5bee49e82b3b06a19371e1fa.png",
+          "alt": "Table comparing Casetext's CARA with Cicero. The machine: ML and data science rank and surface cases, versus an LLM that reads the contract and drafts language. Where it lives: a research platform of its own, versus inside Microsoft Word. What the lawyer brings: a brief, memo or rough draft, versus a contract plus a playbook. How we earned trust: sources and expert commentary beside the case, versus every redline waiting for attorney approval.",
+          "width": 2560,
+          "height": 677
+        },
+        "size": "wide"
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "Image-9fbc7a50-77c7-4b01-b793-0beedbe22b00",
+        "image": {
+          "src": "/media/smart-contracts/8cfd7da7f1d651361cd93403.webp",
+          "alt": "",
+          "width": 1910,
+          "height": 1064
+        },
+        "size": "inline",
+        "placement": {
+          "start": 2,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-9",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Before Cicero I led design at Casetext, back when AI meant machine learning and data science. The bottom row is the one I care about. In both eras the design work that mattered most was making the machine accountable to the expert."
+                }
+              ]
+            },
+            {
+              "type": "orderedList",
+              "content": [
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "The best AI stays invisible until you need it."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Always show your sources."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "The experts make the call."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
   "zones": {}
 }
