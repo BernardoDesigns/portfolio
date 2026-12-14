@@ -4,8 +4,7 @@
     {
       "src": "/samples/reel-stand-in.webm",
       "poster": "/samples/reel-stand-in-poster.png",
-      "alt": "Stand-in clip: a light dot sliding across a dark frame",
-      "studySlug": "sample-field-notes"
+      "alt": "Stand-in clip: a light dot sliding across a dark frame"
     }
   ],
   "order": [
