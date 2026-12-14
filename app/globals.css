@@ -648,6 +648,16 @@ html {
   cursor: none;
 }
 
+/* Over the theme switch the dot steps aside and the regular pointer comes back. */
+.dot-cursor .home .theme-switch,
+.dot-cursor .home .theme-switch * {
+  cursor: pointer;
+}
+
+.home-dot[data-over="switch"] {
+  visibility: hidden;
+}
+
 /* The rest of the page: the facade, the index and the footer wipe in from the left, once each. */
 .home-rest {
   padding-bottom: 28px;
