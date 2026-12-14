@@ -2,8 +2,6 @@
 
 Bernardo Garcia's portfolio: a two-tone site set in poster capitals, with a content editor built into the pages themselves. Press a shortcut on any page, sign in, and the page you were reading becomes the page you are editing.
 
-Live at [www.bellwetherdesigns.io](https://www.bellwetherdesigns.io).
-
 This README covers two things: the visual and UX decisions behind the site, and how the on-page CMS was built and works. The short version of each is here. The long version lives in [`docs/direction.md`](docs/direction.md) (the design direction, kept as the source of truth) and [`docs/specs/`](docs/specs) (one spec per feature, written before it was built).
 
 ## Contents
