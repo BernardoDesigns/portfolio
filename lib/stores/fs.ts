@@ -16,8 +16,11 @@ import {
   serialize,
   slugsIn,
   withOrder,
+  cleanLines,
   cleanSentence,
+  linesIn,
   sentenceIn,
+  withLines,
   withSentence,
   type DraftStore,
   type MediaStore,
@@ -127,6 +130,17 @@ export function fsPublishedStore(dir: string, mediaDir = path.join(dir, "../../p
       const clean = cleanSentence(sentence);
       const run = queue.then(async () => {
         const body = withSentence(await siteText(), clean);
+        await writeAtomic(siteFile, body);
+        return { commit: gitBlobSha(Buffer.from(body)) };
+      });
+      queue = run.catch(() => {});
+      return run;
+    },
+    lines: async () => linesIn(await siteText()),
+    async setLines(lines) {
+      const clean = cleanLines(lines);
+      const run = queue.then(async () => {
+        const body = withLines(await siteText(), clean);
         await writeAtomic(siteFile, body);
         return { commit: gitBlobSha(Buffer.from(body)) };
       });

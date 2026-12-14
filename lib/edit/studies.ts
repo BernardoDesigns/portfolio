@@ -4,7 +4,7 @@ import { requireEditor } from "../auth/gate";
 import { CURRENT_SCHEMA_VERSION } from "../content/migrations";
 import { mediaIn } from "../content/publish-checks";
 import { ContentError, type DraftDoc } from "../content/schema";
-import { DraftConflictError, getStores, isSlug, PublishConflictError } from "../stores";
+import { cleanLines, DraftConflictError, getStores, isSlug, PublishConflictError } from "../stores";
 import { isProtected, slugify, uniqueSlug } from "./slugs";
 
 /** to: where the editor goes next, with a full load. error: words for the layer slot. */
@@ -39,6 +39,24 @@ export async function saveSentence(sentence: string): Promise<OrderResult> {
     return { ok: true, ...(await getStores().published.setSentence(sentence)) };
   } catch (error) {
     return { ok: false, error: `Couldn't save the sentence: ${words(error)}` };
+  }
+}
+
+/** lines: the lines as kept. */
+export type LinesResult = { ok: true; commit: string; lines: string[] } | { ok: false; error: string };
+
+/**
+ * Sets the home page's scrub story lines, on the site straight away: one commit to content/site.json. An emptied line
+ * is dropped; one line at least, six at most, 40 characters each.
+ */
+export async function saveLines(lines: string[]): Promise<LinesResult> {
+  await requireEditor();
+  if (!Array.isArray(lines) || !lines.every((line) => typeof line === "string")) return { ok: false, error: "Those aren't story lines." };
+  try {
+    const clean = cleanLines(lines);
+    return { ok: true, ...(await getStores().published.setLines(clean)), lines: clean };
+  } catch (error) {
+    return { ok: false, error: `Couldn't save the story: ${words(error)}` };
   }
 }
 

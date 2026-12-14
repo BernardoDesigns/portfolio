@@ -10,8 +10,11 @@ import {
   PublishConflictError,
   slugsIn,
   withOrder,
+  cleanLines,
   cleanSentence,
+  linesIn,
   sentenceIn,
+  withLines,
   withSentence,
   type PublishedStore,
 } from "./types";
@@ -77,6 +80,14 @@ export function githubPublishedStore(config: GitHubConfig, fetcher: typeof fetch
       // Read at the head the commit lands on, so an order or reel edit pushed meanwhile is kept.
       const commit = await land("home: sentence", async (gh, head) => [
         { path: SITE, mode: "100644", type: "blob", content: withSentence(textOf(await gh<FileEntry>(`contents/${SITE}?ref=${head}`)), clean) },
+      ]);
+      return { commit };
+    },
+    lines: async () => linesIn(textOf(await contents<FileEntry>(SITE))),
+    async setLines(lines) {
+      const clean = cleanLines(lines);
+      const commit = await land("home: story lines", async (gh, head) => [
+        { path: SITE, mode: "100644", type: "blob", content: withLines(textOf(await gh<FileEntry>(`contents/${SITE}?ref=${head}`)), clean) },
       ]);
       return { commit };
     },

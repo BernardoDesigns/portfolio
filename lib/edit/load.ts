@@ -43,6 +43,12 @@ export async function sentenceForEditing(stores?: Stores): Promise<string> {
   return (stores ?? getStores()).published.sentence().catch(() => "");
 }
 
+/** The scrub story's lines as they are in storage now. Empty when none are kept or they can't be read: the page's own show. */
+export async function linesForEditing(stores?: Stores): Promise<string[]> {
+  await signedIn();
+  return (stores ?? getStores()).published.lines().catch(() => []);
+}
+
 /**
  * etag: the draft's, for the first save's ifMatch; null when there's no draft, so that save is ifAbsent. baseSha: the
  * published sha the draft began from, or the published page's own when opened from it; null when never published.

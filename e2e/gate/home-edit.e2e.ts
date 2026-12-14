@@ -60,6 +60,32 @@ test("home in edit mode: the sentence saves in place, Esc puts it back, the rows
   await page.keyboard.press("Enter");
   await expect.poll(() => site().sentence).toBe("A first line.");
 
+  // The edit dot wears the pointer on home in edit mode, and makes way inside a field that has focus.
+  const dot = page.locator(".pointer-dot");
+  await page.mouse.move(640, 300);
+  await page.mouse.move(660, 320);
+  await expect(page.locator("html")).toHaveAttribute("data-edit-canvas", "");
+  await expect(dot).toBeVisible();
+
+  // The story's lines are typed in place too: one write to site.json, the sentence kept.
+  const line = page.getByRole("textbox", { name: "Story line 2" });
+  await expect(line).toHaveText("Sketch it");
+  await line.click();
+  await page.mouse.move(...(await line.boundingBox().then((box) => [box!.x + 20, box!.y + box!.height / 2] as const)));
+  await expect(dot).toBeHidden();
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.type("Draw  it");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-lines-status]")).toHaveText("Saved. On the site in a minute or two.", { timeout: 10_000 });
+  expect(site().lines).toEqual(["Understand it", "Draw it", "Build it", "Ship it"]);
+  expect(site().sentence).toBe("A first line.");
+  await page.reload();
+  await expect(page.getByRole("textbox", { name: "Story line 2" })).toHaveText("Draw it");
+  // Left for the next run as it began: no lines kept, so the page shows its own four.
+  const rest = site();
+  delete rest.lines;
+  fs.writeFileSync(file, JSON.stringify(rest, null, 2));
+
   // A row opens its study's editor.
   const row = page.locator('.home a[href^="/edit/work/sample-field-notes"]').first();
   await row.click();

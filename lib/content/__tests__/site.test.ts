@@ -94,3 +94,17 @@ describe("site settings", () => {
     expect(problems({ schemaVersion: 1 })).toContain("site.json reel");
   });
 });
+
+describe("content/site.json story lines", () => {
+  it("takes one to six short lines, and none at all", () => {
+    expect(problems({ ...settings(), lines: ["Understand it", "Ship it"] })).toBe("");
+    expect(problems(settings())).toBe("");
+  });
+
+  it("names an empty line, a long one, and too many", () => {
+    expect(problems({ ...settings(), lines: ["Sketch it", " "] })).toContain("site.json lines[1] must not be empty");
+    expect(problems({ ...settings(), lines: ["a".repeat(41)] })).toContain("site.json lines[0] must be 40 characters at most");
+    expect(problems({ ...settings(), lines: [] })).toContain("site.json lines");
+    expect(problems({ ...settings(), lines: Array(7).fill("Line") })).toContain("site.json lines");
+  });
+});
