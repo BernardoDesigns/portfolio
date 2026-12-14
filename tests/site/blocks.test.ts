@@ -52,8 +52,10 @@ const blocks: [string, ReturnType<typeof createElement>][] = [
 ];
 
 describe("page frame", () => {
-  it("renders one main around the children, and /work keeps its own single main", () => {
-    expect(render(createElement(CaseStudyLayout, null, "x"))).toBe('<main class="case-study archivo-italic">x</main>');
+  it("renders one main around the children, between the site bar and the footer, and /work keeps its own single main", () => {
+    const html = render(createElement(CaseStudyLayout, null, "x"));
+    expect(html).toMatch(/^<header class="site-nav">.*<\/header><main class="case-study archivo-italic">x<\/main><footer class="site-foot case-foot">.*<\/footer>$/);
+    expect(html.match(/<main[ >]/g)).toHaveLength(1);
     expect(read("app/(site)/work/page.tsx").match(/<main[ >]/g)).toHaveLength(1);
   });
 

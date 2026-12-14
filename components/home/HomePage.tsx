@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { SocialRow } from "@/components/SocialRow";
+import { SiteFooter } from "@/components/SiteFooter";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import type { GitHubActivity } from "@/lib/github/activity";
 import { Facade } from "./Facade";
@@ -50,14 +50,11 @@ export function HomePage({
           <hr className="home-rule" />
           <Facade activity={activity} />
         </div>
-        <p className="home-label" data-wipe>
+        <p id="work" className="home-label" data-wipe>
           Selected work
         </p>
         {index}
-        <footer className="home-foot" data-wipe>
-          <SocialRow />
-          <p>© 2026 Bellwether Designs</p>
-        </footer>
+        <SiteFooter data-wipe />
       </WipeIn>
     </div>
   );

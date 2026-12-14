@@ -103,6 +103,9 @@ export function HomeStory({
     };
     // Lay out now, before the wipe below measures what is under the fold; the observer keeps it right afterwards.
     layout();
+    // A link to a place on this page (Work, from a case study's bar) was scrolled to before the track above took its
+    // height, so the place has moved: go to it again.
+    if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     const observer = new ResizeObserver(layout);
     observer.observe(document.documentElement);
     addEventListener("scroll", onScroll, { passive: true });
