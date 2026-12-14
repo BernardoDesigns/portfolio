@@ -77,7 +77,7 @@ describe("page frame", () => {
     // Only a block's root: the editor's own markup has a .rich-text inside the block's, which must not step in again.
     const root = ":is(article, .editor-block) > ";
     expect(from700).toContain(
-      `${root}:is(.rich-text, .section-heading, .block-image-inline), .case-header > :not(img, dl) { margin-inline: var(--col) calc(var(--col) * 3); }`,
+      `${root}:is(.rich-text, .section-heading, .block-image-inline), .case-header > :not(img, picture, dl) { margin-inline: var(--col) calc(var(--col) * 3); }`,
     );
     // The eyebrow, headline and summary keep 2 to 9. The cover and the metrics keep to themselves.
     expect(from700).not.toContain(".case-header h1");
@@ -157,7 +157,7 @@ describe("image", () => {
   it("scales images to their column with no crop, filter, blend, tint or opacity, bar the one centered crop of the after image", () => {
     expect(rule(".block-image img")).toMatch(/width: 100%; height: auto;/);
     const crop = /object-fit: cover; object-position: center;/g;
-    expect(rule(".ba-box > img + img").match(crop)).toHaveLength(1);
+    expect(rule(".ba-box > :is(img, picture) + img,\n.ba-box > :is(img, picture) + picture > img").match(crop)).toHaveLength(1);
     expect(squash(section).replace(crop, "")).not.toMatch(/object-fit|object-position|filter|blend|opacity|mask|aspect-ratio/);
     const html = render(createElement(Image, { id: "i", image: img, size: "full" }));
     expect(html).toContain('width="1200" height="800" loading="lazy" decoding="async"');
@@ -370,7 +370,7 @@ describe("reading text and headings", () => {
 
   it("sets the eyebrow in mono at 0.06em, and the cover to the window edges with its own aspect ratio", () => {
     expect(rule(".case-eyebrow")).toMatch(/font-family: var\(--font-mono\); font-size: var\(--mono-size\); letter-spacing: 0\.06em; text-transform: uppercase;/);
-    expect(rule(".case-header > img")).toMatch(/width: 100vw; max-width: none; height: auto; margin-top: clamp\(2rem, 4\.4vw, 3\.5rem\); margin-inline: calc\(50% - 50vw\);/);
+    expect(rule(".case-header > img,\n.case-header > picture > img")).toMatch(/width: 100vw; max-width: none; height: auto; margin-top: clamp\(2rem, 4\.4vw, 3\.5rem\); margin-inline: calc\(50% - 50vw\);/);
   });
 
   it("hangs the metrics under one 6px rule in --fg, 3 up from 768px, and gives no item a rule of its own", () => {

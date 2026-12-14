@@ -1,6 +1,7 @@
 import { ViewTransition, type CSSProperties, type ReactNode } from "react";
 import { pourProps } from "../case-transition";
 import { headlineFit } from "../headline-fit";
+import { Picture } from "./Picture";
 
 type Props = {
   title: string;
@@ -50,8 +51,15 @@ export function CaseStudyHeader({ title, headline = plainHeadline, client, role,
           headline(title)
         )}
         {summary}
-        {/* eslint-disable-next-line @next/next/no-img-element -- the cover keeps its own width and height from the content */}
-        <img src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} />
+        {removeMetric ? (
+          // On the editor canvas (the one caller that passes the metric controls) the cover stays a bare img: the editor
+          // finds it as `.case-header > img` to select and replace it.
+          // eslint-disable-next-line @next/next/no-img-element -- the cover keeps its own width and height from the content
+          <img src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} />
+        ) : (
+          // It bleeds to both window edges and is the first thing seen, so it asks for the whole window and loads first.
+          <Picture {...cover} sizes="100vw" eager />
+        )}
         {(shown.length > 0 || adding) && (
           <dl>
             {shown.map(({ value, label }, i) => (

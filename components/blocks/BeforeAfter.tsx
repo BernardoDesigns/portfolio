@@ -12,8 +12,8 @@ export function BeforeAfter({ before, after, labels, startPosition, placement }:
   return (
     <div role="group" aria-label="Before and after comparison" className="before-after" data-start={placement?.start} data-span={placement?.span}>
       <BeforeAfterBox start={Math.round(startPosition)}>
-        <BlockImg image={before} />
-        <BlockImg image={after} />
+        <BlockImg image={before} span={placement?.span} />
+        <BlockImg image={after} span={placement?.span} />
       </BeforeAfterBox>
       {labels.before || labels.after ? (
         <div className="ba-labels">

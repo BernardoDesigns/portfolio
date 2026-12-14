@@ -1,11 +1,15 @@
+import { PRESETS } from "../../lib/content/layout";
 import type { BlockProps } from "../../lib/content/schema";
+import { Picture, sizesFor } from "./Picture";
 
 type ImageRef = BlockProps<"Image">["image"];
 
-/** Real width and height reserve the space before the file arrives. Blocks sit below the header, so they load lazily. */
-export function BlockImg({ image }: { image: ImageRef }) {
-  // eslint-disable-next-line @next/next/no-img-element -- next/image adds a style attribute, and this page is bare HTML
-  return <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />;
+/**
+ * Real width and height reserve the space before the file arrives. Blocks sit below the header, so they load lazily.
+ * `span` is the columns the block keeps from 768px, which picks the file: a whole row when it has no placement.
+ */
+export function BlockImg({ image, span = 12 }: { image: ImageRef; span?: number }) {
+  return <Picture src={image.src} alt={image.alt} width={image.width} height={image.height} sizes={sizesFor(span)} />;
 }
 
 /** A web address opens in a new tab. A site path and a mailto: stay in this one. */
@@ -23,7 +27,7 @@ function nameWithoutAlt(href: string, caption?: string) {
  * Puck hands every block its `puck` prop at runtime. On the editor canvas there is no anchor, so a click selects the block.
  */
 export function Image({ image, caption, size, placement, link, puck }: BlockProps<"Image"> & { puck?: { isEditing?: boolean } }) {
-  const picture = <BlockImg image={image} />;
+  const picture = <BlockImg image={image} span={placement?.span ?? PRESETS[size].span} />;
   const href = puck?.isEditing ? undefined : link;
   return (
     <figure className={`block-image block-image-${size}`} data-start={placement?.start} data-span={placement?.span}>

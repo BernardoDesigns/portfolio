@@ -1,0 +1,45 @@
+import { srcSets } from "../../lib/media/names";
+
+/** The frame's columns, its widest box and the width from which a block keeps its own columns (app/globals.css). */
+const COLUMNS = 12;
+const CONTENT_MAX = 1280;
+const PLACED_FROM = 768;
+
+/**
+ * The `sizes` for a block that spans `span` of the 12 columns: from 768px the smaller of its share of the window and its
+ * share of the 1280px frame, under 768 the whole window, where every block stacks. 12 columns is the window up to 1280.
+ */
+export function sizesFor(span: number) {
+  const share = Math.min(COLUMNS, Math.max(1, Math.round(span))) / COLUMNS;
+  const vw = Math.round(share * 10000) / 100;
+  return `(min-width: ${PLACED_FROM}px) min(${vw}vw, ${Math.round(share * CONTENT_MAX)}px), 100vw`;
+}
+
+type Props = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  sizes: string;
+  /** Blocks sit below the header and wait; the cover is the first thing seen and doesn't. */
+  eager?: boolean;
+};
+
+/**
+ * One image, in the smallest file that fills its box. An upload (/media/...) comes as a picture: AVIF for browsers
+ * that read it, WebP for the rest, each at every width it has, and the browser picks one from `sizes`. Anything
+ * else (a web address, a sample) stays the plain img. The picture adds no box (display: contents), so every rule
+ * aimed at the img still lays it out.
+ */
+export function Picture({ src, alt, width, height, sizes, eager = false }: Props) {
+  const sets = srcSets(src, width);
+  const load = eager ? ({ fetchPriority: "high" } as const) : ({ loading: "lazy", decoding: "async" } as const);
+  // eslint-disable-next-line @next/next/no-img-element -- next/image adds a style attribute, and this page is bare HTML
+  if (!sets) return <img src={src} alt={alt} width={width} height={height} {...load} />;
+  return (
+    <picture>
+      <source type="image/avif" srcSet={sets.avif} sizes={sizes} />
+      <img src={src} srcSet={sets.webp} sizes={sizes} alt={alt} width={width} height={height} {...load} />
+    </picture>
+  );
+}
