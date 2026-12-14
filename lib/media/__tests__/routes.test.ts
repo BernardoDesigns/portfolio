@@ -110,3 +110,60 @@ describe("GET /media/<slug>/<name> (a draft's image)", () => {
     expect((await serve("..", `${"0".repeat(24)}.webp`)).status).toBe(404);
   });
 });
+
+const { GET: mode, POST: presign } = await import("@/app/api/edit/media/upload/route");
+const { isOriginalPath } = await import("../limits");
+
+describe("originals sent straight to the store (Vercel)", () => {
+  const ORIGINAL = "originals/sample-field-notes/0b0e8c1e-4a5b-4c6d-8e9f-0a1b2c3d4e5f.png";
+  const fromOriginal = (body: unknown) =>
+    POST(new Request("http://localhost/api/edit/media", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }));
+  const putOriginal = async (pathname: string, bytes: Buffer) => {
+    const file = path.join(dir, "_originals", pathname.replace(/^originals\//, ""));
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, bytes);
+  };
+
+  it("takes only originals/<slug>/<uuid>.<image ext> under that same slug", () => {
+    expect(isOriginalPath("sample-field-notes", ORIGINAL)).toBe(true);
+    expect(isOriginalPath("other-study", ORIGINAL)).toBe(false);
+    expect(isOriginalPath("sample-field-notes", "originals/sample-field-notes/../drafts/x.png")).toBe(false);
+    expect(isOriginalPath("sample-field-notes", "originals/sample-field-notes/0b0e8c1e-4a5b-4c6d-8e9f-0a1b2c3d4e5f.svg")).toBe(false);
+    expect(isOriginalPath("sample-field-notes", "drafts/sample-field-notes.json")).toBe(false);
+  });
+
+  it("optimizes a named original past the 8 MB form cap, and keeps the original", async () => {
+    // A 3200 × 3200 noise PNG: well over 8 MB as sent, and over the 2560 edge.
+    const noise = Buffer.from(Array.from({ length: 3200 * 3200 * 3 }, () => Math.floor(Math.random() * 256)));
+    const big = await sharp(noise, { raw: { width: 3200, height: 3200, channels: 3 } }).png({ compressionLevel: 0 }).toBuffer();
+    expect(big.length).toBeGreaterThan(MAX_UPLOAD_BYTES);
+    await putOriginal(ORIGINAL, big);
+    const response = await fromOriginal({ slug: "sample-field-notes", original: ORIGINAL });
+    expect(response.status).toBe(200);
+    const answer = await response.json();
+    expect(answer).toEqual({ src: expect.stringMatching(/^\/media\/sample-field-notes\/[0-9a-f]{24}\.webp$/), width: 2560, height: 2560 });
+    expect(await stored()).toContain(`sample-field-notes/${answer.src.split("/").pop()}`);
+    expect(await stored()).toContain("_originals/sample-field-notes/0b0e8c1e-4a5b-4c6d-8e9f-0a1b2c3d4e5f.png");
+  }, 30_000);
+
+  it("refuses another study's original, a made-up path, or one that never arrived", async () => {
+    expect((await fromOriginal({ slug: "other-study", original: ORIGINAL })).status).toBe(400);
+    expect((await fromOriginal({ slug: "sample-field-notes", original: "drafts/sample-field-notes.json" })).status).toBe(400);
+    const missing = await fromOriginal({ slug: "sample-field-notes", original: ORIGINAL });
+    expect(missing.status).toBe(404);
+    expect(await missing.json()).toEqual({ error: "The upload didn't arrive. Try again." });
+  });
+
+  it("says which way uploads go, and hands out no upload URL without Blob", async () => {
+    expect(await (await mode()).json()).toEqual({ mode: "direct" });
+    const response = await presign(new Request("http://localhost/api/edit/media/upload", { method: "POST", body: "{}" }));
+    expect(response.status).toBe(404);
+  });
+
+  it("refuses both signed out", async () => {
+    cookie.value = undefined;
+    expect((await mode()).status).toBe(401);
+    expect((await presign(new Request("http://localhost/api/edit/media/upload", { method: "POST", body: "{}" }))).status).toBe(401);
+    expect((await fromOriginal({ slug: "sample-field-notes", original: ORIGINAL })).status).toBe(401);
+  });
+});
