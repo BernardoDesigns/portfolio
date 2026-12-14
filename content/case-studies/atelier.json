@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "slug": "atelier",
-  "updatedAt": "2026-12-13T20:50:53.022Z",
+  "updatedAt": "2026-12-14T00:34:10.287Z",
   "root": {
     "props": {
       "title": "ATELIER IS",
@@ -35,7 +35,7 @@
       },
       "tags": [],
       "order": 2,
-      "hidden": true,
+      "hidden": false,
       "seo": {
         "title": "",
         "description": "",
