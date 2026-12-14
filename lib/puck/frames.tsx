@@ -246,8 +246,12 @@ function HeaderFrame({ children }: { children: ReactNode }) {
       {/* A running player is another window: a press on it would reach neither its block nor the editor, so the block
           couldn't be chosen there and a press on it wouldn't let go of another. On the canvas it takes none. */}
       {/* Anton's tall glyphs reach above the headline's line box, over the eyebrow: lifted, the eyebrow's fields take their
-          own clicks. */}
-      <style>{"[data-puck-dropzone][data-puck-dropzone] { min-height: 0; } .editor-block iframe { pointer-events: none; } .case-eyebrow { position: relative; z-index: 1; }"}</style>
+          own clicks. An empty company or role shows a faint stand-in, so there is something to click and type into. */}
+      <style>
+        {"[data-puck-dropzone][data-puck-dropzone] { min-height: 0; } .editor-block iframe { pointer-events: none; } .case-eyebrow { position: relative; z-index: 1; }" +
+          " .case-eyebrow [contenteditable] { display: inline-block; min-width: 2ch; } .case-eyebrow [contenteditable]:empty::before { opacity: 0.4; }" +
+          ' .case-eyebrow > span:nth-child(1) [contenteditable]:empty::before { content: "Company"; } .case-eyebrow > span:nth-child(3) [contenteditable]:empty::before { content: "Role"; }'}
+      </style>
       <BlockFrame
         fixed
         label="Cover image"

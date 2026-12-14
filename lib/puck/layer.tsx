@@ -16,7 +16,6 @@ export type LayerProps = {
   build: BuildLine;
   discard: Discard;
   unreadable: boolean;
-  liveUrl: string;
   /** The Page button's layer is open. */
   menu: boolean;
   drafted: boolean;
@@ -72,7 +71,7 @@ export const KEEP_MINE = "keep-mine";
  * (the discard flow, the Page menu), then what a publish said, then passive trouble the bar already flags. The wording
  * is the editor's from before the bar.
  */
-export function EditorLayer({ status, publish, build, discard, unreadable, liveUrl, menu, drafted, title, note, on }: LayerProps): ReactNode {
+export function EditorLayer({ status, publish, build, discard, unreadable, menu, drafted, title, note, on }: LayerProps): ReactNode {
   if (status.kind === "conflict" || (status.kind === "error" && status.conflict)) {
     return (
       <Layer alert>
@@ -138,13 +137,13 @@ export function EditorLayer({ status, publish, build, discard, unreadable, liveU
       const left = publish.draftLeft ? "Published, but the draft couldn't be deleted, so it still counts as unpublished changes. " : "Published. ";
       // Building: the bar says Publishing until the poll answers.
       if (build === "building") return publish.draftLeft ? <Layer>{left}Building…</Layer> : null;
+      // Live needs no note: the button says Published, then the bar folds. Only a draft left behind is worth a word.
       if (build === "live") {
-        return (
+        return publish.draftLeft ? (
           <Layer onEscape={on.dismiss}>
-            {left}Live. <a className="editor-btn" href={liveUrl} target="_blank" rel="noreferrer">Open the live page</a>{" "}
-            <Btn onClick={on.dismiss}>Done</Btn>
+            {left}Live. <Btn onClick={on.dismiss}>Done</Btn>
           </Layer>
-        );
+        ) : null;
       }
       if (build === "failed") {
         return <Layer alert>{left}The build failed or was canceled, so the site still shows the previous version. The commit is in GitHub; Vercel says why.</Layer>;
