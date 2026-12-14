@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SocialRow } from "@/components/SocialRow";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import type { GitHubActivity } from "@/lib/github/activity";
 import { Facade } from "./Facade";
@@ -41,6 +42,7 @@ export function HomePage({
         header={
           <>
             <div className="home-top">
+              <SocialRow />
               <ThemeSwitch />
             </div>
             <h1 className="home-mast">

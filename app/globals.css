@@ -455,10 +455,20 @@ html {
   z-index: 1;
 }
 
+/* The social links and the theme switch, pinned with the name at the header's top right. */
 .home-top {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: 4px;
   margin-bottom: -12px;
+}
+
+/* On phones the row is as wide as the name, so it sits clear above it. */
+@media (max-width: 699px) {
+  .home-top {
+    margin-bottom: 4px;
+  }
 }
 
 .home-mast {
@@ -673,13 +683,13 @@ html {
   cursor: none;
 }
 
-/* Over the theme switch the dot steps aside and the regular pointer comes back. */
-.dot-cursor .home .theme-switch,
-.dot-cursor .home .theme-switch * {
+/* Over the header's social links and theme switch the dot steps aside and the regular pointer comes back. */
+.dot-cursor .home .home-top :is(a, button),
+.dot-cursor .home .home-top :is(a, button) * {
   cursor: pointer;
 }
 
-.home-dot[data-over="switch"] {
+.home-dot[data-over="control"] {
   visibility: hidden;
 }
 
