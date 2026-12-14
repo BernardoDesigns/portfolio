@@ -53,6 +53,9 @@ test("hero numbers: added in settings, typed in place, saved, removed", async ({
   await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.type("4x");
   await expect(hero(page).locator("dd")).toHaveText(/^4x$/i);
+  // The capitals stay on while typing; what's stored keeps the typed case (settings shows "4x" below).
+  await expect(value).toBeFocused();
+  await expect(value).toHaveCSS("text-transform", "uppercase");
   await fold(page);
   await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
 
