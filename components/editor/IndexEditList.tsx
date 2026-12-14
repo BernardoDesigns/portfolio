@@ -158,7 +158,7 @@ type NewRowProps = {
   error?: string;
 };
 
-// The last row: dashed and closed ("+ New case study"), or open with a title field.
+// The last row: dashed and closed ("+ New case study"), or open with a title field and Cancel. Esc cancels too.
 function NewRow({ onCreate, pending, error }: NewRowProps) {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
@@ -168,6 +168,7 @@ function NewRow({ onCreate, pending, error }: NewRowProps) {
   const back = useRef(false);
   const was = useRef(pending);
   const messageId = useId();
+  const fieldId = useId();
 
   const close = () => {
     back.current = true;
@@ -202,22 +203,31 @@ function NewRow({ onCreate, pending, error }: NewRowProps) {
     <li className="slab index-new">
       {open ? (
         <>
-          <label className="index-new-field">
-            Case study title
-            <input
-              ref={field}
-              className="editor-input"
-              value={title}
-              readOnly={pending}
-              aria-invalid={failed || undefined}
-              aria-describedby={messageId}
-              onChange={(event) => {
-                setTitle(event.target.value);
-                setBlank(false);
-              }}
-              onKeyDown={keys}
-            />
-          </label>
+          <div className="index-new-field">
+            <label htmlFor={fieldId}>Case study title</label>
+            <div className="index-new-line">
+              <input
+                ref={field}
+                id={fieldId}
+                className="editor-input"
+                value={title}
+                readOnly={pending}
+                aria-invalid={failed || undefined}
+                aria-describedby={messageId}
+                onChange={(event) => {
+                  setTitle(event.target.value);
+                  setBlank(false);
+                }}
+                onKeyDown={keys}
+              />
+              {/* Nothing is made until Enter, so Cancel only closes the row. Gone while a study is being made. */}
+              {!pending && (
+                <button type="button" className="index-new-btn index-new-cancel" onClick={close}>
+                  Cancel
+                </button>
+              )}
+            </div>
+          </div>
           <p id={messageId} role="status" className="index-new-message">
             {failed && <ErrorGlyph />}
             {message}

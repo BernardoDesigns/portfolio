@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CaseStudy } from "../../content/schema";
-import { fsPublishedStore } from "../fs";
+import { fsDraftStore, fsHomeDraftStore, fsPublishedStore } from "../fs";
 import { githubPublishedStore } from "../github";
 import { appJwt, installationTokens, type TokenSource } from "../github-app";
 import { gitBlobSha, MissingMediaError, PublishConflictError, serialize, type Commit, type PublishedStore } from "../types";
@@ -310,6 +310,78 @@ describe("GitHub order list", () => {
     await expect(store.setLines(Array(7).fill("Line"))).rejects.toThrow("6 at most");
     await expect(store.setLines(["a".repeat(41)])).rejects.toThrow("40 at most");
     expect(repo.head).toBe(before);
+  });
+});
+
+describe("GitHub home publish", () => {
+  const SITE = "content/site.json";
+  const site = (extra: object = {}) => Buffer.from(`${JSON.stringify({ schemaVersion: 1, reel: [], ...extra }, null, 2)}\n`);
+  const made = (files: Record<string, Buffer>) => {
+    const fake = fakeRepo(files);
+    return { repo: fake.repo, store: githubPublishedStore({ owner: "o", repo: "r", branch: "main", token: async () => "t" }, fake.fetcher) };
+  };
+
+  it("lands the sentence, the lines, the order and an eye as one commit, each study with only its flag changed", async () => {
+    const { repo, store } = made({ ...published(), [SITE]: site({ order: [SLUG] }) });
+    const was = JSON.parse(repo.file(FILE)!.toString());
+    const before = repo.head;
+    const { commit, shas } = await store.publishHome({ sentence: " Calm,  shipped. ", lines: ["Sketch it", "Ship it"], order: ["b", SLUG], hidden: { [SLUG]: !was.root.props.hidden, "not-published": true } });
+    expect(commit).toBe(repo.head);
+    expect(repo.calls.filter((call) => call.method === "PATCH")).toHaveLength(1);
+    expect(repo.head).not.toBe(before);
+    expect(repo.message()).toBe("home: publish");
+    expect(JSON.parse(repo.file(SITE)!.toString())).toEqual({ schemaVersion: 1, reel: [], order: ["b", SLUG], sentence: "Calm, shipped.", lines: ["Sketch it", "Ship it"] });
+    const now = JSON.parse(repo.file(FILE)!.toString());
+    expect(now.root.props.hidden).toBe(!was.root.props.hidden);
+    expect({ ...now, updatedAt: "", root: { props: { ...now.root.props, hidden: was.root.props.hidden } } }).toEqual({ ...was, updatedAt: "" });
+    expect(shas).toEqual({ [SLUG]: gitBlobSha(repo.file(FILE)!) });
+  });
+
+  it("commits nothing when the site already has it all", async () => {
+    const { repo, store } = made({ ...published(), [SITE]: site({ sentence: "Calm, shipped." }) });
+    const hidden = JSON.parse(repo.file(FILE)!.toString()).root.props.hidden;
+    const before = repo.head;
+    expect(await store.publishHome({ sentence: "Calm, shipped.", hidden: { [SLUG]: hidden } })).toEqual({ commit: null, shas: {} });
+    expect(repo.head).toBe(before);
+  });
+
+  it("refuses a bad change, and commits nothing", async () => {
+    const { repo, store } = made({ ...published(), [SITE]: site() });
+    const before = repo.head;
+    await expect(store.publishHome({ order: ["../etc"] })).rejects.toThrow("not a valid slug");
+    await expect(store.publishHome({ lines: [] })).rejects.toThrow("at least one line");
+    expect(repo.head).toBe(before);
+  });
+});
+
+describe("fs home publish and draft (dev and e2e)", () => {
+  it("writes site.json and the study's flag, says nothing changed the second time, and keeps one draft", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "fs-home-"));
+    fs.mkdirSync(path.join(root, "case-studies"));
+    fs.copyFileSync(path.join(ROOT, FILE), path.join(root, "case-studies", `${SLUG}.json`));
+    const store = fsPublishedStore(path.join(root, "case-studies"));
+    const hidden = !(await store.read(SLUG))!.doc.root.props.hidden;
+    const change = { sentence: "Calm, shipped.", order: [SLUG], hidden: { [SLUG]: hidden } };
+    const first = await store.publishHome(change);
+    expect(first.commit).toEqual(expect.any(String));
+    expect((await store.read(SLUG))!.doc.root.props.hidden).toBe(hidden);
+    expect(first.shas[SLUG]).toBe((await store.read(SLUG))!.sha);
+    expect(await store.sentence()).toBe("Calm, shipped.");
+    expect(await store.order()).toEqual([SLUG]);
+    expect(await store.publishHome(change)).toEqual({ commit: null, shas: {} });
+
+    const home = fsHomeDraftStore(path.join(root, "drafts", "_home.json"));
+    expect(await home.load()).toBeNull();
+    const saved = await home.save({ sentence: "  One  line. ", extra: "dropped" });
+    expect(saved).toEqual({ sentence: "One line.", updatedAt: expect.any(String) });
+    expect(await home.load()).toEqual(saved);
+    await expect(home.save({ hidden: { [SLUG]: "yes" } })).rejects.toThrow("must be true or false");
+    await home.delete();
+    await home.delete();
+    expect(await home.load()).toBeNull();
+    // The drafts folder still lists case studies only.
+    await home.save({ order: [SLUG] });
+    expect(await fsDraftStore(path.join(root, "drafts")).list()).toEqual([]);
   });
 });
 

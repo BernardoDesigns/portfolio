@@ -3,9 +3,12 @@
 import { useEffect, useState } from "react";
 import { PointerDot, pointFromEvent, type Point } from "@/components/editor/PointerDot";
 
-/** Where the real cursor has work to do: a field being typed in, and the index's grip while it carries a row. */
+/**
+ * Where the real cursor has work to do: a field being typed in, and the page's own controls (the index's grip and eye,
+ * its new row, Sign out, the bar). The dot is for what a click would edit; a button keeps the hand.
+ */
 const OPEN = 'input, textarea, [contenteditable]:not([contenteditable="false"])';
-const YIELDS = ".index-edit-grip";
+const YIELDS = ".index-edit-btn, .index-new, .edit-control, .editor-chip-wrap";
 
 /**
  * The edit dot on home in edit mode: it wears the pointer over the whole page, as it does in a case study's editor,

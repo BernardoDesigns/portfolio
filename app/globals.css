@@ -3012,6 +3012,23 @@ body:has(.case-study) {
   gap: 0.5rem;
 }
 
+/* The open row: the field, then Cancel beside it, the way out for a hand on the mouse (Esc is the same). */
+.index-new-line {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.index-new-line .editor-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.index-new-cancel {
+  flex: none;
+  width: auto;
+  border-style: solid;
+}
+
 .index-new-message {
   display: flex;
   align-items: center;
@@ -3205,11 +3222,12 @@ body:has(.case-study) {
 }
 
 /* The dot is the cursor over the canvas. It is not over an open field (a field with focus that takes text), over the
-   the editor's menus and layers, the block frame's handle and points, and the add line's "+", which keep their own. */
+   the editor's menus and layers, the block frame's handle and points, the add line's "+", and the index's own controls
+   (the grip, the eye, the new row), which keep their own: the dot is for what a click would edit, not for a button. */
 @media (hover: hover) and (pointer: fine) {
   [data-edit-canvas],
   [data-edit-canvas] :not(
-    .editor-surface, .editor-surface *, .editor-frame, .editor-frame *, .editor-add, .editor-add *, .index-edit-grip, .index-edit-grip *,
+    .editor-surface, .editor-surface *, .editor-frame, .editor-frame *, .editor-add, .editor-add *, .index-edit-btn, .index-edit-btn *, .index-new, .index-new *, .edit-control, .edit-control *,
     :is(input, textarea, [contenteditable]:not([contenteditable="false"])):focus,
     :is(input, textarea, [contenteditable]:not([contenteditable="false"])):focus *
   ) {

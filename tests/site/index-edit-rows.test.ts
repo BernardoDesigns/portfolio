@@ -166,13 +166,26 @@ describe("the new row", () => {
     expect(field().value).toBe("");
   });
 
+  it("closes on Cancel like Esc, creates nothing, and hides Cancel while a study is being made", () => {
+    const { onCreate, draw } = mount();
+    open();
+    type("Half");
+    act(() => button("Cancel").click());
+    expect(onCreate).not.toHaveBeenCalled();
+    expect(host.querySelector("input")).toBeNull();
+    expect(document.activeElement).toBe(button("+ New case study"));
+    open();
+    expect(field().value).toBe("");
+    draw({ pending: true });
+    expect(button("Cancel")).toBeUndefined();
+  });
+
   it("names the field from a visible label above it", () => {
     mount();
     open();
-    const label = field().closest("label")!;
-    expect(label.firstChild?.textContent?.trim()).toBe("Case study title");
+    // The label points at the field by id: Cancel sits beside the field, and must not be named by the label.
+    expect(host.querySelector(`label[for="${field().id}"]`)?.textContent).toBe("Case study title");
     expect(field().hasAttribute("aria-label")).toBe(false);
-    expect(label.contains(field())).toBe(true);
   });
 
   it("points the field at a message that exists (C74)", () => {
@@ -208,6 +221,13 @@ describe("the look", () => {
     expect(rule(".index-new-btn")).toContain("border: var(--rule-divider) dashed var(--fg)");
     expect(rule(".index-new-btn")).toContain("border-radius: var(--editor-radius)");
     expect(rule(".index-edit-list > .index-new")).toContain("font-family: var(--font-mono)");
+  });
+
+  it("leaves the hand on the index's controls: the edit dot hides the cursor nowhere on the grip, the eye or the new row", () => {
+    const none = css.match(/\[data-edit-canvas\] :not\(([^{]*)\) {\s*cursor: none;/)![1];
+    for (const keeps of [".index-edit-btn, .index-edit-btn *", ".index-new, .index-new *", ".edit-control, .edit-control *"]) expect(none).toContain(keeps);
+    expect(rule(".index-edit-btn")).toContain("cursor: pointer");
+    expect(rule(".index-new-btn")).toContain("cursor: pointer");
   });
 
   it("draws the new row's title field in Ink", () => {

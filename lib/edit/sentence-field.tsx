@@ -1,49 +1,40 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { saveSentence } from "./studies";
+import { useRef } from "react";
+import { useHomeEdit } from "./home-editing";
 
 /**
  * The home sentence on /edit, typed where it sits. It keeps what is typed until the field is left (or Enter), then
- * saves it to the site as one commit. One line of plain words: breaks are made spaces. Esc puts the saved words back.
- * A save that fails puts them back too and says why.
+ * saves it into the home draft; the bar says so, and Publish puts it on the site. One line of plain words: breaks are
+ * made spaces. Esc puts back the words the field had when it was entered. A save that fails puts them back too; the bar says why.
  */
 export function SentenceField({ initial }: { initial: string }) {
   const saved = useRef(initial);
-  const [said, say] = useState("");
+  const edit = useHomeEdit();
   return (
-    <>
-      <p
-        contentEditable="plaintext-only"
-        suppressContentEditableWarning
-        role="textbox"
-        aria-label="Home sentence"
-        onKeyDown={(event) => {
-          if (event.key !== "Enter" && event.key !== "Escape") return;
-          event.preventDefault();
-          if (event.key === "Escape") event.currentTarget.textContent = saved.current;
-          event.currentTarget.blur();
-        }}
-        onBlur={async (event) => {
-          const field = event.currentTarget;
-          const typed = (field.textContent ?? "").replace(/\s+/g, " ").trim();
-          if (typed === saved.current) return;
-          say("Saving…");
-          const result = await saveSentence(typed);
-          if (result.ok) {
-            saved.current = typed;
-            say("Saved. On the site in a minute or two.");
-          } else {
-            field.textContent = saved.current;
-            say(result.error);
-          }
-        }}
-      >
-        {initial}
-      </p>
-      <span className="sr-only" role="status" data-sentence-status>
-        {said}
-      </span>
-    </>
+    <p
+      contentEditable="plaintext-only"
+      suppressContentEditableWarning
+      role="textbox"
+      aria-label="Home sentence"
+      onKeyDown={(event) => {
+        if (event.key !== "Enter" && event.key !== "Escape") return;
+        event.preventDefault();
+        if (event.key === "Escape") event.currentTarget.textContent = saved.current;
+        event.currentTarget.blur();
+      }}
+      onBlur={async (event) => {
+        const field = event.currentTarget;
+        const typed = (field.textContent ?? "").replace(/\s+/g, " ").trim();
+        const before = saved.current;
+        if (typed === before) return;
+        saved.current = typed;
+        if (await edit({ sentence: typed })) return;
+        saved.current = before;
+        field.textContent = before;
+      }}
+    >
+      {initial}
+    </p>
   );
 }

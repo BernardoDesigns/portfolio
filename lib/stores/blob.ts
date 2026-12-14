@@ -8,7 +8,10 @@ import {
   parseDraft,
   serialize,
   slugsIn,
+  homeDraftOf,
+  parseHomeDraft,
   type DraftStore,
+  type HomeDraftStore,
   type MediaStore,
 } from "./types";
 
@@ -105,6 +108,27 @@ export function blobDraftStore(): DraftStore {
     async delete(slug, options) {
       const ifMatch = checkIfMatch(options?.ifMatch);
       await withPrecondition(slug, ifMatch !== undefined, () => del(key(slug), ifMatch !== undefined ? { ifMatch } : undefined));
+    },
+  };
+}
+
+/** The home page's draft in the same private store: home/draft.json. The last save wins. */
+const HOME = "home/draft.json";
+
+export function blobHomeDraftStore(): HomeDraftStore {
+  return {
+    async load() {
+      const found = await get(HOME, { access: "private", useCache: false });
+      if (!found || found.statusCode !== 200) return null;
+      return parseHomeDraft(await new Response(found.stream).json());
+    },
+    async save(change) {
+      const draft = homeDraftOf(change);
+      await put(HOME, `${JSON.stringify(draft, null, 2)}\n`, { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true });
+      return draft;
+    },
+    async delete() {
+      await del(HOME);
     },
   };
 }

@@ -63,6 +63,12 @@ export interface PublishedStore {
   lines(): Promise<string[]>;
   /** Writes the lines as one commit, the rest of site.json untouched. The last write wins: there is one editor. */
   setLines(lines: string[]): Promise<{ commit: string }>;
+  /**
+   * Publishes the home page's edits as one commit: site.json's sentence, lines and order, and each named study's file
+   * with only `hidden` changed. A study that isn't published, or already has the flag, is left alone. shas: the new
+   * sha of each study file written. commit null: nothing differed, so nothing was committed.
+   */
+  publishHome(change: HomeChange): Promise<{ commit: string | null; shas: Record<string, string> }>;
 }
 
 /** The order list in site.json's text: slugs only, each once. A missing file, or one with no list, has none. */
@@ -123,6 +129,88 @@ export function cleanLines(lines: string[]): string[] {
 export function withLines(text: string | null, lines: string[]): string {
   const site: Record<string, unknown> = text === null ? { schemaVersion: 1, reel: [] } : JSON.parse(text);
   return `${JSON.stringify({ ...site, lines: cleanLines(lines) }, null, 2)}\n`;
+}
+
+/**
+ * The home page's edits: any of its sentence, its story's lines, the index's order, and studies to hide or show
+ * (slug to hidden). A field left out is not changed.
+ */
+export interface HomeChange {
+  sentence?: string;
+  lines?: string[];
+  order?: string[];
+  hidden?: Record<string, boolean>;
+}
+
+/** The home page's draft: edits saved but not on the site until Publish. */
+export interface HomeDraft extends HomeChange {
+  updatedAt: string;
+}
+
+/** A change as the stores keep it: only the four fields, each cleaned the way its own write cleans it. Throws on a bad one. */
+export function parseHomeChange(raw: unknown): HomeChange {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new ContentError("home: must be an object");
+  const { sentence, lines, order, hidden } = raw as Record<string, unknown>;
+  const change: HomeChange = {};
+  if (sentence !== undefined) {
+    if (typeof sentence !== "string") throw new ContentError("home sentence: must be text");
+    change.sentence = cleanSentence(sentence);
+  }
+  if (lines !== undefined) {
+    if (!Array.isArray(lines) || !lines.every((line) => typeof line === "string")) throw new ContentError("home lines: must be a list of text");
+    change.lines = cleanLines(lines);
+  }
+  if (order !== undefined) {
+    if (!Array.isArray(order) || !order.every((slug) => typeof slug === "string")) throw new ContentError("home order: must be a list of slugs");
+    change.order = [...new Set(order.map(checkSlug))];
+  }
+  if (hidden !== undefined) {
+    if (!hidden || typeof hidden !== "object" || Array.isArray(hidden)) throw new ContentError("home hidden: must be slugs to true or false");
+    change.hidden = {};
+    for (const [slug, flag] of Object.entries(hidden)) {
+      if (typeof flag !== "boolean") throw new ContentError(`home hidden ${slug}: must be true or false`);
+      change.hidden[checkSlug(slug)] = flag;
+    }
+  }
+  return change;
+}
+
+/** Parses a stored home draft. */
+export function parseHomeDraft(raw: unknown): HomeDraft {
+  const updatedAt = (raw as { updatedAt?: unknown } | null)?.updatedAt;
+  if (typeof updatedAt !== "string") throw new ContentError("home draft updatedAt: must be a time");
+  return { ...parseHomeChange(raw), updatedAt };
+}
+
+/** One draft for the one home page. The last save wins: there is one editor. */
+export interface HomeDraftStore {
+  load(): Promise<HomeDraft | null>;
+  /** Cleans the change, stamps it, and stores it in place of the draft that was there. */
+  save(change: unknown): Promise<HomeDraft>;
+  /** Deleting a draft that isn't there is fine. */
+  delete(): Promise<void>;
+}
+
+/** The stored draft for a change, stamped now. */
+export const homeDraftOf = (change: unknown): HomeDraft => ({ ...parseHomeChange(change), updatedAt: new Date().toISOString() });
+
+/**
+ * site.json's text with the change's sentence, lines and order set, and everything else as it was. A change that names
+ * none of the three gives the text back untouched (null when there is no file): nothing to write.
+ */
+export function withHome(text: string | null, change: HomeChange): string | null {
+  let next = text;
+  if (change.sentence !== undefined) next = withSentence(next, change.sentence);
+  if (change.lines !== undefined) next = withLines(next, change.lines);
+  if (change.order !== undefined) next = withOrder(next, change.order);
+  return next;
+}
+
+/** A published study's text with `hidden` set, or null when it already is: nothing to write. */
+export function withHidden(slug: string, text: string, hidden: boolean): string | null {
+  const doc = parsePublished(slug, JSON.parse(text), `${slug}.json`);
+  if (doc.root.props.hidden === hidden) return null;
+  return serialize({ ...doc, updatedAt: new Date().toISOString(), root: { props: { ...doc.root.props, hidden } } });
 }
 
 export type BuildState = "building" | "live" | "failed";

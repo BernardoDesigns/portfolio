@@ -1,9 +1,9 @@
 import path from "node:path";
-import { blobDraftStore, blobMediaStore } from "./blob";
-import { fsDraftStore, fsMediaStore, fsPublishedStore } from "./fs";
+import { blobDraftStore, blobHomeDraftStore, blobMediaStore } from "./blob";
+import { fsDraftStore, fsHomeDraftStore, fsMediaStore, fsPublishedStore } from "./fs";
 import { githubPublishedStore } from "./github";
 import { installationTokens, type TokenSource } from "./github-app";
-import type { DraftStore, MediaStore, PublishedStore } from "./types";
+import type { DraftStore, HomeDraftStore, MediaStore, PublishedStore } from "./types";
 
 export * from "./types";
 
@@ -36,7 +36,7 @@ function assertEnv(missing: string[]) {
   throw new Error(`STORE=remote needs ${missing.join(", ")} (see .env.example).`);
 }
 
-type DraftStores = { drafts: DraftStore; media: MediaStore };
+type DraftStores = { drafts: DraftStore; media: MediaStore; home: HomeDraftStore };
 type Stores = DraftStores & { published: PublishedStore };
 
 /** Drafts and uploaded media: the private Blob store, or local folders. */
@@ -45,10 +45,12 @@ export function getDraftStores(env: Env = process.env, root: string = process.cw
     return {
       drafts: fsDraftStore(env.STORE_FS_DRAFTS_DIR || path.join(root, ".data/drafts")),
       media: fsMediaStore(env.STORE_FS_MEDIA_DIR || path.join(root, ".data/media")),
+      // In the drafts' folder under a name that is no slug, so the folder's list of case studies skips it.
+      home: fsHomeDraftStore(path.join(env.STORE_FS_DRAFTS_DIR || path.join(root, ".data/drafts"), "_home.json")),
     };
   }
   assertEnv(missingDraftEnv(env));
-  return { drafts: blobDraftStore(), media: blobMediaStore() };
+  return { drafts: blobDraftStore(), media: blobMediaStore(), home: blobHomeDraftStore() };
 }
 
 /** Published case studies: GitHub's content branch, or the repo's own folder. Never touches Blob. */
