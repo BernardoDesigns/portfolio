@@ -12,6 +12,7 @@ import { deviceOf, VIEWPORTS } from "../edit/bar-state";
 import { HeaderState, OpenLayer } from "./frames";
 import { BlockSettings, StudySettings, type FieldAsked } from "./settings";
 import { activeMarks, applyMark, RICH_MARKS, useCaretField, useFieldEditor } from "./text-mode";
+import { trueCase } from "./true-case";
 
 type Props = {
   /** The document the canvas lives in: Puck's iframe, or this page when the iframe is off (walks). */
@@ -70,6 +71,7 @@ function Pointer({ canvas }: { canvas: Document | undefined }) {
     if (!canvas) return;
     const root = canvas.documentElement;
     root.setAttribute("data-edit-canvas", "");
+    const untrueCase = trueCase(canvas);
     let hovered: Element | null = null;
     const mark = (next: Element | null) => {
       if (next === hovered) return;
@@ -100,6 +102,7 @@ function Pointer({ canvas }: { canvas: Document | undefined }) {
       canvas.removeEventListener("pointermove", move);
       root.removeEventListener("pointerleave", leave);
       root.removeAttribute("data-edit-canvas");
+      untrueCase();
       mark(null);
     };
   }, [canvas]);
