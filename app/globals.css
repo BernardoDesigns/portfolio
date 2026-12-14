@@ -1146,6 +1146,18 @@ body:has(.case-study) {
   overflow-wrap: anywhere;
 }
 
+/* A metric's unit, everything after its last digit, is set at 46 percent and hung from the top of the digits; the
+   sign before the number stays full size. Anton's digits stand 0.1em below the top of its line box at a line height
+   of 1, and the unit's own sit 0.12em of its size below its top, so it drops by that much. */
+.case-header > dl dd .metric-unit {
+  display: inline-block;
+  padding-left: 0.06em;
+  font-size: 0.46em;
+  line-height: 1;
+  vertical-align: top;
+  margin-top: 0.12em;
+}
+
 .case-header > dl dt {
   margin-top: 0.5rem;
   font-family: var(--font-mono);
@@ -1250,20 +1262,35 @@ body:has(.case-study) {
   font-size: max(0.9em, var(--type-body-min));
 }
 
-/* Lists: the marker starts on the seam, the text is indented 1.5em. */
+/* Lists: an ordered item's number starts on the seam and its text is indented 1.5em. */
 :is(.rich-text, .case-header) li {
   position: relative;
   padding-left: 1.5em;
 }
 
+/* A bullet is a mono + hung in the gutter, so the item's text starts on the same seam as the paragraphs around the
+   list. The item is a two-column grid with baseline alignment, as an ordered item is, pulled left by the first
+   column: the + (0.6 of the 16px mono) and 0.6em of air, under the 20px page margin at the narrowest phone. */
+:is(.rich-text, .case-header) ul > li {
+  display: grid;
+  grid-template-columns: calc(0.6em + 0.6 * var(--type-mono-max)) minmax(0, 1fr);
+  align-items: baseline;
+  margin-left: calc(-0.6em - 0.6 * var(--type-mono-max));
+  padding-left: 0;
+}
+
+:is(.rich-text, .case-header) ul > li > * {
+  grid-column: 2;
+}
+
 :is(.rich-text, .case-header) ul > li::before {
-  content: "";
-  position: absolute;
-  top: 0.5em;
-  left: 0;
-  width: 0.5em;
-  height: 0.5em;
-  background: var(--fg);
+  content: "+";
+  content: "+" / "";
+  grid-column: 1;
+  grid-row: 1;
+  font-family: var(--font-mono);
+  font-size: var(--type-mono-max);
+  font-weight: 700;
 }
 
 :is(.rich-text, .case-header) ol {

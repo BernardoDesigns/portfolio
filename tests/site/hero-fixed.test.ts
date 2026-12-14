@@ -28,7 +28,7 @@ describe("hero fixed: the add-a-number slot", () => {
 
   it("sets the slot as the row's last cell while there are fewer than 3 metrics, and draws the row for it with none", () => {
     expect(header({ metrics: [], addMetric: add })).toContain('<dl><div class="case-add-metric"><button type="button">Add a number</button></div></dl>');
-    expect(header({ metrics: [metric(1), metric(2)], addMetric: add })).toMatch(/<dd>2x<\/dd><\/div><div class="case-add-metric"><button[^>]*>Add a number<\/button><\/div><\/dl>/);
+    expect(header({ metrics: [metric(1), metric(2)], addMetric: add })).toMatch(/<dd>2<span class="metric-unit">x<\/span><\/dd><\/div><div class="case-add-metric"><button[^>]*>Add a number<\/button><\/div><\/dl>/);
     expect(header({ metrics: [metric(1), metric(2), metric(3)], addMetric: add })).not.toContain("case-add-metric");
   });
 
@@ -48,7 +48,7 @@ describe("hero fixed: the remove control, the year and the canvas styles", () =>
 
   it("sets each metric's remove control in its own cell, and none on the public page", () => {
     const html = header({ metrics: [metric(1), metric(2)], removeMetric: remove });
-    expect(html).toContain('<dd>1x</dd><span class="editor-metric-remove"><button type="button" aria-label="Remove number 1">×</button></span></div>');
+    expect(html).toContain('<dd>1<span class="metric-unit">x</span></dd><span class="editor-metric-remove"><button type="button" aria-label="Remove number 1">×</button></span></div>');
     expect(html).toContain('aria-label="Remove number 2"');
     expect(header({ metrics: [metric(1)] })).not.toContain("editor-metric-remove");
   });

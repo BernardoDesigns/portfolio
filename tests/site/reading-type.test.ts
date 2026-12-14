@@ -1,0 +1,56 @@
+import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { MetricValue, splitMetric } from "../../components/blocks/MetricValue";
+
+const css = readFileSync("app/globals.css", "utf8").replace(/\s+/g, " ");
+const rule = (selector: string) => css.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+const html = (value: Parameters<typeof MetricValue>[0]["value"]) => renderToStaticMarkup(createElement(MetricValue, { value }));
+
+describe("splitMetric", () => {
+  it("takes everything after the last digit as the unit, and keeps a leading sign with the number", () => {
+    expect(splitMetric("+17.3%")).toEqual({ number: "+17.3", unit: "%" });
+    expect(splitMetric("-21.8%")).toEqual({ number: "-21.8", unit: "%" });
+    expect(splitMetric("3.18x")).toEqual({ number: "3.18", unit: "x" });
+    expect(splitMetric("14+ min")).toEqual({ number: "14", unit: "+ min" });
+    expect(splitMetric("4:40 min")).toEqual({ number: "4:40", unit: " min" });
+    expect(splitMetric("$650M")).toEqual({ number: "$650", unit: "M" });
+  });
+
+  it("finds no unit in a bare number or in words with no digit", () => {
+    expect(splitMetric("0")).toEqual({ number: "0", unit: "" });
+    expect(splitMetric("12,400")).toEqual({ number: "12,400", unit: "" });
+    expect(splitMetric("First Designer")).toEqual({ number: "First Designer", unit: "" });
+    expect(splitMetric("")).toEqual({ number: "", unit: "" });
+  });
+});
+
+describe("MetricValue", () => {
+  it("sets the unit in its own span, so the cell still reads as the value as typed", () => {
+    expect(html("+17.3%")).toBe('+17.3<span class="metric-unit">%</span>');
+    expect(html("0")).toBe("0");
+    expect(html("Easiest path to yes")).toBe("Easiest path to yes");
+  });
+
+  it("renders an in-place field from /edit untouched, so typing never meets the split", () => {
+    const field = createElement("span", { contentEditable: true, suppressContentEditableWarning: true }, "+17.3%");
+    expect(html(field)).toMatch(/^<span contentEditable="true">\+17\.3%<\/span>$/i);
+  });
+});
+
+describe("reading type CSS", () => {
+  it("sets the unit at 46 percent, hung from the top of the digits", () => {
+    expect(rule(".case-header > dl dd .metric-unit")).toMatch(/display: inline-block;.*font-size: 0\.46em; line-height: 1; vertical-align: top; margin-top: 0\.12em;/);
+  });
+
+  it("hangs a bold mono + in the gutter, so a bullet item's text starts on the paragraphs' seam", () => {
+    const text = ":is(.rich-text, .case-header)";
+    expect(rule(`${text} ul > li`)).toMatch(
+      /display: grid; grid-template-columns: calc\(0\.6em \+ 0\.6 \* var\(--type-mono-max\)\) minmax\(0, 1fr\); align-items: baseline; margin-left: calc\(-0\.6em - 0\.6 \* var\(--type-mono-max\)\); padding-left: 0;/,
+    );
+    expect(rule(`${text} ul > li::before`)).toMatch(/content: "\+"; content: "\+" \/ ""; grid-column: 1; grid-row: 1; font-family: var\(--font-mono\); font-size: var\(--type-mono-max\); font-weight: 700;/);
+    // No filled square is left.
+    expect(rule(`${text} ul > li::before`)).not.toMatch(/background/);
+  });
+});

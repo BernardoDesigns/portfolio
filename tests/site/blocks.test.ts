@@ -85,8 +85,13 @@ describe("page frame", () => {
     expect(from700.match(/margin-(?:left|right|inline)/g)).toHaveLength(2);
     // No block is moved off the first column anywhere else, so under 700px all of them span 1 to 12.
     const elsewhere = squash(section).replace(from700, "").replace(/\.editor-[^{]*{[^}]*}/g, "");
-    // The one other is the header cover's bleed to both window edges.
-    expect(elsewhere.match(/margin-(?:left|right|inline):[^;]*;/g)).toEqual(["margin-inline: 0;", "margin-inline: calc(50% - 50vw);"]);
+    // The others are a bullet item's pull into the gutter, which keeps its text on the paragraphs' seam, and the
+    // header cover's bleed to both window edges.
+    expect(elsewhere.match(/margin-(?:left|right|inline):[^;]*;/g)).toEqual([
+      "margin-inline: 0;",
+      "margin-inline: calc(50% - 50vw);",
+      "margin-left: calc(-0.6em - 0.6 * var(--type-mono-max));",
+    ]);
   });
 
   it("places a block that carries data-start and data-span on its own columns from 768px, and fills them", () => {
@@ -210,9 +215,9 @@ describe("image", () => {
 });
 
 describe("glyphs, divider, spacer", () => {
-  it("adds no quotation marks or other glyphs", () => {
+  it("adds no quotation marks, and one glyph: the bullet's mono +, hidden from screen readers", () => {
     const contents = section.match(/content:\s*[^;]+;/g)?.map((c) => c.replace(/\s+/g, " "));
-    expect(new Set(contents)).toEqual(new Set(['content: "";', "content: counter(item);"]));
+    expect(new Set(contents)).toEqual(new Set(['content: "";', 'content: "+";', 'content: "+" / "";', "content: counter(item);"]));
     expect(section).not.toMatch(/quotes:/);
   });
 
