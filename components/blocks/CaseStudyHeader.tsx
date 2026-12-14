@@ -1,6 +1,7 @@
 import { ViewTransition, type CSSProperties, type ReactNode } from "react";
 import { pourProps } from "../case-transition";
 import { headlineFit } from "../headline-fit";
+import { MetricValue } from "./MetricValue";
 import { Picture } from "./Picture";
 
 type Props = {
@@ -65,7 +66,9 @@ export function CaseStudyHeader({ title, headline = plainHeadline, client, role,
             {shown.map(({ value, label }, i) => (
               <div key={i}>
                 <dt>{label}</dt>
-                <dd>{value}</dd>
+                <dd>
+                  <MetricValue value={value} />
+                </dd>
                 {removeMetric && <span className="editor-metric-remove">{removeMetric(i)}</span>}
               </div>
             ))}
