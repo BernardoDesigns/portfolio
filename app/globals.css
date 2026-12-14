@@ -660,7 +660,7 @@ html {
   visibility: hidden;
 }
 
-/* The rest of the page: the facade, the index and the footer wipe in from the left, once each. */
+/* The rest of the page: the facade, the index and the footer wipe in from the left, each time they rise into view. */
 .home-rest {
   padding-bottom: 28px;
 }
