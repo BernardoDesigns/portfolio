@@ -47,7 +47,7 @@
   /* Case study blocks: a section title, running text and a quote's text. */
   --type-section: clamp(36px, 5vw, 64px);
   --type-reading: clamp(16px, 0.5vw + 14px, 22px);
-  --type-quote: clamp(18px, 0.5vw + 16px, 22px);
+  --type-quote: clamp(20px, 1vw + 17.5px, 30px);
 
   --grain-tile-size: 320px;
   --grain-light-opacity: 0.14;
@@ -1146,6 +1146,18 @@ body:has(.case-study) {
   overflow-wrap: anywhere;
 }
 
+/* A metric's unit, everything after its last digit, is set at 46 percent and hung from the top of the digits; the
+   sign before the number stays full size. Anton's digits stand 0.1em below the top of its line box at a line height
+   of 1, and the unit's own sit 0.12em of its size below its top, so it drops by that much. */
+.case-header > dl dd .metric-unit {
+  display: inline-block;
+  padding-left: 0.06em;
+  font-size: 0.46em;
+  line-height: 1;
+  vertical-align: top;
+  margin-top: 0.12em;
+}
+
 .case-header > dl dt {
   margin-top: 0.5rem;
   font-family: var(--font-mono);
@@ -1250,47 +1262,47 @@ body:has(.case-study) {
   font-size: max(0.9em, var(--type-body-min));
 }
 
-/* Lists: the marker starts on the seam, the text is indented 1.5em. */
-:is(.rich-text, .case-header) li {
-  position: relative;
-  padding-left: 1.5em;
+/* Lists: every item's text starts on the same seam as the paragraphs around the list, and its mark (a bullet's
+   mono + or an ordered item's mono number) hangs in the gutter to its left. The item is a two-column grid with
+   baseline alignment, so the mark and the text share a first baseline from the two fonts, pulled left by the first
+   column and the gap: one 16px mono glyph and 0.6em of air, under the 20px page margin at the narrowest phone. A
+   number of two digits reaches one glyph further into the margin. */
+:is(.rich-text, .case-header) :is(ul, ol) > li {
+  display: grid;
+  grid-template-columns: calc(0.6 * var(--type-mono-max)) minmax(0, 1fr);
+  column-gap: 0.6em;
+  align-items: baseline;
+  margin-left: calc(-0.6em - 0.6 * var(--type-mono-max));
+}
+
+:is(.rich-text, .case-header) :is(ul, ol) > li > * {
+  grid-column: 2;
+}
+
+:is(.rich-text, .case-header) :is(ul, ol) > li::before {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+  font-family: var(--font-mono);
+  font-size: var(--type-mono-max);
 }
 
 :is(.rich-text, .case-header) ul > li::before {
-  content: "";
-  position: absolute;
-  top: 0.5em;
-  left: 0;
-  width: 0.5em;
-  height: 0.5em;
-  background: var(--fg);
+  content: "+";
+  content: "+" / "";
+  font-weight: 700;
 }
 
 :is(.rich-text, .case-header) ol {
   counter-reset: item;
 }
 
-/* The number and the item's text share a first baseline: the item is a two-column grid with
-   baseline alignment, so it follows from the two fonts and no offset is tuned by hand. */
 :is(.rich-text, .case-header) ol > li {
-  display: grid;
-  grid-template-columns: 1.5em minmax(0, 1fr);
-  align-items: baseline;
-  padding-left: 0;
   counter-increment: item;
-}
-
-:is(.rich-text, .case-header) ol > li > * {
-  grid-column: 2;
 }
 
 :is(.rich-text, .case-header) ol > li::before {
   content: counter(item);
-  grid-column: 1;
-  grid-row: 1;
-  /* The number is mono at 16px, inside the direction's limit. */
-  font-family: var(--font-mono);
-  font-size: var(--type-mono-max);
 }
 
 /* Headings inside text: h2 is a section title, h3 a smaller slab, h4 a mono label. */
@@ -1318,12 +1330,52 @@ body:has(.case-study) {
   text-transform: uppercase;
 }
 
-/* A quote's text, in a RichText blockquote. */
-:is(.rich-text, .case-header) > blockquote p {
+/* A quote (board 35, Bernardo's yes, Dec 14, 2026): no quotation mark, a 3px Ink rule on the paragraphs' seam, and the
+   text half a column in from it at every width: a sixteenth of a text block's 8 columns from 700px, a twenty-fourth
+   of its 12 under it, and half of --col in the header. The rule is the box's border, so the padding is the step less
+   the rule. The quote is Archivo Italic 400, and emphasis inside it goes upright. A second paragraph or more makes the
+   last one the attribution: one mono line on the text's edge, inside the rule. On /edit the text sits in the inline
+   editor's own .tiptap root inside Puck's .rich-text, whose quote rule (a grey border, 1em each side) these outrank. */
+:is(.rich-text, .case-header) > blockquote,
+.rich-text .tiptap.ProseMirror > blockquote {
+  border-left: 3px solid var(--fg);
+  padding-right: 0;
+}
+
+.rich-text > blockquote,
+.rich-text .tiptap.ProseMirror > blockquote {
+  padding-left: calc(100% / 24 - 3px);
+}
+
+.case-header > blockquote {
+  padding-left: calc(var(--col) / 2 - 3px);
+}
+
+:is(.rich-text, .case-header, .ProseMirror) > blockquote p {
   max-width: calc(var(--type-quote) * 30);
+  font-family: var(--font-archivo-italic);
   font-size: var(--type-quote);
-  font-weight: 600;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+:is(.rich-text, .case-header, .ProseMirror) > blockquote em {
+  font-family: var(--font-sans);
+  font-style: normal;
+}
+
+:is(.rich-text, .case-header, .ProseMirror) > blockquote > p + p {
+  margin-top: 0.75rem;
+}
+
+:is(.rich-text, .case-header, .ProseMirror) > blockquote > p:last-child:not(:first-child) {
+  font-family: var(--font-mono);
+  font-size: var(--mono-size);
+  font-style: normal;
+  letter-spacing: 0.04em;
   line-height: 1.4;
+  text-transform: uppercase;
 }
 
 .block-image figcaption,
@@ -1334,15 +1386,10 @@ body:has(.case-study) {
   font-size: var(--mono-size);
 }
 
-/* A quote inside reading text steps in one column: an eighth of the 8 columns a text block keeps by default, and
-   a twelfth of the header, which spans all 12. */
 @media (min-width: 700px) {
-  .rich-text > blockquote {
-    padding-left: calc(100% / 8);
-  }
-
-  .case-header > blockquote {
-    padding-left: var(--col);
+  .rich-text > blockquote,
+  .rich-text .tiptap.ProseMirror > blockquote {
+    padding-left: calc(100% / 16 - 3px);
   }
 }
 

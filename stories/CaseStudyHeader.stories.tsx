@@ -75,6 +75,25 @@ export const LongestString: Story = {
   args: { title: stress.title, role: stress.role, metrics: [{ value: stress.longValue, label: stress.label }, ...headerMetrics.slice(1)] },
 };
 
+// The unit, everything after the last digit, is set small and hung from the top of the digits; a leading sign stays.
+// A value with no digit after which anything follows keeps one size. Each cell still reads as the value as typed.
+export const MetricUnits: Story = {
+  args: { metrics: [{ value: "+17.3%", label: "Engagement with featured bundles" }, { value: "14+ min", label: "Westlaw and LexisNexis" }, { value: "0", label: "No unit" }] },
+  play: async ({ canvasElement }) => {
+    const cells = [...canvasElement.querySelectorAll<HTMLElement>(".case-header dl dd")];
+    expect(cells.map((dd) => dd.textContent)).toEqual(["+17.3%", "14+ min", "0"]);
+    expect(cells.map((dd) => dd.querySelector(".metric-unit")?.textContent ?? null)).toEqual(["%", "+ min", null]);
+    const unit = cells[0].querySelector<HTMLElement>(".metric-unit")!;
+    const ratio = parseFloat(getComputedStyle(unit).fontSize) / parseFloat(getComputedStyle(cells[0]).fontSize);
+    expect(ratio).toBeCloseTo(0.46, 2);
+    // Hung from the top: the unit's top sits within the digits' line, never below their middle.
+    const line = cells[0].getBoundingClientRect();
+    const box = unit.getBoundingClientRect();
+    expect(box.top).toBeGreaterThanOrEqual(line.top);
+    expect(box.bottom).toBeLessThan(line.top + line.height * 0.75);
+  },
+};
+
 // Only the first 3 draw: a 4th is dropped.
 export const FourthDropped: Story = {
   args: { metrics: [...headerMetrics, { value: "4th", label: "Dropped" }] },

@@ -85,8 +85,13 @@ describe("page frame", () => {
     expect(from700.match(/margin-(?:left|right|inline)/g)).toHaveLength(2);
     // No block is moved off the first column anywhere else, so under 700px all of them span 1 to 12.
     const elsewhere = squash(section).replace(from700, "").replace(/\.editor-[^{]*{[^}]*}/g, "");
-    // The one other is the header cover's bleed to both window edges.
-    expect(elsewhere.match(/margin-(?:left|right|inline):[^;]*;/g)).toEqual(["margin-inline: 0;", "margin-inline: calc(50% - 50vw);"]);
+    // The others are a bullet item's pull into the gutter, which keeps its text on the paragraphs' seam, and the
+    // header cover's bleed to both window edges.
+    expect(elsewhere.match(/margin-(?:left|right|inline):[^;]*;/g)).toEqual([
+      "margin-inline: 0;",
+      "margin-inline: calc(50% - 50vw);",
+      "margin-left: calc(-0.6em - 0.6 * var(--type-mono-max));",
+    ]);
   });
 
   it("places a block that carries data-start and data-span on its own columns from 768px, and fills them", () => {
@@ -210,9 +215,9 @@ describe("image", () => {
 });
 
 describe("glyphs, divider, spacer", () => {
-  it("adds no quotation marks or other glyphs", () => {
+  it("adds no quotation marks, and one glyph: the bullet's mono +, hidden from screen readers", () => {
     const contents = section.match(/content:\s*[^;]+;/g)?.map((c) => c.replace(/\s+/g, " "));
-    expect(new Set(contents)).toEqual(new Set(['content: "";', "content: counter(item);"]));
+    expect(new Set(contents)).toEqual(new Set(['content: "";', 'content: "+";', 'content: "+" / "";', "content: counter(item);"]));
     expect(section).not.toMatch(/quotes:/);
   });
 
@@ -290,24 +295,27 @@ describe("video, before and after and the /work separator", () => {
 describe("reading text and headings", () => {
   it("sets running text at clamp(16px, 0.5vw + 14px, 22px), flush left, in Archivo 400", () => {
     expect(css).toMatch(/--type-reading: clamp\(16px, 0\.5vw \+ 14px, 22px\);/);
-    expect(css).toMatch(/--type-quote: clamp\(18px, 0\.5vw \+ 16px, 22px\);/);
+    expect(css).toMatch(/--type-quote: clamp\(20px, 1vw \+ 17\.5px, 30px\);/);
     expect(rule(":is(.rich-text, .case-header) :is(p, li)")).toMatch(/font-family: var\(--font-sans\); font-size: var\(--type-reading\); font-weight: 400;/);
-    expect(rule(":is(.rich-text, .case-header) > blockquote p")).toMatch(/font-size: var\(--type-quote\); font-weight: 600;/);
+    expect(rule(":is(.rich-text, .case-header, .ProseMirror) > blockquote p")).toMatch(/font-family: var\(--font-archivo-italic\); font-size: var\(--type-quote\); font-style: italic; font-weight: 400; line-height: 1\.3;/);
   });
 
-  it("keeps a line of reading text to 30 type sizes inside its columns, and steps a quote in the text in one column", () => {
+  it("keeps a line of reading text to 30 type sizes inside its columns, and steps a quote's text half a column off its rule", () => {
     // Text is never wider than 30 type sizes, which is about 75 characters of Archivo. Images keep the seams.
     expect(rule(".rich-text > :is(p, ul, ol, blockquote),\n.case-header > :is(p, ul, ol, blockquote)")).toMatch(/max-width: calc\(var\(--type-reading\) \* 30\);/);
-    expect(rule(":is(.rich-text, .case-header) > blockquote p")).toMatch(/max-width: calc\(var\(--type-quote\) \* 30\);/);
+    expect(rule(":is(.rich-text, .case-header, .ProseMirror) > blockquote p")).toMatch(/max-width: calc\(var\(--type-quote\) \* 30\);/);
     expect(section).not.toMatch(/--reading-|--wide-cols/);
-    // One column: an eighth of a text block's 8 columns, a twelfth of the header's 12.
-    expect(section).toMatch(/@media \(min-width: 700px\) {\s*\.rich-text > blockquote {\s*padding-left: calc\(100% \/ 8\);\s*}\s*\.case-header > blockquote {\s*padding-left: var\(--col\);/);
+    // Half a column, less the 3px rule: a 24th of 12 columns under 700px, a 16th of a text block's 8 from 700px, half the header's.
+    expect(rule(":is(.rich-text, .case-header) > blockquote,\n.rich-text .tiptap.ProseMirror > blockquote")).toMatch(/border-left: 3px solid var\(--fg\);/);
+    expect(rule(".rich-text > blockquote,\n.rich-text .tiptap.ProseMirror > blockquote")).toMatch(/padding-left: calc\(100% \/ 24 - 3px\);/);
+    expect(rule(".case-header > blockquote")).toMatch(/padding-left: calc\(var\(--col\) \/ 2 - 3px\);/);
+    expect(section).toMatch(/@media \(min-width: 700px\) {\s*\.rich-text > blockquote,\s*\.rich-text \.tiptap\.ProseMirror > blockquote {\s*padding-left: calc\(100% \/ 16 - 3px\);/);
   });
 
   it("sets strong to 600 and em to a real italic at the weight around it, links underlined 1px and 2px on hover, code never under 16px", () => {
     const text = ":is(.rich-text, .case-header)";
     expect(rule(`${text} strong`)).toMatch(/font-weight: 600;/);
-    // em sets the italic file and the style and no weight, so it takes 400 in body copy and 600 in a blockquote or a strong.
+    // em sets the italic file and the style and no weight, so it takes 400 in body copy and 600 in a strong. In a quote, which is italic, it goes upright.
     expect(rule(`${text} em`)).toMatch(/font-family: var\(--font-archivo-italic\); font-style: italic;/);
     expect(rule(`${text} em`)).not.toMatch(/font-weight/);
     expect(rule(`${text} strong`)).not.toMatch(/font-style/);
@@ -315,9 +323,9 @@ describe("reading text and headings", () => {
     expect(css).toMatch(/\nhtml {[^}]*font-synthesis-style: none;/);
     expect(rule(`${text} a`)).toMatch(/color: var\(--fg\); text-decoration: underline; text-decoration-thickness: 1px;/);
     expect(rule(`${text} a:hover`)).toMatch(/text-decoration-thickness: 2px;/);
-    // List numbers are mono at 16px, inside the direction's 12 to 16px limit, and share a baseline with the item's text.
-    expect(rule(`${text} ol > li::before`)).toMatch(/font-family: var\(--font-mono\); font-size: var\(--type-mono-max\);/);
-    expect(rule(`${text} ol > li`)).toMatch(/display: grid; grid-template-columns: 1\.5em minmax\(0, 1fr\); align-items: baseline;/);
+    // List marks are mono at 16px, inside the direction's 12 to 16px limit, and share a baseline with the item's text.
+    expect(rule(`${text} :is(ul, ol) > li::before`)).toMatch(/font-family: var\(--font-mono\); font-size: var\(--type-mono-max\);/);
+    expect(rule(`${text} :is(ul, ol) > li`)).toMatch(/display: grid; grid-template-columns: calc\(0\.6 \* var\(--type-mono-max\)\) minmax\(0, 1fr\); column-gap: 0\.6em; align-items: baseline;/);
     expect(section).not.toMatch(/top: calc\(var\(--type-reading\)/);
     // Every slab heading is 0.9, in SlabHeading and in text.
     expect(rule(`${text} :is(h2, h3)`)).toMatch(/line-height: var\(--leading-statement\);/);
