@@ -55,4 +55,19 @@ describe("reading type CSS", () => {
     expect(rule(`${text} ul > li::before`)).not.toMatch(/background/);
     expect(rule(`${text} ol > li::before`)).toMatch(/content: counter\(item\);/);
   });
+
+  it("sets a quote as board 35 on the public page and in the editor, over Puck's own quote rule", () => {
+    const editing = ".rich-text .tiptap.ProseMirror > blockquote";
+    expect(rule(`:is(.rich-text, .case-header) > blockquote, ${editing}`)).toMatch(/border-left: 3px solid var\(--fg\); padding-right: 0;/);
+    expect(rule(":is(.rich-text, .case-header, .ProseMirror) > blockquote em")).toMatch(/font-family: var\(--font-sans\); font-style: normal;/);
+    expect(rule(":is(.rich-text, .case-header, .ProseMirror) > blockquote > p:last-child:not(:first-child)")).toMatch(
+      /font-family: var\(--font-mono\); font-size: var\(--mono-size\); font-style: normal;.*text-transform: uppercase;/,
+    );
+    // Puck styles a quote in its inline editor with a hashed class and two more: ours carries three classes, so it wins in any order.
+    const puck = readFileSync("node_modules/@puckeditor/core/dist/no-external.css", "utf8");
+    const theirs = /(\._RichTextEditor_\w+ \.rich-text blockquote) {[^}]*border-left/.exec(puck)?.[1];
+    expect(theirs).toBeTruthy();
+    const classes = (selector: string) => selector.match(/\.[\w-]+/g)!.length;
+    expect(classes(editing)).toBeGreaterThan(classes(theirs!));
+  });
 });
