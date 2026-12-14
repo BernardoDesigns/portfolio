@@ -22,4 +22,7 @@ export type ElementToolsProps = {
   canMoveDown?: boolean;
   // Image and block controls that are disabled: replace, alt, caption, settings.
   disabled?: BarAction[];
+  // An element that keeps its place (the case study cover): image tools are Replace image and Alt text only, with no
+  // Caption and no up, down, Duplicate or Delete.
+  fixed?: boolean;
 };

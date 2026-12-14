@@ -180,6 +180,7 @@ export function ElementTools({
   canMoveUp = true,
   canMoveDown = true,
   disabled = [],
+  fixed = false,
 }: ElementToolsProps) {
   const act = (action: BarAction) => () => onAction(action);
   const off = (action: BarAction) => disabled.includes(action);
@@ -208,9 +209,9 @@ export function ElementTools({
           <Group>
             <Tool label="Replace image" disabled={off("replace")} onPress={act("replace")} />
             <Tool label="Alt text" disabled={off("alt")} onPress={act("alt")} />
-            <Tool label="Caption" disabled={off("caption")} onPress={act("caption")} />
+            {!fixed && <Tool label="Caption" disabled={off("caption")} onPress={act("caption")} />}
           </Group>
-          <Group>{edit}</Group>
+          {!fixed && <Group>{edit}</Group>}
         </>
       )}
       {mode === "block" && (

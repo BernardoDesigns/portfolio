@@ -15,6 +15,11 @@ type Props = {
   summary: ReactNode;
   cover: { src: string; alt: string; width: number; height: number };
   metrics?: { value: ReactNode; label: ReactNode }[];
+  /**
+   * The editor's "Add a number" control, set as the metrics row's last cell while there are fewer than 3. With no
+   * metrics the row and its rule still draw to hold it. The public page passes none, so its markup is unchanged.
+   */
+  addMetric?: ReactNode;
 };
 
 const MAX_METRICS = 3;
@@ -26,8 +31,9 @@ const MAX_METRICS = 3;
  */
 const plainHeadline = (title: ReactNode) => <h1>{title}</h1>;
 
-export function CaseStudyHeader({ title, headline = plainHeadline, client, role, year, summary, cover, metrics = [] }: Props) {
+export function CaseStudyHeader({ title, headline = plainHeadline, client, role, year, summary, cover, metrics = [], addMetric }: Props) {
   const shown = metrics.slice(0, MAX_METRICS);
+  const adding = addMetric !== undefined && shown.length < MAX_METRICS;
   return (
     <ViewTransition {...pourProps}>
       <header className="case-header">
@@ -45,7 +51,7 @@ export function CaseStudyHeader({ title, headline = plainHeadline, client, role,
         {summary}
         {/* eslint-disable-next-line @next/next/no-img-element -- the cover keeps its own width and height from the content */}
         <img src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} />
-        {shown.length > 0 && (
+        {(shown.length > 0 || adding) && (
           <dl>
             {shown.map(({ value, label }, i) => (
               <div key={i}>
@@ -53,6 +59,7 @@ export function CaseStudyHeader({ title, headline = plainHeadline, client, role,
                 <dd>{value}</dd>
               </div>
             ))}
+            {adding && <div className="case-add-metric">{addMetric}</div>}
           </dl>
         )}
       </header>

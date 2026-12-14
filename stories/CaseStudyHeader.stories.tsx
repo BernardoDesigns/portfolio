@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, userEvent, waitFor } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { CaseStudyHeader } from "@/components/blocks/CaseStudyHeader";
 import { FitHeadline } from "@/components/FitHeadline";
 import { renderRichText } from "@/lib/puck/rich-text";
@@ -140,6 +140,49 @@ export const FitWhileTyping: Story = {
     expect(headlineSizes(h1).size).toBeLessThan(headlineSizes(h1).full);
     expectWordsWhole(h1);
   },
+};
+
+// On /edit the cms passes an "Add a number" button while there are fewer than 3 metrics (docs/specs/hero-fixed.md, 1 and 2).
+const addButton = <button type="button">Add a number</button>;
+
+/** The add cell: last in the row, the same width and top as a metric, under the one rule; none once there are 3. */
+async function expectAddCell(canvasElement: HTMLElement, metrics: number) {
+  const list = canvasElement.querySelector<HTMLElement>(".case-header dl")!;
+  const cell = list.querySelector<HTMLElement>(":scope > .case-add-metric");
+  if (metrics === 3) {
+    expect(cell).toBeNull();
+    expect(list.children).toHaveLength(3);
+    return;
+  }
+  expect(list.children).toHaveLength(metrics + 1);
+  expect(list.lastElementChild).toBe(cell);
+  expect(getComputedStyle(list).borderTopWidth).toBe("6px");
+  const button = within(cell!).getByRole("button", { name: "Add a number" });
+  const style = getComputedStyle(button);
+  expect(style.borderTopStyle).toBe("dashed");
+  expect(style.borderTopWidth).toBe("1px");
+  expect(style.textTransform).toBe("uppercase");
+  expect(style.color).toBe(getComputedStyle(list).borderTopColor);
+  if (metrics > 0) {
+    const [first, last] = [list.firstElementChild!.getBoundingClientRect(), cell!.getBoundingClientRect()];
+    expect(Math.abs(last.width - first.width)).toBeLessThanOrEqual(1);
+    if (window.innerWidth >= 768) expect(Math.abs(last.top - first.top)).toBeLessThanOrEqual(1);
+  }
+}
+
+export const AddNumberEmpty: Story = {
+  args: { metrics: [], addMetric: addButton },
+  play: async ({ canvasElement }) => expectAddCell(canvasElement, 0),
+};
+
+export const AddNumberOne: Story = {
+  args: { metrics: headerMetrics.slice(0, 1), addMetric: addButton },
+  play: async ({ canvasElement }) => expectAddCell(canvasElement, 1),
+};
+
+export const AddNumberFull: Story = {
+  args: { addMetric: addButton },
+  play: async ({ canvasElement }) => expectAddCell(canvasElement, 3),
 };
 
 // The three values are read in order, the middots not at all.

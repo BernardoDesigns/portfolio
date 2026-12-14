@@ -38,6 +38,8 @@ type DemoProps = {
   disabled?: BarAction[];
   // Marks that start on.
   on?: Mark[];
+  // An element that keeps its place (the case study cover).
+  fixed?: boolean;
 };
 
 const boxOf = (element: Element): Box => {
@@ -45,7 +47,7 @@ const boxOf = (element: Element): Box => {
   return { top, left, width, height };
 };
 
-function Demo({ layout = "page", start = null, layer: firstLayer = null, status: firstStatus = "unpublished", publishing: firstPublishing = false, canPublish = true, tools: firstTools = false, page: firstPage = false, disabled, on = [] }: DemoProps) {
+function Demo({ layout = "page", start = null, layer: firstLayer = null, status: firstStatus = "unpublished", publishing: firstPublishing = false, canPublish = true, tools: firstTools = false, page: firstPage = false, disabled, on = [], fixed }: DemoProps) {
   const stage = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState(start);
   const [anchor, setAnchor] = useState<Box | null>(null);
@@ -146,6 +148,7 @@ function Demo({ layout = "page", start = null, layer: firstLayer = null, status:
         activeMarks={bold ? [...on, "bold"] : on}
         canMoveUp={disabled ? !disabled.includes("up") : true}
         disabled={disabled}
+        fixed={fixed}
         settingsOpen={layer === "settings"}
       >
         {layer === "settings" && (
@@ -238,6 +241,17 @@ export const ImageMenuUnder: Story = {
     for (const name of ["Inline", "Wide", "Full"]) await expect(canvas.queryByRole("button", { name })).toBeNull();
     const names = within(menuOf(canvasElement)).getAllByRole("button").map((button) => button.getAttribute("aria-label") ?? button.textContent);
     await expect(names).toEqual(["Replace image", "Alt text", "Caption", "Move up", "Move down", "Duplicate", "Delete"]);
+    await expectPlaced(canvasElement, "image", "under");
+  },
+};
+
+// The case study cover keeps its place: Replace image and Alt text only (docs/specs/hero-fixed.md, criterion 3).
+export const CoverTools: Story = {
+  args: { layout: "high", start: "image", fixed: true },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole("group", { name: "Image tools" })).toBeVisible();
+    const names = within(menuOf(canvasElement)).getAllByRole("button").map((button) => button.getAttribute("aria-label") ?? button.textContent);
+    await expect(names).toEqual(["Replace image", "Alt text"]);
     await expectPlaced(canvasElement, "image", "under");
   },
 };
