@@ -29,11 +29,11 @@ export const manyRows: IndexEntry[] = [
 // X is drawn but not in the site config, so it shows through a fixture entry.
 const xEntry: SocialEntry = { network: "x", label: "X", href: "https://x.com/example" };
 
-export const socialCounts: Record<"zero" | "one" | "three" | "four", SocialEntry[]> = {
+export const socialCounts: Record<"zero" | "one" | "config" | "many", SocialEntry[]> = {
   zero: [],
   one: siteConfig.social.slice(0, 1),
-  three: siteConfig.social,
-  four: [...siteConfig.social, xEntry],
+  config: siteConfig.social,
+  many: [...siteConfig.social, xEntry],
 };
 
 // Case study blocks. The base values are the sample case study, parsed with the
