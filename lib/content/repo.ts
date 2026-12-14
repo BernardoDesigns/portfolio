@@ -70,11 +70,19 @@ export function sortByOrder<T>(items: T[], slugOf: (item: T) => string, order: r
 }
 
 /**
- * The public list: hidden case studies left out, in the index's order (content/site.json), then by each study's own
+ * Whether a study stays off the public site. Hidden ones always do. The sample-* studies are test fixtures that the
+ * tests read as public, so they show on local, CI and preview builds and stay off live production only.
+ */
+export function offPublic(study: CaseStudy, env: Record<string, string | undefined> = process.env): boolean {
+  return study.root.props.hidden || (env.VERCEL_ENV === "production" && study.slug.startsWith("sample-"));
+}
+
+/**
+ * The public list: hidden case studies (and on production the samples) left out, in the index's order (content/site.json), then by each study's own
  * order, then slug. `order` is for tests, like `dir`.
  */
 export function listPublicCaseStudies(dir?: string, order: readonly string[] = dir === undefined ? siteOrder() : []): CaseStudy[] {
-  const shown = loadAllCaseStudies(dir).filter((study) => !study.root.props.hidden);
+  const shown = loadAllCaseStudies(dir).filter((study) => !offPublic(study));
   return sortByOrder(shown, (study) => study.slug, order, (a, b) => a.root.props.order - b.root.props.order || a.slug.localeCompare(b.slug));
 }
 
@@ -94,5 +102,5 @@ export function getCaseStudy(slug: string, dir?: string): CaseStudy | undefined 
  */
 export function getPublicCaseStudy(slug: string, dir?: string): CaseStudy | undefined {
   const study = getCaseStudy(slug, dir);
-  return study && !study.root.props.hidden ? study : undefined;
+  return study && !offPublic(study) ? study : undefined;
 }
