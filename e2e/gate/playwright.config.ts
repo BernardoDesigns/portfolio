@@ -20,8 +20,8 @@ export const PUBLISH_ROOT = process.env.E2E_PUBLISH_ROOT;
  * Every publish in e2e goes to a throwaway study, never a sample: copies of two samples under their own slugs, in the
  * temp published folder only. Not in the build, so they have no public page; the editor reads them from the store.
  */
-export const THROWAWAY = { loop: "e2e-throwaway-loop", media: "e2e-throwaway-media" } as const;
-const THROWAWAY_FROM = { [THROWAWAY.loop]: "sample-clinic-scheduling", [THROWAWAY.media]: "sample-field-notes" };
+export const THROWAWAY = { loop: "e2e-throwaway-loop", media: "e2e-throwaway-media", edit: "e2e-throwaway-edit" } as const;
+const THROWAWAY_FROM = { [THROWAWAY.loop]: "sample-clinic-scheduling", [THROWAWAY.media]: "sample-field-notes", [THROWAWAY.edit]: "sample-field-notes" };
 if (!fs.existsSync(path.join(PUBLISH_ROOT, "content"))) {
   fs.cpSync(path.join(__dirname, "../../content/case-studies"), path.join(PUBLISH_ROOT, "content"), { recursive: true });
   for (const [slug, from] of Object.entries(THROWAWAY_FROM)) {

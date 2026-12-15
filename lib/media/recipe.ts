@@ -36,8 +36,12 @@ export const recipeSchema = z.strictObject({
 export type Recipe = z.infer<typeof recipeSchema>;
 export type Crop = z.infer<typeof cropSchema>;
 
-/** Where an edited image came from: an original upload (originals/<slug>/…) or a media file's name (<hash>.webp). */
-export const editSchema = recipeSchema.extend({ source: z.string().min(1) });
+/**
+ * Where an edited image came from: `source` is what the server bakes from, an original upload (originals/<slug>/…) or a
+ * media file's name (<hash>.webp). `base` is the unedited image's public media name, which the editor shows while editing
+ * (an original is private).
+ */
+export const editSchema = recipeSchema.extend({ source: z.string().min(1), base: z.string().min(1).optional() });
 export type ImageEdit = z.infer<typeof editSchema>;
 
 /** True when the recipe changes nothing: no crop, no turn, no flip, every slider at 0. */
