@@ -101,8 +101,6 @@ export function HomeStory({
       if (Math.abs(markTarget - mark) < 0.0005) mark = markTarget;
       else moving = true;
       stageEl.style.setProperty("--mark", pour(mark).toFixed(4));
-      // Phones only (the CSS reads it there): the tall mark bows out as the last line lands, before the page below arrives.
-      stageEl.style.setProperty("--mark-out", clamp((progress - 0.8) / 0.2).toFixed(3));
       items.forEach((item, i) => {
         const target = clamp((progress - i * span * (1 - o)) / span);
         shown[i] += (target - shown[i]) * k;
