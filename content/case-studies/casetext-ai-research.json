@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "slug": "casetext-ai-research",
-  "updatedAt": "2026-12-15T16:38:56.532Z",
+  "updatedAt": "2026-12-15T16:51:08.561Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
@@ -104,7 +104,7 @@
           ]
         },
         "placement": {
-          "start": 2,
+          "start": 3,
           "span": 7
         }
       }
@@ -147,23 +147,10 @@
               ]
             }
           ]
-        }
-      }
-    },
-    {
-      "type": "Image",
-      "props": {
-        "id": "img-a664efba",
-        "image": {
-          "src": "/media/casetext-ai-research/9285c71ce1da7a5eb13c494f.webp",
-          "alt": "Three evenly spaced competitor screens: Westlaw and LexisNexis CaseMap on top, the Lexis jurisdiction filter below",
-          "width": 2208,
-          "height": 1553
         },
-        "size": "wide",
         "placement": {
-          "start": 1,
-          "span": 12
+          "start": 3,
+          "span": 7
         }
       }
     },
@@ -305,30 +292,6 @@
         "placement": {
           "start": 2,
           "span": 8
-        }
-      }
-    },
-    {
-      "type": "RichText",
-      "props": {
-        "id": "RichText-0988826e-0452-421b-9ad1-a0b56e37bc82",
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "This is"
-                }
-              ]
-            }
-          ]
-        },
-        "placement": {
-          "start": 2,
-          "span": 9
         }
       }
     },
@@ -507,7 +470,11 @@
           "width": 2000,
           "height": 1172
         },
-        "size": "wide"
+        "size": "wide",
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
       }
     },
     {
@@ -528,7 +495,11 @@
           "width": 2000,
           "height": 1250
         },
-        "size": "wide"
+        "size": "wide",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
       }
     },
     {
@@ -578,7 +549,11 @@
           "width": 2560,
           "height": 1600
         },
-        "size": "wide"
+        "size": "wide",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
       }
     },
     {
@@ -619,7 +594,11 @@
           "width": 2560,
           "height": 1600
         },
-        "size": "wide"
+        "size": "wide",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
       }
     },
     {
@@ -637,8 +616,8 @@
         "aspect": 1.7778,
         "caption": "Key Passages and the context panel in use.",
         "placement": {
-          "start": 3,
-          "span": 8
+          "start": 2,
+          "span": 10
         }
       }
     },
