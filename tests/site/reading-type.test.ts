@@ -44,12 +44,15 @@ describe("reading type CSS", () => {
     expect(rule(".case-header > dl dd .metric-unit")).toMatch(/display: inline-block;.*font-size: 0\.46em; line-height: 1; vertical-align: top; margin-top: 0\.12em;/);
   });
 
-  it("hangs every list's mark in the gutter, so an item's text starts on the paragraphs' seam", () => {
+  it("starts every list's mark on the paragraphs' seam, with the item's text one mark to its right", () => {
     const text = ":is(.rich-text, .case-header)";
     expect(rule(`${text} :is(ul, ol) > li`)).toMatch(
-      /display: grid; grid-template-columns: calc\(0\.6 \* var\(--type-mono-max\)\) minmax\(0, 1fr\); column-gap: 0\.6em; align-items: baseline; margin-left: calc\(-0\.6em - 0\.6 \* var\(--type-mono-max\)\);/,
+      /display: grid; grid-template-columns: calc\(0\.6 \* var\(--type-mono-max\)\) minmax\(0, 1fr\); column-gap: 0\.6em; align-items: baseline;/,
     );
-    expect(rule(`${text} :is(ul, ol) > li::before`)).toMatch(/grid-column: 1; grid-row: 1; justify-self: end; font-family: var\(--font-mono\); font-size: var\(--type-mono-max\);/);
+    // Nothing pulls the item into the gutter, and a list of ten or more numbers gets a two-glyph column.
+    expect(rule(`${text} :is(ul, ol) > li`)).not.toMatch(/margin-left/);
+    expect(rule(`${text} ol:has(> li:nth-child(10)) > li`)).toMatch(/grid-template-columns: calc\(1\.2 \* var\(--type-mono-max\)\) minmax\(0, 1fr\);/);
+    expect(rule(`${text} :is(ul, ol) > li::before`)).toMatch(/grid-column: 1; grid-row: 1; justify-self: start; font-family: var\(--font-mono\); font-size: var\(--type-mono-max\);/);
     // A bullet is a bold +, hidden from screen readers; no filled square is left. A number is the item's count.
     expect(rule(`${text} ul > li::before`)).toMatch(/content: "\+"; content: "\+" \/ ""; font-weight: 700;/);
     expect(rule(`${text} ul > li::before`)).not.toMatch(/background/);
