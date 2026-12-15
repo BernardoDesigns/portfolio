@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { migrate } from "../../content/migrations";
 import type { CaseStudy } from "../../content/schema";
 import { fsDraftStore, fsHomeDraftStore, fsPublishedStore } from "../fs";
 import { githubPublishedStore } from "../github";
@@ -333,7 +334,8 @@ describe("GitHub home publish", () => {
     expect(JSON.parse(repo.file(SITE)!.toString())).toEqual({ schemaVersion: 1, reel: [], order: ["b", SLUG], sentence: "Calm, shipped.", lines: ["Sketch it", "Ship it"] });
     const now = JSON.parse(repo.file(FILE)!.toString());
     expect(now.root.props.hidden).toBe(!was.root.props.hidden);
-    expect({ ...now, updatedAt: "", root: { props: { ...now.root.props, hidden: was.root.props.hidden } } }).toEqual({ ...was, updatedAt: "" });
+    // The file is read through migrate, so it lands at the current schema version: nothing else of the study changes.
+    expect({ ...now, updatedAt: "", root: { props: { ...now.root.props, hidden: was.root.props.hidden } } }).toEqual({ ...migrate(was), updatedAt: "" });
     expect(shas).toEqual({ [SLUG]: gitBlobSha(repo.file(FILE)!) });
   });
 

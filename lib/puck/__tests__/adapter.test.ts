@@ -69,7 +69,7 @@ describe("a rendered case study", () => {
     expect(html).toContain(`<span>${client}</span> <span aria-hidden="true">·</span> <span>${role}</span> <span aria-hidden="true">·</span> <span>${year}</span>`);
     expect(html).toContain(JSON.stringify(summary).match(/"text":"([^"]+)"/)![1]);
     expect(html).toContain('<img src="/samples/clinic-cover.png" alt="Soft blue gradient standing in for a cover image"');
-    expect(html).toContain('<div id="problem"><p>The problem</p><h2>Front desks were booking by memory</h2></div>');
+    expect(html).toContain('<div id="problem" data-start="2" data-span="10"><p>The problem</p><h2>Front desks were booking by memory</h2></div>');
 
     const order = ["<h1", "The problem", "Sample copy.", "<h3>What we heard</h3>", "Placeholder pull quote"].map((s) => html.indexOf(s));
     expect(order).not.toContain(-1);
@@ -94,7 +94,7 @@ describe("a rendered case study", () => {
   it("leaves out the eyebrow element and the id when they are absent", () => {
     const html = page("sample-field-notes");
 
-    expect(html).toContain("<div><h2>The capture flow in motion</h2></div>");
+    expect(html).toContain('<div data-start="2" data-span="10"><h2>The capture flow in motion</h2></div>');
     expect(html).not.toContain("id=");
     expect(html.indexOf("The capture flow in motion")).toBeLessThan(html.indexOf("<h2>Outcome</h2>"));
   });

@@ -266,13 +266,13 @@ type Migrated = { schemaVersion: number; root: { props: Record<string, unknown> 
 
 describe("migrate on read (unknown version)", () => {
   it("is a no-op at the current version", () => {
-    const doc = clinic();
+    const doc = migrate(clinic());
     const copy = structuredClone(doc);
     expect(migrate(doc)).toBe(doc);
     expect(doc).toEqual(copy);
   });
 
-  it("v1 to v2: Metrics fill the hero (first 3, unless it has some), Quote becomes text, Gallery becomes images", () => {
+  it("v1 on: Metrics fill the hero (first 3, unless it has some), Quote becomes text, Gallery becomes images", () => {
     const placement = { start: 3, span: 6 };
     const v1 = {
       schemaVersion: 1,
@@ -285,7 +285,7 @@ describe("migrate on read (unknown version)", () => {
       zones: { "x:y": [{ type: "Metrics", props: { id: "m2", items: [{ value: "2", label: "Two" }, { value: "3", label: "Three" }, { value: "4", label: "Four" }] } }] },
     };
     const v2 = migrate(structuredClone(v1)) as unknown as Migrated;
-    expect(v2.schemaVersion).toBe(2);
+    expect(v2.schemaVersion).toBe(3);
     expect(v2.root.props.metrics).toEqual([{ value: "1", label: "One" }, { value: "2", label: "Two" }, { value: "3", label: "Three" }]);
     expect(v2.content).toEqual([
       {
@@ -308,9 +308,28 @@ describe("migrate on read (unknown version)", () => {
     expect(none.content[0].props.doc.content).toHaveLength(1);
   });
 
+  it("v2 to v3: a block with no columns gets its starting ones, hidden study or not; stored columns never move; rows stay rows", () => {
+    const kept = { start: 1, span: 12 };
+    const block = (type: string, props: object = {}) => ({ type, props: { id: type, ...props } });
+    const v2 = (hidden: boolean, content: unknown[]) => ({ schemaVersion: 2, root: { props: { title: "T", hidden } }, content, zones: {} });
+    const columns = (doc: unknown) => (doc as { content: { props: { placement?: object } }[] }).content.map((b) => b.props.placement);
+    for (const hidden of [false, true]) {
+      const doc = migrate(v2(hidden, [
+        block("SectionHeading"), block("RichText"), block("Image", { size: "inline" }), block("Image", { size: "wide" }), block("Image", { size: "full" }),
+        block("Video"), block("BeforeAfter"), block("Divider"), block("RichText", { placement: kept }),
+      ]));
+      expect(doc.schemaVersion).toBe(3);
+      expect(columns(doc)).toEqual([{ start: 2, span: 10 }, { start: 3, span: 7 }, { start: 3, span: 8 }, { start: 2, span: 10 }, undefined, { start: 2, span: 10 }, { start: 2, span: 10 }, undefined, kept]);
+    }
+    // A narrow block on the left, then a text: its new columns would start to the right of it and pair them. Left alone.
+    expect(columns(migrate(v2(false, [block("Image", { placement: { start: 1, span: 2 } }), block("RichText")])))).toEqual([{ start: 1, span: 2 }, undefined]);
+    // A text, then a block kept on the far right: the text's new columns would end before it and pair them. Left alone.
+    expect(columns(migrate(v2(false, [block("RichText"), block("RichText", { placement: { start: 11, span: 2 } })])))).toEqual([undefined, { start: 11, span: 2 }]);
+  });
+
   it("refuses a version newer than the site reads", () => {
     expect(problems({ ...clinic(), schemaVersion: 99 })).toBe(
-      "test.json: schemaVersion 99 is newer than this site reads (2)",
+      "test.json: schemaVersion 99 is newer than this site reads (3)",
     );
   });
 

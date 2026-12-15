@@ -35,8 +35,9 @@ test("resize: a point's key and a point's drag write the columns, one undo step 
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(`/edit/work/${SLUG}`, { timeout: 10_000 });
   await expect(placed(page, 0)).toBeAttached({ timeout: 20_000 });
-  // A new block keeps the default placement: nothing stored.
-  await expect(placed(page, 0)).not.toHaveAttribute("data-span");
+  // A new block starts on columns of its own (layout.ts): a text on 3 to 9.
+  await expect(placed(page, 0)).toHaveAttribute("data-start", "3");
+  await expect(placed(page, 0)).toHaveAttribute("data-span", "7");
 
   // Keyboard: the right edge one seam in. The block now has columns of its own, starting where it sat.
   await selectText(page);
@@ -80,7 +81,7 @@ test("resize: a point's key and a point's drag write the columns, one undo step 
   for (const gone of ["Inline", "Wide", "Full"]) await expect(bar(page).getByRole("button", { name: gone })).toHaveCount(0);
   await canvas(page).getByRole("button", { name: "Resize right edge" }).first().focus();
   await page.keyboard.press("ArrowLeft");
-  await expect(placed(page, 1)).toHaveAttribute("data-start", "2");
+  await expect(placed(page, 1)).toHaveAttribute("data-start", "3");
   await expect(placed(page, 1)).toHaveAttribute("data-span", "7");
 
   // Every content block takes a size: a section heading has its points, and a key on one writes its columns.
@@ -96,7 +97,7 @@ test("resize: a point's key and a point's drag write the columns, one undo step 
   await title.click();
   await page.keyboard.type("Outcome");
   await expect(headed.locator("h2")).toHaveText("Outcome");
-  await expect(headed).not.toHaveAttribute("data-span");
+  await expect(headed).toHaveAttribute("data-span", "10");
   await edge.focus();
   await page.keyboard.press("ArrowLeft");
   await expect(headed).toHaveAttribute("data-span", /^\d+$/);
