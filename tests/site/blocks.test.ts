@@ -85,12 +85,10 @@ describe("page frame", () => {
     expect(from700.match(/margin-(?:left|right|inline)/g)).toHaveLength(2);
     // No block is moved off the first column anywhere else, so under 700px all of them span 1 to 12.
     const elsewhere = squash(section).replace(from700, "").replace(/\.editor-[^{]*{[^}]*}/g, "");
-    // The others are a bullet item's pull into the gutter, which keeps its text on the paragraphs' seam, and the
-    // header cover's bleed to both window edges.
+    // The other is the header cover's bleed to both window edges. List marks sit on the text seam, not in the gutter.
     expect(elsewhere.match(/margin-(?:left|right|inline):[^;]*;/g)).toEqual([
       "margin-inline: 0;",
       "margin-inline: calc(50% - 50vw);",
-      "margin-left: calc(-0.6em - 0.6 * var(--type-mono-max));",
     ]);
   });
 

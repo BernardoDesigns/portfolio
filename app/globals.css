@@ -1355,17 +1355,20 @@ body:has(.case-study) {
   font-size: max(0.9em, var(--type-body-min));
 }
 
-/* Lists: every item's text starts on the same seam as the paragraphs around the list, and its mark (a bullet's
-   mono + or an ordered item's mono number) hangs in the gutter to its left. The item is a two-column grid with
-   baseline alignment, so the mark and the text share a first baseline from the two fonts, pulled left by the first
-   column and the gap: one 16px mono glyph and 0.6em of air, under the 20px page margin at the narrowest phone. A
-   number of two digits reaches one glyph further into the margin. */
+/* Lists: every item's mark (a bullet's mono + or an ordered item's mono number) starts on the same seam as the
+   paragraphs around the list, and its text sits one mark and 0.6em of air to the right (Bernardo, Dec 15, 2026: the
+   marks used to hang in the gutter, off the grid). The item is a two-column grid with baseline alignment, so the
+   mark and the text share a first baseline from the two fonts. The first column is one 16px mono glyph; a list of
+   ten or more numbers gets two, so every item's text still starts on one line. */
 :is(.rich-text, .case-header) :is(ul, ol) > li {
   display: grid;
   grid-template-columns: calc(0.6 * var(--type-mono-max)) minmax(0, 1fr);
   column-gap: 0.6em;
   align-items: baseline;
-  margin-left: calc(-0.6em - 0.6 * var(--type-mono-max));
+}
+
+:is(.rich-text, .case-header) ol:has(> li:nth-child(10)) > li {
+  grid-template-columns: calc(1.2 * var(--type-mono-max)) minmax(0, 1fr);
 }
 
 :is(.rich-text, .case-header) :is(ul, ol) > li > * {
@@ -1375,7 +1378,7 @@ body:has(.case-study) {
 :is(.rich-text, .case-header) :is(ul, ol) > li::before {
   grid-column: 1;
   grid-row: 1;
-  justify-self: end;
+  justify-self: start;
   font-family: var(--font-mono);
   font-size: var(--type-mono-max);
 }
