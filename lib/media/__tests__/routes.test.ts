@@ -144,7 +144,7 @@ describe("originals sent straight to the store (Vercel)", () => {
     const response = await fromOriginal({ slug: "sample-field-notes", original: ORIGINAL });
     expect(response.status).toBe(200);
     const answer = await response.json();
-    expect(answer).toEqual({ src: expect.stringMatching(/^\/media\/sample-field-notes\/[0-9a-f]{24}\.webp$/), width: 2560, height: 2560 });
+    expect(answer).toEqual({ src: expect.stringMatching(/^\/media\/sample-field-notes\/[0-9a-f]{24}\.webp$/), width: 2560, height: 2560, original: ORIGINAL });
     expect(await stored()).toContain(`sample-field-notes/${answer.src.split("/").pop()}`);
     expect(await stored()).toContain("_originals/sample-field-notes/0b0e8c1e-4a5b-4c6d-8e9f-0a1b2c3d4e5f.png");
   }, 30_000);

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { CURRENT_SCHEMA_VERSION, migrate } from "./migrations";
 import { isSafeHref, isSafeUrl, isSitePath, protocolOf } from "./urls";
+import { editSchema } from "../media/recipe";
 
 /**
  * Drafts may be half written: empty titles, empty galleries. Alt text is optional everywhere.
@@ -62,6 +63,10 @@ const imageRef = (mode: ValidationMode) =>
     width: pixels,
     height: pixels,
     focalPoint: z.strictObject({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).optional(),
+    /** The private upload this image was made from (originals/<slug>/…), so an edit can start from it. Never rendered. */
+    original: z.string().optional(),
+    /** The crop, turn and light applied to `src`, and the file they were applied to (lib/media/edit). Never rendered. */
+    edit: editSchema.optional(),
   });
 
 /** At the publish bar an empty link says so, rather than reading as a bad URL. */

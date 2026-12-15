@@ -49,3 +49,23 @@ describe("Image link", () => {
     expect(problems(doc, "draft")).toMatch(/Divider .*Unrecognized key.*link/);
   });
 });
+
+describe("Image edit", () => {
+  const edited = (edit: unknown, original?: string) => {
+    const doc = clinic();
+    const image = doc.content.find((b: { type: string }) => b.type === "Image").props.image;
+    Object.assign(image, { edit, ...(original && { original }) });
+    return doc;
+  };
+
+  it("keeps the recipe and the original beside the image, in both modes", () => {
+    const doc = edited({ source: "originals/sample-clinic-scheduling/x.png", crop: { x: 0, y: 0.1, w: 1, h: 0.8 }, adjust: { contrast: 15 } }, "originals/sample-clinic-scheduling/x.png");
+    expect(problems(doc, "publish")).toBe("");
+    expect(problems(doc, "draft")).toBe("");
+  });
+
+  it("refuses a slider past 100 or a recipe without its source", () => {
+    expect(problems(edited({ source: "a.webp", adjust: { contrast: 150 } }), "draft")).not.toBe("");
+    expect(problems(edited({ adjust: { contrast: 10 } }), "draft")).not.toBe("");
+  });
+});

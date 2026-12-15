@@ -7,7 +7,7 @@ import { getDraftStores, isSlug } from "@/lib/stores";
 /**
  * An image from the editor, two ways. On Vercel the browser has already sent the original straight to the private store
  * (./upload): JSON { slug, original } names it. Locally the form fields `slug` and `file` carry it. Either way it's
- * optimized here and answers { src, width, height } for the content, where src is the path the image keeps once
+ * optimized here and answers { src, width, height } for the content (plus `original`, the path an edit starts from), where src is the path the image keeps once
  * published (C8 copies it to public/media/<slug>/). Refusals come back as { error }.
  */
 export async function POST(request: Request) {
@@ -28,7 +28,7 @@ async function fromOriginal(request: Request) {
   if (typeof original !== "string" || !isOriginalPath(slug, original)) throw new MediaError("That upload isn't one of this case study's.", 400);
   const bytes = await getDraftStores().media.original(original);
   if (!bytes) throw new MediaError("The upload didn't arrive. Try again.", 404);
-  return store(slug, bytes, MAX_ORIGINAL_BYTES);
+  return store(slug, bytes, MAX_ORIGINAL_BYTES, original);
 }
 
 async function fromForm(request: Request) {
@@ -44,11 +44,11 @@ async function fromForm(request: Request) {
   return store(slug, Buffer.from(await file.arrayBuffer()), MAX_UPLOAD_BYTES);
 }
 
-async function store(slug: string, input: Buffer, cap: number) {
+async function store(slug: string, input: Buffer, cap: number, original?: string) {
   const image = await processImage(input, cap);
   const { media } = getDraftStores();
   // The smaller sizes and AVIF copies are made now, while the bytes are in hand, so publish only has to copy them.
   const copies = await makeCopies(image.bytes, image.name, image.width);
   await Promise.all([{ name: image.name, bytes: image.bytes }, ...copies].map((file) => media.put(slug, file.name, file.bytes)));
-  return Response.json({ src: `/media/${slug}/${image.name}`, width: image.width, height: image.height });
+  return Response.json({ src: `/media/${slug}/${image.name}`, width: image.width, height: image.height, ...(original && { original }) });
 }
