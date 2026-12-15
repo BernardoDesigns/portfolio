@@ -86,7 +86,17 @@ describe("kit rules", () => {
     // The only outline rules are on the bar, where the global ring would be Ink on Ink, and the 1px --ground lines the block
     // frame, its handle, its points and the add button draw outside themselves, the checked box's Ink ring, and the 2px ring
     // a held control draws inside itself in its type's color.
-    const outlines = kitCss.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]*{[^}]*(?<![-\w])outline[^}]*}/g)!;
+    const every = kitCss.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]*{[^}]*(?<![-\w])outline[^}]*}/g)!;
+    // The image editor's crop box is a Poured grey line on the photo in both themes, 2px with focus; its root and its sliders
+    // draw no ring.
+    const image = every.filter((r) => /^\s*(\.editor-surface )?\.editor-(image|light)/.test(r));
+    expect(image.map((r) => r.match(/outline: ([^;]+);/)![1])).toEqual([
+      "none",
+      "var(--rule-divider) solid var(--color-poured)",
+      "var(--rule-outline) solid var(--color-poured)",
+      "none",
+    ]);
+    const outlines = every.filter((r) => !image.includes(r));
     const own = /^\s*(:is\(\.editor-bar, \.editor-chip, \.editor-layer, \.editor-dialog\) \.editor-btn:not\(\[role="menuitem"\]\):focus-visible \{|:is\(\.editor-surface, \.editor-dialog\) \.editor-fill|\.editor-dialog \.editor-btn:active|\.editor-surface[ :]|\.editor-frame \{|\.editor-pick:focus-visible \{|\.editor-handle::before \{|\.editor-point::after \{|\.editor-add-btn \{|\.editor-add-btn:active \{|\.editor-popover input\[type="checkbox"\]:checked:focus-visible \{|\.editor-file-row:has\(input:focus-visible\) \{|\[data-edit-canvas\] \[data-edit-hover\] \{|\[data-edit-canvas\] \.case-header > img:is\(\[data-edit-hover\], \[data-edit-selected\]\) \{|\[data-edit-canvas\] \.editor-block\[data-edit-hover\] (> \.editor-pick \+ \* )?\{)/;
     for (const rule of outlines) expect(rule).toMatch(own);
     const held = outlines.filter((r) => /:active/.test(r));
@@ -118,7 +128,8 @@ describe("kit rules", () => {
     // The strip scrolls and the pinned end is its sibling, so nothing is drawn under it (no sticky overlay).
     expect(kitCss).toMatch(/\.editor-scroll\s*{[^}]*overflow-x: auto;/);
     expect(kitCss).toMatch(/\.editor-pinned\s*{[^}]*flex: none;/);
-    expect(kitCss).not.toMatch(/sticky/);
+    // The image editor's bar is the one sticky thing: it stays in the window while a tall image runs past it.
+    expect([...kitCss.matchAll(/([^{}]*){[^}]*sticky[^}]*}/g)].map((m) => m[1].trim())).toEqual([".editor-image-bar"]);
   });
 
   it("drops a disabled Publish's fill for a 1px outline and a 40 percent label, and fades no other fill", () => {
@@ -1920,7 +1931,7 @@ describe("editor look, stylesheet", () => {
   });
 
   it("rests the element menus' other controls at 62 percent, never the page tools, and keeps 4.5:1 in both themes", () => {
-    expect(rule('.editor-bar[data-tools="element"] .editor-btn:not([aria-pressed="true"], [aria-disabled="true"])')).toMatch(/color: color-mix\(in srgb, var\(--ground\) 62%, transparent\);/);
+    expect(rule('.editor-bar[data-tools="element"] .editor-btn:not([aria-pressed="true"], [aria-disabled="true"], .editor-fill, .editor-line)')).toMatch(/color: color-mix\(in srgb, var\(--ground\) 62%, transparent\);/);
     expect(plain).not.toMatch(/data-tools="page"/);
     // 62 percent of one token over the other, against the other: Poured grey on Ink (light) and Ink on Poured grey (dark).
     const lin = (c: number) => (c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
