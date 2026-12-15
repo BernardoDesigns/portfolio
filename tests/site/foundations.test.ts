@@ -167,9 +167,11 @@ describe("theme switch", () => {
     expect(css).toMatch(/\[data-theme="dark"\]\s*{[^}]*--moon-shift: 1;/);
     expect(css).toMatch(/\[data-theme="light"\]\s*{[^}]*--moon-shift: 0;/);
     expect(css).toMatch(/:root:not\(\[data-theme\]\)\s*{[^}]*--moon-shift: 1;/);
-    expect(block(".moon-light")).toMatch(/translateX\(calc\(var\(--moon-shift\) \* 15px\)\)/);
-    expect(block(".moon-dark")).toMatch(/translateX\(calc\(\(var\(--moon-shift\) - 1\) \* 15px\)\)/);
-    expect(css).toMatch(/\.moon-dark\s*{\s*transition:\s*none;/);
+    // One filled moon in every theme: it only slides, and its color is the theme's text color.
+    expect(block(".moon")).toMatch(/translateX\(calc\(var\(--moon-shift\) \* 16px\)\)/);
+    expect(block(".moon")).not.toMatch(/opacity/);
+    expect(css).not.toMatch(/\.moon-(light|dark)/);
+    expect(css).toMatch(/\.moon\s*{\s*transition:\s*none;/);
   });
 
   it("is a switch named Dark theme in a 44 by 44px hit area around a 34 by 19px pill", () => {
