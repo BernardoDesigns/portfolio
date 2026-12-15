@@ -62,7 +62,16 @@ export function HomePage({
         <p id="work" className="home-label" data-wipe>
           Selected work
         </p>
-        {index}
+        <div className="home-index">
+          {/* Phones: a second pin on the first one's track, clipped to the index, so the mark shows behind the rows
+              and never behind the GitHub strip. HomeStory sizes it. */}
+          <div className="home-echo-track" aria-hidden="true">
+            <div className="home-echo-pin">
+              <div className="home-echo" />
+            </div>
+          </div>
+          {index}
+        </div>
         <SiteFooter data-wipe />
       </WipeIn>
     </div>

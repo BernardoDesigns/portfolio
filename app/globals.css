@@ -568,6 +568,7 @@ html {
     --mark-height: min(72svh, 124vw, var(--mark-room) - 24px);
     top: calc((var(--mark-room) - var(--mark-height)) / 2);
     height: var(--mark-height);
+    transform: translateX(calc(50cqi - 50%));
   }
 }
 
@@ -594,6 +595,55 @@ html {
 
   .home-rest > [data-wipe]:first-child > .home-rule {
     margin-top: 0;
+  }
+}
+
+/* The mark's echo behind the index. Off everywhere but phones with the story pinned. */
+.home-index {
+  position: relative;
+  isolation: isolate;
+}
+
+.home-echo-track {
+  display: none;
+}
+
+/* Phones: the track above crops the mark at the GitHub strip's rule. The index holds a second pin on a track of the
+   same place and size, clipped to the index's own box, so the part of the mark that reaches past the strip comes back
+   behind the rows and the two scroll with the page as one mark, with nothing of it behind the strip. On phones the
+   mark holds still sideways: no slide. */
+@media (max-width: 699px) {
+  .home-track[data-armed] ~ .home-rest .home-index {
+    overflow-y: clip;
+  }
+
+  .home-track[data-armed] ~ .home-rest .home-echo-track {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    top: var(--echo-track-top, 0);
+    left: 0;
+    width: 100%;
+    height: var(--echo-track-height, 0);
+    pointer-events: none;
+  }
+
+  .home-echo-pin {
+    position: sticky;
+    top: 0;
+    height: var(--echo-pin-height, 0);
+  }
+
+  .home-echo {
+    position: absolute;
+    top: var(--echo-top, 0);
+    left: 50%;
+    height: var(--echo-height, 0);
+    aspect-ratio: 1357 / 1913;
+    background: var(--fg);
+    mask: url("/fingerprint-mark.webp") center / contain no-repeat;
+    opacity: 0.12;
+    transform: translateX(-50%);
   }
 }
 
