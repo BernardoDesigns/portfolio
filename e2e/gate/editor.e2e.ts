@@ -90,8 +90,8 @@ test("type → autosave → reload → a second tab conflicts → preview shows 
   await toPage(page);
   await expect(status(page)).toHaveText("Not saved");
   await expect(layer(page)).toHaveText(/^The stored draft changed since this page opened.*Nothing was overwritten\./);
-  // A plain retry can't pass a conflict, so Try again points at the choice.
-  await (await pageTools(page)).getByRole("button", { name: "Try again" }).click();
+  // A plain retry can't pass a conflict, so Retry points at the choice.
+  await (await pageTools(page)).getByRole("button", { name: "Not saved · Retry" }).click();
   await expect(layer(page).getByRole("button", { name: "Keep mine" })).toBeFocused();
   await layer(page).getByRole("button", { name: "Load the newer draft" }).click();
   await expect(heading(page, "Saved by the other tab")).toBeVisible({ timeout: 20_000 });

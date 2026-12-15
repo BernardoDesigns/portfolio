@@ -211,37 +211,102 @@ describe("status chip", () => {
     expect(rule(".editor-chip-wrap[data-open] > .editor-chip")).toMatch(/display: none;/);
   });
 
-  it("says Saving on Publish only once a save runs past the hold, and Published before folding once a publish goes live", () => {
+  // The chip on fake timers: `set` renders it with new props, `shown` is what its one button says, `pass` moves the clock.
+  const clocked = (run: (chip: { set: (props: Partial<StatusChipProps>) => void; button: () => HTMLButtonElement | null; shown: () => string | undefined; pass: (ms: number) => void; box: HTMLElement }) => void) => {
     vi.useFakeTimers();
     try {
       const box = document.createElement("div");
       document.body.append(box);
       const tree = createRoot(box);
       mounted = { unmount: () => tree.unmount(), box };
-      const set = (props: Partial<StatusChipProps>) => act(() => tree.render(createElement(StatusChip, chipProps(props))));
-      const publish = () => box.querySelector(".editor-fill")?.textContent;
-      set({ status: "saving" });
-      expect(publish()).toBe("Publish");
-      act(() => void vi.advanceTimersByTime(400));
-      expect(publish()).toBe("Saving");
-      expect(box.querySelector('.editor-fill .editor-dot[data-shape="ring"]')).not.toBeNull();
-      set({ status: "unpublished", publishing: true });
-      expect(publish()).toBe("Publishing");
-      expect(box.querySelector('.editor-fill .editor-dot[data-shape="dashed"]')).not.toBeNull();
-      set({ status: "live", publishing: false });
-      expect(publish()).toBe("Published");
-      act(() => void vi.advanceTimersByTime(1499));
-      expect(box.querySelector(".editor-bar")).not.toBeNull();
-      act(() => void vi.advanceTimersByTime(1));
-      expect(box.querySelector(".editor-bar")).toBeNull();
+      const button = () => box.querySelector<HTMLButtonElement>(".editor-pinned .editor-btn");
+      run({
+        box,
+        button,
+        set: (props) => act(() => tree.render(createElement(StatusChip, chipProps(props)))),
+        shown: () => button()?.textContent ?? undefined,
+        pass: (ms) => act(() => void vi.advanceTimersByTime(ms)),
+      });
     } finally {
       vi.useRealTimers();
     }
+  };
+
+  it("says Saving at once and keeps it 600ms, however quick the save", () =>
+    clocked(({ set, shown, pass, box }) => {
+      set({ status: "unpublished" });
+      expect(shown()).toBe("Publish");
+      set({ status: "saving" });
+      expect(shown()).toBe("Saving");
+      expect(box.querySelector('.editor-state .editor-dot[data-shape="ring"]')).not.toBeNull();
+      pass(100);
+      set({ status: "saved" });
+      pass(499);
+      expect(shown()).toBe("Saving");
+      pass(1);
+      expect(shown()).toBe("Publish");
+      // A slow save has had its time, so what follows shows as it lands.
+      set({ status: "saving" });
+      pass(2000);
+      set({ status: "saved" });
+      pass(0);
+      expect(shown()).toBe("Publish");
+    }));
+
+  it("gives Publishing 600ms and Published 1.5s, then folds to the dot, with the same button throughout", () =>
+    clocked(({ set, shown, pass, box, button }) => {
+      set({ status: "unpublished" });
+      const first = button();
+      set({ status: "unpublished", publishing: true });
+      expect(shown()).toBe("Publishing");
+      expect(box.querySelector('.editor-state .editor-dot[data-shape="dashed"]')).not.toBeNull();
+      pass(50);
+      set({ status: "live", publishing: false });
+      pass(549);
+      expect(shown()).toBe("Publishing");
+      pass(1);
+      expect(shown()).toBe("Published");
+      expect(button()!.getAttribute("aria-disabled")).toBe("true");
+      expect(button()).toBe(first);
+      pass(1499);
+      expect(shown()).toBe("Published");
+      pass(1);
+      expect(box.querySelector(".editor-bar")).toBeNull();
+    }));
+
+  it("says a failed publish or save after the wait it came from, and a press on it retries that one", () =>
+    clocked(({ set, shown, pass, button }) => {
+      const onRetry = vi.fn();
+      const onAction = vi.fn();
+      set({ status: "unpublished", publishing: true, onRetry, onAction });
+      set({ status: "unpublished", failed: "publish", onRetry, onAction });
+      expect(shown()).toBe("Publishing");
+      pass(600);
+      expect(shown()).toBe("Retry publish");
+      expect(button()!.className).toContain("editor-fill");
+      act(() => button()!.click());
+      expect(onRetry).toHaveBeenLastCalledWith("publish");
+      set({ status: "error", onRetry, onAction });
+      expect(shown()).toBe("Not saved · Retry");
+      expect(button()!.className).toContain("editor-line");
+      act(() => button()!.click());
+      expect(onRetry).toHaveBeenLastCalledWith("save");
+      expect(onAction).not.toHaveBeenCalled();
+      // Without onRetry the press is the bar's own action, as it was.
+      set({ status: "error", onAction });
+      act(() => button()!.click());
+      set({ status: "unpublished", failed: "publish", onAction });
+      act(() => button()!.click());
+      expect(onAction.mock.calls).toEqual([["retry"], ["publish"]]);
+    }));
+
+  it("keeps the words of a state that can't be pressed at full strength", () => {
+    expect(rule('.editor-surface .editor-state[aria-disabled="true"]')).toMatch(/color: inherit;/);
   });
 
   it("turns the ring in front of Publishing, and holds it still under Reduce Motion", () => {
-    expect(rule('.editor-fill .editor-dot[data-shape="dashed"]')).toMatch(/animation: editor-spin var\(--duration-spin\) var\(--ease-spin\) infinite;/);
-    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*\.editor-fill \.editor-dot\[data-shape="dashed"\]\s*{\s*animation: none;/);
+    expect(rule('.editor-state .editor-dot[data-shape="dashed"]')).toMatch(/animation: editor-spin var\(--duration-spin\) var\(--ease-spin\) infinite;/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*\.editor-state \.editor-dot\[data-shape="dashed"\]\s*{\s*animation: none;/);
   });
 
   it("joins trouble to the bar as its own line", () => {
@@ -293,12 +358,11 @@ describe("status chip", () => {
     expect(calls).toEqual(["page"]);
   });
 
-  it("gives Publish its states, and Try again beside it after a failed save", () => {
+  it("shows Not saved · Retry in Publish's place after a failed save, whether or not there is something to publish", () => {
     const box = mount(createElement(StatusChip, chipProps({ toolsOpen: true, status: "error", canPublish: false })));
-    expect(names(box)).toContain("Try again");
-    expect(box.querySelector("[aria-label=Page]") === null).toBe(true);
-    const publish = [...box.querySelectorAll("button")].find((b) => b.textContent === "Publish")!;
-    expect(publish.getAttribute("aria-disabled")).toBe("true");
+    expect(names(box)).toContain("Not saved · Retry");
+    expect(names(box)).not.toContain("Publish");
+    expect(box.querySelector(".editor-pinned .editor-btn")!.getAttribute("aria-disabled")).toBeNull();
   });
 
   it("hangs a layer above the chip in the same column, with no portal", () => {
@@ -320,14 +384,13 @@ describe("status chip", () => {
 });
 
 describe("the look items carried from the editor look", () => {
-  it("paints the pill's Ink by its pieces, so none lies under an enabled Publish", () => {
-    expect(rule(".editor-bar")).toMatch(/background: none;/);
-    expect(css).toMatch(/\.editor-scroll,\s*\.editor-more,\s*\.editor-pinned,\s*\.editor-pinned > \.editor-group\s*{\s*background: var\(--fg\);/);
-    expect(rule('.editor-pinned:has(> .editor-fill:not([aria-disabled="true"]))')).toMatch(/background: none;/);
+  it("fills the whole bar with Ink, so the pills inside it sit on it", () => {
+    expect(rule(".editor-bar")).not.toMatch(/background/);
+    expect(rule(".editor-surface")).toMatch(/background: var\(--fg\);/);
   });
 
   it("insets the focus ring 4px, as the held ring", () => {
-    expect(rule(":is(.editor-bar, .editor-chip) .editor-btn:focus-visible")).toMatch(/outline-offset: -4px;/);
+    expect(rule(':is(.editor-bar, .editor-chip, .editor-layer, .editor-dialog) .editor-btn:not([role="menuitem"]):focus-visible')).toMatch(/outline-offset: -4px;/);
   });
 
   it("gives a text input outside a popover the kit field look", () => {

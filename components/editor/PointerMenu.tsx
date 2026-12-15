@@ -4,10 +4,9 @@
 // chip parked at the bottom right. The signatures were agreed with the cms window, which wires them. Spec: docs/specs/pointer-menu.md.
 
 import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { ErrorGlyph } from "../icons";
-import { ANNOUNCE, ElementTools, Group, PageTools, Pill, PublishTool, STATUS, Tool } from "./tools";
+import { ANNOUNCE, ElementTools, PageTools, Pill, PublishTool, STATUS } from "./tools";
 import { onEscape, useReturnFocus } from "./keys";
-import type { BarAction, Device, ElementToolsProps, SaveStatus } from "./types";
+import type { BarAction, Device, ElementToolsProps, Failed, SaveStatus } from "./types";
 
 // A box in top-window coordinates (CSS pixels from the top left of the browser window, as getBoundingClientRect gives
 // them in the top document). lib/puck adds the canvas iframe's own offset to the element's rect inside the iframe.
@@ -145,6 +144,10 @@ export type StatusChipProps = {
   status: SaveStatus;
   statusText?: string;
   publishing?: boolean;
+  // What failed and waits for a retry. "publish": the button says Retry publish. "save": Not saved · Retry, which the status
+  // "error" says on its own. Pressing it calls `onRetry`, or without one sends the action "publish" or "retry".
+  failed?: Failed;
+  onRetry?: (failed: Failed) => void;
   canPublish?: boolean;
   canUndo?: boolean;
   canRedo?: boolean;
@@ -164,21 +167,38 @@ export type StatusChipProps = {
   children?: ReactNode;
 };
 
-// A save shorter than this never says Saving, so a quick one doesn't flicker. Published shows this long, then the bar folds.
-export const SAVING_HOLD = 400;
+// Saving and Publishing stay on screen at least this long, so a quick one reads. Only the button waits, never the save or the
+// publish. Published shows for its own time, then the bar folds.
+export const STATE_MIN = 600;
 export const DONE_HOLD = 1500;
+
+type Shown = "publishing" | "saving" | "done" | Failed | "ready";
+const isWaiting = (state: Shown) => state === "publishing" || state === "saving";
+
+// The state the button draws: the page's own at once, unless what it shows now is a wait that hasn't had its time.
+function useShown(now: Shown): Shown {
+  const [shown, setShown] = useState(now);
+  const since = useRef(0);
+  if (now !== shown && !isWaiting(shown)) setShown(now);
+  useEffect(() => void (since.current = Date.now()), [shown]);
+  useEffect(() => {
+    if (now === shown || !isWaiting(shown)) return;
+    const wait = window.setTimeout(() => setShown(now), Math.max(0, STATE_MIN - (Date.now() - since.current)));
+    return () => clearTimeout(wait);
+  }, [now, shown]);
+  return shown;
+}
 
 type ToolsProps = Omit<StatusChipProps, "statusText" | "toolsOpen" | "children" | "onAction"> & {
   chip: RefObject<HTMLButtonElement | null>;
-  saving: boolean;
-  done: boolean;
+  shown: Shown;
   // Opened from the dot, which hides as the bar comes up: focus moves into the bar.
   asked: boolean;
   onAction: (action: BarAction) => void;
 };
 
 // The page tools, where the dot was. Mounted only while up, so focus goes back to the dot as they fold.
-function Tools({ chip, status, publishing, saving, done, canPublish, asked, onAction, pageTools, ...page }: ToolsProps) {
+function Tools({ chip, status, shown, onRetry, canPublish, asked, onAction, pageTools, ...page }: ToolsProps) {
   useReturnFocus({ opener: () => chip.current });
   useLayoutEffect(() => {
     if (asked) chip.current?.closest(".editor-chip-wrap")?.querySelector<HTMLElement>(".editor-bar .editor-btn")?.focus();
@@ -189,14 +209,16 @@ function Tools({ chip, status, publishing, saving, done, canPublish, asked, onAc
         label={ANNOUNCE.page}
         margin={PARK}
         end={
-          <>
-            {status === "error" && (
-              <Group>
-                <Tool label={<><ErrorGlyph />Try again</>} onPress={() => onAction("retry")} />
-              </Group>
-            )}
-            <PublishTool status={status} publishing={publishing} saving={saving} done={done} canPublish={canPublish} onAction={onAction} />
-          </>
+          <PublishTool
+            status={status}
+            publishing={shown === "publishing"}
+            saving={shown === "saving"}
+            done={shown === "done"}
+            failed={shown === "publish" || shown === "save" ? shown : undefined}
+            onRetry={onRetry ?? ((failed) => onAction(failed === "publish" ? "publish" : "retry"))}
+            canPublish={canPublish}
+            onAction={onAction}
+          />
         }
       >
         {pageTools ?? <PageTools onAction={onAction} {...page} />}
@@ -213,7 +235,7 @@ const dotShape = ({ status, publishing }: Pick<StatusChipProps, "status" | "publ
 // something to say, else a 44px dot. A normal Tab stop, last in the chrome.
 export function StatusChip({ statusText, toolsOpen = false, onAction, children, ...tools }: StatusChipProps) {
   const chip = useRef<HTMLButtonElement>(null);
-  const { status, publishing = false, pageOpen = false } = tools;
+  const { status, publishing = false, pageOpen = false, failed = status === "error" ? "save" : undefined } = tools;
   const words = statusText ?? STATUS[status];
   // A change of status is said once, and so is the opening of the page tools.
   const [lastWords, setLastWords] = useState(words);
@@ -228,35 +250,27 @@ export function StatusChip({ statusText, toolsOpen = false, onAction, children, 
     setSaid(toolsOpen ? ANNOUNCE.page : "");
   }
 
-  // Saving shows only once a save has run past the hold.
-  const [held, setHeld] = useState(false);
-  if (held && status !== "saving") setHeld(false);
-  useEffect(() => {
-    if (status !== "saving") return;
-    const wait = window.setTimeout(() => setHeld(true), SAVING_HOLD);
-    return () => clearTimeout(wait);
-  }, [status]);
-
   // A publish that ends live says Published, then the bar folds, the person's own opening of it too.
   const [wasPublishing, setWasPublishing] = useState(publishing);
   const [done, setDone] = useState(false);
   if (publishing !== wasPublishing) {
     setWasPublishing(publishing);
-    setDone(!publishing && status === "live");
+    setDone(!publishing && status === "live" && !failed);
   }
   if (done && status !== "live") setDone(false);
+  const shown = useShown(publishing ? "publishing" : status === "saving" ? "saving" : failed ?? (done ? "done" : "ready"));
   const latest = useRef({ toolsOpen, onAction });
   useEffect(() => void (latest.current = { toolsOpen, onAction }));
   useEffect(() => {
-    if (!done) return;
+    if (shown !== "done") return;
     const wait = window.setTimeout(() => {
       setDone(false);
       if (latest.current.toolsOpen) latest.current.onAction("tools");
     }, DONE_HOLD);
     return () => clearTimeout(wait);
-  }, [done]);
+  }, [shown]);
 
-  const open = toolsOpen || publishing || done || status !== "live";
+  const open = toolsOpen || status !== "live" || shown !== "ready";
   // Whether the bar came up from a press on the dot.
   const [asked, setAsked] = useState(false);
   if (asked && !open) setAsked(false);
@@ -296,7 +310,7 @@ export function StatusChip({ statusText, toolsOpen = false, onAction, children, 
           </span>
         </button>
       </div>
-      {open && <Tools chip={chip} saving={held && status === "saving"} done={done} asked={asked} onAction={onAction} {...tools} />}
+      {open && <Tools chip={chip} shown={shown} asked={asked} onAction={onAction} {...tools} />}
       {children}
       <p className="sr-only" aria-live="polite">{said}</p>
     </div>

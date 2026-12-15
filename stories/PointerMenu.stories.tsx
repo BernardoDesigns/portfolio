@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { Decorator, Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, waitFor, within } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 import { CaseStudyHeader } from "@/components/blocks/CaseStudyHeader";
 import { Image as ImageBlock } from "@/components/blocks/Image";
 import { SectionHeading } from "@/components/blocks/SectionHeading";
@@ -8,6 +8,7 @@ import type { BarAction, Mark, SaveStatus } from "@/components/editor/types";
 import { PageMenu } from "@/components/editor/PageMenu";
 import { PointerMenu, StatusChip, type Box, type ElementMode } from "@/components/editor/PointerMenu";
 import { SettingsPopover } from "@/components/editor/SettingsPopover";
+import { PageTools, Pill, PublishTool } from "@/components/editor/tools";
 import { renderRichText } from "@/lib/puck/rich-text";
 import { sampleHeader, sampleImage, sampleSectionHeading } from "./fixtures";
 import { caseStudyFrame } from "./frame";
@@ -517,7 +518,20 @@ async function expectParked(canvasElement: HTMLElement) {
   await expect(rect(chipOf(canvasElement)).top).toBe(parked.top);
 }
 
-const publishOf = (root: HTMLElement) => root.querySelector<HTMLElement>(".editor-fill")!;
+const publishOf = (root: HTMLElement) => root.querySelector<HTMLElement>(".editor-pinned .editor-btn")!;
+
+const onRetry = fn();
+
+// The page tools with the one button held in a state, where the chip would move on.
+function PublishState({ inline = false, ...state }: Partial<Parameters<typeof PublishTool>[0]> & { inline?: boolean }) {
+  return (
+    <div className="editor-chip-wrap" data-open="" style={inline ? { position: "static" } : undefined}>
+      <Pill label="Page tools" margin={16} end={<PublishTool status="unpublished" onAction={() => {}} {...state} />}>
+        <PageTools onAction={() => {}} canUndo />
+      </Pill>
+    </div>
+  );
+}
 
 // Criterion: with something to publish the bar is up on its own, Publish pink, and no second pill beside it.
 export const ChipUnpublished: Story = {
@@ -539,11 +553,12 @@ export const ChipSaved: Story = {
   },
 };
 
-// Saving: Publish keeps its word through a quick save, then says Saving behind the 2px ring once the save runs 400ms.
+// Saving: at once, behind the 2px ring, an outline with its word at full strength.
 export const ChipSaving: Story = {
   args: { layout: "low", status: "saving" },
   play: async ({ canvas, canvasElement }) => {
-    await waitFor(() => expect(canvas.getByRole("button", { name: "Saving" })).toBeVisible());
+    await expect(canvas.getByRole("button", { name: "Saving" })).toBeVisible();
+    await expect(getComputedStyle(publishOf(canvasElement)).color).toBe(tokenColor("--ground"));
     const ring = publishOf(canvasElement).querySelector<HTMLElement>('.editor-dot[data-shape="ring"]')!;
     const style = getComputedStyle(ring);
     await expect([style.borderTopWidth, style.borderTopStyle]).toEqual(["2px", "solid"]);
@@ -565,12 +580,61 @@ export const ChipPublishing: Story = {
   },
 };
 
-// Not saved: Try again behind the error glyph, beside Publish, and the reason as the bar's own line above its tools.
+// Published: the check, for 1.5s. The story plays the end of a publish and stops there to be shot: its page never folds.
+export const ChipPublished: Story = {
+  render: () => <PublishState done />,
+  play: async ({ canvas }) => {
+    const done = canvas.getByRole("button", { name: "Published" });
+    await expect(done).toHaveAttribute("aria-disabled", "true");
+    await expect(done.querySelector("svg")).not.toBeNull();
+  },
+};
+
+// A publish that failed: pink again, behind the warning triangle, and a press asks for the publish again.
+export const ChipRetryPublish: Story = {
+  render: () => <PublishState failed="publish" onRetry={onRetry} />,
+  play: async ({ canvas, userEvent }) => {
+    const retry = canvas.getByRole("button", { name: "Retry publish" });
+    await expect(getComputedStyle(retry).backgroundColor).toBe(tokenColor("--color-signal"));
+    await userEvent.click(retry);
+    await expect(onRetry).toHaveBeenLastCalledWith("publish");
+    retry.blur();
+  },
+};
+
+// A save that failed: the outline, behind the same triangle, and a press asks for the save again.
+export const ChipRetrySave: Story = {
+  render: () => <PublishState failed="save" onRetry={onRetry} />,
+  play: async ({ canvas, userEvent }) => {
+    const retry = canvas.getByRole("button", { name: "Not saved · Retry" });
+    await expect(getComputedStyle(retry).backgroundColor).not.toBe(tokenColor("--color-signal"));
+    await userEvent.click(retry);
+    await expect(onRetry).toHaveBeenLastCalledWith("save");
+    retry.blur();
+  },
+};
+
+// Every state of the one button, in the order a page meets them.
+export const PublishStates: Story = {
+  render: () => (
+    <div style={{ display: "grid", justifyItems: "end", gap: 24, padding: 24 }}>
+      {[{}, { saving: true }, { publishing: true }, { done: true }, { failed: "publish" as const }, { failed: "save" as const }].map((state, i) => (
+        <PublishState key={i} inline onRetry={onRetry} {...state} />
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const words = [...canvasElement.querySelectorAll(".editor-pinned .editor-btn")].map((b) => b.textContent);
+    await expect(words).toEqual(["Publish", "Saving", "Publishing", "Published", "Retry publish", "Not saved · Retry"]);
+  },
+};
+
+// Not saved: the retry in Publish's place, and the reason as the bar's own line above its tools.
 export const ChipNotSaved: Story = {
   args: { layout: "low", status: "error", trouble: true },
   play: async ({ canvas, canvasElement }) => {
     await expectParked(canvasElement);
-    await expect(canvas.getByRole("button", { name: "Try again" }).querySelector("svg")).not.toBeNull();
+    await expect(canvas.getByRole("button", { name: "Not saved · Retry" }).querySelector("svg")).not.toBeNull();
     const [line, bar] = [canvas.getByRole("alert"), canvas.getByRole("group", { name: "Page tools" })];
     await waitFor(() => {
       expect(Math.abs(rect(line).bottom - rect(bar).top)).toBeLessThanOrEqual(1);
@@ -771,7 +835,7 @@ export const ReducedMotion: Story = {
       .filter((rule): rule is CSSMediaRule => rule instanceof CSSMediaRule && rule.conditionText.includes("prefers-reduced-motion: reduce"))
       .flatMap((rule) => [...rule.cssRules].map((inner) => inner.cssText));
     await expect(reduce.some((text) => /\.editor-pointer/.test(text) && /transition: none/.test(text))).toBe(true);
-    await expect(reduce.some((text) => /\.editor-fill \.editor-dot/.test(text) && /animation[^;]*\bnone\b/.test(text))).toBe(true);
+    await expect(reduce.some((text) => /\.editor-state \.editor-dot/.test(text) && /animation[^;]*\bnone\b/.test(text))).toBe(true);
     await expect(canvasElement.querySelector(".editor-pointer")).not.toBeNull();
   },
 };

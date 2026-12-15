@@ -62,9 +62,21 @@ const radii = (element: Element) => {
   return [style.borderTopLeftRadius, style.borderBottomLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius].map(parseFloat);
 };
 
+// An action's pill: fully round, outlined in the surface's type color, and 4px in from the top and bottom of the bar it is in.
+function expectInnerPill(action: Element, bar?: Element) {
+  const [box, style] = [action.getBoundingClientRect(), getComputedStyle(action)];
+  for (const r of radii(action)) expect(r).toBeGreaterThanOrEqual(box.height / 2);
+  expect([style.borderTopWidth, style.borderTopStyle, style.opacity]).toEqual(["1px", "solid", "1"]);
+  expect(style.borderTopColor).toBe(tokenColor(action.closest(".editor-surface") ? "--ground" : "--fg"));
+  if (!bar) return;
+  const outer = bar.getBoundingClientRect();
+  expect(box.top - outer.top).toBeCloseTo(4, 0);
+  expect(outer.bottom - box.bottom).toBeCloseTo(4, 0);
+}
+
 // No control's box shows past the pill: the pill clips to its curve, the control at each end takes it on its outer side, and
-// every inner control keeps the 2px corner. The pill ends on its pinned control (Publish), or on its last control when the
-// strip has nothing more to show; with more to scroll to, no control takes the curve at that end.
+// every inner control keeps the 2px corner. The pinned actions are pills of their own, 4px in from the bar's edge. With no
+// pinned end the last control takes the curve when the strip has nothing more to show.
 async function expectInsidePill(canvasElement: HTMLElement) {
   const bar = canvasElement.querySelector<HTMLElement>(".editor-bar")!;
   await waitFor(() => expect(bar.dataset.more).toBeTruthy());
@@ -73,10 +85,13 @@ async function expectInsidePill(canvasElement: HTMLElement) {
   await expect(barTop).toBeGreaterThanOrEqual(22);
   await expect(radii(canvasElement.querySelector(".editor-pointer, .editor-chip-wrap")!)).toEqual([0, 0, 0, 0]);
   const first = canvasElement.querySelector(".editor-track .editor-btn")!;
-  const last = [...canvasElement.querySelectorAll(".editor-pinned > .editor-btn")].pop() ?? (bar.dataset.more === "none" ? [...canvasElement.querySelectorAll(".editor-track .editor-btn")].pop() : undefined);
+  const actions = [...canvasElement.querySelectorAll(".editor-pinned > .editor-btn")];
+  const last = !actions.length && bar.dataset.more === "none" ? [...canvasElement.querySelectorAll(".editor-track .editor-btn")].pop() : undefined;
+  for (const action of actions) expectInnerPill(action, bar);
+  if (actions.length) await waitFor(() => expect(bar.getBoundingClientRect().right - actions[actions.length - 1].getBoundingClientRect().right).toBeCloseTo(4, 0));
   await expect(radii(first).slice(0, 2).every((r) => r >= 22)).toBe(true);
   if (last) await expect(radii(last).slice(2).every((r) => r >= 22)).toBe(true);
-  for (const control of canvasElement.querySelectorAll(".editor-bar .editor-btn")) {
+  for (const control of canvasElement.querySelectorAll(".editor-track .editor-btn")) {
     const [tl, bl, tr, br] = radii(control);
     if (control !== first) expect([tl, bl], control.textContent ?? "").toEqual([2, 2]);
     if (control !== last) expect([tr, br], control.textContent ?? "").toEqual([2, 2]);
@@ -212,7 +227,7 @@ async function expectWholeControls(canvasElement: HTMLElement) {
   await waitFor(check);
 }
 
-// The widest page tools: Not saved with Try again beside Publish, every control live. Wide, each control sits whole with
+// The widest page tools: Not saved · Retry, every control live. Wide, each control sits whole with
 // nothing to scroll; at phone width the strip scrolls, the chevron cell sits flush, and the pinned end keeps room for a control.
 export const WholeControls: Story = {
   args: { mode: "page", status: "error", device: "desktop", canUndo: true },
@@ -223,7 +238,7 @@ export const WholeControls: Story = {
     const bar = canvasElement.querySelector(".editor-bar")!.getBoundingClientRect();
     await expect(bar.right).toBeLessThanOrEqual(document.documentElement.clientWidth);
     for (const part of canvasElement.querySelectorAll(".editor-pinned .editor-btn")) {
-      await expect(part.scrollWidth).toBeLessThanOrEqual(part.clientWidth + 1);
+      await expect(part.querySelector(".editor-label")!.getBoundingClientRect().right).toBeLessThanOrEqual(part.getBoundingClientRect().right);
       await expect(part.getBoundingClientRect().right).toBeLessThanOrEqual(bar.right + 1);
     }
   },
@@ -267,7 +282,7 @@ export const DisabledFadesLabel: Story = {
   },
 };
 
-// The layers hang from the menu or the chip, or sit on the page, and every one takes the 2px corner.
+// The layers hang from the menu or the chip, or sit on the page. Every one takes the 2px corner and every action in one is a pill.
 const expectCorner = async (canvasElement: HTMLElement, selector: string) => {
   for (const surface of canvasElement.querySelectorAll(selector)) await expect(radii(surface)).toEqual([2, 2, 2, 2]);
   await expect(canvasElement.querySelector(selector)).not.toBeNull();
@@ -310,7 +325,7 @@ export const LinkLayer: Story = {
   ),
   play: async ({ canvasElement }) => {
     await expectCorner(canvasElement, "form.editor-surface");
-    await expectCorner(canvasElement, "form.editor-surface .editor-btn");
+    for (const action of canvasElement.querySelectorAll("form.editor-surface .editor-btn")) expectInnerPill(action);
   },
 };
 
@@ -331,6 +346,6 @@ export const SignInLayer: Story = {
   play: async ({ canvasElement }) => {
     await expectCorner(canvasElement, ".editor-dialog");
     await expectCorner(canvasElement, ".editor-dialog input");
-    await expectCorner(canvasElement, ".editor-dialog .editor-btn");
+    expectInnerPill(canvasElement.querySelector(".editor-dialog .editor-btn")!);
   },
 };

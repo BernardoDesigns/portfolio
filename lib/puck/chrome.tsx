@@ -19,6 +19,8 @@ type Props = {
   canvas: Document | undefined;
   status: SaveStatus;
   publishing: boolean;
+  /** "publish" after a publish that didn't go through: the button says Retry publish, and pressing it publishes again. */
+  failed?: "publish";
   /** False with nothing drafted: Publish reads disabled. */
   canPublish: boolean;
   onPublish: () => void;
@@ -112,7 +114,7 @@ function Pointer({ canvas }: { canvas: Document | undefined }) {
   return <PointerDot point={point} />;
 }
 
-export function Chrome({ canvas, status, publishing, canPublish, onPublish, onRetry, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, layer }: Props) {
+export function Chrome({ canvas, status, publishing, failed, canPublish, onPublish, onRetry, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, layer }: Props) {
   const { appState, dispatch, history, selectedItem, getSelectorForId } = usePuck();
   const caret = useCaretField(canvas);
   // Focus in the bar (Tab from a field, or the link layer) keeps the field it came from: the marks stay reachable.
@@ -414,6 +416,7 @@ export function Chrome({ canvas, status, publishing, canPublish, onPublish, onRe
         <StatusChip
           status={status}
           publishing={publishing}
+          failed={failed}
           canPublish={canPublish}
           canUndo={history.hasPast}
           canRedo={history.hasFuture}

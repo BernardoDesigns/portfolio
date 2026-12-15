@@ -5,10 +5,10 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import {
   CaretGlyph, CheckGlyph, DesktopFilledGlyph, DesktopGlyph, DownGlyph, ItalicGlyph, PhoneFilledGlyph,
-  PhoneGlyph, RedoGlyph, TabletFilledGlyph, TabletGlyph, UndoGlyph, UpGlyph,
+  PhoneGlyph, RedoGlyph, TabletFilledGlyph, TabletGlyph, UndoGlyph, UpGlyph, WarningGlyph,
 } from "../icons";
 
-import type { BarAction, BarMode, Device, ElementToolsProps, Mark, SaveStatus } from "./types";
+import type { BarAction, BarMode, Device, ElementToolsProps, Failed, Mark, SaveStatus } from "./types";
 
 // The pill's 1px outline, once on each side, added to its content's width.
 const BORDER_PX = 2;
@@ -45,6 +45,7 @@ type ToolProps = {
   disabled?: boolean;
   // Set on a button that opens a menu: whether it is open.
   open?: boolean;
+  // An action rather than a plain tool is an inner pill: "editor-fill" is the primary (pink), "editor-line" the secondary.
   className?: string;
 };
 
@@ -261,32 +262,37 @@ export function PageTools({ onAction, device = "desktop", canUndo = false, canRe
 type PublishToolProps = {
   status?: SaveStatus;
   publishing?: boolean;
-  // A save that has run past the hold: Publish says Saving.
   saving?: boolean;
-  // A publish that just went live: Publish says Published, until the bar folds.
+  // A publish that just went live: the button says Published, until the bar folds.
   done?: boolean;
+  // What failed and waits for a retry. The button then says so, and a press calls `onRetry` with it.
+  failed?: Failed;
+  onRetry?: (failed: Failed) => void;
   // False gives Publish its disabled look, and pressing it fires nothing. Default true.
   canPublish?: boolean;
   onAction: (action: BarAction) => void;
 };
 
-// Publish, the one full fill, and the one place the bar says where the page stands: Publish, Saving, Publishing,
-// Published. The mark sits in front of the words: a ring saves, a dashed ring spins while publishing, a check is done.
-// It is disabled while it waits or says done, once the page is live, and when `canPublish` is false.
-export function PublishTool({ onAction, status = "saved", publishing = false, saving = false, done = false, canPublish = true }: PublishToolProps) {
-  const [words, mark] = publishing
+// The bar's one action and the one place it says where the page stands. Primary, in pink, when a press publishes: Publish,
+// Retry publish. Secondary, an outline, for the rest: Saving behind a ring, Publishing behind a dashed ring that turns,
+// Published behind a check, Not saved · Retry behind a warning triangle. It stays one button throughout, so focus holds.
+export function PublishTool({ onAction, status = "saved", publishing = false, saving = false, done = false, failed, onRetry, canPublish = true }: PublishToolProps) {
+  const waiting: [string, ReactNode] | null = publishing
     ? ["Publishing", <span key="mark" className="editor-dot" data-shape="dashed" aria-hidden="true" />]
-    : done
-      ? ["Published", <CheckGlyph key="mark" />]
-      : saving
-        ? ["Saving", <span key="mark" className="editor-dot" data-shape="ring" aria-hidden="true" />]
-        : ["Publish", null];
-  return (
-    <Tool
-      label={<>{mark}{words}</>}
-      disabled={publishing || done || saving || status === "live" || !canPublish}
-      onPress={() => onAction("publish")}
-      className="editor-fill"
-    />
-  );
+    : saving
+      ? ["Saving", <span key="mark" className="editor-dot" data-shape="ring" aria-hidden="true" />]
+      : done
+        ? ["Published", <CheckGlyph key="mark" />]
+        : null;
+  if (waiting) return <Tool label={<>{waiting[1]}{waiting[0]}</>} disabled onPress={() => {}} className="editor-line editor-state" />;
+  if (failed) {
+    return (
+      <Tool
+        label={<><WarningGlyph />{failed === "publish" ? "Retry publish" : "Not saved · Retry"}</>}
+        onPress={() => onRetry?.(failed)}
+        className={failed === "publish" ? "editor-fill" : "editor-line"}
+      />
+    );
+  }
+  return <Tool label="Publish" disabled={status === "live" || !canPublish} onPress={() => onAction("publish")} className="editor-fill" />;
 }

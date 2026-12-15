@@ -187,7 +187,8 @@ export const Active: Story = {
   },
 };
 
-// The question has the menu items' side padding (0.75rem, 12px) and a clear gap, 1rem, above its two buttons.
+// The question has the menu items' side padding (0.75rem, 12px) and a clear gap, 1rem, above its two buttons, both
+// outlined pills 4px in from the layer's edge, ending at its right.
 export const DeleteConfirm: Story = {
   render: () => <Stateful title={shortestTitle.title} confirm />,
   play: async (context) => {
@@ -198,7 +199,9 @@ export const DeleteConfirm: Story = {
     await expect(canvas.getByRole("button", { name: "Keep it" })).toHaveFocus();
     const words = getComputedStyle(question.querySelector("p")!);
     await expect([words.paddingLeft, words.paddingRight, words.paddingBottom]).toEqual(["12px", "12px", "16px"]);
-    await expect(getComputedStyle(canvas.getByRole("button", { name: "Keep it" })).paddingLeft).toBe("12px");
+    const yes = canvas.getByRole("button", { name: "Delete case study" }).getBoundingClientRect();
+    const layer = canvas.getByRole("alertdialog").getBoundingClientRect();
+    await expect([Math.round(layer.right - yes.right), Math.round(layer.bottom - yes.bottom)]).toEqual([4, 4]);
   },
 };
 
@@ -241,7 +244,7 @@ export const ItemDisabled: Story = {
   },
 };
 
-// The 71-character title in the question, over the widest page tools (the chip says "Not saved", with its Try again button).
+// The 71-character title in the question, over the widest page tools (the button says Not saved · Retry).
 export const LongestString: Story = {
   render: () => <Stateful title={stress.title} status="error" confirm />,
   play: async (context) => {
