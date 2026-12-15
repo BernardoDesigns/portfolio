@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "slug": "casetext-ai-research",
-  "updatedAt": "2026-12-15T15:54:08.895Z",
+  "updatedAt": "2026-12-15T16:38:56.532Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
@@ -456,30 +456,6 @@
       }
     },
     {
-      "type": "Spacer",
-      "props": {
-        "id": "Spacer-ad13564e-5ef0-40b0-803c-90e5b94f4430",
-        "size": "sm"
-      }
-    },
-    {
-      "type": "Image",
-      "props": {
-        "id": "Image-8f505ea3-27fa-4e89-b60d-d49c2104ed45",
-        "image": {
-          "src": "/media/casetext-ai-research/c455c9662ab6d306f90141ed.webp",
-          "alt": "CARA upload screen reading Hi, meet CARA, with a drag a brief here drop zone",
-          "width": 2000,
-          "height": 1158
-        },
-        "size": "wide",
-        "placement": {
-          "start": 3,
-          "span": 8
-        }
-      }
-    },
-    {
       "type": "RichText",
       "props": {
         "id": "rt-5",
@@ -514,6 +490,10 @@
               ]
             }
           ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
         }
       }
     },
