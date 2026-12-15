@@ -25,15 +25,15 @@ export const Default: Story = {
   },
 };
 
-// The harness moves a real pointer onto the button: it trades the two colors.
+// The harness moves a real pointer onto the button: it stays pink and gains the underscore.
 export const Hover: Story = { parameters: { harness: { hover: "button" } } };
 
-// Focus opens on the field, so the ring is on the field. Tab then moves it to the button.
+// Focus opens on the field, so the ring is on the field. Tab then moves it to the button, where it is Ink on the pink.
 export const Focus: Story = {
   play: async ({ canvas, userEvent }) => {
     expectFocusRing(canvas.getByLabelText("Password"));
     await userEvent.tab();
-    expectFocusRing(canvas.getByRole("button", { name: "Start editing" }));
+    expectFocusRing(canvas.getByRole("button", { name: "Start editing" }), undefined, "--color-ink");
   },
 };
 
