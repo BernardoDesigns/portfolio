@@ -306,6 +306,9 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
             canvas={iframe ? canvas : globalThis.document}
             status={saveStatus(status, drafted, phase, build)}
             publishing={phase === "publishing" || (phase === "published" && build === "building")}
+            // Only a publish that broke on the way (the server or the network) is worth a plain retry: problems need a fix
+            // and a conflict a choice, which the layer asks for.
+            failed={publish && publish !== "publishing" && !publish.ok && "error" in publish ? "publish" : undefined}
             // Nothing drafted is nothing to publish.
             canPublish={drafted}
             // A publish answers in the layer, so the menu makes way for it.

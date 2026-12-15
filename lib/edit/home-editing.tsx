@@ -42,6 +42,8 @@ export function HomeEditing({ initial, drafted: loaded, children }: { initial: H
   // A publish this tab made, and how its build went. null: none yet, or an edit since.
   const [build, setBuild] = useState<BuildLine | null>(null);
   const [trouble, setTrouble] = useState("");
+  // A publish that didn't go through: the button says Retry publish until the next try.
+  const [publishFailed, setPublishFailed] = useState(false);
   const [ask, setAsk] = useState<Ask>(null);
   const [toolsOpen, setToolsOpen] = useState(false);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
@@ -89,12 +91,16 @@ export function HomeEditing({ initial, drafted: loaded, children }: { initial: H
 
   async function publish() {
     setPublishing(true);
+    setPublishFailed(false);
     setTrouble("");
     stopBuild.current();
     await queue.current;
     const result = await publishHome().catch((thrown: unknown) => ({ ok: false as const, error: said(thrown) }));
     setPublishing(false);
-    if (!result.ok) return setTrouble(result.error);
+    if (!result.ok) {
+      setPublishFailed(true);
+      return setTrouble(result.error);
+    }
     change.current = {};
     kept.current = {};
     setDrafted(false);
@@ -125,6 +131,7 @@ export function HomeEditing({ initial, drafted: loaded, children }: { initial: H
         status={status}
         statusText={waitingOnBuild && status === "unpublished" ? "Publishing" : undefined}
         publishing={publishing || (waitingOnBuild && !drafted && !saving)}
+        failed={publishFailed && drafted && !saving ? "publish" : undefined}
         canPublish={drafted && !saving}
         toolsOpen={toolsOpen}
         onAction={(action) => {
