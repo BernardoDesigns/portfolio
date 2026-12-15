@@ -75,6 +75,8 @@ export function HomeStory({
         size *= Math.max(0.3, 1 - over / listEl.offsetHeight);
         listEl.style.setProperty("--words-size", `${size}px`);
       }
+      // Phones size the mark to the window and center it there: it needs to know how far down the pin its stage starts.
+      stageEl.style.setProperty("--stage-top", `${stageEl.offsetTop}px`);
       scrub = STORY.screens * innerHeight;
       trackEl.style.height = `${pinEl.offsetHeight + scrub}px`;
       trackEl.dataset.armed = "";
