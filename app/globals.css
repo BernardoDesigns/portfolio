@@ -557,7 +557,7 @@ html {
 }
 
 /* On phones the lines are short, so the pinned mark takes its size from the window and sits centered in it.
-   It reaches below the pin, so it rides down behind the page below as the story lets go. */
+   It reaches below the pin, into the track. */
 @media (max-width: 699px) {
   .home-track[data-armed] .home-mark {
     --mark-height: min(72svh, 124vw);
@@ -566,12 +566,10 @@ html {
   }
 }
 
-/* The pin, and the mark in it, draw over the page below. On touch screens the GitHub strip steps in front, so its solid
-   windows cover the mark; with a mouse the strip stays under the pin, where the scroll dot can cross it. */
-@media (max-width: 699px) and (hover: none) {
-  .home-rest > [data-wipe]:has(.facade) {
-    position: relative;
-    z-index: 2;
+/* The track ends at the rule over the GitHub strip, and the mark is cropped there: nothing of it reaches the page below. */
+@media (max-width: 699px) {
+  .home-track[data-armed] {
+    overflow-y: clip;
   }
 }
 
