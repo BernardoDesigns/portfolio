@@ -10,7 +10,7 @@ type Ask = "delete" | "discard";
 // The items in three groups, a 1px divider between each.
 const GROUPS: [PageMenuItem | Ask, string][][] = [
   [["preview", "Preview"], ["duplicate", "Duplicate case study"], ["history", "History"], ["settings", "Settings (slug, hidden, order)"]],
-  [["all", "All case studies"], ["exit", "Exit edit mode · Esc"]],
+  [["all", "All case studies"], ["exit", "Exit edit mode"]],
   [["discard", "Discard draft…"], ["delete", "Delete case study…"]],
 ];
 
@@ -26,13 +26,15 @@ type Props = {
   // Items that are disabled: aria-disabled, still reached by the arrow keys, and pressing one fires nothing.
   disabledItems?: PageMenuItem[];
   onClose: () => void;
+  // The key that leaves edit mode, said after Exit edit mode. Empty says none.
+  exitHint?: string;
   // Opens on the delete question, or on the discard question when it is "discard".
   startConfirming?: boolean | "discard";
 };
 
 // The page menu, anchored under the bar. Delete and Discard draft swap it in place for a question in words.
 // "back" is the menu again after a question, with focus on the item that asked it.
-export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = onDiscard !== undefined, disabledItems = [], onClose, startConfirming = false }: Props) {
+export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = onDiscard !== undefined, disabledItems = [], onClose, exitHint = "Esc", startConfirming = false }: Props) {
   const [ask, setAsk] = useState<Ask | null>(startConfirming === "discard" ? "discard" : startConfirming ? "delete" : null);
   const [back, setBack] = useState<Ask | null>(null);
   const question = useId();
@@ -114,7 +116,7 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
               autoFocus={back ? back === id : id === "preview"}
               onClick={off ? undefined : () => (asks ? setAsk(id) : onAction(id))}
             >
-              {label}
+              {id === "exit" && exitHint ? `${label} · ${exitHint}` : label}
             </button>
           );
         }),

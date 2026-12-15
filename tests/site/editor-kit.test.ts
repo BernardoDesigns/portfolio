@@ -381,6 +381,9 @@ describe("page menu", () => {
     expect(out).toMatch(/Settings \(slug, hidden, order\)<\/button><hr\/><button[^>]*>All case studies/);
     expect(out).toMatch(/Exit edit mode · Esc<\/button><hr\/><button[^>]*>Discard draft…/);
     expect(out.match(/<hr/g)).toHaveLength(2);
+    // The key after Exit is the parent's to name, or to leave out.
+    expect(menu({ exitHint: "⌘⇧E" })).toContain(">Exit edit mode · ⌘⇧E</button>");
+    expect(menu({ exitHint: "" })).toContain(">Exit edit mode</button>");
   });
 
   it("asks about the draft in words that never say it cannot be undone", () => {

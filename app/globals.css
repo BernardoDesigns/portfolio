@@ -2452,6 +2452,11 @@ body:has(.case-study) {
   display: none;
 }
 
+/* The page menu goes with the bar, so it is never seen over the dot, not even for the frame its close takes. */
+.editor-chip-wrap:not([data-open]) > .editor-menu {
+  display: none;
+}
+
 .editor-chip-words {
   position: absolute;
   width: 1px;
@@ -2478,8 +2483,8 @@ body:has(.case-study) {
   border-radius: 0 0 22px 22px;
 }
 
-/* One shape per status, in the pill's type color: solid (saved, unpublished), a 2px ring (saving), a dashed 2px ring
-   (publishing) and Marking pink with a 1px ring (live). In front of Publishing the dashed ring turns, and holds still
+/* One shape per state, in the pill's type color: solid (nothing to publish), a 2px ring (saving), a dashed 2px ring
+   (publishing), and Marking pink with a 1px ring only when Publish is pink (changes to publish). In front of Publishing the dashed ring turns, and holds still
    under Reduce Motion. */
 .editor-dot {
   flex: none;
@@ -2500,7 +2505,7 @@ body:has(.case-study) {
   border-style: dashed;
 }
 
-.editor-dot[data-shape="live"] {
+.editor-dot[data-shape="ready"] {
   border: var(--rule-divider) solid currentColor;
   background: var(--color-signal);
 }

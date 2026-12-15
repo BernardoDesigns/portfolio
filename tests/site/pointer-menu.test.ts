@@ -179,12 +179,12 @@ describe("pointer menu", () => {
 
 describe("status chip", () => {
   it("shows a page's own tools in place of the page tools, with Publish kept (the home page's bar)", () => {
-    const box = mount(createElement(StatusChip, chipProps({ status: "saved", pageTools: createElement("button", { type: "button", className: "editor-btn" }, "Discard draft") })));
+    const box = mount(createElement(StatusChip, chipProps({ status: "saved", toolsOpen: true, pageTools: createElement("button", { type: "button", className: "editor-btn" }, "Discard draft") })));
     const names = [...box.querySelectorAll(".editor-bar button")].map((button) => button.getAttribute("aria-label") ?? button.textContent);
     expect(names).toEqual(["Discard draft", "Publish"]);
   });
 
-  it("folds to a 44px dot once live, a normal Tab stop named by the words it is given, which stay for a reader", () => {
+  it("rests as a 44px dot, a normal Tab stop named by the words it is given, which stay for a reader", () => {
     const box = mount(createElement(StatusChip, chipProps({ statusText: "Live", status: "live" })));
     const button = box.querySelector<HTMLButtonElement>(".editor-chip button")!;
     expect(button.textContent).toBe("Live");
@@ -196,16 +196,16 @@ describe("status chip", () => {
     expect(rule(".editor-chip-words")).toMatch(/position: absolute;\s*width: 1px;/);
   });
 
-  it("is the page tools whenever the page isn't live, the dot hidden but kept, and the words always there for a reader", () => {
+  it("stays a dot in every state but a failure, which brings up the page tools, with the words always there for a reader", () => {
     const words = (status: StatusChipProps["status"]) => {
       const box = mount(createElement(StatusChip, chipProps({ status })));
       const out = [box.querySelector(".editor-chip-words")!.textContent, box.querySelector(".editor-bar") !== null, box.querySelector(".editor-chip button") !== null];
       act(() => mounted!.unmount());
       return out;
     };
-    expect(words("saved")).toEqual(["Saved · draft", true, true]);
-    expect(words("saving")).toEqual(["Saving", true, true]);
-    expect(words("unpublished")).toEqual(["Unpublished changes", true, true]);
+    expect(words("saved")).toEqual(["Saved · draft", false, true]);
+    expect(words("saving")).toEqual(["Saving", false, true]);
+    expect(words("unpublished")).toEqual(["Unpublished changes", false, true]);
     expect(words("error")).toEqual(["Not saved", true, true]);
     expect(words("live")).toEqual(["Live", false, true]);
     expect(rule(".editor-chip-wrap[data-open] > .editor-chip")).toMatch(/display: none;/);
@@ -233,7 +233,8 @@ describe("status chip", () => {
   };
 
   it("says Saving at once and keeps it 600ms, however quick the save", () =>
-    clocked(({ set, shown, pass, box }) => {
+    clocked(({ set: render, shown, pass, box }) => {
+      const set = (props: Partial<StatusChipProps>) => render({ toolsOpen: true, ...props });
       set({ status: "unpublished" });
       expect(shown()).toBe("Publish");
       set({ status: "saving" });
@@ -254,7 +255,15 @@ describe("status chip", () => {
     }));
 
   it("gives Publishing 600ms and Published 1.5s, then folds to the dot, with the same button throughout", () =>
-    clocked(({ set, shown, pass, box, button }) => {
+    clocked(({ set: render, shown, pass, box, button }) => {
+      let [toolsOpen, pageOpen] = [true, true];
+      const calls: string[] = [];
+      const onAction = (action: string) => {
+        calls.push(action);
+        if (action === "tools") toolsOpen = !toolsOpen;
+        if (action === "page") pageOpen = !pageOpen;
+      };
+      const set = (props: Partial<StatusChipProps>) => render({ toolsOpen, pageOpen, onAction, ...props });
       set({ status: "unpublished" });
       const first = button();
       set({ status: "unpublished", publishing: true });
@@ -271,6 +280,35 @@ describe("status chip", () => {
       pass(1499);
       expect(shown()).toBe("Published");
       pass(1);
+      expect(calls).toEqual(["tools"]);
+      set({ status: "live" });
+      expect(box.querySelector(".editor-bar")).toBeNull();
+      // The page menu, still open, goes with the bar: asked once.
+      set({ status: "live" });
+      expect(calls).toEqual(["tools", "page"]);
+      expect(rule(".editor-chip-wrap:not([data-open]) > .editor-menu")).toMatch(/display: none;/);
+    }));
+
+  it("comes up for a failure, sees the retry through, and folds again by itself", () =>
+    clocked(({ set, shown, pass, box }) => {
+      set({ status: "unpublished" });
+      expect(shown()).toBeUndefined();
+      set({ status: "unpublished", failed: "publish" });
+      expect(shown()).toBe("Retry publish");
+      press(document.body);
+      expect(shown()).toBe("Retry publish");
+      set({ status: "unpublished", publishing: true });
+      expect(shown()).toBe("Publishing");
+      set({ status: "live" });
+      pass(600);
+      expect(shown()).toBe("Published");
+      pass(1500);
+      expect(box.querySelector(".editor-bar")).toBeNull();
+      // The retry's wait is no failure: a press outside folds the bar then.
+      set({ status: "error" });
+      set({ status: "saving" });
+      expect(shown()).toBe("Saving");
+      press(document.body);
       expect(box.querySelector(".editor-bar")).toBeNull();
     }));
 
@@ -278,8 +316,8 @@ describe("status chip", () => {
     clocked(({ set, shown, pass, button }) => {
       const onRetry = vi.fn();
       const onAction = vi.fn();
-      set({ status: "unpublished", publishing: true, onRetry, onAction });
-      set({ status: "unpublished", failed: "publish", onRetry, onAction });
+      set({ status: "unpublished", publishing: true, toolsOpen: true, onRetry, onAction });
+      set({ status: "unpublished", failed: "publish", toolsOpen: true, onRetry, onAction });
       expect(shown()).toBe("Publishing");
       pass(600);
       expect(shown()).toBe("Retry publish");
@@ -356,6 +394,21 @@ describe("status chip", () => {
     calls.length = 0;
     keydown(open.querySelector("[aria-label=Undo]")!, "Escape");
     expect(calls).toEqual(["page"]);
+  });
+
+  it("folds on a press in the canvas, another document, even one its block stops, and shuts the page menu with it", () => {
+    const canvas = document.implementation.createHTMLDocument("canvas");
+    const block = canvas.body.appendChild(canvas.createElement("p"));
+    block.addEventListener("pointerdown", (event) => event.stopPropagation());
+    const calls: string[] = [];
+    for (const status of ["live", "unpublished", "saving"] as const) {
+      mount(createElement(StatusChip, chipProps({ status, toolsOpen: true, pageOpen: true, canvas, onAction: (a) => calls.push(a) })));
+      press(block);
+      expect(calls.splice(0)).toEqual(["page", "tools"]);
+      act(() => mounted!.unmount());
+    }
+    press(block);
+    expect(calls).toEqual([]);
   });
 
   it("shows Not saved · Retry in Publish's place after a failed save, whether or not there is something to publish", () => {
