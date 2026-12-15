@@ -210,6 +210,7 @@ function NewRow({ onCreate, pending, error }: NewRowProps) {
                 ref={field}
                 id={fieldId}
                 className="editor-input"
+                placeholder="Case study title"
                 value={title}
                 readOnly={pending}
                 aria-invalid={failed || undefined}

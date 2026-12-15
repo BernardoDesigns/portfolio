@@ -58,15 +58,15 @@ export function StudySettings({ slug, onClose }: { slug: string; onClose: () => 
       </label>
       <label>
         Promise, first part
-        <input type="text" value={props.promise?.lead ?? ""} onChange={(e) => promise("lead", e.target.value)} />
+        <input type="text" placeholder="What changed" value={props.promise?.lead ?? ""} onChange={(e) => promise("lead", e.target.value)} />
       </label>
       <label>
         Promise, second part
-        <input type="text" value={props.promise?.rest ?? ""} onChange={(e) => promise("rest", e.target.value)} />
+        <input type="text" placeholder="and for whom" value={props.promise?.rest ?? ""} onChange={(e) => promise("rest", e.target.value)} />
       </label>
       <label>
         Hover line
-        <input type="text" value={props.hoverLine ?? ""} onChange={(e) => set({ hoverLine: e.target.value || undefined })} />
+        <input type="text" placeholder="One line shown on hover" value={props.hoverLine ?? ""} onChange={(e) => set({ hoverLine: e.target.value || undefined })} />
       </label>
     </Popover>
   );
@@ -89,6 +89,7 @@ function ImageLink({ value, onChange }: { value: string; onChange: (link: string
           data-field="link"
           type="text"
           inputMode="url"
+          placeholder="https://example.com or /work/a-study"
           value={shown}
           aria-invalid={bad || undefined}
           aria-describedby={bad ? "image-link-problem" : undefined}
@@ -195,7 +196,7 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
         <ImagePicker value={image.image} onChange={(next) => set({ image: next })} picked={picked} />
         <label>
           Caption
-          <input data-field="caption" type="text" value={image.caption ?? ""} onChange={(e) => set({ caption: e.target.value || undefined })} />
+          <input data-field="caption" type="text" placeholder="A short caption" value={image.caption ?? ""} onChange={(e) => set({ caption: e.target.value || undefined })} />
         </label>
         <ImageLink key={image.id} value={image.link ?? ""} onChange={(link) => set({ link })} />
       </>
@@ -223,11 +224,11 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
         <ImagePicker value={pair.after} onChange={(after) => set({ after })} field={{ label: "After image" }} />
         <label>
           Before label
-          <input type="text" value={pair.labels.before} onChange={(e) => set({ labels: { ...pair.labels, before: e.target.value } })} />
+          <input type="text" placeholder="Before" value={pair.labels.before} onChange={(e) => set({ labels: { ...pair.labels, before: e.target.value } })} />
         </label>
         <label>
           After label
-          <input type="text" value={pair.labels.after} onChange={(e) => set({ labels: { ...pair.labels, after: e.target.value } })} />
+          <input type="text" placeholder="After" value={pair.labels.after} onChange={(e) => set({ labels: { ...pair.labels, after: e.target.value } })} />
         </label>
         <label>
           Slider starts at (%)

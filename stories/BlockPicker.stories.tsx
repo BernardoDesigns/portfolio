@@ -4,7 +4,7 @@ import { expect, fn } from "storybook/test";
 import { BlockPicker } from "@/components/editor/BlockPicker";
 import { blockTypes, stress } from "./fixtures";
 import { caseStudyFrame } from "./frame";
-import { expectFocusRing } from "./focus-ring";
+import { expectFocusLine } from "./focus-ring";
 import { Seam } from "./seam";
 
 const meta = {
@@ -152,7 +152,7 @@ export const Hover: Story = { parameters: { harness: { hover: '[role="option"]:n
 
 export const Focus: Story = {
   play: async ({ canvas }) => {
-    expectFocusRing(field(canvas), undefined, "--ground");
+    expectFocusLine(field(canvas));
   },
 };
 

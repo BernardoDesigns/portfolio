@@ -8,7 +8,7 @@ import { SettingsPopover } from "@/components/editor/SettingsPopover";
 import { SignInDialog } from "@/components/editor/SignInDialog";
 import type { BarAction, Device, Mark, SaveStatus } from "@/components/editor/types";
 import { blockTypes } from "./fixtures";
-import { expectFocusRing, tokenColor } from "./focus-ring";
+import { expectFocusLine, expectFocusPill, expectFocusUnderscore, tokenColor } from "./focus-ring";
 import { Seam } from "./seam";
 import { Selected } from "./selected";
 
@@ -259,15 +259,15 @@ export const PublishFocus: Story = {
     await userEvent.tab();
     for (let i = 0; i < 12 && document.activeElement !== first; i++) await userEvent.tab();
     await expect(first).toHaveFocus();
-    expectFocusRing(first, undefined, "--ground");
+    await expectFocusUnderscore(first);
     for (let i = 0; i < 12 && document.activeElement !== publish; i++) await userEvent.tab();
     await expect(publish).toHaveFocus();
-    expectFocusRing(publish, undefined, "--color-ink");
+    expectFocusPill(publish, "--ground");
     await expect(getComputedStyle(publish).backgroundColor).toBe(tokenColor("--color-signal"));
   },
 };
 
-// A control disabled by its prop fades its label, not its box, so a focus ring on it keeps full strength; it fires nothing.
+// A control disabled by its prop fades its label, not its box, so a focus outline on it keeps full strength; it fires nothing.
 export const DisabledFadesLabel: Story = {
   args: { mode: "block", canMoveUp: false },
   play: async ({ canvas, userEvent }) => {
@@ -308,7 +308,7 @@ export const SettingsLayer: Story = {
   ),
   play: async ({ canvasElement }) => {
     await expectCorner(canvasElement, ".editor-popover");
-    await expectCorner(canvasElement, ".editor-popover input");
+    expect(getComputedStyle(canvasElement.querySelector(".editor-popover input")!).borderWidth).toMatch(/^0px 0px [12]px$/);
   },
 };
 
@@ -317,7 +317,7 @@ export const LinkLayer: Story = {
   render: (args) => (
     <Look {...args}>
       <form className="editor-layer editor-surface">
-        <label>Link address<input className="editor-input" defaultValue="https://example.com" /></label>
+        <label>Link address<input className="editor-input" autoFocus placeholder="https://example.com" /></label>
         <button type="submit" className="editor-btn">Set link</button>
         <button type="button" className="editor-btn">Cancel</button>
       </form>
@@ -325,6 +325,7 @@ export const LinkLayer: Story = {
   ),
   play: async ({ canvasElement }) => {
     await expectCorner(canvasElement, "form.editor-surface");
+    expectFocusLine(canvasElement.querySelector<HTMLElement>("form .editor-input")!);
     for (const action of canvasElement.querySelectorAll("form.editor-surface .editor-btn")) expectInnerPill(action);
   },
 };
@@ -345,7 +346,7 @@ export const SignInLayer: Story = {
   render: () => <SignInDialog onSubmit={fn()} onClose={fn()} />,
   play: async ({ canvasElement }) => {
     await expectCorner(canvasElement, ".editor-dialog");
-    await expectCorner(canvasElement, ".editor-dialog input");
+    expectFocusLine(canvasElement.querySelector<HTMLElement>(".editor-dialog input")!);
     expectInnerPill(canvasElement.querySelector(".editor-dialog .editor-btn")!);
   },
 };

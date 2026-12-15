@@ -12,7 +12,7 @@ import { PageTools, Pill, PublishTool } from "@/components/editor/tools";
 import { renderRichText } from "@/lib/puck/rich-text";
 import { sampleHeader, sampleImage, sampleSectionHeading } from "./fixtures";
 import { caseStudyFrame } from "./frame";
-import { expectFocusRing, tokenColor } from "./focus-ring";
+import { expectFocusUnderscore, tokenColor } from "./focus-ring";
 import { loadAllImages } from "./measure";
 
 // Pointer menu, part 1 (docs/specs/pointer-menu.md): the tools under the selected element and the status chip. The stand-in
@@ -405,9 +405,9 @@ export const LinkLayerUnderMenu: Story = {
       expect(Math.abs(form.left - menu.left)).toBeLessThanOrEqual(1);
       expect(Math.abs(form.top - (menu.bottom + 8))).toBeLessThanOrEqual(1);
     });
-    // The standalone field wears the kit's field look with the 2px corner.
+    // The standalone field wears the kit's field look: a line, with no box and no corners.
     const input = canvasElement.querySelector<HTMLElement>("input.editor-input")!;
-    await expect(getComputedStyle(input).borderTopLeftRadius).toBe("2px");
+    await expect([getComputedStyle(input).borderTopLeftRadius, getComputedStyle(input).borderWidth]).toEqual(["0px", "0px 0px 1px"]);
     await expect(parseFloat(getComputedStyle(input).minHeight)).toBeGreaterThanOrEqual(44);
   },
 };
@@ -472,14 +472,13 @@ export const MenuHover: Story = {
   parameters: { harness: { hover: '.editor-pointer [aria-label="Bold"]' } },
 };
 
-// The ring on a menu control sits 4px inside it, as the held ring does, in the bar's Poured grey.
+// A menu control with focus has the underscore it has under the pointer, and no ring.
 export const MenuFocus: Story = {
   args: { layout: "high", start: "text" },
   play: async ({ canvas, userEvent }) => {
     const h2 = canvas.getByRole("button", { name: "H2" });
     for (let i = 0; i < 6 && document.activeElement !== h2; i++) await userEvent.tab();
-    expectFocusRing(h2, undefined, "--ground");
-    await expect(getComputedStyle(h2).outlineOffset).toBe("-4px");
+    await expectFocusUnderscore(h2);
   },
 };
 
@@ -820,8 +819,7 @@ export const ChipFocus: Story = {
     const dot = canvas.getByRole("button", { name: "Live" });
     // The dot is the last Tab stop of the edit chrome.
     for (let i = 0; i < 4 && document.activeElement !== dot; i++) await userEvent.tab();
-    expectFocusRing(dot, undefined, "--ground");
-    await expect(getComputedStyle(dot).outlineOffset).toBe("-4px");
+    await expectFocusUnderscore(dot);
   },
 };
 

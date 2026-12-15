@@ -79,24 +79,31 @@ describe("kit rules", () => {
     for (const weight of weights) expect(["400", "700"]).toContain(weight);
   });
 
-  it("gives every control a 44 by 44px hit area and leaves the global focus ring alone off the bar", () => {
+  it("gives every control a 44 by 44px hit area, makes every field a line and draws no focus ring", () => {
     expect(kitCss).toMatch(/\.editor-btn\s*{[^}]*min-width: 44px;[^}]*min-height: 44px;/);
-    expect(kitCss).toMatch(/\.editor-dialog input\s*{[^}]*min-height: 44px;/);
-    // The only outline rules are on the bar, where the global ring would be Ink on Ink, and the 1px --ground lines the block
-    // frame, its handle, its points and the add button draw outside themselves, the checked box's Ink ring, and the 2px ring
-    // a held control draws inside itself in its type's color.
-    const outlines = kitCss.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]*{[^}]*(?<![-\w])outline[^}]*}/g)!;
-    const own = /^\s*(:is\(\.editor-bar, \.editor-chip, \.editor-layer, \.editor-dialog\) \.editor-btn:not\(\[role="menuitem"\]\):focus-visible \{|:is\(\.editor-surface, \.editor-dialog\) \.editor-fill|\.editor-dialog \.editor-btn:active|\.editor-surface[ :]|\.editor-frame \{|\.editor-pick:focus-visible \{|\.editor-handle::before \{|\.editor-point::after \{|\.editor-add-btn \{|\.editor-add-btn:active \{|\.editor-popover input\[type="checkbox"\]:checked:focus-visible \{|\.editor-file-row:has\(input:focus-visible\) \{|\[data-edit-canvas\] \[data-edit-hover\] \{|\[data-edit-canvas\] \.case-header > img:is\(\[data-edit-hover\], \[data-edit-selected\]\) \{|\[data-edit-canvas\] \.editor-block\[data-edit-hover\] (> \.editor-pick \+ \* )?\{)/;
-    for (const rule of outlines) expect(rule).toMatch(own);
-    const held = outlines.filter((r) => /:active/.test(r));
-    expect(held).toHaveLength(3);
-    for (const rule of held) expect(rule).toMatch(/outline: var\(--rule-outline\) solid currentColor;\s*outline-offset: -4px;/);
-    for (const rule of outlines.filter((r) => !/^\s*\.editor-surface[ :]|checkbox|\.editor-file-row:has|\.editor-pick|:active|:is\(\.editor-(bar|surface)|^\s*\[data-edit-canvas\] (\.editor-block)?\[data-edit-hover\] |^\s*\[data-edit-canvas\] \[data-edit-hover\] \{|^\s*\[data-edit-canvas\] \.case-header > img/.test(r))) expect(rule).toMatch(/outline: var\(--rule-divider\) solid var\(--ground\);/);
-    // On a pill the focus ring sits 4px inside its control, as the held ring does, never a full-height box against the curve.
-    expect(kitCss).toMatch(/:is\(\.editor-bar, \.editor-chip, \.editor-layer, \.editor-dialog\) \.editor-btn:not\(\[role="menuitem"\]\):focus-visible\s*{\s*outline-offset: -4px;/);
-    // The block's own focus ring lies inside the block: a 1px Poured grey border at its edge and a 2px Ink ring just inside it.
-    expect(kitCss).toMatch(/\.editor-pick:focus-visible\s*{\s*border-color: var\(--ground\);\s*outline: var\(--rule-outline\) solid var\(--fg\);\s*outline-offset: calc\(\(var\(--rule-divider\) \+ var\(--rule-outline\)\) \* -1\);/);
-    expect(kitCss).toMatch(/\.editor-surface :focus-visible\s*{[^}]*outline-color: var\(--ground\);[^}]*outline-offset: calc\(var\(--rule-outline\) \* -1\);/);
+    // A field is a line (Bernardo, Dec 15, 2026): 1px under it, 2px with focus, with the words held still by the padding.
+    const field = kitCss.match(/\.editor-dialog input,\s*\.editor-picker input,\s*\.editor-popover input:not\(\[type="checkbox"\]\),\s*\.editor-popover select,\s*\.editor-input\s*{([^}]*)}/)![1];
+    expect(field).toMatch(/min-height: 44px;/);
+    expect(field).toMatch(/border: 0 solid currentColor;\s*border-bottom-width: var\(--rule-divider\);\s*border-radius: 0;\s*background: transparent;/);
+    expect(kitCss).toMatch(/\.editor-input:focus\s*{\s*padding-top: calc\(var\(--rule-outline\) - var\(--rule-divider\)\);\s*border-bottom-width: var\(--rule-outline\);\s*outline: none;/);
+    expect(kitCss).toMatch(/\.editor-input::placeholder\s*{\s*color: color-mix\(in srgb, currentColor 50%, transparent\);\s*opacity: 1;/);
+    // No control draws a ring: the global one is off on every editor surface. A pill's own outline goes to 2px, over its 1px.
+    expect(kitCss).toMatch(/:is\(\.editor-surface, \.editor-dialog, \.editor-frame, \.index-edit-list\) :focus-visible\s*{\s*outline: none;/);
+    for (const [selector, token] of [[".index-edit-list .index-new-cancel:focus-visible", "fg"], ['.editor-layer .editor-btn:not([role="menuitem"]):focus-visible', "ground"]])
+      expect(kitCss).toContain(`${selector} {\n  outline: var(--rule-outline) solid var(--${token});\n  outline-offset: calc(var(--rule-outline) * -1);`);
+    // Keyboard focus has the hover look: a menu row, the add button and the index controls trade, a bar control underscores.
+    for (const selector of ['.editor-menu [role="menuitem"]:focus-visible:not([aria-disabled="true"])', ".editor-add-btn:is(:hover, :active, :focus-visible)", ".index-edit-btn:is(:hover, :focus-visible)"])
+      expect(kitCss).toContain(`${selector} {`);
+    expect(kitCss).toMatch(/\.editor-btn:focus-visible:not\(\.editor-fill, \.editor-line\) \.editor-label::after\s*{\s*transform: scaleX\(1\);/);
+    // The other outlines are the 1px --ground lines the frame, its handle, its points and the add button draw outside
+    // themselves, the focused checkbox's second pixel, and the dashed lines on the canvas.
+    const outlines = [...kitCss.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]*){([^{}]*(?<![-\w])outline:[^{}]*)}/g)].map((m) => ({ selector: m[1].trim(), body: m[2] }));
+    for (const { selector, body } of outlines) {
+      if (/outline: none;/.test(body)) continue;
+      if (/dashed/.test(body)) expect(selector).toMatch(/\[data-edit-(hover|selected)\]|^\.editor-pick:focus-visible$/);
+      else if (/outline: var\(--rule-outline\) solid/.test(body)) expect(selector).toMatch(/^(\.editor-fill:focus-visible|\.editor-surface \.editor-btn:is\(\.editor-fill, \.editor-line\):focus-visible),/);
+      else expect(body).toMatch(/outline: var\(--rule-divider\) solid var\(--ground\);/);
+    }
     expect(kitCss).not.toMatch(/font-style/);
   });
 
@@ -129,7 +136,7 @@ describe("kit rules", () => {
     // The sign-in button, on the page's ground, does the same.
     const dialog = kitCss.match(/}\s*(?:\/\*[^*]*\*\/\s*)?\.editor-fill\[aria-disabled="true"\]\s*{([^}]*)}/)![1];
     expect(dialog).toMatch(/background: transparent;\s*color: color-mix\(in srgb, var\(--fg\) 40%, transparent\);\s*opacity: 1;/);
-    // Any disabled bar control fades its label and glyph and not its box, so a focus ring on it stays full strength.
+    // Any disabled bar control fades its label and glyph and not its box, so an outline on it stays full strength.
     const disabled = kitCss.match(/\.editor-surface \.editor-btn\[aria-disabled="true"\]\s*{([^}]*)}/)![1];
     expect(disabled).toMatch(/opacity: 1;/);
     expect(disabled).toMatch(/color: color-mix\(in srgb, var\(--ground\) 40%, transparent\);/);
@@ -1695,7 +1702,6 @@ describe("block frame in a DOM", () => {
     expect(frameCss).toMatch(/\.editor-handle,\s*\.editor-point\s*{[^}]*width: 44px;\s*height: 44px;/);
     expect(frameCss).toMatch(/\.editor-add-btn\s*{[^}]*width: 44px;\s*height: 44px;/);
     expect(frameCss).toMatch(/\.editor-picker li\s*{[^}]*min-height: 44px;/);
-    expect(frameCss).toMatch(/\.editor-picker input,\s*\.editor-popover input:not\(\[type="checkbox"\]\),\s*\.editor-input\s*{[^}]*min-height: 44px;/);
   });
 });
 
@@ -1806,8 +1812,8 @@ describe("editor polish 1, stylesheet", () => {
     expect(phone).toMatch(/\.editor-bar \.editor-btn\s*{\s*padding-inline: 6px;/);
   });
 
-  it("trades the plus's colors under the pointer, with an Ink edge", () => {
-    expect(rule(".editor-add-btn:is(:hover, :active)")).toMatch(/border-color: var\(--fg\);\s*background: var\(--ground\);\s*color: var\(--fg\);/);
+  it("trades the plus's colors under the pointer and with keyboard focus, with an Ink edge", () => {
+    expect(rule(".editor-add-btn:is(:hover, :active, :focus-visible)")).toMatch(/border-color: var\(--fg\);\s*background: var\(--ground\);\s*color: var\(--fg\);/);
   });
 
   it("gives a divider a 44px Tab stop centred on its 6px rule, which takes a press", () => {
@@ -1883,12 +1889,11 @@ describe("editor look, stylesheet", () => {
   });
 
   it("gives each editor surface the 2px corner, and keeps the block frame and its points square", () => {
-    for (const selector of [".editor-surface", ".editor-dialog", ".editor-dialog input", ".editor-btn", ".editor-handle::before", ".editor-popover input[type=\"checkbox\"]"]) {
+    for (const selector of [".editor-surface", ".editor-dialog", ".editor-btn", ".editor-handle::before", ".editor-popover input[type=\"checkbox\"]"]) {
       expect(rule(selector)).toMatch(/border-radius: var\(--editor-radius\);/);
     }
     // The add button's own rule (a grouped rule above it only sets opacity).
     expect(plain).toMatch(/\.editor-add-btn\s*{[^}]*border-radius: var\(--editor-radius\);/);
-    expect(rule(".editor-picker input,\n.editor-popover input:not([type=\"checkbox\"]),\n.editor-input")).toMatch(/border-radius: var\(--editor-radius\);/);
     for (const selector of [".editor-frame", ".editor-point", ".editor-point::after", ".editor-pick"]) expect(rule(selector)).not.toMatch(/radius/);
   });
 

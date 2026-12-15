@@ -4,7 +4,7 @@ import { expect, fn } from "storybook/test";
 import { FileField } from "@/components/editor/FileField";
 import { SettingsPopover } from "@/components/editor/SettingsPopover";
 import { fileField, sampleVideo, stress } from "./fixtures";
-import { expectFocusRing } from "./focus-ring";
+import { expectFocusLine } from "./focus-ring";
 import { Selected } from "./selected";
 
 // What the pointer menu sends when a press lands outside it. Esc with the popover open must never reach it.
@@ -55,7 +55,7 @@ const vimeo = (
   <>
     <label>
       Vimeo link
-      <input type="text" defaultValue={sampleVideo.vimeoUrl} />
+      <input type="text" placeholder="https://vimeo.com/123456789" defaultValue={sampleVideo.vimeoUrl} />
     </label>
     <label>
       <input type="checkbox" defaultChecked />
@@ -114,7 +114,7 @@ export const AltText: Story = {
     fields: (
       <label>
         Alt text
-        <input type="text" defaultValue="Placeholder screen of the booking flow" />
+        <input type="text" placeholder="What the image shows" />
       </label>
     ),
   },
@@ -150,7 +150,7 @@ export const Focus: Story = {
   args: { title: "Video block · Settings", fields: vimeo },
   play: async (context) => {
     await open(context);
-    expectFocusRing(context.canvas.getByRole("textbox", { name: "Vimeo link" }), undefined, "--ground");
+    expectFocusLine(context.canvas.getByRole("textbox", { name: "Vimeo link" }));
   },
 };
 

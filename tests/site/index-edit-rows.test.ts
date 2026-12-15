@@ -230,12 +230,8 @@ describe("the look", () => {
     expect(rule(".index-new-btn")).toContain("cursor: pointer");
   });
 
-  it("draws the new row's title field in Ink", () => {
-    expect(rule(".index-new .editor-input")).toContain("border-color: var(--fg)");
-  });
-
   it("is named in the direction", () => {
-    for (const phrase of ["index row's type at 50 percent opacity", "dashed 1px outline of the new case study row", "1px outline of its title field", "index row carried by its grip", "slide one slot toward its place", "glides from where it was let go into its slot", "every row slides back to its place", "setting the transforms of the index rows during a drag", 'the label "Case study title" in JetBrains Mono at the chrome size'])
+    for (const phrase of ["index row's type at 50 percent opacity", "dashed 1px outline of the new case study row", "1px line under its title field", "index row carried by its grip", "slide one slot toward its place", "glides from where it was let go into its slot", "every row slides back to its place", "setting the transforms of the index rows during a drag", 'the label "Case study title" in JetBrains Mono at the chrome size'])
       expect(direction).toContain(phrase);
   });
 });

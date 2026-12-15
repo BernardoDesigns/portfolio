@@ -14,7 +14,6 @@ import type { RichTextDoc } from "@/lib/puck/rich-text";
 import { archivoItalic } from "../app/fonts/italic";
 import { Seams } from "../components/Seams";
 import { sampleDivider, sampleImage, stress, stripLabels } from "./fixtures";
-import { expectFocusRing } from "./focus-ring";
 import { loadAllImages } from "./measure";
 
 // Editor canvas grid (docs/specs/editor-canvas-grid.md). The canvas below is the cms markup, as lib/puck/frames.tsx draws it:
@@ -254,7 +253,9 @@ export const Focus: Story = {
   play: async ({ canvas }) => {
     const stop = canvas.getByRole("button", { name: "Words" });
     stop.focus();
-    await expectFocusRing(stop);
+    // It is selected, and its frame says so: no second line.
+    await expect(stop).toHaveFocus();
+    await expect(getComputedStyle(stop).outlineStyle).toBe("none");
   },
 };
 
