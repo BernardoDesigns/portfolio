@@ -87,7 +87,7 @@ export function SignInDialog({ onSubmit, onClose, waiting = false, error }: Prop
         )}
         {/* aria-disabled, not disabled, so focus stays on the button. A separate status says "Checking…" and is empty otherwise. */}
         <button type="submit" className="editor-btn editor-fill" aria-disabled={waiting || undefined}>
-          {waiting ? "Checking…" : "Start editing"}
+          <span className="editor-label">{waiting ? "Checking…" : "Start editing"}</span>
         </button>
         <p role="status" className="editor-status">
           {waiting ? "Checking…" : ""}

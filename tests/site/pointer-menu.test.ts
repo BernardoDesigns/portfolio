@@ -320,14 +320,13 @@ describe("status chip", () => {
 });
 
 describe("the look items carried from the editor look", () => {
-  it("paints the pill's Ink by its pieces, so none lies under an enabled Publish", () => {
-    expect(rule(".editor-bar")).toMatch(/background: none;/);
-    expect(css).toMatch(/\.editor-scroll,\s*\.editor-more,\s*\.editor-pinned,\s*\.editor-pinned > \.editor-group\s*{\s*background: var\(--fg\);/);
-    expect(rule('.editor-pinned:has(> .editor-fill:not([aria-disabled="true"]))')).toMatch(/background: none;/);
+  it("fills the whole bar with Ink, so the pills inside it sit on it", () => {
+    expect(rule(".editor-bar")).not.toMatch(/background/);
+    expect(rule(".editor-surface")).toMatch(/background: var\(--fg\);/);
   });
 
   it("insets the focus ring 4px, as the held ring", () => {
-    expect(rule(":is(.editor-bar, .editor-chip) .editor-btn:focus-visible")).toMatch(/outline-offset: -4px;/);
+    expect(rule(':is(.editor-bar, .editor-chip, .editor-layer, .editor-dialog) .editor-btn:not([role="menuitem"]):focus-visible')).toMatch(/outline-offset: -4px;/);
   });
 
   it("gives a text input outside a popover the kit field look", () => {

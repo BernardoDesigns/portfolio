@@ -45,6 +45,7 @@ type ToolProps = {
   disabled?: boolean;
   // Set on a button that opens a menu: whether it is open.
   open?: boolean;
+  // An action rather than a plain tool is an inner pill: "editor-fill" is the primary (pink), "editor-line" the secondary.
   className?: string;
 };
 

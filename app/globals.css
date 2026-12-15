@@ -62,9 +62,12 @@
   /* The one shadow: the editor's floating chrome lifts off the page. Ink in both themes, so it never glows in dark. */
   --editor-shadow: 0 2px 4px color-mix(in srgb, var(--color-ink) 18%, transparent),
     0 12px 32px color-mix(in srgb, var(--color-ink) 28%, transparent);
-  /* The editor's corners: 2px on every surface, a full pill on the bar. Only editor kit rules read them. */
+  /* The editor's corners: 2px on every surface, a full pill on the bar and on every action button. Only editor kit rules read them. */
   --editor-radius: 2px;
   --editor-radius-bar: 999px;
+  --editor-radius-inner: 999px;
+  /* How far an action's pill sits in from the outer edge of the bar or layer it is in. */
+  --editor-inset: 4px;
   --grain-blend: multiply;
   --grain-opacity: var(--grain-light-opacity);
   --moon-shift: 0;
@@ -1845,19 +1848,29 @@ body:has(.case-study) {
   cursor: pointer;
 }
 
+/* The two kinds of action: .editor-fill is the primary, Marking pink under an Ink label at 700, and .editor-line the
+   secondary, an outline alone. Both are full pills with a 1px outline in the type color of what they sit on. */
 .editor-fill {
-  background: var(--fg);
-  color: var(--ground);
-}
-
-.editor-fill:hover:not([aria-disabled="true"]) {
-  background: var(--ground);
-  color: var(--fg);
+  border-radius: var(--editor-radius-inner);
+  background: var(--color-signal);
+  color: var(--color-ink);
 }
 
 .editor-btn[aria-disabled="true"] {
   opacity: 0.4;
   cursor: default;
+}
+
+/* Disabled, the primary drops its fill and fades its label, never its outline. */
+.editor-fill[aria-disabled="true"] {
+  background: transparent;
+  color: color-mix(in srgb, var(--fg) 40%, transparent);
+  opacity: 1;
+}
+
+.editor-dialog .editor-btn:active:not([aria-disabled="true"]) {
+  outline: var(--rule-outline) solid currentColor;
+  outline-offset: -4px;
 }
 
 /* The shortcut: two drawn key marks and the E on one line; the text version is for a screen reader only. */
@@ -1931,9 +1944,6 @@ body:has(.case-study) {
    ring or a control scrolling out of the strip never shows a square corner past the curve, wherever the bar is placed. */
 .editor-bar {
   overflow: hidden;
-  /* The pill's Ink is painted by its pieces (below), so none lies under an enabled Publish: its fill meets the outline with no
-     Ink between the two curves. */
-  background: none;
   border-radius: var(--editor-radius-bar);
   display: flex;
   width: var(--bar-width, max-content);
@@ -2004,14 +2014,13 @@ body:has(.case-study) {
   align-items: center;
 }
 
-/* Groups, and the pinned end, are set apart by a short hairline: 20px tall, centred, never touching the bar's edges. */
-.editor-group,
-.editor-pinned {
+/* Groups are set apart by a short hairline: 20px tall, centred, never touching the bar's edges. The pinned end needs none:
+   its pills have their own outlines. */
+.editor-group {
   position: relative;
 }
 
-.editor-track > * + *::before,
-.editor-pinned::before {
+.editor-track > * + *::before {
   content: "";
   position: absolute;
   top: 50%;
@@ -2020,8 +2029,6 @@ body:has(.case-study) {
   height: 20px;
   background: var(--ground);
   transform: translateY(-50%);
-  /* Over the pinned group's own Ink fill, so the hairline that sets the pinned end apart still shows. */
-  z-index: 1;
 }
 
 /* The end that stays readable when the strip scrolls: Try again and Publish. */
@@ -2029,18 +2036,7 @@ body:has(.case-study) {
   display: flex;
   flex: none;
   align-items: center;
-}
-
-.editor-scroll,
-.editor-more,
-.editor-pinned,
-.editor-pinned > .editor-group {
-  background: var(--fg);
-}
-
-/* An enabled Publish is a Marking pink fill of its own, so nothing under it. */
-.editor-pinned:has(> .editor-fill:not([aria-disabled="true"])) {
-  background: none;
+  padding-inline-start: 4px;
 }
 
 .editor-surface .editor-btn {
@@ -2063,8 +2059,30 @@ body:has(.case-study) {
   transform: rotate(180deg);
 }
 
-/* The page menu's rows and its question keep the traded fill under the pointer. */
-.editor-surface:not(.editor-bar, .editor-chip) .editor-btn:hover:not([aria-disabled="true"]) {
+/* The inner pill: an action button in a bar or a layer. Its edge sits --editor-inset in from the surface's outer edge, whose
+   own outline is part of that, and ::before gives it back the 44px target the inset takes. The page menu's rows are not
+   actions of this kind: they stay rows. */
+.editor-surface .editor-btn:is(.editor-fill, .editor-line),
+.editor-layer .editor-btn:not([role="menuitem"]) {
+  --inset: calc(var(--editor-inset) - var(--rule-divider));
+  position: relative;
+  gap: 0.5rem;
+  min-height: calc(44px - 2 * var(--inset));
+  margin: var(--inset);
+  padding: 0 1rem;
+  border-color: var(--ground);
+  border-radius: var(--editor-radius-inner);
+}
+
+.editor-surface .editor-btn:is(.editor-fill, .editor-line)::before,
+.editor-layer .editor-btn:not([role="menuitem"])::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * (var(--inset) + var(--rule-divider)));
+}
+
+/* Under the pointer a layer's rows and its secondary actions trade the two colors. A primary keeps its pink. */
+.editor-surface:not(.editor-bar, .editor-chip) .editor-btn:hover:not([aria-disabled="true"], .editor-fill) {
   background: var(--ground);
   color: var(--fg);
 }
@@ -2098,7 +2116,7 @@ body:has(.case-study) {
   height: 20px;
 }
 
-:is(.editor-bar, .editor-chip) .editor-label::after {
+:is(.editor-bar, .editor-chip, .editor-dialog) .editor-label::after {
   content: "";
   position: absolute;
   inset-inline: 0;
@@ -2116,21 +2134,16 @@ body:has(.case-study) {
   }
 
   /* Publish takes the underscore too, in its Ink label color, and keeps its pink fill. */
-  :is(.editor-bar, .editor-chip) .editor-btn:hover:not([aria-disabled="true"]) .editor-label::after {
+  :is(.editor-bar, .editor-chip, .editor-dialog) .editor-btn:hover:not([aria-disabled="true"]) .editor-label::after {
     transform: scaleX(1);
   }
 }
 
-/* The bar's two ends take the pill's curve on their outer side, so a hover, a held look and a ring follow it. 22px is half the
+/* The controls at the strip's two ends take the pill's curve on their outer side, so a hover, a held look and a ring follow it. 22px is half the
    44px target, what the pill's radius comes to; a 999px corner would shrink the inner 2px corners to nothing. */
 .editor-bar .editor-track > :first-child > :first-child {
   border-start-start-radius: min(var(--editor-radius-bar), 22px);
   border-end-start-radius: min(var(--editor-radius-bar), 22px);
-}
-
-.editor-bar .editor-pinned > :last-child {
-  border-start-end-radius: min(var(--editor-radius-bar), 22px);
-  border-end-end-radius: min(var(--editor-radius-bar), 22px);
 }
 
 /* A pill with no pinned end (the pointer menu) ends on its last control when nothing is left to scroll to. */
@@ -2139,7 +2152,7 @@ body:has(.case-study) {
   border-end-end-radius: min(var(--editor-radius-bar), 22px);
 }
 
-/* The one full fill: Marking pink in both themes, its label Ink at 700 (5.4:1), and a 1px ring in the pill's type color so
+/* The primary action: Marking pink in both themes, its label Ink at 700 (5.4:1), and a 1px ring in the pill's type color so
    its edge reads on the bar in dark. */
 .editor-surface .editor-fill {
   background: var(--color-signal);
@@ -2192,16 +2205,16 @@ body:has(.case-study) {
   outline-offset: calc(var(--rule-outline) * -1);
 }
 
-/* On a pill the ring sits 4px inside its control, as the held ring does, so it is never a full-height box against the curve. */
-:is(.editor-bar, .editor-chip) .editor-btn:focus-visible {
+/* On a pill the ring sits 4px inside its control, as the held ring does, and follows its curve. */
+:is(.editor-bar, .editor-chip, .editor-layer, .editor-dialog) .editor-btn:not([role="menuitem"]):focus-visible {
   outline-offset: -4px;
 }
 
-.editor-surface:not(.editor-bar, .editor-chip) .editor-btn:hover:not([aria-disabled="true"]):focus-visible {
+.editor-surface:not(.editor-bar, .editor-chip) .editor-btn:hover:not([aria-disabled="true"], .editor-fill):focus-visible {
   outline-color: var(--fg);
 }
 
-.editor-surface .editor-fill:not([aria-disabled="true"]):focus-visible {
+:is(.editor-surface, .editor-dialog) .editor-fill:not([aria-disabled="true"]):focus-visible {
   outline-color: var(--color-ink);
 }
 
@@ -2214,6 +2227,11 @@ body:has(.case-study) {
   max-width: 100%;
 }
 
+/* A layer of words or a lone field (a message, the link form) keeps them off its edges. */
+.editor-layer:not(.editor-menu, .editor-picker, .editor-popover) {
+  padding: 0.75rem;
+}
+
 /* The page menu fills that slot: items in a column, a 1px divider before Delete. */
 .editor-menu {
   display: flex;
@@ -2223,6 +2241,11 @@ body:has(.case-study) {
 .editor-menu .editor-btn {
   justify-content: flex-start;
   padding: 0 0.75rem;
+}
+
+/* A question's answers end at the right, as the bar does. */
+.editor-menu .editor-group {
+  justify-content: flex-end;
 }
 
 .editor-menu hr {
@@ -2437,13 +2460,17 @@ body:has(.case-study) {
   .editor-bar .editor-btn {
     padding-inline: 6px;
   }
+
+  .editor-bar .editor-btn:is(.editor-fill, .editor-line) {
+    padding-inline: 0.75rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .editor-bar,
   .editor-pointer,
   .editor-pointer > .editor-bar,
-  :is(.editor-bar, .editor-chip) .editor-label::after {
+  :is(.editor-bar, .editor-chip, .editor-dialog) .editor-label::after {
     transition: none;
   }
 }
@@ -2907,10 +2934,10 @@ body:has(.case-study) {
   padding-inline: 0.25rem;
 }
 
-/* A control in a popover is drawn as a box, so "Add an image" or "Remove image 2" never reads as a line of text. */
-.editor-popover .editor-btn {
+/* A popover has its own padding, so its actions line up with the fields' left edge. */
+.editor-popover .editor-btn:not([role="menuitem"]) {
   justify-self: start;
-  border-color: var(--ground);
+  margin-inline: 0;
 }
 
 /* The file field (FileField): one boxed row, the action in its left cell and the file's name in its right. The row is drawn
@@ -3146,7 +3173,9 @@ body:has(.case-study) {
 .index-new-cancel {
   flex: none;
   width: auto;
+  padding: 0 1rem;
   border-style: solid;
+  border-radius: var(--editor-radius-inner);
 }
 
 .index-new-message {

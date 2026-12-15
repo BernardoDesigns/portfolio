@@ -5,7 +5,7 @@
 
 import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { ErrorGlyph } from "../icons";
-import { ANNOUNCE, ElementTools, Group, PageTools, Pill, PublishTool, STATUS, Tool } from "./tools";
+import { ANNOUNCE, ElementTools, PageTools, Pill, PublishTool, STATUS, Tool } from "./tools";
 import { onEscape, useReturnFocus } from "./keys";
 import type { BarAction, Device, ElementToolsProps, SaveStatus } from "./types";
 
@@ -191,9 +191,7 @@ function Tools({ chip, status, publishing, saving, done, canPublish, asked, onAc
         end={
           <>
             {status === "error" && (
-              <Group>
-                <Tool label={<><ErrorGlyph />Try again</>} onPress={() => onAction("retry")} />
-              </Group>
+              <Tool label={<><ErrorGlyph />Try again</>} onPress={() => onAction("retry")} className="editor-line" />
             )}
             <PublishTool status={status} publishing={publishing} saving={saving} done={done} canPublish={canPublish} onAction={onAction} />
           </>

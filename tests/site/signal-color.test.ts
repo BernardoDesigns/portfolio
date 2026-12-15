@@ -40,9 +40,10 @@ describe("Marking pink", () => {
     expect(reading).toEqual([]);
   });
 
-  it("is read by Publish's fill (at rest, under the pointer and held) and the Live dot only", () => {
+  it("is read by a primary action's fill (at rest, under the pointer and held) and the Live dot only", () => {
     const users = [...rules.matchAll(/([^{}]+){([^}]*var\(--color-signal\)[^}]*)}/g)].map((m) => [m[1].trim(), m[2].trim()]);
     expect(users.map(([selector]) => selector)).toEqual([
+      ".editor-fill",
       ".editor-surface .editor-fill",
       '.editor-surface .editor-fill:hover:not([aria-disabled="true"])',
       '.editor-surface .editor-fill:active:not([aria-disabled="true"])',
@@ -68,7 +69,7 @@ describe("Marking pink", () => {
     expect(fill).toMatch(/color: var\(--color-ink\);/);
     expect(fill).toMatch(/border-color: var\(--ground\);/);
     expect(fill).toMatch(/font-weight: 700;/);
-    expect(rules).toMatch(/\.editor-surface \.editor-fill:not\(\[aria-disabled="true"\]\):focus-visible\s*{\s*outline-color: var\(--color-ink\);/);
+    expect(rules).toMatch(/:is\(\.editor-surface, \.editor-dialog\) \.editor-fill:not\(\[aria-disabled="true"\]\):focus-visible\s*{\s*outline-color: var\(--color-ink\);/);
     // Disabled drops the fill: no pink.
     expect(rules.match(/\.editor-surface \.editor-fill\[aria-disabled="true"\]\s*{([^}]*)}/)![1]).toMatch(/background: transparent;/);
   });
@@ -102,7 +103,7 @@ describe("Marking pink", () => {
 
   it("is placed in docs/direction.md as the Marking pink line, and the Never line has no green saved state", () => {
     const direction = read("docs/direction.md");
-    expect(direction).toContain("- #FF2E88 Marking pink | only on: the Publish button's fill, the Live dot (the same pink in both themes)");
+    expect(direction).toContain("- #FF2E88 Marking pink | only on: the fill of a primary action in the editor chrome (Publish, the sign-in button), the Live dot (the same pink in both themes)");
     expect(direction).toMatch(/Never: a hue anywhere except Marking pink in the editor chrome, so the public site stays two-tone, with no GitHub green in the activity facade, no blue link and no red error\./);
     expect(direction).not.toMatch(/green saved state|Publish's full fill/);
     expect(direction).toMatch(/Marking pink does not trade/);
