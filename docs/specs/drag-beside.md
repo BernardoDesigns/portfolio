@@ -18,11 +18,12 @@ The page pairs blocks by page order and columns (docs/specs/resize.md, row rule)
 
 - **Which row.** The row whose vertical span holds the pointer, else the gap between rows the pointer is nearest (today's reorder).
 - **Which columns.** The block keeps its span. Its start is the seam nearest the block's carried left edge, kept inside 1 to 12.
-- **Beside.** Over a row with free columns at least `MIN_SPAN` (2) wide on the pointer's side:
-  - the block takes the free columns on that side, its span cut to fit, never under 2;
+- **Beside.** Over a row with free columns at least as wide as the block on the pointer's side (Bernardo, Dec 15: "true drag and drop means the block's size doesn't change"; a carry used to cut the span to fit, down to 2):
+  - the block takes its own span of the free columns on that side, never cut;
   - dropped to the right of the row's last block, it goes after it in page order;
   - dropped to the left of the row's first block, it goes before it, and that block keeps its place beside it.
-- **No fit.** Under 2 free columns on that side: the strip moves to a new row under that one, at the columns the block is over.
+- **No fit.** Fewer free columns on that side than the block is wide: the strip moves to a new row under that one, at the columns the block is over.
+- **Seen width.** A block with no columns stored (a text on the reading columns 2 to 9) is carried at the width it is seen, not the whole row it fills in the grid: the strip shows those columns, a straight drag stores nothing, a sideways one stores the seen span at the new start.
 - **Vertical only.** A drag that stays within one column of where it started keeps the block's columns and only reorders, as today.
 - **Blocks without a placement** (everything but RichText, Image and Video) reorder only. They are full width, so nothing lands beside them either.
 - **Under 768px** the canvas is stacked and the frame draws no handle, so there is nothing to drag.
@@ -32,7 +33,7 @@ The page pairs blocks by page order and columns (docs/specs/resize.md, row rule)
 
 ## cms: what gets built
 
-- `lib/puck/reorder.ts` gains `dropPlace(blocks, from, at, span)`: pure, returns `{ index, placement, strip }`. `blocks` are the blocks' boxes and columns at rest. The strip is read off the page as it would stand after the drop (`rowsOf`, the row rule), so it can't show another place. Unit tests for every rule above.
+- `lib/puck/reorder.ts` gains `dropPlace(blocks, from, at, shown)`: pure, returns `{ index, placement, strip }`. `blocks` are the blocks' boxes and columns at rest. The strip is read off the page as it would stand after the drop (`rowsOf`, the row rule), so it can't show another place. Unit tests for every rule above.
 - `lib/puck/frames.tsx`: the drag carries x as well as y (`translate`), asks `dropPlace` on each move for the strip, and on drop dispatches the move and the placement with one recorded step. Left and Right on the handle write `placement.start`.
 - Gate e2e: drag a text block beside an inline image, expect both in one row and one undo to put it back; drag where it can't fit, expect its own row; Esc mid-drag changes nothing. One least-room case: the pair at the page floor.
 

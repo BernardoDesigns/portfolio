@@ -349,7 +349,9 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
       const block = content[index];
       return { top: box.top - frame.top, bottom: box.bottom - frame.top, placement: (block?.props as { placement?: Placement } | undefined)?.placement, pairs: (RESIZABLE as readonly string[]).includes(block?.type ?? "") };
     });
-    const own = wrap.current!.querySelector(":scope > .editor-block")!.getBoundingClientRect();
+    // The block as it is seen: the kit's pick button lies over it. A text with no columns stored fills a whole row of
+    // the grid but is seen on the reading columns, and a carry keeps that width.
+    const own = (wrap.current!.querySelector(":scope > .editor-block > .editor-pick") ?? wrap.current!.querySelector(":scope > .editor-block"))!.getBoundingClientRect();
     carry.current = { zone, view, blocks, from: items.indexOf(wrap.current!), left: own.left - frame.left, width: own.width, seam: frame.width / 12, scrolled: view.scrollY, x: 0, y: 0, pointer: null, drop: null };
     setLift({ x: 0, y: 0 });
   };
@@ -362,7 +364,7 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
     const own = held.blocks[held.from];
     // Sideways only past half a column, and only on a canvas wide enough to have columns.
     const sideways = Math.abs(far.x) > held.seam / 2 && held.view.innerWidth >= 768;
-    held.drop = dropPlace(held.blocks, held.from, { y: (own.top + own.bottom) / 2 + far.y, start: sideways ? Math.round((held.left + far.x) / held.seam) + 1 : undefined }, Math.round(held.width / held.seam));
+    held.drop = dropPlace(held.blocks, held.from, { y: (own.top + own.bottom) / 2 + far.y, start: sideways ? Math.round((held.left + far.x) / held.seam) + 1 : undefined }, { start: Math.round(held.left / held.seam) + 1, span: Math.round(held.width / held.seam) });
     setLift(far);
     setStrip({ zone: held.zone, seam: held.seam, drop: held.drop });
   };

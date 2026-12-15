@@ -123,6 +123,24 @@ test("drag beside: the handle carries a picture beside the text, one undo step; 
   await page.mouse.up();
   await fold(page);
 
+  // A carry keeps the block's size. A new text has no columns stored: it fills a whole row of the grid but is seen on the
+  // reading columns 2 to 9, and that is what the strip shows and what a sideways drop stores (it used to show and store 1 to 12).
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await canvas(page).getByRole("button", { name: "Add block" }).last().click();
+  await canvas(page).getByRole("dialog", { name: "Add block" }).getByRole("option", { name: "Text", exact: true }).click();
+  await expect(menu(page)).toHaveAttribute("aria-label", "Block tools");
+  await expect(placed(page, 2)).not.toHaveAttribute("data-span");
+  await page.waitForTimeout(400);
+  at = await grab(page);
+  for (const part of [0.5, 1]) await page.mouse.move(at.x, at.y - 30 * part);
+  await expect(canvas(page).locator(".editor-strip")).toContainText("Columns 2 to 9");
+  for (const part of [0.5, 1]) await page.mouse.move(at.x + seam * 2 * part, at.y - 30);
+  await expect(canvas(page).locator(".editor-strip")).toContainText("Columns 4 to 11");
+  await page.mouse.up();
+  await expect(placed(page, 2)).toHaveAttribute("data-span", "8");
+  await expect(placed(page, 2)).toHaveAttribute("data-start", "4");
+  await fold(page);
+
   await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
   await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Delete case study…" }).click();
   await page.getByRole("button", { name: "Delete case study" }).click();

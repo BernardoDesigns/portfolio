@@ -15,8 +15,6 @@ export type Resting = { top: number; bottom: number; placement?: Placement; pair
 /** Where a carried block would land: its place in page order, its columns, and the strip that marks both. */
 export type Drop = { index: number; placement?: Placement; strip: { start: number; span: number; top: number; height: number } };
 
-/** The fewest columns a block is cut to so it fits beside another (docs/specs/drag-beside.md). */
-export const MIN_SPAN = 2;
 const COLUMNS = 12;
 const end = (placement: Placement) => placement.start + placement.span - 1;
 
@@ -38,10 +36,12 @@ export function rowsOf(blocks: { placement?: Placement }[]): number[][] {
 /**
  * Where a block carried by its handle lands (docs/specs/drag-beside.md). `blocks` are all the blocks at rest in page
  * order, `from` the carried one, `at.y` its carried middle and `at.start` the seam nearest its carried left edge (left
- * out for a drag that stayed in its column: the block keeps its columns and only changes rows). `span` is the columns it
- * covers now. The strip is read off the page as it would stand after the drop, so it never shows another place.
+ * out for a drag that stayed in its column: the block keeps its columns and only changes rows). `shown` is the columns
+ * it is seen on now, stored or not (a text with none stored is seen on the reading columns, not the whole row). A carry
+ * never changes the block's width: beside a row it lands only where all of it fits, else on a row of its own. The strip
+ * is read off the page as it would stand after the drop, so it never shows another place or another width.
  */
-export function dropPlace(blocks: Resting[], from: number, at: { y: number; start?: number }, span: number): Drop {
+export function dropPlace(blocks: Resting[], from: number, at: { y: number; start?: number }, shown: Placement): Drop {
   const carried = blocks[from];
   const others = blocks.filter((_, index) => index !== from);
   const rows = rowsOf(others).map((members) => {
@@ -50,7 +50,7 @@ export function dropPlace(blocks: Resting[], from: number, at: { y: number; star
     return { members, top, bottom, first: placed ? others[members[0]].placement!.start : 1, last: placed ? end(others[members.at(-1)!].placement!) : COLUMNS };
   });
   const sideways = carried.pairs && at.start !== undefined;
-  const width = Math.min(COLUMNS, Math.max(sideways ? MIN_SPAN : 1, Math.round(span)));
+  const width = Math.min(COLUMNS, Math.max(1, Math.round(shown.span)));
   const over = sideways ? Math.min(COLUMNS + 1 - width, Math.max(1, Math.round(at.start!))) : 0;
   // On its own: the columns it is over, or the ones it had.
   const alone = sideways ? { start: over, span: width } : carried.placement;
@@ -71,9 +71,8 @@ export function dropPlace(blocks: Resting[], from: number, at: { y: number; star
     const right = over + (width - 1) / 2 >= (held.first + held.last) / 2;
     const free = right ? COLUMNS - held.last : held.first - 1;
     index = right ? after(held) : before(held);
-    if (free >= MIN_SPAN) {
-      const cut = Math.min(width, free);
-      placement = right ? { start: Math.min(Math.max(over, held.last + 1), COLUMNS + 1 - cut), span: cut } : { start: Math.min(over, held.first - cut), span: cut };
+    if (free >= width) {
+      placement = right ? { start: Math.min(Math.max(over, held.last + 1), COLUMNS + 1 - width), span: width } : { start: Math.min(over, held.first - width), span: width };
     } else {
       // No fit: a row of its own under that one.
       index = after(held);
@@ -88,5 +87,7 @@ export function dropPlace(blocks: Resting[], from: number, at: { y: number; star
   const edge = (row: number[] | undefined, side: "top" | "bottom") => (row ? Math[side === "top" ? "min" : "max"](...row.filter((i) => i !== index).map((i) => landed[i][side])) : undefined);
   const top = beside.length ? edge(rowsAfter[own], "top")! : edge(rowsAfter[own - 1], "bottom") ?? edge(rowsAfter[own + 1], "top") ?? carried.top;
   const height = beside.length ? edge(rowsAfter[own], "bottom")! - top : carried.bottom - carried.top;
-  return { index, placement, strip: { start: placement?.start ?? 1, span: placement?.span ?? COLUMNS, top, height } };
+  // Nothing stored and nothing written: the strip is as wide as the block is seen, where it is seen.
+  const seen = placement ?? { start: Math.min(COLUMNS + 1 - width, Math.max(1, Math.round(shown.start))), span: width };
+  return { index, placement, strip: { ...seen, top, height } };
 }

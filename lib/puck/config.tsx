@@ -89,8 +89,9 @@ export const puckConfig: Config<{
 }> = {
   components: {
     SectionHeading: {
-      // A placeholder, so an empty eyebrow on the canvas reads as a slot to fill rather than a stray gap.
-      fields: { eyebrow: { ...inline, placeholder: "Eyebrow" }, title: inline, anchor: { type: "text" } },
+      // Placeholders, so an empty eyebrow reads as a slot to fill, and an empty title has a box to click into at all (with no
+      // text and no placeholder Puck's inline field is zero wide: a new heading could not be typed).
+      fields: { eyebrow: { ...inline, placeholder: "Eyebrow" }, title: { ...inline, placeholder: "Heading" }, anchor: { type: "text" } },
       render: SectionHeading,
     },
     RichText: { fields: { doc: stub }, render: RichText },

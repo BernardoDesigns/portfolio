@@ -90,6 +90,12 @@ test("resize: a point's key and a point's drag write the columns, one undo step 
   const edge = canvas(page).getByRole("button", { name: "Resize right edge" }).first();
   await expect(edge).toBeVisible();
   const headed = canvas(page).locator("[data-puck-dropzone] > *").nth(2);
+  // An empty title still has a box to click into (its placeholder), and takes typing.
+  const title = headed.locator("h2 [contenteditable]");
+  await expect(title).toHaveAttribute("data-placeholder", "Heading");
+  await title.click();
+  await page.keyboard.type("Outcome");
+  await expect(headed.locator("h2")).toHaveText("Outcome");
   await expect(headed).not.toHaveAttribute("data-span");
   await edge.focus();
   await page.keyboard.press("ArrowLeft");
