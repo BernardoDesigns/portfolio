@@ -8,7 +8,7 @@ import { onEscape, useReturnFocus } from "./keys";
 import { LIGHTS, LightSlider } from "./LightSlider";
 import { Group, Pill, Tool } from "./tools";
 
-// Loaded when the editor opens, so no other page carries it. It gives the drag, the wheel and the pinch; the crop box, its
+// Loaded when the editor opens, so no other page carries it. It gives the drag and the pinch; the crop box, its
 // handles and every limit are ours.
 const Cropper = lazy(() => import("react-easy-crop"));
 
@@ -242,7 +242,9 @@ export function ImageEditor({ src, width, height, recipe = {}, busy = false, err
                 showGrid={false}
                 minZoom={1}
                 maxZoom={MAX_ZOOM}
-                zoomSpeed={1}
+                zoomSpeed={2}
+                // A pinch on a trackpad arrives as a wheel with Ctrl held. A plain scroll is the page's: it is not stopped here.
+                onWheelRequest={(event) => event.ctrlKey}
                 keyboardStep={1}
               />
             </Suspense>
