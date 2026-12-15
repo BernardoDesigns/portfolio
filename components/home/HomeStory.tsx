@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { writeReveal } from "./reveal-progress";
+import { STORY_TOLD } from "./story-told";
 
 /** Bernardo's picked feel (Dec 13, 2026, home reveal sketch): Rise, 2.2 screens, 35% overlap, pour, 230ms lag. */
 export const STORY = {
@@ -50,7 +51,8 @@ export function HomeStory({
     let frame = 0,
       last = 0,
       scrub = 1,
-      mark = 0;
+      mark = 0,
+      snap = false;
 
     const layout = () => {
       listEl.style.removeProperty("--words-size");
@@ -105,7 +107,8 @@ export function HomeStory({
       const n = items.length,
         o = STORY.overlap,
         span = 1 / (n - (n - 1) * o);
-      const k = 1 - Math.exp(-dt / STORY.lag);
+      // A snap lands on the targets at once, with no lag to play out.
+      const k = snap ? 1 : 1 - Math.exp(-dt / STORY.lag);
       let moving = false;
       const markTarget = clamp(progress / STORY.mark);
       mark += (markTarget - mark) * k;
@@ -132,7 +135,17 @@ export function HomeStory({
     layout();
     // A link to a place on this page (Work, from a case study's bar) was scrolled to before the track above took its
     // height, so the place has moved: go to it again.
-    if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    if (location.hash === `#${STORY_TOLD}`) {
+      // Back from a case study by the name in its bar: open on the story's last frame, already told, and tidy the
+      // address. With reduced motion nothing pins and the lines already stand, so the top of the page is that frame.
+      if (!reduced.matches) {
+        snap = true;
+        scrollTo({ top: trackEl.getBoundingClientRect().top + scrollY + scrub, behavior: "instant" });
+        tick(performance.now());
+        snap = false;
+      }
+      history.replaceState(history.state, "", location.pathname + location.search);
+    } else if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     const observer = new ResizeObserver(layout);
     observer.observe(document.documentElement);
     addEventListener("scroll", onScroll, { passive: true });
