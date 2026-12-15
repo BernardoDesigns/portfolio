@@ -69,7 +69,7 @@ describe("pointer menu", () => {
     act(() => mounted!.unmount());
     const image = mount(createElement(PointerMenu, menuProps({ mode: "image" })));
     // The corner points are the one way to size an image, so no Inline, Wide or Full.
-    expect(names(image)).toEqual(["Replace image", "Alt text", "Caption", "Move up", "Move down", "Duplicate", "Delete"]);
+    expect(names(image)).toEqual(["Replace image", "Edit", "Alt text", "Caption", "Move up", "Move down", "Duplicate", "Delete"]);
     act(() => mounted!.unmount());
     const block = mount(createElement(PointerMenu, menuProps({ mode: "block" })));
     expect(names(block)).toEqual(["Settings", "Move up", "Move down", "Duplicate", "Delete"]);

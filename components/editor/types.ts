@@ -10,7 +10,7 @@ export type BarAction =
   | Mark
   | Device
   | "undo" | "redo" | "retry" | "publish" | "page"
-  | "replace" | "alt" | "caption" | "settings" | "up" | "down" | "duplicate" | "delete"
+  | "replace" | "edit" | "alt" | "caption" | "settings" | "up" | "down" | "duplicate" | "delete"
   // Sent by Esc while `pickerOpen` is set: close the block picker.
   | "picker";
 
@@ -22,9 +22,9 @@ export type ElementToolsProps = {
   activeMarks?: Mark[];
   canMoveUp?: boolean;
   canMoveDown?: boolean;
-  // Image and block controls that are disabled: replace, alt, caption, settings.
+  // Image and block controls that are disabled: replace, edit, alt, caption, settings.
   disabled?: BarAction[];
-  // An element that keeps its place (the case study cover): image tools are Replace image and Alt text only, with no
+  // An element that keeps its place (the case study cover): image tools are Replace image, Edit and Alt text, with no
   // Caption and no up, down, Duplicate or Delete.
   fixed?: boolean;
 };

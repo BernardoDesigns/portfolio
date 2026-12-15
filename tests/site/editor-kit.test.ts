@@ -272,8 +272,8 @@ describe("shared tools", () => {
   it("disables Publish with canPublish false and fires nothing from it, and the image and block controls named in disabled", () => {
     expect(byName(pageTools({ canPublish: false, status: "unpublished" }), "Publish")!.attrs).toContain('aria-disabled="true"');
     expect(byName(pageTools({ status: "unpublished" }), "Publish")!.attrs).not.toContain("aria-disabled");
-    const image = elementTools({ mode: "image", disabled: ["replace", "alt", "caption"] });
-    for (const name of ["Replace image", "Alt text", "Caption"]) expect(byName(image, name)!.attrs).toContain('aria-disabled="true"');
+    const image = elementTools({ mode: "image", disabled: ["replace", "edit", "alt", "caption"] });
+    for (const name of ["Replace image", "Edit", "Alt text", "Caption"]) expect(byName(image, name)!.attrs).toContain('aria-disabled="true"');
     // Duplicate is not named, so it stays live.
     expect(byName(image, "Duplicate")!.attrs).not.toContain("aria-disabled");
     expect(byName(elementTools({ mode: "block", disabled: ["settings"] }), "Settings")!.attrs).toContain('aria-disabled="true"');
@@ -350,7 +350,7 @@ describe("shared tools", () => {
 
   it("shows image tools with no size control and no pressed control", () => {
     const out = elementTools({ mode: "image" });
-    expect(buttons(out).map((b) => b.name)).toEqual(["Replace image", "Alt text", "Caption", "Move up", "Move down", "Duplicate", "Delete"]);
+    expect(buttons(out).map((b) => b.name)).toEqual(["Replace image", "Edit", "Alt text", "Caption", "Move up", "Move down", "Duplicate", "Delete"]);
     expect(out).not.toContain("aria-pressed");
   });
 

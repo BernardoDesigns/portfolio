@@ -211,6 +211,7 @@ export function ElementTools({
         <>
           <Group>
             <Tool label="Replace image" disabled={off("replace")} onPress={act("replace")} />
+            <Tool label="Edit" disabled={off("edit")} onPress={act("edit")} />
             <Tool label="Alt text" disabled={off("alt")} onPress={act("alt")} />
             {!fixed && <Tool label="Caption" disabled={off("caption")} onPress={act("caption")} />}
           </Group>
