@@ -68,6 +68,12 @@ export const ErrorGlyph = glyph(
   </>,
 );
 
+// A solid warning triangle with its exclamation mark cut out, for a save or a publish that failed. The outline's stroke rounds
+// the corners and narrows the two cuts to 1.5px, the family's line.
+export const WarningGlyph = glyph(
+  <path d="M12 4.5L20.75 19.5H3.25ZM10.5 9h3v5.25h-3ZM10.5 15.25h3v3h-3Z" fill="currentColor" fillRule="evenodd" />,
+);
+
 // The Command and Shift keys, drawn because the Latin-subset mono face has neither mark and two fallbacks looked uneven.
 export const CommandGlyph = glyph(
   <path d="M15 9V6.5A2.5 2.5 0 1 1 17.5 9H15v6h2.5a2.5 2.5 0 1 1-2.5 2.5V15H9v2.5A2.5 2.5 0 1 1 6.5 15H9V9H6.5A2.5 2.5 0 1 1 9 6.5V9z" />,

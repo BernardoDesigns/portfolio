@@ -81,10 +81,10 @@ describe("Marking pink", () => {
     expect(rules.match(/\.editor-dot\[data-shape="live"\]\s*{([^}]*)}/)![1]).toMatch(/border: var\(--rule-divider\) solid currentColor;/);
     // Only the dashed ring in front of Publishing moves (Bernardo's ruling, Dec 14, 2026): it turns, and nothing else does.
     const moving = (rules.match(/[^{}]*\.editor-dot[^{]*{[^}]*}/g) ?? []).filter((r) => /animation|transition|transform|rotate/.test(r)).map((r) => r.split("{")[0].trim());
-    expect(moving).toEqual(['.editor-fill .editor-dot[data-shape="dashed"]', '.editor-fill .editor-dot[data-shape="dashed"]']);
+    expect(moving).toEqual(['.editor-state .editor-dot[data-shape="dashed"]', '.editor-state .editor-dot[data-shape="dashed"]']);
   });
 
-  it("gives each status its own dot shape, keeps the words and the accessible name, and puts the error glyph on Try again", () => {
+  it("gives each status its own dot shape, keeps the words and the accessible name, and puts the warning triangle on both retries", () => {
     const chip = (props: Partial<StatusChipProps>) =>
       renderToStaticMarkup(createElement(StatusChip, { status: "saved", onAction: () => {}, ...props }));
     const shape = (props: Partial<StatusChipProps>) => chip(props).match(/<div class="editor-surface editor-chip">.*?class="editor-dot" data-shape="(\w+)"/)?.[1];
@@ -94,7 +94,8 @@ describe("Marking pink", () => {
     expect(shape({ status: "live" })).toBe("live");
     expect(shape({ status: "unpublished", publishing: true })).toBe("dashed");
     expect(shape({ status: "saving", publishing: true })).toBe("dashed");
-    expect(chip({ status: "error" })).toMatch(/<svg[^>]*>(?:(?!<\/svg>).)*<\/svg>Try again/);
+    expect(chip({ status: "error" })).toMatch(/<svg[^>]*>(?:(?!<\/svg>).)*<\/svg>Not saved · Retry/);
+    expect(chip({ failed: "publish" })).toMatch(/<svg[^>]*>(?:(?!<\/svg>).)*<\/svg>Retry publish/);
     const words = { saved: "Saved · draft", saving: "Saving", unpublished: "Unpublished changes", live: "Live", error: "Not saved" } as const;
     for (const [status, text] of Object.entries(words)) {
       expect(chip({ status: status as StatusChipProps["status"] })).toContain(`<span class="editor-chip-words">${text}</span>`);

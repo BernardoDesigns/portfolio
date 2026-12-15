@@ -227,7 +227,7 @@ async function expectWholeControls(canvasElement: HTMLElement) {
   await waitFor(check);
 }
 
-// The widest page tools: Not saved with Try again beside Publish, every control live. Wide, each control sits whole with
+// The widest page tools: Not saved · Retry, every control live. Wide, each control sits whole with
 // nothing to scroll; at phone width the strip scrolls, the chevron cell sits flush, and the pinned end keeps room for a control.
 export const WholeControls: Story = {
   args: { mode: "page", status: "error", device: "desktop", canUndo: true },

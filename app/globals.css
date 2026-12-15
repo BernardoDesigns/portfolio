@@ -2031,7 +2031,7 @@ body:has(.case-study) {
   transform: translateY(-50%);
 }
 
-/* The end that stays readable when the strip scrolls: Try again and Publish. */
+/* The end that stays readable when the strip scrolls: Publish, which also says where the page stands. */
 .editor-pinned {
   display: flex;
   flex: none;
@@ -2188,6 +2188,11 @@ body:has(.case-study) {
 .editor-surface .editor-btn[aria-disabled="true"] {
   opacity: 1;
   color: color-mix(in srgb, var(--ground) 40%, transparent);
+}
+
+/* Saving, Publishing and Published can't be pressed, but they are news: their words stay at full strength. */
+.editor-surface .editor-state[aria-disabled="true"] {
+  color: inherit;
 }
 
 /* Disabled, Publish drops its fill: its label at 40 percent inside a 1px outline, so no mid-grey slab. */
@@ -2409,18 +2414,24 @@ body:has(.case-study) {
   background: var(--color-signal);
 }
 
+/* In front of Saving and Publishing the ring is drawn a little larger, to the weight of the glyphs the other states wear. */
+.editor-state .editor-dot {
+  width: 12px;
+  height: 12px;
+}
+
 @keyframes editor-spin {
   to {
     rotate: 1turn;
   }
 }
 
-.editor-fill .editor-dot[data-shape="dashed"] {
+.editor-state .editor-dot[data-shape="dashed"] {
   animation: editor-spin var(--duration-spin) var(--ease-spin) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .editor-fill .editor-dot[data-shape="dashed"] {
+  .editor-state .editor-dot[data-shape="dashed"] {
     animation: none;
   }
 }
@@ -2455,7 +2466,7 @@ body:has(.case-study) {
 }
 
 /* At phone width the pinned end takes most of the bar: tighter controls leave the strip room for a whole control beside
-   Try again and Publish. */
+   its longest words, Not saved · Retry. */
 @media (max-width: 479px) {
   .editor-bar .editor-btn {
     padding-inline: 6px;

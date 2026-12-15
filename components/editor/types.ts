@@ -2,6 +2,8 @@
 
 export type BarMode = "page" | "text" | "image" | "block";
 export type SaveStatus = "saved" | "saving" | "unpublished" | "live" | "error";
+// What last failed and waits for a retry: a publish, or a draft's save.
+export type Failed = "publish" | "save";
 export type Device = "phone" | "tablet" | "desktop";
 export type Mark = "h2" | "h3" | "bold" | "italic" | "link" | "list" | "quote" | "clear";
 export type BarAction =

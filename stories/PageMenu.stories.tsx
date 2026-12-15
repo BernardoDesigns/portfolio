@@ -244,7 +244,7 @@ export const ItemDisabled: Story = {
   },
 };
 
-// The 71-character title in the question, over the widest page tools (the chip says "Not saved", with its Try again button).
+// The 71-character title in the question, over the widest page tools (the button says Not saved · Retry).
 export const LongestString: Story = {
   render: () => <Stateful title={stress.title} status="error" confirm />,
   play: async (context) => {

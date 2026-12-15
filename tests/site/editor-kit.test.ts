@@ -150,7 +150,7 @@ describe("kit rules", () => {
     expect(files.length).toBeGreaterThan(0);
     expect(files.filter((f) => read(f).includes(old))).toEqual([]);
     expect(kitFiles).not.toContain(`components/editor/${old}.tsx`);
-    const shared = ["ANNOUNCE", "ElementTools", "PageTools", "Pill", "PublishTool", "STATUS", "Tool"];
+    const shared = ["ANNOUNCE", "ElementTools", "PageTools", "Pill", "PublishTool", "STATUS"];
     const tools = read("components/editor/tools.tsx");
     for (const name of shared) expect(tools).toMatch(new RegExp(`export (const|function) ${name}\\b`));
     const used = read("components/editor/PointerMenu.tsx").match(/import \{([^}]*)\} from "\.\/tools";/)![1].split(",").map((name) => name.trim());
@@ -228,9 +228,10 @@ describe("shared tools", () => {
     expect(out.match(/class="editor-surface editor-bar"/g)).toHaveLength(1);
   });
 
-  it("gives an error the Try again button beside Publish, and no other status", () => {
-    expect(pageTools({ status: "error" })).toMatch(/>Try again<\/span><\/button>/);
-    for (const status of ["saved", "saving", "unpublished", "live"] as const) expect(pageTools({ status })).not.toContain("Try again");
+  it("says a failed save on the one button in Publish's place, and on no other status", () => {
+    expect(pageTools({ status: "error" })).toMatch(/Not saved · Retry<\/span><\/button>/);
+    expect(byName(pageTools({ status: "error" }), "Publish")).toBeUndefined();
+    for (const status of ["saved", "saving", "unpublished", "live"] as const) expect(pageTools({ status })).not.toContain("Retry");
   });
 
   it("gives Publish the only full fill, and disables it while waiting and on Live", () => {
@@ -340,11 +341,12 @@ describe("shared tools", () => {
     expect(out).not.toContain("aria-pressed");
   });
 
-  it("pins Try again and Publish beside the strip and not in it, and the pointer menu pins nothing", () => {
+  it("pins the one button beside the strip and not in it, and the pointer menu pins nothing", () => {
     const [strip, pinned] = pageTools({ status: "error" }).split('<div class="editor-pinned">');
     expect(strip).toContain(">Page<");
-    expect(strip).not.toMatch(/Publish|Try again/);
-    expect(pinned).toMatch(/Try again<\/span><\/button>[\s\S]*editor-fill[^>]*><span class="editor-label">Publish<\/span><\/button>/);
+    expect(strip).not.toMatch(/Publish|Retry/);
+    expect(pinned).toMatch(/Not saved · Retry<\/span><\/button>/);
+    expect(buttons(pinned)).toHaveLength(1);
     expect(pinned).not.toContain(">Page<");
     expect(elementTools({ mode: "text", marks: ["bold"] })).not.toContain("editor-pinned");
   });
@@ -1865,9 +1867,9 @@ describe("editor look, stylesheet", () => {
     const target = rule('.editor-surface .editor-btn:is(.editor-fill, .editor-line)::before,\n.editor-layer .editor-btn:not([role="menuitem"])::before');
     expect(target).toMatch(/position: absolute;\s*inset: calc\(-1 \* \(var\(--inset\) \+ var\(--rule-divider\)\)\);/);
     for (const selector of [".editor-fill", ".index-new-cancel"]) expect(rule(selector)).toMatch(/border-radius: var\(--editor-radius-inner\);/);
-    // Try again is the secondary, and the plain tools are neither.
+    // A retry of the save is the secondary, and the plain tools are neither.
     const out = pageTools({ status: "error" });
-    expect(byName(out, "Try again")!.attrs).toContain("editor-line");
+    expect(byName(out, "Not saved · Retry")!.attrs).toContain("editor-line");
     for (const name of ["Phone preview", "Undo", "Page"]) expect(byName(out, name)!.attrs).not.toMatch(/editor-(line|fill)/);
   });
 
