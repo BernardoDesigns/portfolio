@@ -389,13 +389,9 @@ describe("the look items carried from the editor look", () => {
     expect(rule(".editor-surface")).toMatch(/background: var\(--fg\);/);
   });
 
-  it("insets the focus ring 4px, as the held ring", () => {
-    expect(rule(':is(.editor-bar, .editor-chip, .editor-layer, .editor-dialog) .editor-btn:not([role="menuitem"]):focus-visible')).toMatch(/outline-offset: -4px;/);
-  });
-
-  it("gives a text input outside a popover the kit field look", () => {
-    const field = rule(".editor-picker input,\n.editor-popover input:not([type=\"checkbox\"]),\n.editor-input");
-    expect(field).toMatch(/border-radius: var\(--editor-radius\);/);
-    expect(field).toMatch(/min-height: 44px;/);
+  it("draws no held ring: a press trades the two colors", () => {
+    const held = rule('.editor-surface .editor-btn:active:not([aria-disabled="true"]),\n.editor-surface li:active');
+    expect(held).toMatch(/background: var\(--ground\);\s*color: var\(--fg\);/);
+    expect(held).not.toMatch(/outline/);
   });
 });

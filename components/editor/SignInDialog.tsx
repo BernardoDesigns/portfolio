@@ -73,6 +73,7 @@ export function SignInDialog({ onSubmit, onClose, waiting = false, error }: Prop
             ref={field}
             type="password"
             name="password"
+            placeholder="Password"
             autoComplete="current-password"
             readOnly={waiting}
             aria-invalid={error ? true : undefined}

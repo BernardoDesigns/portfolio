@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
 import { AddBlockLine } from "@/components/editor/AddBlockLine";
 import { caseStudyFrame } from "./frame";
-import { expectFocusRing } from "./focus-ring";
+import { expectFocusTrade } from "./focus-ring";
 import { Seam } from "./seam";
 
 const meta = {
@@ -48,7 +48,7 @@ export const Focus: Story = {
     await expect(shown(add)).toBe(true);
     await expect(getComputedStyle(add).transitionDuration).toBe("0s");
     await expect(getComputedStyle(canvasElement.querySelector(".editor-add")!, "::before").transitionDuration).toBe("0s");
-    expectFocusRing(add);
+    expectFocusTrade(add, "--ground");
     await expect(tops(canvasElement)).toEqual(before);
   },
 };

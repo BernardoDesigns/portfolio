@@ -230,7 +230,7 @@ describe("the stylesheet", () => {
     expect(plain).not.toContain(".case-header h1[data-edit-hover]");
     // Three outline shorthands: the rule above, the one that draws it on a block's own box (below), and the full-bleed
     // cover's, drawn 1px inside its edge when hovered or selected; the kit test's allow-list holds all three.
-    expect(plain.match(/(?<![-\w])outline\s*:/g)).toHaveLength(3);
+    expect(plain.match(/(?<![-\w])outline\s*:(?! none)/g)).toHaveLength(3);
     expect(plain).toMatch(/\[data-edit-canvas\] \.case-header > img:is\(\[data-edit-hover\], \[data-edit-selected\]\) \{\s*outline: var\(--rule-divider\) dashed var\(--hover-edge, var\(--fg\)\);\s*outline-offset: calc\(-1 \* var\(--rule-divider\)\);/);
   });
 

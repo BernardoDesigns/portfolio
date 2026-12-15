@@ -52,7 +52,7 @@ describe("Marking pink", () => {
     for (const [, body] of users) expect(body).toMatch(/background: var\(--color-signal\);/);
   });
 
-  it("keeps Publish pink under the pointer, with an Ink label and the underscore, and an Ink focus ring there too", () => {
+  it("keeps Publish pink under the pointer, with an Ink label and the underscore", () => {
     expect(rules.match(/\.editor-surface \.editor-fill:hover:not\(\[aria-disabled="true"\]\)\s*{([^}]*)}/)![1]).toMatch(/color: var\(--color-ink\);/);
     // The underscore rule no longer leaves Publish out, and the generic hover color does.
     expect(rules).toMatch(/\.editor-btn:hover:not\(\[aria-disabled="true"\]\) \.editor-label::after\s*{\s*transform: scaleX\(1\);/);
@@ -60,7 +60,7 @@ describe("Marking pink", () => {
     expect(rules).not.toMatch(/\.editor-fill:hover:not\(\[aria-disabled="true"\]\):focus-visible/);
   });
 
-  it("holds Publish's label at 5.4:1 in Ink, with a 1px ring in the pill's type color and an Ink focus ring", () => {
+  it("holds Publish's label at 5.4:1 in Ink, with a 1px ring in the pill's type color that goes to 2px with focus", () => {
     const lin = (c: number) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
     const lum = ([r, g, b]: number[]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
     const [pink, ink] = [lum([0xff, 0x2e, 0x88]), lum([0x11, 0x11, 0x10])];
@@ -69,7 +69,7 @@ describe("Marking pink", () => {
     expect(fill).toMatch(/color: var\(--color-ink\);/);
     expect(fill).toMatch(/border-color: var\(--ground\);/);
     expect(fill).toMatch(/font-weight: 700;/);
-    expect(rules).toMatch(/:is\(\.editor-surface, \.editor-dialog\) \.editor-fill:not\(\[aria-disabled="true"\]\):focus-visible\s*{\s*outline-color: var\(--color-ink\);/);
+    expect(rules).toMatch(/\.editor-surface \.editor-btn:is\(\.editor-fill, \.editor-line\):focus-visible,[^{]*{\s*outline: var\(--rule-outline\) solid var\(--ground\);/);
     // Disabled drops the fill: no pink.
     expect(rules.match(/\.editor-surface \.editor-fill\[aria-disabled="true"\]\s*{([^}]*)}/)![1]).toMatch(/background: transparent;/);
   });
