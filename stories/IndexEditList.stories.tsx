@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fireEvent, fn, waitFor } from "storybook/test";
 import { IndexEditList, type IndexEditEntry } from "@/components/editor/IndexEditList";
-import { expectFocusRing } from "./focus-ring";
+import { expectFocusTrade } from "./focus-ring";
 import { longestTitle, manyRows, shortestTitle } from "./fixtures";
 
 const entries: IndexEditEntry[] = manyRows.map((row) => ({ ...row, id: row.href }));
@@ -75,13 +75,13 @@ export const Default: Story = {};
 
 export const Hover: Story = { parameters: { harness: { hover: ".index-edit-grip" } } };
 
-// Tab reaches the first row's grip: the global 2px ring in the foreground token.
+// Tab reaches the first row's grip: it trades its two colors, as it does under the pointer.
 export const Focus: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
     const grip = canvas.getAllByRole("button", { name: /^Move / })[0];
     await expect(grip).toHaveFocus();
-    expectFocusRing(grip);
+    expectFocusTrade(grip, "--fg");
   },
 };
 
@@ -311,7 +311,7 @@ export const NewRowClosed: Story = {
     const add = canvas.getByRole("button", { name: NEW });
     await expect(getComputedStyle(add).borderTopStyle).toBe("dashed");
     await add.focus();
-    expectFocusRing(add);
+    expectFocusTrade(add, "--fg");
   },
 };
 

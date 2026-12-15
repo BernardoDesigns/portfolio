@@ -5,7 +5,7 @@ import { PageMenu } from "@/components/editor/PageMenu";
 import { StatusChip } from "@/components/editor/PointerMenu";
 import type { BarAction, SaveStatus } from "@/components/editor/types";
 import { sampleHeader, shortestTitle, stress } from "./fixtures";
-import { expectFocusRing } from "./focus-ring";
+import { expectFocusTrade } from "./focus-ring";
 
 // Stands in for the chip's parent, as /edit wires it: the menu is a child of the status chip and hangs above the page tools.
 // What reaches the chip's own handler is what the menu did not take, so it must stay unheard while the menu holds the key.
@@ -162,13 +162,15 @@ export const Hover: Story = {
   play: reachMenu,
 };
 
-// Page pressed, then an arrow key moves focus on, and the keyboard ring shows in --ground, inside the item.
+// Page pressed, then an arrow key moves focus on, and the item trades its two colors, as it does under the pointer.
 export const Focus: Story = {
   render: renderStateful,
   play: async (context) => {
     await reachMenu(context);
     await context.userEvent.keyboard("{ArrowDown}");
-    expectFocusRing(context.canvas.getByRole("menuitem", { name: "Duplicate case study" }), undefined, "--ground");
+    const item = context.canvas.getByRole("menuitem", { name: "Duplicate case study" });
+    expectFocusTrade(item, "--ground");
+    await expect(getComputedStyle(item).outlineStyle).toBe("none");
   },
 };
 

@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, waitFor } from "storybook/test";
 import { SignInDialog } from "@/components/editor/SignInDialog";
-import { expectFocusRing } from "./focus-ring";
+import { expectFocusLine, expectFocusPill } from "./focus-ring";
 
 const WRONG = "That password is wrong.";
 
@@ -28,12 +28,12 @@ export const Default: Story = {
 // The harness moves a real pointer onto the button: it stays pink and gains the underscore.
 export const Hover: Story = { parameters: { harness: { hover: "button" } } };
 
-// Focus opens on the field, so the ring is on the field. Tab then moves it to the button, where it is Ink on the pink.
+// Focus opens on the field, whose line is 2px. Tab then moves it to the button, whose own outline is 2px.
 export const Focus: Story = {
   play: async ({ canvas, userEvent }) => {
-    expectFocusRing(canvas.getByLabelText("Password"));
+    expectFocusLine(canvas.getByLabelText("Password"));
     await userEvent.tab();
-    expectFocusRing(canvas.getByRole("button", { name: "Start editing" }), undefined, "--color-ink");
+    expectFocusPill(canvas.getByRole("button", { name: "Start editing" }), "--fg");
   },
 };
 

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
 import { FileField } from "@/components/editor/FileField";
 import { fileField } from "./fixtures";
-import { expectFocusRing } from "./focus-ring";
+import { expectFocusLine } from "./focus-ring";
 
 // The popover's own box, in the flow: the field is drawn on the editor's Ink surface, 360px wide, as it is in the popover.
 const meta = {
@@ -70,12 +70,12 @@ export const Hover: Story = {
   parameters: { harness: { hover: ".editor-file-row" } },
 };
 
-// Tab reaches the real input, and the ring is drawn on the row it covers, in --ground on the Ink surface.
+// Tab reaches the real input, and the line under the row it covers goes to 2px.
 export const Focus: Story = {
   args: { hasFile: true, fileName: fileField.short },
   play: async ({ canvasElement, userEvent }) => {
     await userEvent.tab();
-    expectFocusRing(row(canvasElement), input(canvasElement), "--ground");
+    expectFocusLine(row(canvasElement), input(canvasElement));
   },
 };
 
