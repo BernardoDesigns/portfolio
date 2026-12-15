@@ -556,6 +556,17 @@ html {
   pointer-events: none;
 }
 
+/* On phones the lines are short, so the pinned mark takes its size from the window and sits centered in it.
+   It reaches below the pin, so it fades as the story ends instead of riding over the page below. */
+@media (max-width: 699px) {
+  .home-track[data-armed] .home-mark {
+    --mark-height: min(72svh, 124vw);
+    top: calc(50svh - var(--stage-top, 0px) - var(--mark-height) / 2);
+    height: var(--mark-height);
+    opacity: calc(0.12 * (1 - var(--mark-out, 0)));
+  }
+}
+
 .home-words {
   margin: clamp(14px, 2vw, 30px) 0 0;
   padding: 0 0 clamp(14px, 2vw, 30px);

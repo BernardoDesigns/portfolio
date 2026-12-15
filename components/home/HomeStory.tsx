@@ -75,6 +75,8 @@ export function HomeStory({
         size *= Math.max(0.3, 1 - over / listEl.offsetHeight);
         listEl.style.setProperty("--words-size", `${size}px`);
       }
+      // Phones size the mark to the window and center it there: it needs to know how far down the pin its stage starts.
+      stageEl.style.setProperty("--stage-top", `${stageEl.offsetTop}px`);
       scrub = STORY.screens * innerHeight;
       trackEl.style.height = `${pinEl.offsetHeight + scrub}px`;
       trackEl.dataset.armed = "";
@@ -99,6 +101,8 @@ export function HomeStory({
       if (Math.abs(markTarget - mark) < 0.0005) mark = markTarget;
       else moving = true;
       stageEl.style.setProperty("--mark", pour(mark).toFixed(4));
+      // Phones only (the CSS reads it there): the tall mark bows out as the last line lands, before the page below arrives.
+      stageEl.style.setProperty("--mark-out", clamp((progress - 0.8) / 0.2).toFixed(3));
       items.forEach((item, i) => {
         const target = clamp((progress - i * span * (1 - o)) / span);
         shown[i] += (target - shown[i]) * k;
