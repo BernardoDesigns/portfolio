@@ -322,8 +322,10 @@ html {
   stroke: var(--fg);
 }
 
+/* 15px, not 16: the moon is a 13px disc with a bite out of it, and 15px carries the disc from the center of the
+   pill's left round end to the center of its right one, so the gap to the outline is 2px all the way around. */
 .moon {
-  transform: translateX(calc(var(--moon-shift) * 16px));
+  transform: translateX(calc(var(--moon-shift) * 15px));
   transition: transform var(--duration-pour) var(--ease-pour);
 }
 
