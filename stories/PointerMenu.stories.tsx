@@ -534,7 +534,7 @@ function PublishState({ inline = false, ...state }: Partial<Parameters<typeof Pu
 
 // Criterion: with something to publish the bar is up on its own, Publish pink, and no second pill beside it.
 export const ChipUnpublished: Story = {
-  args: { layout: "low", status: "unpublished" },
+  args: { layout: "low", status: "unpublished", tools: true },
   play: async ({ canvas, canvasElement }) => {
     await expectParked(canvasElement);
     await expect(canvas.getByRole("group", { name: "Page tools" })).toBeVisible();
@@ -545,7 +545,7 @@ export const ChipUnpublished: Story = {
 };
 
 export const ChipSaved: Story = {
-  args: { layout: "low", status: "saved" },
+  args: { layout: "low", status: "saved", tools: true },
   play: async ({ canvas, canvasElement }) => {
     await expectParked(canvasElement);
     await expect(canvas.getByRole("button", { name: "Publish" })).toBeVisible();
@@ -554,7 +554,7 @@ export const ChipSaved: Story = {
 
 // Saving: at once, behind the 2px ring, an outline with its word at full strength.
 export const ChipSaving: Story = {
-  args: { layout: "low", status: "saving" },
+  args: { layout: "low", status: "saving", tools: true },
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("button", { name: "Saving" })).toBeVisible();
     await expect(getComputedStyle(publishOf(canvasElement)).color).toBe(tokenColor("--ground"));
@@ -567,7 +567,7 @@ export const ChipSaving: Story = {
 
 // Publishing: the dashed ring sits in front of the word and turns.
 export const ChipPublishing: Story = {
-  args: { layout: "low", status: "unpublished", publishing: true },
+  args: { layout: "low", status: "unpublished", publishing: true, tools: true },
   play: async ({ canvas, canvasElement }) => {
     await expectParked(canvasElement);
     const publish = canvas.getByRole("button", { name: "Publishing" });
@@ -642,7 +642,52 @@ export const ChipNotSaved: Story = {
   },
 };
 
-// Live: folded to the dot, Marking pink with a 1px ring in the pill's type color, named by its words.
+// Changes to publish: the bar stays folded, and its dot is Marking pink with a 1px ring, as Publish is pink inside it.
+export const ChipChanges: Story = {
+  args: { layout: "low", start: null },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await expect(canvas.queryByRole("group", { name: "Page tools" })).toBeNull();
+    const style = getComputedStyle(canvasElement.querySelector(".editor-chip .editor-dot")!);
+    await expect(style.backgroundColor).toBe(tokenColor("--color-signal"));
+    await expect([style.borderTopWidth, style.borderTopColor]).toEqual(["1px", tokenColor("--ground")]);
+    await userEvent.click(canvas.getByRole("button", { name: "Unpublished changes" }));
+    await expect(getComputedStyle(canvas.getByRole("button", { name: "Publish" })).backgroundColor).toBe(tokenColor("--color-signal"));
+    await userEvent.click(canvasElement);
+    await waitFor(() => expect(canvas.queryByRole("group", { name: "Page tools" })).toBeNull());
+  },
+};
+
+// Saving, folded: a ring in the pill's type color.
+export const ChipSavingDot: Story = {
+  args: { layout: "low", start: null, status: "saving" },
+  play: async ({ canvasElement }) => {
+    const style = getComputedStyle(canvasElement.querySelector(".editor-chip .editor-dot")!);
+    await expect([style.borderTopWidth, style.borderTopColor]).toEqual(["2px", tokenColor("--ground")]);
+  },
+};
+
+// Publishing, folded: a dashed ring in the pill's type color.
+export const ChipPublishingDot: Story = {
+  args: { layout: "low", start: null, publishing: true },
+  play: async ({ canvasElement }) => {
+    const style = getComputedStyle(canvasElement.querySelector(".editor-chip .editor-dot")!);
+    await expect([style.borderTopStyle, style.borderTopColor]).toEqual(["dashed", tokenColor("--ground")]);
+  },
+};
+
+// The page menu goes with the bar: published with the menu open, the bar folds to the dot and the menu with it.
+export const MenuFoldsWithBar: Story = {
+  args: { layout: "high", start: null, tools: true, page: true },
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("menu", { name: "Page menu" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Publish" }));
+    await waitFor(() => expect(canvas.queryByRole("group", { name: "Page tools" })).toBeNull(), { timeout: 5000 });
+    await waitFor(() => expect(canvas.queryByRole("menu")).toBeNull());
+    await expect(canvas.getByRole("button", { name: "Live" })).toBeVisible();
+  },
+};
+
+// Live, nothing to publish: the dot in the pill's type color, named by its words.
 export const ChipLive: Story = {
   args: { layout: "low", status: "live" },
   play: async ({ canvas, canvasElement }) => {
@@ -651,14 +696,13 @@ export const ChipLive: Story = {
     const dot = canvas.getByRole("button", { name: "Live" });
     await expect([rect(dot).width, rect(dot).height]).toEqual([44, 44]);
     const style = getComputedStyle(canvasElement.querySelector(".editor-chip .editor-dot")!);
-    await expect(style.backgroundColor).toBe(tokenColor("--color-signal"));
-    await expect([style.borderTopWidth, style.borderTopColor]).toEqual(["1px", tokenColor("--ground")]);
+    await expect(style.backgroundColor).toBe(tokenColor("--ground"));
   },
 };
 
 // The page tools with Publish ready: a Marking pink fill, its label Ink, a 1px ring in the pill's type color.
 export const PublishReady: Story = {
-  args: { layout: "high" },
+  args: { layout: "high", tools: true },
   play: async ({ canvas }) => {
     const publish = canvas.getByRole("button", { name: "Publish" });
     const style = getComputedStyle(publish);
@@ -671,7 +715,7 @@ export const PublishReady: Story = {
 
 // Publishing: Publish is disabled, no fill and no pink.
 export const PublishPublishing: Story = {
-  args: { layout: "high", publishing: true },
+  args: { layout: "high", tools: true, publishing: true },
   play: async ({ canvas }) => {
     const publish = canvas.getByRole("button", { name: "Publishing" });
     await expect(publish).toHaveAttribute("aria-disabled", "true");
@@ -681,7 +725,7 @@ export const PublishPublishing: Story = {
 
 // A disabled Publish (here canPublish is false) is as before: no fill, its label at 40 percent inside a 1px outline.
 export const PublishDisabled: Story = {
-  args: { layout: "high", canPublish: false },
+  args: { layout: "high", tools: true, canPublish: false },
   play: async ({ canvas }) => {
     const publish = canvas.getByRole("button", { name: "Publish" });
     const style = getComputedStyle(publish);
@@ -693,14 +737,14 @@ export const PublishDisabled: Story = {
 
 // Under the pointer Publish stays Marking pink (Bernardo, Dec 13) and only gains the Ink underscore under its label.
 export const PublishHover: Story = {
-  args: { layout: "high" },
+  args: { layout: "high", tools: true },
   parameters: { harness: { hover: ".editor-fill" } },
 };
 
 // The publish, start to fold: Publish, Publishing behind the turning ring, Published for 1.5s, then the dot. An edit (Bold
-// on the title) brings pink Publish back. Replay presses through it again.
+// on the title) turns the dot pink, and pink Publish is behind it. Replay presses through it again.
 export const PublishToFold: Story = {
-  args: { layout: "high", start: null },
+  args: { layout: "high", start: null, tools: true },
   play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Publish" }));
     await expect(canvas.getByRole("button", { name: "Publishing" })).toBeVisible();
@@ -709,6 +753,7 @@ export const PublishToFold: Story = {
     await expect(canvas.getByRole("button", { name: "Live" })).toBeVisible();
     await userEvent.click(canvasElement.querySelector<HTMLElement>('[data-pick="text"]')!);
     await userEvent.click(canvas.getByRole("button", { name: "Bold" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Unpublished changes" }));
     await waitFor(() => expect(canvas.getByRole("button", { name: "Publish" })).not.toHaveAttribute("aria-disabled", "true"));
   },
 };
@@ -850,6 +895,7 @@ export const WholePage: Story = {
     await expect(canvas.getByRole("button", { name: "Bold" })).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(canvasElement);
     await waitFor(() => expect(canvas.queryByRole("group", { name: "Text tools" })).toBeNull());
+    await userEvent.click(canvas.getByRole("button", { name: "Unpublished changes" }));
     await userEvent.click(canvas.getByRole("button", { name: "Publish" }));
     await waitFor(() => expect(canvas.getByRole("button", { name: "Live" })).toBeVisible(), { timeout: 5000 });
   },

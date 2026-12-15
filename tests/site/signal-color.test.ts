@@ -40,14 +40,14 @@ describe("Marking pink", () => {
     expect(reading).toEqual([]);
   });
 
-  it("is read by a primary action's fill (at rest, under the pointer and held) and the Live dot only", () => {
+  it("is read by a primary action's fill (at rest, under the pointer and held) and the dot that stands for it only", () => {
     const users = [...rules.matchAll(/([^{}]+){([^}]*var\(--color-signal\)[^}]*)}/g)].map((m) => [m[1].trim(), m[2].trim()]);
     expect(users.map(([selector]) => selector)).toEqual([
       ".editor-fill",
       ".editor-surface .editor-fill",
       '.editor-surface .editor-fill:hover:not([aria-disabled="true"])',
       '.editor-surface .editor-fill:active:not([aria-disabled="true"])',
-      '.editor-dot[data-shape="live"]',
+      '.editor-dot[data-shape="ready"]',
     ]);
     for (const [, body] of users) expect(body).toMatch(/background: var\(--color-signal\);/);
   });
@@ -74,24 +74,27 @@ describe("Marking pink", () => {
     expect(rules.match(/\.editor-surface \.editor-fill\[aria-disabled="true"\]\s*{([^}]*)}/)![1]).toMatch(/background: transparent;/);
   });
 
-  it("draws the dot 10 by 10px, with a 2px edge on the ring and the dashed ring and a 1px ring on the live dot", () => {
+  it("draws the dot 10 by 10px, with a 2px edge on the ring and the dashed ring and a 1px ring on the pink dot", () => {
     expect(rules.match(/\.editor-dot\s*{([^}]*)}/)![1]).toMatch(/width: 10px;\s*height: 10px;/);
     expect(rules.match(/\.editor-dot\[data-shape="ring"\],\s*\.editor-dot\[data-shape="dashed"\]\s*{([^}]*)}/)![1]).toMatch(/border: 2px solid currentColor;/);
     expect(rules.match(/}\s*\.editor-dot\[data-shape="dashed"\]\s*{([^}]*)}/)![1]).toMatch(/border-style: dashed;/);
-    expect(rules.match(/\.editor-dot\[data-shape="live"\]\s*{([^}]*)}/)![1]).toMatch(/border: var\(--rule-divider\) solid currentColor;/);
+    expect(rules.match(/\.editor-dot\[data-shape="ready"\]\s*{([^}]*)}/)![1]).toMatch(/border: var\(--rule-divider\) solid currentColor;/);
     // Only the dashed ring in front of Publishing moves (Bernardo's ruling, Dec 14, 2026): it turns, and nothing else does.
     const moving = (rules.match(/[^{}]*\.editor-dot[^{]*{[^}]*}/g) ?? []).filter((r) => /animation|transition|transform|rotate/.test(r)).map((r) => r.split("{")[0].trim());
     expect(moving).toEqual(['.editor-state .editor-dot[data-shape="dashed"]', '.editor-state .editor-dot[data-shape="dashed"]']);
   });
 
-  it("gives each status its own dot shape, keeps the words and the accessible name, and puts the warning triangle on both retries", () => {
+  it("makes the dot pink only when Publish is, keeps the words and the accessible name, and puts the warning triangle on both retries", () => {
     const chip = (props: Partial<StatusChipProps>) =>
       renderToStaticMarkup(createElement(StatusChip, { status: "saved", onAction: () => {}, ...props }));
     const shape = (props: Partial<StatusChipProps>) => chip(props).match(/<div class="editor-surface editor-chip">.*?class="editor-dot" data-shape="(\w+)"/)?.[1];
-    expect(shape({ status: "saved" })).toBe("solid");
-    expect(shape({ status: "unpublished" })).toBe("solid");
+    for (const status of ["saved", "unpublished"] as const) {
+      expect(shape({ status })).toBe("ready");
+      expect(shape({ status, canPublish: false })).toBe("solid");
+    }
     expect(shape({ status: "saving" })).toBe("ring");
-    expect(shape({ status: "live" })).toBe("live");
+    expect(shape({ status: "live" })).toBe("solid");
+    expect(shape({ status: "error" })).toBe("solid");
     expect(shape({ status: "unpublished", publishing: true })).toBe("dashed");
     expect(shape({ status: "saving", publishing: true })).toBe("dashed");
     expect(chip({ status: "error" })).toMatch(/<svg[^>]*>(?:(?!<\/svg>).)*<\/svg>Not saved · Retry/);
@@ -104,7 +107,7 @@ describe("Marking pink", () => {
 
   it("is placed in docs/direction.md as the Marking pink line, and the Never line has no green saved state", () => {
     const direction = read("docs/direction.md");
-    expect(direction).toContain("- #FF2E88 Marking pink | only on: the fill of a primary action in the editor chrome (Publish, the sign-in button), the Live dot (the same pink in both themes)");
+    expect(direction).toContain("- #FF2E88 Marking pink | only on: the fill of a primary action in the editor chrome (Publish, the sign-in button), the folded bar's dot while Publish is pink (the same pink in both themes)");
     expect(direction).toMatch(/Never: a hue anywhere except Marking pink in the editor chrome, so the public site stays two-tone, with no GitHub green in the activity facade, no blue link and no red error\./);
     expect(direction).not.toMatch(/green saved state|Publish's full fill/);
     expect(direction).toMatch(/Marking pink does not trade/);
