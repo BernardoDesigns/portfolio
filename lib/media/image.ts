@@ -5,7 +5,7 @@ import { MAX_UPLOAD_BYTES, tooBigMessage } from "./limits";
 export { MAX_UPLOAD_BYTES };
 export const MAX_EDGE = 2560;
 /** 100 megapixels (10,000 × 10,000): more than any camera or screenshot, less than a decompression bomb. */
-const MAX_PIXELS = 100_000_000;
+export const MAX_PIXELS = 100_000_000;
 
 export type Processed = { bytes: Buffer; name: string; width: number; height: number };
 

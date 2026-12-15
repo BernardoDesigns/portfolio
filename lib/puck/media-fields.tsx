@@ -34,7 +34,7 @@ function uploadMode() {
   return mode;
 }
 
-async function upload(slug: string, file: File): Promise<{ src: string; width: number; height: number } | string> {
+async function upload(slug: string, file: File): Promise<{ src: string; width: number; height: number; original?: string } | string> {
   const how = await uploadMode().catch(() => null);
   if (!how) return "The upload didn't go through. Check you're signed in, then try again.";
   let response: Response | null;
@@ -96,7 +96,8 @@ export function ImagePicker({ value, onChange, field, picked }: PickerProps) {
     const result = await upload(slug, file);
     if (mine !== picks.current) return;
     if (typeof result === "string") return setNote(`Couldn't upload: ${result}`);
-    latest.current.onChange({ ...latest.current.image, ...result, name: file.name.replace(/[\r\n\v\f\x85\p{Zl}\p{Zp}]/gu, " ") });
+    // A new file starts clean: no edit from the old one, and its own original (none when uploaded locally).
+    latest.current.onChange({ ...latest.current.image, ...result, original: result.original, edit: undefined, name: file.name.replace(/[\r\n\v\f\x85\p{Zl}\p{Zp}]/gu, " ") });
     setNote(`Uploaded, ${result.width} × ${result.height}.`);
   }
 
