@@ -556,12 +556,14 @@ html {
   pointer-events: none;
 }
 
-/* On phones the lines are short, so the pinned mark takes its size from the window and sits centered in it.
+/* On phones the lines are short, so the pinned mark takes its size from the window and sits centered in the room
+   under the header's rule, clear of the name and the sentence, as on wide screens.
    It reaches below the pin, into the track. */
 @media (max-width: 699px) {
   .home-track[data-armed] .home-mark {
-    --mark-height: min(72svh, 124vw);
-    top: calc(50svh - var(--stage-top, 0px) - var(--mark-height) / 2);
+    --mark-room: calc(100svh - var(--stage-top, 0px));
+    --mark-height: min(72svh, 124vw, var(--mark-room) - 24px);
+    top: calc((var(--mark-room) - var(--mark-height)) / 2);
     height: var(--mark-height);
   }
 }
