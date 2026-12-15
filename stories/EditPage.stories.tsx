@@ -357,9 +357,9 @@ const firstImageName = imageNames[0];
 export const KeyboardOnly: Story = {
   play: async ({ canvas, canvasElement, userEvent }: PlayContext) => {
     await loadAllImages(canvasElement);
-    // Tab follows the page: from Publish, the last of the chrome, the header's frame, the "+" under it, the next block's frame,
+    // Tab follows the page: from the dot, the last of the chrome, the header's frame, the "+" under it, the next block's frame,
     // its "+", then a block's frame ahead of the link inside it.
-    canvasElement.querySelector<HTMLElement>(".editor-chip-wrap .editor-fill")!.focus();
+    canvasElement.querySelector<HTMLElement>(".editor-chip .editor-btn")!.focus();
     const stops: string[] = [];
     for (let step = 0; step < 6; step++) {
       await userEvent.tab();

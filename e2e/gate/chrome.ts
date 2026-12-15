@@ -7,6 +7,9 @@ export const chip = (page: Page) => page.locator(".editor-chip-wrap");
 /** The save status, in the chip's own words. */
 export const status = (page: Page) => page.locator(".editor-chip-words");
 
+/** Something to publish: the dot is pink, whether the page tools are up or folded to it. */
+export const drafted = (page: Page) => expect(chip(page).locator(".editor-chip .editor-dot")).toHaveAttribute("data-shape", "ready", { timeout: 10_000 });
+
 /** The page tools (previews, undo, redo, Page, Publish), opened from the chip if they aren't up. */
 export async function pageTools(page: Page): Promise<Locator> {
   const tools = chip(page).getByRole("group", { name: "Page tools" });

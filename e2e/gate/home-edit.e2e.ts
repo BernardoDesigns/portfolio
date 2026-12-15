@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
+import { drafted, pageTools } from "./chrome";
 import { PUBLISH_ROOT, TEST_PASSWORD } from "./playwright.config";
 
 /** /edit is the home page in edit mode: the same page at rest, the sentence typed in place, the index's rows to edit. Edits save into the home draft; Publish puts them on the site. */
@@ -25,7 +26,7 @@ test("home in edit mode: edits save as a draft, Publish puts them on the site, D
   // Nothing drafted: the bar is folded to its dot, which says Live.
   const chip = page.locator(".editor-chip-wrap");
   const publish = chip.getByRole("button", { name: "Publish" });
-  const ready = () => expect(publish).not.toHaveAttribute("aria-disabled", { timeout: 10_000 });
+  const ready = () => drafted(page);
   await expect(chip.locator(".editor-chip-words")).toHaveText("Live");
   await expect(publish).toHaveCount(0);
 
@@ -38,6 +39,12 @@ test("home in edit mode: edits save as a draft, Publish puts them on the site, D
   await ready();
   await expect(chip.locator(".editor-chip-words")).toHaveText("Saved · draft");
   expect(site().sentence).toBe("A first line.");
+  // Something to publish doesn't raise the bar: the pink dot says so. Opened from the dot, a press anywhere else folds it.
+  await expect(publish).toHaveCount(0);
+  await pageTools(page);
+  await page.locator(".home-mast").click({ position: { x: 2, y: 2 } });
+  await expect(publish).toHaveCount(0);
+  await ready();
 
   // Esc puts the field's words back and saves nothing.
   await field.click();
@@ -71,6 +78,7 @@ test("home in edit mode: edits save as a draft, Publish puts them on the site, D
   expect(site().lines).toBeUndefined();
 
   // Publish: both edits reach site.json together, the rest of it kept, and the bar folds back to Live.
+  await pageTools(page);
   await publish.click();
   await expect.poll(() => site().sentence, { timeout: 10_000 }).toBe("I make hard things feel calm, then ship them.");
   expect(site().lines).toEqual(["Understand it", "Draw it", "Build it", "Ship it"]);
@@ -92,6 +100,7 @@ test("home in edit mode: edits save as a draft, Publish puts them on the site, D
   await kept.click();
   await expect(kept).toBeFocused();
   await page.keyboard.press("Escape");
+  await pageTools(page);
   await chip.getByRole("button", { name: "Discard draft" }).click();
   await chip.getByRole("button", { name: "Discard", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Home sentence" })).toHaveText("I make hard things feel calm, then ship them.", { timeout: 10_000 });

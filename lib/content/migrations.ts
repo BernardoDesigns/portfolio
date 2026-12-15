@@ -1,4 +1,6 @@
-export const CURRENT_SCHEMA_VERSION = 2;
+import { startingPlacement, type Placement } from "./layout";
+
+export const CURRENT_SCHEMA_VERSION = 3;
 
 type RawDoc = Record<string, unknown>;
 type Migration = (doc: RawDoc) => RawDoc;
@@ -9,6 +11,7 @@ type Migration = (doc: RawDoc) => RawDoc;
  */
 const migrations: Record<number, Migration> = {
   1: v1ToV2,
+  2: v2ToV3,
 };
 
 type RawBlock = { type?: unknown; props?: RawDoc };
@@ -47,6 +50,29 @@ function v1ToV2(doc: RawDoc): RawDoc {
   const rootProps = isRecord(root.props) ? root.props : {};
   const metrics = rootProps.metrics ?? (found.length ? found.slice(0, 3) : undefined);
   return { ...doc, content, zones, root: { ...root, props: { ...rootProps, ...(metrics ? { metrics } : {}) } } };
+}
+
+/**
+ * v3 gives every content block columns of its own (Dec 15 2026). Until then a block stored none unless it had been
+ * resized, and the stylesheet stood it on default columns. A block with a placement is never touched. One is also left
+ * as it was where its new columns would pull it, or the block after it, into one row: the page's rows stay the rows.
+ */
+function v2ToV3(doc: RawDoc): RawDoc {
+  const columns = (block: RawBlock | undefined) => (isRecord(block?.props) && isRecord(block.props.placement) ? (block.props.placement as Placement) : undefined);
+  const place = (blocks: unknown) => {
+    if (!Array.isArray(blocks)) return blocks;
+    let reach = 12;
+    return (blocks as RawBlock[]).map((block, index) => {
+      const next = columns(blocks[index + 1]);
+      const start = columns(block) ? undefined : startingPlacement(String(block?.type), block?.props?.size);
+      const fits = start && start.start <= reach && !(next && next.start > start.start + start.span - 1);
+      const now = fits ? start : columns(block);
+      reach = now ? now.start + now.span - 1 : 12;
+      return fits ? { ...block, props: { ...block.props, placement: start } } : block;
+    });
+  };
+  const zones = isRecord(doc.zones) ? Object.fromEntries(Object.entries(doc.zones).map(([zone, blocks]) => [zone, place(blocks)])) : doc.zones;
+  return { ...doc, content: place(doc.content), zones };
 }
 
 const placed = (props: RawDoc) => (props.placement ? { placement: props.placement } : {});

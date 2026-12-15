@@ -424,6 +424,8 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
           ) : null}
         </PointerMenu>
         <StatusChip
+          // The page is in Puck's iframe: a press there folds the page tools too.
+          canvas={canvas}
           status={status}
           publishing={publishing}
           failed={failed}

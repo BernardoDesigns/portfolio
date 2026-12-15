@@ -152,13 +152,17 @@ export type StatusChipProps = {
   canUndo?: boolean;
   canRedo?: boolean;
   device?: Device;
-  // Whether the person opened the page tools from the folded dot. The bar is up on its own whenever there is something to
-  // publish, while it saves or publishes, and for Published; once the page is live it folds to the dot. A click on the dot
-  // asks for the bar with onAction("tools"); an outside press or Esc gives it back the same way, focus on the dot.
+  // Whether the person opened the page tools from the folded dot. A click on the dot asks for the bar with
+  // onAction("tools"); an outside press or Esc gives it back the same way, focus on the dot, whatever the page's state. The
+  // bar comes up on its own only when something failed and waits for a retry, and then sees that retry through.
   // The toolbar keeps its accessible name, "Page tools".
   toolsOpen?: boolean;
-  // Whether the page menu, which hangs above the bar, is open. Exit edit mode stays in the page menu.
+  // Whether the page menu, which hangs above the bar, is open. It goes with the bar: folded with the menu open, the chip
+  // asks for the menu to shut with onAction("page").
   pageOpen?: boolean;
+  // The document the page is edited in, when it is an iframe's: a press there is an outside press too, and never reaches this
+  // window.
+  canvas?: Document;
   onAction: (action: BarAction | "tools") => void;
   // The bar's tools in place of the page tools (the previews, undo and redo, Page), for a page that has none of those:
   // the home page's bar holds Discard alone. Publish and the status stay as they are.
@@ -189,7 +193,7 @@ function useShown(now: Shown): Shown {
   return shown;
 }
 
-type ToolsProps = Omit<StatusChipProps, "statusText" | "toolsOpen" | "children" | "onAction"> & {
+type ToolsProps = Omit<StatusChipProps, "statusText" | "toolsOpen" | "children" | "onAction" | "canvas"> & {
   chip: RefObject<HTMLButtonElement | null>;
   shown: Shown;
   // Opened from the dot, which hides as the bar comes up: focus moves into the bar.
@@ -226,14 +230,14 @@ function Tools({ chip, status, shown, onRetry, canPublish, asked, onAction, page
   );
 }
 
-// One shape per state, so the dot reads without color but for Live: a ring saves, a dashed ring publishes (whatever the status),
-// Marking pink is live, and a solid dot is saved or unpublished.
-const dotShape = ({ status, publishing }: Pick<StatusChipProps, "status" | "publishing">) =>
-  publishing ? "dashed" : status === "saving" ? "ring" : status === "live" ? "live" : "solid";
+// The folded bar's one signal: Marking pink when Publish is pink, so there are changes to publish. Else it is the pill's type
+// color: a ring saves, a dashed ring publishes (whatever the status), and a solid dot has nothing to publish.
+const dotShape = ({ status, publishing, canPublish = true }: Pick<StatusChipProps, "status" | "publishing" | "canPublish">) =>
+  publishing ? "dashed" : status === "saving" ? "ring" : canPublish && (status === "saved" || status === "unpublished") ? "ready" : "solid";
 
-// Parked 16px from the bottom right of the window, the only parked thing on the page: the page tools when there is
-// something to say, else a 44px dot. A normal Tab stop, last in the chrome.
-export function StatusChip({ statusText, toolsOpen = false, onAction, children, ...tools }: StatusChipProps) {
+// Parked 16px from the bottom right of the window, the only parked thing on the page: a 44px dot, or the page tools in its
+// place. A normal Tab stop, last in the chrome.
+export function StatusChip({ statusText, toolsOpen = false, onAction, children, canvas, ...tools }: StatusChipProps) {
   const chip = useRef<HTMLButtonElement>(null);
   const { status, publishing = false, pageOpen = false, failed = status === "error" ? "save" : undefined } = tools;
   const words = statusText ?? STATUS[status];
@@ -270,27 +274,50 @@ export function StatusChip({ statusText, toolsOpen = false, onAction, children, 
     return () => clearTimeout(wait);
   }, [shown]);
 
-  const open = toolsOpen || status !== "live" || shown !== "ready";
+  // A failure brings the bar up, and its retry plays out there: nothing folds it while it fails, a press outside does after.
+  const failing = shown === "publish" || shown === "save";
+  const [held, setHeld] = useState(failing);
+  if (failing && !held) setHeld(true);
+  if (held && shown === "ready") setHeld(false);
+  const open = toolsOpen || held;
   // Whether the bar came up from a press on the dot.
   const [asked, setAsked] = useState(false);
   if (asked && !open) setAsked(false);
 
+  // The page menu first, then the bar.
+  const fold = () => {
+    if (pageOpen) onAction("page");
+    if (toolsOpen) onAction("tools");
+    setHeld(failing);
+  };
+  const foldNow = useRef(fold);
+  useEffect(() => void (foldNow.current = fold));
   useEffect(() => {
-    if (!toolsOpen) return;
+    if (!open) return;
+    // Not instanceof Element: the canvas is another window.
     const press = (event: PointerEvent) => {
-      if ((event.target as Element).closest(".editor-chip-wrap")) return;
-      if (pageOpen) onAction("page");
-      onAction("tools");
+      if (!(event.target as Element).closest?.(".editor-chip-wrap")) foldNow.current();
     };
+    // In the canvas a block may stop the press, so it is heard on its way down.
+    const within = canvas && canvas !== document ? canvas : null;
     document.addEventListener("pointerdown", press);
-    return () => document.removeEventListener("pointerdown", press);
-  }, [toolsOpen, pageOpen, onAction]);
+    within?.addEventListener("pointerdown", press, true);
+    return () => {
+      document.removeEventListener("pointerdown", press);
+      within?.removeEventListener("pointerdown", press, true);
+    };
+  }, [open, canvas]);
+
+  // However the bar folded (Published, a retry that went through), the page menu doesn't outlive it.
+  useEffect(() => {
+    if (!open && pageOpen) latest.current.onAction("page");
+  }, [open, pageOpen]);
 
   return (
     <div
       className="editor-chip-wrap"
       data-open={open ? "" : undefined}
-      onKeyDown={toolsOpen ? onEscape(() => onAction(pageOpen ? "page" : "tools")) : undefined}
+      onKeyDown={toolsOpen || pageOpen || (held && !failing) ? onEscape(() => (pageOpen ? onAction("page") : fold())) : undefined}
     >
       {/* The dot, hidden while the bar is up but kept in the page, so the bar's fold can hand focus back to it. */}
       <div className="editor-surface editor-chip">
