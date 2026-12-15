@@ -596,24 +596,43 @@ html {
 }
 
 /* The mark's echo behind the index. Off everywhere but phones with the story pinned. */
-.home-echo {
+.home-index {
+  position: relative;
+  isolation: isolate;
+}
+
+.home-echo-track {
   display: none;
 }
 
-/* Phones: the track above crops the mark at the GitHub strip's rule. The index holds a second copy, fixed to the
-   window where the pinned mark sits and clipped to the index's own box (clip-path clips fixed children), so the mark
-   shows through behind the rows as they pass and never behind the strip. On phones the mark holds still: no slide. */
+/* Phones: the track above crops the mark at the GitHub strip's rule. The index holds a second pin on a track of the
+   same place and size, clipped to the index's own box, so the part of the mark that reaches past the strip comes back
+   behind the rows and the two scroll with the page as one mark, with nothing of it behind the strip. On phones the
+   mark holds still sideways: no slide. */
 @media (max-width: 699px) {
   .home-track[data-armed] ~ .home-rest .home-index {
-    position: relative;
-    isolation: isolate;
-    clip-path: inset(0);
+    overflow-y: clip;
   }
 
-  .home-track[data-armed] ~ .home-rest .home-echo {
+  .home-track[data-armed] ~ .home-rest .home-echo-track {
     display: block;
-    position: fixed;
+    position: absolute;
     z-index: -1;
+    top: var(--echo-track-top, 0);
+    left: 0;
+    width: 100%;
+    height: var(--echo-track-height, 0);
+    pointer-events: none;
+  }
+
+  .home-echo-pin {
+    position: sticky;
+    top: 0;
+    height: var(--echo-pin-height, 0);
+  }
+
+  .home-echo {
+    position: absolute;
     top: var(--echo-top, 0);
     left: 50%;
     height: var(--echo-height, 0);
@@ -622,7 +641,6 @@ html {
     mask: url("/fingerprint-mark.webp") center / contain no-repeat;
     opacity: 0.12;
     transform: translateX(-50%);
-    pointer-events: none;
   }
 }
 

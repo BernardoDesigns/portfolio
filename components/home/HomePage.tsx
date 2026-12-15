@@ -63,9 +63,13 @@ export function HomePage({
           Selected work
         </p>
         <div className="home-index">
-          {/* Phones: a second copy of the mark, fixed to the window and clipped to the index, so it shows behind the
-              rows and never behind the GitHub strip. HomeStory places it. */}
-          <div className="home-echo" aria-hidden="true" />
+          {/* Phones: a second pin on the first one's track, clipped to the index, so the mark shows behind the rows
+              and never behind the GitHub strip. HomeStory sizes it. */}
+          <div className="home-echo-track" aria-hidden="true">
+            <div className="home-echo-pin">
+              <div className="home-echo" />
+            </div>
+          </div>
           {index}
         </div>
         <SiteFooter data-wipe />
