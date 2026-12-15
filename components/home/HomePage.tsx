@@ -62,7 +62,12 @@ export function HomePage({
         <p id="work" className="home-label" data-wipe>
           Selected work
         </p>
-        {index}
+        <div className="home-index">
+          {/* Phones: a second copy of the mark, fixed to the window and clipped to the index, so it shows behind the
+              rows and never behind the GitHub strip. HomeStory places it. */}
+          <div className="home-echo" aria-hidden="true" />
+          {index}
+        </div>
         <SiteFooter data-wipe />
       </WipeIn>
     </div>

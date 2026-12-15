@@ -80,6 +80,13 @@ export function HomeStory({
       scrub = STORY.screens * innerHeight;
       trackEl.style.height = `${pinEl.offsetHeight + scrub}px`;
       trackEl.dataset.armed = "";
+      // The index's echo of the mark (phones) sits where the pinned mark sits in the window.
+      const indexEl = trackEl.parentElement?.querySelector<HTMLElement>(".home-index");
+      const markEl = stageEl.querySelector<HTMLElement>(".home-mark");
+      if (indexEl && markEl) {
+        indexEl.style.setProperty("--echo-top", `${stageEl.offsetTop + markEl.offsetTop}px`);
+        indexEl.style.setProperty("--echo-height", `${markEl.offsetHeight}px`);
+      }
       tick(performance.now());
     };
 
