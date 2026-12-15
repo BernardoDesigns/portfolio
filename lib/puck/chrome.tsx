@@ -10,6 +10,7 @@ import { PointerMenu, StatusChip, type Box, type ElementMode } from "../../compo
 import { isSafeHref } from "../content/urls";
 import { deviceOf, VIEWPORTS } from "../edit/bar-state";
 import { COVER, HeaderState, OpenLayer } from "./frames";
+import { editStart, ImageEditLayer, useEditedImage, type EditTarget } from "./image-edit";
 import { BlockSettings, CoverSettings, StudySettings, type FieldAsked } from "./settings";
 import { activeMarks, applyMark, RICH_MARKS, useCaretField, useFieldEditor } from "./text-mode";
 import { trueCase } from "./true-case";
@@ -211,6 +212,11 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
   // The menu keeps its last tools while it folds.
   const [kept, setKept] = useState<ElementMode>("block");
   if (mode && mode !== kept) setKept(mode);
+  // Edit, open on the selected image or the cover. It closes with the image mode it was opened from.
+  const [editing, setEditing] = useState<EditTarget | null>(null);
+  if (editing && mode !== "image") setEditing(null);
+  const imageTarget: EditTarget | null = mode !== "image" ? null : chosen ? { block: chosen } : "cover";
+  const canEdit = editStart(slug, useEditedImage(imageTarget)) !== null;
   // Anton has one weight: where the caret's text is set in it, Bold stays in place and does nothing.
   const caretIn = typing && canvas ? canvas.getSelection()?.anchorNode : null;
   const caretElement = caretIn?.nodeType === 1 ? (caretIn as Element) : caretIn?.parentElement;
@@ -329,6 +335,10 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
     if (action === "page") return onPage();
     if (action === "picker") return onPicker(null);
     if (action === "settings") return shown ? closeSettings() : selector && openSettings(undefined);
+    if (action === "edit") {
+      if (shown) putAway();
+      return setEditing(imageTarget);
+    }
     // Image mode's Replace image, Alt text and Caption: the block's popover (or the cover's), at that field.
     if (action === "replace") chooser.current?.click();
     if (action === "replace" || action === "alt" || action === "caption") return openSettings(action);
@@ -382,7 +392,7 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
       >
         <PointerMenu
           mode={mode ?? kept}
-          anchor={mode ? anchor : null}
+          anchor={mode && !editing ? anchor : null}
           onOutside={fold}
           onAction={onAction}
           settingsOpen={shown && mode !== null}
@@ -390,7 +400,7 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
           activeMarks={editor ? activeMarks(editor) : []}
           canMoveUp={(selector?.index ?? 0) > 0}
           canMoveDown={selector !== undefined && selector.index < last}
-          disabled={slab ? ["bold"] : []}
+          disabled={slab ? ["bold"] : canEdit ? [] : ["edit"]}
           fixed={headerSelected && !selector}
         >
           {link ? (
@@ -440,6 +450,7 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
           }}
         />
       </div>
+      {editing && canvas ? <ImageEditLayer key={JSON.stringify(editing)} canvas={canvas} slug={slug} target={editing} onClose={() => setEditing(null)} /> : null}
       <Pointer canvas={canvas} />
       {/* Puck's own canvas applies the viewport; composed, the preview takes the width from here. */}
       <div style={{ width, maxWidth: "100%", marginInline: "auto", height: "100dvh" }}>

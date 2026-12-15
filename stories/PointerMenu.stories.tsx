@@ -290,18 +290,18 @@ export const ImageMenuUnder: Story = {
     // The corner points are the one way to size an image: no Inline, Wide or Full.
     for (const name of ["Inline", "Wide", "Full"]) await expect(canvas.queryByRole("button", { name })).toBeNull();
     const names = within(menuOf(canvasElement)).getAllByRole("button").map((button) => button.getAttribute("aria-label") ?? button.textContent);
-    await expect(names).toEqual(["Replace image", "Alt text", "Caption", "Move up", "Move down", "Duplicate", "Delete"]);
+    await expect(names).toEqual(["Replace image", "Edit", "Alt text", "Caption", "Move up", "Move down", "Duplicate", "Delete"]);
     await expectPlaced(canvasElement, "image", "under");
   },
 };
 
-// The case study cover keeps its place: Replace image and Alt text only (docs/specs/hero-fixed.md, criterion 3).
+// The case study cover keeps its place: Replace image, Edit and Alt text only (docs/specs/hero-fixed.md, criterion 3).
 export const CoverTools: Story = {
   args: { layout: "high", start: "image", fixed: true },
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("group", { name: "Image tools" })).toBeVisible();
     const names = within(menuOf(canvasElement)).getAllByRole("button").map((button) => button.getAttribute("aria-label") ?? button.textContent);
-    await expect(names).toEqual(["Replace image", "Alt text"]);
+    await expect(names).toEqual(["Replace image", "Edit", "Alt text"]);
     await expectPlaced(canvasElement, "image", "under");
   },
 };

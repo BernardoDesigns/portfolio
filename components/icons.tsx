@@ -123,7 +123,10 @@ export const UndoGlyph = glyph(<path d="M9 6L4.5 10.5 9 15M5 10.5h8.5a5 5 0 010 
 
 export const RedoGlyph = glyph(<path d="M15 6l4.5 4.5L15 15M19 10.5h-8.5a5 5 0 000 10H14" />);
 
-export const UpGlyph = glyph(<path d="M12 19V5M6 11l6-6 6 6" />);
+// A quarter turn clockwise: the image editor's.
+export const TurnGlyph = glyph(<path d="M19 5v4.5h-4.5M18.5 9.5A7.5 7.5 0 1 0 19.5 14" />);
+
+export const UpGlyph =glyph(<path d="M12 19V5M6 11l6-6 6 6" />);
 
 export const DownGlyph = glyph(<path d="M12 5v14M6 13l6 6 6-6" />);
 

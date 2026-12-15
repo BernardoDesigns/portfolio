@@ -44,9 +44,10 @@ const byName = (out: string, name: string) => buttons(out).find((b) => b.name ==
 const MARKS = ["h2", "h3", "bold", "italic", "link", "list", "quote", "clear"] as const;
 
 describe("kit rules", () => {
-  it("imports nothing from @puckeditor, lib or app in any file of components/editor", () => {
+  it("imports nothing from @puckeditor, lib or app in any file of components/editor, but the image recipe's shape", () => {
     expect(kitFiles.length).toBeGreaterThan(0);
-    const bad = kitFiles.filter((f) => /from\s+["'](@puckeditor\/|(@\/|(\.\.\/)+)?(lib|app)\/)/.test(read(f)));
+    // lib/media/recipe is the one shape the image editor and the server share, so the preview draws what gets baked.
+    const bad = kitFiles.filter((f) => /from\s+["'](@puckeditor\/|(@\/|(\.\.\/)+)?(lib|app)\/(?!media\/recipe["']))/.test(read(f)));
     expect(bad).toEqual([]);
   });
 
@@ -98,7 +99,11 @@ describe("kit rules", () => {
     // The other outlines are the 1px --ground lines the frame, its handle, its points and the add button draw outside
     // themselves, the focused checkbox's second pixel, and the dashed lines on the canvas.
     const outlines = [...kitCss.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]*){([^{}]*(?<![-\w])outline:[^{}]*)}/g)].map((m) => ({ selector: m[1].trim(), body: m[2] }));
-    for (const { selector, body } of outlines) {
+    // The image editor's crop box lies on a photo, which does not trade, so its line is Poured grey in both themes: 1px, 2px
+    // with focus.
+    const crop = outlines.filter(({ selector }) => /\.editor-image-box/.test(selector));
+    expect(crop.map(({ body }) => body.match(/outline: ([^;]+);/)![1])).toEqual(["var(--rule-divider) solid var(--color-poured)", "var(--rule-outline) solid var(--color-poured)"]);
+    for (const { selector, body } of outlines.filter((rule) => !crop.includes(rule))) {
       if (/outline: none;/.test(body)) continue;
       if (/dashed/.test(body)) expect(selector).toMatch(/\[data-edit-(hover|selected)\]|^\.editor-pick:focus-visible$/);
       else if (/outline: var\(--rule-outline\) solid/.test(body)) expect(selector).toMatch(/^(\.editor-fill:focus-visible|\.editor-surface \.editor-btn:is\(\.editor-fill, \.editor-line\):focus-visible),/);
@@ -124,7 +129,8 @@ describe("kit rules", () => {
     // The strip scrolls and the pinned end is its sibling, so nothing is drawn under it (no sticky overlay).
     expect(kitCss).toMatch(/\.editor-scroll\s*{[^}]*overflow-x: auto;/);
     expect(kitCss).toMatch(/\.editor-pinned\s*{[^}]*flex: none;/);
-    expect(kitCss).not.toMatch(/sticky/);
+    // The image editor's bar is the one sticky thing: it stays in the window while a tall image runs past it.
+    expect([...kitCss.matchAll(/([^{}]*){[^}]*sticky[^}]*}/g)].map((m) => m[1].trim())).toEqual([".editor-image-bar"]);
   });
 
   it("drops a disabled Publish's fill for a 1px outline and a 40 percent label, and fades no other fill", () => {
@@ -266,8 +272,8 @@ describe("shared tools", () => {
   it("disables Publish with canPublish false and fires nothing from it, and the image and block controls named in disabled", () => {
     expect(byName(pageTools({ canPublish: false, status: "unpublished" }), "Publish")!.attrs).toContain('aria-disabled="true"');
     expect(byName(pageTools({ status: "unpublished" }), "Publish")!.attrs).not.toContain("aria-disabled");
-    const image = elementTools({ mode: "image", disabled: ["replace", "alt", "caption"] });
-    for (const name of ["Replace image", "Alt text", "Caption"]) expect(byName(image, name)!.attrs).toContain('aria-disabled="true"');
+    const image = elementTools({ mode: "image", disabled: ["replace", "edit", "alt", "caption"] });
+    for (const name of ["Replace image", "Edit", "Alt text", "Caption"]) expect(byName(image, name)!.attrs).toContain('aria-disabled="true"');
     // Duplicate is not named, so it stays live.
     expect(byName(image, "Duplicate")!.attrs).not.toContain("aria-disabled");
     expect(byName(elementTools({ mode: "block", disabled: ["settings"] }), "Settings")!.attrs).toContain('aria-disabled="true"');
@@ -344,7 +350,7 @@ describe("shared tools", () => {
 
   it("shows image tools with no size control and no pressed control", () => {
     const out = elementTools({ mode: "image" });
-    expect(buttons(out).map((b) => b.name)).toEqual(["Replace image", "Alt text", "Caption", "Move up", "Move down", "Duplicate", "Delete"]);
+    expect(buttons(out).map((b) => b.name)).toEqual(["Replace image", "Edit", "Alt text", "Caption", "Move up", "Move down", "Duplicate", "Delete"]);
     expect(out).not.toContain("aria-pressed");
   });
 
@@ -1924,7 +1930,7 @@ describe("editor look, stylesheet", () => {
   });
 
   it("rests the element menus' other controls at 62 percent, never the page tools, and keeps 4.5:1 in both themes", () => {
-    expect(rule('.editor-bar[data-tools="element"] .editor-btn:not([aria-pressed="true"], [aria-disabled="true"])')).toMatch(/color: color-mix\(in srgb, var\(--ground\) 62%, transparent\);/);
+    expect(rule('.editor-bar[data-tools="element"] .editor-btn:not([aria-pressed="true"], [aria-disabled="true"], .editor-fill, .editor-line)')).toMatch(/color: color-mix\(in srgb, var\(--ground\) 62%, transparent\);/);
     expect(plain).not.toMatch(/data-tools="page"/);
     // 62 percent of one token over the other, against the other: Poured grey on Ink (light) and Ink on Poured grey (dark).
     const lin = (c: number) => (c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;

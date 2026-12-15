@@ -71,13 +71,13 @@ describe("hero fixed: the remove control, the year and the canvas styles", () =>
 });
 
 describe("hero fixed: the cover's image tools", () => {
-  it("are Replace image and Alt text only when fixed", () => {
+  it("are Replace image, Edit and Alt text only when fixed", () => {
     const html = renderToStaticMarkup(createElement(ElementTools, { mode: "image", onAction: () => {}, fixed: true }));
-    expect(buttons(html)).toEqual(["Replace image", "Alt text"]);
+    expect(buttons(html)).toEqual(["Replace image", "Edit", "Alt text"]);
   });
 
   it("keep Caption and the move, Duplicate and Delete tools otherwise", () => {
     const html = renderToStaticMarkup(createElement(ElementTools, { mode: "image", onAction: () => {} }));
-    expect(buttons(html)).toEqual(["Replace image", "Alt text", "Caption", "Move up", "Move down", "Duplicate", "Delete"]);
+    expect(buttons(html)).toEqual(["Replace image", "Edit", "Alt text", "Caption", "Move up", "Move down", "Duplicate", "Delete"]);
   });
 });
