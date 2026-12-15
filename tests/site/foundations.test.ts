@@ -53,7 +53,7 @@ describe("slab", () => {
     const layout = read("app/(site)/work/[slug]/layout.tsx");
     expect(layout).toMatch(/<SiteNav \/>\s*<ViewTransition[^>]*>\s*<main[\s\S]*<\/main>\s*<\/ViewTransition>\s*<SiteFooter className="case-foot" \/>/);
     const bar = renderToStaticMarkup(createElement(SiteNav));
-    expect(bar).toMatch(/<a[^>]*href="\/"[^>]*>Bernardo Garcia<\/a>/);
+    expect(bar).toMatch(/<a[^>]*href="\/#story"[^>]*>Bernardo Garcia<\/a>/);
     expect(bar).toMatch(/<a[^>]*href="\/#work"[^>]*>Work<\/a>/);
     for (const { href } of siteConfig.social) expect(bar).toContain(`href="${href}"`);
     expect(bar).toMatch(/<\/ul><button[^>]*role="switch"[^>]*aria-label="Dark theme"/);
