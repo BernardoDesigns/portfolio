@@ -102,7 +102,8 @@ export const TurnedAndFlipped: Story = {
   },
 };
 
-// The wheel zooms the photo under the box, which holds its place, and the photo never leaves it.
+// A pinch (a wheel with Ctrl, as browsers send it) zooms the photo under the box, which holds its
+// place. A plain scroll zooms nothing and is left to the page.
 export const Zoomed: Story = {
   args: { recipe: { crop: CROP } },
   play: async ({ canvas, args, userEvent }) => {
@@ -113,8 +114,14 @@ export const Zoomed: Story = {
     // The library takes its place on the page from a press.
     await fireEvent.mouseDown(stage, at);
     await fireEvent.mouseUp(stage, at);
-    for (let i = 0; i < 4; i++) {
-      await fireEvent.wheel(stage, { ...at, deltaY: -60 });
+    const photo = stage.querySelector("img")!;
+    const resting = photo.getBoundingClientRect().width;
+    // fireEvent answers false when something stopped the event.
+    await expect(await fireEvent.wheel(stage, { ...at, deltaY: -60 })).toBe(true);
+    await new Promise((r) => setTimeout(r, 60));
+    await expect(photo.getBoundingClientRect().width).toBeCloseTo(resting, 0);
+    for (const held of [{ ctrlKey: true }, { ctrlKey: true }, { ctrlKey: true }]) {
+      await expect(await fireEvent.wheel(stage, { ...at, ...held, deltaY: -30 })).toBe(false);
       await new Promise((r) => setTimeout(r, 30));
     }
     const after = box(canvas).getBoundingClientRect();
