@@ -26,7 +26,18 @@ export function ScrollDot() {
       frame = 0,
       last = 0;
 
+    // What the pointer is over. Asked again on every scroll and reveal step, since the page moves under a still
+    // pointer and no pointer event says so.
+    const sense = (under: Element | null) => {
+      el.dataset.over = under?.closest?.(".index-row")
+        ? "row"
+        : under?.closest?.(".home-top :is(a, button)")
+          ? "control"
+          : "";
+    };
+
     const paint = () => {
+      if (following) sense(document.elementFromPoint(target.x, target.y));
       const progress = readReveal();
       const top = scrollY < 4;
       el.style.setProperty("--progress", String(progress));
@@ -60,21 +71,20 @@ export function ScrollDot() {
         el.style.opacity = "1";
         root.classList.add("dot-cursor");
       }
-      const under = event.target as Element;
-      el.dataset.over = under.closest?.(".index-row")
-        ? "row"
-        : under.closest?.(".home-top :is(a, button)")
-          ? "control"
-          : "";
+      sense(event.target as Element);
       el.hidden = false;
       paint();
       if (!last) frame = requestAnimationFrame(step);
     };
     const onLeave = () => following && (el.hidden = true);
+    // A row that wipes in under a still pointer only counts once its wipe has finished, after the last scroll event.
+    const onSettle = (event: TransitionEvent) =>
+      (event.target as Element).closest?.(".home-rest") && paint();
 
     addEventListener("pointermove", onMove, { passive: true });
     root.addEventListener("pointerleave", onLeave);
     addEventListener("scroll", paint, { passive: true });
+    addEventListener("transitionend", onSettle);
     const unsubscribe = subscribeReveal(paint);
     paint();
     return () => {
@@ -82,6 +92,7 @@ export function ScrollDot() {
       removeEventListener("pointermove", onMove);
       root.removeEventListener("pointerleave", onLeave);
       removeEventListener("scroll", paint);
+      removeEventListener("transitionend", onSettle);
       root.classList.remove("dot-cursor");
       unsubscribe();
     };
