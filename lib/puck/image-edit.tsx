@@ -129,7 +129,12 @@ export function ImageEditLayer({ canvas, slug, target, onClose }: { canvas: Docu
 
   if (!box || !size) return null;
   return (
-    <div style={{ position: "fixed", zIndex: 49, top: box.top, left: box.left, width: box.width, height: box.height }}>
+    <div
+      style={{ position: "fixed", zIndex: 49, top: box.top, left: box.left, width: box.width, height: box.height }}
+      // A two-finger scroll over the editor scrolls the page under it, as anywhere else; the editor follows its image.
+      // A pinch (ctrlKey) is the editor's zoom.
+      onWheel={(event) => void (!event.ctrlKey && canvas.defaultView?.scrollBy(event.deltaX, event.deltaY))}
+    >
       <ImageEditor src={start.src} width={size.width} height={size.height} recipe={start.recipe} busy={busy} error={error} onDone={done} onCancel={onClose} />
     </div>
   );
