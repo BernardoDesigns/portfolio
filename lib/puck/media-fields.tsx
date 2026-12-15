@@ -119,6 +119,7 @@ export function ImagePicker({ value, onChange, field, picked }: PickerProps) {
           id={`${id}-alt`}
           data-field="alt"
           type="text"
+          placeholder="What the image shows"
           value={image.alt}
           aria-describedby={`${id}-hint`}
           onChange={(e) => onChange({ ...image, alt: e.target.value })}
@@ -195,6 +196,7 @@ export function VideoLink({ value = "", onChange }: { value?: string; onChange: 
       <input
         id={id}
         type="text"
+        placeholder="https://vimeo.com/…"
         value={draft ?? value}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={() => void commit()}
