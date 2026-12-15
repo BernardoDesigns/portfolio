@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
-import { fold, pageTools } from "./chrome";
+import { drafted, fold, pageTools } from "./chrome";
 
 /**
  * Its own throwaway study, made with the New button and deleted at the end; it only edits that and its copy. Public
@@ -18,8 +18,6 @@ const heading = (page: Page) => page.frameLocator("iframe").locator("header h1")
 const editorReady = (page: Page) => expect(page.frameLocator("iframe").locator("body")).not.toBeEmpty({ timeout: 10_000 });
 const rows = (page: Page) => page.getByRole("region", { name: "Case studies" }).locator("li[data-row]");
 const row = (page: Page, slug: string) => rows(page).filter({ has: page.locator(`a[href="/edit/work/${slug}"]`) });
-/** The home bar's Publish, ready to press: the edit is in the home draft. */
-const drafted = (page: Page) => expect(page.locator(".editor-chip-wrap").getByRole("button", { name: "Publish" })).not.toHaveAttribute("aria-disabled", { timeout: 10_000 });
 const place = (page: Page, slug: string) => rows(page).evaluateAll((all, href) => all.findIndex((li) => li.querySelector(`a[href="${href}"]`)), `/edit/work/${slug}`);
 const page_ = async (page: Page) => (await pageTools(page)).getByRole("button", { name: "Page" });
 const text = (page: Page) => page.frameLocator("iframe").locator(".ProseMirror[contenteditable=true]").last();
@@ -134,9 +132,16 @@ test("a study's whole life: new → the page menu → duplicate → move between
   await page.keyboard.press("Escape");
   await openFromList(page, SLUG);
 
+  // The page menu follows the bar: a press on the page folds both.
+  await (await page_(page)).click();
+  await expect(menu(page)).toBeVisible();
+  await page.frameLocator("iframe").locator("body").click({ position: { x: 2, y: 2 } });
+  await expect(menu(page)).toHaveCount(0);
+  await expect(page.locator(".editor-chip-wrap").getByRole("group", { name: "Page tools" })).toHaveCount(0);
+
   // Exit from a hidden study goes home, never to its 404.
   await (await page_(page)).click();
-  await menu(page).getByRole("menuitem", { name: "Exit edit mode · Esc" }).click();
+  await menu(page).getByRole("menuitem", { name: /^Exit edit mode · / }).click();
   await expect(page).toHaveURL("/");
 
   // Exit from a public study lands on its page, still signed in: the shortcut on another study goes straight in.

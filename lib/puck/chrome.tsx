@@ -29,8 +29,6 @@ type Props = {
   /** The Page button's layer. */
   pageOpen: boolean;
   onPage: () => void;
-  /** Esc with nothing left to close or let go: leave edit mode (saved first). */
-  onExit: () => void;
   /** The block whose add line has its picker open, if any; onPicker opens one there, or with null closes it. */
   picker: string | null;
   onPicker: (id: string | null) => void;
@@ -117,7 +115,7 @@ function Pointer({ canvas }: { canvas: Document | undefined }) {
   return <PointerDot point={point} />;
 }
 
-export function Chrome({ canvas, status, publishing, failed, canPublish, onPublish, onRetry, pageOpen, onPage, onExit, picker, onPicker, settings, onSettings, slug, layer }: Props) {
+export function Chrome({ canvas, status, publishing, failed, canPublish, onPublish, onRetry, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, layer }: Props) {
   const { appState, dispatch, history, selectedItem, getSelectorForId } = usePuck();
   const caret = useCaretField(canvas);
   // Focus in the bar (Tab from a field, or the link layer) keeps the field it came from: the marks stay reachable.
@@ -373,37 +371,6 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
     onPicker,
   };
 
-  // Esc peels one thing a press: a layer, the image editor, the caret, the selection, the page tools. A press that finds
-  // nothing left leaves edit mode. "Nothing left" is read as the press starts (capture), before any handler closes
-  // something, and again as it ends: a press that closed something, or that a handler kept, never also leaves.
-  const idle = mode === null && !menuOpen && !pickerOpen && !shown && !editing && !toolsOpen && !link;
-  const exitNow = useRef({ idle, onExit });
-  useEffect(() => void (exitNow.current = { idle, onExit }));
-  useEffect(() => {
-    const docs = canvas && canvas !== document ? [document, canvas] : [document];
-    let clear = false;
-    const typing = (doc: Document) => !!doc.activeElement?.closest?.(`${OPEN}, select, dialog, [role=dialog], [role=menu]`);
-    const start = (event: KeyboardEvent) => {
-      if (event.key === "Escape") clear = exitNow.current.idle && !docs.some(typing);
-    };
-    const end = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || !clear) return;
-      clear = false;
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-      if (exitNow.current.idle) exitNow.current.onExit();
-    };
-    for (const doc of docs) {
-      doc.addEventListener("keydown", start, true);
-      doc.addEventListener("keydown", end);
-    }
-    return () => {
-      for (const doc of docs) {
-        doc.removeEventListener("keydown", start, true);
-        doc.removeEventListener("keydown", end);
-      }
-    };
-  }, [canvas]);
-
   // The edit root: Esc from a canvas stop the bar can't hear (another block's frame, a link in a block) closes the open
   // layer. The bar, the layers and the selected frame use their own Esc and stop it before it gets here. The kit's
   // onEscape marks the close as an Esc close, so focus goes back to what opened the layer; the close is in the handler.
@@ -457,6 +424,8 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
           ) : null}
         </PointerMenu>
         <StatusChip
+          // The page is in Puck's iframe: a press there folds the page tools too.
+          canvas={canvas}
           status={status}
           publishing={publishing}
           failed={failed}

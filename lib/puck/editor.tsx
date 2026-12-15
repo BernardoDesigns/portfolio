@@ -202,7 +202,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
     autosave.start();
   }
 
-  /** Cmd/Ctrl+Shift+E, Esc in page mode, and the menu's Exit and All case studies land here. */
+  /** Cmd/Ctrl+Shift+E and the menu's Exit and All case studies land here. */
   const leave = useRef((to?: string) => void to);
 
   useEffect(() => {
@@ -321,7 +321,6 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
             onRetry={() => (choosing ? document.getElementById(KEEP_MINE)?.focus() : void autosave.save())}
             pageOpen={menu}
             // While a publish, copy or delete runs, the menu stays shut: its answer is on its way.
-            onExit={() => leave.current()}
             onPage={() => {
               // Shut it always may; only opening waits for the answer on its way.
               if (busy.current) return setMenu(false);

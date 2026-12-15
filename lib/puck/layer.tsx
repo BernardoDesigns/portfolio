@@ -4,6 +4,7 @@ import type { PublishResult } from "../edit/actions";
 import { NO_ANSWER, type Status } from "../edit/autosave";
 import type { BuildLine } from "../edit/build-poll";
 import { onEscape } from "../../components/editor/keys";
+import { isMac } from "../shortcut/edit-shortcut";
 
 export type Discard = "idle" | "confirm" | "deleting" | "conflict" | "error";
 /** What a Page menu item left in the slot: a plain line, work under way, a delete's question, or words on a failure. */
@@ -213,5 +214,5 @@ function Menu({ title, drafted, on }: Pick<LayerProps, "title" | "drafted" | "on
     document.addEventListener("focusout", left);
     return () => document.removeEventListener("focusout", left);
   }, [close]);
-  return <PageMenu title={title} onAction={on.item} onDelete={() => on.deleteStudy()} onDiscard={on.discard} canDiscard={drafted} onClose={on.closeMenu} />;
+  return <PageMenu title={title} onAction={on.item} onDelete={() => on.deleteStudy()} onDiscard={on.discard} canDiscard={drafted} onClose={on.closeMenu} exitHint={isMac() ? "⌘⇧E" : "Ctrl+Shift+E"} />;
 }
