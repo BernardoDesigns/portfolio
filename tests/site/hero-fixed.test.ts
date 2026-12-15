@@ -68,6 +68,11 @@ describe("hero fixed: the remove control, the year and the canvas styles", () =>
     expect(css).toContain('[data-edit-canvas] .case-header dd [contenteditable]:empty::before { content: "0"; }');
     expect(css).toContain('[data-edit-canvas] .case-header dt [contenteditable]:empty::before { content: "Label"; }');
   });
+
+  it("gives an empty section title a faint stand-in over its whole line, so there is something to click and type into", () => {
+    expect(css).toContain("[data-edit-canvas] .section-heading h2 [contenteditable]:empty { display: block; }");
+    expect(css).toContain('[data-edit-canvas] .section-heading h2 [contenteditable]:empty::before { content: "Heading"; opacity: 0.4; }');
+  });
 });
 
 describe("hero fixed: the cover's image tools", () => {

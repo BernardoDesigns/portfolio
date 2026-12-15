@@ -3711,6 +3711,17 @@ body:has(.case-study) {
   min-width: 2ch;
 }
 
+/* An empty section title shows the same faint stand-in, and takes its whole line: Puck lets a field be typed in only once the
+   pointer is over it, and an empty one is 0px wide. */
+[data-edit-canvas] .section-heading h2 [contenteditable]:empty {
+  display: block;
+}
+
+[data-edit-canvas] .section-heading h2 [contenteditable]:empty::before {
+  content: "Heading";
+  opacity: 0.4;
+}
+
 /* The cover runs to both window edges, so an outline outside it would be clipped: hovered or selected, it is drawn 1px
    inside its edge. */
 [data-edit-canvas] .case-header > img:is([data-edit-hover], [data-edit-selected]) {
