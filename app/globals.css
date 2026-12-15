@@ -306,7 +306,7 @@ html {
 }
 
 /* Theme switch: a 44 by 44px hit area around the 34 by 19px pill. The moon's end
-   and fill read --moon-shift from the theme blocks above, so the right end is
+   reads --moon-shift from the theme blocks above, so the right end is
    there at first paint, with a saved choice and with none. */
 .theme-switch {
   display: grid;
@@ -322,28 +322,17 @@ html {
   stroke: var(--fg);
 }
 
-.moon-light,
-.moon-dark {
-  transition:
-    transform var(--duration-pour) var(--ease-pour),
-    opacity var(--duration-pour) var(--ease-pour);
-}
-
-.moon-light {
+/* 15px, not 16: the moon is a 13px disc with a bite out of it, and 15px carries the disc from the center of the
+   pill's left round end to the center of its right one, so the gap to the outline is 2px all the way around. */
+.moon {
   transform: translateX(calc(var(--moon-shift) * 15px));
-  opacity: calc(1 - var(--moon-shift));
-}
-
-.moon-dark {
-  transform: translateX(calc((var(--moon-shift) - 1) * 15px));
-  opacity: var(--moon-shift);
+  transition: transform var(--duration-pour) var(--ease-pour);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .index-row,
   .index-row::before,
-  .moon-light,
-  .moon-dark {
+  .moon {
     transition: none;
   }
 }
