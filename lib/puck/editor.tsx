@@ -321,8 +321,10 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
             onRetry={() => (choosing ? document.getElementById(KEEP_MINE)?.focus() : void autosave.save())}
             pageOpen={menu}
             // While a publish, copy or delete runs, the menu stays shut: its answer is on its way.
+            onExit={() => leave.current()}
             onPage={() => {
-              if (busy.current) return;
+              // Shut it always may; only opening waits for the answer on its way.
+              if (busy.current) return setMenu(false);
               setNote((shown) => (shown === "duplicating" || shown === "deleting" ? shown : null));
               setSettings(null);
               // One layer at a time, one frame apart: the kit's picker gives focus back as it goes, which would blur the menu
