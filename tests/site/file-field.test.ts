@@ -112,8 +112,8 @@ describe("FileField", () => {
     const css = read("app/globals.css");
     const rule = (selector: string) => css.match(new RegExp(`${selector.replace(/[.[\]]/g, "\\$&")}\\s*{([^}]*)}`))?.[1] ?? "";
     expect(rule(".editor-file-name")).toMatch(/overflow: hidden;[^}]*text-overflow: ellipsis;[^}]*white-space: nowrap;/);
-    expect(rule(".editor-file-row")).toMatch(/min-height: 44px;[^}]*border: var\(--rule-divider\) solid var\(--ground\);[^}]*border-radius: var\(--editor-radius\);/);
-    expect(rule(".editor-file-row:hover .editor-file-action")).toMatch(/background: var\(--ground\);[^}]*color: var\(--fg\);/);
+    expect(rule(".editor-file-row")).toMatch(/min-height: 44px;\s*border-bottom: var\(--rule-divider\) solid currentColor;/);
+    expect(rule(".editor-file-row:hover .editor-file-action")).toMatch(/text-decoration: underline var\(--rule-outline\);/);
     const block = css.slice(css.indexOf(".editor-file {"), css.indexOf("/* ==== Editor kit: index rows"));
     expect(block).not.toMatch(/transition|#[0-9a-f]{3,}|rgb|red|green/i);
   });

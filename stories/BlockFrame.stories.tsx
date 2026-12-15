@@ -12,7 +12,7 @@ import { renderRichText, type RichTextDoc } from "@/lib/puck/rich-text";
 import { archivoItalic } from "../app/fonts/italic";
 import { sampleDivider, sampleHeader, sampleImage, stress } from "./fixtures";
 import { caseStudyFrame } from "./frame";
-import { expectFocusRing } from "./focus-ring";
+import { tokenColor } from "./focus-ring";
 import { loadAllImages } from "./measure";
 
 // A frame that is not fixed: the one that reports its resizes, moves and drags.
@@ -83,6 +83,12 @@ const edges = (root: HTMLElement) => {
 const expectOnSeams = (root: HTMLElement) => {
   for (const seam of edges(root)) expect(Math.abs(seam - Math.round(seam)) * grid(root).column).toBeLessThanOrEqual(1);
 };
+// The handle and the points draw their mark in a pseudo-element, which trades its two colors with focus.
+const expectMarkTraded = async (el: HTMLElement, mark: "::before" | "::after") => {
+  await expect(el).toHaveFocus();
+  await expect(getComputedStyle(el).outlineStyle).toBe("none");
+  await expect(getComputedStyle(el, mark).backgroundColor).toBe(tokenColor("--ground"));
+};
 // The wrapper holds two status lines: the block's name and "selected", then the columns.
 const announced = (root: HTMLElement) => root.querySelectorAll(".editor-block > [role=status]")[1].textContent;
 
@@ -103,7 +109,9 @@ export const KeyboardSelect: Story = {
     await loadAllImages(canvasElement);
     await userEvent.tab();
     const stop = canvas.getByRole("button", { name: "Block" });
-    await expectFocusRing(stop, stop, "--fg");
+    // The line a block wears under the pointer.
+    const line = getComputedStyle(stop);
+    await expect([line.outlineStyle, line.outlineWidth, line.outlineOffset]).toEqual(["dashed", "1px", "-1px"]);
     await userEvent.keyboard("{Enter}");
     await expect(args.onSelect).toHaveBeenCalledTimes(1);
     await expect(canvasElement.querySelector(".editor-frame")).not.toBeNull();
@@ -199,14 +207,17 @@ export const Focus: Story = {
   args: { selected: true },
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
-    await expectFocusRing(canvas.getByRole("button", { name: "Block" }));
+    // Selected, the block has its frame and no second line.
+    const stop = canvas.getByRole("button", { name: "Block" });
+    await expect(stop).toHaveFocus();
+    await expect(getComputedStyle(stop).outlineStyle).toBe("none");
     if (!WIDE()) return;
     await userEvent.tab();
-    await expectFocusRing(canvas.getByRole("button", { name: "Move block" }));
+    await expectMarkTraded(canvas.getByRole("button", { name: "Move block" }), "::before");
     await userEvent.tab();
     const point = canvas.getAllByRole("button", { name: "Resize left edge" })[0];
-    await expectFocusRing(point);
-    // The block is at the top of the page: the focused top point and its ring (2px, 2px off) stay on the canvas.
+    await expectMarkTraded(point, "::after");
+    // The block is at the top of the page: the focused top point stays on the canvas.
     await expect(point.getBoundingClientRect().top).toBeGreaterThanOrEqual(4);
   },
 };
@@ -434,7 +445,7 @@ export const BottomPointFocus: Story = {
     await userEvent.tab({ shift: true });
     await userEvent.tab({ shift: true });
     const bottomLeft = leftPoint(canvasElement, "bl");
-    await expectFocusRing(bottomLeft);
+    await expectMarkTraded(bottomLeft, "::after");
     await userEvent.keyboard("{ArrowRight}");
     await waitFor(() => expect(args.onResize).toHaveBeenLastCalledWith({ start: 3, span: 7 }));
     await expect(bottomLeft).toHaveFocus();

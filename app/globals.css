@@ -1876,14 +1876,52 @@ body:has(.case-study) {
   gap: 0.5rem;
 }
 
-.editor-dialog input {
+/* ==== Editor fields and focus ====
+   Bernardo, Dec 15, 2026: a field is a line, not a box, and nothing in the editor draws a ring around itself. A field with
+   focus thickens its line. A control with focus looks as it does under the pointer, and an inner pill thickens its own
+   outline. All of it is :focus-visible, so a mouse click on a control shows nothing. */
+.editor-dialog input,
+.editor-picker input,
+.editor-popover input:not([type="checkbox"]),
+.editor-popover select,
+.editor-input {
+  width: 100%;
   min-height: 44px;
-  padding: 0 0.75rem;
-  border: var(--rule-divider) solid var(--fg);
-  border-radius: var(--editor-radius);
-  background: var(--ground);
+  padding: 0;
+  border: 0 solid currentColor;
+  border-bottom-width: var(--rule-divider);
+  border-radius: 0;
+  background: transparent;
   color: inherit;
   font: inherit;
+}
+
+:is(.editor-dialog, .editor-picker, .editor-popover) input::placeholder,
+.editor-input::placeholder {
+  color: color-mix(in srgb, currentColor 50%, transparent);
+  opacity: 1;
+}
+
+/* The padding matches what the line grows by, so the words stay where they are. */
+:is(.editor-dialog, .editor-picker, .editor-popover) input:not([type="checkbox"]):focus,
+.editor-popover select:focus,
+.editor-input:focus {
+  padding-top: calc(var(--rule-outline) - var(--rule-divider));
+  border-bottom-width: var(--rule-outline);
+  outline: none;
+}
+
+.editor-surface:focus-visible,
+:is(.editor-surface, .editor-dialog, .editor-frame, .index-edit-list) :focus-visible {
+  outline: none;
+}
+
+/* The 2px lies over the pill's own 1px, inward, so it never meets the control beside it. Out on the page it is --fg; on an
+   Ink surface it is --ground (below). */
+.editor-fill:focus-visible,
+.index-edit-list .index-new-cancel:focus-visible {
+  outline: var(--rule-outline) solid var(--fg);
+  outline-offset: calc(var(--rule-outline) * -1);
 }
 
 .editor-btn {
@@ -1918,11 +1956,6 @@ body:has(.case-study) {
   background: transparent;
   color: color-mix(in srgb, var(--fg) 40%, transparent);
   opacity: 1;
-}
-
-.editor-dialog .editor-btn:active:not([aria-disabled="true"]) {
-  outline: var(--rule-outline) solid currentColor;
-  outline-offset: -4px;
 }
 
 /* The shortcut: two drawn key marks and the E on one line; the text version is for a screen reader only. */
@@ -2133,10 +2166,18 @@ body:has(.case-study) {
   inset: calc(-1 * (var(--inset) + var(--rule-divider)));
 }
 
-/* Under the pointer a layer's rows and its secondary actions trade the two colors. A primary keeps its pink. */
-.editor-surface:not(.editor-bar, .editor-chip) .editor-btn:hover:not([aria-disabled="true"], .editor-fill) {
+/* Under the pointer a layer's rows and its secondary actions trade the two colors, and a row does with keyboard focus too.
+   A primary keeps its pink. */
+.editor-surface:not(.editor-bar, .editor-chip) .editor-btn:hover:not([aria-disabled="true"], .editor-fill),
+.editor-menu [role="menuitem"]:focus-visible:not([aria-disabled="true"]) {
   background: var(--ground);
   color: var(--fg);
+}
+
+/* The arrows reach a disabled row too. It has no hover look, so its faded words are underlined. */
+.editor-menu [role="menuitem"][aria-disabled="true"]:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* On the pills nothing is filled to mark a control. Selected is weight: a pressed label at 700, the heaviest weight the mono
@@ -2180,6 +2221,15 @@ body:has(.case-study) {
   pointer-events: none;
 }
 
+/* Keyboard focus draws the same underscore, on a disabled control in its faded color. An inner pill has its outline instead. */
+:is(.editor-bar, .editor-chip) .editor-btn:focus-visible:not([aria-disabled="true"], .editor-fill) {
+  color: var(--ground);
+}
+
+:is(.editor-bar, .editor-chip) .editor-btn:focus-visible:not(.editor-fill, .editor-line) .editor-label::after {
+  transform: scaleX(1);
+}
+
 @media (hover: hover) {
   :is(.editor-bar, .editor-chip) .editor-btn:hover:not([aria-disabled="true"], .editor-fill) {
     color: var(--ground);
@@ -2220,23 +2270,20 @@ body:has(.case-study) {
   border-color: var(--ground);
 }
 
-/* Held down, by the pointer or by Space, a control keeps its traded look and draws a 2px ring inside it in its type's
-   color, so the press reads before the release. */
+/* Held down, by the pointer or by Space, a control trades the two colors, so the press reads before the release. */
 .editor-surface .editor-btn:active:not([aria-disabled="true"]),
 .editor-surface li:active {
   background: var(--ground);
   color: var(--fg);
-  outline: var(--rule-outline) solid currentColor;
-  outline-offset: -4px;
 }
 
-/* Held, Publish stays pink and draws the 2px ring inside it in its Ink label color. */
+/* Held, Publish stays pink. */
 .editor-surface .editor-fill:active:not([aria-disabled="true"]) {
   background: var(--color-signal);
   color: var(--color-ink);
 }
 
-/* A disabled control fades its label and glyph, not its box, so the focus ring on it stays full strength. */
+/* A disabled control fades its label and glyph, not its box, so an outline on it stays full strength. */
 .editor-surface .editor-btn[aria-disabled="true"] {
   opacity: 1;
   color: color-mix(in srgb, var(--ground) 40%, transparent);
@@ -2255,24 +2302,11 @@ body:has(.case-study) {
   opacity: 1;
 }
 
-/* The global ring is --fg, the bar's own fill, so on the bar it is --ground and drawn inside the control.
-   Where a control's fill is Poured grey (hovered) the ring is --fg, and on Publish's pink it is Ink in both themes. */
-.editor-surface :focus-visible {
-  outline-color: var(--ground);
+/* An inner pill with keyboard focus draws its own outline at 2px. */
+.editor-surface .editor-btn:is(.editor-fill, .editor-line):focus-visible,
+.editor-layer .editor-btn:not([role="menuitem"]):focus-visible {
+  outline: var(--rule-outline) solid var(--ground);
   outline-offset: calc(var(--rule-outline) * -1);
-}
-
-/* On a pill the ring sits 4px inside its control, as the held ring does, and follows its curve. */
-:is(.editor-bar, .editor-chip, .editor-layer, .editor-dialog) .editor-btn:not([role="menuitem"]):focus-visible {
-  outline-offset: -4px;
-}
-
-.editor-surface:not(.editor-bar, .editor-chip) .editor-btn:hover:not([aria-disabled="true"], .editor-fill):focus-visible {
-  outline-color: var(--fg);
-}
-
-:is(.editor-surface, .editor-dialog) .editor-fill:not([aria-disabled="true"]):focus-visible {
-  outline-color: var(--color-ink);
 }
 
 /* The slot beside the pill: a layer the parent passes in (the page menu, the popover) hangs from it, right edges aligned. */
@@ -2287,6 +2321,11 @@ body:has(.case-study) {
 /* A layer of words or a lone field (a message, the link form) keeps them off its edges. */
 .editor-layer:not(.editor-menu, .editor-picker, .editor-popover) {
   padding: 0.75rem;
+}
+
+/* The link form's actions stand clear of the field's line. */
+.editor-layer > label > .editor-input {
+  margin-bottom: 0.5rem;
 }
 
 /* The page menu fills that slot: items in a column, a 1px divider before Delete. */
@@ -2966,6 +3005,17 @@ body:has(.case-study) {
   outline: var(--rule-divider) solid var(--ground);
 }
 
+/* With keyboard focus the handle and the points trade their two colors. */
+.editor-handle:focus-visible {
+  color: var(--fg);
+}
+
+.editor-handle:focus-visible::before,
+.editor-point:focus-visible::after {
+  background: var(--ground);
+  outline-color: var(--fg);
+}
+
 .editor-handle svg {
   position: relative;
   width: 20px;
@@ -3058,8 +3108,8 @@ body:has(.case-study) {
   left: 16px;
 }
 
-/* The block's own Tab stop, drawn over the block's box and taking no clicks. Its focus ring lies inside the block: a 1px Poured
-   grey line at the edge and a 2px Ink ring inside it, so it reads on the page ground and on the Ink header wall. */
+/* The block's own Tab stop, drawn over the block's box and taking no clicks. With keyboard focus it wears the dashed line a
+   block wears under the pointer, 1px inside its edge. A selected block has its frame, so it needs no second line. */
 .editor-pick {
   position: absolute;
   box-sizing: border-box;
@@ -3080,9 +3130,12 @@ body:has(.case-study) {
 }
 
 .editor-pick:focus-visible {
-  border-color: var(--ground);
-  outline: var(--rule-outline) solid var(--fg);
-  outline-offset: calc((var(--rule-divider) + var(--rule-outline)) * -1);
+  outline: var(--rule-divider) dashed var(--fg);
+  outline-offset: calc(var(--rule-divider) * -1);
+}
+
+.editor-block:has(> .editor-frame) > .editor-pick:focus-visible {
+  outline: none;
 }
 
 /* The add line lies over the gap under a block and takes no room in the layout. Its line and "+" show on pointer hover of the
@@ -3140,17 +3193,14 @@ body:has(.case-study) {
   height: 20px;
 }
 
-/* Under the pointer the "+" trades its two colors, as a bar control does, with a 1px Ink edge so it still reads on the page
-   ground, and held it draws the bar's ring inside. */
-.editor-add-btn:is(:hover, :active) {
+/* Under the pointer or with keyboard focus the "+" trades its two colors, with a 1px Ink edge so it still reads on the page
+   ground. Its own 1px outline stays as it is. */
+.editor-add-btn:is(:hover, :active, :focus-visible) {
   border-color: var(--fg);
   background: var(--ground);
   color: var(--fg);
-}
-
-.editor-add-btn:active {
-  outline: var(--rule-outline) solid currentColor;
-  outline-offset: -4px;
+  outline: var(--rule-divider) solid var(--ground);
+  outline-offset: 0;
 }
 
 /* The picker hangs under the "+", centered on it. */
@@ -3204,27 +3254,9 @@ body:has(.case-study) {
   padding-block: 0.75rem;
 }
 
-/* .editor-input is the same field for a text input that sits outside a popover or picker (the link layer's). */
-.editor-picker input,
-.editor-popover input:not([type="checkbox"]),
-.editor-input {
-  width: 100%;
-  min-height: 44px;
-  padding: 0 0.75rem;
-  border: var(--rule-divider) solid var(--ground);
-  border-radius: var(--editor-radius);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-}
-
-.editor-picker input::placeholder {
-  color: inherit;
-  opacity: 1;
-}
-
+/* The picker's field runs edge to edge, so its words keep the rows' padding. */
 .editor-picker input {
-  border-width: 0 0 var(--rule-divider);
+  padding-inline: 0.75rem;
 }
 
 /* The popover hangs under the pointer menu, in its slot, with its title above its fields. */
@@ -3278,9 +3310,9 @@ body:has(.case-study) {
   transform: rotate(45deg);
 }
 
-/* Checked, the box is Poured grey, so its ring is Ink. */
-.editor-popover input[type="checkbox"]:checked:focus-visible {
-  outline-color: var(--fg);
+/* With keyboard focus the box draws its outline at 2px. */
+.editor-popover input[type="checkbox"]:focus-visible {
+  outline: var(--rule-divider) solid var(--ground);
 }
 
 /* Fields built in pieces rather than inside one label (an upload: its label, file control, status line, alt text and
@@ -3306,7 +3338,7 @@ body:has(.case-study) {
   margin-inline: 0;
 }
 
-/* The file field (FileField): one boxed row, the action in its left cell and the file's name in its right. The row is drawn
+/* The file field (FileField): one line like any field, the action at its left and the file's name after it. The row is drawn
    by spans; the real input lies over it, unseen, so a press anywhere opens the file dialog and the keyboard reaches it. */
 .editor-file {
   position: relative;
@@ -3318,31 +3350,25 @@ body:has(.case-study) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
+  gap: 0.75rem;
   min-height: 44px;
-  overflow: hidden;
-  border: var(--rule-divider) solid var(--ground);
-  border-radius: var(--editor-radius);
+  border-bottom: var(--rule-divider) solid currentColor;
 }
 
 .editor-file-action {
-  display: flex;
-  align-items: center;
-  align-self: stretch;
-  padding: 0 0.75rem;
-  border-right: var(--rule-divider) solid var(--ground);
+  font-weight: 700;
   white-space: nowrap;
 }
 
 .editor-file-name {
-  padding: 0 0.75rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .editor-file-row:hover .editor-file-action {
-  background: var(--ground);
-  color: var(--fg);
+  text-decoration: underline var(--rule-outline);
+  text-underline-offset: 3px;
 }
 
 .editor-file .editor-file-row input[type="file"] {
@@ -3357,15 +3383,10 @@ body:has(.case-study) {
   cursor: pointer;
 }
 
-/* The ring is on the row, which the input covers: the global ring, and --ground inside a surface, as the popover's fields have it. */
+/* The row's line is the field's line: it thickens as the input over it takes focus. */
 .editor-file-row:has(input:focus-visible) {
-  outline: var(--rule-outline) solid var(--fg);
-  outline-offset: var(--rule-outline);
-}
-
-.editor-surface .editor-file-row:has(input:focus-visible) {
-  outline-color: var(--ground);
-  outline-offset: calc(var(--rule-outline) * -1);
+  padding-top: calc(var(--rule-outline) - var(--rule-divider));
+  border-bottom-width: var(--rule-outline);
 }
 
 /* The status line stays mounted so a screen reader hears it arrive. Empty, it leaves the grid flow (an absolute item makes no
@@ -3456,7 +3477,7 @@ body:has(.case-study) {
   cursor: pointer;
 }
 
-.index-edit-btn:hover {
+.index-edit-btn:is(:hover, :focus-visible) {
   background: var(--fg);
   color: var(--ground);
 }
@@ -3509,14 +3530,9 @@ body:has(.case-study) {
   cursor: pointer;
 }
 
-.index-new-btn:hover {
+.index-new-btn:is(:hover, :focus-visible:not(.index-new-cancel)) {
   background: var(--fg);
   color: var(--ground);
-}
-
-/* The field's outline is the editor's, which is Poured grey for the Ink layers: on the page it is Ink. */
-.index-new .editor-input {
-  border-color: var(--fg);
 }
 
 /* The field's label sits above it, in the row's mono. */
@@ -3670,9 +3686,10 @@ body:has(.case-study) {
   opacity: 1;
 }
 
-.case-header > dl > div > .editor-metric-remove > button:hover {
+.case-header > dl > div > .editor-metric-remove > button:is(:hover, :focus-visible) {
   background: var(--fg);
   color: var(--ground);
+  outline: none;
 }
 
 /* An empty number or label typed in place shows a faint stand-in, so it can be seen and clicked, with room for the caret. */
