@@ -44,9 +44,10 @@ const byName = (out: string, name: string) => buttons(out).find((b) => b.name ==
 const MARKS = ["h2", "h3", "bold", "italic", "link", "list", "quote", "clear"] as const;
 
 describe("kit rules", () => {
-  it("imports nothing from @puckeditor, lib or app in any file of components/editor", () => {
+  it("imports nothing from @puckeditor, lib or app in any file of components/editor, but the image recipe's shape", () => {
     expect(kitFiles.length).toBeGreaterThan(0);
-    const bad = kitFiles.filter((f) => /from\s+["'](@puckeditor\/|(@\/|(\.\.\/)+)?(lib|app)\/)/.test(read(f)));
+    // lib/media/recipe is the one shape the image editor and the server share, so the preview draws what gets baked.
+    const bad = kitFiles.filter((f) => /from\s+["'](@puckeditor\/|(@\/|(\.\.\/)+)?(lib|app)\/(?!media\/recipe["']))/.test(read(f)));
     expect(bad).toEqual([]);
   });
 
