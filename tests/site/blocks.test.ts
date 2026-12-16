@@ -264,6 +264,19 @@ describe("video, before and after and the /work separator", () => {
     expect(section.match(/\.btn::after/g)).toHaveLength(1);
   });
 
+  it("shows a loop's toggle in full on the poster, and as one 44px block with its name kept once the loop has started", () => {
+    const loop = { videoId: "1", mode: "loop", poster, reduced: false } as const;
+    const onPoster = render(createElement(LoopFigure, { ...loop, started: false, state: { playing: false, pausedByPerson: false } }));
+    expect(onPoster).toMatch(/<button type="button" class="btn"><svg[^]*<\/svg>Play video<\/button>/);
+    for (const playing of [true, false]) {
+      const started = render(createElement(LoopFigure, { ...loop, started: true, state: { playing, pausedByPerson: !playing } }));
+      expect(started).toMatch(new RegExp(`<button type="button" class="btn" data-compact=""><svg[^]*</svg>${playing ? "Pause" : "Play"} video</button>`));
+    }
+    expect(rule(".video-box .btn[data-compact]")).toMatch(/width: 44px; padding: 0; gap: 0; font-size: 0;/);
+    // The full player's Play button is never compact.
+    expect(render(createElement(Video, { videoId: "1", mode: "player", poster }))).not.toContain("data-compact");
+  });
+
   it("insets the button from the box's left and bottom edges by 12px to 24px, on a ground fill", () => {
     expect(rule(".video-box")).toMatch(/--video-inset: clamp\(12px, 1\.5vw, 24px\);/);
     expect(rule(".video-box .btn")).toMatch(/margin: 0 0 var\(--video-inset\) var\(--video-inset\); background: var\(--ground\);/);

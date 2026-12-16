@@ -97,7 +97,9 @@ export function LoopFigure(
       {started && !reduced ? <Frame {...props} frameRef={frameRef} /> : null}
       {reduced ? null : (
         // The label says what a press does. No aria-pressed on top: a changing name and a pressed state contradict.
-        <Button icon={state.playing ? <PauseGlyph /> : <PlayGlyph />} onClick={onToggle}>
+        // On the poster it shows in full. Once the loop has started the button is one square block, playing or paused,
+        // so it stays off the video and never changes size under the pointer. The label stays as its name.
+        <Button icon={state.playing ? <PauseGlyph /> : <PlayGlyph />} onClick={onToggle} data-compact={started ? "" : undefined}>
           {state.playing ? "Pause video" : "Play video"}
         </Button>
       )}
