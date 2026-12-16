@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "slug": "casetext-ai-research",
-  "updatedAt": "2026-12-15T16:51:08.561Z",
+  "updatedAt": "2026-12-16T15:59:05.326Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
@@ -105,7 +105,7 @@
         },
         "placement": {
           "start": 3,
-          "span": 7
+          "span": 8
         }
       }
     },
@@ -280,6 +280,10 @@
               ]
             }
           ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 7
         }
       }
     },
@@ -386,6 +390,10 @@
               ]
             }
           ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 7
         }
       }
     },
@@ -482,7 +490,11 @@
       "props": {
         "id": "sh-5",
         "eyebrow": "Understanding",
-        "title": "Find the needle in the haystack"
+        "title": "Find the needle in the haystack",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
       }
     },
     {
@@ -528,6 +540,10 @@
               ]
             }
           ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 7
         }
       }
     },
@@ -536,7 +552,11 @@
       "props": {
         "id": "sh-6",
         "eyebrow": "Understanding",
-        "title": "Document outline on hover"
+        "title": "Document outline on hover",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
       }
     },
     {
@@ -573,6 +593,10 @@
               ]
             }
           ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 7
         }
       }
     },
@@ -581,7 +605,11 @@
       "props": {
         "id": "sh-7",
         "eyebrow": "Designing for trust",
-        "title": "Key passages"
+        "title": "Key passages",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
       }
     },
     {
@@ -647,6 +675,10 @@
               ]
             }
           ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 7
         }
       }
     },
@@ -655,7 +687,11 @@
       "props": {
         "id": "sh-8",
         "eyebrow": "Earning trust",
-        "title": "Deep links to secondary sources"
+        "title": "Deep links to secondary sources",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
       }
     },
     {
@@ -668,7 +704,11 @@
           "width": 2560,
           "height": 1600
         },
-        "size": "wide"
+        "size": "wide",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
       }
     },
     {
@@ -697,6 +737,10 @@
               ]
             }
           ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 7
         }
       }
     },
@@ -705,7 +749,11 @@
       "props": {
         "id": "sh-9",
         "eyebrow": "The results",
-        "title": "Research was faster on Casetext"
+        "title": "Research was faster on Casetext",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
       }
     },
     {
@@ -725,6 +773,10 @@
               ]
             }
           ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 7
         }
       }
     },
@@ -733,7 +785,11 @@
       "props": {
         "id": "sh-10",
         "eyebrow": "Tracked metrics",
-        "title": "Strong growth led to the next funding round"
+        "title": "Strong growth led to the next funding round",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
       }
     },
     {
@@ -770,6 +826,10 @@
               ]
             }
           ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 7
         }
       }
     },
@@ -778,7 +838,11 @@
       "props": {
         "id": "sh-11",
         "eyebrow": "The outcome",
-        "title": "The technology behind CoCounsel"
+        "title": "The technology behind CoCounsel",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
       }
     },
     {
@@ -791,7 +855,11 @@
           "width": 1280,
           "height": 720
         },
-        "size": "inline"
+        "size": "inline",
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
       }
     },
     {
@@ -820,6 +888,10 @@
               ]
             }
           ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 7
         }
       }
     }
