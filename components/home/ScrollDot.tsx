@@ -11,12 +11,20 @@ export const DOT = { size: 48, small: 14, lag: 0.05 } as const;
 export const HOLD = { ms: 1500, drain: 250, slop: 10, to: "/edit" } as const;
 
 /**
+ * The tap's ride down the page (Dec 16, 2026): the whole page at a casual pace, `pace` screens a second, easing in over
+ * `ease` ms. Any touch, wheel or key hands the page back.
+ */
+export const GLIDE = { pace: 0.4, ease: 600 } as const;
+
+const GLIDE_ENDS = ["touchstart", "pointerdown", "wheel", "keydown"] as const;
+
+/**
  * The scroll dot. It sits parked under the rule on load. With a fine pointer it takes over the cursor and trails it,
  * with a ring for the story's progress, then shrinks to a small dot once the story is done, and reads "Open" over an
  * index row, and steps aside for the regular pointer over the header's social links and theme switch. On touch, or with reduced motion, it stays parked and fades on the first scroll. Decoration only:
  * the page reads the same without it.
  *
- * On touch the parked dot also takes a finger: a tap scrolls into the story, and a hold of HOLD.ms opens sign-in, the
+ * On touch the parked dot also takes a finger: a tap rides the whole page down at GLIDE.pace, and a hold of HOLD.ms opens sign-in, the
  * phone's stand-in for the edit shortcut. Nothing shows it is there until the ring starts to fill.
  */
 export function ScrollDot() {
@@ -61,6 +69,36 @@ export function ScrollDot() {
         paint();
       }
     };
+    // The glide: one frame loop that walks the page to its end. It keeps its own position, since a phone rounds
+    // scrollY and a slow pace would stall on the rounding.
+    let glideFrame = 0,
+      glideLast = 0,
+      glideFrom = 0,
+      glideAt = 0;
+    const stopGlide = () => {
+      cancelAnimationFrame(glideFrame);
+      glideFrame = 0;
+      for (const type of GLIDE_ENDS) removeEventListener(type, stopGlide);
+    };
+    const glideStep = (now: number) => {
+      const dt = Math.min(50, now - glideLast);
+      glideLast = now;
+      // The page grows as the story arms and the index wipes in, so its end is asked for on every frame.
+      const end = root.scrollHeight - innerHeight;
+      const speed = GLIDE.pace * innerHeight * Math.min(1, (now - glideFrom) / GLIDE.ease);
+      glideAt = Math.min(end, glideAt + (speed * dt) / 1000);
+      scrollTo({ top: glideAt, behavior: "instant" });
+      if (glideAt >= end) stopGlide();
+      else glideFrame = requestAnimationFrame(glideStep);
+    };
+    const glide = () => {
+      stopGlide();
+      glideAt = scrollY;
+      glideFrom = glideLast = performance.now();
+      for (const type of GLIDE_ENDS) addEventListener(type, stopGlide, { passive: true });
+      glideFrame = requestAnimationFrame(glideStep);
+    };
+
     const onDown = (event: PointerEvent) => {
       if (following || event.pointerType === "mouse" || scrollY > 60) return;
       pressed = { id: event.pointerId, x: event.clientX, y: event.clientY };
@@ -74,9 +112,10 @@ export function ScrollDot() {
       const quick = held < 0.2;
       pressed = null;
       delete el.dataset.hold;
-      // A short touch is the tap a visitor means: on into the story.
-      if (tap && quick)
-        scrollBy({ top: innerHeight * 0.9, behavior: reduced.matches ? "instant" : "smooth" });
+      // A short touch is the tap a visitor means: down the page. With reduced motion nothing rides: one screen, at once.
+      if (!tap || !quick) return;
+      if (reduced.matches) scrollBy({ top: innerHeight * 0.9, behavior: "instant" });
+      else glide();
     };
     const onUp = (event: PointerEvent) => release(event, true);
     const onCancel = (event: PointerEvent) => release(event, false);
@@ -157,6 +196,7 @@ export function ScrollDot() {
     return () => {
       cancelAnimationFrame(frame);
       cancelAnimationFrame(holdFrame);
+      stopGlide();
       hit.removeEventListener("pointerdown", onDown);
       hit.removeEventListener("pointerup", onUp);
       hit.removeEventListener("pointercancel", onCancel);

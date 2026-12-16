@@ -79,3 +79,28 @@ test("a hidden study: signed out it shows nothing behind the dialog, signed in �
   await shortcut(page);
   await expect(page).toHaveURL("/");
 });
+
+test("on a phone: a tap on the scroll dot rides to the end of the page, a hold opens sign-in, a tap on the key hint leaves", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.locator("html[data-edit-key=on]")).toBeAttached();
+  const box = (await page.locator(".home-dot-hit").boundingBox())!;
+  const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+
+  // The tap: past the story's second word, where it used to stop, all the way down.
+  await page.touchscreen.tap(at.x, at.y);
+  await expect.poll(() => page.evaluate(() => scrollY), { timeout: 5_000 }).toBeGreaterThan(844 * 1.2);
+  await expect.poll(() => page.evaluate(() => scrollY >= document.documentElement.scrollHeight - innerHeight - 1), { timeout: 40_000 }).toBe(true);
+
+  // The hold, from the top again.
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.dispatchEvent(".home-dot-hit", "pointerdown", { pointerId: 7, pointerType: "touch", clientX: at.x, clientY: at.y });
+  await expect(page).toHaveURL("/edit/sign-in?next=%2Fedit", { timeout: 10_000 });
+  await expect(dialog(page)).toBeVisible();
+  await expect(dialog(page).getByText("A tap on the keys above closes")).toBeVisible();
+  await expect(dialog(page).getByText("Esc closes")).toBeHidden();
+  await dialog(page).getByRole("button", { name: "Close, ⌘ ⇧ E" }).tap();
+  await expect(page).toHaveURL("/");
+  await context.close();
+});

@@ -11,7 +11,7 @@ type Props = {
   error?: string;
 };
 
-// The sign-in dialog is open while it is mounted. Esc and a press on the backdrop both call onClose,
+// The sign-in dialog is open while it is mounted. Esc, a press on the backdrop and a press on the key hint all call onClose,
 // and the typed password goes with the field, on purpose.
 export function SignInDialog({ onSubmit, onClose, waiting = false, error }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -59,13 +59,14 @@ export function SignInDialog({ onSubmit, onClose, waiting = false, error }: Prop
       <form onSubmit={submit}>
         <header>
           <h2 id={heading}>Edit mode</h2>
-          <span className="editor-keys">
+          {/* The shortcut that opened this also closes it, and so does a press on its hint: a phone has no Esc. */}
+          <button type="button" className="editor-keys" onClick={onClose}>
             <span aria-hidden="true">
               <CommandGlyph />
               <ShiftGlyph />E
             </span>
-            <span>⌘ ⇧ E</span>
-          </span>
+            <span>Close, ⌘ ⇧ E</span>
+          </button>
         </header>
         <label>
           Password
@@ -93,7 +94,10 @@ export function SignInDialog({ onSubmit, onClose, waiting = false, error }: Prop
         <p role="status" className="editor-status">
           {waiting ? "Checking…" : ""}
         </p>
-        <p>You stay on this case study. Esc closes this and nothing changes.</p>
+        <p className="editor-way-out">
+          You stay on this case study. <span>Esc closes</span>
+          <span>A tap on the keys above closes</span> this and nothing changes.
+        </p>
       </form>
     </dialog>
   );
