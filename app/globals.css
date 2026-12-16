@@ -3912,15 +3912,22 @@ body:has(.case-study) {
 
 /* The dot is the cursor over the canvas. It is not over an open field (a field with focus that takes text), over the
    the editor's menus and layers, the block frame's handle and points, the add line's "+", and the index's own controls
-   (the grip, the eye, the new row), which keep their own: the dot is for what a click would edit, not for a button. */
+   (the grip, the eye, the new row), which keep their own: the dot is for what a click would edit, not for a button.
+   Nor is it over the page's own links and buttons (the nav, the icons, the theme switch, an index row): a click there goes
+   somewhere, so the hand shows. A link inside a block or a field is edited by a click, so it keeps the dot. */
 @media (hover: hover) and (pointer: fine) {
   [data-edit-canvas],
   [data-edit-canvas] :not(
     .editor-surface, .editor-surface *, .editor-frame, .editor-frame *, .editor-add, .editor-add *, .index-edit-btn, .index-edit-btn *, .index-new, .index-new *, .edit-control, .edit-control *,
+    :is(a[href], button, [role="switch"]):not(.editor-block *, [contenteditable] *), :is(a[href], button, [role="switch"]):not(.editor-block *, [contenteditable] *) *,
     :is(input, textarea, [contenteditable]:not([contenteditable="false"])):focus,
     :is(input, textarea, [contenteditable]:not([contenteditable="false"])):focus *
   ) {
     cursor: none;
+  }
+
+  [data-edit-canvas]:has(:is(a[href], button, [role="switch"]):not(.editor-block *, [contenteditable] *):hover) .pointer-dot {
+    opacity: 0;
   }
 
   [data-edit-canvas] :is(.editor-surface, .editor-frame, .editor-add),

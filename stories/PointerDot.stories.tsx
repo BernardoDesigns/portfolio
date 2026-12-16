@@ -5,6 +5,8 @@ import { CaseStudyHeader } from "@/components/blocks/CaseStudyHeader";
 import { SectionHeading } from "@/components/blocks/SectionHeading";
 import { PointerDot, pointFromEvent, type Point } from "@/components/editor/PointerDot";
 import { renderRichText } from "@/lib/puck/rich-text";
+import { IndexRow } from "@/components/IndexRow";
+import { SiteNav } from "@/components/SiteNav";
 import { caseStudyFrame } from "./frame";
 import { sampleHeader, sampleSectionHeading } from "./fixtures";
 
@@ -166,5 +168,26 @@ export const NoHoverDevice: Story = {
     await frame();
     await expect(dot(canvasElement).hidden).toBe(true);
     await expect(dot(canvasElement).style.translate).toBe("");
+  },
+};
+
+// The page's own links and buttons take the normal cursor. A link inside a block or a field is edited by a click, so the dot stays.
+export const PageLinks: Story = {
+  render: () => (
+    <div data-edit-canvas="" style={{ display: "grid", gap: "var(--block-gap)", padding: "var(--col)" }}>
+      <SiteNav />
+      <IndexRow position={1} title="Casetext" year={2023} href="/edit/work/casetext" />
+      <div className="editor-block"><a href="#block">A link in a block</a></div>
+      <p contentEditable suppressContentEditableWarning><a href="#field">A link in a field</a></p>
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const cursor = (element: Element) => getComputedStyle(element).cursor;
+    const own = [...canvasElement.querySelectorAll(".site-nav a, .site-nav button, .index-row")];
+    await expect(own.length).toBeGreaterThan(4);
+    for (const element of own) await expect(cursor(element)).toBe("pointer");
+    for (const name of ["A link in a block", "A link in a field"]) await expect(cursor(canvas.getByText(name))).toBe("none");
+    await expect(cursor(canvasElement.querySelector(".site-nav")!)).toBe("none");
   },
 };
