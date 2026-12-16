@@ -184,14 +184,27 @@ describe("key helpers", () => {
 });
 
 describe("sign-in dialog", () => {
-  it("shows the title, the shortcut, a password field, the button and the closing line", () => {
+  it("shows the title, the shortcut, a password field with no label on screen, both buttons and the closing line", () => {
     const out = html();
     expect(out).toContain(">Edit mode</h2>");
     expect(out).toContain("⌘ ⇧ E");
-    expect(out).toMatch(/<label>Password<input[^>]*type="password"/);
-    expect(out).toContain(">Start editing</span></button>");
-    expect(out).toContain("You stay on this case study. Esc closes this and nothing changes.");
+    expect(out).toMatch(/<input[^>]*type="password"[^>]*aria-label="Password" placeholder="Password"/);
+    expect(out).not.toMatch(/<label|>\s*Password/);
+    expect(buttons(out).map((b) => b.name)).toEqual(["Start editing", "Cancel"]);
+    expect(out).toContain("<p>You stay on this case study. Cancel closes this and nothing changes.</p>");
     expect(out).toMatch(/aria-labelledby="([^"]+)"[\s\S]*<h2 id="\1"/);
+  });
+
+  it("names the place in the closing line", () => {
+    const out = html({ place: "this page" });
+    expect(out).toContain("<p>You stay on this page. Cancel closes this and nothing changes.</p>");
+    expect(out).not.toContain("case study");
+  });
+
+  it("has Cancel on every device, and drops the shortcut on a touch screen by stylesheet alone", () => {
+    expect(byName(html(), "Cancel")!.attrs).toBe('type="button" class="editor-btn editor-line"');
+    expect(kitCss).toMatch(/@media \(hover: none\) {\s*\.editor-dialog \.editor-keys {\s*display: none;\s*}\s*}/);
+    expect(read("components/editor/SignInDialog.tsx")).not.toMatch(/matchMedia/);
   });
 
   it("keeps the button live and the field editable until it is waiting", () => {
