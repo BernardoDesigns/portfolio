@@ -8,7 +8,7 @@ import type { HomeChange } from "../stores/types";
 import { isEditKey, isMac } from "../shortcut/edit-shortcut";
 import { buildStatus } from "./actions";
 import { pollBuild, type BuildLine } from "./build-poll";
-import { discardHomeDraft, publishHome, saveHomeDraft } from "./home";
+import { discardHomeDraft, publishHome, saveHomeDraft, type SitePage } from "./home";
 
 /** Saves an edit into the home draft. Answers with the draft as kept (cleaned), or null when the save failed. */
 type Edit = (patch: HomeChange) => Promise<HomeChange | null>;
@@ -33,7 +33,17 @@ type Ask = null | "discard" | "discarding";
  * the bottom right says where the page stands, and nothing reaches the site until Publish, which lands the whole draft
  * as one commit. Discard deletes the draft and loads the page again as the site has it.
  */
-export function HomeEditing({ initial, drafted: loaded, children }: { initial: HomeChange; drafted: boolean; children: ReactNode }) {
+type Props = {
+  initial: HomeChange;
+  drafted: boolean;
+  /** Whose draft this is. Each page keeps its own. */
+  page?: SitePage;
+  /** The public page this one edits: where Exit edit mode and the edit key go. */
+  back?: string;
+  children: ReactNode;
+};
+
+export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/", children }: Props) {
   // The draft as the page has it, and as the store last kept it.
   const change = useRef(initial);
   const kept = useRef(initial);
@@ -46,6 +56,8 @@ export function HomeEditing({ initial, drafted: loaded, children }: { initial: H
   const [trouble, setTrouble] = useState("");
   // A publish that didn't go through: the button says Retry publish until the next try.
   const [publishFailed, setPublishFailed] = useState(false);
+  // A save that didn't go through: the button says Not saved · Retry, and a press sends the edit again.
+  const [unsaved, setUnsaved] = useState<HomeChange | null>(null);
   const [ask, setAsk] = useState<Ask>(null);
   const [toolsOpen, setToolsOpen] = useState(false);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
@@ -61,14 +73,17 @@ export function HomeEditing({ initial, drafted: loaded, children }: { initial: H
     waiting.current += 1;
     setSaving(true);
     const run = queue.current.then(async () => {
-      const result = await saveHomeDraft(change.current).catch((thrown: unknown) => ({ ok: false as const, error: said(thrown) }));
+      const sent = change.current;
+      const result = await saveHomeDraft(sent, page).catch((thrown: unknown) => ({ ok: false as const, error: said(thrown) }));
       waiting.current -= 1;
       if (result.ok) {
         kept.current = result.change;
         setDrafted(true);
+        setUnsaved(null);
       } else {
         // A later save still waiting carries the same edit, and fails the same way: it does the going back.
         if (waiting.current === 0) change.current = kept.current;
+        setUnsaved(sent);
         setTrouble(`Couldn't save: ${result.error}`);
       }
       if (waiting.current === 0) setSaving(false);
@@ -76,12 +91,14 @@ export function HomeEditing({ initial, drafted: loaded, children }: { initial: H
     });
     queue.current = run;
     return run;
-  }, []);
+  }, [page]);
 
   const edit = useCallback<Edit>(
     (patch) => {
       const hidden = patch.hidden ? { ...change.current.hidden, ...patch.hidden } : change.current.hidden;
-      change.current = { ...change.current, ...patch, ...(hidden ? { hidden } : {}) };
+      const photography = patch.photography ? { ...change.current.photography, ...patch.photography } : change.current.photography;
+      change.current = { ...change.current, ...patch, ...(hidden ? { hidden } : {}), ...(photography ? { photography } : {}) };
+      setUnsaved(null);
       // An edit after a publish starts a new draft: the last build's news no longer describes the page.
       stopBuild.current();
       setBuild(null);
@@ -98,7 +115,7 @@ export function HomeEditing({ initial, drafted: loaded, children }: { initial: H
     setTrouble("");
     stopBuild.current();
     await queue.current;
-    const result = await publishHome().catch((thrown: unknown) => ({ ok: false as const, error: said(thrown) }));
+    const result = await publishHome(page).catch((thrown: unknown) => ({ ok: false as const, error: said(thrown) }));
     setPublishing(false);
     publishingNow.current = false;
     if (!result.ok) {
@@ -117,7 +134,7 @@ export function HomeEditing({ initial, drafted: loaded, children }: { initial: H
   async function discard() {
     setAsk("discarding");
     await queue.current;
-    const result = await discardHomeDraft().catch((thrown: unknown) => ({ ok: false as const, error: said(thrown) }));
+    const result = await discardHomeDraft(page).catch((thrown: unknown) => ({ ok: false as const, error: said(thrown) }));
     // A full load: the fields then show the site's own words and order, with no draft over them.
     if (result.ok) return window.location.reload();
     setAsk(null);
@@ -136,10 +153,9 @@ export function HomeEditing({ initial, drafted: loaded, children }: { initial: H
     await new Promise((resolve) => setTimeout(resolve, 50));
     // A save that failed answers null and stays here: the bar says why. A full load on purpose: the public home is then
     // drawn without any of the editor.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    if ((await queue.current) !== null && waiting.current === 0) return location.assign("/");
+    if ((await queue.current) !== null && waiting.current === 0) return location.assign(back);
     leaving.current = false;
-  }, []);
+  }, [back]);
   // Cmd+Shift+E (Ctrl+Shift+E off a Mac) leaves, as it does in a case study: the public pages' listener stands down under /edit.
   useEffect(() => {
     const mac = isMac();
@@ -153,7 +169,7 @@ export function HomeEditing({ initial, drafted: loaded, children }: { initial: H
   }, [exit]);
 
   const waitingOnBuild = build === "building";
-  const status: SaveStatus = saving ? "saving" : drafted ? "saved" : build && build !== "live" ? "unpublished" : "live";
+  const status: SaveStatus = saving ? "saving" : unsaved ? "error" : drafted ? "saved" : build && build !== "live" ? "unpublished" : "live";
   const news = trouble || (build && build !== "building" && build !== "live" ? BUILD[build] : "");
 
   return (
@@ -163,12 +179,15 @@ export function HomeEditing({ initial, drafted: loaded, children }: { initial: H
         status={status}
         statusText={waitingOnBuild && status === "unpublished" ? "Publishing" : undefined}
         publishing={publishing || (waitingOnBuild && !drafted && !saving)}
-        failed={publishFailed && drafted && !saving ? "publish" : undefined}
+        failed={saving ? undefined : unsaved ? "save" : publishFailed && drafted ? "publish" : undefined}
         canPublish={drafted && !saving}
         toolsOpen={toolsOpen}
         onAction={(action) => {
           if (action === "tools") return setToolsOpen((open) => !open);
           if (action === "publish") return void publish();
+          // The edit that wasn't kept, sent again as it was.
+          // A full load after: a field that put its old words back then shows what was kept.
+          if (action === "retry" && unsaved) return void edit(unsaved).then((kept) => kept && window.location.reload());
         }}
         pageTools={
           <Group>
