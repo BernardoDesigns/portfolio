@@ -132,12 +132,16 @@ describe("tokens and theme", () => {
     expect(css).not.toMatch(/background-(?:clip|origin)/);
   });
 
-  it("mounts the seam layer in the (site) layout, after the grain, and nowhere else in the app", () => {
-    const layout = read("app/(site)/layout.tsx");
-    expect(layout.indexOf("<Seams />")).toBeGreaterThan(layout.indexOf("<Grain />"));
+  // /edit/photography is the public page in edit mode. It is drawn outside the (site) layout, so it mounts the same three
+  // layers itself. Any other mount is a second seam layer, and fails here.
+  it("mounts the seam layer between the grain and the page, in the (site) layout and /edit/photography and nowhere else", () => {
     expect(read("components/Seams.tsx")).toContain('<div className="seams" aria-hidden="true" />');
-    const mounts = ["app", "components"].flatMap(filesUnder).filter((f) => /\.tsx$/.test(f) && /<Seams \/>/.test(read(f)));
-    expect(mounts).toEqual(["app/(site)/layout.tsx"]);
+    const mounts = ["app", "components", "lib"].flatMap(filesUnder).filter((f) => /\.tsx$/.test(f) && /<Seams\b/.test(read(f)));
+    expect(mounts.sort()).toEqual(["app/(site)/layout.tsx", "app/edit/photography/page.tsx"]);
+    for (const mount of mounts) {
+      expect(read(mount).match(/<Seams\b/g), mount).toHaveLength(1);
+      expect(read(mount), mount).toMatch(/<Grain \/>\s*<Seams \/>\s*<div className="site">/);
+    }
   });
 
   it("sets slab headings on the Tokens page at 0.9, and the mast at 0.82", () => {
