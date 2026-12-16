@@ -2,9 +2,9 @@ import { notFound, redirect } from "next/navigation";
 import { editorSession } from "../auth/gate";
 import { sortByOrder } from "../content/repo";
 import { ContentError, type CaseStudy } from "../content/schema";
-import { getStores, isSlug, type DraftStore, type HomeChange, type HomeDraftStore, type PublishedStore } from "../stores";
+import { getStores, isSlug, type DraftStore, type HomeChange, type HomeDraftStore, type PhotographyChange, type PublishedStore } from "../stores";
 
-type Stores = { drafts: DraftStore; published: PublishedStore; home?: HomeDraftStore };
+type Stores = { drafts: DraftStore; published: PublishedStore; home?: HomeDraftStore; photography?: HomeDraftStore };
 
 /** Signed out goes to sign-in. Proxy does this first; every editor page asks again, the way actions do. */
 async function signedIn() {
@@ -73,6 +73,18 @@ export async function homeForEditing(stores?: Stores): Promise<HomeLoaded> {
     .sort((a, b) => a.at - b.at)
     .map(({ study }) => study);
   return { studies, sentence: change.sentence ?? sentence, lines: change.lines ?? lines, change, drafted: draft !== null };
+}
+
+/** page: the photography page's settings as the draft leaves them. change: the stored draft's edits, empty when there is none. */
+export type PhotographyLoaded = { page: PhotographyChange; change: HomeChange; drafted: boolean };
+
+/** The photography page as the editor opens it: what the site keeps, with its draft laid over it. A draft that can't be read counts as none. */
+export async function photographyForEditing(stores?: Stores): Promise<PhotographyLoaded> {
+  await signedIn();
+  const all = stores ?? getStores();
+  const [site, draft] = await Promise.all([all.published.photography().catch(() => ({})), all.photography?.load().catch(() => null) ?? null]);
+  const change: HomeChange = draft?.photography ? { photography: draft.photography } : {};
+  return { page: { ...site, ...change.photography }, change, drafted: draft !== null };
 }
 
 /**

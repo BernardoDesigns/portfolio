@@ -9,13 +9,14 @@ import { useEffect } from "react";
  */
 
 /**
- * A case study's own edit page, or the edit home for any other page. Under /edit, null: the editor owns the key there
+ * The page's own editor: a case study's, the photography page's, or the edit home for any other page. Under /edit, null: the editor owns the key there
  * and leaves edit mode with it.
  */
 export function editPathFor(pathname: string): string | null {
   if (/^\/edit(\/|$)/.test(pathname)) return null;
   const slug = /^\/work\/([a-z0-9-]+)\/?$/.exec(pathname)?.[1];
-  return slug ? `/edit/work/${slug}` : "/edit";
+  if (slug) return `/edit/work/${slug}`;
+  return /^\/photography\/?$/.test(pathname) ? "/edit/photography" : "/edit";
 }
 
 /** The edit shortcut: Shift+E with Cmd on a Mac, with Ctrl elsewhere, and no Alt. */

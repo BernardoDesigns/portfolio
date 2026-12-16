@@ -236,12 +236,20 @@ type PageToolsProps = {
   canRedo?: boolean;
   // Whether the page menu under the Page button is open.
   pageOpen?: boolean;
+  // Page alone, with no previews and no undo or redo.
+  pageOnly?: boolean;
   onAction: (action: BarAction) => void;
 };
 
 // The page tools: the previews, undo and redo, and Page. Publish and the save status sit at the pinned end.
-export function PageTools({ onAction, device = "desktop", canUndo = false, canRedo = false, pageOpen = false }: PageToolsProps) {
+export function PageTools({ onAction, device = "desktop", canUndo = false, canRedo = false, pageOpen = false, pageOnly = false }: PageToolsProps) {
   const act = (action: BarAction) => () => onAction(action);
+  const page = (
+    <Group>
+      <Tool label={<>Page<CaretGlyph /></>} open={pageOpen} onPress={act("page")} />
+    </Group>
+  );
+  if (pageOnly) return page;
   return (
     <>
       <Group>
@@ -253,9 +261,7 @@ export function PageTools({ onAction, device = "desktop", canUndo = false, canRe
         <Tool label={<UndoGlyph />} name="Undo" disabled={!canUndo} onPress={act("undo")} />
         <Tool label={<RedoGlyph />} name="Redo" disabled={!canRedo} onPress={act("redo")} />
       </Group>
-      <Group>
-        <Tool label={<>Page<CaretGlyph /></>} open={pageOpen} onPress={act("page")} />
-      </Group>
+      {page}
     </>
   );
 }

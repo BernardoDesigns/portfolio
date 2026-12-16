@@ -12,12 +12,15 @@ describe("editPathFor", () => {
     ["/", "/edit"],
     ["/work", "/edit"],
     ["/work/a/b", "/edit"],
+    ["/photography", "/edit/photography"],
+    ["/photography/", "/edit/photography"],
+    ["/photography/more", "/edit"],
     ["/work/%2F%2Fevil", "/edit"],
   ])("%s goes to %s", (from, to) => {
     expect(editPathFor(from)).toBe(to);
   });
 
-  it.each(["/edit", "/edit/work/casetext-ai-research", "/edit/sign-in"])("leaves %s to the editor", (from) => {
+  it.each(["/edit", "/edit/work/casetext-ai-research", "/edit/photography", "/edit/sign-in"])("leaves %s to the editor", (from) => {
     expect(editPathFor(from)).toBeNull();
   });
 

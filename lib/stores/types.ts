@@ -1,3 +1,4 @@
+import type { Placement } from "../content/layout";
 import { createHash } from "node:crypto";
 import { ContentError, parseCaseStudy, type CaseStudy, type DraftDoc } from "../content/schema";
 import { isMediaName } from "../media/names";
@@ -72,6 +73,8 @@ export interface PublishedStore {
    * sha of each study file written. commit null: nothing differed, so nothing was committed.
    */
   publishHome(change: HomeChange): Promise<{ commit: string | null; shas: Record<string, string> }>;
+  /** What content/site.json keeps for the photography page. Nothing when none is kept. */
+  photography(): Promise<PhotographyChange>;
 }
 
 /** The order list in site.json's text: slugs only, each once. A missing file, or one with no list, has none. */
@@ -134,6 +137,55 @@ export function withLines(text: string | null, lines: string[]): string {
   return `${JSON.stringify({ ...site, lines: cleanLines(lines) }, null, 2)}\n`;
 }
 
+/** The photography page's heading: one word or a few, set as a slab. */
+export const HEADING_MAX = 40;
+
+/** The photography page's edits: its heading, its sentence, and the columns its photos sit on. A field left out is not changed. */
+export interface PhotographyChange {
+  heading?: string;
+  sentence?: string;
+  placement?: Placement;
+}
+
+/** A photography change as the stores keep it: only the three fields, each cleaned. Throws on a bad one. */
+export function cleanPhotography(raw: unknown): PhotographyChange {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new ContentError("photography: must be an object");
+  const { heading, sentence, placement } = raw as Record<string, unknown>;
+  const change: PhotographyChange = {};
+  if (heading !== undefined) {
+    if (typeof heading !== "string") throw new ContentError("photography heading: must be text");
+    change.heading = heading.replace(/\s+/g, " ").trim();
+    if (change.heading.length > HEADING_MAX) throw new Error(`The heading is ${change.heading.length} characters; ${HEADING_MAX} at most.`);
+  }
+  if (sentence !== undefined) {
+    if (typeof sentence !== "string") throw new ContentError("photography sentence: must be text");
+    change.sentence = cleanSentence(sentence);
+  }
+  if (placement !== undefined) {
+    const { start, span } = (placement ?? {}) as Record<string, unknown>;
+    const whole = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 12;
+    if (!whole(start) || !whole(span) || start + span > 13) throw new ContentError("photography placement: must be columns on the grid's 12");
+    change.placement = { start, span };
+  }
+  return change;
+}
+
+/** What site.json's text keeps for the photography page. A missing file, or one with none, keeps nothing. */
+export function photographyIn(text: string | null): PhotographyChange {
+  const kept = text === null ? undefined : (JSON.parse(text) as { photography?: unknown }).photography;
+  try {
+    return kept === undefined ? {} : cleanPhotography(kept);
+  } catch {
+    return {};
+  }
+}
+
+/** site.json's text with the change laid over what it keeps for the photography page, and everything else as it was. */
+export function withPhotography(text: string | null, change: PhotographyChange): string {
+  const site: Record<string, unknown> = text === null ? { schemaVersion: 1, reel: [] } : JSON.parse(text);
+  return `${JSON.stringify({ ...site, photography: { ...photographyIn(text), ...cleanPhotography(change) } }, null, 2)}\n`;
+}
+
 /**
  * The home page's edits: any of its sentence, its story's lines, the index's order, and studies to hide or show
  * (slug to hidden). A field left out is not changed.
@@ -143,6 +195,8 @@ export interface HomeChange {
   lines?: string[];
   order?: string[];
   hidden?: Record<string, boolean>;
+  /** The photography page's edits. They keep their own draft (the same shape, this field alone), and publish the same way. */
+  photography?: PhotographyChange;
 }
 
 /** The home page's draft: edits saved but not on the site until Publish. */
@@ -153,7 +207,7 @@ export interface HomeDraft extends HomeChange {
 /** A change as the stores keep it: only the four fields, each cleaned the way its own write cleans it. Throws on a bad one. */
 export function parseHomeChange(raw: unknown): HomeChange {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new ContentError("home: must be an object");
-  const { sentence, lines, order, hidden } = raw as Record<string, unknown>;
+  const { sentence, lines, order, hidden, photography } = raw as Record<string, unknown>;
   const change: HomeChange = {};
   if (sentence !== undefined) {
     if (typeof sentence !== "string") throw new ContentError("home sentence: must be text");
@@ -175,6 +229,7 @@ export function parseHomeChange(raw: unknown): HomeChange {
       change.hidden[checkSlug(slug)] = flag;
     }
   }
+  if (photography !== undefined) change.photography = cleanPhotography(photography);
   return change;
 }
 
@@ -206,6 +261,7 @@ export function withHome(text: string | null, change: HomeChange): string | null
   if (change.sentence !== undefined) next = withSentence(next, change.sentence);
   if (change.lines !== undefined) next = withLines(next, change.lines);
   if (change.order !== undefined) next = withOrder(next, change.order);
+  if (change.photography !== undefined) next = withPhotography(next, change.photography);
   return next;
 }
 

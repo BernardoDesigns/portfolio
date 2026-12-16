@@ -1042,33 +1042,73 @@ html {
 
 /* ==== Photography ====
    The photostream page (docs/specs/photography.md), as Squarespace drew it: one column centered on the page, columns 3
-   to 10 from 700px and all 12 under it. The heading, its sentence, every photo and the button share that column, so
-   every photo is the same width, with one set gutter between them. */
+   to 10 from 700px and all 12 under it, for the heading, its sentence and the button. The photos start there too and can
+   be set to other columns on /edit. Every photo is the same width, with one set gutter between them. */
 .photography {
   --col: calc(100% / var(--seam-columns));
   /* The one word fits the column at every width: 12 columns under 700px, 8 from there (about 143px at 1280, 64px at 390). */
   --photography-heading: 16.5vw;
 }
 
-.photography > header > p {
+/* The heading is words typed on /edit: a longer word than "Photography" is set smaller, so it never leaves the column. */
+.photography > header {
+  container-type: inline-size;
+}
+
+.photography h1 {
+  --slab-heading-size: min(var(--photography-heading), 100cqw / var(--headline-fit, 5.2556));
+}
+
+.photography-sentence {
   margin-top: clamp(1.125rem, 2.2vw, 1.75rem);
   font-size: clamp(var(--type-sentence-min), 2.4vw, var(--type-sentence-max));
   line-height: 1.3;
+}
+
+/* The page passes words in public and a field in edit mode: both take the sentence's type. */
+.photography-sentence > * {
+  margin: 0;
+  font: inherit;
+}
+
+/* In edit mode the heading and the sentence are typed in place, as home's sentence is: the dashed edit line, and one line
+   with a faint stand-in when empty. */
+.photography[data-editing] [contenteditable] {
+  display: block;
+  min-height: 1lh;
+}
+
+.photography[data-editing] [contenteditable]:empty::before {
+  content: "One line about these photos";
+  opacity: 0.4;
+}
+
+.photography[data-editing] h1 [contenteditable]:empty::before {
+  content: "Photography";
+}
+
+.photography[data-editing] [contenteditable]:is(:hover, :focus) {
+  outline: var(--rule-divider) dashed var(--fg);
+  outline-offset: 4px;
+}
+
+/* The photo block's room: all 12 columns, so its columns are counted here and not in the heading's column. */
+.photo-block {
+  margin-top: clamp(40px, 6vw, 80px);
 }
 
 .photos {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  margin-top: clamp(40px, 6vw, 80px);
-  margin-bottom: 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* The link is the photo's box: it holds the photo's shape before the file arrives, in the seam's tint, so a slow
+/* The link (a plain box in edit mode) is the photo's box: it holds the photo's shape before the file arrives, in the seam's tint, so a slow
    image never moves the page. */
-.photos a {
+.photos li > * {
   display: block;
   background: var(--color-seam);
 }
@@ -1086,7 +1126,7 @@ html {
 }
 
 .photos-none {
-  margin-top: clamp(40px, 6vw, 80px);
+  margin: 0;
   font-size: var(--type-reading);
 }
 
@@ -1102,6 +1142,22 @@ html {
   .photography > * {
     margin-inline: calc(var(--col) * 2);
   }
+
+  .photography > .photo-block {
+    margin-inline: 0;
+  }
+
+  /* Public, the placed box; in edit mode, the block frame, which starts doing this itself only at 768. */
+  .photo-block > :is([data-start], .editor-block[data-span]) {
+    width: calc(100% * var(--frame-span) / 12);
+    margin-left: calc(100% * (var(--frame-start) - 1) / 12);
+  }
+}
+
+/* Under the pointer the photo block wears the dashed line a case study's block wears, until it is selected. */
+.photo-block > .editor-block:not(:has(> .editor-frame)):hover > .editor-pick + * {
+  outline: var(--rule-divider) dashed var(--fg);
+  outline-offset: 4px;
 }
 
 /* ==== Case study blocks ====
@@ -3856,15 +3912,22 @@ body:has(.case-study) {
 
 /* The dot is the cursor over the canvas. It is not over an open field (a field with focus that takes text), over the
    the editor's menus and layers, the block frame's handle and points, the add line's "+", and the index's own controls
-   (the grip, the eye, the new row), which keep their own: the dot is for what a click would edit, not for a button. */
+   (the grip, the eye, the new row), which keep their own: the dot is for what a click would edit, not for a button.
+   Nor is it over the page's own links and buttons (the nav, the icons, the theme switch, an index row): a click there goes
+   somewhere, so the hand shows. A link inside a block or a field is edited by a click, so it keeps the dot. */
 @media (hover: hover) and (pointer: fine) {
   [data-edit-canvas],
   [data-edit-canvas] :not(
     .editor-surface, .editor-surface *, .editor-frame, .editor-frame *, .editor-add, .editor-add *, .index-edit-btn, .index-edit-btn *, .index-new, .index-new *, .edit-control, .edit-control *,
+    :is(a[href], button, [role="switch"]):not(.editor-block *, [contenteditable] *), :is(a[href], button, [role="switch"]):not(.editor-block *, [contenteditable] *) *,
     :is(input, textarea, [contenteditable]:not([contenteditable="false"])):focus,
     :is(input, textarea, [contenteditable]:not([contenteditable="false"])):focus *
   ) {
     cursor: none;
+  }
+
+  [data-edit-canvas]:has(:is(a[href], button, [role="switch"]):not(.editor-block *, [contenteditable] *):hover) .pointer-dot {
+    opacity: 0;
   }
 
   [data-edit-canvas] :is(.editor-surface, .editor-frame, .editor-add),

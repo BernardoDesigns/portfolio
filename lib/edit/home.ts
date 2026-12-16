@@ -7,6 +7,15 @@ import { isProtected } from "./slugs";
 
 const words = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
+/** The pages that keep a draft of site settings: each its own, so a Publish on one never lands the other's edits. */
+export type SitePage = "home" | "photography";
+const draftOf = (page: unknown) => getStores()[page === "photography" ? "photography" : "home"];
+/** A page's draft holds that page's fields alone. */
+function own(page: unknown, change: unknown): unknown {
+  const { photography, ...home } = (change && typeof change === "object" ? change : {}) as HomeChange;
+  return page === "photography" ? { photography: photography ?? {} } : typeof change === "object" && change ? home : change;
+}
+
 /** change: the draft as kept (cleaned), which is what the page now shows. */
 export type HomeSaveResult = { ok: true; change: HomeChange; savedAt: string } | { ok: false; error: string };
 
@@ -14,12 +23,12 @@ export type HomeSaveResult = { ok: true; change: HomeChange; savedAt: string } |
  * Saves the home page's edits as its draft: the whole change the page holds, in place of the draft that was there.
  * Nothing reaches the site until Publish.
  */
-export async function saveHomeDraft(change: unknown): Promise<HomeSaveResult> {
+export async function saveHomeDraft(change: unknown, page: SitePage = "home"): Promise<HomeSaveResult> {
   await requireEditor();
   try {
     const hidden = Object.keys((change as HomeChange | null)?.hidden ?? {});
     if (hidden.some(isProtected)) return { ok: false, error: "Sample case studies stay as they are: the tests read them." };
-    const { updatedAt, ...kept } = await getStores().home.save(change);
+    const { updatedAt, ...kept } = await draftOf(page).save(own(page, change));
     return { ok: true, change: kept, savedAt: updatedAt };
   } catch (error) {
     return { ok: false, error: error instanceof ContentError ? error.message : `Couldn't save: ${words(error)}` };
@@ -34,9 +43,10 @@ export type HomePublishResult = { ok: true; commit: string | null } | { ok: fals
  * was pressed: the same flag, and the new published sha as its base when it began from the old one, so its next
  * publish isn't told the page changed. A study that was never published only has its draft changed.
  */
-export async function publishHome(): Promise<HomePublishResult> {
+export async function publishHome(page: SitePage = "home"): Promise<HomePublishResult> {
   await requireEditor();
-  const { drafts, home, published } = getStores();
+  const { drafts, published } = getStores();
+  const home = draftOf(page);
   try {
     const draft = await home.load();
     if (!draft) return { ok: false, error: "There's nothing to publish." };
@@ -64,10 +74,10 @@ export async function publishHome(): Promise<HomePublishResult> {
 export type HomeDiscardResult = { ok: true } | { ok: false; error: string };
 
 /** Deletes the home draft. The page then loads again, as the site has it. */
-export async function discardHomeDraft(): Promise<HomeDiscardResult> {
+export async function discardHomeDraft(page: SitePage = "home"): Promise<HomeDiscardResult> {
   await requireEditor();
   try {
-    await getStores().home.delete();
+    await draftOf(page).delete();
     return { ok: true };
   } catch (error) {
     return { ok: false, error: `Couldn't discard: ${words(error)}` };

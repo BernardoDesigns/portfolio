@@ -18,7 +18,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 const { discardHomeDraft, publishHome, saveHomeDraft } = await import("../home");
-const { homeForEditing } = await import("../load");
+const { homeForEditing, photographyForEditing } = await import("../load");
 const { issueSession } = await import("../../auth/tokens");
 const { getStores, serialize } = await import("../../stores");
 
@@ -108,5 +108,43 @@ describe("the home draft", () => {
     await saveHomeDraft({ sentence: "Not this." });
     expect(await discardHomeDraft()).toEqual({ ok: true });
     expect(await homeForEditing()).toEqual(before);
+  });
+});
+
+describe("the photography page's draft", () => {
+  it("keeps its own draft, cleaned, and leaves the site and the home draft alone", async () => {
+    expect(await photographyForEditing()).toEqual({ page: {}, change: {}, drafted: false });
+    const saved = await saveHomeDraft({ sentence: "Not home's.", photography: { heading: "  On  film ", sentence: "", placement: { start: 2, span: 10 } } }, "photography");
+    const photography = { heading: "On film", sentence: "", placement: { start: 2, span: 10 } };
+    expect(saved).toEqual({ ok: true, savedAt: expect.any(String), change: { photography } });
+    expect(await getStores().published.photography()).toEqual({});
+    expect(await getStores().home.load()).toBeNull();
+    expect(await photographyForEditing()).toEqual({ page: photography, change: { photography }, drafted: true });
+  });
+
+  it("refuses columns that leave the grid, and a heading too long to set", async () => {
+    expect(await saveHomeDraft({ photography: { placement: { start: 6, span: 9 } } }, "photography")).toMatchObject({ ok: false });
+    expect(await saveHomeDraft({ photography: { heading: "x".repeat(41) } }, "photography")).toMatchObject({ ok: false });
+  });
+
+  it("publishes over what the site keeps, a field at a time, and a home publish never carries it", async () => {
+    await saveHomeDraft({ photography: { heading: "On film", placement: { start: 3, span: 8 } } }, "photography");
+    await saveHomeDraft({ sentence: "Calm, shipped." });
+    expect(await publishHome()).toEqual({ ok: true, commit: expect.any(String) });
+    expect(await getStores().published.photography()).toEqual({});
+    expect(await publishHome("photography")).toEqual({ ok: true, commit: expect.any(String) });
+    await saveHomeDraft({ photography: { sentence: "I notice things." } }, "photography");
+    expect(await publishHome("photography")).toEqual({ ok: true, commit: expect.any(String) });
+    expect(await getStores().published.photography()).toEqual({ heading: "On film", sentence: "I notice things.", placement: { start: 3, span: 8 } });
+    expect(await getStores().published.sentence()).toBe("Calm, shipped.");
+    expect((await photographyForEditing()).drafted).toBe(false);
+  });
+
+  it("discards its draft alone", async () => {
+    await saveHomeDraft({ sentence: "Kept." });
+    await saveHomeDraft({ photography: { heading: "Not this" } }, "photography");
+    expect(await discardHomeDraft("photography")).toEqual({ ok: true });
+    expect((await photographyForEditing()).drafted).toBe(false);
+    expect((await homeForEditing()).drafted).toBe(true);
   });
 });

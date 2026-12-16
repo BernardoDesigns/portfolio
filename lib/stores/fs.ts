@@ -25,6 +25,7 @@ import {
   homeDraftOf,
   parseHomeChange,
   parseHomeDraft,
+  photographyIn,
   withHidden,
   withHome,
   type DraftStore,
@@ -151,6 +152,7 @@ export function fsPublishedStore(dir: string, mediaDir = path.join(dir, "../../p
   return {
     order: async () => orderIn(await siteText()),
     sentence: async () => sentenceIn(await siteText()),
+    photography: async () => photographyIn(await siteText()),
     async setSentence(sentence) {
       const clean = cleanSentence(sentence);
       const run = queue.then(async () => {

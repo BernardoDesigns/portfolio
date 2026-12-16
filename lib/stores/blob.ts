@@ -115,20 +115,21 @@ export function blobDraftStore(): DraftStore {
 /** The home page's draft in the same private store: home/draft.json. The last save wins. */
 const HOME = "home/draft.json";
 
-export function blobHomeDraftStore(): HomeDraftStore {
+/** key: the draft's file. The photography page keeps its own, in the same shape. */
+export function blobHomeDraftStore(key: string = HOME): HomeDraftStore {
   return {
     async load() {
-      const found = await get(HOME, { access: "private", useCache: false });
+      const found = await get(key, { access: "private", useCache: false });
       if (!found || found.statusCode !== 200) return null;
       return parseHomeDraft(await new Response(found.stream).json());
     },
     async save(change) {
       const draft = homeDraftOf(change);
-      await put(HOME, `${JSON.stringify(draft, null, 2)}\n`, { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true });
+      await put(key, `${JSON.stringify(draft, null, 2)}\n`, { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true });
       return draft;
     },
     async delete() {
-      await del(HOME);
+      await del(key);
     },
   };
 }

@@ -17,6 +17,7 @@ import {
   withLines,
   withSentence,
   parseHomeChange,
+  photographyIn,
   withHidden,
   withHome,
   type PublishedStore,
@@ -82,6 +83,7 @@ export function githubPublishedStore(config: GitHubConfig, fetcher: typeof fetch
   return {
     order: async () => orderIn(textOf(await contents<FileEntry>(SITE))),
     sentence: async () => sentenceIn(textOf(await contents<FileEntry>(SITE))),
+    photography: async () => photographyIn(textOf(await contents<FileEntry>(SITE))),
     async setSentence(sentence) {
       const clean = cleanSentence(sentence);
       // Read at the head the commit lands on, so an order or reel edit pushed meanwhile is kept.
@@ -103,7 +105,8 @@ export function githubPublishedStore(config: GitHubConfig, fetcher: typeof fetch
       let shas: Record<string, string> = {};
       // Every file is read at the head the commit lands on, so a push meanwhile is kept and a retry starts clean.
       const commit = await land(
-        "home: publish",
+        // The photography page's draft holds that page alone, and its commit says so.
+        Object.keys(change).join() === "photography" ? "photography: publish" : "home: publish",
         async (gh, head) => {
           shas = {};
           const at = async (path: string) => textOf(await gh<FileEntry>(`contents/${path}?ref=${head}`));

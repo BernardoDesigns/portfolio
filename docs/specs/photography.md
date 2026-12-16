@@ -31,8 +31,9 @@ Sketch sheet: `portfolio/photography/layout-sketches.png` in the project files, 
 
 ## Layout
 
-- One column, centered on the page: columns 3 to 10 from 700px, all 12 under it. The heading, the sentence, every photo and the button share it.
-- Heading "Photography" (Anton under a slab) and the sentence "I notice things." The heading is sized to fit the column at every width.
+- One column, centered on the page: columns 3 to 10 from 700px, all 12 under it. The heading, the sentence and the button keep it. The photos start there and can be set to other columns on `/edit/photography` (docs/specs/same-edit-mode.md).
+- Heading "Photography" (Anton under a slab) and the sentence "I notice things.", until others are kept. The heading is sized to fit the column at every width, and a longer word is set smaller.
+- `components/PhotographyPage.tsx` draws the page for both the public route and edit mode.
 - Every photo is the column's width and keeps its own shape, never cropped, so a tall photo is taller than the screen. A set 24px gutter between photos.
 - No caption. A photo links to its Flickr page in a new tab and wears a solid 2px outline under the pointer. Alt text is its title, or "Photo taken May 2026".
 - Last: a "More on Flickr" button to the photostream, new tab.

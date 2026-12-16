@@ -164,8 +164,10 @@ export type StatusChipProps = {
   // window.
   canvas?: Document;
   onAction: (action: BarAction | "tools") => void;
-  // The bar's tools in place of the page tools (the previews, undo and redo, Page), for a page that has none of those:
-  // the home page's bar holds Discard alone. Publish and the status stay as they are.
+  // The page tools are Page alone, for a page with no previews and no undo or redo (home, Photography). Publish and the
+  // status stay as they are.
+  pageOnly?: boolean;
+  // The bar's tools in place of the page tools. Publish and the status stay as they are.
   pageTools?: ReactNode;
   // A layer that hangs above the bar: the page menu, the messages layer. Trouble (role alert) joins the bar as its own line.
   children?: ReactNode;
