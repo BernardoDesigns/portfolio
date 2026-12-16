@@ -9,10 +9,14 @@ test.use({ viewport: { width: 1280, height: 800 } });
 
 test("photography in edit mode: the key opens it, heading, sentence and photo columns save to its own draft, Publish lands them, and both ways out return to the page", async ({ page }) => {
   const file = path.join(PUBLISH_ROOT, "site.json");
-  const start = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : { schemaVersion: 1, reel: [] };
-  delete start.photography;
-  fs.writeFileSync(file, JSON.stringify(start, null, 2));
-  const site = () => JSON.parse(fs.readFileSync(file, "utf8"));
+  const site = () => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : { schemaVersion: 1, reel: [] });
+  // Only this page's key is taken out, from the file as it is now: home's e2e writes the same file from another worker.
+  const unset = () => {
+    const now = site();
+    delete now.photography;
+    fs.writeFileSync(file, JSON.stringify(now, null, 2));
+  };
+  unset();
   await page.goto("/edit/sign-in");
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
@@ -87,7 +91,7 @@ test("photography in edit mode: the key opens it, heading, sentence and photo co
   await expect(chip.locator(".editor-chip-words")).toHaveText("Live", { timeout: 10_000 });
 
   // Left as it began for the next run.
-  fs.writeFileSync(file, JSON.stringify(start, null, 2));
+  unset();
 
   // Two ways out, both back to the page this one edits.
   await pageTools(page);
