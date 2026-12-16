@@ -49,14 +49,21 @@ test("⌘⇧E from home goes to the edit list; the backdrop goes home", async ({
   await expect(page).toHaveURL("/edit/sign-in?next=%2Fedit");
   // A press on the backdrop, in the page's corner, far from the dialog.
   await expect(dialog(page)).toBeVisible();
-  // No study behind it: the closing line names the page. With a pointer there is Esc, so no Cancel.
-  await expect(dialog(page).getByText("You stay on this page. Esc closes this and nothing changes.")).toBeVisible();
-  await expect(dialog(page).getByRole("button", { name: "Cancel" })).toBeHidden();
+  // No study behind it: the closing line names the page. Cancel is there on every device, and the field's only
+  // visible "Password" is its placeholder.
+  await expect(dialog(page).getByText("You stay on this page. Cancel closes this and nothing changes.")).toBeVisible();
+  await expect(dialog(page).getByRole("button", { name: "Cancel" })).toBeVisible();
+  await expect(dialog(page).getByText("Password", { exact: true })).toHaveCount(0);
+  await expect(dialog(page).getByLabel("Password")).toHaveAttribute("placeholder", "Password");
   await page.mouse.click(5, 5);
+  await expect(page).toHaveURL("/");
+  // Cancel does the same.
+  await page.goto("/edit/sign-in?next=%2Fedit");
+  await dialog(page).getByRole("button", { name: "Cancel" }).click();
   await expect(page).toHaveURL("/");
 });
 
-test("on a phone (touch, no hover) the dialog has no key hint and a Cancel that goes home", async ({ browser }) => {
+test("on a phone (touch, no hover) the dialog has no key hint, and Cancel goes home", async ({ browser }) => {
   // The phone way in (a long press on home's scroll dot) lands on the same route as the shortcut.
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const page = await context.newPage();
@@ -65,7 +72,6 @@ test("on a phone (touch, no hover) the dialog has no key hint and a Cancel that 
   await expect(dialog(page)).toBeVisible();
   await expect(dialog(page).locator(".editor-keys")).toBeHidden();
   await expect(dialog(page).getByText("You stay on this page. Cancel closes this and nothing changes.")).toBeVisible();
-  await expect(dialog(page).getByText(/Esc closes this/)).toBeHidden();
   await dialog(page).getByRole("button", { name: "Cancel" }).tap();
   await expect(page).toHaveURL("/");
   await context.close();
