@@ -4,10 +4,10 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { headlineFit } from "./headline-fit";
 
 /**
- * The case study's h1 on the editor canvas, where the title is an inline field, not a string. It keeps --headline-fit in step
+ * A page's h1 in edit mode (a case study's, Photography's), where the title is an inline field, not a string. It keeps --headline-fit in step
  * with its own text: set once, and again at every change while someone types. The public page renders a string and never this.
  */
-export function FitHeadline({ children }: { children: ReactNode }) {
+export function FitHeadline({ className, children }: { className?: string; children: ReactNode }) {
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     const h1 = ref.current;
@@ -22,5 +22,5 @@ export function FitHeadline({ children }: { children: ReactNode }) {
     observer.observe(h1, { characterData: true, childList: true, subtree: true });
     return () => observer.disconnect();
   }, []);
-  return <h1 ref={ref}>{children}</h1>;
+  return <h1 ref={ref} className={className}>{children}</h1>;
 }
