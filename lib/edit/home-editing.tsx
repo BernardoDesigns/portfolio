@@ -5,6 +5,7 @@ import { StatusChip } from "@/components/editor/PointerMenu";
 import { Group, Tool } from "@/components/editor/tools";
 import type { SaveStatus } from "@/components/editor/types";
 import type { HomeChange } from "../stores/types";
+import { isEditKey, isMac } from "../shortcut/edit-shortcut";
 import { buildStatus } from "./actions";
 import { pollBuild, type BuildLine } from "./build-poll";
 import { discardHomeDraft, publishHome, saveHomeDraft } from "./home";
@@ -39,6 +40,7 @@ export function HomeEditing({ initial, drafted: loaded, children }: { initial: H
   const [saving, setSaving] = useState(false);
   const [drafted, setDrafted] = useState(loaded);
   const [publishing, setPublishing] = useState(false);
+  const publishingNow = useRef(false);
   // A publish this tab made, and how its build went. null: none yet, or an edit since.
   const [build, setBuild] = useState<BuildLine | null>(null);
   const [trouble, setTrouble] = useState("");
@@ -91,12 +93,14 @@ export function HomeEditing({ initial, drafted: loaded, children }: { initial: H
 
   async function publish() {
     setPublishing(true);
+    publishingNow.current = true;
     setPublishFailed(false);
     setTrouble("");
     stopBuild.current();
     await queue.current;
     const result = await publishHome().catch((thrown: unknown) => ({ ok: false as const, error: said(thrown) }));
     setPublishing(false);
+    publishingNow.current = false;
     if (!result.ok) {
       setPublishFailed(true);
       return setTrouble(result.error);
@@ -120,6 +124,34 @@ export function HomeEditing({ initial, drafted: loaded, children }: { initial: H
     setTrouble(result.error);
   }
 
+  /**
+   * Leaves edit mode for the public home, still signed in, once what was typed is kept: a field saves when focus leaves
+   * it, so focus goes first. Mid-publish the answer would be skipped, so it waits to be asked again.
+   */
+  const leaving = useRef(false);
+  const exit = useCallback(async () => {
+    if (publishingNow.current || leaving.current) return;
+    leaving.current = true;
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    // A save that failed answers null and stays here: the bar says why. A full load on purpose: the public home is then
+    // drawn without any of the editor.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    if ((await queue.current) !== null && waiting.current === 0) return location.assign("/");
+    leaving.current = false;
+  }, []);
+  // Cmd+Shift+E (Ctrl+Shift+E off a Mac) leaves, as it does in a case study: the public pages' listener stands down under /edit.
+  useEffect(() => {
+    const mac = isMac();
+    const onKey = (event: KeyboardEvent) => {
+      if (!isEditKey(event, mac)) return;
+      event.preventDefault();
+      void exit();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [exit]);
+
   const waitingOnBuild = build === "building";
   const status: SaveStatus = saving ? "saving" : drafted ? "saved" : build && build !== "live" ? "unpublished" : "live";
   const news = trouble || (build && build !== "building" && build !== "live" ? BUILD[build] : "");
@@ -141,6 +173,7 @@ export function HomeEditing({ initial, drafted: loaded, children }: { initial: H
         pageTools={
           <Group>
             <Tool label="Discard draft" disabled={!drafted || publishing || ask !== null} onPress={() => setAsk("discard")} />
+            <Tool label="Exit edit mode" disabled={publishing || ask !== null} onPress={() => void exit()} />
           </Group>
         }
       >

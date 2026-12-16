@@ -36,7 +36,7 @@ function assertEnv(missing: string[]) {
   throw new Error(`STORE=remote needs ${missing.join(", ")} (see .env.example).`);
 }
 
-type DraftStores = { drafts: DraftStore; media: MediaStore; home: HomeDraftStore };
+type DraftStores = { drafts: DraftStore; media: MediaStore; home: HomeDraftStore; photography: HomeDraftStore };
 type Stores = DraftStores & { published: PublishedStore };
 
 /** Drafts and uploaded media: the private Blob store, or local folders. */
@@ -47,10 +47,11 @@ export function getDraftStores(env: Env = process.env, root: string = process.cw
       media: fsMediaStore(env.STORE_FS_MEDIA_DIR || path.join(root, ".data/media")),
       // In the drafts' folder under a name that is no slug, so the folder's list of case studies skips it.
       home: fsHomeDraftStore(path.join(env.STORE_FS_DRAFTS_DIR || path.join(root, ".data/drafts"), "_home.json")),
+      photography: fsHomeDraftStore(path.join(env.STORE_FS_DRAFTS_DIR || path.join(root, ".data/drafts"), "_photography.json")),
     };
   }
   assertEnv(missingDraftEnv(env));
-  return { drafts: blobDraftStore(), media: blobMediaStore(), home: blobHomeDraftStore() };
+  return { drafts: blobDraftStore(), media: blobMediaStore(), home: blobHomeDraftStore(), photography: blobHomeDraftStore("photography/draft.json") };
 }
 
 /** Published case studies: GitHub's content branch, or the repo's own folder. Never touches Blob. */

@@ -112,6 +112,18 @@ test("home in edit mode: edits save as a draft, Publish puts them on the site, D
   delete rest.lines;
   fs.writeFileSync(file, JSON.stringify({ ...rest, sentence: "A first line." }, null, 2));
 
+  // Two ways out to the public home, still signed in: Exit edit mode in the opened bar, and the edit key.
+  await pageTools(page);
+  await chip.getByRole("button", { name: "Exit edit mode" }).click();
+  await expect(page).toHaveURL("/", { timeout: 10_000 });
+  await page.goto("/edit");
+  await expect(page.getByRole("textbox", { name: "Home sentence" })).toBeVisible({ timeout: 10_000 });
+  await page.getByRole("textbox", { name: "Home sentence" }).click();
+  await page.keyboard.press("ControlOrMeta+Shift+E");
+  await expect(page).toHaveURL("/", { timeout: 10_000 });
+  await page.goto("/edit");
+  await expect(page.getByRole("textbox", { name: "Home sentence" })).toBeVisible({ timeout: 10_000 });
+
   // A row opens its study's editor.
   const row = page.locator('.home a[href^="/edit/work/sample-field-notes"]').first();
   await row.click();
