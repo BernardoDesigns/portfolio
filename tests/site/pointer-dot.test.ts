@@ -257,7 +257,7 @@ describe("the stylesheet", () => {
 });
 
 describe("the page's own links", () => {
-  const OWN = ":is(a[href], button):not(.editor-block *, [contenteditable] *)";
+  const OWN = ':is(a[href], button, [role="switch"]):not(.editor-block *, [contenteditable] *)';
 
   it("gives the cursor back over them and hides the dot there, by one selector", () => {
     // What the selector picks is checked in a browser, by the PointerDot story PageLinks: jsdom can't read it.
