@@ -1732,6 +1732,15 @@ body:has(.case-study) {
   background: var(--ground);
 }
 
+/* A loop that has started: the toggle is one square block, the glyph alone. The label is still the button's name
+   (zero size, not removed), and the glyph keeps its own size. */
+.video-box .btn[data-compact] {
+  width: 44px;
+  padding: 0;
+  gap: 0;
+  font-size: 0;
+}
+
 .video-box .btn:hover,
 .video-facade:hover .btn {
   background: var(--fg);
