@@ -694,6 +694,7 @@ html {
     width var(--duration-pour) var(--ease-pour),
     height var(--duration-pour) var(--ease-pour),
     margin var(--duration-pour) var(--ease-pour),
+    scale calc(var(--duration-pour) / 2) var(--ease-pour),
     opacity calc(var(--duration-pour) / 2) var(--ease-pour);
 }
 
@@ -751,6 +752,36 @@ html {
 
 .home-dot[data-ring="on"]::before {
   opacity: 1;
+}
+
+/* The phone's way into edit mode. A 64px touch target over the parked dot: a tap scrolls on, a hold fills the ring
+   and opens sign-in. Touch only; a fine pointer keeps the keyboard shortcut. pan-y, so a swipe that starts here still
+   scrolls the page (and ends the hold). */
+.home-dot-hit {
+  display: none;
+}
+
+@media (hover: none) {
+  .home-dot:not([data-follow]) .home-dot-hit {
+    position: absolute;
+    inset: -8px;
+    display: block;
+    border-radius: 50%;
+    pointer-events: auto;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.home-dot[data-hold="on"] {
+  scale: 0.94;
+}
+
+.home-dot[data-hold="on"] .home-dot-label {
+  opacity: 0;
 }
 
 .home-dot[data-done="on"]:not([data-over="row"]) {

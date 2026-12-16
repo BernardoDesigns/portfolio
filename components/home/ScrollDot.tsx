@@ -1,19 +1,27 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { readReveal, subscribeReveal } from "./reveal-progress";
 
 /** Bernardo's picked dot (Dec 13, 2026): 48px, 50ms lag, "Scroll" label, progress ring, small once the story ends. */
 export const DOT = { size: 48, small: 14, lag: 0.05 } as const;
 
+/** The phone's way into edit mode (Dec 15, 2026): hold the parked dot for `ms` and the ring fills, then sign-in opens. */
+export const HOLD = { ms: 1500, drain: 250, slop: 10, to: "/edit" } as const;
+
 /**
  * The scroll dot. It sits parked under the rule on load. With a fine pointer it takes over the cursor and trails it,
  * with a ring for the story's progress, then shrinks to a small dot once the story is done, and reads "Open" over an
  * index row, and steps aside for the regular pointer over the header's social links and theme switch. On touch, or with reduced motion, it stays parked and fades on the first scroll. Decoration only:
  * the page reads the same without it.
+ *
+ * On touch the parked dot also takes a finger: a tap scrolls into the story, and a hold of HOLD.ms opens sign-in, the
+ * phone's stand-in for the edit shortcut. Nothing shows it is there until the ring starts to fill.
  */
 export function ScrollDot() {
   const dot = useRef<HTMLDivElement>(null);
+  const router = useRouter();
 
   useEffect(() => {
     const el = dot.current!;
@@ -28,6 +36,56 @@ export function ScrollDot() {
 
     // What the pointer is over. Asked again on every scroll and reveal step, since the page moves under a still
     // pointer and no pointer event says so.
+    // The hold: 0 to 1 while a finger rests on the parked dot, back to 0 once it lifts.
+    const hit = el.querySelector<HTMLElement>(".home-dot-hit")!;
+    let held = 0,
+      pressed: { id: number; x: number; y: number } | null = null,
+      holdFrame = 0,
+      holdLast = 0;
+    const holdStep = (now: number) => {
+      const dt = holdLast ? now - holdLast : 16;
+      holdLast = now;
+      held = Math.min(1, Math.max(0, held + (pressed ? dt / HOLD.ms : -dt / HOLD.drain)));
+      // Reduced motion: the ring fills in thirds instead of sweeping.
+      const shown = reduced.matches ? Math.floor(held * 3) / 3 : held;
+      el.style.setProperty("--progress", String(shown));
+      el.dataset.ring = held > 0 ? "on" : "";
+      if (pressed && held >= 1) {
+        pressed = null;
+        router.push(HOLD.to);
+        return;
+      }
+      if (pressed || held > 0) holdFrame = requestAnimationFrame(holdStep);
+      else {
+        holdLast = 0;
+        paint();
+      }
+    };
+    const onDown = (event: PointerEvent) => {
+      if (following || event.pointerType === "mouse" || scrollY > 60) return;
+      pressed = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      el.dataset.hold = "on";
+      cancelAnimationFrame(holdFrame);
+      holdLast = 0;
+      holdFrame = requestAnimationFrame(holdStep);
+    };
+    const release = (event: PointerEvent, tap: boolean) => {
+      if (!pressed || pressed.id !== event.pointerId) return;
+      const quick = held < 0.2;
+      pressed = null;
+      delete el.dataset.hold;
+      // A short touch is the tap a visitor means: on into the story.
+      if (tap && quick)
+        scrollBy({ top: innerHeight * 0.9, behavior: reduced.matches ? "instant" : "smooth" });
+    };
+    const onUp = (event: PointerEvent) => release(event, true);
+    const onCancel = (event: PointerEvent) => release(event, false);
+    const onDrift = (event: PointerEvent) => {
+      if (pressed && Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > HOLD.slop)
+        release(event, false);
+    };
+    const noMenu = (event: Event) => event.preventDefault();
+
     const sense = (under: Element | null) => {
       el.dataset.over = under?.closest?.(".index-row")
         ? "row"
@@ -40,9 +98,12 @@ export function ScrollDot() {
       if (following) sense(document.elementFromPoint(target.x, target.y));
       const progress = readReveal();
       const top = scrollY < 4;
-      el.style.setProperty("--progress", String(progress));
-      el.dataset.label = top && !following ? "scroll" : top ? "scroll" : "";
-      el.dataset.ring = following && !top && progress < 1 ? "on" : "";
+      el.dataset.label = top ? "scroll" : "";
+      // While a finger holds the dot, the ring is the hold's, not the story's.
+      if (held === 0 && !pressed) {
+        el.style.setProperty("--progress", String(progress));
+        el.dataset.ring = following && !top && progress < 1 ? "on" : "";
+      }
       el.dataset.done = following && progress >= 1 ? "on" : "";
       if (!following) el.style.opacity = String(Math.max(0, 1 - scrollY / 120));
     };
@@ -85,10 +146,23 @@ export function ScrollDot() {
     root.addEventListener("pointerleave", onLeave);
     addEventListener("scroll", paint, { passive: true });
     addEventListener("transitionend", onSettle);
+    hit.addEventListener("pointerdown", onDown);
+    hit.addEventListener("pointerup", onUp);
+    hit.addEventListener("pointercancel", onCancel);
+    hit.addEventListener("pointerleave", onCancel);
+    hit.addEventListener("pointermove", onDrift);
+    hit.addEventListener("contextmenu", noMenu);
     const unsubscribe = subscribeReveal(paint);
     paint();
     return () => {
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(holdFrame);
+      hit.removeEventListener("pointerdown", onDown);
+      hit.removeEventListener("pointerup", onUp);
+      hit.removeEventListener("pointercancel", onCancel);
+      hit.removeEventListener("pointerleave", onCancel);
+      hit.removeEventListener("pointermove", onDrift);
+      hit.removeEventListener("contextmenu", noMenu);
       removeEventListener("pointermove", onMove);
       root.removeEventListener("pointerleave", onLeave);
       removeEventListener("scroll", paint);
@@ -96,7 +170,7 @@ export function ScrollDot() {
       root.classList.remove("dot-cursor");
       unsubscribe();
     };
-  }, []);
+  }, [router]);
 
   return (
     <div className="home-dot-anchor" aria-hidden="true">
@@ -110,6 +184,7 @@ export function ScrollDot() {
         >
           <path d="M8 2.5v10M3.8 8.6 8 12.8l4.2-4.2" />
         </svg>
+        <span className="home-dot-hit" />
         <span className="home-dot-open">Open</span>
         <span className="home-dot-label">Scroll</span>
       </div>
