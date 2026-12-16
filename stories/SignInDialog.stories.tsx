@@ -109,6 +109,30 @@ export const WrongPasswordFlow: Story = {
   },
 };
 
+// On a touch screen: no shortcut, Cancel under the button, and a closing line that says Cancel. Storybook sets the width but
+// cannot emulate hover: none, so on a desktop this shows and checks the pointer version. Open it on a phone, or in device
+// emulation, for the touch one.
+export const Touch: Story = {
+  args: { place: "this page" },
+  parameters: { viewport: { options: { phone: { name: "Phone", styles: { width: "375px", height: "812px" } } } } },
+  globals: { viewport: { value: "phone" } },
+  play: async ({ canvas, userEvent, args }) => {
+    const touch = matchMedia("(hover: none)").matches;
+    const shown = canvas.getByText(`You stay on this page. ${touch ? "Cancel" : "Esc"} closes this and nothing changes.`);
+    const unused = canvas.getByText(`You stay on this page. ${touch ? "Esc" : "Cancel"} closes this and nothing changes.`);
+    await expect(shown).toBeVisible();
+    await expect(getComputedStyle(unused).display).toBe("none");
+    const cancel = canvas.queryByRole("button", { name: "Cancel" });
+    if (!touch) return expect(cancel).toBeNull();
+    await expect(canvas.getByText("⌘ ⇧ E")).not.toBeVisible();
+    await userEvent.tab();
+    await userEvent.tab();
+    expectFocusPill(cancel!, "--fg");
+    await userEvent.click(cancel!);
+    await expect(args.onClose).toHaveBeenCalledTimes(1);
+  },
+};
+
 // Esc and a press on the backdrop both call onClose.
 export const Dismiss: Story = {
   play: async ({ canvas, userEvent, args }) => {

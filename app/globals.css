@@ -1911,6 +1911,7 @@ body:has(.case-study) {
 /* The 2px lies over the pill's own 1px, inward, so it never meets the control beside it. Out on the page it is --fg; on an
    Ink surface it is --ground (below). */
 .editor-fill:focus-visible,
+.editor-dialog .editor-line:focus-visible,
 .index-edit-list .index-new-cancel:focus-visible {
   outline: var(--rule-outline) solid var(--fg);
   outline-offset: calc(var(--rule-outline) * -1);
@@ -1970,6 +1971,26 @@ body:has(.case-study) {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Cancel in the sign-in dialog: the secondary pill, on the page's ground. */
+.editor-dialog .editor-line {
+  border-radius: var(--editor-radius-inner);
+  font-weight: 400;
+}
+
+/* A touch screen has no keys: no shortcut, and Cancel in place of Esc. display: none, so a screen reader meets one
+   closing line, never both. */
+@media (hover: none) {
+  .editor-dialog :is(.editor-keys, .editor-on-pointer) {
+    display: none;
+  }
+}
+
+@media not all and (hover: none) {
+  .editor-dialog .editor-on-touch {
+    display: none;
+  }
 }
 
 /* The icon sits at the start of the first line, which is 20px tall like the icon. */

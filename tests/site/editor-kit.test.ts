@@ -194,6 +194,20 @@ describe("sign-in dialog", () => {
     expect(out).toMatch(/aria-labelledby="([^"]+)"[\s\S]*<h2 id="\1"/);
   });
 
+  it("names the place in both closing lines", () => {
+    const out = html({ place: "this page" });
+    expect(out).toContain('<p class="editor-on-pointer">You stay on this page. Esc closes this and nothing changes.</p>');
+    expect(out).toContain('<p class="editor-on-touch">You stay on this page. Cancel closes this and nothing changes.</p>');
+    expect(out).not.toContain("case study");
+  });
+
+  it("trades the shortcut and the Esc line for Cancel on a touch screen, by stylesheet alone", () => {
+    expect(byName(html(), "Cancel")!.attrs).toBe('type="button" class="editor-btn editor-line editor-on-touch"');
+    expect(kitCss).toMatch(/@media \(hover: none\) {\s*\.editor-dialog :is\(\.editor-keys, \.editor-on-pointer\) {\s*display: none;\s*}\s*}/);
+    expect(kitCss).toMatch(/@media not all and \(hover: none\) {\s*\.editor-dialog \.editor-on-touch {\s*display: none;\s*}\s*}/);
+    expect(read("components/editor/SignInDialog.tsx")).not.toMatch(/matchMedia/);
+  });
+
   it("keeps the button live and the field editable until it is waiting", () => {
     const out = html();
     expect(out).not.toMatch(/disabled|readOnly/);

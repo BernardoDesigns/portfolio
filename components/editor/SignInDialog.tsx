@@ -9,11 +9,14 @@ type Props = {
   onClose: () => void;
   waiting?: boolean;
   error?: string;
+  /** Where the person stays when they close it, as the closing line says it. */
+  place?: string;
 };
 
 // The sign-in dialog is open while it is mounted. Esc and a press on the backdrop both call onClose,
-// and the typed password goes with the field, on purpose.
-export function SignInDialog({ onSubmit, onClose, waiting = false, error }: Props) {
+// and the typed password goes with the field, on purpose. A touch screen has no Esc, so it gets Cancel and its own
+// closing line. Both versions are in the markup and the stylesheet shows one, so nothing flickers on load.
+export function SignInDialog({ onSubmit, onClose, waiting = false, error, place = "this case study" }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const pressOnBackdrop = useRef(false);
@@ -90,10 +93,14 @@ export function SignInDialog({ onSubmit, onClose, waiting = false, error }: Prop
         <button type="submit" className="editor-btn editor-fill" aria-disabled={waiting || undefined}>
           <span className="editor-label">{waiting ? "Checking…" : "Start editing"}</span>
         </button>
+        <button type="button" className="editor-btn editor-line editor-on-touch" onClick={onClose}>
+          Cancel
+        </button>
         <p role="status" className="editor-status">
           {waiting ? "Checking…" : ""}
         </p>
-        <p>You stay on this case study. Esc closes this and nothing changes.</p>
+        <p className="editor-on-pointer">{`You stay on ${place}. Esc closes this and nothing changes.`}</p>
+        <p className="editor-on-touch">{`You stay on ${place}. Cancel closes this and nothing changes.`}</p>
       </form>
     </dialog>
   );
