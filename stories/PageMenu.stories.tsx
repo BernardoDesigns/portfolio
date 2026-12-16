@@ -39,11 +39,11 @@ type Story = StoryObj<typeof meta>;
 // Local state, so the chip opens the page tools, their Page button opens the menu above them, and the menu's own close,
 // delete and item calls shut it, leaving the tools open. The menu opens on the question when `confirm` is set, for the shots
 // of the question.
-type StatefulProps = Pick<React.ComponentProps<typeof PageMenu>, "title" | "canDiscard" | "disabledItems"> & {
+type StatefulProps = Pick<React.ComponentProps<typeof PageMenu>, "title" | "canDiscard" | "disabledItems" | "only"> & {
   status?: SaveStatus;
   confirm?: boolean | "discard";
 };
-function Stateful({ title, status = "live", confirm = false, canDiscard, disabledItems }: StatefulProps) {
+function Stateful({ title, status = "live", confirm = false, canDiscard, disabledItems, only }: StatefulProps) {
   const [tools, setTools] = useState(false);
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
@@ -55,13 +55,14 @@ function Stateful({ title, status = "live", confirm = false, canDiscard, disable
     if (action === "page") setOpen((was) => !was);
   };
   return (
-    <StatusChip status={status} toolsOpen={tools} pageOpen={open} onAction={act}>
+    <StatusChip status={status} toolsOpen={tools} pageOpen={open} pageOnly={only !== undefined} onAction={act}>
       {open && (
         <PageMenu
           title={title}
           startConfirming={confirm}
           canDiscard={canDiscard}
           disabledItems={disabledItems}
+          only={only}
           onAction={close}
           onDelete={close}
           onDiscard={close}
@@ -152,6 +153,24 @@ export const PageMenuOpen: Story = {
     await expect(rules[1].previousElementSibling).toHaveTextContent("Exit edit mode · Esc");
     await expect(rules[1].nextElementSibling).toHaveTextContent("Discard draft…");
     for (const rule of rules) await expect(getComputedStyle(rule).borderTopWidth).toBe("1px");
+  },
+};
+
+// Home and Photography: the bar is Page and Publish, and the menu is Exit and Discard with the one divider between them.
+export const ShortMenu: Story = {
+  render: () => <Stateful title="Home" status="saved" only={["exit", "discard"]} />,
+  play: async (context) => {
+    const { canvas, canvasElement, userEvent } = context;
+    await reachMenu(context);
+    const bar = [...canvasElement.querySelectorAll(".editor-bar button")].map((button) => button.textContent);
+    await expect(bar).toEqual(["Page", "Publish"]);
+    await expect(canvas.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Exit edit mode · Esc", "Discard draft…"]);
+    await expect(canvasElement.querySelectorAll(".editor-menu hr")).toHaveLength(1);
+    await expect(canvas.getByRole("menuitem", { name: /^Exit/ })).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await expect(canvas.getByRole("alertdialog")).toHaveTextContent('Discard the draft of "Home"?');
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.getByRole("menuitem", { name: "Discard draft…" })).toHaveFocus();
   },
 };
 

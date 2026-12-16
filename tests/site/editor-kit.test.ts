@@ -377,6 +377,18 @@ describe("shared tools", () => {
     expect(elementTools({ mode: "text", marks: ["bold"] })).not.toContain("editor-pinned");
   });
 
+  it("shows Page alone beside the same Publish end on a page with no previews and no undo", () => {
+    for (const status of ["saved", "saving", "unpublished", "live", "error"] as const) {
+      for (const props of [{ status }, { status, publishing: true }, { status, failed: "publish" as const }, { status, canPublish: false }]) {
+        const [all, alone] = [pageTools(props), pageTools({ ...props, pageOnly: true })];
+        expect(buttons(alone.split('<div class="editor-pinned">')[0]).map((b) => b.name).slice(1)).toEqual(["Page"]);
+        expect(alone.split('<div class="editor-pinned">')[1]).toBe(all.split('<div class="editor-pinned">')[1]);
+        expect(alone.split('class="editor-surface editor-bar"')[0]).toBe(all.split('class="editor-surface editor-bar"')[0]);
+      }
+    }
+    expect(pageTools({ pageOnly: true, pageOpen: true })).toMatch(/aria-haspopup="menu"[^>]*aria-expanded="true"/);
+  });
+
   it("marks the Page tool open when the page menu is, and not otherwise", () => {
     expect(pageTools({ pageOpen: true })).toMatch(/aria-haspopup="menu"[^>]*aria-expanded="true"/);
     expect(pageTools()).toMatch(/aria-haspopup="menu"[^>]*aria-expanded="false"/);
@@ -530,6 +542,15 @@ describe("page menu in a DOM", () => {
       expect(document.activeElement).toBe(keep);
     }
     expect(box.querySelector('[role="alertdialog"]')).not.toBeNull();
+  });
+
+  it("shows only the items a page has, with no divider for an empty group, and focus on the first of them", () => {
+    const { box, find } = mount({ title: "Home", only: ["exit", "discard"] });
+    expect([...box.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent)).toEqual(["Exit edit mode · Esc", "Discard draft…"]);
+    expect(box.querySelectorAll("hr")).toHaveLength(1);
+    expect(document.activeElement).toBe(find("Exit edit mode · Esc"));
+    act(() => find("Discard draft…").click());
+    expect(box.querySelector('[role="alertdialog"]')!.textContent).toContain('Discard the draft of "Home"? Your unpublished changes will be lost.');
   });
 
   it("fires an item's callback when it is pressed", () => {

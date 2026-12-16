@@ -1084,7 +1084,7 @@ html {
 }
 
 .photography[data-editing] h1 [contenteditable]:empty::before {
-  content: "Heading";
+  content: "Photography";
 }
 
 .photography[data-editing] [contenteditable]:is(:hover, :focus) {
