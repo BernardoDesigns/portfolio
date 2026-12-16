@@ -17,7 +17,8 @@ const GROUPS: [PageMenuItem | Ask, string][][] = [
 type Props = {
   title: string;
   onAction: (item: PageMenuItem) => void;
-  onDelete: () => void;
+  // Not needed on a page that doesn't show Delete (`only`).
+  onDelete?: () => void;
   // Fired from the discard question's second button only.
   onDiscard?: () => void;
   // False when there is no draft to discard: the item is disabled and does not open the question.
@@ -25,6 +26,9 @@ type Props = {
   canDiscard?: boolean;
   // Items that are disabled: aria-disabled, still reached by the arrow keys, and pressing one fires nothing.
   disabledItems?: PageMenuItem[];
+  // The items this page has, in the menu's own order: home and Photography have Exit and Discard alone. Left out, all of them.
+  // A group with nothing left draws no divider.
+  only?: (PageMenuItem | Ask)[];
   onClose: () => void;
   // The key that leaves edit mode, said after Exit edit mode. Empty says none.
   exitHint?: string;
@@ -34,7 +38,7 @@ type Props = {
 
 // The page menu, anchored under the bar. Delete and Discard draft swap it in place for a question in words.
 // "back" is the menu again after a question, with focus on the item that asked it.
-export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = onDiscard !== undefined, disabledItems = [], onClose, exitHint = "Esc", startConfirming = false }: Props) {
+export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = onDiscard !== undefined, disabledItems = [], only, onClose, exitHint = "Esc", startConfirming = false }: Props) {
   const [ask, setAsk] = useState<Ask | null>(startConfirming === "discard" ? "discard" : startConfirming ? "delete" : null);
   const [back, setBack] = useState<Ask | null>(null);
   const question = useId();
@@ -74,6 +78,9 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
     );
   }
 
+  const groups = GROUPS.map((group) => group.filter(([id]) => !only || only.includes(id))).filter((group) => group.length);
+  const first = groups[0]?.[0][0];
+
   // Focus enters on the first item (or the one that asked, coming back) and the arrows move it. Tab leaves and closes the
   // menu, so nothing is left open behind the person, and focus moves on from Page. The items are not Tab stops themselves.
   // Enter fires an item as it goes down and Space as it comes up, each once, and the key is spent here: an item that closes
@@ -100,7 +107,7 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
         (event.target as HTMLElement).click();
       }}
     >
-      {GROUPS.map((group, at) => [
+      {groups.map((group, at) => [
         at > 0 && <hr key={`rule-${at}`} />,
         ...group.map(([id, label]) => {
           const asks = id === "delete" || id === "discard";
@@ -113,7 +120,7 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
               tabIndex={-1}
               className="editor-btn"
               aria-disabled={off || undefined}
-              autoFocus={back ? back === id : id === "preview"}
+              autoFocus={back ? back === id : id === first}
               onClick={off ? undefined : () => (asks ? setAsk(id) : onAction(id))}
             >
               {id === "exit" && exitHint ? `${label} · ${exitHint}` : label}

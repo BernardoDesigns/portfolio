@@ -53,6 +53,8 @@ type Props = {
   // its handle and no points, and says no columns line. Move and drag work as ever.
   resizable?: boolean;
   onResize?: (columns: Columns) => void;
+  // False on a block that keeps its place but not its width (Photography's photos): selected, it draws its points and no handle.
+  movable?: boolean;
   // Left or Right on the handle asks to step the block one column that way. The kit reports the direction only: the parent
   // moves the start, keeps the span and does nothing at the grid's edge. Left out, or with `resizable` off, the keys do nothing.
   onShift?: (direction: "left" | "right") => void;
@@ -73,6 +75,7 @@ type Props = {
   // A fixed block (the case study header) keeps its place: selected, it draws its outline and its Tab stop and says its name,
   // with no handle, no points and no columns line, so it has nothing to report.
   | ({ fixed: true } & Partial<Callbacks>)
+  | ({ fixed?: false; movable: false } & Partial<Callbacks>)
   | ({ fixed?: false } & Callbacks)
 );
 
@@ -85,7 +88,7 @@ const capture = (event: PointerEvent<HTMLElement>) => {
 
 // Wraps one block. Selected, it draws a frame over the block's own box: a 2px outline outside it, a drag handle on its left
 // edge and four corner points. The frame sets only width and position (the columns), never a height.
-export function BlockFrame({ children, after, selected = false, fixed = false, resizable = true, start, span, label = "Block", onSelect, onDeselect, onResize, onShift, onMove, onDragStart, onDrag, onDragEnd }: Props) {
+export function BlockFrame({ children, after, selected = false, fixed = false, movable = true, resizable = true, start, span, label = "Block", onSelect, onDeselect, onResize, onShift, onMove, onDragStart, onDrag, onDragEnd }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const stop = useRef<HTMLButtonElement>(null);
   const origin = useRef({ x: 0, y: 0 });
@@ -215,7 +218,7 @@ export function BlockFrame({ children, after, selected = false, fixed = false, r
         <div className="editor-frame" style={{ left: box.x, top: box.y, width: box.width, height: box.height }}>
           {!stacked && !fixed && (
             <>
-              <button
+              {movable && <button
                 type="button"
                 className="editor-handle"
                 aria-label="Move block"
@@ -248,7 +251,7 @@ export function BlockFrame({ children, after, selected = false, fixed = false, r
                 onLostPointerCapture={cancel}
               >
                 <HandleGlyph />
-              </button>
+              </button>}
               {resizable && CORNERS.map((corner) => {
                 const side = corner[1] === "l" ? "left" : "right";
                 return (

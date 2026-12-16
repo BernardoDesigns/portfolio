@@ -2,7 +2,8 @@ import fs from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { PhotoStream, takenLabel } from "@/components/PhotoStream";
+import { PhotographyPage } from "@/components/PhotographyPage";
+import { takenLabel } from "@/components/PhotoStream";
 
 const css = fs.readFileSync("app/globals.css", "utf8");
 const photo = (id: string, width: number, height: number, title = "") => ({
@@ -14,8 +15,10 @@ const photo = (id: string, width: number, height: number, title = "") => ({
   height,
   taken: "2026-05-21",
 });
-const render = (photos: ReturnType<typeof photo>[]) =>
-  renderToStaticMarkup(createElement(PhotoStream, { photos, more: "https://www.flickr.com/photos/76783207@N05" }));
+type Props = Partial<Parameters<typeof PhotographyPage>[0]>;
+const render = (photos: ReturnType<typeof photo>[], props: Props = {}) =>
+  renderToStaticMarkup(createElement(PhotographyPage, { photos, more: "https://www.flickr.com/photos/76783207@N05", ...props }));
+const own = css.slice(css.indexOf("==== Photography ===="), css.indexOf("==== Case study blocks ===="));
 
 describe("photography page", () => {
   it("writes the month a photo was taken from the date string", () => {
@@ -27,7 +30,7 @@ describe("photography page", () => {
     expect(html).toContain('<a href="https://www.flickr.com/photos/76783207@N05/1/" target="_blank" rel="noreferrer" style="aspect-ratio:135 / 240">');
     expect(html).toContain('alt="City of Angels"');
     expect(html).toContain('alt="Photo taken May 2026"');
-    expect(css).toMatch(/\.photos a\s*{[^}]*background: var\(--color-seam\);/);
+    expect(css).toMatch(/\.photos li > \*\s*{[^}]*background: var\(--color-seam\);/);
   });
 
   it("says so in words when the stream is empty, and still links to Flickr", () => {
@@ -37,10 +40,52 @@ describe("photography page", () => {
     expect(html).toMatch(/<a href="https:\/\/www\.flickr\.com\/photos\/76783207@N05" target="_blank" rel="noreferrer" class="btn">More on Flickr<\/a>/);
   });
 
+  it("shows the page's own words and columns until others are kept", () => {
+    const html = render([photo("1", 135, 240)]);
+    expect(html).toMatch(/<h1 class="slab slab-heading" style="--headline-fit:5\.\d+">Photography<\/h1>/);
+    expect(html).toContain('<div class="photography-sentence"><p>I notice things.</p></div>');
+    expect(html).toContain('<div data-start="3" data-span="8" style="--frame-start:3;--frame-span:8">');
+    expect(html).not.toContain("data-editing");
+    expect(render([], { heading: " " })).toContain(">Photography</h1>");
+  });
+
+  it("shows the kept words and columns, and no line for an empty sentence", () => {
+    const html = render([photo("1", 135, 240)], { heading: "On film", sentence: "", placement: { start: 1, span: 12 } });
+    expect(html).toContain(">On film</h1>");
+    expect(html).not.toContain("photography-sentence");
+    expect(html).toContain('data-start="1" data-span="12"');
+    expect(html).toContain('sizes="(min-width: 700px) min(1280px, 89vw), 90vw"');
+    expect(render([], { sentence: null })).not.toContain("photography-sentence");
+  });
+
+  it("sets a longer word smaller, so a heading typed on /edit never leaves its column", () => {
+    const fit = (heading: string) => Number(/--headline-fit:([\d.]+)/.exec(render([], { heading }))![1]);
+    expect(fit("Photographically")).toBeGreaterThan(fit("Photography"));
+    expect(own).toContain(`--slab-heading-size: min(var(--photography-heading), 100cqw / var(--headline-fit, ${fit("Photography")}));`);
+    expect(own).toMatch(/\.photography > header\s*{\s*container-type: inline-size;/);
+  });
+
+  it("in edit mode draws the fields as they are handed in, hands the photos to the frame, and links none of them", () => {
+    const html = render([photo("1", 135, 240)], {
+      editing: true,
+      heading: createElement("h1", { className: "slab slab-heading" }, createElement("span", { role: "textbox" }, "Photography")),
+      sentence: createElement("p", { role: "textbox" }, "I notice things."),
+      frame: (block) => createElement("section", null, block),
+    });
+    expect(html).toContain('<main class="photography" data-editing="">');
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(html).toContain('<div class="photography-sentence"><p role="textbox">');
+    expect(html).toMatch(/<div class="photo-block"><section><ol class="photos">/);
+    expect(html).not.toContain("data-start");
+    expect(html).not.toContain("76783207@N05/1/");
+    expect(html).toContain('<li><div style="aspect-ratio:135 / 240"><img');
+  });
+
   it("sets every photo to the same width in one column, centered on columns 3 to 10 from 700px, with a set gutter", () => {
-    const own = css.slice(css.indexOf("==== Photography ===="), css.indexOf("==== Case study blocks ===="));
     expect(own).toMatch(/\.photos\s*{[^}]*flex-direction: column;[^}]*gap: 24px;/);
     expect(own.slice(own.indexOf("@media (min-width: 700px)"))).toMatch(/\.photography > \*\s*{\s*margin-inline: calc\(var\(--col\) \* 2\);/);
+    expect(own).toMatch(/\.photography > \.photo-block\s*{\s*margin-inline: 0;/);
+    expect(own).toMatch(/\.photo-block > :is\(\[data-start\], \.editor-block\[data-span\]\)\s*{\s*width: calc\(100% \* var\(--frame-span\) \/ 12\);\s*margin-left: calc\(100% \* \(var\(--frame-start\) - 1\) \/ 12\);/);
     expect(own).not.toMatch(/data-shape|data-side|grid-column/);
     expect(render([photo("1", 135, 240), photo("2", 240, 180)])).not.toMatch(/data-shape|figcaption/);
   });

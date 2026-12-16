@@ -16,7 +16,7 @@ import { tokenColor } from "./focus-ring";
 import { loadAllImages } from "./measure";
 
 // A frame that is not fixed: the one that reports its resizes, moves and drags.
-type Props = Omit<Extract<ComponentProps<typeof BlockFrame>, { fixed?: false }>, "children" | "fixed"> & { headline?: boolean; title?: string };
+type Props = Omit<Extract<ComponentProps<typeof BlockFrame>, { fixed?: false; onMove: (direction: "up") => void }>, "children" | "fixed"> & { headline?: boolean; title?: string };
 
 // Stands in for the page that holds the frame: it keeps the selection and the columns the frame reports back.
 function Framed({ headline = false, title = sampleHeader.title, selected = false, start, span, onSelect, onDeselect, onResize, ...rest }: Props) {
