@@ -101,8 +101,11 @@ test("home in edit mode: edits save as a draft, Publish puts them on the site, D
   await expect(kept).toBeFocused();
   await page.keyboard.press("Escape");
   await pageTools(page);
+  // The Page menu is a case study's, with the two items every page has.
+  await chip.getByRole("button", { name: "Page" }).click();
+  await expect(chip.getByRole("menuitem")).toHaveText([/^Exit edit mode/, "Discard draft…"]);
+  await chip.getByRole("menuitem", { name: "Discard draft…" }).click();
   await chip.getByRole("button", { name: "Discard draft" }).click();
-  await chip.getByRole("button", { name: "Discard", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Home sentence" })).toHaveText("I make hard things feel calm, then ship them.", { timeout: 10_000 });
   await expect(chip.locator(".editor-chip-words")).toHaveText("Live");
   expect(site().sentence).toBe("I make hard things feel calm, then ship them.");
@@ -112,9 +115,10 @@ test("home in edit mode: edits save as a draft, Publish puts them on the site, D
   delete rest.lines;
   fs.writeFileSync(file, JSON.stringify({ ...rest, sentence: "A first line." }, null, 2));
 
-  // Two ways out to the public home, still signed in: Exit edit mode in the opened bar, and the edit key.
+  // Two ways out to the public home, still signed in: Exit edit mode in the Page menu, and the edit key.
   await pageTools(page);
-  await chip.getByRole("button", { name: "Exit edit mode" }).click();
+  await chip.getByRole("button", { name: "Page" }).click();
+  await chip.getByRole("menuitem", { name: /^Exit edit mode/ }).click();
   await expect(page).toHaveURL("/", { timeout: 10_000 });
   await page.goto("/edit");
   await expect(page.getByRole("textbox", { name: "Home sentence" })).toBeVisible({ timeout: 10_000 });

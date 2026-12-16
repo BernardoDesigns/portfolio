@@ -10,7 +10,7 @@ import path from "node:path";
 import vm from "node:vm";
 
 /** The public pages, and the 404 a hidden or unknown study shows, which only the root layout wraps. */
-export const PUBLIC_ROUTES = ["/(site)/page", "/(site)/work/page", "/(site)/work/[slug]/page", "/_not-found/page"];
+export const PUBLIC_ROUTES = ["/(site)/page", "/(site)/photography/page", "/(site)/work/page", "/(site)/work/[slug]/page", "/_not-found/page"];
 /** Editor packages, and this repo's own editor code: the Puck wiring, the edit actions and the editor kit. */
 const EDITOR = /node_modules\/(@|%40)(puckeditor|tiptap)\/|^([a-z]+:\/\/\/)?(\[project\]\/|(\.\.\/)+)?(lib\/puck|lib\/edit|components\/editor)\//;
 /** A source map entry every slug page must have (the manifest key doesn't count), so a format change fails loudly instead of passing empty. */
