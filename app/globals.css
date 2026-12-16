@@ -1040,6 +1040,70 @@ html {
   background: var(--fg);
 }
 
+/* ==== Photography ====
+   The photostream page (docs/specs/photography.md), as Squarespace drew it: one column centered on the page, columns 3
+   to 10 from 700px and all 12 under it. The heading, its sentence, every photo and the button share that column, so
+   every photo is the same width, with one set gutter between them. */
+.photography {
+  --col: calc(100% / var(--seam-columns));
+  /* The one word fits the column at every width: 12 columns under 700px, 8 from there (about 143px at 1280, 64px at 390). */
+  --photography-heading: 16.5vw;
+}
+
+.photography > header > p {
+  margin-top: clamp(1.125rem, 2.2vw, 1.75rem);
+  font-size: clamp(var(--type-sentence-min), 2.4vw, var(--type-sentence-max));
+  line-height: 1.3;
+}
+
+.photos {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: clamp(40px, 6vw, 80px);
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The link is the photo's box: it holds the photo's shape before the file arrives, in the seam's tint, so a slow
+   image never moves the page. */
+.photos a {
+  display: block;
+  background: var(--color-seam);
+}
+
+.photos img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Under the pointer a photo wears a solid 2px outline flush on its edge, as a linked image in a case study does. */
+.photos a:hover:not(:focus-visible) {
+  outline: var(--rule-outline) solid var(--fg);
+}
+
+.photos-none {
+  margin-top: clamp(40px, 6vw, 80px);
+  font-size: var(--type-reading);
+}
+
+.photos-more {
+  margin-block: clamp(40px, 6vw, 80px);
+}
+
+@media (min-width: 700px) {
+  .photography {
+    --photography-heading: min(11vw, 143px);
+  }
+
+  .photography > * {
+    margin-inline: calc(var(--col) * 2);
+  }
+}
+
 /* ==== Case study blocks ====
    One frame, one stack. Every color here is --fg, --ground or the seam token.
    Nothing in this section moves. */
