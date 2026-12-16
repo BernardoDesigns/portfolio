@@ -64,6 +64,13 @@ test("home in edit mode: edits save as a draft, Publish puts them on the site, D
   await page.mouse.move(660, 320);
   await expect(page.locator("html")).toHaveAttribute("data-edit-canvas", "");
   await expect(dot).toBeVisible();
+  // Over a link a click would follow, the dot makes way for the real pointer: the same rule on every edit page.
+  const follows = page.locator('a[href]:not(.editor-block *, [contenteditable] *)').first();
+  await follows.scrollIntoViewIfNeeded();
+  await page.mouse.move(...(await follows.boundingBox().then((box) => [box!.x + box!.width / 2, box!.y + box!.height / 2] as const)));
+  await expect(dot).toBeHidden();
+  await page.mouse.move(640, 300);
+  await page.mouse.move(660, 320);
 
   // The story's lines are typed in place too, into the same draft.
   const line = page.getByRole("textbox", { name: "Story line 2" });

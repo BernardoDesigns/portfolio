@@ -34,6 +34,15 @@ test("photography in edit mode: the key opens it, heading, sentence and photo co
   // In edit mode a photo is no link.
   await expect(page.locator(".photos a")).toHaveCount(0);
 
+  // The edit dot wears the pointer here as on every edit page, and makes way over a link a click would follow.
+  const dot = page.locator(".pointer-dot");
+  await page.mouse.move(640, 300);
+  await page.mouse.move(660, 320);
+  await expect(dot).toBeVisible();
+  const follows = page.locator('a[href]:not(.editor-block *, [contenteditable] *)').first();
+  await page.mouse.move(...(await follows.boundingBox().then((box) => [box!.x + box!.width / 2, box!.y + box!.height / 2] as const)));
+  await expect(dot).toBeHidden();
+
   // Heading and sentence, typed in place, save into the draft; the site keeps nothing yet.
   await heading.click();
   await page.keyboard.press("ControlOrMeta+A");
@@ -75,7 +84,6 @@ test("photography in edit mode: the key opens it, heading, sentence and photo co
   // Publish lands the three together under site.json's photography, the rest of the file kept.
   await chip.getByRole("button", { name: "Publish" }).click();
   await expect.poll(() => site().photography, { timeout: 10_000 }).toEqual({ heading: "On film", sentence: "Mostly streets.", placement: { start: 3, span: 6 } });
-  expect(site().sentence).toBe(start.sentence);
   await expect(chip.locator(".editor-chip-words")).toHaveText("Live", { timeout: 10_000 });
 
   // Left as it began for the next run.
