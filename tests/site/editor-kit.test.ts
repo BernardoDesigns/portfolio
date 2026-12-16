@@ -190,7 +190,7 @@ describe("sign-in dialog", () => {
     expect(out).toContain("⌘ ⇧ E");
     expect(out).toMatch(/<label>Password<input[^>]*type="password"/);
     expect(out).toContain(">Start editing</span></button>");
-    expect(out).toContain('You stay on this case study. <span>Esc closes</span><span>A tap on the keys above closes</span> this and nothing changes.');
+    expect(out).toContain("You stay on this case study. Esc closes this and nothing changes.");
     expect(out).toMatch(/aria-labelledby="([^"]+)"[\s\S]*<h2 id="\1"/);
   });
 
@@ -201,7 +201,7 @@ describe("sign-in dialog", () => {
 
   it("draws the two key marks as glyphs and keeps the shortcut as text for a screen reader", () => {
     const out = html();
-    expect(out).toMatch(/<button type="button" class="editor-keys"><span aria-hidden="true"><svg[\s\S]*<\/svg><svg[\s\S]*<\/svg>E<\/span><span>Close, ⌘ ⇧ E<\/span><\/button>/);
+    expect(out).toMatch(/class="editor-keys"><span aria-hidden="true"><svg[\s\S]*<\/svg><svg[\s\S]*<\/svg>E<\/span><span>⌘ ⇧ E<\/span>/);
   });
 
   it("reads Checking…, disables the button and makes the field read-only while waiting", () => {

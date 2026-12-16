@@ -19,14 +19,14 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("dialog", { name: "Edit mode" })).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Close, ⌘ ⇧ E" })).toBeVisible();
-    await expect(canvas.getByText(/You stay on this case study\./)).toBeVisible();
+    await expect(canvas.getByText("⌘ ⇧ E")).toBeVisible();
+    await expect(canvas.getByText("You stay on this case study. Esc closes this and nothing changes.")).toBeVisible();
     await expect(canvas.getByLabelText("Password")).toHaveFocus();
   },
 };
 
 // The harness moves a real pointer onto the button: it stays pink and gains the underscore.
-export const Hover: Story = { parameters: { harness: { hover: "button[type=submit]" } } };
+export const Hover: Story = { parameters: { harness: { hover: "button" } } };
 
 // Focus opens on the field, whose line is 2px. Tab then moves it to the button, whose own outline is 2px.
 export const Focus: Story = {

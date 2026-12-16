@@ -80,7 +80,7 @@ test("a hidden study: signed out it shows nothing behind the dialog, signed in �
   await expect(page).toHaveURL("/");
 });
 
-test("on a phone: a tap on the scroll dot rides to the end of the page, a hold opens sign-in, a tap on the key hint leaves", async ({ browser }) => {
+test("on a phone: a tap on the scroll dot rides to the end of the page, and a hold still opens sign-in", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const page = await context.newPage();
   await page.goto("/");
@@ -98,9 +98,5 @@ test("on a phone: a tap on the scroll dot rides to the end of the page, a hold o
   await page.dispatchEvent(".home-dot-hit", "pointerdown", { pointerId: 7, pointerType: "touch", clientX: at.x, clientY: at.y });
   await expect(page).toHaveURL("/edit/sign-in?next=%2Fedit", { timeout: 10_000 });
   await expect(dialog(page)).toBeVisible();
-  await expect(dialog(page).getByText("A tap on the keys above closes")).toBeVisible();
-  await expect(dialog(page).getByText("Esc closes")).toBeHidden();
-  await dialog(page).getByRole("button", { name: "Close, ⌘ ⇧ E" }).tap();
-  await expect(page).toHaveURL("/");
   await context.close();
 });

@@ -1981,39 +1981,7 @@ body:has(.case-study) {
   opacity: 1;
 }
 
-/* The shortcut: two drawn key marks and the E on one line; the text version is for a screen reader only. It is a
-   button that closes the dialog, the only way out on a phone, so it takes a 44px hit area without moving the header. */
-.editor-keys {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  min-width: 44px;
-  min-height: 44px;
-  margin-block: -12px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-/* The closing line names the way out this device has: Esc with a keyboard, the key hint on touch. */
-.editor-way-out > :last-child {
-  display: none;
-}
-
-@media (hover: none) {
-  .editor-way-out > :first-child {
-    display: none;
-  }
-
-  .editor-way-out > :last-child {
-    display: inline;
-  }
-}
-
+/* The shortcut: two drawn key marks and the E on one line; the text version is for a screen reader only. */
 .editor-keys > :first-child {
   display: inline-flex;
   align-items: center;
