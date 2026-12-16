@@ -20,6 +20,7 @@ Promises:
 - It never takes a click or a selection.
 - Touch, pen and keyboard get no dot.
 - Inside an open field, and over menus and layers, the normal cursor shows.
+- Over the page's own links and buttons the normal cursor shows too (Bernardo, Dec 16, 2026). A link inside a block or a field keeps the dot, because a click there edits it.
 
 ## Acceptance criteria
 

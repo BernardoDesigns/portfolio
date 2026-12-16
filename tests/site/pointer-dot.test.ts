@@ -256,6 +256,17 @@ describe("the stylesheet", () => {
   });
 });
 
+describe("the page's own links", () => {
+  const OWN = ":is(a[href], button):not(.editor-block *, [contenteditable] *)";
+
+  it("gives the cursor back over them and hides the dot there, by one selector", () => {
+    // What the selector picks is checked in a browser, by the PointerDot story PageLinks: jsdom can't read it.
+    const none = plain.match(/\[data-edit-canvas\] :not\(([^{]*)\) {\s*cursor: none;/)![1];
+    expect(none).toContain(`${OWN}, ${OWN} *,`);
+    expect(rule(`[data-edit-canvas]:has(${OWN}:hover) .pointer-dot`)).toMatch(/opacity: 0;/);
+  });
+});
+
 describe("direction", () => {
   it("has one line for the pointer follower under Light and motion", () => {
     const section = read("docs/direction.md").match(/^## Light and motion\n([\s\S]*?)\n## /m)![1];

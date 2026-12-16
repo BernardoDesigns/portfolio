@@ -5,6 +5,7 @@ import { BlockFrame, type Columns } from "@/components/editor/BlockFrame";
 import { FitHeadline } from "@/components/FitHeadline";
 import { PHOTOGRAPHY, PhotographyPage } from "@/components/PhotographyPage";
 import { Seams } from "@/components/Seams";
+import { HomePointer } from "@/lib/edit/home-pointer";
 import { FALLBACK, PHOTOSTREAM } from "@/lib/flickr/photos";
 
 // The Photography page, public and in edit mode. `Frame` stands in for the cms's wiring: it keeps the columns and whether
@@ -116,3 +117,7 @@ export const PhotosSelected: Story = {
 
 export const PhotosSelectedNarrow: Story = { args: { editing: true, selected: true, placement: { start: 5, span: 4 } } };
 export const PhotosSelectedFull: Story = { args: { editing: true, selected: true, placement: { start: 1, span: 12 } } };
+
+// The edit dot as /edit mounts it. Move a real pointer: the dot wears it over the page, and over the nav, the theme switch and
+// More on Flickr the normal cursor is back.
+export const EditingDot: Story = { args: { editing: true }, render: (args) => <><Page {...args} /><HomePointer /></> };
