@@ -9,11 +9,13 @@ type Props = {
   onClose: () => void;
   waiting?: boolean;
   error?: string;
+  /** Where the person stays when they close it, as the closing line says it. */
+  place?: string;
 };
 
-// The sign-in dialog is open while it is mounted. Esc and a press on the backdrop both call onClose,
+// The sign-in dialog is open while it is mounted. Cancel, Esc and a press on the backdrop all call onClose,
 // and the typed password goes with the field, on purpose.
-export function SignInDialog({ onSubmit, onClose, waiting = false, error }: Props) {
+export function SignInDialog({ onSubmit, onClose, waiting = false, error, place = "this case study" }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const pressOnBackdrop = useRef(false);
@@ -67,19 +69,18 @@ export function SignInDialog({ onSubmit, onClose, waiting = false, error }: Prop
             <span>⌘ ⇧ E</span>
           </span>
         </header>
-        <label>
-          Password
-          <input
-            ref={field}
-            type="password"
-            name="password"
-            placeholder="Password"
-            autoComplete="current-password"
-            readOnly={waiting}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? problem : undefined}
-          />
-        </label>
+        {/* The placeholder is the only label on screen (Bernardo, Dec 16, 2026); aria-label keeps the name once something is typed. */}
+        <input
+          ref={field}
+          type="password"
+          name="password"
+          aria-label="Password"
+          placeholder="Password"
+          autoComplete="current-password"
+          readOnly={waiting}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? problem : undefined}
+        />
         {error && (
           <p id={problem} role="alert" className="editor-error">
             <ErrorGlyph />
@@ -90,10 +91,13 @@ export function SignInDialog({ onSubmit, onClose, waiting = false, error }: Prop
         <button type="submit" className="editor-btn editor-fill" aria-disabled={waiting || undefined}>
           <span className="editor-label">{waiting ? "Checking…" : "Start editing"}</span>
         </button>
+        <button type="button" className="editor-btn editor-line" onClick={onClose}>
+          <span className="editor-label">Cancel</span>
+        </button>
         <p role="status" className="editor-status">
           {waiting ? "Checking…" : ""}
         </p>
-        <p>You stay on this case study. Esc closes this and nothing changes.</p>
+        <p>{`You stay on ${place}. Cancel closes this and nothing changes.`}</p>
       </form>
     </dialog>
   );

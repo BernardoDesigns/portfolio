@@ -20,7 +20,7 @@ export const Default: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("dialog", { name: "Edit mode" })).toBeVisible();
     await expect(canvas.getByText("⌘ ⇧ E")).toBeVisible();
-    await expect(canvas.getByText("You stay on this case study. Esc closes this and nothing changes.")).toBeVisible();
+    await expect(canvas.getByText("You stay on this case study. Cancel closes this and nothing changes.")).toBeVisible();
     await expect(canvas.getByLabelText("Password")).toHaveFocus();
   },
 };
@@ -28,19 +28,21 @@ export const Default: Story = {
 // The harness moves a real pointer onto the button: it stays pink and gains the underscore.
 export const Hover: Story = { parameters: { harness: { hover: "button" } } };
 
-// Focus opens on the field, whose line is 2px. Tab then moves it to the button, whose own outline is 2px.
+// Focus opens on the field, whose line is 2px. Tab then moves it to each button, whose own outline is 2px.
 export const Focus: Story = {
   play: async ({ canvas, userEvent }) => {
     expectFocusLine(canvas.getByLabelText("Password"));
     await userEvent.tab();
     expectFocusPill(canvas.getByRole("button", { name: "Start editing" }), "--fg");
+    await userEvent.tab();
+    expectFocusPill(canvas.getByRole("button", { name: "Cancel" }), "--fg");
   },
 };
 
 export const Disabled: Story = {
   args: { waiting: true },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("button")).toHaveAttribute("aria-disabled", "true");
+    await expect(canvas.getByRole("button", { name: "Checking…" })).toHaveAttribute("aria-disabled", "true");
   },
 };
 
@@ -109,7 +111,20 @@ export const WrongPasswordFlow: Story = {
   },
 };
 
-// Esc and a press on the backdrop both call onClose.
+// Phone width, with the page named. A touch screen has no keys, so the shortcut goes. Storybook cannot emulate hover: none, so
+// on a desktop the shortcut still shows here: open it on a phone, or in device emulation.
+export const Touch: Story = {
+  args: { place: "this page" },
+  parameters: { viewport: { options: { phone: { name: "Phone", styles: { width: "375px", height: "812px" } } } } },
+  globals: { viewport: { value: "phone" } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("You stay on this page. Cancel closes this and nothing changes.")).toBeVisible();
+    const keys = getComputedStyle(canvas.getByText("⌘ ⇧ E").parentElement!).display;
+    await expect(keys === "none").toBe(matchMedia("(hover: none)").matches);
+  },
+};
+
+// Esc, a press on the backdrop and Cancel all call onClose.
 export const Dismiss: Story = {
   play: async ({ canvas, userEvent, args }) => {
     // A synthetic Escape does not make the browser fire the dialog's cancel event, so send the event the key would.
@@ -123,5 +138,8 @@ export const Dismiss: Story = {
     await expect(args.onClose).toHaveBeenCalledTimes(1);
     await userEvent.click(canvas.getByRole("dialog"));
     await expect(args.onClose).toHaveBeenCalledTimes(2);
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await expect(args.onClose).toHaveBeenCalledTimes(3);
+    await expect(args.onSubmit).not.toHaveBeenCalled();
   },
 };

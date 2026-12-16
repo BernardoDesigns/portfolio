@@ -1894,11 +1894,6 @@ body:has(.case-study) {
   font-weight: 700;
 }
 
-.editor-dialog label {
-  display: grid;
-  gap: 0.5rem;
-}
-
 /* ==== Editor fields and focus ====
    Bernardo, Dec 15, 2026: a field is a line, not a box, and nothing in the editor draws a ring around itself. A field with
    focus thickens its line. A control with focus looks as it does under the pointer, and an inner pill thickens its own
@@ -1942,6 +1937,7 @@ body:has(.case-study) {
 /* The 2px lies over the pill's own 1px, inward, so it never meets the control beside it. Out on the page it is --fg; on an
    Ink surface it is --ground (below). */
 .editor-fill:focus-visible,
+.editor-dialog .editor-line:focus-visible,
 .index-edit-list .index-new-cancel:focus-visible {
   outline: var(--rule-outline) solid var(--fg);
   outline-offset: calc(var(--rule-outline) * -1);
@@ -2001,6 +1997,19 @@ body:has(.case-study) {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Cancel in the sign-in dialog: the secondary pill, on the page's ground. */
+.editor-dialog .editor-line {
+  border-radius: var(--editor-radius-inner);
+  font-weight: 400;
+}
+
+/* A touch screen has no keys, so no shortcut. */
+@media (hover: none) {
+  .editor-dialog .editor-keys {
+    display: none;
+  }
 }
 
 /* The icon sits at the start of the first line, which is 20px tall like the icon. */
