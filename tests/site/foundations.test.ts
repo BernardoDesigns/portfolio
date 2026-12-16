@@ -120,7 +120,7 @@ describe("icon controls", () => {
     expect(config.map((e) => e.href)).toEqual([
       "https://github.com/BernardoDesigns",
       "https://www.linkedin.com/in/bellwetherdesigns/",
-      "https://www.flickr.com/photos/76783207@N05",
+      "/photography",
       "mailto:hello@bellwetherdesigns.io",
     ]);
     expect(config.map((e) => e.network)).not.toContain("x");
@@ -131,9 +131,11 @@ describe("icon controls", () => {
 
   it("renders one link per entry in order, named for the network, none for no entries", () => {
     const html = renderToStaticMarkup(createElement(SocialRow, { entries: siteConfig.social }));
-    expect([...html.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1])).toEqual(["GitHub", "LinkedIn", "Flickr", "Email"]);
+    expect([...html.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1])).toEqual(["GitHub", "LinkedIn", "Photography", "Email"]);
+    // Another site opens in a new tab; this site's photography page and the email address open in place.
+    expect([...html.matchAll(/<a ([^>]*)>/g)].map((m) => /target="_blank" rel="noreferrer"/.test(m[1]))).toEqual([true, true, false, false]);
+    expect(html).toContain('href="/photography"');
     expect(html).toContain('href="mailto:hello@bellwetherdesigns.io"');
-    expect(html).not.toMatch(/target=/);
     expect(renderToStaticMarkup(createElement(SocialRow, { entries: [] }))).toBe("");
   });
 
