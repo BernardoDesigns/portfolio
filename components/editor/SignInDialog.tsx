@@ -13,9 +13,8 @@ type Props = {
   place?: string;
 };
 
-// The sign-in dialog is open while it is mounted. Esc and a press on the backdrop both call onClose,
-// and the typed password goes with the field, on purpose. A touch screen has no Esc, so it gets Cancel and its own
-// closing line. Both versions are in the markup and the stylesheet shows one, so nothing flickers on load.
+// The sign-in dialog is open while it is mounted. Cancel, Esc and a press on the backdrop all call onClose,
+// and the typed password goes with the field, on purpose.
 export function SignInDialog({ onSubmit, onClose, waiting = false, error, place = "this case study" }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -70,19 +69,18 @@ export function SignInDialog({ onSubmit, onClose, waiting = false, error, place 
             <span>⌘ ⇧ E</span>
           </span>
         </header>
-        <label>
-          Password
-          <input
-            ref={field}
-            type="password"
-            name="password"
-            placeholder="Password"
-            autoComplete="current-password"
-            readOnly={waiting}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? problem : undefined}
-          />
-        </label>
+        {/* The placeholder is the only label on screen (Bernardo, Dec 16, 2026); aria-label keeps the name once something is typed. */}
+        <input
+          ref={field}
+          type="password"
+          name="password"
+          aria-label="Password"
+          placeholder="Password"
+          autoComplete="current-password"
+          readOnly={waiting}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? problem : undefined}
+        />
         {error && (
           <p id={problem} role="alert" className="editor-error">
             <ErrorGlyph />
@@ -93,14 +91,13 @@ export function SignInDialog({ onSubmit, onClose, waiting = false, error, place 
         <button type="submit" className="editor-btn editor-fill" aria-disabled={waiting || undefined}>
           <span className="editor-label">{waiting ? "Checking…" : "Start editing"}</span>
         </button>
-        <button type="button" className="editor-btn editor-line editor-on-touch" onClick={onClose}>
-          Cancel
+        <button type="button" className="editor-btn editor-line" onClick={onClose}>
+          <span className="editor-label">Cancel</span>
         </button>
         <p role="status" className="editor-status">
           {waiting ? "Checking…" : ""}
         </p>
-        <p className="editor-on-pointer">{`You stay on ${place}. Esc closes this and nothing changes.`}</p>
-        <p className="editor-on-touch">{`You stay on ${place}. Cancel closes this and nothing changes.`}</p>
+        <p>{`You stay on ${place}. Cancel closes this and nothing changes.`}</p>
       </form>
     </dialog>
   );

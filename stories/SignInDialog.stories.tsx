@@ -20,7 +20,7 @@ export const Default: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("dialog", { name: "Edit mode" })).toBeVisible();
     await expect(canvas.getByText("⌘ ⇧ E")).toBeVisible();
-    await expect(canvas.getByText("You stay on this case study. Esc closes this and nothing changes.")).toBeVisible();
+    await expect(canvas.getByText("You stay on this case study. Cancel closes this and nothing changes.")).toBeVisible();
     await expect(canvas.getByLabelText("Password")).toHaveFocus();
   },
 };
@@ -28,19 +28,21 @@ export const Default: Story = {
 // The harness moves a real pointer onto the button: it stays pink and gains the underscore.
 export const Hover: Story = { parameters: { harness: { hover: "button" } } };
 
-// Focus opens on the field, whose line is 2px. Tab then moves it to the button, whose own outline is 2px.
+// Focus opens on the field, whose line is 2px. Tab then moves it to each button, whose own outline is 2px.
 export const Focus: Story = {
   play: async ({ canvas, userEvent }) => {
     expectFocusLine(canvas.getByLabelText("Password"));
     await userEvent.tab();
     expectFocusPill(canvas.getByRole("button", { name: "Start editing" }), "--fg");
+    await userEvent.tab();
+    expectFocusPill(canvas.getByRole("button", { name: "Cancel" }), "--fg");
   },
 };
 
 export const Disabled: Story = {
   args: { waiting: true },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("button")).toHaveAttribute("aria-disabled", "true");
+    await expect(canvas.getByRole("button", { name: "Checking…" })).toHaveAttribute("aria-disabled", "true");
   },
 };
 
@@ -109,31 +111,20 @@ export const WrongPasswordFlow: Story = {
   },
 };
 
-// On a touch screen: no shortcut, Cancel under the button, and a closing line that says Cancel. Storybook sets the width but
-// cannot emulate hover: none, so on a desktop this shows and checks the pointer version. Open it on a phone, or in device
-// emulation, for the touch one.
+// Phone width, with the page named. A touch screen has no keys, so the shortcut goes. Storybook cannot emulate hover: none, so
+// on a desktop the shortcut still shows here: open it on a phone, or in device emulation.
 export const Touch: Story = {
   args: { place: "this page" },
   parameters: { viewport: { options: { phone: { name: "Phone", styles: { width: "375px", height: "812px" } } } } },
   globals: { viewport: { value: "phone" } },
-  play: async ({ canvas, userEvent, args }) => {
-    const touch = matchMedia("(hover: none)").matches;
-    const shown = canvas.getByText(`You stay on this page. ${touch ? "Cancel" : "Esc"} closes this and nothing changes.`);
-    const unused = canvas.getByText(`You stay on this page. ${touch ? "Esc" : "Cancel"} closes this and nothing changes.`);
-    await expect(shown).toBeVisible();
-    await expect(getComputedStyle(unused).display).toBe("none");
-    const cancel = canvas.queryByRole("button", { name: "Cancel" });
-    if (!touch) return expect(cancel).toBeNull();
-    await expect(canvas.getByText("⌘ ⇧ E")).not.toBeVisible();
-    await userEvent.tab();
-    await userEvent.tab();
-    expectFocusPill(cancel!, "--fg");
-    await userEvent.click(cancel!);
-    await expect(args.onClose).toHaveBeenCalledTimes(1);
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("You stay on this page. Cancel closes this and nothing changes.")).toBeVisible();
+    const keys = getComputedStyle(canvas.getByText("⌘ ⇧ E").parentElement!).display;
+    await expect(keys === "none").toBe(matchMedia("(hover: none)").matches);
   },
 };
 
-// Esc and a press on the backdrop both call onClose.
+// Esc, a press on the backdrop and Cancel all call onClose.
 export const Dismiss: Story = {
   play: async ({ canvas, userEvent, args }) => {
     // A synthetic Escape does not make the browser fire the dialog's cancel event, so send the event the key would.
@@ -147,5 +138,8 @@ export const Dismiss: Story = {
     await expect(args.onClose).toHaveBeenCalledTimes(1);
     await userEvent.click(canvas.getByRole("dialog"));
     await expect(args.onClose).toHaveBeenCalledTimes(2);
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await expect(args.onClose).toHaveBeenCalledTimes(3);
+    await expect(args.onSubmit).not.toHaveBeenCalled();
   },
 };
