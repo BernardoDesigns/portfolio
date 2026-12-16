@@ -1,7 +1,7 @@
 # Photography page (Flickr photostream)
 
 A carry: the feed is cms lane (light: unit tests), the page is site lane (checked against the picked sketch), one PR.
-Sketch sheet: `portfolio/photography/layout-sketches.png` in the project files, option B "Stacked on the seams".
+Sketch sheet: `portfolio/photography/layout-sketches.png` in the project files, option A "Stacked", Bernardo's pick (Dec 16, 2026): the Squarespace look, one column, every photo the same width, the column centered on the page.
 
 ## What it is
 
@@ -31,20 +31,17 @@ Sketch sheet: `portfolio/photography/layout-sketches.png` in the project files, 
 
 ## Layout
 
-- Heading "Photography" (Anton under a slab) and the sentence "I notice things." on columns 2 to 9 from 700px, 1 to 12 under it. The heading is sized to fit those columns at every width.
-- From 700px: tall photos (narrower than 9:10) on columns 2 to 5 or 7 to 10, square (9:10 to 11:10) on 4 to 9, wide on 1 to 10 or 3 to 12. A photo takes the side its shape did not take last.
-- Under 700px: all on the left edge, tall on 9 columns, the rest on 12.
-- Every photo has a row of its own, so two tall ones in a row never sit side by side.
-- Never cropped. Row gap clamp(40px, 7.5vw, 96px).
-- Under each: the month taken in mono capitals ("MAY 2026"), then the title when it has one.
-- A photo links to its Flickr page in a new tab and wears a solid 2px outline under the pointer. Alt text is its title, or "Photo taken May 2026".
+- One column, centered on the page: columns 3 to 10 from 700px, all 12 under it. The heading, the sentence, every photo and the button share it.
+- Heading "Photography" (Anton under a slab) and the sentence "I notice things." The heading is sized to fit the column at every width.
+- Every photo is the column's width and keeps its own shape, never cropped, so a tall photo is taller than the screen. A set 24px gutter between photos.
+- No caption. A photo links to its Flickr page in a new tab and wears a solid 2px outline under the pointer. Alt text is its title, or "Photo taken May 2026".
 - Last: a "More on Flickr" button to the photostream, new tab.
 - No motion.
 
 ## Tests
 
 - `lib/flickr/__tests__/photos.test.ts`: request, shape, the 20 cap, host check, empty stream, each failure gives the snapshot, sizes.
-- `tests/site/photography.test.ts`: shapes, sides, month label, the held box, the empty line, the columns.
+- `tests/site/photography.test.ts`: month label, the held box, the empty line, the one centered column.
 - `tests/site/foundations.test.ts`: which icon links open a new tab.
 
 ## Out of scope

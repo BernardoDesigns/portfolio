@@ -1041,15 +1041,12 @@ html {
 }
 
 /* ==== Photography ====
-   The photostream page (docs/specs/photography.md). The heading and its sentence sit on columns 2 to 9 from 700px, as a
-   case study's do. Each photo sits on the seams by its shape, one per scroll stop, and trades sides with the last of
-   its shape: tall on columns 2 to 5 or 7 to 10, square on 4 to 9, wide on 1 to 10 or 3 to 12. Under 700px every photo
-   starts on the left edge: tall ones are 9 columns wide and the rest 12.
-   Every photo has a row of its own (the component numbers them), so two tall ones never share a scroll stop. */
+   The photostream page (docs/specs/photography.md), as Squarespace drew it: one column centered on the page, columns 3
+   to 10 from 700px and all 12 under it. The heading, its sentence, every photo and the button share that column, so
+   every photo is the same width, with one set gutter between them. */
 .photography {
   --col: calc(100% / var(--seam-columns));
-  --mono-size: clamp(var(--type-mono-min), 1.5vw, var(--type-mono-max));
-  /* The one word fits its columns at every width: 12 of them under 700px, 8 from there (about 143px at 1280, 64px at 390). */
+  /* The one word fits the column at every width: 12 columns under 700px, 8 from there (about 143px at 1280, 64px at 390). */
   --photography-heading: 16.5vw;
 }
 
@@ -1060,20 +1057,13 @@ html {
 }
 
 .photos {
-  display: grid;
-  grid-template-columns: repeat(var(--seam-columns), minmax(0, 1fr));
-  row-gap: clamp(40px, 7.5vw, 96px);
-  margin: clamp(40px, 6vw, 80px) 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: clamp(40px, 6vw, 80px);
+  margin-bottom: 0;
   padding: 0;
   list-style: none;
-}
-
-.photos > li {
-  grid-column: 1 / -1;
-}
-
-.photos > li[data-shape="tall"] {
-  grid-column: 1 / span 9;
 }
 
 /* The link is the photo's box: it holds the photo's shape before the file arrives, in the seam's tint, so a slow
@@ -1095,17 +1085,6 @@ html {
   outline: var(--rule-outline) solid var(--fg);
 }
 
-.photos figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.5ch;
-  margin-top: 8px;
-  font-family: var(--font-mono);
-  font-size: var(--mono-size);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
 .photos-none {
   margin-top: clamp(40px, 6vw, 80px);
   font-size: var(--type-reading);
@@ -1120,31 +1099,8 @@ html {
     --photography-heading: min(11vw, 143px);
   }
 
-  .photography > header,
-  .photos-none,
-  .photos-more {
-    margin-left: var(--col);
-    width: calc(var(--col) * 8);
-  }
-
-  .photos > li[data-shape="tall"] {
-    grid-column: 2 / span 4;
-  }
-
-  .photos > li[data-shape="tall"][data-side="right"] {
-    grid-column: 7 / span 4;
-  }
-
-  .photos > li[data-shape="square"] {
-    grid-column: 4 / span 6;
-  }
-
-  .photos > li[data-shape="wide"] {
-    grid-column: 1 / span 10;
-  }
-
-  .photos > li[data-shape="wide"][data-side="right"] {
-    grid-column: 3 / span 10;
+  .photography > * {
+    margin-inline: calc(var(--col) * 2);
   }
 }
 
