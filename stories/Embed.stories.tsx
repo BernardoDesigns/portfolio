@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 import { Embed } from "@/components/blocks/Embed";
-import { sampleEmbed, stress } from "./fixtures";
+import { sampleEmbed, sampleMake, stress } from "./fixtures";
 import { caseStudyFrame } from "./frame";
+import { expectCornerButton } from "./measure";
 
 const meta = {
   title: "Blocks/Embed",
@@ -37,3 +38,45 @@ export const Empty: Story = {
 };
 
 export const LongestString: Story = { args: { caption: stress.caption } };
+
+// A published Make site: the poster and its button, and nothing loaded from Figma until a press.
+export const MakeRun: Story = {
+  args: sampleMake,
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvasElement.querySelector("iframe")).toBeNull();
+    await expect(canvas.getByRole("button", { name: "Run it here" })).toBeVisible();
+    const [box, poster] = [".embed-box", ".embed-box img"].map((part) => canvasElement.querySelector(part)!.getBoundingClientRect());
+    await expect([poster.width, poster.height]).toEqual([box.width, box.height]);
+    await expect(canvasElement.querySelector(".embed-box picture")).not.toBeNull();
+    await expectCornerButton(canvasElement, ".embed-box");
+  },
+};
+
+// Pressed, anywhere on the poster: it runs in place, over the poster, and focus goes with it.
+export const MakeRunning: Story = {
+  args: sampleMake,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Run it here" }));
+    const frame = canvas.getByTitle("Scheduling concept");
+    await expect(frame).toHaveFocus();
+    await expect(canvas.queryByRole("button")).toBeNull();
+    const box = canvasElement.querySelector(".embed-box")!.getBoundingClientRect();
+    await expect([frame.offsetWidth, frame.offsetHeight]).toEqual([Math.round(box.width), Math.round(box.height)]);
+  },
+};
+
+// A Make file that isn't published: Figma lets no other site frame it, so it opens there.
+const file = { ...sampleMake, card: "open" as const, src: "https://www.figma.com/make/AbC123/Scheduling-concept", caption: "The working file, in Figma Make." };
+export const MakeOpen: Story = {
+  args: file,
+  play: async ({ canvas, canvasElement }) => {
+    await expectCornerButton(canvasElement, ".embed-box");
+    const link = canvas.getByRole("link", { name: "Open in Figma Make" });
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noreferrer");
+  },
+};
+
+const corner: Story["play"] = ({ canvasElement }) => expectCornerButton(canvasElement, ".embed-box");
+export const MakeRunNoPoster: Story = { args: { ...sampleMake, poster: undefined }, play: corner };
+export const MakeOpenNoPoster: Story = { args: { ...file, poster: undefined }, play: corner };

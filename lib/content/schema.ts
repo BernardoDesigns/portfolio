@@ -121,7 +121,7 @@ function richTextDoc(mode: ValidationMode) {
 /** Room in pixels, set by the block's corner points in steps of 8 (components/editor/heights.ts holds the same bounds). */
 const room = (min: number) => z.number().int().min(min).max(240).multipleOf(8);
 /** The share link of a Figma prototype or file, as pasted. The page frames Figma's embed of it (figma.ts) and no other host. */
-const figmaLink = z.string().refine(isFigmaLink, { error: "must be a figma.com link to a prototype, file, board or deck, or a published figma.site link" });
+const figmaLink = z.string().refine(isFigmaLink, { error: "must be a figma.com link to a prototype, file, board, deck or Make file, or a published figma.site link" });
 /** Where a block sits on the 12-column grid. Left out, the block keeps its default placement. */
 const column = z.number().int().min(1).max(12);
 const placement = z
@@ -188,6 +188,8 @@ const block = (mode: ValidationMode) => {
       title: oneLine.optional(),
       /** Width over height of the frame. Figma fits the prototype inside it, so no shape clips it. */
       aspect: z.number().min(0.1).max(10),
+      /** A Make link's still: what the block shows until its button is pressed. Left out, the button stands alone. */
+      poster: image.optional(),
       caption: z.string().optional(),
       placement,
     }),

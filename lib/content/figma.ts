@@ -41,14 +41,33 @@ export function figmaLinkFrom(pasted: string): string {
   return found.replaceAll("&amp;", "&").trim();
 }
 
-/**
- * The Figma products whose file links Figma itself refuses to show inside another site's frame, by the link's first path
- * part. A Make file or a site shows once it's published: its figma.site address is a Figma link here.
- */
-const UNFRAMED: Record<string, string> = { make: "Make", site: "Sites", buzz: "Buzz" };
+/** A Make file's own address, without its query: Figma won't run it inside another site, so the page links to it. */
+function makeFile(link: string): string | undefined {
+  if (!URL.canParse(link)) return undefined;
+  const url = new URL(link);
+  if (url.protocol !== "https:" || !HOSTS.includes(url.hostname) || url.username || url.password || url.port) return undefined;
+  const [first, key, name] = url.pathname.split("/").filter(Boolean);
+  if (first !== "make" || !key || !KEY.test(key)) return undefined;
+  return `https://www.figma.com/make/${[key, ...(name ? [name] : [])].map(encodeURIComponent).join("/")}`;
+}
 
 /**
- * For a figma.com link to a product Figma won't let another site frame (a Make file, say), that product's name, so the
+ * How a Make link shows: a poster card, never a frame at rest. "run" for a published page (figma.site), which the card
+ * frames once its button is pressed; "open" for the Make file itself, which the card can only link to. Undefined for
+ * every other link: those are framed as they always were.
+ */
+export function figmaCard(link: string): { card: "run" | "open"; src: string } | undefined {
+  const run = published(link);
+  if (run) return { card: "run", src: run };
+  const open = makeFile(link);
+  return open ? { card: "open", src: open } : undefined;
+}
+
+/** The Figma products whose file links can't show on a page at all until published, by the link's first path part. */
+const UNFRAMED: Record<string, string> = { site: "Sites", buzz: "Buzz" };
+
+/**
+ * For a figma.com link to a product Figma won't let another site frame (a Sites file, say), that product's name, so the
  * editor can say why the link didn't take. Undefined for any other text.
  */
 export function unframedFigmaProduct(link: string): string | undefined {
@@ -57,18 +76,17 @@ export function unframedFigmaProduct(link: string): string | undefined {
   return HOSTS.includes(url.hostname) ? UNFRAMED[url.pathname.split("/").filter(Boolean)[0] ?? ""] : undefined;
 }
 
-/** A link to a Figma prototype, file, board or deck, or to a page published from Figma Make or Sites (figma.site). */
-export const isFigmaLink = (link: string) => parts(link) !== undefined || published(link) !== undefined;
+/** A link to a Figma prototype, file, board or deck, to a Make file, or to a page published from Figma (figma.site). */
+export const isFigmaLink = (link: string) => parts(link) !== undefined || figmaCard(link) !== undefined;
 
 /**
  * The address the frame loads: Figma's embed of the link, fitted inside the frame whatever its size (`scaling=contain`),
  * so a resized block scales the prototype and never clips it. Figma's own footer, zoom controls and hotspot hints are off.
- * A published figma.site page is framed as it is: it has no embed address, and lays itself out to the frame's width.
- * Undefined for anything that isn't a Figma link.
+ * Undefined for anything that isn't such a link, a Make link included: figmaCard has that one's address.
  */
 export function figmaEmbedSrc(link: string): string | undefined {
   const found = parts(link);
-  if (!found) return published(link);
+  if (!found) return undefined;
   const query = new URLSearchParams();
   for (const name of KEPT) {
     const value = found.query.get(name);

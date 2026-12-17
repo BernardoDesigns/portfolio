@@ -49,11 +49,11 @@ describe("the Puck adapter", () => {
     expect(importers).toEqual(["lib/puck/adapter.ts", "lib/puck/chrome.tsx", "lib/puck/editor.tsx", "lib/puck/frames.tsx", "lib/puck/image-edit.tsx", "lib/puck/settings.tsx"]);
   });
 
-  it("has one client component in components/blocks: Video, which needs a click and the motion query", () => {
+  it("has two client components in components/blocks: Video, which needs a click and the motion query, and MakeRun, which needs a click", () => {
     const files = sourceFiles(path.join(ROOT, "components/blocks"));
     // The site lane owns this folder from S5 and may add files; only the client-component rule is pinned here.
     const clients = files.filter((file) => /^["']use client["']/.test(fs.readFileSync(file, "utf8")));
-    expect(clients.map((file) => path.basename(file))).toEqual(["Video.tsx"]);
+    expect(clients.map((file) => path.basename(file))).toEqual(["MakeRun.tsx", "Video.tsx"]);
   });
 });
 

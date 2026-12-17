@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { parseCaseStudy } from "../schema";
-import { figmaEmbedSrc, figmaLinkFrom, isFigmaLink, unframedFigmaProduct } from "../figma";
+import { figmaCard, figmaEmbedSrc, figmaLinkFrom, isFigmaLink, unframedFigmaProduct } from "../figma";
 import { CURRENT_SCHEMA_VERSION, migrate } from "../migrations";
 
 describe("Figma links", () => {
@@ -106,16 +106,16 @@ describe("the Embed block", () => {
 
 describe("links Figma won't let another site frame", () => {
   it("names the product, so the editor can say why the link didn't take", () => {
-    expect(unframedFigmaProduct("https://www.figma.com/make/AbC123/Demo?t=x")).toBe("Make");
     expect(unframedFigmaProduct("https://www.figma.com/site/AbC123/Home")).toBe("Sites");
     expect(unframedFigmaProduct("https://www.figma.com/buzz/AbC123/Post")).toBe("Buzz");
-    expect(isFigmaLink("https://www.figma.com/make/AbC123/Demo")).toBe(false);
-    expect(figmaEmbedSrc("https://www.figma.com/make/AbC123/Demo")).toBeUndefined();
+    expect(isFigmaLink("https://www.figma.com/site/AbC123/Home")).toBe(false);
+    expect(figmaCard("https://www.figma.com/site/AbC123/Home")).toBeUndefined();
   });
 
   it("says nothing for a link that frames, another host, or plain text", () => {
     expect(unframedFigmaProduct("https://www.figma.com/design/AbC123/File")).toBeUndefined();
     expect(unframedFigmaProduct("https://example.com/make/AbC123")).toBeUndefined();
+    expect(unframedFigmaProduct("https://www.figma.com/make/AbC123/Demo")).toBeUndefined();
     expect(unframedFigmaProduct("make")).toBeUndefined();
   });
 });
@@ -143,10 +143,11 @@ describe("embed code pasted from Figma's Share", () => {
 });
 
 describe("a page published from Figma (figma.site)", () => {
-  it("is a Figma link, framed as it is, without its query or fragment", () => {
+  it("is a Figma link shown as a card that runs it: its own address, without query or fragment, and no frame at rest", () => {
     expect(isFigmaLink("https://quiet-river-1234.figma.site")).toBe(true);
-    expect(figmaEmbedSrc("https://quiet-river-1234.figma.site")).toBe("https://quiet-river-1234.figma.site/");
-    expect(figmaEmbedSrc("https://quiet-river-1234.figma.site/pricing?ref=x#top")).toBe("https://quiet-river-1234.figma.site/pricing");
+    expect(figmaCard("https://quiet-river-1234.figma.site")).toEqual({ card: "run", src: "https://quiet-river-1234.figma.site/" });
+    expect(figmaCard("https://quiet-river-1234.figma.site/pricing?ref=x#top")).toEqual({ card: "run", src: "https://quiet-river-1234.figma.site/pricing" });
+    expect(figmaEmbedSrc("https://quiet-river-1234.figma.site")).toBeUndefined();
   });
 
   it.each([
@@ -161,6 +162,24 @@ describe("a page published from Figma (figma.site)", () => {
     "https://my-own-domain.com/",
   ])("%s is not one", (link) => {
     expect(isFigmaLink(link)).toBe(false);
-    expect(figmaEmbedSrc(link)).toBeUndefined();
+    expect(figmaCard(link)).toBeUndefined();
+  });
+});
+
+describe("a Make file's own link", () => {
+  it("is a Figma link shown as a card that opens it: never framed, its query dropped", () => {
+    expect(isFigmaLink("https://www.figma.com/make/AbC123/Demo?t=x&fullscreen=1")).toBe(true);
+    expect(figmaCard("https://figma.com/make/AbC123/Demo?t=x&fullscreen=1")).toEqual({ card: "open", src: "https://www.figma.com/make/AbC123/Demo" });
+    expect(figmaCard("https://www.figma.com/make/AbC123")).toEqual({ card: "open", src: "https://www.figma.com/make/AbC123" });
+    expect(figmaEmbedSrc("https://www.figma.com/make/AbC123/Demo")).toBeUndefined();
+  });
+
+  it.each(["http://www.figma.com/make/AbC123/Demo", "https://example.com/make/AbC123/Demo", "https://www.figma.com/make/", "https://www.figma.com/make/a%2Fb/x"])(
+    "%s is not one",
+    (link) => expect(figmaCard(link)).toBeUndefined(),
+  );
+
+  it("a prototype or file link is no card", () => {
+    expect(figmaCard("https://www.figma.com/proto/AbC123/Flow")).toBeUndefined();
   });
 });

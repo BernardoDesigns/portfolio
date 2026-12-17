@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, waitFor } from "storybook/test";
 import { LoopFigure, Video } from "@/components/blocks/Video";
-import { loopVideo, sampleVideo, stress } from "./fixtures";
+import { loopVideo, sampleVideo, stress, uploadedPoster } from "./fixtures";
 import { expectFocusRing } from "./focus-ring";
 import { caseStudyFrame } from "./frame";
-import { expectSpansColumns, loadAllImages } from "./measure";
+import { expectCornerButton, expectSpansColumns, loadAllImages } from "./measure";
 
 const meta = {
   title: "Blocks/Video",
@@ -31,6 +31,10 @@ const loop = (started: boolean, playing: boolean, reduced = false): Story => ({
 
 // The player facade: the poster and a Play button whose hit area is the whole poster.
 export const Default: Story = {};
+
+// An uploaded poster, whole and then in a box pulled to a shape of its own: the button keeps its corner.
+export const UploadedPoster: Story = { args: { poster: uploadedPoster }, play: ({ canvasElement }) => expectCornerButton(canvasElement, ".video-box") };
+export const UploadedPosterShaped: Story = { args: { poster: uploadedPoster, shape: 1.2 }, play: ({ canvasElement }) => expectCornerButton(canvasElement, ".video-box") };
 
 // The harness moves a real pointer onto the poster: the button trades colors, since the whole poster is its hit area.
 export const Hover: Story = { parameters: { harness: { hover: ".video-box" } } };

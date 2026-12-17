@@ -120,3 +120,15 @@ export function expectImagesOnSeams(main: HTMLElement) {
     expect(offSeam(r)).toBeLessThanOrEqual(TOLERANCE);
   }
 }
+
+/** The button over a poster sits in the box's bottom left corner, as far in from the left as from the bottom: 12px to 24px. */
+export async function expectCornerButton(root: ParentNode, selector: string) {
+  await loadAllImages(root);
+  const el = root.querySelector(selector)!;
+  const box = el.getBoundingClientRect();
+  const button = el.querySelector(".btn")!.getBoundingClientRect();
+  const [left, bottom] = [button.left - box.left, box.bottom - button.bottom];
+  expect(Math.abs(left - bottom)).toBeLessThanOrEqual(TOLERANCE);
+  expect(left).toBeGreaterThanOrEqual(12 - TOLERANCE);
+  expect(left).toBeLessThanOrEqual(24 + TOLERANCE);
+}
