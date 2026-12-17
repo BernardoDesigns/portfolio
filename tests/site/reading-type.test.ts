@@ -37,9 +37,24 @@ describe("MetricValue", () => {
     const field = createElement("span", { contentEditable: true, suppressContentEditableWarning: true }, "+17.3%");
     expect(html(field)).toMatch(/^<span contentEditable="true">\+17\.3%<\/span>$/i);
   });
+
+  it("draws the page's split beside Puck's field on /edit, never inside it, and hides it from screen readers", () => {
+    const Field = ({ value }: { value: string }) => createElement("span", { contentEditable: "plaintext-only", suppressContentEditableWarning: true }, value);
+    expect(html(createElement(Field, { value: "4:40 min" }))).toMatch(
+      /^<span class="metric-edit"><span class="metric-field"><span contentEditable="plaintext-only">4:40 min<\/span><\/span><span class="metric-shown" aria-hidden="true">4:40<span class="metric-unit"> min<\/span><\/span><\/span>$/i,
+    );
+    // The same wrapper with no unit, so typing one never remounts the field and loses the caret.
+    expect(html(createElement(Field, { value: "4" }))).toMatch(/^<span class="metric-edit"><span class="metric-field">/);
+  });
 });
 
 describe("reading type CSS", () => {
+  it("shows the field and not the split while a number on /edit holds the caret", () => {
+    expect(rule(".metric-edit:has(.metric-unit):not(:focus-within) > .metric-field")).toMatch(/position: absolute; inset: 0; overflow: clip; overflow-clip-margin: 0\.5rem; color: transparent;/);
+    expect(rule(".metric-edit:has(.metric-unit) > .metric-shown")).toMatch(/display: inline;/);
+    expect(rule(".metric-edit:has(.metric-unit):focus-within > .metric-shown")).toMatch(/display: none;/);
+  });
+
   it("sets the unit at 46 percent, hung from the top of the digits", () => {
     expect(rule(".case-header > dl dd .metric-unit")).toMatch(/display: inline-block;.*font-size: 0\.46em; line-height: 1; vertical-align: top; margin-top: 0\.12em;/);
   });
