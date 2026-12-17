@@ -7,7 +7,7 @@ import { RichText } from "../../components/blocks/RichText";
 import { SectionHeading } from "../../components/blocks/SectionHeading";
 import { Spacer } from "../../components/blocks/Spacer";
 import { Video } from "../../components/blocks/Video";
-import { figmaEmbedSrc } from "../content/figma";
+import { figmaCard, figmaEmbedSrc } from "../content/figma";
 import type { BlockProps, BlockType, CaseStudy } from "../content/schema";
 import type { ReactNode } from "react";
 import type { Config } from "./adapter";
@@ -125,9 +125,14 @@ export const puckConfig: Config<{
       render: BeforeAfter,
     },
     Embed: {
-      fields: { url: { type: "text" }, title: { type: "text" }, aspect: { type: "number" }, caption: { type: "text" } },
+      fields: { url: { type: "text" }, title: { type: "text" }, aspect: { type: "number" }, poster: stub, caption: { type: "text" } },
       // The frame's address is made here from the stored link, so the page only ever frames Figma's own embed host.
-      render: ({ url, title, aspect, caption, placement }) => <Embed src={figmaEmbedSrc(url) ?? ""} title={title ?? ""} aspect={aspect} caption={caption} placement={placement} />,
+      // A Make link is a poster card: nothing of it is framed until its button is pressed, and a Make file never is.
+      render: ({ url, title, aspect, caption, placement, poster }) => {
+        const make = figmaCard(url);
+        const still = make && poster?.src ? { src: poster.src, alt: poster.alt, width: poster.width, height: poster.height } : undefined;
+        return <Embed src={make?.src ?? figmaEmbedSrc(url) ?? ""} card={make?.card} poster={still} title={title ?? ""} aspect={aspect} caption={caption} placement={placement} />;
+      },
     },
     // Sized by their corner points, so neither has a field in Settings.
     Divider: { fields: { space: { type: "number" } }, render: ({ space, placement }) => <Divider space={space} placement={placement} /> },

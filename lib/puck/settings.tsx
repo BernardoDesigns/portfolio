@@ -4,7 +4,7 @@ import { createUsePuck, useGetPuck } from "@puckeditor/core";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SettingsPopover } from "../../components/editor/SettingsPopover";
 import type { BlockProps, CaseStudy } from "../content/schema";
-import { figmaLinkFrom, isFigmaLink, unframedFigmaProduct } from "../content/figma";
+import { figmaCard, figmaLinkFrom, isFigmaLink, unframedFigmaProduct } from "../content/figma";
 import { isSafeHref } from "../content/urls";
 import { BLOCK_NAMES } from "./frames";
 import { sameProportions } from "./proportions";
@@ -142,10 +142,8 @@ function FigmaLink({ value, onChange }: { value: string; onChange: (link: string
       {bad ? (
         <p id="figma-link-problem" role="alert">
           {unframed
-            ? unframed === "Buzz"
-              ? "Figma doesn't let Buzz files show inside another site yet. A prototype, design file, FigJam board or Slides deck link works."
-              : `Figma only shows a ${unframed} file inside another site once it's published. Publish it in Figma, then paste its figma.site link.`
-            : "Paste the link from Share in Figma: a prototype, design file, FigJam board, Slides deck, or a published figma.site link."}
+            ? `Figma only shows a ${unframed} file inside another site once it's published. Publish it in Figma, then paste its figma.site link.`
+            : "Paste the link from Share in Figma: a prototype, design file, FigJam board, Slides deck or Make file, or a published figma.site link."}
         </p>
       ) : null}
     </>
@@ -250,9 +248,21 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
   }
   if (block.type === "Embed") {
     const embed = props as unknown as BlockProps<"Embed">;
+    const make = figmaCard(embed.url);
     fields = (
       <>
         <FigmaLink key={embed.id} value={embed.url} onChange={(url) => set({ url })} />
+        {/* A Make link shows as a poster card. Only then is there a poster to pick, and a line on what its button does. */}
+        {make ? (
+          <>
+            <p data-field="make-note">
+              {make.card === "run"
+                ? "Shows your poster with a Run it here button. The project loads on the page when a visitor presses it."
+                : "Figma doesn't run an unpublished Make file on other sites, so this shows your poster with an Open in Figma Make button. To run it on the page, publish it in Make and paste its figma.site link."}
+            </p>
+            <ImagePicker value={embed.poster} onChange={(poster) => set({ poster })} field={{ label: "Poster image" }} />
+          </>
+        ) : null}
         <label>
           Title
           <input type="text" placeholder="Figma prototype" value={embed.title ?? ""} onChange={(e) => set({ title: e.target.value || undefined })} />
