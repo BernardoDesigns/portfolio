@@ -52,10 +52,13 @@ describe("isEditKey", () => {
 });
 
 describe("the listener file", () => {
-  it("imports React and nothing else, so public pages ship no editor code", () => {
+  it("imports React and the keyboard look and nothing else, so public pages ship no editor code", () => {
     const source = fs.readFileSync(path.join(__dirname, "../edit-shortcut.tsx"), "utf8");
     // Static, side-effect and dynamic imports, and require, in either quote.
     const specifiers = [...source.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["']([^"']+)["']/g)].map(([, from]) => from);
-    expect(specifiers).toEqual(["react"]);
+    expect(specifiers).toEqual(["react", "./keyboard-look"]);
+    // Its one neighbour, the keyboard look, rides to every public page with it and imports nothing at all.
+    const look = fs.readFileSync(path.join(__dirname, "../keyboard-look.ts"), "utf8");
+    expect(look).not.toMatch(/\bimport\b|\brequire\s*\(/);
   });
 });

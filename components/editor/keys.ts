@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { KEYS_IDLE, navigates, watchKeyboardLook } from "@/lib/shortcut/keyboard-look";
 
 // The mark that a close in progress comes from Esc. React flushes a discrete event's update, and the closing layer's
 // cleanup, in a microtask after the handler, so the mark clears on a timer at the end of the task, which is after that
@@ -48,39 +49,29 @@ export function trapTab(event: KeyboardEvent<HTMLElement>, selector = "button") 
   items[(at + step + items.length) % items.length].focus();
 }
 
-// The keys that move or act from the keyboard. Any other key, a bare Shift or a shortcut, says nothing about where focus is.
-const NAVIGATES = new Set(["Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "Enter", " ", "Escape"]);
-const IDLE = "data-keys-idle";
-// How many parts of the page listen: the first marks it, and the mark goes with the last.
-let listening = 0;
-
-// Marks the page (data-keys-idle on <html>) unless the keyboard was the last thing used: from the moment an edit page is up,
-// and again after every press. Script may move focus into what opens or loads, but only keyboard use draws where it is. The
-// browser's own :focus-visible isn't enough: it matches what script focuses on a fresh page, and a control focused by a
-// click starts to match on the next key of any kind, so Shift alone, as in the screenshot shortcut, drew the keyboard's
-// underscore on a control nobody had reached. Every focus look in the stylesheet waits for the mark to go; a text field's
-// line and caret do not. The canvas is another window, so it is heard and marked too. Pages that never call this (the
-// public site) keep the browser's rule.
+// Draws a focus look only while the keyboard is in use. The rule and its mark (data-keys-idle on <html>) are in
+// lib/shortcut/keyboard-look.ts, and the root layout puts them on every page; an editor adds its canvas, which is another
+// window. The two are kept in step: a Tab pressed in the canvas can land in the bar, and has to show where it landed.
 export function useKeyboardLook(canvas?: Document) {
   useLayoutEffect(() => {
-    const docs = canvas && canvas !== document ? [document, canvas] : [document];
-    const mark = (idle: boolean) => docs.forEach((doc) => doc.documentElement.toggleAttribute(IDLE, idle));
-    const press = () => mark(true);
-    const key = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Tab" || (NAVIGATES.has(event.key) && !event.metaKey && !event.ctrlKey)) mark(false);
-    };
-    if (listening++ === 0) mark(true);
-    for (const doc of docs) {
-      doc.addEventListener("pointerdown", press, true);
-      doc.addEventListener("keydown", key, true);
-    }
-    return () => {
-      for (const doc of docs) {
-        doc.removeEventListener("pointerdown", press, true);
-        doc.removeEventListener("keydown", key, true);
+    const stops = [watchKeyboardLook(document)];
+    if (canvas && canvas !== document) {
+      const root = document.documentElement;
+      stops.push(watchKeyboardLook(canvas));
+      // The canvas can come up after the keyboard is in use.
+      canvas.documentElement.toggleAttribute(KEYS_IDLE, root.hasAttribute(KEYS_IDLE));
+      for (const [from, to] of [[document, canvas.documentElement], [canvas, root]] as const) {
+        const press = () => void to.toggleAttribute(KEYS_IDLE, true);
+        const key = (event: globalThis.KeyboardEvent) => void (navigates(event) && to.toggleAttribute(KEYS_IDLE, false));
+        from.addEventListener("pointerdown", press, true);
+        from.addEventListener("keydown", key, true);
+        stops.push(() => {
+          from.removeEventListener("pointerdown", press, true);
+          from.removeEventListener("keydown", key, true);
+        });
       }
-      if (--listening === 0) mark(false);
-    };
+    }
+    return () => stops.forEach((stop) => stop());
   }, [canvas]);
 }
 
