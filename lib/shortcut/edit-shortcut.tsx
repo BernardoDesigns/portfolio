@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { watchKeyboardLook } from "./keyboard-look";
 
 /**
  * Cmd+Shift+E (Ctrl+Shift+E off a Mac) on a public page opens edit mode for it. The root layout mounts this, so the
@@ -39,10 +40,13 @@ export function EditShortcut() {
       location.assign(to);
     };
     window.addEventListener("keydown", onKey);
+    // The root layout mounts this on every page, so every page shows focus only while the keyboard is in use.
+    const unwatch = watchKeyboardLook(document);
     // Says the key is live, for e2e: a page can finish loading before it hydrates.
     document.documentElement.dataset.editKey = "on";
     return () => {
       window.removeEventListener("keydown", onKey);
+      unwatch();
       delete document.documentElement.dataset.editKey;
     };
   }, []);
