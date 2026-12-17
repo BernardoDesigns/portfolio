@@ -4,15 +4,16 @@ import { IconLink } from "./IconLink";
 
 const glyphs = { github: GitHubGlyph, linkedin: LinkedInGlyph, flickr: FlickrGlyph, x: XGlyph, email: EmailGlyph };
 
-// One icon link per entry, in the entry order. No entries, no list.
+// One icon link per entry, in the entry order. No entries, no list. Each item names its glyph, so the styles can
+// set every gap from ink to ink (the nav rhythm in globals.css).
 export function SocialRow({ entries = siteConfig.social }: { entries?: SocialEntry[] }) {
   if (entries.length === 0) return null;
   return (
-    <ul className="flex list-none gap-1 p-0">
+    <ul className="social-row">
       {entries.map(({ network, label, href }) => {
         const Glyph = glyphs[network];
         return (
-          <li key={network}>
+          <li key={network} data-glyph={network}>
             <IconLink icon={<Glyph />} label={label} href={href} />
           </li>
         );
