@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Facade } from "../../components/home/Facade";
-import { facadeLine, facadeLines } from "../../components/home/facade-lines";
+import { facadeLine, facadeLines, lineBand } from "../../components/home/facade-lines";
 import fixture from "../../content/fixtures/github-activity.json";
 
 const DAY_MS = 86_400_000;
@@ -77,6 +77,17 @@ describe("facade lines: the label", () => {
     for (const { tip } of tips) expect(tip).toMatch(/^[A-Z][a-z]{2} \d{1,2}: \d+ contributions? - \S/);
     expect(tips.some(({ tip }) => /: 1 contribution - /.test(tip))).toBe(true);
     expect(tips.some(({ tip }) => /: 0 contributions - /.test(tip))).toBe(true);
+  });
+
+  it("picks the line by the day's count, not its shade, and no line wears out (Bernardo, Dec 17, 2026)", () => {
+    expect([0, 1, 3, 4, 10, 11, 25, 26, 174].map(lineBand)).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4]);
+    // A big day at GitHub's lightest shade still gets a big day's line.
+    const one = { weeks: [{ days: [{ date: "2026-12-14", count: 38, level: 1 }] }] };
+    expect(renderToStaticMarkup(createElement(Facade, { activity: one }))).toContain(`data-tip="Dec 14: 38 contributions - ${facadeLine("2026-12-14", 4).replace(/'/g, "&#x27;")}"`);
+    const shown = new Map<string, number>();
+    for (const { tip } of tips) if (!/: 0 contributions/.test(tip)) shown.set(tip.slice(tip.indexOf(" - ") + 3), (shown.get(tip.slice(tip.indexOf(" - ") + 3)) ?? 0) + 1);
+    const weekdays = ["Weekend? Never heard of it.", "Monday never saw it coming", "Deployed on a Friday. Living dangerously."];
+    for (const [line, times] of shown) if (!weekdays.includes(line)) expect(times, line).toBeLessThanOrEqual(4);
   });
 
   it("ends each label with one of the lines", () => {

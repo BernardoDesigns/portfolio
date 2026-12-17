@@ -1,9 +1,9 @@
 /**
- * The facade's hover lines: what each window says about its day, after the date and the count. One pool per ink
- * level, so a darker window gets a louder line. A day always says the same thing.
+ * The facade's hover lines: what each window says about its day, after the date and the count. One pool per band
+ * of the day's count (see `lineBand`), so a bigger day gets a louder line. A day always says the same thing.
  */
 const pools: readonly (readonly string[])[] = [
-  // Level 0: an empty day.
+  // Band 0: an empty day.
   [
     "Taking Gus to the park",
     "Gus sat on the keyboard. I respected it.",
@@ -64,7 +64,7 @@ const pools: readonly (readonly string[])[] = [
     "Catching up with people, not tickets",
     "Writing postcards. Real ones, with stamps.",
   ],
-  // Level 1: a light day.
+  // Band 1: a light day, 1 to 3.
   [
     "Fixed a typo. Hero stuff.",
     "Changed a comma. Shipped it.",
@@ -81,8 +81,25 @@ const pools: readonly (readonly string[])[] = [
     "Measured twice, committed once",
     "Kept the streak alive",
     "Tiptoeing",
+    // Added Dec 17, 2026, so no line shows more than a few times a year.
+    "One commit. A classy one.",
+    "Opened the laptop. That's the hard part.",
+    "Dipped a toe in",
+    "A cameo appearance",
+    "Drive-by fix",
+    "Left a breadcrumb for tomorrow",
+    "Brief, like a good standup",
+    "Small batch, artisanal",
+    "Barely touched the keyboard. It noticed.",
+    "Renamed one thing. Felt powerful.",
+    "A polite little push",
+    "Popped in, popped out",
+    "Gus approved one commit, then napped",
+    "Minimalism, but for effort",
+    "Watered the repo",
+    "Just checking it still compiles",
   ],
-  // Level 2: a steady day.
+  // Band 2: a steady day, 4 to 10.
   [
     "Two coffees deep",
     "Found a rhythm",
@@ -96,8 +113,25 @@ const pools: readonly (readonly string[])[] = [
     "Solid. No notes.",
     "Momentum",
     "Gus got a normal amount of attention",
+    // Added Dec 17, 2026, so no line shows more than a few times a year.
+    "Chipping away",
+    "A respectable pile of commits",
+    "Checked things off. Felt great.",
+    "Coffee stayed warm for once",
+    "Brick by brick",
+    "Made a list. Finished the list.",
+    "Good pace, good playlist",
+    "Nothing broke. Suspicious.",
+    "Clocked in, locked in",
+    "Designed a little, built a little",
+    "Left it better than I found it",
+    "The to-do list lost today",
+    "Gus supervised from the windowsill",
+    "Productive, with snack breaks",
+    "Small wins, stacked neatly",
+    "Pushed before dinner. Growth.",
   ],
-  // Level 3: a busy day.
+  // Band 3: a busy day, 11 to 25.
   [
     "Super caffeinated",
     "Three espressos and a dream",
@@ -111,8 +145,16 @@ const pools: readonly (readonly string[])[] = [
     "Keyboard needed a cooldown",
     "Gus was ignored. He has notes.",
     "Me and the agents, cooking",
+    // Added Dec 17, 2026, so no line shows more than a few times a year.
+    "Standing desk went up. Stayed up.",
+    "Lost track of time. Found it at 9pm.",
+    "Sketched it, built it, shipped it",
+    "The agents and I had a system",
+    "Refactored my whole afternoon",
+    "Dinner was a rumor",
+    "On a roll. A cinnamon one, ideally.",
   ],
-  // Level 4: the busiest days of the year.
+  // Band 4: the biggest days, 26 and up.
   [
     "Someone check on me",
     "Coffee was a food group",
@@ -127,6 +169,17 @@ const pools: readonly (readonly string[])[] = [
     "Had help. The help doesn't sleep.",
     "Espresso is a personality now",
     "Legally a server farm today",
+    // Added Dec 17, 2026, so no line shows more than a few times a year.
+    "The fans came on. Mine and the laptop's.",
+    "Agents on every branch",
+    "GitHub sent a wellness check",
+    "One day, a week of commits",
+    "Gus filed for emotional damages",
+    "The diff needed a table of contents",
+    "Scroll bar gave up",
+    "Merged before the coffee cooled",
+    "This square earned its ink",
+    "Went full send",
   ],
 ];
 
@@ -168,7 +221,16 @@ function holidayLine(date: Date, level: number): string | undefined {
 }
 
 /**
- * The line for one day. `iso` is YYYY-MM-DD and `level` is the window's ink level, 0 to 4. A holiday comes first;
+ * Which pool a day's line comes from, by its plain count: 0, 1 to 3, 4 to 10, 11 to 25, 26 and up. Not the ink
+ * level (Bernardo, Dec 17, 2026): GitHub's shades are relative to the busiest day, so most active days sit at its
+ * level 1 and would wear out one pool while the louder lines never showed. The joke follows the number.
+ */
+export function lineBand(count: number): number {
+  return count <= 0 ? 0 : count <= 3 ? 1 : count <= 10 ? 2 : count <= 25 ? 3 : 4;
+}
+
+/**
+ * The line for one day. `iso` is YYYY-MM-DD and `level` is the day's line band, 0 to 4. A holiday comes first;
  * about one matching day in four takes its day-of-the-week line; every other day takes the next line of its level's pool.
  */
 export function facadeLine(iso: string, level: number): string {
