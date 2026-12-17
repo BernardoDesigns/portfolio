@@ -212,7 +212,7 @@ describe("image", () => {
 
   it("sizes the anchor to the image, outlines it under the pointer and keeps the ring's offset on focus", () => {
     expect(rule(".block-image a")).toMatch(/display: block;/);
-    const hover = rule(".block-image a:hover:not(:focus-visible)");
+    const hover = rule(".block-image a:hover:not(:where(:root:not([data-keys-idle])) :focus-visible)");
     expect(hover).toMatch(/outline: var\(--rule-outline\) solid var\(--fg\); outline-offset: 0;/);
     expect(hover).not.toMatch(/transition|border/);
   });
@@ -308,11 +308,11 @@ describe("video, before and after and the /work separator", () => {
     expect(rule(".video-box .btn")).toMatch(/margin: 0 0 var\(--video-inset\) var\(--video-inset\); background: var\(--ground\);/);
   });
 
-  it("draws the handle as a 2px line with a 1px ground line each side and a 44px grip that trades colors under pointer or focus", () => {
+  it("draws the handle as a 2px line with a 1px ground line each side and a 44px grip that trades colors under pointer or keyboard focus", () => {
     expect(rule(".ba-line")).toMatch(/width: 4px; background: var\(--fg\); border-inline: var\(--rule-divider\) solid var\(--ground\);/);
     expect(rule(".ba-grip")).toMatch(/width: 44px; height: 44px; background: var\(--ground\); color: var\(--fg\); border: var\(--rule-divider\) solid var\(--fg\);/);
-    expect(rule(".ba-box input:is(:hover, :focus) ~ .ba-handle .ba-grip")).toMatch(/background: var\(--fg\); color: var\(--ground\);/);
-    expect(rule(".ba-box input:focus-visible ~ .ba-handle .ba-grip")).toMatch(/outline: var\(--rule-outline\) solid var\(--fg\);/);
+    expect(rule(".ba-box input:is(:hover, :active, :where(:root:not([data-keys-idle])) :focus) ~ .ba-handle .ba-grip")).toMatch(/background: var\(--fg\); color: var\(--ground\);/);
+    expect(rule(":where(:root:not([data-keys-idle])) .ba-box input:focus-visible ~ .ba-handle .ba-grip")).toMatch(/outline: var\(--rule-outline\) solid var\(--fg\);/);
   });
 
   it("shows grab at rest and grabbing while held, and lets a vertical swipe scroll", () => {

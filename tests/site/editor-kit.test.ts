@@ -49,10 +49,11 @@ const byName = (out: string, name: string) => buttons(out).find((b) => b.name ==
 const MARKS = ["h2", "h3", "bold", "italic", "link", "list", "quote", "clear"] as const;
 
 describe("kit rules", () => {
-  it("imports nothing from @puckeditor, lib or app in any file of components/editor, but the image recipe's shape", () => {
+  it("imports nothing from @puckeditor, lib or app in any file of components/editor, but the image recipe's shape and the keyboard look", () => {
     expect(kitFiles.length).toBeGreaterThan(0);
     // lib/media/recipe is the one shape the image editor and the server share, so the preview draws what gets baked.
-    const bad = kitFiles.filter((f) => /from\s+["'](@puckeditor\/|(@\/|(\.\.\/)+)?(lib|app)\/(?!media\/recipe["']))/.test(read(f)));
+    // lib/shortcut/keyboard-look is the one rule for when focus shows, on public pages and in the editor; it imports nothing.
+    const bad = kitFiles.filter((f) => /from\s+["'](@puckeditor\/|(@\/|(\.\.\/)+)?(lib|app)\/(?!(?:media\/recipe|shortcut\/keyboard-look)["']))/.test(read(f)));
     expect(bad).toEqual([]);
   });
 
@@ -725,6 +726,16 @@ describe("focus looks", () => {
     expect([idle(), idle(canvas)]).toEqual([false, false]);
   });
 
+  it("reach a canvas that comes up late as they stand, so focus moved into it by keyboard shows", () => {
+    mount(createElement(Listens));
+    key("Tab");
+    const canvas = document.implementation.createHTMLDocument();
+    mount(createElement(Listens, { canvas }));
+    expect([idle(), idle(canvas)]).toEqual([false, false]);
+    press();
+    expect([idle(), idle(canvas)]).toEqual([true, true]);
+  });
+
   it("keep the mark while any part of the page still listens, and a later part doesn't hide a look in use", () => {
     const first = mount(createElement(Listens));
     key("Tab");
@@ -743,9 +754,13 @@ describe("focus looks", () => {
 
   it("all sit behind the gate in the stylesheet, and the page's one ring is off while the keyboard is idle", () => {
     const rules = [...gated.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]*){([^{}]*)}/g)].map((m) => ({ selectors: m[1].split(/,\n/).map((s) => s.trim()), body: m[2].trim() }));
-    const looks = rules.filter(({ body }) => body !== "outline: none;").flatMap(({ selectors }) => selectors).filter((s) => s.includes(":focus-visible") && !s.startsWith(".ba-"));
+    const looks = rules.filter(({ body }) => body !== "outline: none;").flatMap(({ selectors }) => selectors).filter((s) => s.includes(":focus-visible") );
     expect(looks.length).toBeGreaterThanOrEqual(18);
     for (const selector of looks) expect(selector).toContain(GATE.trim());
+    // What focus inside reveals waits too, but for a typed field's own text (.metric-edit).
+    const inside = rules.flatMap(({ selectors }) => selectors).filter((s) => s.includes(":focus-within") && !s.startsWith(".metric-edit"));
+    expect(inside.length).toBeGreaterThanOrEqual(2);
+    for (const selector of inside) expect(selector).toContain(`${GATE.trim()} :focus-within`);
     expect(css).toMatch(/:where\(:root\[data-keys-idle\] :is\(a, button, input, select, textarea, summary, \[tabindex\]\):focus-visible\)\s*{\s*outline: none;/);
   });
 });
@@ -1088,7 +1103,7 @@ describe("add line", () => {
 
   it("lies over the gap without taking room, and shows with no fade and no travel", () => {
     expect(frameCss).toMatch(/\.editor-add\s*{[^}]*position: absolute;[^}]*top: 100%;/);
-    expect(frameCss).toMatch(/\.editor-add:is\(:hover, :focus-within, \[data-open\], \[data-drop\]\)::before/);
+    expect(frameCss).toMatch(/\.editor-add:is\(:hover, :where\(:root:not\(\[data-keys-idle\]\)\) :focus-within, \[data-open\], \[data-drop\]\)::before/);
     // The one transform is the checkbox tick, turned once and never moved.
     // The index rows' block comes after the kit's in the file and slides its rows, checked in index-edit-rows.test.ts.
     // The pointer dot's block comes after that and has its own fade, checked in pointer-dot.test.ts.

@@ -169,7 +169,7 @@ html {
   outline-offset: var(--rule-outline);
 }
 
-/* On an edit page it waits for keyboard use (useKeyboardLook): what script focuses on load or on a press draws nothing.
+/* It waits for keyboard use, on every page (lib/shortcut/keyboard-look.ts): what script focuses on load or on a press draws nothing.
    It weighs nothing, so an outline a control has at rest stays. */
 :where(:root[data-keys-idle] :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible) {
   outline: none;
@@ -1208,7 +1208,7 @@ html {
 }
 
 /* Under the pointer a photo wears a solid 2px outline flush on its edge, as a linked image in a case study does. */
-.photos a:hover:not(:focus-visible) {
+.photos a:hover:not(:where(:root:not([data-keys-idle])) :focus-visible) {
   outline: var(--rule-outline) solid var(--fg);
 }
 
@@ -1831,7 +1831,7 @@ body:has(.case-study) {
   display: block;
 }
 
-.block-image a:hover:not(:focus-visible) {
+.block-image a:hover:not(:where(:root:not([data-keys-idle])) :focus-visible) {
   outline: var(--rule-outline) solid var(--fg);
   outline-offset: 0;
 }
@@ -2033,12 +2033,12 @@ body:has(.case-study) {
   border: var(--rule-divider) solid var(--fg);
 }
 
-.ba-box input:is(:hover, :focus) ~ .ba-handle .ba-grip {
+.ba-box input:is(:hover, :active, :where(:root:not([data-keys-idle])) :focus) ~ .ba-handle .ba-grip {
   background: var(--fg);
   color: var(--ground);
 }
 
-.ba-box input:focus-visible ~ .ba-handle .ba-grip {
+:where(:root:not([data-keys-idle])) .ba-box input:focus-visible ~ .ba-handle .ba-grip {
   outline: var(--rule-outline) solid var(--fg);
   outline-offset: var(--rule-outline);
 }
@@ -2206,9 +2206,9 @@ body:has(.case-study) {
 /* ==== Editor fields and focus ====
    Bernardo, Dec 15, 2026: a field is a line, not a box, and nothing in the editor draws a ring around itself. A field with
    focus thickens its line. A control with focus looks as it does under the pointer, and an inner pill thickens its own
-   outline. All of it is :focus-visible, so a mouse click on a control shows nothing. On an edit
-   page it waits for keyboard use as well (data-keys-idle, set by useKeyboardLook): script focus on load, or any key after a
-   click, would draw it otherwise. */
+   outline. All of it is :focus-visible, so a mouse click on a control shows nothing, and it
+   waits for keyboard use as well, as on every page (data-keys-idle, lib/shortcut/keyboard-look.ts): script focus on load, or
+   any key after a click, would draw it otherwise. */
 .editor-dialog input,
 .editor-picker input,
 .editor-popover input:not([type="checkbox"]),
@@ -3540,8 +3540,8 @@ body:has(.case-study) {
   opacity: 0;
 }
 
-.editor-add:is(:hover, :focus-within, [data-open], [data-drop])::before,
-.editor-add:is(:hover, :focus-within, [data-open]) .editor-add-btn {
+.editor-add:is(:hover, :where(:root:not([data-keys-idle])) :focus-within, [data-open], [data-drop])::before,
+.editor-add:is(:hover, :where(:root:not([data-keys-idle])) :focus-within, [data-open]) .editor-add-btn {
   opacity: 1;
 }
 
@@ -4031,7 +4031,7 @@ body:has(.case-study) {
 }
 
 /* On /edit only: a number's remove control, a small square mono "×" at its cell's top right, shown while the cell is
-   hovered or holds focus, no hue. The cms passes the button. */
+   hovered or holds keyboard focus, no hue. The cms passes the button. */
 .case-header > dl > div:has(> .editor-metric-remove) {
   position: relative;
 }
@@ -4055,7 +4055,7 @@ body:has(.case-study) {
   opacity: 0;
 }
 
-.case-header > dl > div:is(:hover, :focus-within) > .editor-metric-remove > button {
+.case-header > dl > div:is(:hover, :where(:root:not([data-keys-idle])) :focus-within) > .editor-metric-remove > button {
   opacity: 1;
 }
 

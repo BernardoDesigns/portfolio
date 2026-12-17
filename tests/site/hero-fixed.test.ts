@@ -58,9 +58,9 @@ describe("hero fixed: the remove control, the year and the canvas styles", () =>
     expect(header({ year: createElement("span", { contentEditable: true }, "2016") })).toContain("<span><span contentEditable=\"true\">2016</span></span>");
   });
 
-  it("shows the remove control only on the cell's hover or focus, in the text colour", () => {
+  it("shows the remove control only on the cell's hover or keyboard focus, in the text colour", () => {
     expect(css).toMatch(/\.case-header > dl > div > \.editor-metric-remove > button \{[^}]*width: 24px; height: 24px;[^}]*color: var\(--fg\);[^}]*opacity: 0;/);
-    expect(css).toContain(".case-header > dl > div:is(:hover, :focus-within) > .editor-metric-remove > button { opacity: 1; }");
+    expect(css).toContain(".case-header > dl > div:is(:hover, :where(:root:not([data-keys-idle])) :focus-within) > .editor-metric-remove > button { opacity: 1; }");
   });
 
   it("draws the cover's edit outline inside its edge, and faint stand-ins in empty number fields", () => {
