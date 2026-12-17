@@ -10,7 +10,7 @@ export type Columns = { start: number; span: number };
 // The grid has 12 columns, and a block is never narrower than 2 of them.
 const COLUMNS = 12;
 const MIN_SPAN = 2;
-// Under this viewport width the block is full width and the frame draws no handle, and points only on a block with a height.
+// Under this viewport width the block is full width and the frame draws no handle, and points for the height alone.
 const STACKED_BELOW_PX = 768;
 // The corners, left side then right, top then bottom. All four are Tab stops, in this order, and a bottom point moves the
 // same edge as the top point on its side.
@@ -58,10 +58,10 @@ type Props = {
   // its handle and no points, and says no columns line. Move and drag work as ever.
   resizable?: boolean;
   onResize?: (columns: Columns) => void;
-  // A block with a height of its own (Divider, Spacer, an embed) passes its range here (heights.ts): its four points then
+  // Every block passes the range of its height here (heights.ts): its four points then
   // move up and down too, under 768px as well, where they move nothing sideways. Left out, a point moves columns alone.
   height?: Height;
-  // The height asked for, in px, on the range's steps, and the width it was asked at: of the part of the block marked
+  // The height asked for, in px, on the range's steps (0 clears a least height: heights.ts), and the width it was asked at: of the part of the block marked
   // data-resize-height, else of the block. One move of the pointer can call onResize and then this, at once, so the parent
   // reads its block fresh in each.
   onResizeHeight?: (height: number, width: number) => void;
@@ -129,6 +129,18 @@ export function BlockFrame({ children, after, selected = false, fixed = false, m
 
   // What a height is set on: the marked part of the block, else the block.
   const sized = () => (block().querySelector("[data-resize-height]") ?? block()).getBoundingClientRect();
+
+  // A height as the parent is to store it: on a block with a least height, 0 for one its own words already reach. They are
+  // measured with the least height off, put back before anything is drawn.
+  const asked = (to: number) => {
+    if (!height?.least) return to;
+    const el = block() as HTMLElement;
+    const kept = el.style.minHeight;
+    el.style.minHeight = "0";
+    const own = el.getBoundingClientRect().height;
+    el.style.minHeight = kept;
+    return to <= own ? 0 : to;
+  };
 
   // The grid the block's columns are counted in: the editor's drop zone when there is one (its tracks are the article's), else
   // the wrapper's parent.
@@ -204,7 +216,7 @@ export function BlockFrame({ children, after, selected = false, fixed = false, m
     if (!height) return;
     const far = (y - press.current.y) * (corner[0] === "b" ? 1 : -1);
     if (press.current.asked === null && Math.abs(far) < HEIGHT_FROM_PX) return;
-    const to = snapHeight(height, press.current.height + far);
+    const to = asked(snapHeight(height, press.current.height + far));
     if (to === press.current.asked && width === undefined) return;
     press.current.asked = to;
     setHeight(to, width);
@@ -224,7 +236,7 @@ export function BlockFrame({ children, after, selected = false, fixed = false, m
       const now = sized().height;
       const grow = (event.key === "ArrowDown") === (corner[0] === "b");
       const to = snapHeight(height, snapHeight(height, now) + (grow ? height.step : -height.step));
-      return Math.abs(to - now) >= 1 ? setHeight(to) : undefined;
+      return Math.abs(to - now) >= 1 ? setHeight(asked(to)) : undefined;
     }
     if (!resizable || stacked) return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;

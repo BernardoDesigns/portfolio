@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { shapeProps } from "./blocks/Picture";
 import { GripGlyph } from "./icons";
 
 /** Left and Right move 5, Page Up and Page Down 25. Home and End go to the ends. */
@@ -11,9 +12,9 @@ const spoken = (value: number) =>
 
 /**
  * The box and its slider. The server render opens at `start` through a class. Once the slider moves, the position is
- * carried by one custom property on the box, set here: a style attribute is the one thing a block never renders on the server.
+ * carried by one custom property on the box, set here. A box given a shape carries that as another.
  */
-export function BeforeAfterBox({ start, children }: { start: number; children: ReactNode }) {
+export function BeforeAfterBox({ start, shape, children }: { start: number; shape?: number; children: ReactNode }) {
   const [value, setValue] = useState(start);
   const box = useRef<HTMLDivElement>(null);
 
@@ -33,7 +34,7 @@ export function BeforeAfterBox({ start, children }: { start: number; children: R
   const onPointerDown = (event: PointerEvent<HTMLInputElement>) => event.currentTarget.setPointerCapture(event.pointerId);
 
   return (
-    <div ref={box} className={`ba-box ba-p${start}`}>
+    <div ref={box} className={`ba-box ba-p${start}`} data-resize-height="" {...shapeProps(shape)}>
       {children}
       <input
         type="range"

@@ -1824,6 +1824,27 @@ body:has(.case-study) {
   height: auto;
 }
 
+/* A block given a height by its corner points (Bernardo, Dec 17, 2026). A picture fills its box, cropped from the middle and
+   never stretched. Text and a heading keep at least that height, and grow past it with their words. */
+.block-image img[data-shape] {
+  aspect-ratio: var(--shape);
+  object-fit: cover;
+}
+
+:is(.video-box, .ba-box)[data-shape] {
+  aspect-ratio: var(--shape);
+}
+
+:is(.video-box, .ba-box)[data-shape] img {
+  height: 100%;
+  object-fit: cover;
+}
+
+.rich-text,
+.section-heading {
+  min-height: var(--min-height, 0);
+}
+
 /* A linked image: the anchor is a block the size of the image, so the focus ring sits around the picture and not a line box.
    Under the pointer a 2px Ink outline lies flush on the outer edge, instant, drawn with outline so no box or seam moves.
    A focused link keeps the global ring (2px off), so the two read as different things when both apply. */
@@ -1910,6 +1931,26 @@ body:has(.case-study) {
   z-index: 1;
   margin: 0 0 var(--video-inset) var(--video-inset);
   background: var(--ground);
+}
+
+/* In a box with a shape of its own a loop covers it, cropped as its poster is: as wide or as tall as it needs to be to reach
+   both edges. A player keeps the whole video and its controls in view. */
+.video-box[data-shape] {
+  container-type: size;
+  overflow: clip;
+}
+
+.video-box[data-shape] > img,
+.video-box[data-shape] > picture > img {
+  position: absolute;
+  inset: 0;
+}
+
+.video-box[data-shape][style*="--own"] iframe {
+  inset: 50% auto auto 50%;
+  width: max(100cqw, 100cqh * var(--own));
+  height: max(100cqh, 100cqw / var(--own));
+  translate: -50% -50%;
 }
 
 /* A loop that has started: the toggle is one square block, the glyph alone. The label is still the button's name

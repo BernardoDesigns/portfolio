@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AddBlockLine } from "../../components/editor/AddBlockLine";
 import { BlockFrame, blockLabel } from "../../components/editor/BlockFrame";
-import { aspectOf, DIVIDER_HEIGHT, EMBED_HEIGHT, snapHeight, SPACER_HEIGHT, spaceOf } from "../../components/editor/heights";
+import { aspectOf, DIVIDER_HEIGHT, EMBED_HEIGHT, MEDIA_HEIGHT, shapeOf, snapHeight, SPACER_HEIGHT, spaceOf, TEXT_HEIGHT, type Height } from "../../components/editor/heights";
 import { BlockPicker } from "../../components/editor/BlockPicker";
 import { PointerMenu, StatusChip } from "../../components/editor/PointerMenu";
 import { SettingsPopover } from "../../components/editor/SettingsPopover";
@@ -1437,10 +1437,10 @@ describe("block frame in a DOM", () => {
 
   describe("with a height", () => {
     const range = { min: 8, max: 240, step: 8, say: (px: number) => `${px} tall` };
-    const tall = (width = 1280) => {
+    const tall = (width = 1280, height: Height = range) => {
       stub({ from: 0, to: 12 }, width);
       const spies = { onResize: vi.fn(), onResizeHeight: vi.fn() };
-      const props = { onSelect: noop, onMove: noop, onDragStart: noop, onDrag: noop, onDragEnd: noop, ...spies, selected: true, label: "Spacer", height: range };
+      const props = { onSelect: noop, onMove: noop, onDragStart: noop, onDrag: noop, onDragEnd: noop, ...spies, selected: true, label: "Spacer", height };
       const tree = mountTree(() => createElement("article", null, withKids(BlockFrame, props, createElement("figure", { className: "block-stand-in" }))));
       mounted.push(tree.unmount);
       const corner = (name: string) => tree.box.querySelector<HTMLElement>(`.editor-point[data-corner="${name}"]`)!;
@@ -1495,12 +1495,31 @@ describe("block frame in a DOM", () => {
 
     it("turns the frame's height into what each block stores, on its own steps", () => {
       expect([70, 102, 486].map(spaceOf)).toEqual([32, 48, 240]);
-      for (const range of [DIVIDER_HEIGHT, SPACER_HEIGHT, EMBED_HEIGHT]) {
+      for (const range of [DIVIDER_HEIGHT, SPACER_HEIGHT, EMBED_HEIGHT, MEDIA_HEIGHT, TEXT_HEIGHT]) {
         expect(snapHeight(range, 0)).toBe(range.min);
         expect(snapHeight(range, 9999)).toBe(range.max);
       }
       expect(spaceOf(snapHeight(DIVIDER_HEIGHT, 111)) % 8).toBe(0);
       expect(aspectOf(600, 1000)).toBe(1.6667);
+      expect(shapeOf(600, 1000, 2)).toBe(1.6667);
+      // At the step nearest its own height a picture is whole again, and the next step either way is not.
+      for (const own of [497, 500, 503.9]) {
+        const near = snapHeight(MEDIA_HEIGHT, own);
+        expect([near - 8, near, near + 8].map((height) => shapeOf(height, 1000, 1000 / own) === undefined)).toEqual([false, true, false]);
+      }
+      expect(shapeOf(24, 1280, 1)).toBe(10);
+    });
+
+    it("reports 0 for a least height the words already reach", () => {
+      // The stand-in is 100px tall whatever its least height.
+      const { send, key, onResizeHeight } = tall(1280, { ...range, least: true });
+      send("br", "pointerdown", 1200, 100);
+      send("br", "pointermove", 1200, 60);
+      expect(onResizeHeight).toHaveBeenLastCalledWith(0, 1200);
+      send("br", "pointermove", 1200, 140);
+      expect(onResizeHeight).toHaveBeenLastCalledWith(144, 1200);
+      key("br", "ArrowUp");
+      expect(onResizeHeight).toHaveBeenLastCalledWith(0, 1200);
     });
   });
 

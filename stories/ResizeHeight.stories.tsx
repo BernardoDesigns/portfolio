@@ -1,20 +1,24 @@
 import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, waitFor } from "storybook/test";
+import { BeforeAfter } from "@/components/blocks/BeforeAfter";
 import { Divider } from "@/components/blocks/Divider";
 import { Embed } from "@/components/blocks/Embed";
+import { Image } from "@/components/blocks/Image";
 import { RichText } from "@/components/blocks/RichText";
+import { SectionHeading } from "@/components/blocks/SectionHeading";
 import { Spacer } from "@/components/blocks/Spacer";
+import { Video } from "@/components/blocks/Video";
 import { AddBlockLine } from "@/components/editor/AddBlockLine";
 import { BlockFrame, type Columns } from "@/components/editor/BlockFrame";
-import { aspectOf, DIVIDER_HEIGHT, EMBED_HEIGHT, SPACER_HEIGHT, spaceOf } from "@/components/editor/heights";
+import { aspectOf, DIVIDER_HEIGHT, EMBED_HEIGHT, MEDIA_HEIGHT, shapeOf, SPACER_HEIGHT, spaceOf, TEXT_HEIGHT, type Height } from "@/components/editor/heights";
 import type { RichTextDoc } from "@/lib/puck/rich-text";
-import { sampleEmbed } from "./fixtures";
+import { loopVideo, sampleBeforeAfter, sampleEmbed, sampleImage, sampleSectionHeading, sampleVideo } from "./fixtures";
 import { caseStudyFrame } from "./frame";
 
-// The three blocks whose corner points also move up and down (docs/specs/resize-height.md). The stand-in keeps what the
-// frame reports, as lib/puck does: a divider's space, a spacer's height, an embed's shape.
-type Props = { block: "Divider" | "Spacer" | "Embed"; at: number; columns?: Columns; src?: string; selected?: boolean };
+// Every block's corner points move up and down as well as sideways (docs/specs/resize-height.md). The stand-in keeps what the
+// frame reports, as lib/puck does: a divider's space, a spacer's height, an embed's or a picture's shape, a text's least height.
+type Props = { block: "Divider" | "Spacer" | "Embed" | "Image" | "Video" | "Loop" | "BeforeAfter" | "RichText" | "SectionHeading"; at?: number; columns?: Columns; src?: string; selected?: boolean };
 
 const doc = (words: string): RichTextDoc => ({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: words }] }] });
 const idle = { onMove: () => {}, onDragStart: () => {}, onDrag: () => {}, onDragEnd: () => {}, onResize: () => {} };
@@ -25,15 +29,23 @@ const Text = ({ children }: { children: string }) => (
   </BlockFrame>
 );
 
+const picture = ({ width, height }: { width: number; height: number }) => (tall: number, wide: number) => shapeOf(tall, wide, width / height);
+
 function Sized({ block, at, columns: first, src = "", selected = true }: Props) {
   const [value, setValue] = useState(at);
   const [columns, setColumns] = useState(first);
   const [on, setOn] = useState(selected);
   const kinds = {
-    Divider: { range: DIVIDER_HEIGHT, node: <Divider space={value} />, store: spaceOf },
-    Spacer: { range: SPACER_HEIGHT, node: <Spacer height={value} />, store: (height: number) => height },
-    Embed: { range: EMBED_HEIGHT, node: <Embed {...sampleEmbed} src={src} aspect={value} />, store: aspectOf },
-  } satisfies Record<string, { range: typeof DIVIDER_HEIGHT; node: ReactNode; store: (height: number, width: number) => number }>;
+    Divider: { range: DIVIDER_HEIGHT, node: <Divider space={value ?? 48} />, store: spaceOf },
+    Spacer: { range: SPACER_HEIGHT, node: <Spacer height={value ?? 48} />, store: (height: number) => height },
+    Embed: { range: EMBED_HEIGHT, node: <Embed {...sampleEmbed} src={src} aspect={value ?? 1} />, store: aspectOf },
+    Image: { range: MEDIA_HEIGHT, node: <Image {...sampleImage} placement={columns} shape={value} puck={{ isEditing: true }} />, store: picture(sampleImage.image) },
+    Video: { range: MEDIA_HEIGHT, node: <Video {...sampleVideo} placement={columns} shape={value} />, store: picture(sampleVideo.poster) },
+    Loop: { range: MEDIA_HEIGHT, node: <Video {...loopVideo} placement={columns} shape={value} />, store: picture(loopVideo.poster) },
+    BeforeAfter: { range: MEDIA_HEIGHT, node: <BeforeAfter {...sampleBeforeAfter} placement={columns} shape={value} />, store: picture(sampleBeforeAfter.before) },
+    RichText: { range: TEXT_HEIGHT, node: <RichText doc={doc("A paragraph with room under it.")} minHeight={value} />, store: (height: number) => height || undefined },
+    SectionHeading: { range: TEXT_HEIGHT, node: <SectionHeading {...sampleSectionHeading} minHeight={value} />, store: (height: number) => height || undefined },
+  } satisfies Record<string, { range: Height; node: ReactNode; store: (height: number, width: number) => number | undefined }>;
   const { range, node, store } = kinds[block];
   return (
     <>
@@ -186,3 +198,45 @@ export const EmbedLive: Story = {
     await expect(canvasElement.querySelector(".editor-frame")).not.toBeNull();
   },
 };
+
+// A picture pulled down by a corner: taller, as wide as it was, and filled edge to edge, never stretched. Pushed back to its own
+// height it is whole again.
+const media = (block: Props["block"], box: string): Story => ({
+  args: { block, columns: { start: 2, span: 8 } },
+  play: async ({ canvasElement, userEvent }) => {
+    const el = () => canvasElement.querySelector<HTMLElement>(box)!;
+    await waitFor(() => expect(el().getBoundingClientRect().height).toBeGreaterThan(50));
+    const before = el().getBoundingClientRect();
+    await drag(userEvent, canvasElement, "br", 0, 120);
+    await waitFor(() => expect(Math.abs(el().getBoundingClientRect().height - before.height - 120)).toBeLessThanOrEqual(5));
+    await expect(Math.abs(el().getBoundingClientRect().width - before.width)).toBeLessThanOrEqual(1);
+    const img = el().matches("img") ? el() : el().querySelector("img")!;
+    await expect(getComputedStyle(img).objectFit).toBe("cover");
+    await expect(Math.abs(img.getBoundingClientRect().height - el().getBoundingClientRect().height)).toBeLessThanOrEqual(1);
+    await drag(userEvent, canvasElement, "br", 0, -120);
+    await waitFor(() => expect(el().hasAttribute("data-shape")).toBe(false));
+    await drag(userEvent, canvasElement, "tr", 0, 80);
+    await waitFor(() => expect(Math.abs(el().getBoundingClientRect().height - before.height + 80)).toBeLessThanOrEqual(5));
+  },
+});
+export const ImageBothWays = media("Image", ".block-image img");
+export const VideoBothWays = media("Video", ".video-box");
+export const LoopBothWays = media("Loop", ".video-box");
+export const BeforeAfterBothWays = media("BeforeAfter", ".ba-box");
+
+// Text and a heading: room under the words, which a push back up never cuts.
+const words = (block: Props["block"], box: string): Story => ({
+  args: { block, columns: { start: 2, span: 8 } },
+  play: async ({ canvasElement, userEvent }) => {
+    const el = () => [...canvasElement.querySelectorAll<HTMLElement>(box)].find((e) => e.closest(".editor-block")!.querySelector(".editor-frame"))!;
+    await document.fonts.ready;
+    const before = el().getBoundingClientRect().height;
+    await drag(userEvent, canvasElement, "br", 0, 120);
+    await waitFor(() => expect(Math.abs(el().getBoundingClientRect().height - before - 120)).toBeLessThanOrEqual(5));
+    await drag(userEvent, canvasElement, "br", 0, -400);
+    await waitFor(() => expect(Math.abs(el().getBoundingClientRect().height - before)).toBeLessThanOrEqual(1));
+    await expect(el().style.cssText).toBe("");
+  },
+});
+export const TextBothWays = words("RichText", ".rich-text");
+export const HeadingBothWays = words("SectionHeading", ".section-heading");
