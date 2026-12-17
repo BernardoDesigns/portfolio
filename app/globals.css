@@ -465,6 +465,12 @@ html {
   margin-bottom: -12px;
 }
 
+/* Work, as in the bar on every other page: the same mono link, at the same size. */
+.home-top .site-nav-link {
+  font-family: var(--font-mono);
+  font-size: clamp(var(--type-mono-min), 1.5vw, var(--type-mono-max));
+}
+
 /* On phones only the contact link stays beside the switch, so the row still fits on the name's line. */
 @media (max-width: 699px) {
   .home-top li:not(:has(a[href^="mailto:"])) {

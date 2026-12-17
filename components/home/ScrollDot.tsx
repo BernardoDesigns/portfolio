@@ -2,21 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { GLIDE, glide, stopGlide } from "./glide";
 import { readReveal, subscribeReveal } from "./reveal-progress";
+
+export { GLIDE };
 
 /** Bernardo's picked dot (Dec 13, 2026): 48px, 50ms lag, "Scroll" label, progress ring, small once the story ends. */
 export const DOT = { size: 48, small: 14, lag: 0.05 } as const;
 
 /** The phone's way into edit mode (Dec 15, 2026): hold the parked dot for `ms` and the ring fills, then sign-in opens. */
 export const HOLD = { ms: 1500, drain: 250, slop: 10, to: "/edit" } as const;
-
-/**
- * The tap's ride down the page (Dec 16, 2026): the whole page at a casual pace, `pace` screens a second, easing in over
- * `ease` ms. Any touch, wheel or key hands the page back.
- */
-export const GLIDE = { pace: 0.4, ease: 600 } as const;
-
-const GLIDE_ENDS = ["touchstart", "pointerdown", "wheel", "keydown"] as const;
 
 /**
  * The scroll dot. It sits parked under the rule on load. With a fine pointer it takes over the cursor and trails it,
@@ -69,36 +64,6 @@ export function ScrollDot() {
         paint();
       }
     };
-    // The glide: one frame loop that walks the page to its end. It keeps its own position, since a phone rounds
-    // scrollY and a slow pace would stall on the rounding.
-    let glideFrame = 0,
-      glideLast = 0,
-      glideFrom = 0,
-      glideAt = 0;
-    const stopGlide = () => {
-      cancelAnimationFrame(glideFrame);
-      glideFrame = 0;
-      for (const type of GLIDE_ENDS) removeEventListener(type, stopGlide);
-    };
-    const glideStep = (now: number) => {
-      const dt = Math.min(50, now - glideLast);
-      glideLast = now;
-      // The page grows as the story arms and the index wipes in, so its end is asked for on every frame.
-      const end = root.scrollHeight - innerHeight;
-      const speed = GLIDE.pace * innerHeight * Math.min(1, (now - glideFrom) / GLIDE.ease);
-      glideAt = Math.min(end, glideAt + (speed * dt) / 1000);
-      scrollTo({ top: glideAt, behavior: "instant" });
-      if (glideAt >= end) stopGlide();
-      else glideFrame = requestAnimationFrame(glideStep);
-    };
-    const glide = () => {
-      stopGlide();
-      glideAt = scrollY;
-      glideFrom = glideLast = performance.now();
-      for (const type of GLIDE_ENDS) addEventListener(type, stopGlide, { passive: true });
-      glideFrame = requestAnimationFrame(glideStep);
-    };
-
     const onDown = (event: PointerEvent) => {
       if (following || event.pointerType === "mouse" || scrollY > 60) return;
       pressed = { id: event.pointerId, x: event.clientX, y: event.clientY };
