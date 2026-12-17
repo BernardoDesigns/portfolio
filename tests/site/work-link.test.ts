@@ -37,10 +37,10 @@ describe("Work in every header", () => {
 });
 
 describe("Work beside the envelope on phones", () => {
-  it("keeps one gap, ink to ink, on both sides of the envelope (22.5px)", () => {
+  it("keeps one gap, ink to ink, on both sides of the envelope (21.25px)", () => {
     const phone = read("app/globals.css").match(/@media \(max-width: 699px\) \{\s*\.home-top li:not[^@]*?\n\}\n/)?.[0] ?? "";
-    // Text ends 5.5px in, the 4px row gap, the envelope 13px into its box: 22.5, the envelope-to-switch gap.
-    expect(phone).toMatch(/\.home-top \.site-nav-link \{\s*padding-right: 5\.5px;\s*\}/);
+    // Measured from pixels at 8x: with 4px the k's ink ends 21.25px from the envelope's, the envelope-to-switch gap.
+    expect(phone).toMatch(/\.home-top \.site-nav-link \{\s*padding-right: 4px;\s*\}/);
   });
 });
 
