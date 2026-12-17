@@ -15,6 +15,7 @@ import { Divider } from "../../components/blocks/Divider";
 import { Embed } from "../../components/blocks/Embed";
 import { Image } from "../../components/blocks/Image";
 import { RichText } from "../../components/blocks/RichText";
+import { sizesFor, zoomOf } from "../../components/blocks/Picture";
 import { SectionHeading } from "../../components/blocks/SectionHeading";
 import { Spacer } from "../../components/blocks/Spacer";
 import { LoopFigure, Video } from "../../components/blocks/Video";
@@ -167,10 +168,38 @@ describe("image", () => {
     expect(rule(".block-image img")).toMatch(/width: 100%; height: auto;/);
     const crop = /object-fit: cover; object-position: center;/g;
     expect(rule(".ba-box > :is(img, picture) + img,\n.ba-box > :is(img, picture) + picture > img").match(crop)).toHaveLength(1);
-    // An embed's box has a shape of its own; no image does.
-    expect(squash(section).replace(crop, "").replace("aspect-ratio: var(--embed-aspect);", "")).not.toMatch(/object-fit|object-position|filter|blend|opacity|mask|aspect-ratio/);
+    // A picture is cropped only in a box a person gave a shape, and an embed's box always has one.
+    const shaped = squash(section).replace(/[^{}]*\[data-shape\][^{}]*\{[^}]*\}/g, "");
+    expect(shaped.replace(crop, "").replace("aspect-ratio: var(--embed-aspect);", "")).not.toMatch(/object-fit|object-position|filter|blend|opacity|mask|aspect-ratio/);
     const html = render(createElement(Image, { id: "i", image: img, size: "full" }));
     expect(html).toContain('width="1200" height="800" loading="lazy" decoding="async"');
+  });
+
+  it("fills a shape it was given, cropped and never stretched, and asks for a file wide enough", () => {
+    const shaped = render(createElement(Image, { id: "i", image: img, size: "full", shape: 0.75, caption: "C" }));
+    expect(shaped).toMatch(/<img [^>]*data-shape="" style="--shape:0.75"\/><figcaption>/);
+    expect(rule(".block-image img[data-shape]")).toMatch(/aspect-ratio: var\(--shape\); object-fit: cover;/);
+    // 1200 by 800 in a box half as wide for its height: drawn at twice the box's width.
+    expect(zoomOf(1200, 800, 0.75)).toBe(2);
+    expect(zoomOf(1200, 800, 3)).toBe(1);
+    expect(zoomOf(1200, 800)).toBe(1);
+    expect(sizesFor(6)).toBe("(min-width: 768px) min(50vw, 640px), 100vw");
+    expect(sizesFor(6, 2)).toBe("(min-width: 768px) min(100vw, 1280px), 200vw");
+    expect(render(createElement(Image, { id: "i", image: img, size: "full" }))).not.toMatch(/data-shape|data-resize-height|style=/);
+  });
+
+  it("gives a video and a before and after the shape on their box: a loop covers it, a player keeps the whole video", () => {
+    const shape = 2;
+    const loop = render(createElement(LoopFigure, { videoId: "1", mode: "loop", poster, shape, reduced: false, started: true, state: { playing: true, pausedByPerson: false } }));
+    expect(loop).toMatch(/class="video-box" data-resize-height="" data-shape="" style="--shape:2;--own:[\d.]+"/);
+    expect(render(createElement(Video, { videoId: "1", mode: "player", poster, shape }))).toMatch(/data-shape="" style="--shape:2"/);
+    expect(render(createElement(BeforeAfter, { id: "b", before: img, after: img, labels: { before: "", after: "" }, startPosition: 50, shape }))).toMatch(/class="ba-box ba-p50" data-resize-height="" data-shape="" style="--shape:2"><img (?![^>]*data-shape)/);
+  });
+
+  it("keeps a least height under text and a heading", () => {
+    expect(rule(".rich-text,\n.section-heading")).toMatch(/min-height: var\(--min-height, 0\);/);
+    expect(render(createElement(SectionHeading, { title: "T", minHeight: 200 }))).toContain('style="--min-height:200px"');
+    expect(render(createElement(SectionHeading, { title: "T" }))).not.toContain("style=");
   });
 
   it("wraps the image alone in one plain anchor, with the caption outside it", () => {
@@ -205,7 +234,8 @@ describe("image", () => {
   it("draws no anchor on the editor canvas, and today's figure with no link or an empty one", () => {
     const plain = render(createElement(Image, { id: "i", image: img, caption: "C", size: "wide" }));
     const canvas = render(createElement(Image, { id: "i", image: img, caption: "C", size: "wide", link: "/work/x", puck: { isEditing: true } }));
-    expect(canvas).toBe(plain);
+    // Marked there for the frame to measure, and nothing else differs.
+    expect(canvas.replace(' data-resize-height=""', "")).toBe(plain);
     expect(render(createElement(Image, { id: "i", image: img, caption: "C", size: "wide", link: "" }))).toBe(plain);
     expect(plain).not.toContain("<a");
   });
@@ -283,9 +313,9 @@ describe("video, before and after and the /work separator", () => {
 
   it("keeps the player's poster mounted under it, and the button's hit area the whole box on the facade only", () => {
     const facade = render(createElement(Video, { videoId: "1", mode: "player", poster }));
-    expect(facade).toMatch(/class="video-box video-facade"><img [^>]*\/><button type="button" class="btn">/);
+    expect(facade).toMatch(/class="video-box video-facade" data-resize-height=""><img [^>]*\/><button type="button" class="btn">/);
     const loop = render(createElement(LoopFigure, { videoId: "1", mode: "loop", poster, reduced: false, started: true, state: { playing: true, pausedByPerson: false } }));
-    expect(loop).toMatch(/class="video-box"><img [^>]*\/><iframe [^>]*><\/iframe><button/);
+    expect(loop).toMatch(/class="video-box" data-resize-height=""><img [^>]*\/><iframe [^>]*><\/iframe><button/);
     expect(rule(".video-facade .btn::after")).toMatch(/inset: 0;/);
     expect(section.match(/\.btn::after/g)).toHaveLength(1);
   });
@@ -448,12 +478,12 @@ describe("both themes, markup and direction", () => {
   });
 
   it("renders no style attribute in a block, the header or the layout, but one custom property where a value is free", () => {
-    // The header's h1 carries its longest word's width (components/headline-fit.ts); a divider, a spacer and an embed the size they were dragged to.
+    // The header's h1 carries its longest word's width (components/headline-fit.ts); any block the size it was dragged to.
     const fit = / style="--(?:headline-fit:[\d.]+|(?:divider-space|spacer-height):\d+px|embed-aspect:[\d.]+)"/g;
     for (const [name, node] of blocks) expect(render(node).replace(fit, ""), name).not.toMatch(/ style=/);
     expect(render(createElement(CaseStudyLayout, null, "x"))).not.toMatch(/ style=/);
     // The slider's runtime custom property is set through the DOM (style.setProperty), never as a style attribute.
-    const files = readdirSync(path.join(root, "components/blocks")).filter((f) => f.endsWith(".tsx") && !["CaseStudyHeader.tsx", "Divider.tsx", "Spacer.tsx", "Embed.tsx"].includes(f));
+    const files = readdirSync(path.join(root, "components/blocks")).filter((f) => f.endsWith(".tsx") && !["CaseStudyHeader.tsx", "Divider.tsx", "Spacer.tsx", "Embed.tsx", "Picture.tsx", "Video.tsx", "RichText.tsx", "SectionHeading.tsx"].includes(f));
     for (const file of files) expect(read(`components/blocks/${file}`), file).not.toMatch(/\bstyle=/);
     expect(read("components/blocks/CaseStudyHeader.tsx").match(/\bstyle=/g)).toHaveLength(1);
     expect(read("components/blocks/CaseStudyHeader.tsx")).toContain('style={{ "--headline-fit"');

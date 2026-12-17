@@ -9,8 +9,8 @@ type ImageRef = BlockProps<"Image">["image"];
  * `span` is the columns the block keeps from 768px, which picks the file: a whole row when it has no placement.
  * `shape` is the box it fills, cropped; `boxed` says a box around it carries the shape instead.
  */
-export function BlockImg({ image, span = 12, shape, boxed }: { image: ImageRef; span?: number; shape?: number; boxed?: boolean }) {
-  return <Picture src={image.src} alt={image.alt} width={image.width} height={image.height} sizes={sizesFor(span, zoomOf(image.width, image.height, shape))} shape={boxed ? undefined : shape} resizes={!boxed} />;
+export function BlockImg({ image, span = 12, shape, boxed, resizes }: { image: ImageRef; span?: number; shape?: number; boxed?: boolean; resizes?: boolean }) {
+  return <Picture src={image.src} alt={image.alt} width={image.width} height={image.height} sizes={sizesFor(span, zoomOf(image.width, image.height, shape))} shape={boxed ? undefined : shape} resizes={resizes} />;
 }
 
 /** A web address opens in a new tab. A site path and a mailto: stay in this one. */
@@ -28,7 +28,7 @@ function nameWithoutAlt(href: string, caption?: string) {
  * Puck hands every block its `puck` prop at runtime. On the editor canvas there is no anchor, so a click selects the block.
  */
 export function Image({ image, caption, size, placement, shape, link, puck }: BlockProps<"Image"> & { shape?: number; puck?: { isEditing?: boolean } }) {
-  const picture = <BlockImg image={image} span={placement?.span ?? PRESETS[size].span} shape={shape} />;
+  const picture = <BlockImg image={image} span={placement?.span ?? PRESETS[size].span} shape={shape} resizes={puck?.isEditing} />;
   const href = puck?.isEditing ? undefined : link;
   return (
     <figure className={`block-image block-image-${size}`} data-start={placement?.start} data-span={placement?.span}>

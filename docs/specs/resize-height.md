@@ -23,6 +23,15 @@ This replaces criterion 5 of [resize-every-block-site.md](resize-every-block-sit
 - [ ] 9. On the canvas an embed is picked, moved and sized like any block and the prototype takes no press. It plays in Preview and on the page.
 - [ ] 10. `without={["settings"]}` on the pointer menu leaves Settings and its divider out of the block tools. The menu opens on the arrows.
 
+## Every block (added Dec 17, 2026)
+
+Bernardo: "for all blocks lets make sure all corner points let you adjust width and height". Criterion 6's "no other block has any there" no longer holds.
+
+- [ ] 11. `Image`, `Video` and `BeforeAfter` take `shape` (width over height, 0.1 to 10). The media box takes that shape at every width and the picture fills it, cropped from the middle, never stretched. Without it they render as before. The caption and labels stay outside it.
+- [ ] 12. A loop covers its box like its poster. A player keeps the whole video and its controls, with bars where the shape differs.
+- [ ] 13. At the step nearest the picture's own height `shapeOf(height, width, own)` gives nothing, so the whole picture comes back.
+- [ ] 14. `RichText` and `SectionHeading` take `minHeight` in px: room under the words. Asked for a height the words already reach, the frame reports 0, and the block stores nothing.
+
 ## Why a prototype is not cut off
 
 Figma's `scaling=contain` fits the whole prototype frame inside the iframe and fits it again when the iframe changes size. Checked Dec 17, 2026 on Figma's own example at 1200 by 800, 600 by 400, 300 by 700 and 1200 by 300. `fit-width` is the mode that crops.
