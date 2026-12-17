@@ -288,9 +288,12 @@ describe("embed", () => {
   it("keeps a Make project behind a card: nothing is asked of Figma until a press", () => {
     const site = { ...embed, src: "https://three-random-words.figma.site/", poster: img };
     const run = render(createElement(Embed, { ...site, card: "run" as const }));
-    expect(run).not.toMatch(/<iframe|figma\.site/);
+    expect(run).not.toContain("<iframe");
     expect(run).toMatch(/<img [^>]*loading="lazy"/);
-    expect(run).toMatch(/<button type="button" class="btn"><svg[^]*<\/svg>Run it here<\/button>/);
+    expect(run).toMatch(/<button type="button" class="btn" data-make="here"><svg[^]*<\/svg>Run it here<\/button>/);
+    // On a phone, a link to it in a new tab stands in for the button: the stylesheet shows one of the two.
+    expect(run).toMatch(/<a class="btn" href="https:\/\/three-random-words\.figma\.site\/" target="_blank" rel="noreferrer" data-make="away"><svg[^]*<\/svg>Open project<\/a>/);
+    expect(squash(css)).toContain('@media (min-width: 768px) and (min-height: 500px), (min-width: 768px) and (pointer: fine) { .embed-box .btn[data-make="here"] { display: inline-flex; } .embed-box .btn[data-make="away"] { display: none; } }');
     // An upload's picture lends its img to the box's grid, and its source lines must not join it: the button's corner moves up.
     expect(css).toMatch(/\npicture > source {\s*display: none;\s*}/);
     expect(rule(".embed-box img")).toMatch(/object-fit: cover; object-position: center;/);

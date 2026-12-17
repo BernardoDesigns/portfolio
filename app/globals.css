@@ -1956,6 +1956,22 @@ body:has(.case-study) {
   outline-offset: calc(-1 * var(--rule-divider));
 }
 
+/* A published Make site opens in a new tab on a phone, upright or on its side. From 768px, where blocks keep their own columns,
+   it runs in the box: a mouse is there, or the window is taller than a phone on its side. */
+.embed-box .btn[data-make="here"] {
+  display: none;
+}
+
+@media (min-width: 768px) and (min-height: 500px), (min-width: 768px) and (pointer: fine) {
+  .embed-box .btn[data-make="here"] {
+    display: inline-flex;
+  }
+
+  .embed-box .btn[data-make="away"] {
+    display: none;
+  }
+}
+
 /* No link yet: the slot. */
 .embed-box:not(:has(iframe, .btn)) {
   display: grid;
