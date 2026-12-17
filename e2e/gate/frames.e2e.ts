@@ -41,6 +41,8 @@ test("frames: select by keyboard, Esc, block mode, reorder by the handle's keys 
   // One text block, in its frame and none of Puck's own wrapper.
   await expect(frames(page)).toHaveCount(1, { timeout: 20_000 });
   await expect(canvas(page).locator("[data-puck-component]")).toHaveCount(0);
+  // The canvas is the page: it lies on the same paper grain as the public site.
+  await expect(canvas(page).locator(".grain")).toHaveCount(1);
   await canvas(page).locator("[data-puck-dropzone] .editor-block .ProseMirror[contenteditable=true]").click();
   await page.keyboard.type("Alpha");
   await toPage(page);
