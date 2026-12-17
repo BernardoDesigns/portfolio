@@ -1179,13 +1179,32 @@ html {
   margin-bottom: var(--block-gap);
 }
 
-/* The row grid: the 12 columns, one gap between rows, each block as tall as its own content. On the editor canvas the blocks
+/* The row grid: the 12 columns, one gap above every row but the header's, each block as tall as its own content. On the editor canvas the blocks
    sit in the drop zone, the article's child: it is the same grid, through the article's own tracks (subgrid), so a block
    lands where the public page puts it. The bottom padding is the article's alone. */
 .case-study :is(article, [data-puck-dropzone]) {
   display: grid;
-  row-gap: var(--block-gap);
   align-items: start;
+}
+
+/* The gap is each block's own top margin, not the grid's row gap, so that a divider can take it back: a row gap can't be
+   taken back past a row's own height, and left more room under a divider than over it. Blocks beside each other share it. */
+.case-study :is(article > :not(.case-header, :has(.case-header), [data-puck-dropzone]), [data-puck-dropzone] > :not(.editor-strip)) {
+  margin-top: var(--block-gap);
+}
+
+/* A divider's room is its own box, in place of the gap: it starts where the block above ends, and the block below starts
+   where it ends. Last on the page it has no gap below to take back. */
+.case-study :is(article, [data-puck-dropzone]) > :is(.divider, :has(> .divider), :has(> .editor-block > .divider)) {
+  margin-top: 0;
+}
+
+.case-study :is(article, [data-puck-dropzone]) > :is(.divider, :has(> .divider), :has(> .editor-block > .divider)):not(:last-child) {
+  margin-bottom: calc(-1 * var(--block-gap));
+}
+
+.case-study :is(article, [data-puck-dropzone]) > :is(.divider, :has(> .divider), :has(> .editor-block > .divider)) + :is(.divider, :has(> .divider), :has(> .editor-block > .divider)) {
+  margin-top: var(--block-gap);
 }
 
 .case-study article {
@@ -1686,6 +1705,7 @@ body:has(.case-study) {
 
 .block-image figcaption,
 .video figcaption,
+.embed figcaption,
 .ba-labels p {
   margin-top: 0.75rem;
   font-family: var(--font-mono);
@@ -1729,35 +1749,49 @@ body:has(.case-study) {
   outline-offset: 0;
 }
 
-/* Divider: a 6px rule whose room above and below replaces the block gap. Spacer: an empty box. */
+/* Divider: a 6px rule with its own room above and below, in place of the block gap (the row grid, above). Its room is never
+   under 32px a side, so its box is never shorter than the gap it stands in for. Spacer: an empty box. */
 .divider {
-  height: 0;
+  height: auto;
+  padding-block: var(--divider-space);
   border: 0;
+  overflow: visible;
+}
+
+.divider::before {
+  content: "";
+  display: block;
   border-top: var(--rule-slab) solid var(--fg);
 }
 
-.divider-sm {
-  margin-block: calc(24px - var(--block-gap));
+.spacer {
+  height: var(--spacer-height);
 }
 
-.divider-md {
-  margin-block: calc(48px - var(--block-gap));
+/* Embed: the box has the shape it was set to and the prototype fills it. Figma fits the whole prototype inside. */
+.embed-box {
+  position: relative;
+  aspect-ratio: var(--embed-aspect);
 }
 
-.divider-lg {
-  margin-block: calc(96px - var(--block-gap));
+.embed-box iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 
-.spacer-sm {
-  height: 24px;
-}
-
-.spacer-md {
-  height: 48px;
-}
-
-.spacer-lg {
-  height: 96px;
+/* No link yet: the slot. */
+.embed-box:not(:has(iframe)) {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  outline: var(--rule-divider) dashed var(--fg);
+  outline-offset: calc(-1 * var(--rule-divider));
+  font-family: var(--font-mono);
+  font-size: var(--mono-size);
+  text-align: center;
 }
 
 /* Video: one box over all 12 columns. The poster stays mounted and its own size sets the shape, so the player
@@ -3132,32 +3166,6 @@ body:has(.case-study) {
   box-shadow: var(--editor-shadow);
 }
 
-/* A divider's room above and below replaces the block gap, through margins that go negative where the gap is bigger. The wrapper
-   holds the box that sits in the stack, so it takes those margins and the rule keeps none: the page lays out as it did. */
-.editor-block:has(> .divider-sm),
-[data-puck-dropzone] > :has(> .editor-block > .divider-sm) {
-  margin-block: calc(24px - var(--block-gap));
-}
-
-.editor-block:has(> .divider-md),
-[data-puck-dropzone] > :has(> .editor-block > .divider-md) {
-  margin-block: calc(48px - var(--block-gap));
-}
-
-.editor-block:has(> .divider-lg),
-[data-puck-dropzone] > :has(> .editor-block > .divider-lg) {
-  margin-block: calc(96px - var(--block-gap));
-}
-
-.editor-block > .divider {
-  margin-block: 0;
-}
-
-/* In the drop zone the grid item is the editor's wrapper around the frame, and it holds those margins, so the frame keeps none. */
-[data-puck-dropzone] > * > .editor-block:has(> .divider) {
-  margin-block: 0;
-}
-
 @media (min-width: 768px) {
   .editor-block[data-span] {
     width: calc(100% * var(--frame-span) / 12);
@@ -3252,6 +3260,19 @@ body:has(.case-study) {
   cursor: ew-resize;
 }
 
+/* On a block with a height a point goes both ways, and up and down alone where the block is full width. */
+.editor-point:is([data-corner="tl"], [data-corner="br"])[data-height="both"] {
+  cursor: nwse-resize;
+}
+
+.editor-point:is([data-corner="tr"], [data-corner="bl"])[data-height="both"] {
+  cursor: nesw-resize;
+}
+
+.editor-point[data-height="only"] {
+  cursor: ns-resize;
+}
+
 .editor-point::after {
   content: "";
   position: absolute;
@@ -3262,11 +3283,11 @@ body:has(.case-study) {
 }
 
 .editor-point[data-corner^="t"] {
-  bottom: calc(100% - 16px);
+  bottom: calc(100% - var(--point-in, 16px));
 }
 
 .editor-point[data-corner^="b"] {
-  top: calc(100% - 16px);
+  top: calc(100% - var(--point-in, 16px));
 }
 
 .editor-point[data-corner$="l"] {
@@ -3290,11 +3311,11 @@ body:has(.case-study) {
 }
 
 .editor-point[data-corner^="t"]::before {
-  bottom: 16px;
+  bottom: var(--point-in, 16px);
 }
 
 .editor-point[data-corner^="b"]::before {
-  top: 16px;
+  top: var(--point-in, 16px);
 }
 
 .editor-point[data-flush]::before {
@@ -3306,11 +3327,11 @@ body:has(.case-study) {
 }
 
 .editor-point[data-corner^="t"]::after {
-  bottom: 16px;
+  bottom: var(--point-in, 16px);
 }
 
 .editor-point[data-corner^="b"]::after {
-  top: 16px;
+  top: var(--point-in, 16px);
 }
 
 /* A block at the top of the page has no room above it: its top points move down so the focus ring stays on the canvas, and
@@ -3344,14 +3365,52 @@ body:has(.case-study) {
   pointer-events: none;
 }
 
-/* A divider is a 6px rule, too thin to press or to show a ring around: its Tab stop is a 44px band centred on the rule, and
-   a press on the band selects it. The band reaches into the add lines above and below the rule, so it lies over their gaps
-   (2 against their auto), but a "+", shown or not, always lies over the band (3): the band takes the rest. */
-.editor-block:has(> .divider) > .editor-pick {
+/* A spacer can be as low as 8px, too thin to press, and a divider is mostly air: the press lands on a band in the block's Tab stop, at least
+   44px tall and centred on the block. A divider's box runs to the blocks around it, where the add lines' gaps are, so its band
+   leaves them their room and the rest of its box lets a press through to them. The band lies over the gaps it still reaches (2
+   against their auto), but a "+", shown or not, always lies over the band (3). Selected, the block needs no band. */
+.editor-block:has(> :is(.divider, .spacer)) > .editor-pick {
   z-index: 2;
-  min-height: 44px;
-  margin-top: calc(var(--rule-slab) / 2 - 22px);
+}
+
+.editor-block:has(> :is(.divider, .spacer)) > .editor-pick::before {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - 44px) / 2)) 0;
   pointer-events: auto;
+}
+
+.editor-block:has(> .divider) > .editor-pick::before {
+  inset-block: min(var(--block-gap), calc((100% - 44px) / 2));
+}
+
+.editor-block:has(> .editor-frame) > .editor-pick::before {
+  pointer-events: none;
+}
+
+.editor-block:has(> .divider),
+.editor-block > .divider {
+  pointer-events: none;
+}
+
+.editor-block:has(> .divider) > .editor-add {
+  pointer-events: auto;
+}
+
+/* A divider's own add line lies in the room under its rule, and the one above it in the room over it: neither reaches past. */
+.editor-block:has(> .divider) > .editor-add {
+  top: auto;
+  bottom: 0;
+  height: min(var(--block-gap), 50%);
+}
+
+:is(article, [data-puck-dropzone]) > :has(+ .editor-block > .divider, + * > .editor-block > .divider) .editor-add {
+  height: min(var(--block-gap), 48px);
+}
+
+/* On the canvas a prototype is a block to pick, move and size: it takes no press of its own. It plays in Preview and on the page. */
+.editor-block > .embed iframe {
+  pointer-events: none;
 }
 
 .editor-pick:focus-visible {

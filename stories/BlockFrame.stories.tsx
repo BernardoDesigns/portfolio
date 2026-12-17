@@ -316,7 +316,7 @@ export const LongestString: Story = {
 };
 
 // Editor polish 1: a divider, a 6px rule, selected. The handle wins over the points: a press anywhere on its tab finds the
-// handle. The divider's Tab stop is a 44px band centred on the rule, and a press on the band selects it.
+// handle. The divider's Tab stop is its whole box, the rule and its room, and a press on the band at its middle selects it.
 // A divider's room above it folds into the gap, so framed blocks sit above and below it as on the edit page, each with
 // its add line: the lines above and below the rule reach into the divider's band, and the band must still win.
 const idle = { selected: false, onSelect: () => {}, onResize: () => {}, onMove: () => {}, onDragStart: () => {}, onDrag: () => {}, onDragEnd: () => {} };
@@ -340,7 +340,7 @@ export const ShortBlockSelected: Story = {
   play: async ({ canvasElement }) => {
     await loadAllImages(canvasElement);
     const stop = canvasElement.querySelector('.editor-pick[aria-label="Divider"]')!.getBoundingClientRect();
-    await expect(Math.round(stop.height)).toBe(44);
+    await expect(Math.round(stop.height)).toBe(2 * sampleDivider.space + 6);
     if (!WIDE()) return;
     const handle = canvasElement.querySelector(".editor-handle")!;
     const tab = handle.getBoundingClientRect();
@@ -420,10 +420,11 @@ export const ShortBlockPress: Story = {
     const rule = canvasElement.querySelector(".divider")!.getBoundingClientRect();
     // Clear of the "+" column in the middle and of a selected frame's points at the ends.
     const x = rule.left + Math.min(80, rule.width / 4);
-    for (const y of [rule.top - 12, rule.top + rule.height / 2, rule.bottom + 12]) {
+    const middle = rule.top + rule.height / 2;
+    for (const y of [middle - 15, middle, middle + 15]) {
       await expect(document.elementFromPoint(x, y), `band at ${Math.round(y)}`).toBe(band);
     }
-    await userEvent.click(document.elementFromPoint(x, rule.top - 12)!);
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(document.elementFromPoint(x, middle - 15)!);
     await expect(args.onSelect).toHaveBeenCalledTimes(1);
   },
 };

@@ -39,6 +39,7 @@ type DemoProps = {
   // The study's Settings, opened from Page > Settings: a tall popover above the chip.
   pageSettings?: boolean;
   disabled?: BarAction[];
+  without?: BarAction[];
   // Marks that start on.
   on?: Mark[];
   // An element that keeps its place (the case study cover).
@@ -52,7 +53,7 @@ const boxOf = (element: Element): Box => {
   return { top, left, width, height };
 };
 
-function Demo({ layout = "page", start = null, layer: firstLayer = null, status: firstStatus = "unpublished", publishing: firstPublishing = false, canPublish = true, tools: firstTools = false, page: firstPage = false, pageSettings = false, disabled, on = [], fixed, trouble = false }: DemoProps) {
+function Demo({ layout = "page", start = null, layer: firstLayer = null, status: firstStatus = "unpublished", publishing: firstPublishing = false, canPublish = true, tools: firstTools = false, page: firstPage = false, pageSettings = false, disabled, without, on = [], fixed, trouble = false }: DemoProps) {
   const stage = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState(start);
   const [anchor, setAnchor] = useState<Box | null>(null);
@@ -157,6 +158,7 @@ function Demo({ layout = "page", start = null, layer: firstLayer = null, status:
         activeMarks={bold ? [...on, "bold"] : on}
         canMoveUp={disabled ? !disabled.includes("up") : true}
         disabled={disabled}
+        without={without}
         fixed={fixed}
         settingsOpen={layer === "settings"}
       >
@@ -898,5 +900,16 @@ export const WholePage: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Unpublished changes" }));
     await userEvent.click(canvas.getByRole("button", { name: "Publish" }));
     await waitFor(() => expect(canvas.getByRole("button", { name: "Live" })).toBeVisible(), { timeout: 5000 });
+  },
+};
+
+// A block with nothing to set (a section heading): no Settings at all, and no divider left hanging. The menu opens on the arrows.
+export const BlockWithoutSettings: Story = {
+  args: { layout: "high", start: "block", without: ["settings"] },
+  play: async ({ canvas, canvasElement }) => {
+    const tools = await canvas.findByRole("group", { name: "Block tools" });
+    await expect(within(tools).queryByRole("button", { name: "Settings" })).toBeNull();
+    await expect(within(tools).getAllByRole("button")[0]).toHaveAccessibleName("Move up");
+    await expect(canvasElement.querySelectorAll(".editor-pointer .editor-group")).toHaveLength(1);
   },
 };

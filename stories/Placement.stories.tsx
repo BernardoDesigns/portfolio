@@ -112,7 +112,7 @@ export const BeforeAfterNarrowed: Story = narrowed("beforeAfter");
 // The Text block touches the block on its right, so it keeps a full row gap on its right side. The block on the right gets no padding,
 // text or not: its type sits flush on its seam. Under 768px nothing is padded.
 async function expectTouching(canvasElement: HTMLElement, selector: string) {
-  const gap = parseFloat(getComputedStyle(canvasElement.querySelector("article")!).rowGap);
+  const gap = parseFloat(getComputedStyle(canvasElement.querySelector("article > :nth-child(2)")!).marginTop);
   const text = getComputedStyle(canvasElement.querySelector(".rich-text")!);
   const other = getComputedStyle(canvasElement.querySelector(selector)!);
   await expect(parseFloat(text.paddingRight)).toBeCloseTo(WIDE() ? gap : 0, 1);

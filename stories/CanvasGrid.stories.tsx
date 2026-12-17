@@ -13,7 +13,7 @@ import { SettingsPopover } from "@/components/editor/SettingsPopover";
 import type { RichTextDoc } from "@/lib/puck/rich-text";
 import { archivoItalic } from "../app/fonts/italic";
 import { Seams } from "../components/Seams";
-import { sampleDivider, sampleImage, stress, stripLabels } from "./fixtures";
+import { sampleImage, stress, stripLabels } from "./fixtures";
 import { loadAllImages } from "./measure";
 
 // Editor canvas grid (docs/specs/editor-canvas-grid.md). The canvas below is the cms markup, as lib/puck/frames.tsx draws it:
@@ -39,7 +39,7 @@ const text = (id: string, words: string, columns?: Columns): Item => ({
   resizable: true,
   render: (placement) => <RichText doc={doc(words)} placement={placement} />,
 });
-const rule = (id: string, size: "sm" | "md" | "lg"): Item => ({ id, name: id, render: () => <Divider {...sampleDivider} size={size} /> });
+const rule = (id: string, space: number): Item => ({ id, name: id, render: (placement) => <Divider space={space} placement={placement} /> });
 
 const pair = (): Item[] => [picture("Picture", { start: 1, span: 6 }), text("Words", LONG, { start: 7, span: 6 })];
 
@@ -105,7 +105,7 @@ function Canvas({ first, selected: firstSelected, menu, compare = false, strip, 
     const read = () => {
       const [at, own] = [zone.getBoundingClientRect(), stage.current!.querySelector(`[data-id="${strip.beside ?? strip.below}"]`)!.getBoundingClientRect()];
       const column = at.width / 12;
-      const top = strip.beside ? own.top - at.top : own.bottom - at.top + parseFloat(getComputedStyle(zone).rowGap);
+      const top = strip.beside ? own.top - at.top : own.bottom - at.top + parseFloat(getComputedStyle(zone.firstElementChild!).marginTop);
       setBox({ top, left: (strip.start - 1) * column, width: strip.span * column, height: strip.beside ? own.height : (strip.height ?? 120) });
     };
     read();
@@ -332,13 +332,19 @@ export const ResizedPastNeighbour: Story = {
 // Criterion 10: the room above and below each divider is the public page's, for the small, medium and large rule.
 export const DividerInTheGrid: Story = {
   args: {
-    first: [picture("Picture"), rule("Small", "sm"), text("Words", SHORT), rule("Medium", "md"), picture("Second"), rule("Large", "lg"), text("Last", SHORT)],
+    first: [picture("Picture"), rule("Small", 32), text("Words", SHORT), rule("Medium", 48), picture("Second"), rule("Large", 96), text("Last", SHORT)],
     compare: true,
   },
   play: async ({ canvasElement }) => {
     await expectSamePlaces(canvasElement);
     const [pub, cms] = [[...articleOf(canvasElement, 0).children], [...zoneOf(canvasElement).children].map(rootIn)];
     const [a, b] = [pub, cms].map((blocks, which) => blocks.map((el) => placeIn(el, articleOf(canvasElement, which))));
+    // The box meets the block above and the block below, so the room is the same on both sides of the rule (a 32px one is 2px
+    // short of a wide page's gap).
+    for (const at of [1, 3, 5]) {
+      await expect(Math.abs(a[at].top - a[at - 1].bottom)).toBeLessThanOrEqual(1);
+      await expect(Math.abs(a[at + 1].top - a[at].bottom)).toBeLessThanOrEqual(2.5);
+    }
     for (const at of [1, 3, 5]) {
       await expect(Math.abs(a[at].top - a[at - 1].bottom - (b[at].top - b[at - 1].bottom))).toBeLessThanOrEqual(1);
       await expect(Math.abs(a[at + 1].top - a[at].bottom - (b[at + 1].top - b[at].bottom))).toBeLessThanOrEqual(1);
