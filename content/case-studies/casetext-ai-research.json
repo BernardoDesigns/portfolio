@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "slug": "casetext-ai-research",
-  "updatedAt": "2026-12-17T14:30:59.836Z",
+  "updatedAt": "2026-12-17T14:35:53.476Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
@@ -393,7 +393,7 @@
         },
         "placement": {
           "start": 3,
-          "span": 7
+          "span": 8
         }
       }
     },
@@ -450,6 +450,9 @@
                   "text": "CARA was the hook. Instead of asking attorneys to learn a new search language, we let them start from the document they already had, with no LLM. Citation analysis and ML ranking did the heavy lifting."
                 }
               ]
+            },
+            {
+              "type": "paragraph"
             },
             {
               "type": "paragraph",
@@ -596,7 +599,7 @@
         },
         "placement": {
           "start": 3,
-          "span": 7
+          "span": 8
         }
       }
     },
@@ -678,7 +681,7 @@
         },
         "placement": {
           "start": 3,
-          "span": 7
+          "span": 8
         }
       }
     },
