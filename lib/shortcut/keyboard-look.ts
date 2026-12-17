@@ -13,9 +13,14 @@
 const NAVIGATES = new Set(["Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "Enter", " ", "Escape"]);
 export const KEYS_IDLE = "data-keys-idle";
 
-/** Whether a key press is keyboard use that should show where focus is. */
-export const navigates = (event: Pick<KeyboardEvent, "key" | "metaKey" | "ctrlKey">) =>
-  event.key === "Tab" || (NAVIGATES.has(event.key) && !event.metaKey && !event.ctrlKey);
+/** A place where keys type: there Space, Enter and the arrows write or move the caret, and say nothing about where focus is. */
+const TYPES = 'textarea, input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"]), [contenteditable]:not([contenteditable="false"])';
+const typing = (target: unknown) => typeof (target as Element | null)?.matches === "function" && (target as Element).matches(TYPES);
+
+/** Whether a key press is keyboard use that should show where focus is. Tab always is; Esc and the rest not as a shortcut, and only Esc while typing. */
+export const navigates = (event: Pick<KeyboardEvent, "key" | "metaKey" | "ctrlKey"> & { target?: unknown }) =>
+  event.key === "Tab" ||
+  (NAVIGATES.has(event.key) && !event.metaKey && !event.ctrlKey && (event.key === "Escape" || !typing(event.target)));
 
 /** How many parts of each document asked for the mark: the first sets it up, and it goes with the last. */
 const watched = new WeakMap<Document, { count: number; stop: () => void }>();

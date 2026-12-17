@@ -57,6 +57,17 @@ describe("the keyboard look", () => {
     expect(navigates({ key: "Tab", metaKey: false, ctrlKey: true })).toBe(true);
   });
 
+  it("typing is not getting around: Space, Enter and the arrows in a field leave the mark, Tab and Esc take it off", () => {
+    const field = { matches: (selector: string) => selector.includes("contenteditable") };
+    const button = { matches: () => false };
+    for (const name of [" ", "Enter", "ArrowLeft", "Home"]) {
+      expect(navigates({ key: name, metaKey: false, ctrlKey: false, target: field })).toBe(false);
+      expect(navigates({ key: name, metaKey: false, ctrlKey: false, target: button })).toBe(true);
+    }
+    expect(navigates({ key: "Tab", metaKey: false, ctrlKey: false, target: field })).toBe(true);
+    expect(navigates({ key: "Escape", metaKey: false, ctrlKey: false, target: field })).toBe(true);
+  });
+
   it("any press puts the look away again", () => {
     watch();
     key("Tab");

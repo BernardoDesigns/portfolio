@@ -52,6 +52,15 @@ test("no focus look on load or after a press; the keyboard brings it back", asyn
   // Any press puts the look away again.
   await page.mouse.click(300, 300);
   expect(await idle(page)).toBe(true);
+
+  // The canvas is another window, kept in step: Tab pressed there can land in the bar, so both show where focus is,
+  // and a press in either puts both away.
+  await page.frameLocator("iframe").locator("body").press("Tab");
+  expect(await idle(page)).toBe(false);
+  expect(await canvasIdle(page)).toBe(false);
+  await page.mouse.click(300, 300);
+  expect(await idle(page)).toBe(true);
+  expect(await canvasIdle(page)).toBe(true);
 });
 
 /** The outline drawn on the focused element, in px (0 when none). */
