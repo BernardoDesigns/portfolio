@@ -6,6 +6,7 @@ import type { GitHubActivity } from "@/lib/github/activity";
 import { Facade } from "./Facade";
 import { HomeStory } from "./HomeStory";
 import { ScrollDot } from "./ScrollDot";
+import { WorkLink } from "./WorkLink";
 import { WipeIn } from "./WipeIn";
 
 export const LINES = ["Understand it", "Sketch it", "Build it", "Ship it"];
@@ -42,6 +43,7 @@ export function HomePage({
         header={
           <>
             <div className="home-top">
+              <WorkLink />
               <SocialRow />
               <ThemeSwitch />
             </div>
