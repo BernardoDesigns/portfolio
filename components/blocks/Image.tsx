@@ -1,15 +1,16 @@
 import { PRESETS } from "../../lib/content/layout";
 import type { BlockProps } from "../../lib/content/schema";
-import { Picture, sizesFor } from "./Picture";
+import { Picture, sizesFor, zoomOf } from "./Picture";
 
 type ImageRef = BlockProps<"Image">["image"];
 
 /**
  * Real width and height reserve the space before the file arrives. Blocks sit below the header, so they load lazily.
  * `span` is the columns the block keeps from 768px, which picks the file: a whole row when it has no placement.
+ * `shape` is the box it fills, cropped; `boxed` says a box around it carries the shape instead.
  */
-export function BlockImg({ image, span = 12 }: { image: ImageRef; span?: number }) {
-  return <Picture src={image.src} alt={image.alt} width={image.width} height={image.height} sizes={sizesFor(span)} />;
+export function BlockImg({ image, span = 12, shape, boxed }: { image: ImageRef; span?: number; shape?: number; boxed?: boolean }) {
+  return <Picture src={image.src} alt={image.alt} width={image.width} height={image.height} sizes={sizesFor(span, zoomOf(image.width, image.height, shape))} shape={boxed ? undefined : shape} resizes={!boxed} />;
 }
 
 /** A web address opens in a new tab. A site path and a mailto: stay in this one. */
@@ -26,8 +27,8 @@ function nameWithoutAlt(href: string, caption?: string) {
  * The size picks the class that sets the seam columns the figure keeps. A placement's own columns win over it.
  * Puck hands every block its `puck` prop at runtime. On the editor canvas there is no anchor, so a click selects the block.
  */
-export function Image({ image, caption, size, placement, link, puck }: BlockProps<"Image"> & { puck?: { isEditing?: boolean } }) {
-  const picture = <BlockImg image={image} span={placement?.span ?? PRESETS[size].span} />;
+export function Image({ image, caption, size, placement, shape, link, puck }: BlockProps<"Image"> & { shape?: number; puck?: { isEditing?: boolean } }) {
+  const picture = <BlockImg image={image} span={placement?.span ?? PRESETS[size].span} shape={shape} />;
   const href = puck?.isEditing ? undefined : link;
   return (
     <figure className={`block-image block-image-${size}`} data-start={placement?.start} data-span={placement?.span}>

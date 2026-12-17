@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type Ref } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type Ref } from "react";
 import type { BlockProps } from "../../lib/content/schema";
 import { Button } from "../Button";
 import { PauseGlyph, PlayGlyph } from "../icons";
 import { browserSignals, createLoop, type Loop, type LoopState } from "./loop-playback";
-import { Picture, sizesFor } from "./Picture";
+import { Picture, shapeProps, sizesFor, zoomOf } from "./Picture";
 
-/** The poster's own size sets the shape, so aspect waits for the site lane; vimeoUrl is for the editor. */
-type Props = Omit<BlockProps<"Video">, "id" | "vimeoUrl" | "aspect">;
+/**
+ * The poster's own size sets the box, unless `shape` (width over height) does. `aspect` is the video's own and stays with
+ * the editor, as vimeoUrl does.
+ */
+type Props = Omit<BlockProps<"Video">, "id" | "vimeoUrl" | "aspect"> & { shape?: number };
 
 const REDUCE = "(prefers-reduced-motion: reduce)";
 const subscribe = (onChange: () => void) => {
@@ -48,15 +51,18 @@ function Frame({ videoId, hash, mode, poster, caption, frameRef, onLoad }: Frame
 }
 
 /** The poster stays mounted in every state: its own size sets the box, and the player sits over it. */
-function Poster({ poster, placement }: Pick<Props, "poster" | "placement">) {
-  return <Picture src={poster.src} alt="" width={poster.width} height={poster.height} sizes={sizesFor(placement?.span ?? 12)} />;
+function Poster({ poster, placement, shape }: Pick<Props, "poster" | "placement" | "shape">) {
+  return <Picture src={poster.src} alt="" width={poster.width} height={poster.height} sizes={sizesFor(placement?.span ?? 12, zoomOf(poster.width, poster.height, shape))} />;
 }
 
 /** On the facade the button's hit area is the whole box, which the class tells the stylesheet. */
-function Figure({ caption, placement, children, figureRef, facade }: Pick<Props, "caption" | "placement"> & { children: ReactNode; figureRef?: Ref<HTMLElement>; facade?: boolean }) {
+function Figure({ caption, placement, shape, own, children, figureRef, facade }: Pick<Props, "caption" | "placement" | "shape"> & { own?: number; children: ReactNode; figureRef?: Ref<HTMLElement>; facade?: boolean }) {
+  const shaped = shapeProps(shape);
+  // A loop fills the box as its poster does: the stylesheet needs the video's own shape to crop it. A player is never cropped.
+  const box = own && shaped.style ? { ...shaped, style: { ...shaped.style, "--own": own } as CSSProperties } : shaped;
   return (
     <figure className="video" ref={figureRef} data-start={placement?.start} data-span={placement?.span}>
-      <div className={facade ? "video-box video-facade" : "video-box"}>{children}</div>
+      <div className={facade ? "video-box video-facade" : "video-box"} data-resize-height="" {...box}>{children}</div>
       {caption ? <figcaption>{caption}</figcaption> : null}
     </figure>
   );
@@ -71,8 +77,8 @@ function PlayerVideo(props: Props) {
   }, [playing]);
 
   return (
-    <Figure caption={props.caption} placement={props.placement} facade={!playing}>
-      <Poster poster={props.poster} placement={props.placement} />
+    <Figure caption={props.caption} placement={props.placement} shape={props.shape} facade={!playing}>
+      <Poster poster={props.poster} placement={props.placement} shape={props.shape} />
       {playing ? (
         <Frame {...props} frameRef={frame} />
       ) : (
@@ -92,8 +98,8 @@ export function LoopFigure(
 ) {
   const { reduced, started, state, onToggle, figureRef, frameRef = null } = props;
   return (
-    <Figure caption={props.caption} placement={props.placement} figureRef={figureRef}>
-      <Poster poster={props.poster} placement={props.placement} />
+    <Figure caption={props.caption} placement={props.placement} shape={props.shape} own={props.poster.width / props.poster.height} figureRef={figureRef}>
+      <Poster poster={props.poster} placement={props.placement} shape={props.shape} />
       {started && !reduced ? <Frame {...props} frameRef={frameRef} /> : null}
       {reduced ? null : (
         // The label says what a press does. No aria-pressed on top: a changing name and a pressed state contradict.
