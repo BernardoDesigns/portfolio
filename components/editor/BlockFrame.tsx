@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { HandleGlyph } from "../icons";
+import { snapHeight, type Height } from "./heights";
 import { onEscape } from "./keys";
 
 export type Columns = { start: number; span: number };
@@ -9,11 +10,15 @@ export type Columns = { start: number; span: number };
 // The grid has 12 columns, and a block is never narrower than 2 of them.
 const COLUMNS = 12;
 const MIN_SPAN = 2;
-// Under this viewport width the block is full width and the frame draws no points and no handle.
+// Under this viewport width the block is full width and the frame draws no handle, and points only on a block with a height.
 const STACKED_BELOW_PX = 768;
 // The corners, left side then right, top then bottom. All four are Tab stops, in this order, and a bottom point moves the
 // same edge as the top point on its side.
 const CORNERS = ["tl", "bl", "tr", "br"] as const;
+// How far a press on a point travels up or down before it sets a height, so a sideways drag never nudges one.
+const HEIGHT_FROM_PX = 8;
+// How far a point's hit area reaches into the block, at most half of it, so a top and a bottom point never share a press.
+const POINT_IN_PX = 16;
 // An alt text longer than this is cut in a block's name.
 const ALT_MAX = 60;
 
@@ -53,6 +58,13 @@ type Props = {
   // its handle and no points, and says no columns line. Move and drag work as ever.
   resizable?: boolean;
   onResize?: (columns: Columns) => void;
+  // A block with a height of its own (Divider, Spacer, an embed) passes its range here (heights.ts): its four points then
+  // move up and down too, under 768px as well, where they move nothing sideways. Left out, a point moves columns alone.
+  height?: Height;
+  // The height asked for, in px, on the range's steps, and the width it was asked at: of the part of the block marked
+  // data-resize-height, else of the block. One move of the pointer can call onResize and then this, at once, so the parent
+  // reads its block fresh in each.
+  onResizeHeight?: (height: number, width: number) => void;
   // False on a block that keeps its place but not its width (Photography's photos): selected, it draws its points and no handle.
   movable?: boolean;
   // Left or Right on the handle asks to step the block one column that way. The kit reports the direction only: the parent
@@ -87,12 +99,12 @@ const capture = (event: PointerEvent<HTMLElement>) => {
 };
 
 // Wraps one block. Selected, it draws a frame over the block's own box: a 2px outline outside it, a drag handle on its left
-// edge and four corner points. The frame sets only width and position (the columns), never a height.
-export function BlockFrame({ children, after, selected = false, fixed = false, movable = true, resizable = true, start, span, label = "Block", onSelect, onDeselect, onResize, onShift, onMove, onDragStart, onDrag, onDragEnd }: Props) {
+// edge and four corner points. The frame sets only width and position (the columns), and asks the parent for a height.
+export function BlockFrame({ children, after, selected = false, fixed = false, movable = true, resizable = true, start, span, label = "Block", onSelect, onDeselect, onResize, height, onResizeHeight, onShift, onMove, onDragStart, onDrag, onDragEnd }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const stop = useRef<HTMLButtonElement>(null);
   const origin = useRef({ x: 0, y: 0 });
-  const [box, setBox] = useState({ x: 0, y: 0, width: 0, height: 0, from: 0, to: COLUMNS, flush: false });
+  const [box, setBox] = useState({ x: 0, y: 0, width: 0, height: 0, tall: 0, from: 0, to: COLUMNS, flush: false });
   const [stacked, setStacked] = useState(false);
   // The handle is held, from the press to the release or the cancel.
   const [carried, setCarried] = useState(false);
@@ -115,6 +127,9 @@ export function BlockFrame({ children, after, selected = false, fixed = false, m
   // The block is the wrapper's second element, after the frame's Tab stop.
   const block = (): Element => wrap.current!.children[1];
 
+  // What a height is set on: the marked part of the block, else the block.
+  const sized = () => (block().querySelector("[data-resize-height]") ?? block()).getBoundingClientRect();
+
   // The grid the block's columns are counted in: the editor's drop zone when there is one (its tracks are the article's), else
   // the wrapper's parent.
   const gridOf = () => wrap.current!.closest("[data-puck-dropzone]") ?? wrap.current!.parentElement!;
@@ -136,7 +151,7 @@ export function BlockFrame({ children, after, selected = false, fixed = false, m
     const read = () => {
       const { inner, from, to } = seams();
       const outer = wrap.current!.getBoundingClientRect();
-      setBox({ x: inner.left - outer.left, y: inner.top - outer.top, width: inner.width, height: inner.height, from, to, flush: inner.top + (doc.defaultView?.scrollY ?? 0) < POINT_REACH_PX });
+      setBox({ x: inner.left - outer.left, y: inner.top - outer.top, width: inner.width, height: inner.height, tall: sized().height, from, to, flush: inner.top + (doc.defaultView?.scrollY ?? 0) < POINT_REACH_PX });
       setStacked(doc.documentElement.clientWidth < STACKED_BELOW_PX);
     };
     read();
@@ -146,44 +161,72 @@ export function BlockFrame({ children, after, selected = false, fixed = false, m
     // A canvas that changes width alone (the host window stays as it is) moves no box the two above watch.
     watch.observe(doc.documentElement);
     return () => watch.disconnect();
-    // `seams` and `gridOf` are left out on purpose. They close over nothing but the `wrap` ref and read the DOM when they are
+    // `seams`, `gridOf` and `sized` are left out on purpose. They close over nothing but the `wrap` ref and read the DOM when they are
     // called, the nearest drop zone included, so an older copy measures exactly what a new one would: there is no stale value
     // to write wrong columns from. Listing them would re-run this effect, and rebuild the observer, on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, start, span]);
 
   // The selected block's two live lines mount with its frame, empty, so what arrives in them is heard: its name a frame
-  // later, and its columns only once a point has moved an edge.
+  // later, and its columns or its height only once a point has moved it.
   const [named, setNamed] = useState(false);
-  const [stepped, setStepped] = useState(false);
+  const [stepped, setStepped] = useState<"columns" | "height" | null>(null);
   useEffect(() => {
     if (!selected) return;
     const later = requestAnimationFrame(() => setNamed(true));
     return () => {
       cancelAnimationFrame(later);
       setNamed(false);
-      setStepped(false);
+      setStepped(null);
     };
   }, [selected]);
 
   // Moves one edge to a seam. Never under 2 columns, never past the grid, and says nothing when the edge is already there.
+  // Gives back the block's width when it moved, which the page has not drawn yet.
   const setEdge = (side: "left" | "right", seam: number) => {
     const now = seams();
     const edges = side === "left" ? [Math.max(0, Math.min(seam, now.to - MIN_SPAN)), now.to] : [now.from, Math.min(COLUMNS, Math.max(seam, now.from + MIN_SPAN))];
     if (edges[0] === now.from && edges[1] === now.to) return;
-    setStepped(true);
+    setStepped("columns");
     onResize?.({ start: edges[0] + 1, span: edges[1] - edges[0] });
+    return (edges[1] - edges[0]) * now.column;
+  };
+
+  // A press on a point: where it began, the height then, and the height last asked for (none until the press has travelled).
+  const press = useRef({ y: 0, height: 0, asked: null as number | null });
+  const setHeight = (to: number, width = sized().width) => {
+    setStepped("height");
+    onResizeHeight?.(to, width);
+  };
+  // A bottom point follows the pointer down, a top point grows the block as it goes up. The block's top edge stays where the
+  // page puts it.
+  const dragHeight = (corner: string, y: number, width?: number) => {
+    if (!height) return;
+    const far = (y - press.current.y) * (corner[0] === "b" ? 1 : -1);
+    if (press.current.asked === null && Math.abs(far) < HEIGHT_FROM_PX) return;
+    const to = snapHeight(height, press.current.height + far);
+    if (to === press.current.asked && width === undefined) return;
+    press.current.asked = to;
+    setHeight(to, width);
   };
 
   // The handle's Left and Right. The columns line is said only when the block can go that way: at the grid's edge the parent
   // writes nothing, so nothing new would be heard.
   const shift = (side: "left" | "right") => {
     const now = seams();
-    if (side === "left" ? now.from > 0 : now.to < COLUMNS) setStepped(true);
+    if (side === "left" ? now.from > 0 : now.to < COLUMNS) setStepped("columns");
     onShift?.(side);
   };
 
-  const pointKeys = (side: "left" | "right") => (event: KeyboardEvent) => {
+  const pointKeys = (side: "left" | "right", corner: string) => (event: KeyboardEvent) => {
+    if (height && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+      event.preventDefault();
+      const now = sized().height;
+      const grow = (event.key === "ArrowDown") === (corner[0] === "b");
+      const to = snapHeight(height, snapHeight(height, now) + (grow ? height.step : -height.step));
+      return Math.abs(to - now) >= 1 ? setHeight(to) : undefined;
+    }
+    if (!resizable || stacked) return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
     const now = seams();
@@ -215,10 +258,13 @@ export function BlockFrame({ children, after, selected = false, fixed = false, m
       />
       {children}
       {selected && (
-        <div className="editor-frame" style={{ left: box.x, top: box.y, width: box.width, height: box.height }}>
-          {!stacked && !fixed && (
+        <div
+          className="editor-frame"
+          style={{ left: box.x, top: box.y, width: box.width, height: box.height, ...(height && { "--point-in": `${Math.min(POINT_IN_PX, box.height / 2)}px` }) } as React.CSSProperties}
+        >
+          {!fixed && (
             <>
-              {movable && <button
+              {movable && !stacked && <button
                 type="button"
                 className="editor-handle"
                 aria-label="Move block"
@@ -252,7 +298,7 @@ export function BlockFrame({ children, after, selected = false, fixed = false, m
               >
                 <HandleGlyph />
               </button>}
-              {resizable && CORNERS.map((corner) => {
+              {(height || (resizable && !stacked)) && CORNERS.map((corner) => {
                 const side = corner[1] === "l" ? "left" : "right";
                 return (
                   <button
@@ -261,10 +307,18 @@ export function BlockFrame({ children, after, selected = false, fixed = false, m
                     data-corner={corner}
                     data-flush={(box.flush && corner[0] === "t") || undefined}
                     className="editor-point"
-                    aria-label={`Resize ${side} edge`}
-                    onKeyDown={pointKeys(side)}
-                    onPointerDown={capture}
-                    onPointerMove={(event) => event.buttons === 1 && setEdge(side, Math.round((event.clientX - seams().grid.left) / seams().column))}
+                    aria-label={!height ? `Resize ${side} edge` : stacked || !resizable ? "Resize height" : `Resize ${side} edge and height`}
+                    data-height={height ? (stacked || !resizable ? "only" : "both") : undefined}
+                    onKeyDown={pointKeys(side, corner)}
+                    onPointerDown={(event) => {
+                      capture(event);
+                      press.current = { y: event.clientY, height: sized().height, asked: null };
+                    }}
+                    onPointerMove={(event) => {
+                      if (event.buttons !== 1) return;
+                      const width = resizable && !stacked ? setEdge(side, Math.round((event.clientX - seams().grid.left) / seams().column)) : undefined;
+                      dragHeight(corner, event.clientY, width);
+                    }}
                   />
                 );
               })}
@@ -276,7 +330,11 @@ export function BlockFrame({ children, after, selected = false, fixed = false, m
       {selected && (
         <>
           <p className="sr-only" role="status">{named ? `${label} selected` : ""}</p>
-          {!fixed && resizable && <p className="sr-only" role="status">{stepped && !stacked ? `Columns ${box.from + 1} to ${box.to} of ${COLUMNS}` : ""}</p>}
+          {!fixed && (resizable || height) && (
+            <p className="sr-only" role="status">
+              {stepped === "height" && height ? height.say(box.tall) : stepped === "columns" && !stacked ? `Columns ${box.from + 1} to ${box.to} of ${COLUMNS}` : ""}
+            </p>
+          )}
         </>
       )}
     </div>

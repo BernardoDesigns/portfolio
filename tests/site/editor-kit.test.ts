@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AddBlockLine } from "../../components/editor/AddBlockLine";
 import { BlockFrame, blockLabel } from "../../components/editor/BlockFrame";
+import { aspectOf, DIVIDER_HEIGHT, EMBED_HEIGHT, snapHeight, SPACER_HEIGHT, spaceOf } from "../../components/editor/heights";
 import { BlockPicker } from "../../components/editor/BlockPicker";
 import { PointerMenu, StatusChip } from "../../components/editor/PointerMenu";
 import { SettingsPopover } from "../../components/editor/SettingsPopover";
@@ -292,6 +293,15 @@ describe("shared tools", () => {
     expect(byName(elementTools({ mode: "block", disabled: ["settings"] }), "Settings")!.attrs).toContain('aria-disabled="true"');
     expect(elementTools({ mode: "image", disabled: ["replace"] })).not.toMatch(/<button[^>]* disabled/);
     expect(elementTools({ mode: "image" })).not.toContain("aria-disabled");
+  });
+
+  it("leaves Settings out whole where a block has nothing to set, with its group, and changes no other tool", () => {
+    const names = (out: string) => buttons(out).map((b) => b.name);
+    const [all, without] = [elementTools({ mode: "block" }), elementTools({ mode: "block", without: ["settings"] })];
+    expect(names(all)[0]).toBe("Settings");
+    expect(names(without)).toEqual(names(all).slice(1));
+    expect(all.match(/class="editor-group"/g)).toHaveLength(2);
+    expect(without.match(/class="editor-group"/g)).toHaveLength(1);
   });
 
   it("fires nothing when a disabled control is pressed, Publish with canPublish false included", () => {
@@ -960,7 +970,7 @@ describe("settings popover in the pointer menu, in a DOM", () => {
 
 // A component that needs children, made the way JSX does: the children as arguments after the props.
 const withKids = (component: unknown, props: object, ...kids: unknown[]) => createElement(component as never, props, ...(kids as never[]));
-const TYPES = ["Section heading", "Text", "Image", "Video", "Before / after", "Divider", "Spacer"];
+const TYPES = ["Section heading", "Text", "Image", "Video", "Before / after", "Figma embed", "Divider", "Spacer"];
 const frameCss = css.slice(css.indexOf("/* ==== Editor kit: block frame"));
 
 // Mounts a tree in the document and gives back the box, the way to find things, and a key and a pointer to send at the focused
@@ -1337,6 +1347,75 @@ describe("block frame in a DOM", () => {
     const left = tree.box.querySelector<HTMLElement>('.editor-point[data-corner="tl"]')!;
     act(() => void left.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true })));
     expect(onResize).toHaveBeenCalledWith({ start: 6, span: 7 });
+  });
+
+  describe("with a height", () => {
+    const range = { min: 8, max: 240, step: 8, say: (px: number) => `${px} tall` };
+    const tall = (width = 1280) => {
+      stub({ from: 0, to: 12 }, width);
+      const spies = { onResize: vi.fn(), onResizeHeight: vi.fn() };
+      const props = { onSelect: noop, onMove: noop, onDragStart: noop, onDrag: noop, onDragEnd: noop, ...spies, selected: true, label: "Spacer", height: range };
+      const tree = mountTree(() => createElement("article", null, withKids(BlockFrame, props, createElement("figure", { className: "block-stand-in" }))));
+      mounted.push(tree.unmount);
+      const corner = (name: string) => tree.box.querySelector<HTMLElement>(`.editor-point[data-corner="${name}"]`)!;
+      const send = (name: string, type: string, clientX: number, clientY: number) =>
+        act(() => void corner(name).dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, buttons: 1, clientX, clientY })));
+      const key = (name: string, pressed: string) => act(() => void corner(name).dispatchEvent(new KeyboardEvent("keydown", { key: pressed, bubbles: true, cancelable: true })));
+      return { ...tree, ...spies, corner, send, key };
+    };
+
+    // The stand-in is 100px tall and 1200px wide: 100 snaps to 104 on steps of 8.
+    it("sets it from a drag once the press has travelled 8px: a bottom point downward, a top point upward", () => {
+      const { send, onResizeHeight, onResize } = tall();
+      send("br", "pointerdown", 1200, 100);
+      send("br", "pointermove", 1200, 107);
+      expect(onResizeHeight).not.toHaveBeenCalled();
+      send("br", "pointermove", 1200, 120);
+      expect(onResizeHeight).toHaveBeenLastCalledWith(120, 1200);
+      send("br", "pointermove", 1200, 2000);
+      expect(onResizeHeight).toHaveBeenLastCalledWith(240, 1200);
+      send("tr", "pointerdown", 1200, 0);
+      send("tr", "pointermove", 1200, 60);
+      expect(onResizeHeight).toHaveBeenLastCalledWith(40, 1200);
+      expect(onResize).not.toHaveBeenCalled();
+    });
+
+    it("hands the height the width the same move just set", () => {
+      const { send, onResizeHeight, onResize } = tall();
+      send("br", "pointerdown", 1200, 100);
+      send("br", "pointermove", 900, 132);
+      expect(onResize).toHaveBeenLastCalledWith({ start: 1, span: 9 });
+      expect(onResizeHeight).toHaveBeenLastCalledWith(136, 900);
+    });
+
+    it("steps with Up and Down, names what the points do, and under 768 sizes the height alone", () => {
+      const wide = tall();
+      wide.key("bl", "ArrowDown");
+      expect(wide.onResizeHeight).toHaveBeenLastCalledWith(112, 1200);
+      wide.key("tl", "ArrowDown");
+      expect(wide.onResizeHeight).toHaveBeenLastCalledWith(96, 1200);
+      expect(wide.corner("tl").getAttribute("aria-label")).toBe("Resize left edge and height");
+      wide.key("tl", "ArrowRight");
+      expect(wide.onResize).toHaveBeenCalledTimes(1);
+      const phone = tall(390);
+      expect(phone.box.querySelector(".editor-handle")).toBeNull();
+      expect(phone.corner("br").getAttribute("aria-label")).toBe("Resize height");
+      phone.key("br", "ArrowLeft");
+      phone.send("br", "pointerdown", 390, 100);
+      phone.send("br", "pointermove", 100, 132);
+      expect(phone.onResize).not.toHaveBeenCalled();
+      expect(phone.onResizeHeight).toHaveBeenCalledTimes(1);
+    });
+
+    it("turns the frame's height into what each block stores, on its own steps", () => {
+      expect([70, 102, 486].map(spaceOf)).toEqual([32, 48, 240]);
+      for (const range of [DIVIDER_HEIGHT, SPACER_HEIGHT, EMBED_HEIGHT]) {
+        expect(snapHeight(range, 0)).toBe(range.min);
+        expect(snapHeight(range, 9999)).toBe(range.max);
+      }
+      expect(spaceOf(snapHeight(DIVIDER_HEIGHT, 111)) % 8).toBe(0);
+      expect(aspectOf(600, 1000)).toBe(1.6667);
+    });
   });
 
   it("draws the outline and the handle and no points on a block that is not resizable, says no columns, and needs no onResize", () => {
@@ -1734,8 +1813,8 @@ describe("block frame in a DOM", () => {
     const rule = frameCss.match(/\.editor-block\[data-span\]\s*{([^}]*)}/)![1];
     expect(rule).toMatch(/width: calc\(100% \* var\(--frame-span\) \/ 12\);/);
     expect(rule).toMatch(/margin-left: calc\(100% \* \(var\(--frame-start\) - 1\) \/ 12\);/);
-    // The one height is the divider's Tab stop, a 44px band over its rule; the block itself gets none.
-    const rules = frameCss.match(/\.editor-block[^{]*{[^}]*}/g)!.filter((rule) => !rule.includes("> .editor-pick {"));
+    // The one height is the add line's in a divider's room; the block itself gets none.
+    const rules = frameCss.match(/\.editor-block[^{]*{[^}]*}/g)!.filter((rule) => !/\.editor-add\s*{/.test(rule));
     expect(rules.join("")).not.toMatch(/height/);
   });
 
@@ -1791,9 +1870,9 @@ describe("editor polish 2", () => {
   });
 
   it("keeps a left point's column over the handle only where its hit area stands outside the block", () => {
-    // A top point's patch ends at the block's top edge (its box reaches 16px into the block), a bottom point's begins at the bottom one.
-    expect(rule('.editor-point[data-corner^="t"]::before')).toMatch(/bottom: 16px;/);
-    expect(rule('.editor-point[data-corner^="b"]::before')).toMatch(/top: 16px;/);
+    // A top point's patch ends at the block's top edge (its box reaches 16px into the block, less on a low block with a height), a bottom point's begins at the bottom one.
+    expect(rule('.editor-point[data-corner^="t"]::before')).toMatch(/bottom: var\(--point-in, 16px\);/);
+    expect(rule('.editor-point[data-corner^="b"]::before')).toMatch(/top: var\(--point-in, 16px\);/);
     // A flush top point sits inside the block, so it keeps the whole column.
     expect(rule(".editor-point[data-flush]::before")).toMatch(/bottom: 0;/);
   });
@@ -1859,11 +1938,13 @@ describe("editor polish 1, stylesheet", () => {
     expect(rule(".editor-add-btn:is(:hover, :active, :focus-visible)")).toMatch(/border-color: var\(--fg\);\s*background: var\(--ground\);\s*color: var\(--fg\);/);
   });
 
-  it("gives a divider a 44px Tab stop centred on its 6px rule, which takes a press", () => {
-    const band = rule(".editor-block:has(> .divider) > .editor-pick");
-    expect(band).toMatch(/min-height: 44px;/);
-    expect(band).toMatch(/margin-top: calc\(var\(--rule-slab\) \/ 2 - 22px\);/);
+  it("gives a divider and a spacer a band at least 44px tall to press, however low they are, and none once selected", () => {
+    const band = rule(".editor-block:has(> :is(.divider, .spacer)) > .editor-pick::before");
+    expect(band).toMatch(/inset: min\(0px, calc\(\(100% - 44px\) \/ 2\)\) 0;/);
     expect(band).toMatch(/pointer-events: auto;/);
+    // A divider's box reaches the blocks around it: the band leaves the add lines' gaps their room.
+    expect(rule(".editor-block:has(> .divider) > .editor-pick::before")).toMatch(/inset-block: min\(var\(--block-gap\), calc\(\(100% - 44px\) \/ 2\)\);/);
+    expect(rule(".editor-block:has(> .editor-frame) > .editor-pick::before")).toMatch(/pointer-events: none;/);
   });
 
   it("stacks the divider's band over the add lines' gaps, a shown plus over the band, and the picker over all", () => {
@@ -1875,10 +1956,10 @@ describe("editor polish 1, stylesheet", () => {
     };
     // The add line sets no z-index, so its gap, its plus and its picker each stack against the blocks around it.
     expect(rule(".editor-add")).not.toMatch(/z-index/);
-    expect(z(".editor-block:has(> .divider) > .editor-pick")).toBe(2);
+    expect(z(".editor-block:has(> :is(.divider, .spacer)) > .editor-pick")).toBe(2);
     // A plus, shown or not, always lies over the band, and nothing raises or lowers it by state.
     expect(z(".editor-add-btn")).toBe(3);
-    expect(z(".editor-add-btn")).toBeGreaterThan(z(".editor-block:has(> .divider) > .editor-pick"));
+    expect(z(".editor-add-btn")).toBeGreaterThan(z(".editor-block:has(> :is(.divider, .spacer)) > .editor-pick"));
     expect(plain).not.toMatch(/\.editor-add[^{,]*\.editor-add-btn\s*{[^}]*z-index/);
     expect(z(".editor-picker")).toBe(4);
   });
@@ -1892,9 +1973,9 @@ describe("editor polish 1, stylesheet", () => {
   it("styles fields built in pieces, and keeps the canvas's block gap in the stylesheet", () => {
     expect(rule(".editor-field,\n.editor-popover fieldset")).toMatch(/display: grid;\s*gap: 0\.5rem;/);
     expect(rule(".editor-file-row")).toMatch(/min-height: 44px;/);
-    // The canvas's gap between blocks is the grid's row gap, shared with the article's, and no margin sits beside it.
+    // The canvas's gap between blocks is each block's top margin, by the rule the article's blocks have, and no other sits beside it.
     expect(plain).not.toMatch(/\[data-puck-dropzone\] > \* \+ \*/);
-    expect(css.replace(/\/\*[\s\S]*?\*\//g, "")).toMatch(/\.case-study :is\(article, \[data-puck-dropzone\]\)\s*{[^}]*row-gap: var\(--block-gap\);/);
+    expect(css.replace(/\/\*[\s\S]*?\*\//g, "")).toMatch(/\.case-study :is\(article > [^{]*\[data-puck-dropzone\] > :not\(\.editor-strip\)\)\s*{\s*margin-top: var\(--block-gap\);/);
   });
 });
 

@@ -12,6 +12,7 @@ import { SlabHeading } from "../../components/SlabHeading";
 import { CaseStudyHeader } from "../../components/blocks/CaseStudyHeader";
 import { BeforeAfter } from "../../components/blocks/BeforeAfter";
 import { Divider } from "../../components/blocks/Divider";
+import { Embed } from "../../components/blocks/Embed";
 import { Image } from "../../components/blocks/Image";
 import { RichText } from "../../components/blocks/RichText";
 import { SectionHeading } from "../../components/blocks/SectionHeading";
@@ -35,6 +36,7 @@ const rule = (selector: string) =>
 const img = { src: "/samples/a.png", alt: "Alt", width: 1200, height: 800 };
 const poster = { src: "/samples/p.png", width: 1280, height: 720 };
 const beforeAfter = { id: "b", before: img, after: img, labels: { before: "Before it", after: "After it" }, startPosition: 37.6 };
+const embed = { src: "https://embed.figma.com/proto/abc?scaling=contain", title: "Flow", aspect: 1.5, caption: "C" };
 const render = (node: ReturnType<typeof createElement>) => renderToStaticMarkup(node);
 const doc = { type: "doc" as const, content: [{ type: "paragraph" as const, content: [{ type: "text" as const, text: "Hello" }] }] };
 
@@ -43,12 +45,13 @@ const blocks: [string, ReturnType<typeof createElement>][] = [
   ["SectionHeading", createElement(SectionHeading, { eyebrow: "E", title: "T", anchor: "t" })],
   ["RichText", createElement(RichText, { doc })],
   ["Image", createElement(Image, { id: "i", image: img, caption: "C", size: "wide" })],
-  ["Divider", createElement(Divider, { id: "d", size: "md" })],
-  ["Spacer", createElement(Spacer, { id: "s", size: "lg" })],
+  ["Divider", createElement(Divider, { space: 48 })],
+  ["Spacer", createElement(Spacer, { height: 96 })],
   ["Header", createElement(CaseStudyHeader, { title: "T", client: "C", role: "R", year: 2025, summary: "S", cover: img })],
   ["Video", createElement(Video, { videoId: "1", mode: "player", poster, caption: "C" })],
   ["Video loop", createElement(LoopFigure, { videoId: "1", mode: "loop", poster, reduced: false, started: true, state: { playing: true, pausedByPerson: false } })],
   ["BeforeAfter", createElement(BeforeAfter, beforeAfter)],
+  ["Embed", createElement(Embed, embed)],
 ];
 
 describe("page frame", () => {
@@ -66,7 +69,9 @@ describe("page frame", () => {
     // The frame's width and side room are the shared rule's (tokens.test.ts), not this section's.
     expect(section).not.toMatch(/max-width: \d+px|padding-inline: clamp/);
     // One row rule for the article and the editor's drop zone (docs/specs/editor-canvas-grid.md): the zone takes the article's tracks.
-    expect(rule(".case-study :is(article, [data-puck-dropzone])")).toMatch(/display: grid; row-gap: var\(--block-gap\); align-items: start;/);
+    expect(rule(".case-study :is(article, [data-puck-dropzone])")).toMatch(/display: grid; align-items: start;/);
+    expect(rule(".case-study :is(article > :not(.case-header, :has(.case-header), [data-puck-dropzone]), [data-puck-dropzone] > :not(.editor-strip))")).toMatch(/margin-top: var\(--block-gap\);/);
+    expect(section).not.toMatch(/row-gap: var\(--block-gap\)/);
     expect(rule(".case-study article")).toMatch(/grid-template-columns: repeat\(var\(--seam-columns\), minmax\(0, 1fr\)\);/);
     expect(rule(".case-study [data-puck-dropzone]")).toMatch(/grid-template-columns: subgrid;/);
     expect(rule(".case-study :is(article, [data-puck-dropzone]) > *")).toMatch(/grid-column: 1 \/ -1; min-width: 0;/);
@@ -112,15 +117,15 @@ describe("page frame", () => {
     for (const [name, node] of blocks) expect(render(node), name).not.toMatch(/data-(?:start|span)/);
   });
 
-  it("lets the other two content blocks take a placement, written on their root the same way and only when given", () => {
+  it("lets every other block take a placement, written on their root the same way and only when given", () => {
     const placement = { start: 4, span: 5 };
     const at = 'data-start="4" data-span="5"';
     expect(render(createElement(SectionHeading, { title: "T", placement }))).toContain(`<div class="section-heading" ${at}>`);
     expect(render(createElement(SectionHeading, { title: "T", anchor: "t", placement }))).toContain(`<div id="t" class="section-heading" ${at}>`);
     expect(render(createElement(BeforeAfter, { ...beforeAfter, placement }))).toContain(`class="before-after" ${at}>`);
-    // Divider and Spacer take no placement.
-    expect(render(createElement(Divider, { id: "d", size: "md", placement } as never))).not.toMatch(/data-(?:start|span)/);
-    expect(render(createElement(Spacer, { id: "s", size: "lg", placement } as never))).not.toMatch(/data-(?:start|span)/);
+    expect(render(createElement(Embed, { ...embed, placement }))).toContain(`<figure class="embed" ${at}>`);
+    expect(render(createElement(Divider, { space: 48, placement }))).toContain(`<hr class="divider" ${at} `);
+    expect(render(createElement(Spacer, { height: 96, placement }))).toContain(`class="spacer" ${at} `);
   });
 
   it("places those two by the shared rules, which key on the attribute and name no block, so a block with none keeps its columns", () => {
@@ -161,7 +166,8 @@ describe("image", () => {
     expect(rule(".block-image img")).toMatch(/width: 100%; height: auto;/);
     const crop = /object-fit: cover; object-position: center;/g;
     expect(rule(".ba-box > :is(img, picture) + img,\n.ba-box > :is(img, picture) + picture > img").match(crop)).toHaveLength(1);
-    expect(squash(section).replace(crop, "")).not.toMatch(/object-fit|object-position|filter|blend|opacity|mask|aspect-ratio/);
+    // An embed's box has a shape of its own; no image does.
+    expect(squash(section).replace(crop, "").replace("aspect-ratio: var(--embed-aspect);", "")).not.toMatch(/object-fit|object-position|filter|blend|opacity|mask|aspect-ratio/);
     const html = render(createElement(Image, { id: "i", image: img, size: "full" }));
     expect(html).toContain('width="1200" height="800" loading="lazy" decoding="async"');
   });
@@ -219,14 +225,33 @@ describe("glyphs, divider, spacer", () => {
     expect(section).not.toMatch(/quotes:/);
   });
 
-  it("sets Divider and Spacer sizes by class, the divider room in place of the block gap", () => {
-    expect(render(createElement(Divider, { id: "d", size: "sm" }))).toBe('<hr class="divider divider-sm"/>');
-    expect(render(createElement(Spacer, { id: "s", size: "lg" }))).toBe('<div aria-hidden="true" class="spacer spacer-lg"></div>');
-    expect(rule(".divider")).toMatch(/border-top: var\(--rule-slab\) solid var\(--fg\);/);
-    for (const [size, px] of [["sm", 24], ["md", 48], ["lg", 96]] as const) {
-      expect(rule(`.divider-${size}`)).toMatch(new RegExp(`margin-block: calc\\(${px}px - var\\(--block-gap\\)\\);`));
-      expect(rule(`.spacer-${size}`)).toMatch(new RegExp(`height: ${px}px;`));
-    }
+  it("gives Divider and Spacer their room in px, the divider's room its own box in place of the block gap", () => {
+    expect(render(createElement(Divider, { space: 24 }))).toBe('<hr class="divider" style="--divider-space:24px"/>');
+    expect(render(createElement(Spacer, { height: 96 }))).toBe('<div aria-hidden="true" class="spacer" style="--spacer-height:96px"></div>');
+    expect(rule(".divider")).toMatch(/padding-block: var\(--divider-space\);/);
+    expect(rule(".divider::before")).toMatch(/border-top: var\(--rule-slab\) solid var\(--fg\);/);
+    expect(rule(".spacer")).toMatch(/height: var\(--spacer-height\);/);
+  });
+});
+
+describe("embed", () => {
+  it("plays the prototype in a sandbox that can't take over the page, named, loaded late and allowed full screen", () => {
+    const out = render(createElement(Embed, embed));
+    expect(out).toContain('src="https://embed.figma.com/proto/abc?scaling=contain" title="Flow"');
+    expect(out).toMatch(/<iframe [^>]*loading="lazy"[^>]*allowFullScreen=""/i);
+    const sandbox = out.match(/sandbox="([^"]*)"/)![1];
+    expect(sandbox).toContain("allow-scripts");
+    expect(sandbox).not.toContain("top-navigation");
+    expect(out).toContain("<figcaption>C</figcaption>");
+    expect(render(createElement(Embed, { ...embed, title: "" }))).toContain('title="Figma prototype"');
+  });
+
+  it("holds its shape, and with no link is a slot that says what to do", () => {
+    expect(render(createElement(Embed, embed))).toContain('style="--embed-aspect:1.5"');
+    expect(rule(".embed-box")).toMatch(/aspect-ratio: var\(--embed-aspect\);/);
+    const empty = render(createElement(Embed, { ...embed, src: "", caption: undefined }));
+    expect(empty).toContain("<p>Paste a Figma link in Settings</p>");
+    expect(empty).not.toMatch(/iframe|figcaption/);
   });
 });
 
@@ -421,13 +446,13 @@ describe("both themes, markup and direction", () => {
     expect([...tokens].filter((t) => !["fg", "ground", "color-seam", "rule-slab", "rule-outline", "rule-divider"].includes(t))).toEqual([]);
   });
 
-  it("renders no style attribute in a block, the header or the layout, but the headline's --headline-fit", () => {
-    // The one exception is the header's h1, which carries its longest word's width (components/headline-fit.ts).
-    const fit = / style="--headline-fit:[\d.]+"/g;
+  it("renders no style attribute in a block, the header or the layout, but one custom property where a value is free", () => {
+    // The header's h1 carries its longest word's width (components/headline-fit.ts); a divider, a spacer and an embed the size they were dragged to.
+    const fit = / style="--(?:headline-fit:[\d.]+|(?:divider-space|spacer-height):\d+px|embed-aspect:[\d.]+)"/g;
     for (const [name, node] of blocks) expect(render(node).replace(fit, ""), name).not.toMatch(/ style=/);
     expect(render(createElement(CaseStudyLayout, null, "x"))).not.toMatch(/ style=/);
     // The slider's runtime custom property is set through the DOM (style.setProperty), never as a style attribute.
-    const files = readdirSync(path.join(root, "components/blocks")).filter((f) => f.endsWith(".tsx") && f !== "CaseStudyHeader.tsx");
+    const files = readdirSync(path.join(root, "components/blocks")).filter((f) => f.endsWith(".tsx") && !["CaseStudyHeader.tsx", "Divider.tsx", "Spacer.tsx", "Embed.tsx"].includes(f));
     for (const file of files) expect(read(`components/blocks/${file}`), file).not.toMatch(/\bstyle=/);
     expect(read("components/blocks/CaseStudyHeader.tsx").match(/\bstyle=/g)).toHaveLength(1);
     expect(read("components/blocks/CaseStudyHeader.tsx")).toContain('style={{ "--headline-fit"');
@@ -447,7 +472,7 @@ describe("both themes, markup and direction", () => {
 
 describe("stories", () => {
   it("has a story for each block and the header, and one case study in the layout's own frame", () => {
-    for (const file of ["SectionHeading", "RichText", "Image", "DividerSpacer", "CaseStudyHeader", "Video", "BeforeAfter"]) {
+    for (const file of ["SectionHeading", "RichText", "Image", "DividerSpacer", "CaseStudyHeader", "Video", "BeforeAfter", "Embed"]) {
       expect(read(`stories/${file}.stories.tsx`)).toContain("caseStudyFrame");
     }
     const frame = "className={`case-study ${archivoItalic.variable}`}";

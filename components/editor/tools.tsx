@@ -183,6 +183,7 @@ export function ElementTools({
   canMoveUp = true,
   canMoveDown = true,
   disabled = [],
+  without = [],
   fixed = false,
 }: ElementToolsProps) {
   const act = (action: BarAction) => () => onAction(action);
@@ -220,9 +221,11 @@ export function ElementTools({
       )}
       {mode === "block" && (
         <>
-          <Group>
-            <Tool label="Settings" disabled={off("settings")} onPress={act("settings")} />
-          </Group>
+          {!without.includes("settings") && (
+            <Group>
+              <Tool label="Settings" disabled={off("settings")} onPress={act("settings")} />
+            </Group>
+          )}
           <Group>{edit}</Group>
         </>
       )}

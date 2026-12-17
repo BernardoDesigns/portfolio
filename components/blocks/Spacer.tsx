@@ -1,6 +1,9 @@
-import type { BlockProps } from "../../lib/content/schema";
+import type { CSSProperties } from "react";
+import type { Placement } from "../../lib/content/layout";
 
-/** Empty room with nothing to announce. The size picks a class for its height. */
-export function Spacer({ size }: BlockProps<"Spacer">) {
-  return <div aria-hidden="true" className={`spacer spacer-${size}`} />;
+type Props = { height: number; placement?: Placement };
+
+/** Empty room `height` px tall, with nothing to announce. */
+export function Spacer({ height, placement }: Props) {
+  return <div aria-hidden="true" className="spacer" data-start={placement?.start} data-span={placement?.span} style={{ "--spacer-height": `${height}px` } as CSSProperties} />;
 }
