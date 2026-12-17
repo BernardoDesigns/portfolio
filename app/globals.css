@@ -3995,6 +3995,31 @@ body:has(.case-study) {
   min-width: 2ch;
 }
 
+/* On /edit only: a number with a unit looks as it does on the page until it takes the caret. The field keeps the whole
+   value and lies over the split with only its letters unseen, so a press lands in it and its hover outline still draws
+   (the clip leaves room for that); with the caret in it the field shows and the split goes. */
+.metric-edit {
+  display: block;
+  position: relative;
+}
+
+.metric-shown,
+.metric-edit:has(.metric-unit):focus-within > .metric-shown {
+  display: none;
+}
+
+.metric-edit:has(.metric-unit) > .metric-shown {
+  display: inline;
+}
+
+.metric-edit:has(.metric-unit):not(:focus-within) > .metric-field {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  overflow-clip-margin: 0.5rem;
+  color: transparent;
+}
+
 /* The cover runs to both window edges, so an outline outside it would be clipped: hovered or selected, it is drawn 1px
    inside its edge. */
 [data-edit-canvas] .case-header > img:is([data-edit-hover], [data-edit-selected]) {

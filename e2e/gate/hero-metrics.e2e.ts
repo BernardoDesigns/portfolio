@@ -57,7 +57,7 @@ test("hero numbers: added on the page, typed in place, saved, removed", async ({
   await value.click();
   await expect(value).toHaveAttribute("contenteditable", "plaintext-only");
   await page.keyboard.type("4x");
-  await expect(hero(page).locator("dd")).toHaveText(/^4x$/i);
+  await expect(hero(page).locator("dd [contenteditable]")).toHaveText(/^4x$/i);
   await expect(menu(page)).toHaveCount(0);
   // The capitals stay on while typing; what's stored keeps the typed case.
   await expect(value).toBeFocused();
@@ -71,7 +71,7 @@ test("hero numbers: added on the page, typed in place, saved, removed", async ({
 
   // Saved: a reload shows the same.
   await page.reload();
-  await expect(hero(page).locator("dd")).toHaveText(/^4x$/i, { timeout: 20_000 });
+  await expect(hero(page).locator("dd [contenteditable]")).toHaveText(/^4x$/i, { timeout: 20_000 });
   await expect(hero(page).locator("dt")).toHaveText(/^Faster research$/i);
 
   // The last one removed: only "Add a number" again.
