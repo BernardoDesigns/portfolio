@@ -285,7 +285,7 @@ describe("migrate on read (unknown version)", () => {
       zones: { "x:y": [{ type: "Metrics", props: { id: "m2", items: [{ value: "2", label: "Two" }, { value: "3", label: "Three" }, { value: "4", label: "Four" }] } }] },
     };
     const v2 = migrate(structuredClone(v1)) as unknown as Migrated;
-    expect(v2.schemaVersion).toBe(3);
+    expect(v2.schemaVersion).toBe(4);
     expect(v2.root.props.metrics).toEqual([{ value: "1", label: "One" }, { value: "2", label: "Two" }, { value: "3", label: "Three" }]);
     expect(v2.content).toEqual([
       {
@@ -318,7 +318,7 @@ describe("migrate on read (unknown version)", () => {
         block("SectionHeading"), block("RichText"), block("Image", { size: "inline" }), block("Image", { size: "wide" }), block("Image", { size: "full" }),
         block("Video"), block("BeforeAfter"), block("Divider"), block("RichText", { placement: kept }),
       ]));
-      expect(doc.schemaVersion).toBe(3);
+      expect(doc.schemaVersion).toBe(4);
       expect(columns(doc)).toEqual([{ start: 2, span: 10 }, { start: 3, span: 7 }, { start: 3, span: 8 }, { start: 2, span: 10 }, undefined, { start: 2, span: 10 }, { start: 2, span: 10 }, undefined, kept]);
     }
     // A narrow block on the left, then a text: its new columns would start to the right of it and pair them. Left alone.
@@ -329,7 +329,7 @@ describe("migrate on read (unknown version)", () => {
 
   it("refuses a version newer than the site reads", () => {
     expect(problems({ ...clinic(), schemaVersion: 99 })).toBe(
-      "test.json: schemaVersion 99 is newer than this site reads (3)",
+      "test.json: schemaVersion 99 is newer than this site reads (4)",
     );
   });
 

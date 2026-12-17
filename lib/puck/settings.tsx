@@ -4,6 +4,7 @@ import { createUsePuck, useGetPuck } from "@puckeditor/core";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SettingsPopover } from "../../components/editor/SettingsPopover";
 import type { BlockProps, CaseStudy } from "../content/schema";
+import { isFigmaLink } from "../content/figma";
 import { isSafeHref } from "../content/urls";
 import { BLOCK_NAMES } from "./frames";
 import { fillVideo, ImagePicker, VideoLink, type Picked } from "./media-fields";
@@ -107,6 +108,39 @@ function ImageLink({ value, onChange }: { value: string; onChange: (link: string
   );
 }
 
+/**
+ * An Embed block's Figma link, pasted from Figma's Share. Checked as it's typed, like an image's link: one that isn't
+ * a Figma link stays in the field with the reason, and the block keeps the link it had, so the draft still saves.
+ */
+function FigmaLink({ value, onChange }: { value: string; onChange: (link: string) => void }) {
+  const [typed, setTyped] = useState<string | null>(null);
+  const shown = typed ?? value;
+  const bad = shown.trim() !== "" && !isFigmaLink(shown.trim());
+  return (
+    <>
+      <label>
+        Figma link
+        <input
+          data-field="url"
+          type="text"
+          inputMode="url"
+          placeholder="https://www.figma.com/proto/…"
+          value={shown}
+          aria-invalid={bad || undefined}
+          aria-describedby={bad ? "figma-link-problem" : undefined}
+          onChange={(e) => {
+            setTyped(e.target.value);
+            const next = e.target.value.trim();
+            if (next === "" || isFigmaLink(next)) onChange(next);
+          }}
+          onBlur={() => !bad && setTyped(null)}
+        />
+      </label>
+      {bad ? <p id="figma-link-problem" role="alert">Paste the link from Share in Figma: a figma.com prototype, file, board or deck.</p> : null}
+    </>
+  );
+}
+
 type Block = { type: keyof typeof BLOCK_NAMES; props: Record<string, unknown> & { id: string } };
 /** Which field the bar asked for: image mode's Replace image, Alt text and Caption open this popover there. */
 export type FieldAsked = "replace" | "alt" | "caption" | undefined;
@@ -202,17 +236,20 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
       </>
     );
   }
-  if (block.type === "Divider" || block.type === "Spacer") {
-    const size = (props as unknown as BlockProps<"Divider">).size;
+  if (block.type === "Embed") {
+    const embed = props as unknown as BlockProps<"Embed">;
     fields = (
-      <label>
-        Size
-        <select value={size} onChange={(e) => set({ size: e.target.value })}>
-          <option value="sm">Small</option>
-          <option value="md">Medium</option>
-          <option value="lg">Large</option>
-        </select>
-      </label>
+      <>
+        <FigmaLink key={embed.id} value={embed.url} onChange={(url) => set({ url })} />
+        <label>
+          Title
+          <input type="text" placeholder="Figma prototype" value={embed.title ?? ""} onChange={(e) => set({ title: e.target.value || undefined })} />
+        </label>
+        <label>
+          Caption
+          <input data-field="caption" type="text" placeholder="A short caption" value={embed.caption ?? ""} onChange={(e) => set({ caption: e.target.value || undefined })} />
+        </label>
+      </>
     );
   }
   if (block.type === "BeforeAfter") {

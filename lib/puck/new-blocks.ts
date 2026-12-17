@@ -17,6 +17,7 @@ export const NEW_BLOCKS: Fresh = {
   Image: { image, size: "inline", placement: startingPlacement("Image", "inline") },
   Video: { vimeoUrl: "", videoId: "", mode: "player", poster: { src: "", width: 1280, height: 720 }, aspect: 16 / 9, placement: startingPlacement("Video") },
   BeforeAfter: { before: image, after: image, labels: { before: "Before", after: "After" }, startPosition: 50, placement: startingPlacement("BeforeAfter") },
-  Divider: { size: "md" },
-  Spacer: { size: "md" },
+  Embed: { url: "", aspect: 16 / 9, placement: startingPlacement("Embed") },
+  Divider: { space: 48 },
+  Spacer: { height: 48 },
 };

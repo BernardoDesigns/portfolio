@@ -26,6 +26,7 @@ export const BLOCK_NAMES: Record<BlockType, string> = {
   Image: "Image",
   Video: "Video",
   BeforeAfter: "Before / after",
+  Embed: "Figma embed",
   Divider: "Divider",
   Spacer: "Spacer",
 };

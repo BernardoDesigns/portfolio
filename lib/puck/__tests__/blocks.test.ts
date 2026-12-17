@@ -35,8 +35,8 @@ describe("the bare blocks", () => {
   });
 
   it("Divider is an hr and Spacer an aria-hidden div, whatever the size", () => {
-    expect(html(Divider, { id: "d", size: "lg" })).toBe("<hr/>");
-    expect(html(Spacer, { id: "s", size: "sm" })).toBe('<div aria-hidden="true"></div>');
+    expect(html(Divider, { id: "d", space: 96 })).toBe("<hr/>");
+    expect(html(Spacer, { id: "s", height: 24 })).toBe('<div aria-hidden="true"></div>');
   });
 });
 
