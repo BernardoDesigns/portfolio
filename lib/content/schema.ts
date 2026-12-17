@@ -121,7 +121,7 @@ function richTextDoc(mode: ValidationMode) {
 /** Room in pixels, set by the block's corner points in steps of 8 (components/editor/heights.ts holds the same bounds). */
 const room = (min: number) => z.number().int().min(min).max(240).multipleOf(8);
 /** The share link of a Figma prototype or file, as pasted. The page frames Figma's embed of it (figma.ts) and no other host. */
-const figmaLink = z.string().refine(isFigmaLink, { error: "must be a figma.com link to a prototype, file, board or deck" });
+const figmaLink = z.string().refine(isFigmaLink, { error: "must be a figma.com link to a prototype, file, board or deck, or a published figma.site link" });
 /** Where a block sits on the 12-column grid. Left out, the block keeps its default placement. */
 const column = z.number().int().min(1).max(12);
 const placement = z

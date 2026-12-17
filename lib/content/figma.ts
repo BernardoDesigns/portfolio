@@ -9,6 +9,16 @@ type Kind = (typeof KINDS)[number];
 const KEPT = ["node-id", "starting-point-node-id", "page-id", "version-id"] as const;
 const HOSTS = ["www.figma.com", "figma.com", "embed.figma.com"];
 const KEY = /^[A-Za-z0-9]+$/;
+/** A published Figma Make or Sites page: one name under figma.site, which Figma serves for framing anywhere. */
+const PUBLISHED = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.figma\.site$/;
+
+/** The address of a published Figma page, without its query or fragment. Undefined for anything else. */
+function published(link: string): string | undefined {
+  if (!URL.canParse(link)) return undefined;
+  const url = new URL(link);
+  if (url.protocol !== "https:" || !PUBLISHED.test(url.hostname) || url.username || url.password || url.port) return undefined;
+  return `https://${url.hostname}${url.pathname}`;
+}
 
 function parts(link: string): { kind: Kind; rest: string[]; query: URLSearchParams } | undefined {
   if (!URL.canParse(link)) return undefined;
@@ -31,7 +41,10 @@ export function figmaLinkFrom(pasted: string): string {
   return found.replaceAll("&amp;", "&").trim();
 }
 
-/** The Figma products whose links Figma itself refuses to show inside another site's frame, by the link's first path part. */
+/**
+ * The Figma products whose file links Figma itself refuses to show inside another site's frame, by the link's first path
+ * part. A Make file or a site shows once it's published: its figma.site address is a Figma link here.
+ */
 const UNFRAMED: Record<string, string> = { make: "Make", site: "Sites", buzz: "Buzz" };
 
 /**
@@ -44,17 +57,18 @@ export function unframedFigmaProduct(link: string): string | undefined {
   return HOSTS.includes(url.hostname) ? UNFRAMED[url.pathname.split("/").filter(Boolean)[0] ?? ""] : undefined;
 }
 
-/** A link to a Figma prototype, file, board or deck. */
-export const isFigmaLink = (link: string) => parts(link) !== undefined;
+/** A link to a Figma prototype, file, board or deck, or to a page published from Figma Make or Sites (figma.site). */
+export const isFigmaLink = (link: string) => parts(link) !== undefined || published(link) !== undefined;
 
 /**
  * The address the frame loads: Figma's embed of the link, fitted inside the frame whatever its size (`scaling=contain`),
  * so a resized block scales the prototype and never clips it. Figma's own footer, zoom controls and hotspot hints are off.
+ * A published figma.site page is framed as it is: it has no embed address, and lays itself out to the frame's width.
  * Undefined for anything that isn't a Figma link.
  */
 export function figmaEmbedSrc(link: string): string | undefined {
   const found = parts(link);
-  if (!found) return undefined;
+  if (!found) return published(link);
   const query = new URLSearchParams();
   for (const name of KEPT) {
     const value = found.query.get(name);

@@ -142,8 +142,10 @@ function FigmaLink({ value, onChange }: { value: string; onChange: (link: string
       {bad ? (
         <p id="figma-link-problem" role="alert">
           {unframed
-            ? `Figma doesn't let ${unframed} files show inside another site yet. A prototype, design file, FigJam board or Slides deck link works.`
-            : "Paste the link from Share in Figma: a figma.com prototype, design file, FigJam board or Slides deck."}
+            ? unframed === "Buzz"
+              ? "Figma doesn't let Buzz files show inside another site yet. A prototype, design file, FigJam board or Slides deck link works."
+              : `Figma only shows a ${unframed} file inside another site once it's published. Publish it in Figma, then paste its figma.site link.`
+            : "Paste the link from Share in Figma: a prototype, design file, FigJam board, Slides deck, or a published figma.site link."}
         </p>
       ) : null}
     </>

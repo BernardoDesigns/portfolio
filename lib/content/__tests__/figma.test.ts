@@ -141,3 +141,26 @@ describe("embed code pasted from Figma's Share", () => {
     expect(isFigmaLink(figmaLinkFrom('<iframe src="javascript:alert(1)"></iframe>'))).toBe(false);
   });
 });
+
+describe("a page published from Figma (figma.site)", () => {
+  it("is a Figma link, framed as it is, without its query or fragment", () => {
+    expect(isFigmaLink("https://quiet-river-1234.figma.site")).toBe(true);
+    expect(figmaEmbedSrc("https://quiet-river-1234.figma.site")).toBe("https://quiet-river-1234.figma.site/");
+    expect(figmaEmbedSrc("https://quiet-river-1234.figma.site/pricing?ref=x#top")).toBe("https://quiet-river-1234.figma.site/pricing");
+  });
+
+  it.each([
+    "http://quiet-river-1234.figma.site/",
+    "https://figma.site/",
+    "https://a.b.figma.site/",
+    "https://quiet-river.figma.site.example.com/",
+    "https://examplefigma.site/",
+    "https://user@quiet-river.figma.site/",
+    "https://quiet-river.figma.site:8443/",
+    "https://-river.figma.site/",
+    "https://my-own-domain.com/",
+  ])("%s is not one", (link) => {
+    expect(isFigmaLink(link)).toBe(false);
+    expect(figmaEmbedSrc(link)).toBeUndefined();
+  });
+});
