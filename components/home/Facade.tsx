@@ -13,23 +13,18 @@ function dayLine(count: number, iso: string, level: number): string {
   return `${monthLabel.format(date)} ${date.getUTCDate()}: ${count} contribution${count === 1 ? "" : "s"} - ${facadeLine(iso, level)}`;
 }
 
-/** Five steps of ink, from an empty day to the busiest quarter of the year. */
-function levels(counts: number[]): (count: number) => number {
-  const busy = counts.filter((count) => count > 0).sort((a, b) => a - b);
-  const cut = (q: number) => busy[Math.floor(q * (busy.length - 1))] ?? 1;
-  const edges = [cut(0.25), cut(0.5), cut(0.75)];
-  return (count) =>
-    count === 0 ? 0 : 1 + edges.filter((edge) => count > edge).length;
+/** GitHub's own shade for a day (Bernardo, Dec 17, 2026: identical to github.com), held to the five inks. */
+function shade(level: number): number {
+  return Math.min(4, Math.max(0, Math.round(level)));
 }
 
 /**
- * The lit-window facade: one column per week, one window per day, from real GitHub data. Phones show the last 26
+ * The lit-window facade: one column per week, one window per day, from real GitHub data, each day in the shade GitHub itself gave it. Phones show the last 26
  * weeks. The label line ends with the key, Less to More. Each window shows its day's count and a line about it on hover; the facade as a whole is one image with a summary for screen readers.
  */
 export function Facade({ activity }: { activity: GitHubActivity }) {
   const days = activity.weeks.flatMap((week) => week.days);
   const total = days.reduce((sum, day) => sum + day.count, 0);
-  const level = levels(days.map((day) => day.count));
   return (
     <figure className="facade-block" style={{ "--facade-weeks": activity.weeks.length } as CSSProperties}>
       <figcaption className="home-label facade-caption">
@@ -64,7 +59,7 @@ export function Facade({ activity }: { activity: GitHubActivity }) {
             data-late={w >= activity.weeks.length - 13 ? "" : undefined}
           >
             {week.days.map((day) => {
-              const lit = level(day.count);
+              const lit = shade(day.level);
               return (
                 <i
                   key={day.date}
