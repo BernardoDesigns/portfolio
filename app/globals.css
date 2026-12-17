@@ -1449,23 +1449,62 @@ body:has(.case-study) {
 }
 
 /* The reading column is the block's own columns (2 to 9 by default), and h2 and h3 are slabs as wide as it.
-   Text never runs wider than 30 type sizes: Archivo sets about 0.4em a character, so that is about 75
-   characters, and the 80-character line wins where it and the seam columns disagree. Images keep the seams. */
+   Text with no columns of its own never runs wider than 30 type sizes: Archivo sets about 0.4em a character, so that is
+   about 75 characters. A block with columns fills them, below (Bernardo, Dec 17, 2026: the size he sets is the size).
+
+   On /edit the text's own parent is the inline editor's root (.tiptap.ProseMirror), two boxes inside ours, so every rule
+   here that reads a direct child names that root too, or the editor and the page part (tests/site/canvas-text.test.ts).
+   The [contenteditable] only outranks Puck's own stylesheet, which takes the margin off the first paragraph of a text. */
 .rich-text > :is(p, ul, ol, blockquote),
-.case-header > :is(p, ul, ol, blockquote) {
+.case-header > :is(p, ul, ol, blockquote),
+.tiptap.ProseMirror > :is(p, ul, ol, blockquote) {
   max-width: calc(var(--type-reading) * 30);
 }
 
-.rich-text > * + * {
+.rich-text > * + *,
+.rich-text .tiptap.ProseMirror[contenteditable] > * + * {
   margin-top: 1.25rem;
 }
 
-.rich-text > * + :is(h2, h3, h4) {
+.rich-text > * + :is(h2, h3, h4),
+.rich-text .tiptap.ProseMirror[contenteditable] > * + :is(h2, h3, h4) {
   margin-top: 2.5rem;
 }
 
-.rich-text > :is(h2, h3, h4) + * {
+.rich-text > :is(h2, h3, h4) + *,
+.rich-text .tiptap.ProseMirror[contenteditable] > :is(h2, h3, h4) + * {
   margin-top: 1rem;
+}
+
+/* The header's summary keeps the one gap before anything (the header's own rules, above). */
+.case-header .rich-text .tiptap.ProseMirror[contenteditable] > * + * {
+  margin-top: 1.25rem;
+}
+
+/* A blank line typed between two paragraphs is one line of room, in place of the gap. Left alone it has no height on the
+   page, where nothing is in it, and a line's height on /edit, where the inline editor keeps a break in it. The last one
+   keeps the gap above it, so a new paragraph doesn't jump at its first letter. */
+.rich-text > p:empty:not(:only-child),
+.case-header > :is(p, ul, ol, blockquote) + p:empty {
+  min-height: 1lh;
+}
+
+.rich-text > p:empty:not(:only-child, :last-child),
+.rich-text > p:empty:not(:only-child) + *,
+.rich-text .tiptap.ProseMirror[contenteditable] > p:has(> br.ProseMirror-trailingBreak:only-child):not(:last-child),
+.rich-text .tiptap.ProseMirror[contenteditable] > p:has(> br.ProseMirror-trailingBreak:only-child) + *,
+.case-header > :is(p, ul, ol, blockquote) + p:empty,
+.case-header > :is(p, ul, ol, blockquote) + p:empty + :is(p, ul, ol, blockquote),
+.case-header .rich-text .tiptap.ProseMirror[contenteditable] > * + p:has(> br.ProseMirror-trailingBreak:only-child),
+.case-header .rich-text .tiptap.ProseMirror[contenteditable] > * + p:has(> br.ProseMirror-trailingBreak:only-child) + * {
+  margin-top: 0;
+}
+
+/* From 768px, where columns apply, they set the line's length: no cap on the text or on a quote's. */
+@media (min-width: 768px) {
+  .rich-text[data-start][data-span] :is(p, ul, ol, blockquote) {
+    max-width: none;
+  }
 }
 
 :is(.rich-text, .case-header) :is(p, li) {
@@ -1473,6 +1512,15 @@ body:has(.case-study) {
   font-size: var(--type-reading);
   font-weight: 400;
   line-height: 1.5;
+}
+
+/* As the inline editor sets them: spaces stay as typed, and a word too long for the line breaks. */
+:is(.rich-text, .case-header) :is(p, li, h4) {
+  overflow-wrap: break-word;
+}
+
+:is(.rich-text, .case-header) :is(p, li, h2, h3, h4) {
+  white-space: pre-wrap;
 }
 
 :is(.rich-text, .case-header) li + li {
@@ -1504,6 +1552,17 @@ body:has(.case-study) {
 :is(.rich-text, .case-header) code {
   font-family: var(--font-mono);
   font-size: max(0.9em, var(--type-body-min));
+}
+
+/* Puck sets code on a grey chip and gives a quote 1em above and below. The page does neither. */
+.rich-text .tiptap.ProseMirror code {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.rich-text .tiptap.ProseMirror > blockquote {
+  margin-bottom: 0;
 }
 
 /* Lists: every item's mark (a bullet's mono + or an ordered item's mono number) starts on the same seam as the
