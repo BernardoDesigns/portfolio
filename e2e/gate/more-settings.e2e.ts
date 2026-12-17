@@ -80,6 +80,9 @@ test("Divider and Spacer sized by their points, a Figma embed, Before / after im
   const embed = await settings(page, "Figma embed");
   await embed.getByLabel("Figma link").fill("https://example.com/proto/abc/Demo");
   await expect(embed.getByRole("alert")).toContainText("Paste the link from Share in Figma");
+  // A Make file is a Figma link Figma itself won't show in a frame: the field says so, and nothing is framed.
+  await embed.getByLabel("Figma link").fill("https://www.figma.com/make/AbC123/Demo");
+  await expect(embed.getByRole("alert")).toContainText("Figma doesn't let Make files show inside another site yet");
   await expect(canvas(page).locator(".embed iframe")).toHaveCount(0);
   await embed.getByLabel("Figma link").fill("https://www.figma.com/proto/AbC123/Demo?node-id=1-2&t=xyz");
   await expect(embed.getByRole("alert")).toHaveCount(0);

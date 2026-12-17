@@ -21,6 +21,29 @@ function parts(link: string): { kind: Kind; rest: string[]; query: URLSearchPara
   return { kind, rest: [key, ...more.slice(0, 1)], query: url.searchParams };
 }
 
+/**
+ * What was pasted, as a link: Figma's embed code gives up the address of its frame and nothing else, so the code itself
+ * is never stored or printed. Anything that isn't embed code is returned as typed, trimmed.
+ */
+export function figmaLinkFrom(pasted: string): string {
+  const src = /<iframe\b[^>]*?\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(pasted);
+  const found = src ? (src[1] ?? src[2] ?? src[3] ?? "") : pasted;
+  return found.replaceAll("&amp;", "&").trim();
+}
+
+/** The Figma products whose links Figma itself refuses to show inside another site's frame, by the link's first path part. */
+const UNFRAMED: Record<string, string> = { make: "Make", site: "Sites", buzz: "Buzz" };
+
+/**
+ * For a figma.com link to a product Figma won't let another site frame (a Make file, say), that product's name, so the
+ * editor can say why the link didn't take. Undefined for any other text.
+ */
+export function unframedFigmaProduct(link: string): string | undefined {
+  if (!URL.canParse(link)) return undefined;
+  const url = new URL(link);
+  return HOSTS.includes(url.hostname) ? UNFRAMED[url.pathname.split("/").filter(Boolean)[0] ?? ""] : undefined;
+}
+
 /** A link to a Figma prototype, file, board or deck. */
 export const isFigmaLink = (link: string) => parts(link) !== undefined;
 

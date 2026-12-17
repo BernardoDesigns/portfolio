@@ -4,7 +4,7 @@ import { createUsePuck, useGetPuck } from "@puckeditor/core";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SettingsPopover } from "../../components/editor/SettingsPopover";
 import type { BlockProps, CaseStudy } from "../content/schema";
-import { isFigmaLink } from "../content/figma";
+import { figmaLinkFrom, isFigmaLink, unframedFigmaProduct } from "../content/figma";
 import { isSafeHref } from "../content/urls";
 import { BLOCK_NAMES } from "./frames";
 import { sameProportions } from "./proportions";
@@ -117,6 +117,7 @@ function FigmaLink({ value, onChange }: { value: string; onChange: (link: string
   const [typed, setTyped] = useState<string | null>(null);
   const shown = typed ?? value;
   const bad = shown.trim() !== "" && !isFigmaLink(shown.trim());
+  const unframed = bad ? unframedFigmaProduct(shown.trim()) : undefined;
   return (
     <>
       <label>
@@ -125,19 +126,26 @@ function FigmaLink({ value, onChange }: { value: string; onChange: (link: string
           data-field="url"
           type="text"
           inputMode="url"
-          placeholder="https://www.figma.com/proto/…"
+          placeholder="https://www.figma.com/…"
           value={shown}
           aria-invalid={bad || undefined}
           aria-describedby={bad ? "figma-link-problem" : undefined}
           onChange={(e) => {
-            setTyped(e.target.value);
-            const next = e.target.value.trim();
+            // Embed code pasted from Figma's Share: only its frame's address is kept, and shown, as a link.
+            const next = figmaLinkFrom(e.target.value);
+            setTyped(next === e.target.value.trim() ? e.target.value : next);
             if (next === "" || isFigmaLink(next)) onChange(next);
           }}
           onBlur={() => !bad && setTyped(null)}
         />
       </label>
-      {bad ? <p id="figma-link-problem" role="alert">Paste the link from Share in Figma: a figma.com prototype, file, board or deck.</p> : null}
+      {bad ? (
+        <p id="figma-link-problem" role="alert">
+          {unframed
+            ? `Figma doesn't let ${unframed} files show inside another site yet. A prototype, design file, FigJam board or Slides deck link works.`
+            : "Paste the link from Share in Figma: a figma.com prototype, design file, FigJam board or Slides deck."}
+        </p>
+      ) : null}
     </>
   );
 }
