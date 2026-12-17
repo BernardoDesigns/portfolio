@@ -305,6 +305,79 @@ html {
   color: var(--ground);
 }
 
+/* The nav rhythm (Bernardo, Dec 17, 2026): in every row of links, on every page, the ink of one item ends 21.25px
+   before the ink of the next. Text to glyph, glyph to glyph, glyph to switch: one number. The 44px targets stay,
+   but they are not what is spaced, since each glyph leaves a different amount of air inside its target. So every
+   item gives back its own air with a negative margin, and the row's gap is the whole distance. Targets overlap by a
+   few pixels; the ink never does.
+
+   The air is geometry: (44 - the glyph's drawn width with its stroke) / 2, so 12.375 for GitHub (19.25 wide), 12.75
+   for LinkedIn (18.5), 11.75 for Flickr (20.5), 12.25 for the envelope (19.5) and 5 for the switch (34).
+   Browsers draw each target on a whole pixel, so two targets that start on different fractions round different ways
+   and the gap drifts by up to a pixel. The airs below are therefore split left and right so that every target in a
+   row starts on the same fraction as the switch (each step from one target to the next is a whole number), and the
+   two glyphs whose width asks for an odd fraction are nudged inside their target by that fraction instead. */
+:root {
+  --nav-gap: 21.25px;
+}
+
+.social-row {
+  display: flex;
+  gap: var(--nav-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.social-row > li {
+  margin-inline: calc(-1 * var(--air-left, 12.25px)) calc(-1 * var(--air-right, 12.25px));
+}
+
+.social-row > [data-glyph="github"] {
+  --air-left: 12.25px;
+  --air-right: 12.5px;
+}
+
+.social-row > [data-glyph="github"] svg {
+  transform: translateX(-0.125px);
+}
+
+.social-row > [data-glyph="linkedin"] {
+  --air-left: 12.75px;
+  --air-right: 12.75px;
+}
+
+.social-row > [data-glyph="flickr"] {
+  --air-left: 11.5px;
+  --air-right: 12px;
+}
+
+.social-row > [data-glyph="flickr"] svg {
+  transform: translateX(-0.25px);
+}
+
+/* The switch's pill sits 5px inside its target; a text link's last letter ends its 10px padding and the letter's own
+   side bearing (0.046em in the mono) before the target does. */
+:is(.home-top, .site-nav > nav) > .theme-switch {
+  margin-inline: -5px;
+}
+
+:is(.home-top, .site-nav > nav) > .site-nav-link {
+  margin-right: calc(-10px - 0.046em);
+}
+
+/* Text is drawn where it lands, to a fraction of a pixel; a glyph's target is drawn on the nearest whole pixel. On a
+   frame edge that falls between two pixels (the gutter is 6vw) the two would round apart by up to half a pixel. So a
+   row of links starts from the whole pixel its targets were going to be drawn on anyway, and the text goes with them. */
+:root {
+  --frame-edge: max(var(--gutter), (100vw - var(--content-max)) / 2);
+}
+
+.home-top,
+.site-nav > nav {
+  margin-right: calc(round(var(--frame-edge), 1px) - var(--frame-edge));
+}
+
 /* Theme switch: a 44 by 44px hit area around the 34 by 19px pill. The moon's end
    reads --moon-shift from the theme blocks above, so the right end is
    there at first paint, with a saved choice and with none. */
@@ -455,7 +528,7 @@ html {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 4px;
+  gap: var(--nav-gap);
   margin-bottom: -12px;
 }
 
@@ -469,11 +542,6 @@ html {
 @media (max-width: 699px) {
   .home-top li:not(:has(a[href^="mailto:"])) {
     display: none;
-  }
-
-  /* Work's last letter sits as far from the envelope as the envelope sits from the switch: 21.25px, ink to ink. */
-  .home-top .site-nav-link {
-    padding-right: 4px;
   }
 }
 
@@ -1012,9 +1080,7 @@ html {
 .site-nav > nav {
   display: flex;
   align-items: center;
-  gap: 4px;
-  /* The theme switch is last: its pill sits 5px inside its 44px target. */
-  margin-right: -5px;
+  gap: var(--nav-gap);
 }
 
 .site-nav-link {

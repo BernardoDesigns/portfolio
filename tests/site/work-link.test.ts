@@ -36,11 +36,34 @@ describe("Work in every header", () => {
   });
 });
 
-describe("Work beside the envelope on phones", () => {
-  it("keeps one gap, ink to ink, on both sides of the envelope (21.25px)", () => {
-    const phone = read("app/globals.css").match(/@media \(max-width: 699px\) \{\s*\.home-top li:not[^@]*?\n\}\n/)?.[0] ?? "";
-    // Measured from pixels at 8x: with 4px the k's ink ends 21.25px from the envelope's, the envelope-to-switch gap.
-    expect(phone).toMatch(/\.home-top \.site-nav-link \{\s*padding-right: 4px;\s*\}/);
+/** One gap in every row of links, on every page (Bernardo, Dec 17, 2026): 21.25px from ink to ink. */
+describe("the nav rhythm", () => {
+  const css = read("app/globals.css");
+
+  it("is one number, used by the home header, the site bar and the social row", () => {
+    expect(css).toMatch(/:root \{\s*--nav-gap: 21\.25px;\s*\}/);
+    expect(css).toMatch(/\.home-top \{[^}]*gap: var\(--nav-gap\);/);
+    expect(css).toMatch(/\.site-nav > nav \{[^}]*gap: var\(--nav-gap\);/);
+    expect(css).toMatch(/\.social-row \{[^}]*gap: var\(--nav-gap\);/);
+  });
+
+  it("gives back each glyph's own air, split so every target starts on the switch's pixel fraction", () => {
+    // (44 - drawn width) is the two airs together; each step to the next target is a whole number of pixels.
+    const air = { github: [12.25, 12.5, 19.25], linkedin: [12.75, 12.75, 18.5], flickr: [11.5, 12, 20.5], email: [12.25, 12.25, 19.5] };
+    for (const [left, right, drawn] of Object.values(air)) expect(left + right).toBe(44 - drawn);
+    const row = [air.github, air.linkedin, air.flickr, air.email, [5, 5, 34]];
+    for (let i = 0; i < row.length - 1; i += 1) expect(Number.isInteger(44 + 21.25 - row[i][1] - row[i + 1][0])).toBe(true);
+    for (const [name, [left, right]] of Object.entries(air)) {
+      if (name === "email") continue; // the default
+      expect(css).toContain(`[data-glyph="${name}"] {\n  --air-left: ${left}px;\n  --air-right: ${right}px;\n}`);
+    }
+    expect(css).toMatch(/\.social-row > li \{\s*margin-inline: calc\(-1 \* var\(--air-left, 12\.25px\)\) calc\(-1 \* var\(--air-right, 12\.25px\)\);/);
+  });
+
+  it("names each glyph on its item, and starts a row on a whole pixel", () => {
+    const row = renderToStaticMarkup(createElement(SiteFooter));
+    expect(row).toContain('<ul class="social-row"><li data-glyph="github">');
+    expect(css).toMatch(/\.home-top,\s*\.site-nav > nav \{\s*margin-right: calc\(round\(var\(--frame-edge\), 1px\) - var\(--frame-edge\)\);/);
   });
 });
 
