@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "smart-contracts",
-  "updatedAt": "2026-12-17T17:29:39.705Z",
+  "updatedAt": "2026-12-17T20:12:59.176Z",
   "root": {
     "props": {
       "title": "AI Assisted Contract Review",
@@ -97,6 +97,27 @@
         "placement": {
           "start": 3,
           "span": 7
+        }
+      }
+    },
+    {
+      "type": "Spacer",
+      "props": {
+        "id": "Spacer-4608f353-f873-4bab-b1e9-5068b66b11fa",
+        "height": 48
+      }
+    },
+    {
+      "type": "Embed",
+      "props": {
+        "id": "Embed-f179275c-db0d-49da-a3ed-75d410f4ce47",
+        "url": "https://www.figma.com/proto/9QmY7Kew2Ve34ZvkoTAefD/Smart-Contract-v3?node-id=1-7278&viewport=2921%2C150%2C0.13&t=e5MxHNnrrWfcCTF3-1&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=1%3A7278&page-id=0%3A1",
+        "title": "The old way to prototype",
+        "aspect": 1.5873,
+        "caption": "The old way to prototype",
+        "placement": {
+          "start": 2,
+          "span": 10
         }
       }
     },

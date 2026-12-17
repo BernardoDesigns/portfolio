@@ -923,6 +923,52 @@ html {
 
 .facade-block {
   margin: 0;
+  container-type: inline-size;
+}
+
+/* The label line: what the graph is on the left, its key on the right, on one baseline. The key's five swatches are
+   windows: the same inks, the same 2px between them, and one window wide (the block's width less the 2px gaps, over
+   the weeks drawn: all of them on a wide screen, the last 26 on a phone). */
+.facade-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+
+.facade-key,
+.facade-key > span {
+  display: flex;
+  align-items: center;
+}
+
+.facade-key {
+  gap: 8px;
+}
+
+/* A window is taller than the label's line on a wide screen; the swatches hang over it evenly so the line, and the
+   graph under it, stay where they were. Under about 350px the key takes a line of its own, still on the right. */
+.facade-key {
+  margin-left: auto;
+}
+
+.facade-key > span {
+  gap: 2px;
+  margin-block: -4px;
+}
+
+.facade-key i {
+  display: block;
+  width: calc((100cqw - (var(--facade-weeks) - 1) * 2px) / var(--facade-weeks));
+  aspect-ratio: 1;
+  background: color-mix(in srgb, var(--fg) var(--lit, 10%), var(--ground));
+}
+
+@media (max-width: 699px) {
+  .facade-key i {
+    width: calc((100cqw - 50px) / 26);
+  }
 }
 
 .facade {
@@ -986,19 +1032,19 @@ html {
   outline: var(--rule-outline) solid var(--fg);
 }
 
-.facade i[data-level="1"] {
+:is(.facade, .facade-key) i[data-level="1"] {
   --lit: 28%;
 }
 
-.facade i[data-level="2"] {
+:is(.facade, .facade-key) i[data-level="2"] {
   --lit: 50%;
 }
 
-.facade i[data-level="3"] {
+:is(.facade, .facade-key) i[data-level="3"] {
   --lit: 75%;
 }
 
-.facade i[data-level="4"] {
+:is(.facade, .facade-key) i[data-level="4"] {
   --lit: 100%;
 }
 
