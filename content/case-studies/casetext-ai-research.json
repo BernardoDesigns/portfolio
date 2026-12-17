@@ -84,9 +84,6 @@
               ]
             },
             {
-              "type": "paragraph"
-            },
-            {
               "type": "paragraph",
               "content": [
                 {
@@ -94,9 +91,6 @@
                   "text": "We called it AI anyway. It sounded better in the pitch deck, and to be fair, the citation graphs were pretty smart. No chatbots, no prompts. Just models that discovered cases and found the passages courts cite most."
                 }
               ]
-            },
-            {
-              "type": "paragraph"
             },
             {
               "type": "paragraph",
@@ -456,9 +450,6 @@
                   "text": "CARA was the hook. Instead of asking attorneys to learn a new search language, we let them start from the document they already had, with no LLM. Citation analysis and ML ranking did the heavy lifting."
                 }
               ]
-            },
-            {
-              "type": "paragraph"
             },
             {
               "type": "paragraph",
