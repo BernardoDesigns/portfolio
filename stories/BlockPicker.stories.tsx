@@ -66,10 +66,10 @@ export const PickerOpen: Story = {
   },
 };
 
-// The seven block types of the schema.
+// The eight block types of the schema.
 export const ManyItems: Story = {
   play: async ({ canvas }) => {
-    await expect(rows(canvas)).toHaveLength(7);
+    await expect(rows(canvas)).toHaveLength(8);
     await expect(highlighted(canvas)).toEqual(["Section heading"]);
     await expect(field(canvas)).toHaveFocus();
   },

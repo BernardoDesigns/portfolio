@@ -116,6 +116,8 @@ function Pointer({ canvas }: { canvas: Document | undefined }) {
   return <PointerDot point={point} />;
 }
 
+const BARE = new Set(["SectionHeading", "RichText", "Divider", "Spacer"]);
+
 export function Chrome({ canvas, status, publishing, failed, canPublish, onPublish, onRetry, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, layer }: Props) {
   const { appState, dispatch, history, selectedItem, getSelectorForId } = usePuck();
   const caret = useCaretField(canvas);
@@ -129,6 +131,8 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
   if (link && (link.editor.isDestroyed || (field && field !== link.editor.view.dom))) setLink(null);
   const width = appState.ui.viewports.current.width;
   const selector = selectedItem ? getSelectorForId(selectedItem.props.id) : undefined;
+  // A heading, text, a divider and a spacer have nothing to set: the bar carries no Settings for them.
+  const bare = BARE.has(selectedItem?.type ?? "");
   const last = selector?.zone === ROOT_ZONE ? appState.data.content.length - 1 : Infinity;
 
   // The header's cover, selected, is an image to the bar that keeps its place. A block selected lets it go.
@@ -402,6 +406,8 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
           canMoveUp={(selector?.index ?? 0) > 0}
           canMoveDown={selector !== undefined && selector.index < last}
           disabled={slab ? ["bold"] : canEdit ? [] : ["edit"]}
+          // A block with nothing to set shows no Settings at all.
+          without={bare ? ["settings"] : []}
           fixed={headerSelected && !selector}
         >
           {link ? (

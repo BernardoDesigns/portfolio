@@ -3,8 +3,8 @@ export type Placement = { start: number; span: number };
 
 export type ImageSize = "inline" | "wide" | "full";
 
-/** The block types that take a placement: every content block. A Divider and a Spacer are rules and air, and keep theirs. */
-export const RESIZABLE = ["SectionHeading", "RichText", "Image", "Video", "BeforeAfter"] as const;
+/** The block types that take a placement: every block, since v4 a Divider and a Spacer too. */
+export const RESIZABLE = ["SectionHeading", "RichText", "Image", "Video", "BeforeAfter", "Embed", "Divider", "Spacer"] as const;
 
 /**
  * The columns an Image's stored size gives it on a wide screen while it has no placement of its own (sizes are no
@@ -24,7 +24,7 @@ export const PRESETS: Record<ImageSize, Placement> = {
  * none: it stays the whole row.
  */
 export function startingPlacement(type: string, size?: unknown): Placement | undefined {
-  if (type === "SectionHeading" || type === "Video" || type === "BeforeAfter") return { start: 2, span: 10 };
+  if (type === "SectionHeading" || type === "Video" || type === "BeforeAfter" || type === "Embed") return { start: 2, span: 10 };
   if (type === "RichText") return { start: 3, span: 7 };
   if (type === "Image") return size === "full" ? undefined : size === "wide" ? { start: 2, span: 10 } : { start: 3, span: 8 };
   return undefined;

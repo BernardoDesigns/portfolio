@@ -1,11 +1,13 @@
 import { BeforeAfter } from "../../components/blocks/BeforeAfter";
 import { CaseStudyHeader } from "../../components/blocks/CaseStudyHeader";
 import { Divider } from "../../components/blocks/Divider";
+import { Embed } from "../../components/blocks/Embed";
 import { Image } from "../../components/blocks/Image";
 import { RichText } from "../../components/blocks/RichText";
 import { SectionHeading } from "../../components/blocks/SectionHeading";
 import { Spacer } from "../../components/blocks/Spacer";
 import { Video } from "../../components/blocks/Video";
+import { figmaEmbedSrc } from "../content/figma";
 import type { BlockProps, BlockType, CaseStudy } from "../content/schema";
 import type { ReactNode } from "react";
 import type { Config } from "./adapter";
@@ -51,7 +53,6 @@ type Props<T extends BlockType> = Omit<BlockProps<T>, "id">;
 /** Image refs and lists of them need real editors (media pickers come later). Until then, these stubs. */
 const stub = { type: "custom", render: () => <></> } as const;
 const select = (values: string[]) => ({ type: "select", options: values.map((value) => ({ label: value, value })) }) as const;
-const sizes = select(["sm", "md", "lg"]);
 /**
  * Typed on the canvas. Only for fields a block prints as is: the editor hands the render an element, not a string, so
  * a field the block trims or tests  stays in the side panel.
@@ -82,6 +83,7 @@ export const puckConfig: Config<{
     Image: Props<"Image">;
     Video: Props<"Video">;
     BeforeAfter: Props<"BeforeAfter">;
+    Embed: Props<"Embed">;
     Divider: Props<"Divider">;
     Spacer: Props<"Spacer">;
   };
@@ -122,8 +124,14 @@ export const puckConfig: Config<{
       fields: { before: stub, after: stub, labels: stub, startPosition: { type: "number", min: 0, max: 100 } },
       render: BeforeAfter,
     },
-    Divider: { fields: { size: sizes }, render: Divider },
-    Spacer: { fields: { size: sizes }, render: Spacer },
+    Embed: {
+      fields: { url: { type: "text" }, title: { type: "text" }, aspect: { type: "number" }, caption: { type: "text" } },
+      // The frame's address is made here from the stored link, so the page only ever frames Figma's own embed host.
+      render: ({ url, title, aspect, caption, placement }) => <Embed src={figmaEmbedSrc(url) ?? ""} title={title ?? ""} aspect={aspect} caption={caption} placement={placement} />,
+    },
+    // Sized by their corner points, so neither has a field in Settings.
+    Divider: { fields: { space: { type: "number" } }, render: ({ space, placement }) => <Divider space={space} placement={placement} /> },
+    Spacer: { fields: { height: { type: "number" } }, render: ({ height, placement }) => <Spacer height={height} placement={placement} /> },
   },
   root: {
     fields: {

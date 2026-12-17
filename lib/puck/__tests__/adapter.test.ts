@@ -110,9 +110,9 @@ describe("a rendered case study", () => {
 
   it("renders every other block type in JSON order", () => {
     const clinic = page("sample-clinic-scheduling");
-    const clinicOrder = ["</header>", "Placeholder pull quote", "clinic-detail.png", "clinic-flow-1.png", "clinic-flow-2.png", "<hr/>", "<blockquote><p>Placeholder quote:"];
+    const clinicOrder = ["</header>", "Placeholder pull quote", "clinic-detail.png", "clinic-flow-1.png", "clinic-flow-2.png", "<hr style=", "<blockquote><p>Placeholder quote:"];
     const notes = page("sample-field-notes");
-    const notesOrder = ["The capture flow in motion", '<div aria-hidden="true"></div>', "notes-before.png", "notes-after.png", "<h2>Outcome</h2>"];
+    const notesOrder = ["The capture flow in motion", '<div aria-hidden="true" style="--spacer-height:', "notes-before.png", "notes-after.png", "<h2>Outcome</h2>"];
 
     for (const [html, order] of [[clinic, clinicOrder], [notes, notesOrder]] as const) {
       const at = order.map((s) => html.indexOf(s));
@@ -132,9 +132,13 @@ describe("a rendered case study", () => {
     expect(imgs[1]).toContain('src="/samples/clinic-detail.png" alt="Warm beige gradient standing in for a booking screen" width="1600" height="900"');
   });
 
-  // One allowed: the headline's measured fit (--headline-fit), set on the server so the public page needs no script.
-  it.each(["sample-clinic-scheduling", "sample-field-notes"])("puts no inline style attribute on %s but the headline's fit", (slug) => {
-    const html = page(slug).replace(/<h1 style="--headline-fit:[\d.]+">/, "<h1>");
+  // Allowed: sizes handed to the stylesheet as custom properties, set on the server so the public page needs no
+  // script. The headline's measured fit, and the room a divider, a spacer or an embed was given by its corner points.
+  it.each(["sample-clinic-scheduling", "sample-field-notes"])("puts no inline style attribute on %s but a size for the stylesheet", (slug) => {
+    const html = page(slug)
+      .replace(/<h1 style="--headline-fit:[\d.]+">/, "<h1>")
+      .replace(/ style="--(divider-space|spacer-height):\d+px"/g, "")
+      .replace(/ style="--embed-aspect:[\d.]+"/g, "");
     expect(html).not.toMatch(/\sstyle=/);
   });
 });

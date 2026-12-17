@@ -1,3 +1,7 @@
+import type { ComponentProps } from "react";
+import type { Divider } from "@/components/blocks/Divider";
+import type { Embed } from "@/components/blocks/Embed";
+import type { Spacer } from "@/components/blocks/Spacer";
 import type { IndexEntry } from "@/components/IndexRow";
 import { siteConfig, type SocialEntry } from "@/app/(site)/site-config";
 import sampleJson from "@/content/case-studies/sample-clinic-scheduling.json";
@@ -74,8 +78,15 @@ export const stressLabels = { before: "Before the redesign, March 2023", after: 
 export const sampleHeader = sample.root.props;
 export const sampleSectionHeading = sampleBlock("SectionHeading");
 export const sampleImage = sampleBlock("Image");
-export const sampleDivider = sampleBlock("Divider");
-export const sampleSpacer: BlockProps<"Spacer"> = { id: "sp-1", size: "md" };
+export const sampleDivider: ComponentProps<typeof Divider> = { space: 48 };
+export const sampleSpacer: ComponentProps<typeof Spacer> = { height: 48 };
+/** Figma's own public example prototype, from its embed docs, at the address the cms builds from a pasted link. */
+export const sampleEmbed: ComponentProps<typeof Embed> = {
+  src: "https://embed.figma.com/proto/nrPSsILSYjesyc5UHjYYa4?node-id=5-3&starting-point-node-id=5%3A3&embed-host=bernardodesigns&scaling=contain&content-scaling=fixed&footer=false&viewport-controls=false&hotspot-hints=false",
+  title: "Bakery ordering prototype",
+  aspect: 16 / 9,
+  caption: "Tap through the order, from the shop to checkout.",
+};
 
 // Stand-in stress values, on the owner's say-so, until the C10 import brings real ones.
 // Lengths: title 71, caption 140, quote 282 with 3 typed line breaks, role 43, label 60.
@@ -106,8 +117,8 @@ export const headerMetrics = [
   { value: "$650M", label: "Acquisition by Thomson Reuters in 2023" },
 ];
 
-/** The seven block types of the schema (lib/content/schema.ts), named as the picker lists them. */
-export const blockTypes = ["Section heading", "Text", "Image", "Video", "Before / after", "Divider", "Spacer"];
+/** The eight block types of the schema (lib/content/schema.ts), named as the picker lists them. */
+export const blockTypes = ["Section heading", "Text", "Image", "Video", "Before / after", "Figma embed", "Divider", "Spacer"];
 
 /** An empty rich text doc: renders nothing, so no gap. */
 export const emptyDoc: RichTextDoc = { type: "doc", content: [] };

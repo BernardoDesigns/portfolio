@@ -24,6 +24,9 @@ export type ElementToolsProps = {
   canMoveDown?: boolean;
   // Image and block controls that are disabled: replace, edit, alt, caption, settings.
   disabled?: BarAction[];
+  // Tools this element has no use for, left out whole: a block with nothing to set passes ["settings"], and its tools then
+  // open with the arrows. Read in block mode.
+  without?: BarAction[];
   // An element that keeps its place (the case study cover): image tools are Replace image, Edit and Alt text, with no
   // Caption and no up, down, Duplicate or Delete.
   fixed?: boolean;

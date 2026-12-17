@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CURRENT_SCHEMA_VERSION, migrate } from "./migrations";
+import { isFigmaLink } from "./figma";
 import { isSafeHref, isSafeUrl, isSitePath, protocolOf } from "./urls";
 import { editSchema } from "../media/recipe";
 
@@ -117,7 +118,10 @@ function richTextDoc(mode: ValidationMode) {
   return z.strictObject({ type: z.literal("doc"), content: z.array(node) });
 }
 
-const size = z.enum(["sm", "md", "lg"]);
+/** Room in pixels, set by the block's corner points in steps of 8 (components/editor/heights.ts holds the same bounds). */
+const room = (min: number) => z.number().int().min(min).max(240).multipleOf(8);
+/** The share link of a Figma prototype or file, as pasted. The page frames Figma's embed of it (figma.ts) and no other host. */
+const figmaLink = z.string().refine(isFigmaLink, { error: "must be a figma.com link to a prototype, file, board or deck" });
 /** Where a block sits on the 12-column grid. Left out, the block keeps its default placement. */
 const column = z.number().int().min(1).max(12);
 const placement = z
@@ -164,8 +168,18 @@ const block = (mode: ValidationMode) => {
       startPosition: z.number().min(0).max(100),
       placement,
     }),
-    def("Divider", { size }),
-    def("Spacer", { size }),
+    def("Embed", {
+      url: orEmpty(mode, figmaLink),
+      /** Names the frame for a screen reader. Left out, the page says "Figma prototype". */
+      title: oneLine.optional(),
+      /** Width over height of the frame. Figma fits the prototype inside it, so no shape clips it. */
+      aspect: z.number().min(0.1).max(10),
+      caption: z.string().optional(),
+      placement,
+    }),
+    /** The room above and below the rule, each. Under 32 the block would be shorter than the page's own gap between blocks. */
+    def("Divider", { space: room(32), placement }),
+    def("Spacer", { height: room(8), placement }),
   ]);
 };
 

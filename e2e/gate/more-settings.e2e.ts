@@ -3,7 +3,10 @@ import sharp from "sharp";
 import { TEST_PASSWORD } from "./playwright.config";
 import { fold, menu, pageTools, status } from "./chrome";
 
-/** Settings for Divider, Spacer and Before / after, on a throwaway made with the New button and deleted at the end. */
+/**
+ * A Divider and a Spacer sized by their corner points (no Settings of their own), a Figma embed and Before / after set
+ * in Settings, on a throwaway made with the New button and deleted at the end.
+ */
 const TITLE = `E2E more settings ${crypto.randomUUID().slice(0, 8)}`;
 const SLUG = `e2e-more-settings-${TITLE.split(" ").at(-1)}`;
 
@@ -19,6 +22,8 @@ async function add(page: Page, type: string) {
   await canvas(page).getByRole("dialog", { name: "Add block" }).getByRole("option", { name: type, exact: true }).click();
   await expect(canvas(page).getByText(`${type} selected`)).toBeAttached();
 }
+/** A corner point of the selected block. */
+const point = (page: Page, corner: string) => canvas(page).locator(`.editor-point[data-corner="${corner}"]`).first();
 async function settings(page: Page, type: string) {
   await bar(page).getByRole("button", { name: "Settings" }).click();
   await expect(popover(page, type)).toBeVisible();
@@ -35,7 +40,7 @@ async function saved(page: Page) {
   await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
 }
 
-test("Divider and Spacer sizes, Before / after images, labels and start: set, saved, reloaded", async ({ page }) => {
+test("Divider and Spacer sized by their points, a Figma embed, Before / after images, labels and start: set, saved, reloaded", async ({ page }) => {
   // Three reloads, an upload and three autosaves: about 20s locally, and CI runs up to three times slower.
   test.slow();
   await page.goto("/edit/sign-in");
@@ -48,16 +53,43 @@ test("Divider and Spacer sizes, Before / after images, labels and start: set, sa
   await expect(page).toHaveURL(`/edit/work/${SLUG}`, { timeout: 20_000 });
   await expect(blocks(page)).toHaveCount(1, { timeout: 20_000 });
 
+  // A divider has nothing to set, so its bar has no Settings. A bottom point's Down gives it 8px more above and below.
   await add(page, "Divider");
-  await (await settings(page, "Divider")).getByLabel("Size").selectOption("lg");
-  await expect(canvas(page).locator("hr.divider-lg")).toBeAttached();
-  await page.keyboard.press("Escape");
+  await expect(bar(page).getByRole("button", { name: "Settings" })).toHaveCount(0);
+  await expect(canvas(page).locator("hr.divider")).toHaveAttribute("style", /--divider-space:\s*48px/);
+  await point(page, "br").focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(canvas(page).locator("hr.divider")).toHaveAttribute("style", /--divider-space:\s*56px/);
+  await expect(canvas(page).getByText("56 pixels above and below")).toBeAttached();
+  // The same point's Left takes a column off the rule and the room around it.
+  await page.keyboard.press("ArrowLeft");
+  await expect(canvas(page).getByText(/^Columns \d+ to 11 of 12$/)).toBeAttached();
   await fold(page);
 
+  // A spacer the same: a bottom point's Up takes 8px off.
   await add(page, "Spacer");
-  await (await settings(page, "Spacer")).getByLabel("Size").selectOption("sm");
-  await expect(canvas(page).locator(".spacer-sm")).toBeAttached();
+  await expect(bar(page).getByRole("button", { name: "Settings" })).toHaveCount(0);
+  await point(page, "bl").focus();
+  await page.keyboard.press("ArrowUp");
+  await expect(canvas(page).locator(".spacer")).toHaveAttribute("style", /--spacer-height:\s*40px/);
+  await fold(page);
+
+  // A Figma embed: only a Figma link lands, and it is framed from embed.figma.com.
+  await add(page, "Figma embed");
+  await expect(canvas(page).getByText("Paste a Figma link in Settings")).toBeVisible();
+  const embed = await settings(page, "Figma embed");
+  await embed.getByLabel("Figma link").fill("https://example.com/proto/abc/Demo");
+  await expect(embed.getByRole("alert")).toContainText("Paste the link from Share in Figma");
+  await expect(canvas(page).locator(".embed iframe")).toHaveCount(0);
+  await embed.getByLabel("Figma link").fill("https://www.figma.com/proto/AbC123/Demo?node-id=1-2&t=xyz");
+  await expect(embed.getByRole("alert")).toHaveCount(0);
+  await expect(canvas(page).locator(".embed iframe")).toHaveAttribute("src", /^https:\/\/embed\.figma\.com\/proto\/AbC123\/Demo\?.*scaling=contain/);
   await page.keyboard.press("Escape");
+  // Its bottom point's Down makes the frame taller: the shape it stores gets narrower.
+  const before = (await canvas(page).locator(".embed-box").boundingBox())!.height;
+  await point(page, "br").focus();
+  await page.keyboard.press("ArrowDown");
+  await expect.poll(async () => (await canvas(page).locator(".embed-box").boundingBox())!.height).toBeGreaterThan(before + 4);
   await fold(page);
 
   await add(page, "Before / after");
@@ -74,9 +106,10 @@ test("Divider and Spacer sizes, Before / after images, labels and start: set, sa
 
   // Saved: a reload keeps every setting.
   await page.reload();
-  await expect(blocks(page)).toHaveCount(4, { timeout: 20_000 });
-  await expect(canvas(page).locator("hr.divider-lg")).toBeAttached();
-  await expect(canvas(page).locator(".spacer-sm")).toBeAttached();
+  await expect(blocks(page)).toHaveCount(5, { timeout: 20_000 });
+  await expect(canvas(page).locator("hr.divider")).toHaveAttribute("style", /--divider-space:\s*56px/);
+  await expect(canvas(page).locator(".spacer")).toHaveAttribute("style", /--spacer-height:\s*40px/);
+  await expect(canvas(page).locator(".embed iframe")).toHaveAttribute("src", /^https:\/\/embed\.figma\.com\/proto\/AbC123\/Demo/);
   await select(page, "Before / after");
   const again = await settings(page, "Before / after");
   await expect(again.getByText("old.png")).toBeVisible();
@@ -90,16 +123,11 @@ test("Divider and Spacer sizes, Before / after images, labels and start: set, sa
   // Nothing changed, so nothing saves: the draft stands as it was.
   await expect(status(page)).toHaveText("Unpublished changes");
   await page.reload();
-  await expect(blocks(page)).toHaveCount(4, { timeout: 20_000 });
+  await expect(blocks(page)).toHaveCount(5, { timeout: 20_000 });
   await select(page, "Before / after");
   await expect((await settings(page, "Before / after")).getByLabel("Slider starts at (%)")).toHaveValue("30");
   await page.keyboard.press("Escape");
   await fold(page);
-  await select(page, "Divider");
-  await expect((await settings(page, "Divider")).getByLabel("Size")).toHaveValue("lg");
-  await page.keyboard.press("Escape");
-  await fold(page);
-
   await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
   await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Delete case study…" }).click();
   await page.getByRole("button", { name: "Delete case study" }).click();

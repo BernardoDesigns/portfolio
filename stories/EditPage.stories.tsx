@@ -6,6 +6,7 @@ import { expect, waitFor } from "storybook/test";
 import { BeforeAfter } from "@/components/blocks/BeforeAfter";
 import { CaseStudyHeader } from "@/components/blocks/CaseStudyHeader";
 import { Divider } from "@/components/blocks/Divider";
+import { Embed } from "@/components/blocks/Embed";
 import { Image as ImageBlock } from "@/components/blocks/Image";
 import { RichText } from "@/components/blocks/RichText";
 import { SectionHeading } from "@/components/blocks/SectionHeading";
@@ -49,6 +50,7 @@ const make = (type: string): ReactNode =>
     Image: <ImageBlock {...sampleImage} image={{ ...sampleImage.image, alt: "" }} size="inline" />,
     Video: <Video {...sampleVideo} />,
     "Before / after": <BeforeAfter {...sampleBeforeAfter} />,
+    "Figma embed": <Embed src="" title="" aspect={16 / 9} />,
     Divider: <Divider {...sampleDivider} />,
     Spacer: <Spacer {...sampleSpacer} />,
   })[type];

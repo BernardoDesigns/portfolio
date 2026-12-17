@@ -34,9 +34,9 @@ describe("the bare blocks", () => {
     expect(html(BeforeAfter, { ...props, labels: { before: "", after: "After" } }).replace(/<[^>]+>/g, "")).not.toContain("Before");
   });
 
-  it("Divider is an hr and Spacer an aria-hidden div, whatever the size", () => {
-    expect(html(Divider, { id: "d", size: "lg" })).toBe("<hr/>");
-    expect(html(Spacer, { id: "s", size: "sm" })).toBe('<div aria-hidden="true"></div>');
+  it("Divider is an hr and Spacer an aria-hidden div, each carrying only its size", () => {
+    expect(html(Divider, { id: "d", space: 96 })).toBe('<hr style="--divider-space:96px"/>');
+    expect(html(Spacer, { id: "s", height: 24 })).toBe('<div aria-hidden="true" style="--spacer-height:24px"></div>');
   });
 });
 
