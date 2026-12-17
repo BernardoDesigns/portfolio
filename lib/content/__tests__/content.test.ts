@@ -45,11 +45,12 @@ describe("samples (valid published)", () => {
     expect(problems(readJson(path.join(SAMPLES_DIR, file)))).toBe("");
   });
 
+  // Real studies live in the same folder and may use blocks added since launch, so this asks for "at least".
   it("together use every launch block", () => {
     const used = new Set(
       sampleFiles.flatMap((f) => readJson(path.join(SAMPLES_DIR, f)).content.map((b: { type: string }) => b.type)),
     );
-    expect([...used].sort()).toEqual([...LAUNCH_BLOCKS].sort());
+    expect([...used]).toEqual(expect.arrayContaining(LAUNCH_BLOCKS));
   });
 
   it("never embed media (no data: URLs or base64)", () => {

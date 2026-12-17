@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { parseCaseStudy } from "../schema";
-import { figmaEmbedSrc, isFigmaLink } from "../figma";
+import { figmaEmbedSrc, figmaLinkFrom, isFigmaLink, unframedFigmaProduct } from "../figma";
 import { CURRENT_SCHEMA_VERSION, migrate } from "../migrations";
 
 describe("Figma links", () => {
@@ -101,5 +101,66 @@ describe("the Embed block", () => {
     expect(study({ url: '<iframe src="https://www.figma.com/proto/AbC123/x">' }, "draft")).toMatch(/url must be a figma\.com link/);
     expect(study({ url: "", html: "<script>1</script>" }, "draft")).toMatch(/Unrecognized key.*html/);
     expect(study({ url: "", aspect: 11 }, "draft")).toMatch(/aspect/);
+  });
+});
+
+describe("links Figma won't let another site frame", () => {
+  it("names the product, so the editor can say why the link didn't take", () => {
+    expect(unframedFigmaProduct("https://www.figma.com/make/AbC123/Demo?t=x")).toBe("Make");
+    expect(unframedFigmaProduct("https://www.figma.com/site/AbC123/Home")).toBe("Sites");
+    expect(unframedFigmaProduct("https://www.figma.com/buzz/AbC123/Post")).toBe("Buzz");
+    expect(isFigmaLink("https://www.figma.com/make/AbC123/Demo")).toBe(false);
+    expect(figmaEmbedSrc("https://www.figma.com/make/AbC123/Demo")).toBeUndefined();
+  });
+
+  it("says nothing for a link that frames, another host, or plain text", () => {
+    expect(unframedFigmaProduct("https://www.figma.com/design/AbC123/File")).toBeUndefined();
+    expect(unframedFigmaProduct("https://example.com/make/AbC123")).toBeUndefined();
+    expect(unframedFigmaProduct("make")).toBeUndefined();
+  });
+});
+
+describe("embed code pasted from Figma's Share", () => {
+  it("gives up its frame's address and nothing else", () => {
+    const code = '<iframe style="border: 1px solid rgba(0, 0, 0, 0.1);" width="800" height="450" src="https://embed.figma.com/design/AbC123/File?node-id=0-1&amp;embed-host=share" allowfullscreen></iframe><script>alert(1)</script>';
+    const link = figmaLinkFrom(code);
+    expect(link).toBe("https://embed.figma.com/design/AbC123/File?node-id=0-1&embed-host=share");
+    expect(isFigmaLink(link)).toBe(true);
+    // The frame the page builds is its own: Figma's embed of that file, with the page's own settings.
+    expect(figmaEmbedSrc(link)).toMatch(/^https:\/\/embed\.figma\.com\/design\/AbC123\/File\?node-id=0-1&embed-host=portfolio/);
+  });
+
+  it("reads single quotes and no quotes, and leaves a plain link as typed", () => {
+    expect(figmaLinkFrom("<iframe src='https://embed.figma.com/proto/AbC123/x'></iframe>")).toBe("https://embed.figma.com/proto/AbC123/x");
+    expect(figmaLinkFrom("<IFRAME width=1 src=https://embed.figma.com/board/AbC123/x>")).toBe("https://embed.figma.com/board/AbC123/x");
+    expect(figmaLinkFrom("  https://www.figma.com/proto/AbC123/Flow  ")).toBe("https://www.figma.com/proto/AbC123/Flow");
+  });
+
+  it("a frame from any other host is still refused as a link", () => {
+    expect(isFigmaLink(figmaLinkFrom('<iframe src="https://evil.example/x"></iframe>'))).toBe(false);
+    expect(isFigmaLink(figmaLinkFrom('<iframe src="javascript:alert(1)"></iframe>'))).toBe(false);
+  });
+});
+
+describe("a page published from Figma (figma.site)", () => {
+  it("is a Figma link, framed as it is, without its query or fragment", () => {
+    expect(isFigmaLink("https://quiet-river-1234.figma.site")).toBe(true);
+    expect(figmaEmbedSrc("https://quiet-river-1234.figma.site")).toBe("https://quiet-river-1234.figma.site/");
+    expect(figmaEmbedSrc("https://quiet-river-1234.figma.site/pricing?ref=x#top")).toBe("https://quiet-river-1234.figma.site/pricing");
+  });
+
+  it.each([
+    "http://quiet-river-1234.figma.site/",
+    "https://figma.site/",
+    "https://a.b.figma.site/",
+    "https://quiet-river.figma.site.example.com/",
+    "https://examplefigma.site/",
+    "https://user@quiet-river.figma.site/",
+    "https://quiet-river.figma.site:8443/",
+    "https://-river.figma.site/",
+    "https://my-own-domain.com/",
+  ])("%s is not one", (link) => {
+    expect(isFigmaLink(link)).toBe(false);
+    expect(figmaEmbedSrc(link)).toBeUndefined();
   });
 });

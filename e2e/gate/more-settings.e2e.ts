@@ -80,7 +80,14 @@ test("Divider and Spacer sized by their points, a Figma embed, Before / after im
   const embed = await settings(page, "Figma embed");
   await embed.getByLabel("Figma link").fill("https://example.com/proto/abc/Demo");
   await expect(embed.getByRole("alert")).toContainText("Paste the link from Share in Figma");
+  // A Make file is a Figma link Figma itself won't show in a frame until it's published: the field says so, and nothing is framed.
+  await embed.getByLabel("Figma link").fill("https://www.figma.com/make/AbC123/Demo");
+  await expect(embed.getByRole("alert")).toContainText("Publish it in Figma, then paste its figma.site link");
   await expect(canvas(page).locator(".embed iframe")).toHaveCount(0);
+  // Its published page is one, framed as it is.
+  await embed.getByLabel("Figma link").fill("https://quiet-river-1234.figma.site/?ref=x");
+  await expect(embed.getByRole("alert")).toHaveCount(0);
+  await expect(canvas(page).locator(".embed iframe")).toHaveAttribute("src", "https://quiet-river-1234.figma.site/");
   await embed.getByLabel("Figma link").fill("https://www.figma.com/proto/AbC123/Demo?node-id=1-2&t=xyz");
   await expect(embed.getByRole("alert")).toHaveCount(0);
   await expect(canvas(page).locator(".embed iframe")).toHaveAttribute("src", /^https:\/\/embed\.figma\.com\/proto\/AbC123\/Demo\?.*scaling=contain/);

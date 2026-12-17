@@ -191,6 +191,12 @@ describe("carry-overs", () => {
     expect(block("::selection")).toMatch(/background: var\(--fg\);\s*color: var\(--ground\);/);
   });
 
+  it("trades them back on the editor's Ink surfaces, where the page's pair would vanish", () => {
+    const css = read("app/globals.css");
+    expect(css).toMatch(/\.editor-surface\s*{\s*background: var\(--fg\);\s*color: var\(--ground\);/);
+    expect(css).toMatch(/\.editor-surface::selection,\s*\.editor-surface ::selection\s*{\s*background: var\(--ground\);\s*color: var\(--fg\);/);
+  });
+
   it("sets the theme and font classes in the decorator body, not in an effect", () => {
     const preview = read(".storybook/preview.tsx");
     expect(preview).not.toMatch(/useEffect|useLayoutEffect/);
