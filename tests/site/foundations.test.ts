@@ -121,7 +121,7 @@ describe("icon controls", () => {
       "https://github.com/BernardoDesigns",
       "https://www.linkedin.com/in/bellwetherdesigns/",
       "/photography",
-      "mailto:hello@bellwetherdesigns.io",
+      "mailto:hello@bernardodesigns.com",
     ]);
     expect(config.map((e) => e.network)).not.toContain("x");
     // components/blocks/ is cms-owned until S5 and renders content URLs (e.g. the Vimeo player host), so it is out of this check.
@@ -135,7 +135,7 @@ describe("icon controls", () => {
     // Another site opens in a new tab; this site's photography page and the email address open in place.
     expect([...html.matchAll(/<a ([^>]*)>/g)].map((m) => /target="_blank" rel="noreferrer"/.test(m[1]))).toEqual([true, true, false, false]);
     expect(html).toContain('href="/photography"');
-    expect(html).toContain('href="mailto:hello@bellwetherdesigns.io"');
+    expect(html).toContain('href="mailto:hello@bernardodesigns.com"');
     expect(renderToStaticMarkup(createElement(SocialRow, { entries: [] }))).toBe("");
   });
 
