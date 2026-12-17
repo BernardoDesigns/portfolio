@@ -7,6 +7,7 @@ import type { CaseStudy } from "../content/schema";
 import { isEmptyRecipe, type Recipe } from "../media/recipe";
 import { isBaseName } from "../media/names";
 import { COVER } from "./frames";
+import { sameProportions } from "./proportions";
 
 const usePuck = createUsePuck();
 type RootProps = CaseStudy["root"]["props"];
@@ -53,6 +54,7 @@ export function ImageEditLayer({ canvas, slug, target, onClose }: { canvas: Docu
   const getPuck = useGetPuck();
   const dispatch = usePuck((s) => s.dispatch);
   const image = useEditedImage(target);
+  const shaped = usePuck((s) => target !== "cover" && (s.appState.data.content.find((item) => item.props.id === target.block)?.props as { shape?: number } | undefined)?.shape !== undefined);
   // Fixed when Edit opens: a save landing mid-edit doesn't move what the editor started from.
   const [start] = useState(() => editStart(slug, image));
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
@@ -101,7 +103,11 @@ export function ImageEditLayer({ canvas, slug, target, onClose }: { canvas: Docu
     const at = getPuck().getSelectorForId(target.block);
     const block = appState.data.content.find((item) => item.props.id === target.block);
     if (!at || !block) return;
-    dispatch({ type: "replace", destinationIndex: at.index, destinationZone: at.zone, data: { ...block, props: { ...block.props, image: next } } });
+    // A box shape set by the corner points was cut for the old picture: a picture of other proportions (a new crop) would
+    // be cropped a second time by it, as if the crop hadn't taken. It goes in the same write, so one undo brings both back.
+    const props: typeof block.props = { ...block.props, image: next };
+    if (!sameProportions((block.props as { image?: ImageRef }).image, next)) delete props.shape;
+    dispatch({ type: "replace", destinationIndex: at.index, destinationZone: at.zone, data: { ...block, props } });
   };
 
   const done = async (recipe: Recipe) => {
@@ -128,9 +134,12 @@ export function ImageEditLayer({ canvas, slug, target, onClose }: { canvas: Docu
   };
 
   if (!box || !size) return null;
+  // In a box of another shape (the block's corner points) the whole photo would sit small between bands: the editor takes
+  // the photo's own height at the box's width instead, from the same top.
+  const height = shaped ? (box.width * size.height) / size.width : box.height;
   return (
     <div
-      style={{ position: "fixed", zIndex: 49, top: box.top, left: box.left, width: box.width, height: box.height }}
+      style={{ position: "fixed", zIndex: 49, top: box.top, left: box.left, width: box.width, height }}
       // A two-finger scroll over the editor scrolls the page under it, as anywhere else; the editor follows its image.
       // A pinch (ctrlKey) is the editor's zoom.
       onWheel={(event) => void (!event.ctrlKey && canvas.defaultView?.scrollBy(event.deltaX, event.deltaY))}

@@ -7,6 +7,7 @@ import type { BlockProps, CaseStudy } from "../content/schema";
 import { isFigmaLink } from "../content/figma";
 import { isSafeHref } from "../content/urls";
 import { BLOCK_NAMES } from "./frames";
+import { sameProportions } from "./proportions";
 import { fillVideo, ImagePicker, VideoLink, type Picked } from "./media-fields";
 
 const usePuck = createUsePuck();
@@ -226,8 +227,9 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
     const image = props as unknown as BlockProps<"Image">;
     fields = (
       <>
-        {/* The file, its upload note and the alt text. An upload keeps the alt and caption typed meanwhile. */}
-        <ImagePicker value={image.image} onChange={(next) => set({ image: next })} picked={picked} />
+        {/* The file, its upload note and the alt text. An upload keeps the alt and caption typed meanwhile. A file of other
+            proportions drops the box shape cut for the old one (the corner points), so it arrives whole. */}
+        <ImagePicker value={image.image} onChange={(next) => set(sameProportions(image.image, next) ? { image: next } : { image: next, shape: undefined })} picked={picked} />
         <label>
           Caption
           <input data-field="caption" type="text" placeholder="A short caption" value={image.caption ?? ""} onChange={(e) => set({ caption: e.target.value || undefined })} />
