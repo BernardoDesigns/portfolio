@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "slug": "casetext-ai-research",
-  "updatedAt": "2026-12-17T14:58:30.969Z",
+  "updatedAt": "2026-12-17T16:21:14.163Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
@@ -67,6 +67,25 @@
     }
   },
   "content": [
+    {
+      "type": "Image",
+      "props": {
+        "id": "Image-28e59584-f308-4e18-a7b5-142993e8d4ac",
+        "image": {
+          "src": "/media/casetext-ai-research/298ce87eda4e772164dbe7ab.webp",
+          "alt": "",
+          "name": "Family.png",
+          "width": 2560,
+          "height": 543,
+          "original": "originals/casetext-ai-research/889178d3-2f3c-4dc1-b518-95262391381a.png"
+        },
+        "size": "inline",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
     {
       "type": "RichText",
       "props": {
