@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { GitHubActivity } from "@/lib/github/activity";
 import { facadeLine } from "./facade-lines";
 
@@ -23,20 +24,32 @@ function levels(counts: number[]): (count: number) => number {
 
 /**
  * The lit-window facade: one column per week, one window per day, from real GitHub data. Phones show the last 26
- * weeks. Each window shows its day's count and a line about it on hover; the facade as a whole is one image with a summary for screen readers.
+ * weeks. The label line ends with the key, Less to More. Each window shows its day's count and a line about it on hover; the facade as a whole is one image with a summary for screen readers.
  */
 export function Facade({ activity }: { activity: GitHubActivity }) {
   const days = activity.weeks.flatMap((week) => week.days);
   const total = days.reduce((sum, day) => sum + day.count, 0);
   const level = levels(days.map((day) => day.count));
   return (
-    <figure className="facade-block">
-      <figcaption className="home-label">
-        <span className="facade-year">
-          GitHub · {total.toLocaleString("en-US")} contributions in the last
-          year
+    <figure className="facade-block" style={{ "--facade-weeks": activity.weeks.length } as CSSProperties}>
+      <figcaption className="home-label facade-caption">
+        <span>
+          <span className="facade-year">
+            GitHub · {total.toLocaleString("en-US")} contributions in the last
+            year
+          </span>
+          <span className="facade-half">GitHub · last 6 months</span>
         </span>
-        <span className="facade-half">GitHub · last 6 months</span>
+        {/* The key (Bernardo, Dec 17, 2026): the five inks in order, each the size of one window. */}
+        <span className="facade-key">
+          Less
+          <span aria-hidden="true">
+            {[0, 1, 2, 3, 4].map((step) => (
+              <i key={step} data-level={step} />
+            ))}
+          </span>
+          More
+        </span>
       </figcaption>
       <div
         className="facade"
