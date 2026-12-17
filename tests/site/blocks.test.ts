@@ -128,8 +128,9 @@ describe("page frame", () => {
     // so a placed heading or before and after gives up its margins and an unplaced one keeps them.
     const placed = ".case-study :is(article, [data-puck-dropzone]) > [data-start]";
     expect(section).toContain(`${placed} {`);
-    // Besides it, the one rule keyed on data-start alone is the touching text blocks' padding (4b).
-    expect(section.match(/\[data-start\]/g)).toHaveLength(2);
+    // Besides it, the rules keyed on data-start alone are the touching text blocks' padding (4b) and a text's line, which its columns set.
+    expect(section.match(/\[data-start\]/g)).toHaveLength(3);
+    expect(section).toContain(".rich-text[data-start][data-span] :is(p, ul, ol, blockquote) {");
   });
 
   it("pads only a text block, only on its right, only when another placed block follows it in its row, from 768px", () => {
@@ -312,8 +313,8 @@ describe("reading text and headings", () => {
   });
 
   it("keeps a line of reading text to 30 type sizes inside its columns, and steps a quote's text half a column off its rule", () => {
-    // Text is never wider than 30 type sizes, which is about 75 characters of Archivo. Images keep the seams.
-    expect(rule(".rich-text > :is(p, ul, ol, blockquote),\n.case-header > :is(p, ul, ol, blockquote)")).toMatch(/max-width: calc\(var\(--type-reading\) \* 30\);/);
+    // Text with no columns of its own is never wider than 30 type sizes, about 75 characters of Archivo. Images keep the seams.
+    expect(rule(".rich-text > :is(p, ul, ol, blockquote),\n.case-header > :is(p, ul, ol, blockquote),\n.tiptap.ProseMirror > :is(p, ul, ol, blockquote)")).toMatch(/max-width: calc\(var\(--type-reading\) \* 30\);/);
     expect(rule(":is(.rich-text, .case-header, .ProseMirror) > blockquote p")).toMatch(/max-width: calc\(var\(--type-quote\) \* 30\);/);
     expect(section).not.toMatch(/--reading-|--wide-cols/);
     // Half a column, less the 3px rule: a 24th of 12 columns under 700px, a 16th of a text block's 8 from 700px, half the header's.
