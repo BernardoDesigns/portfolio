@@ -323,9 +323,12 @@ html {
 }
 
 /* 15px, not 16: the moon is a 13px disc with a bite out of it, and 15px carries the disc from the center of the
-   pill's left round end to the center of its right one, so the gap to the outline is 2px all the way around. */
+   pill's left round end to the center of its right one, so the gap to the outline is 2px all the way around.
+   On dark it also sits half a pixel higher (Bernardo, Dec 17, 2026). The pixels are the same in both themes, but the
+   soft top pixel of the upper tip reads as ink when it is dark on pale and fades when it is pale on dark, so the dark
+   moon looked a row low. Half a pixel is one device pixel on a 2x screen. */
 .moon {
-  transform: translateX(calc(var(--moon-shift) * 15px));
+  transform: translate(calc(var(--moon-shift) * 15px), calc(var(--moon-shift) * -0.5px));
   transition: transform var(--duration-pour) var(--ease-pour);
 }
 

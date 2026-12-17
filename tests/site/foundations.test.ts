@@ -170,7 +170,8 @@ describe("theme switch", () => {
     expect(css).toMatch(/\[data-theme="light"\]\s*{[^}]*--moon-shift: 0;/);
     expect(css).toMatch(/:root:not\(\[data-theme\]\)\s*{[^}]*--moon-shift: 1;/);
     // One filled moon in every theme: it only slides, and its color is the theme's text color.
-    expect(block(".moon")).toMatch(/translateX\(calc\(var\(--moon-shift\) \* 15px\)\)/);
+    // On dark it also rides half a pixel higher, so its pale tip does not read a row low on the dark ground.
+    expect(block(".moon")).toMatch(/translate\(calc\(var\(--moon-shift\) \* 15px\), calc\(var\(--moon-shift\) \* -0\.5px\)\)/);
     expect(block(".moon")).not.toMatch(/opacity/);
     expect(css).not.toMatch(/\.moon-(light|dark)/);
     expect(css).toMatch(/\.moon\s*{\s*transition:\s*none;/);
