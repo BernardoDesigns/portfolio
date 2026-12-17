@@ -307,10 +307,16 @@ export const HideThenMoveToTop: Story = {
 
 export const NewRowClosed: Story = {
   args: { rows: seven.slice(0, 2) },
-  play: async ({ canvas }) => {
+  play: async ({ canvas, userEvent }) => {
     const add = canvas.getByRole("button", { name: NEW });
     await expect(getComputedStyle(add).borderTopStyle).toBe("dashed");
-    await add.focus();
+    // Focus put there by script draws nothing; reached with Tab, it trades its colors.
+    const rest = getComputedStyle(add).backgroundColor;
+    add.focus();
+    await expect(add).toHaveFocus();
+    await expect(getComputedStyle(add).backgroundColor).toBe(rest);
+    await userEvent.tab({ shift: true });
+    await userEvent.tab();
     expectFocusTrade(add, "--fg");
   },
 };

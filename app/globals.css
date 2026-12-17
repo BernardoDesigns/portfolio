@@ -164,9 +164,15 @@ html {
 }
 
 /* One global focus rule for every interactive element. */
-:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+:where(:root:not([data-keys-idle])) :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: var(--rule-outline) solid var(--fg);
   outline-offset: var(--rule-outline);
+}
+
+/* On an edit page it waits for keyboard use (useKeyboardLook): what script focuses on load or on a press draws nothing.
+   It weighs nothing, so an outline a control has at rest stays. */
+:where(:root[data-keys-idle] :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible) {
+  outline: none;
 }
 
 /* Selected text trades the two colors. */
@@ -243,11 +249,11 @@ html {
   transition: transform var(--duration-pour) var(--ease-pour);
 }
 
-.index-row:is(:hover, :focus-visible) {
+.index-row:is(:hover, :where(:root:not([data-keys-idle])) :focus-visible) {
   --row-t: 1;
 }
 
-.index-row:is(:hover, :focus-visible)::before {
+.index-row:is(:hover, :where(:root:not([data-keys-idle])) :focus-visible)::before {
   transform: scaleY(1);
 }
 
@@ -2200,7 +2206,9 @@ body:has(.case-study) {
 /* ==== Editor fields and focus ====
    Bernardo, Dec 15, 2026: a field is a line, not a box, and nothing in the editor draws a ring around itself. A field with
    focus thickens its line. A control with focus looks as it does under the pointer, and an inner pill thickens its own
-   outline. All of it is :focus-visible, so a mouse click on a control shows nothing. */
+   outline. All of it is :focus-visible, so a mouse click on a control shows nothing. On an edit
+   page it waits for keyboard use as well (data-keys-idle, set by useKeyboardLook): script focus on load, or any key after a
+   click, would draw it otherwise. */
 .editor-dialog input,
 .editor-picker input,
 .editor-popover input:not([type="checkbox"]),
@@ -2239,9 +2247,9 @@ body:has(.case-study) {
 
 /* The 2px lies over the pill's own 1px, inward, so it never meets the control beside it. Out on the page it is --fg; on an
    Ink surface it is --ground (below). */
-.editor-fill:focus-visible,
-.editor-dialog .editor-line:focus-visible,
-.index-edit-list .index-new-cancel:focus-visible {
+:where(:root:not([data-keys-idle])) .editor-fill:focus-visible,
+:where(:root:not([data-keys-idle])) .editor-dialog .editor-line:focus-visible,
+:where(:root:not([data-keys-idle])) .index-edit-list .index-new-cancel:focus-visible {
   outline: var(--rule-outline) solid var(--fg);
   outline-offset: calc(var(--rule-outline) * -1);
 }
@@ -2504,13 +2512,13 @@ body:has(.case-study) {
 /* Under the pointer a layer's rows and its secondary actions trade the two colors, and a row does with keyboard focus too.
    A primary keeps its pink. */
 .editor-surface:not(.editor-bar, .editor-chip) .editor-btn:hover:not([aria-disabled="true"], .editor-fill),
-.editor-menu [role="menuitem"]:focus-visible:not([aria-disabled="true"]) {
+:where(:root:not([data-keys-idle])) .editor-menu [role="menuitem"]:focus-visible:not([aria-disabled="true"]) {
   background: var(--ground);
   color: var(--fg);
 }
 
 /* The arrows reach a disabled row too. It has no hover look, so its faded words are underlined. */
-.editor-menu [role="menuitem"][aria-disabled="true"]:focus-visible {
+:where(:root:not([data-keys-idle])) .editor-menu [role="menuitem"][aria-disabled="true"]:focus-visible {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -2557,11 +2565,11 @@ body:has(.case-study) {
 }
 
 /* Keyboard focus draws the same underscore, on a disabled control in its faded color. An inner pill has its outline instead. */
-:is(.editor-bar, .editor-chip) .editor-btn:focus-visible:not([aria-disabled="true"], .editor-fill) {
+:where(:root:not([data-keys-idle])) :is(.editor-bar, .editor-chip) .editor-btn:focus-visible:not([aria-disabled="true"], .editor-fill) {
   color: var(--ground);
 }
 
-:is(.editor-bar, .editor-chip) .editor-btn:focus-visible:not(.editor-fill, .editor-line) .editor-label::after {
+:where(:root:not([data-keys-idle])) :is(.editor-bar, .editor-chip) .editor-btn:focus-visible:not(.editor-fill, .editor-line) .editor-label::after {
   transform: scaleX(1);
 }
 
@@ -2638,8 +2646,8 @@ body:has(.case-study) {
 }
 
 /* An inner pill with keyboard focus draws its own outline at 2px. */
-.editor-surface .editor-btn:is(.editor-fill, .editor-line):focus-visible,
-.editor-layer .editor-btn:not([role="menuitem"]):focus-visible {
+:where(:root:not([data-keys-idle])) .editor-surface .editor-btn:is(.editor-fill, .editor-line):focus-visible,
+:where(:root:not([data-keys-idle])) .editor-layer .editor-btn:not([role="menuitem"]):focus-visible {
   outline: var(--rule-outline) solid var(--ground);
   outline-offset: calc(var(--rule-outline) * -1);
 }
@@ -2980,7 +2988,7 @@ body:has(.case-study) {
   pointer-events: none;
 }
 
-.editor-image .editor-image-box:focus-visible {
+:where(:root:not([data-keys-idle])) .editor-image .editor-image-box:focus-visible {
   outline: var(--rule-outline) solid var(--color-poured);
   outline-offset: 0;
 }
@@ -3159,11 +3167,11 @@ body:has(.case-study) {
   outline: none;
 }
 
-.editor-light input:focus-visible::-webkit-slider-thumb {
+:where(:root:not([data-keys-idle])) .editor-light input:focus-visible::-webkit-slider-thumb {
   transform: scale(1.5);
 }
 
-.editor-light input:focus-visible::-moz-range-thumb {
+:where(:root:not([data-keys-idle])) .editor-light input:focus-visible::-moz-range-thumb {
   transform: scale(1.5);
 }
 
@@ -3320,12 +3328,12 @@ body:has(.case-study) {
 }
 
 /* With keyboard focus the handle and the points trade their two colors. */
-.editor-handle:focus-visible {
+:where(:root:not([data-keys-idle])) .editor-handle:focus-visible {
   color: var(--fg);
 }
 
-.editor-handle:focus-visible::before,
-.editor-point:focus-visible::after {
+:where(:root:not([data-keys-idle])) .editor-handle:focus-visible::before,
+:where(:root:not([data-keys-idle])) .editor-point:focus-visible::after {
   background: var(--ground);
   outline-color: var(--fg);
 }
@@ -3494,7 +3502,7 @@ body:has(.case-study) {
   pointer-events: none;
 }
 
-.editor-pick:focus-visible {
+:where(:root:not([data-keys-idle])) .editor-pick:focus-visible {
   outline: var(--rule-divider) dashed var(--fg);
   outline-offset: calc(var(--rule-divider) * -1);
 }
@@ -3560,7 +3568,7 @@ body:has(.case-study) {
 
 /* Under the pointer or with keyboard focus the "+" trades its two colors, with a 1px Ink edge so it still reads on the page
    ground. Its own 1px outline stays as it is. */
-.editor-add-btn:is(:hover, :active, :focus-visible) {
+.editor-add-btn:is(:hover, :active, :where(:root:not([data-keys-idle])) :focus-visible) {
   border-color: var(--fg);
   background: var(--ground);
   color: var(--fg);
@@ -3676,7 +3684,7 @@ body:has(.case-study) {
 }
 
 /* With keyboard focus the box draws its outline at 2px. */
-.editor-popover input[type="checkbox"]:focus-visible {
+:where(:root:not([data-keys-idle])) .editor-popover input[type="checkbox"]:focus-visible {
   outline: var(--rule-divider) solid var(--ground);
 }
 
@@ -3749,7 +3757,7 @@ body:has(.case-study) {
 }
 
 /* The row's line is the field's line: it thickens as the input over it takes focus. */
-.editor-file-row:has(input:focus-visible) {
+:where(:root:not([data-keys-idle])) .editor-file-row:has(input:focus-visible) {
   padding-top: calc(var(--rule-outline) - var(--rule-divider));
   border-bottom-width: var(--rule-outline);
 }
@@ -3842,7 +3850,7 @@ body:has(.case-study) {
   cursor: pointer;
 }
 
-.index-edit-btn:is(:hover, :focus-visible) {
+.index-edit-btn:is(:hover, :where(:root:not([data-keys-idle])) :focus-visible) {
   background: var(--fg);
   color: var(--ground);
 }
@@ -3895,7 +3903,7 @@ body:has(.case-study) {
   cursor: pointer;
 }
 
-.index-new-btn:is(:hover, :focus-visible:not(.index-new-cancel)) {
+.index-new-btn:is(:hover, :where(:root:not([data-keys-idle])) :focus-visible:not(.index-new-cancel)) {
   background: var(--fg);
   color: var(--ground);
 }
@@ -4051,7 +4059,7 @@ body:has(.case-study) {
   opacity: 1;
 }
 
-.case-header > dl > div > .editor-metric-remove > button:is(:hover, :focus-visible) {
+.case-header > dl > div > .editor-metric-remove > button:is(:hover, :where(:root:not([data-keys-idle])) :focus-visible) {
   background: var(--fg);
   color: var(--ground);
   outline: none;

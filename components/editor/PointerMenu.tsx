@@ -5,7 +5,7 @@
 
 import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { ANNOUNCE, ElementTools, PageTools, Pill, PublishTool, STATUS } from "./tools";
-import { onEscape, useReturnFocus } from "./keys";
+import { onEscape, useReturnFocus, useKeyboardLook } from "./keys";
 import type { BarAction, Device, ElementToolsProps, Failed, SaveStatus } from "./types";
 
 // A box in top-window coordinates (CSS pixels from the top left of the browser window, as getBoundingClientRect gives
@@ -241,6 +241,7 @@ const dotShape = ({ status, publishing, canPublish = true }: Pick<StatusChipProp
 // place. A normal Tab stop, last in the chrome.
 export function StatusChip({ statusText, toolsOpen = false, onAction, children, canvas, ...tools }: StatusChipProps) {
   const chip = useRef<HTMLButtonElement>(null);
+  useKeyboardLook(canvas);
   const { status, publishing = false, pageOpen = false, failed = status === "error" ? "save" : undefined } = tools;
   const words = statusText ?? STATUS[status];
   // A change of status is said once, and so is the opening of the page tools.

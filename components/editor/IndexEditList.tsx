@@ -3,7 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { ErrorGlyph, EyeGlyph, EyeOffGlyph, HandleGlyph } from "../icons";
 import { IndexRow, type IndexEntry } from "../IndexRow";
-import { onEscape } from "./keys";
+import { onEscape, useKeyboardLook } from "./keys";
 
 // How long the move status keeps its words. It is cleared once heard, so the same words can be heard again.
 const STATUS_MS = 1000;
@@ -250,6 +250,7 @@ type ListProps = { rows: IndexEditEntry[] } & Pick<RowProps, "onMove" | "onHide"
  * Holds no study data and saves nothing. A status line, mounted empty, says each move: "Moved to 2 of 7".
  */
 export function IndexEditList({ rows, onMove, onHide, onCreate, pending = false, error }: ListProps) {
+  useKeyboardLook();
   const [said, setSaid] = useState("");
   useEffect(() => {
     if (!said) return;

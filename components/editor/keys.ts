@@ -48,6 +48,42 @@ export function trapTab(event: KeyboardEvent<HTMLElement>, selector = "button") 
   items[(at + step + items.length) % items.length].focus();
 }
 
+// The keys that move or act from the keyboard. Any other key, a bare Shift or a shortcut, says nothing about where focus is.
+const NAVIGATES = new Set(["Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "Enter", " ", "Escape"]);
+const IDLE = "data-keys-idle";
+// How many parts of the page listen: the first marks it, and the mark goes with the last.
+let listening = 0;
+
+// Marks the page (data-keys-idle on <html>) unless the keyboard was the last thing used: from the moment an edit page is up,
+// and again after every press. Script may move focus into what opens or loads, but only keyboard use draws where it is. The
+// browser's own :focus-visible isn't enough: it matches what script focuses on a fresh page, and a control focused by a
+// click starts to match on the next key of any kind, so Shift alone, as in the screenshot shortcut, drew the keyboard's
+// underscore on a control nobody had reached. Every focus look in the stylesheet waits for the mark to go; a text field's
+// line and caret do not. The canvas is another window, so it is heard and marked too. Pages that never call this (the
+// public site) keep the browser's rule.
+export function useKeyboardLook(canvas?: Document) {
+  useLayoutEffect(() => {
+    const docs = canvas && canvas !== document ? [document, canvas] : [document];
+    const mark = (idle: boolean) => docs.forEach((doc) => doc.documentElement.toggleAttribute(IDLE, idle));
+    const press = () => mark(true);
+    const key = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Tab" || (NAVIGATES.has(event.key) && !event.metaKey && !event.ctrlKey)) mark(false);
+    };
+    if (listening++ === 0) mark(true);
+    for (const doc of docs) {
+      doc.addEventListener("pointerdown", press, true);
+      doc.addEventListener("keydown", key, true);
+    }
+    return () => {
+      for (const doc of docs) {
+        doc.removeEventListener("pointerdown", press, true);
+        doc.removeEventListener("keydown", key, true);
+      }
+      if (--listening === 0) mark(false);
+    };
+  }, [canvas]);
+}
+
 // The same kind of mark for a close by Tab, holding its direction: focus then moves on from the opener, as Tab would have
 // moved it from there.
 let tabClosing: 1 | -1 | 0 = 0;
