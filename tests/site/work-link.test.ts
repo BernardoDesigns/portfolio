@@ -36,6 +36,14 @@ describe("Work in every header", () => {
   });
 });
 
+describe("Work beside the envelope on phones", () => {
+  it("keeps one gap, ink to ink, on both sides of the envelope (22.5px)", () => {
+    const phone = read("app/globals.css").match(/@media \(max-width: 699px\) \{\s*\.home-top li:not[^@]*?\n\}\n/)?.[0] ?? "";
+    // Text ends 5.5px in, the 4px row gap, the envelope 13px into its box: 22.5, the envelope-to-switch gap.
+    expect(phone).toMatch(/\.home-top \.site-nav-link \{\s*padding-right: 5\.5px;\s*\}/);
+  });
+});
+
 describe("the footer", () => {
   it("is dated for the public launch in January 2027", () => {
     expect(renderToStaticMarkup(createElement(SiteFooter))).toContain("<p>© 2027 Bellwether Designs</p>");

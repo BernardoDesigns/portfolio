@@ -470,6 +470,11 @@ html {
   .home-top li:not(:has(a[href^="mailto:"])) {
     display: none;
   }
+
+  /* Work's last letter sits as far from the envelope as the envelope sits from the switch: 22.5px, ink to ink. */
+  .home-top .site-nav-link {
+    padding-right: 5.5px;
+  }
 }
 
 .home-mast {
