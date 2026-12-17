@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { GitHubActivity } from "@/lib/github/activity";
-import { facadeLine } from "./facade-lines";
+import { facadeLine, lineBand } from "./facade-lines";
 
 const monthLabel = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -8,9 +8,9 @@ const monthLabel = new Intl.DateTimeFormat("en-US", {
 });
 
 /** "Oct 31: 13 contributions - Super caffeinated". */
-function dayLine(count: number, iso: string, level: number): string {
+function dayLine(count: number, iso: string): string {
   const date = new Date(iso);
-  return `${monthLabel.format(date)} ${date.getUTCDate()}: ${count} contribution${count === 1 ? "" : "s"} - ${facadeLine(iso, level)}`;
+  return `${monthLabel.format(date)} ${date.getUTCDate()}: ${count} contribution${count === 1 ? "" : "s"} - ${facadeLine(iso, lineBand(count))}`;
 }
 
 /** GitHub's own shade for a day (Bernardo, Dec 17, 2026: identical to github.com), held to the five inks. */
@@ -64,7 +64,7 @@ export function Facade({ activity }: { activity: GitHubActivity }) {
                 <i
                   key={day.date}
                   data-level={lit}
-                  data-tip={dayLine(day.count, day.date, lit)}
+                  data-tip={dayLine(day.count, day.date)}
                 />
               );
             })}
