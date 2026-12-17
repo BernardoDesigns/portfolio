@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "slug": "casetext-ai-research",
-  "updatedAt": "2026-12-17T14:49:17.883Z",
+  "updatedAt": "2026-12-17T14:58:30.969Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
@@ -84,6 +84,9 @@
               ]
             },
             {
+              "type": "paragraph"
+            },
+            {
               "type": "paragraph",
               "content": [
                 {
@@ -91,6 +94,9 @@
                   "text": "We called it AI anyway. It sounded better in the pitch deck, and to be fair, the citation graphs were pretty smart. No chatbots, no prompts. Just models that discovered cases and found the passages courts cite most."
                 }
               ]
+            },
+            {
+              "type": "paragraph"
             },
             {
               "type": "paragraph",
