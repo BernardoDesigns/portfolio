@@ -116,8 +116,8 @@ export const puckConfig: Config<{
         caption: { type: "text" },
       },
       // A client component: pass only the content props. Puck's own `puck` prop holds functions, which can't cross to the client.
-      render: ({ videoId, hash, mode, poster, caption, placement }) => (
-        <Video videoId={videoId} hash={hash} mode={mode} poster={poster} caption={caption} placement={placement} />
+      render: ({ videoId, hash, mode, poster, caption, placement, shape }) => (
+        <Video videoId={videoId} hash={hash} mode={mode} poster={poster} caption={caption} placement={placement} shape={shape} />
       ),
     },
     BeforeAfter: {

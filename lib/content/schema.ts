@@ -129,6 +129,16 @@ const placement = z
   .refine((l) => l.start + l.span - 1 <= 12, { error: "must end by column 12" })
   .optional();
 const blockId = z.string().min(1, { error: "is required" });
+/**
+ * Width over height of a media frame, set by the block's corner points. The picture fills the frame, cropped from its
+ * center, never stretched. Left out, the media keeps its own shape.
+ */
+const shape = z.number().min(0.1).max(10).optional();
+/**
+ * The least height of a text block in pixels, set by its corner points in steps of 8: room under the words, which are never
+ * cut off. Left out, the text's own height. components/editor/heights.ts holds the same bounds.
+ */
+const minHeight = z.number().int().min(16).max(4000).multipleOf(8).optional();
 
 const block = (mode: ValidationMode) => {
   const image = imageRef(mode);
@@ -141,13 +151,15 @@ const block = (mode: ValidationMode) => {
       title: required(mode),
       anchor: optionalPattern(SLUG, "must be lowercase words joined by hyphens"),
       placement,
+      minHeight,
     }),
-    def("RichText", { doc: richTextDoc(mode), placement }),
+    def("RichText", { doc: richTextDoc(mode), placement, minHeight }),
     def("Image", {
       image,
       caption: z.string().optional(),
       size: z.enum(["inline", "wide", "full"]),
       placement,
+      shape,
       /** Where the whole image goes when clicked. Absent or empty: not a link. Never refused for being empty, in either mode. */
       link: z.string().refine((value) => value === "" || isSafeHref(value), { error: "must be an http, https or mailto URL, or a path on this site" }).optional(),
     }),
@@ -160,6 +172,7 @@ const block = (mode: ValidationMode) => {
       aspect: z.number().positive(),
       caption: z.string().optional(),
       placement,
+      shape,
     }),
     def("BeforeAfter", {
       before: image,
@@ -167,6 +180,7 @@ const block = (mode: ValidationMode) => {
       labels: z.strictObject({ before: z.string(), after: z.string() }),
       startPosition: z.number().min(0).max(100),
       placement,
+      shape,
     }),
     def("Embed", {
       url: orEmpty(mode, figmaLink),

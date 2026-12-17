@@ -8,7 +8,7 @@ import { BlockFrame, blockLabel } from "../../components/editor/BlockFrame";
 import { BlockPicker } from "../../components/editor/BlockPicker";
 import { DropStrip } from "../../components/editor/DropStrip";
 import { RESIZABLE, type Placement } from "../content/layout";
-import { aspectOf, DIVIDER_HEIGHT, EMBED_HEIGHT, SPACER_HEIGHT, spaceOf, type Height } from "../../components/editor/heights";
+import { aspectOf, DIVIDER_HEIGHT, EMBED_HEIGHT, MEDIA_HEIGHT, shapeOf, SPACER_HEIGHT, spaceOf, TEXT_HEIGHT, type Height } from "../../components/editor/heights";
 import type { BlockType, CaseStudy } from "../content/schema";
 import { archivoItalic } from "../../app/fonts/italic";
 import { FitHeadline } from "../../components/FitHeadline";
@@ -33,14 +33,31 @@ export const BLOCK_NAMES: Record<BlockType, string> = {
   Spacer: "Spacer",
 };
 
+/** A stored picture's own shape, width over height (1 while it has no size yet). */
+const own = (picture: unknown) => {
+  const { width, height } = (picture ?? {}) as { width?: number; height?: number };
+  return width && height ? width / height : 1;
+};
+type Keep = (height: number, width: number, props: Record<string, unknown>) => Record<string, number | undefined>;
+/** A picture's frame: its shape, or nothing at the picture's own height, which brings the whole picture back. */
+const media = (picture: string): { range: Height; keep: Keep } => ({ range: MEDIA_HEIGHT, keep: (height, width, props) => ({ shape: shapeOf(height, width, own(props[picture])) }) });
+/** Text: a least height, or nothing (the frame asks for 0) once the words reach that far on their own. */
+const text: { range: Height; keep: Keep } = { range: TEXT_HEIGHT, keep: (height) => ({ minHeight: height || undefined }) };
+
 /**
- * The blocks whose corner points also set a height, and what each keeps of it: a Divider the room either side of its
- * rule, a Spacer its height, an Embed its shape (width over height, so it holds at every screen width).
+ * Every block's corner points also set a height, and this is what each keeps of it: a Divider the room either side of its
+ * rule, a Spacer its height, an Embed and a picture a shape (width over height, so it holds at every screen width), text
+ * a least height. A value of undefined takes the field off the block.
  */
-const TALL: Partial<Record<BlockType, { range: Height; keep: (height: number, width: number) => Record<string, number> }>> = {
+const TALL: Record<BlockType, { range: Height; keep: Keep }> = {
   Divider: { range: DIVIDER_HEIGHT, keep: (height) => ({ space: spaceOf(height) }) },
   Spacer: { range: SPACER_HEIGHT, keep: (height) => ({ height }) },
   Embed: { range: EMBED_HEIGHT, keep: (height, width) => ({ aspect: Math.min(10, Math.max(0.1, aspectOf(height, width))) }) },
+  Image: media("image"),
+  Video: media("poster"),
+  BeforeAfter: media("before"),
+  RichText: text,
+  SectionHeading: text,
 };
 
 /** The picker lists the names in this order; a pick is read back to its type. */
@@ -339,11 +356,13 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
     const block = at && getPuck().getItemBySelector(at);
     if (!tall || !at || !block) return;
     if (resizing.current) resizing.current = "moved";
+    const kept: typeof block.props = { ...block.props, ...tall.keep(height, width, block.props) };
+    for (const [name, value] of Object.entries(kept)) if (value === undefined) delete (kept as Record<string, unknown>)[name];
     dispatch({
       type: "replace",
       destinationIndex: at.index,
       destinationZone: at.zone,
-      data: { ...block, props: { ...block.props, ...tall.keep(height, width) } },
+      data: { ...block, props: kept },
       recordHistory: !resizing.current,
     });
   };
