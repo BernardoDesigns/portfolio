@@ -1095,9 +1095,10 @@ html {
   margin-left: -10px;
 }
 
-/* On phones the bar is the name, Work and the theme switch: the social links are in the footer only (Bernardo, Dec 13, 2026). */
+/* On phones the bar is the name, Work, the contact link and the theme switch, the same three as the home header
+   (Bernardo, Dec 17, 2026); the other social links are in the footer only. */
 @media (max-width: 699px) {
-  .site-nav > nav > ul {
+  .site-nav > nav li:not(:has(a[href^="mailto:"])) {
     display: none;
   }
 }

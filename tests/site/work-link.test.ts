@@ -67,6 +67,15 @@ describe("the nav rhythm", () => {
   });
 });
 
+describe("the bar on phones", () => {
+  it("keeps the contact link beside Work and the switch, on every page (Bernardo, Dec 17, 2026)", () => {
+    const css = read("app/globals.css");
+    expect(css).toMatch(/@media \(max-width: 699px\) \{\s*\.site-nav > nav li:not\(:has\(a\[href\^="mailto:"\]\)\) \{\s*display: none;/);
+    expect(css).toMatch(/@media \(max-width: 699px\) \{\s*\.home-top li:not\(:has\(a\[href\^="mailto:"\]\)\) \{\s*display: none;/);
+    expect(css).not.toMatch(/\.site-nav > nav > ul \{\s*display: none;/);
+  });
+});
+
 describe("the footer", () => {
   it("is dated for the public launch in January 2027", () => {
     expect(renderToStaticMarkup(createElement(SiteFooter))).toContain("<p>© 2027 Bellwether Designs</p>");
