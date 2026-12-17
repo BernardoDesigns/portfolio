@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "slug": "casetext-ai-research",
-  "updatedAt": "2026-12-16T15:59:05.326Z",
+  "updatedAt": "2026-12-17T14:30:59.836Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
@@ -116,8 +116,8 @@
         "eyebrow": "The status quo",
         "title": "Trusted tools that felt like relics",
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         }
       }
     },
@@ -150,7 +150,7 @@
         },
         "placement": {
           "start": 3,
-          "span": 7
+          "span": 8
         }
       }
     },
@@ -161,8 +161,8 @@
         "eyebrow": "The challenge",
         "title": "Four things stood between attorneys and a better tool",
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         }
       }
     },
@@ -283,7 +283,7 @@
         },
         "placement": {
           "start": 3,
-          "span": 7
+          "span": 8
         }
       }
     },
@@ -294,7 +294,7 @@
         "eyebrow": "The process",
         "title": "Getting close to how attorneys actually research",
         "placement": {
-          "start": 2,
+          "start": 3,
           "span": 8
         }
       }
@@ -404,8 +404,8 @@
         "eyebrow": "Discovering · CARA",
         "title": "The first \"AI\" assistant",
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         }
       }
     },
@@ -492,8 +492,8 @@
         "eyebrow": "Understanding",
         "title": "Find the needle in the haystack",
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         }
       }
     },
@@ -509,8 +509,8 @@
         },
         "size": "wide",
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         }
       }
     },
@@ -543,7 +543,7 @@
         },
         "placement": {
           "start": 3,
-          "span": 7
+          "span": 8
         }
       }
     },
@@ -554,8 +554,8 @@
         "eyebrow": "Understanding",
         "title": "Document outline on hover",
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         }
       }
     },
@@ -571,8 +571,8 @@
         },
         "size": "wide",
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         }
       }
     },
@@ -607,8 +607,8 @@
         "eyebrow": "Designing for trust",
         "title": "Key passages",
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         }
       }
     },
@@ -624,8 +624,8 @@
         },
         "size": "wide",
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         }
       }
     },
@@ -635,7 +635,7 @@
         "id": "vid-1",
         "vimeoUrl": "https://vimeo.com/201476928",
         "videoId": "201476928",
-        "mode": "loop",
+        "mode": "player",
         "poster": {
           "src": "/media/casetext-ai-research/605468c67764132641495039.webp",
           "width": 1280,
@@ -644,8 +644,8 @@
         "aspect": 1.7778,
         "caption": "Key Passages and the context panel in use.",
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         }
       }
     },
@@ -689,8 +689,8 @@
         "eyebrow": "Earning trust",
         "title": "Deep links to secondary sources",
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         }
       }
     },
@@ -706,8 +706,8 @@
         },
         "size": "wide",
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         }
       }
     },
@@ -740,7 +740,7 @@
         },
         "placement": {
           "start": 3,
-          "span": 7
+          "span": 8
         }
       }
     },
@@ -751,8 +751,8 @@
         "eyebrow": "The results",
         "title": "Research was faster on Casetext",
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         }
       }
     },
@@ -776,7 +776,7 @@
         },
         "placement": {
           "start": 3,
-          "span": 7
+          "span": 8
         }
       }
     },
@@ -787,8 +787,8 @@
         "eyebrow": "Tracked metrics",
         "title": "Strong growth led to the next funding round",
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         }
       }
     },
@@ -829,7 +829,7 @@
         },
         "placement": {
           "start": 3,
-          "span": 7
+          "span": 8
         }
       }
     },
@@ -839,23 +839,6 @@
         "id": "sh-11",
         "eyebrow": "The outcome",
         "title": "The technology behind CoCounsel",
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
-      "type": "Image",
-      "props": {
-        "id": "img-07fdd5a2",
-        "image": {
-          "src": "/media/casetext-ai-research/82efa5c9f6e47eb53c465a88.webp",
-          "alt": "CoCounsel reviewing a litigation complaint, with a task plan and chat on the left and a cited accuracy review document on the right",
-          "width": 1280,
-          "height": 720
-        },
-        "size": "inline",
         "placement": {
           "start": 3,
           "span": 8
@@ -891,7 +874,7 @@
         },
         "placement": {
           "start": 3,
-          "span": 7
+          "span": 8
         }
       }
     }
