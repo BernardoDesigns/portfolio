@@ -2453,6 +2453,13 @@ body:has(.case-study) {
   box-shadow: var(--editor-shadow);
 }
 
+/* On this fill the page's own selection colors would vanish, so selected text trades them back. */
+.editor-surface::selection,
+.editor-surface ::selection {
+  background: var(--ground);
+  color: var(--fg);
+}
+
 /* Pill sets --bar-width from what it holds, so a change of mode moves the width over the pour.
    The strip scrolls and the pinned end sits beside it, so nothing is ever drawn under the pinned part.
    The look lives here, not on the wrap: the bar is a pill and clips what is in it to that shape, so a hover, a held look, a
