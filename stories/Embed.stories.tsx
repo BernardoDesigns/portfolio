@@ -3,6 +3,7 @@ import { expect } from "storybook/test";
 import { Embed } from "@/components/blocks/Embed";
 import { sampleEmbed, sampleMake, stress } from "./fixtures";
 import { caseStudyFrame } from "./frame";
+import { expectCornerButton } from "./measure";
 
 const meta = {
   title: "Blocks/Embed",
@@ -46,6 +47,8 @@ export const MakeRun: Story = {
     await expect(canvas.getByRole("button", { name: "Run it here" })).toBeVisible();
     const [box, poster] = [".embed-box", ".embed-box img"].map((part) => canvasElement.querySelector(part)!.getBoundingClientRect());
     await expect([poster.width, poster.height]).toEqual([box.width, box.height]);
+    await expect(canvasElement.querySelector(".embed-box picture")).not.toBeNull();
+    await expectCornerButton(canvasElement, ".embed-box");
   },
 };
 
@@ -66,12 +69,14 @@ export const MakeRunning: Story = {
 const file = { ...sampleMake, card: "open" as const, src: "https://www.figma.com/make/AbC123/Scheduling-concept", caption: "The working file, in Figma Make." };
 export const MakeOpen: Story = {
   args: file,
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
+    await expectCornerButton(canvasElement, ".embed-box");
     const link = canvas.getByRole("link", { name: "Open in Figma Make" });
     await expect(link).toHaveAttribute("target", "_blank");
     await expect(link).toHaveAttribute("rel", "noreferrer");
   },
 };
 
-export const MakeRunNoPoster: Story = { args: { ...sampleMake, poster: undefined } };
-export const MakeOpenNoPoster: Story = { args: { ...file, poster: undefined } };
+const corner: Story["play"] = ({ canvasElement }) => expectCornerButton(canvasElement, ".embed-box");
+export const MakeRunNoPoster: Story = { args: { ...sampleMake, poster: undefined }, play: corner };
+export const MakeOpenNoPoster: Story = { args: { ...file, poster: undefined }, play: corner };

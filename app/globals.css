@@ -1504,6 +1504,11 @@ picture {
   display: contents;
 }
 
+/* Its source lines are no boxes either. Left as they are, each would be an empty item in a parent that is a grid. */
+picture > source {
+  display: none;
+}
+
 .case-header > img,
 .case-header > picture > img {
   width: 100vw;

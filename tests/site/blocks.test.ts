@@ -291,6 +291,8 @@ describe("embed", () => {
     expect(run).not.toMatch(/<iframe|figma\.site/);
     expect(run).toMatch(/<img [^>]*loading="lazy"/);
     expect(run).toMatch(/<button type="button" class="btn"><svg[^]*<\/svg>Run it here<\/button>/);
+    // An upload's picture lends its img to the box's grid, and its source lines must not join it: the button's corner moves up.
+    expect(css).toMatch(/\npicture > source {\s*display: none;\s*}/);
     expect(rule(".embed-box img")).toMatch(/object-fit: cover; object-position: center;/);
     const open = render(createElement(Embed, { ...site, src: "https://www.figma.com/make/AbC123/x", card: "open" as const }));
     expect(open).not.toContain("<iframe");
