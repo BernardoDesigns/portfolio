@@ -7,24 +7,28 @@ const { getGitHubActivity, FALLBACK } = await import("../activity");
 const fetchMock = vi.fn<typeof fetch>();
 const TOKEN = "test-token-not-real";
 
-/** A calendar in GitHub's GraphQL shape: `count` weeks of 7 days ending 2026-12-12, each day counting its index. */
+const LEVELS = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"];
+
+/** A calendar in GitHub's GraphQL shape: `count` weeks of 7 days ending 2026-12-12, each day counting its index, its level GitHub's name for that index's remainder by 5. */
 function calendar(count: number) {
   const end = Date.UTC(2026, 11, 12);
   const weeks = Array.from({ length: count }, (_, w) => ({
     contributionDays: Array.from({ length: 7 }, (_, d) => ({
       date: new Date(end - ((count - 1 - w) * 7 + (6 - d)) * 86_400_000).toISOString().slice(0, 10),
       contributionCount: w * 7 + d,
+      contributionLevel: LEVELS[(w * 7 + d) % 5],
     })),
   }));
   return { data: { user: { contributionsCollection: { contributionCalendar: { weeks } } } } };
 }
 
 /** The shape site draws from: weeks oldest first, 1 to 7 days each, ISO dates ascending, whole counts. */
-function expectShape(activity: { weeks: { days: { date: string; count: number }[] }[] }) {
+function expectShape(activity: { weeks: { days: { date: string; count: number; level: number }[] }[] }) {
   const days = activity.weeks.flatMap((week) => week.days);
   for (const week of activity.weeks) expect(week.days.length).toBeGreaterThanOrEqual(1);
   for (const week of activity.weeks) expect(week.days.length).toBeLessThanOrEqual(7);
-  for (const day of days) expect(Object.keys(day)).toEqual(["date", "count"]);
+  for (const day of days) expect(Object.keys(day)).toEqual(["date", "count", "level"]);
+  for (const day of days) expect([0, 1, 2, 3, 4]).toContain(day.level);
   for (const day of days) expect(day.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   for (const day of days) expect(Number.isInteger(day.count) && day.count >= 0).toBe(true);
   expect(days.map((d) => d.date)).toEqual(days.map((d) => d.date).toSorted());
@@ -42,8 +46,9 @@ describe("getGitHubActivity", () => {
     fetchMock.mockResolvedValue(Response.json(calendar(54)));
     const activity = await getGitHubActivity();
     expect(activity.weeks).toHaveLength(53);
-    expect(activity.weeks[0].days[0]).toEqual({ date: "2025-12-07", count: 7 });
-    expect(activity.weeks.at(-1)!.days.at(-1)).toEqual({ date: "2026-12-12", count: 377 });
+    expect(activity.weeks[0].days[0]).toEqual({ date: "2025-12-07", count: 7, level: 2 });
+    expect(activity.weeks.at(-1)!.days.at(-1)).toEqual({ date: "2026-12-12", count: 377, level: 2 });
+    
     expectShape(activity);
     expect(life.calls).toEqual(["days"]);
 
@@ -54,6 +59,8 @@ describe("getGitHubActivity", () => {
     const body = JSON.parse(String(init?.body));
     expect(body.variables).toEqual({ login: "BernardoDesigns" });
     expect(body.query).toMatch(/contributionsCollection\s*\{\s*contributionCalendar/);
+    // GitHub's own shade for each day rides along, so the site's graph can match github.com.
+    expect(body.query).toMatch(/contributionDays\s*\{[^}]*contributionLevel/);
     expect(init?.signal).toBeInstanceOf(AbortSignal);
   });
 
