@@ -284,6 +284,24 @@ describe("embed", () => {
     expect(empty).toContain("<p>Paste a Figma link in Settings</p>");
     expect(empty).not.toMatch(/iframe|figcaption/);
   });
+
+  it("keeps a Make project behind a card: nothing is asked of Figma until a press", () => {
+    const site = { ...embed, src: "https://three-random-words.figma.site/", poster: img };
+    const run = render(createElement(Embed, { ...site, card: "run" as const }));
+    expect(run).not.toMatch(/<iframe|figma\.site/);
+    expect(run).toMatch(/<img [^>]*loading="lazy"/);
+    expect(run).toMatch(/<button type="button" class="btn"><svg[^]*<\/svg>Run it here<\/button>/);
+    expect(rule(".embed-box img")).toMatch(/object-fit: cover; object-position: center;/);
+    const open = render(createElement(Embed, { ...site, src: "https://www.figma.com/make/AbC123/x", card: "open" as const }));
+    expect(open).not.toContain("<iframe");
+    expect(open).toMatch(/<a class="btn" href="https:\/\/www\.figma\.com\/make\/AbC123\/x" target="_blank" rel="noreferrer"><svg[^]*<\/svg>Open in Figma Make<\/a>/);
+    // No poster yet: still a way in, and not the empty slot.
+    for (const card of ["run", "open"] as const) expect(render(createElement(Embed, { ...site, card, poster: undefined }))).not.toMatch(/<img|Paste a Figma link/);
+    // No card: the frame as it was, and no button. No link: the slot, card or not.
+    expect(render(createElement(Embed, site))).not.toMatch(/class="btn"|<img/);
+    expect(render(createElement(Embed, { ...site, src: "", card: "run" as const }))).toContain("Paste a Figma link in Settings");
+    expect(read("components/blocks/EmbedFrame.tsx")).not.toContain("top-navigation");
+  });
 });
 
 describe("video, before and after and the /work separator", () => {
@@ -316,7 +334,7 @@ describe("video, before and after and the /work separator", () => {
     expect(facade).toMatch(/class="video-box video-facade" data-resize-height=""><img [^>]*\/><button type="button" class="btn">/);
     const loop = render(createElement(LoopFigure, { videoId: "1", mode: "loop", poster, reduced: false, started: true, state: { playing: true, pausedByPerson: false } }));
     expect(loop).toMatch(/class="video-box" data-resize-height=""><img [^>]*\/><iframe [^>]*><\/iframe><button/);
-    expect(rule(".video-facade .btn::after")).toMatch(/inset: 0;/);
+    expect(rule(":is(.video-facade, .embed-box) .btn::after")).toMatch(/inset: 0;/);
     expect(section.match(/\.btn::after/g)).toHaveLength(1);
   });
 

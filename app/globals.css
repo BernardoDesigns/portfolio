@@ -1936,8 +1936,23 @@ body:has(.case-study) {
   border: 0;
 }
 
+/* A Make project's card: the poster fills the box, cropped from the middle. Its control is the video's button (below), and
+   the hit area is the whole box. With no poster the box is drawn as an outline. */
+.embed-box img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.embed-box:has(.btn):not(:has(img)) {
+  outline: var(--rule-divider) solid var(--fg);
+  outline-offset: calc(-1 * var(--rule-divider));
+}
+
 /* No link yet: the slot. */
-.embed-box:not(:has(iframe)) {
+.embed-box:not(:has(iframe, .btn)) {
   display: grid;
   place-items: center;
   padding: 16px;
@@ -2009,13 +2024,13 @@ body:has(.case-study) {
 }
 
 .video-box .btn:hover,
-.video-facade:hover .btn {
+:is(.video-facade, .embed-box):hover .btn {
   background: var(--fg);
   color: var(--ground);
 }
 
 /* On the facade the button's hit area is the whole poster. The button is not positioned, so this reaches the box. */
-.video-facade .btn::after {
+:is(.video-facade, .embed-box) .btn::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -3591,8 +3606,9 @@ body:has(.case-study) {
   height: min(var(--block-gap), 48px);
 }
 
-/* On the canvas a prototype is a block to pick, move and size: it takes no press of its own. It plays in Preview and on the page. */
-.editor-block > .embed iframe {
+/* On the canvas a Figma block is a block to pick, move and size: neither its frame nor a Make card's control takes a press of its
+   own. They work in Preview and on the page. */
+.editor-block > .embed :is(iframe, .btn) {
   pointer-events: none;
 }
 

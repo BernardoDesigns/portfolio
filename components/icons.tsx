@@ -55,6 +55,9 @@ export const XGlyph = glyph(
 
 export const PlayGlyph = glyph(<path d="M8 5.5v13l10.5-6.5Z" />);
 
+/** Leaves this page: an arrow up and to the right. */
+export const OpenGlyph = glyph(<path d="M8 16 16.5 7.5M9.5 7.5h7v7" />);
+
 export const PauseGlyph = glyph(<path d="M9 5.5v13M15 5.5v13" />);
 
 // Two chevrons, one pointing left and one right, for the before and after grip.

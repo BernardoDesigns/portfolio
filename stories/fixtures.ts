@@ -88,6 +88,16 @@ export const sampleEmbed: ComponentProps<typeof Embed> = {
   caption: "Tap through the order, from the shop to checkout.",
 };
 
+/** A published Figma Make site behind a poster. The address is made up, so no story ever loads someone else's site. */
+export const sampleMake: ComponentProps<typeof Embed> = {
+  src: "https://three-random-words.figma.site/",
+  title: "Scheduling concept",
+  aspect: 16 / 9,
+  caption: "A working concept, made in Figma Make.",
+  card: "run",
+  poster: { ...sampleVideo.poster, alt: "" },
+};
+
 // Stand-in stress values, on the owner's say-so, until the C10 import brings real ones.
 // Lengths: title 71, caption 140, quote 282 with 3 typed line breaks, role 43, label 60.
 export const stress = {
