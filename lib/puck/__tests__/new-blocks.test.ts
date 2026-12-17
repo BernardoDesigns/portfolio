@@ -12,7 +12,7 @@ describe("a block added from the picker", () => {
   const saved = fromEditorData(study.slug, { ...editing, content: [...editing.content, ...fresh] });
 
   it("covers every block type", () => {
-    expect(fresh).toHaveLength(7);
+    expect(fresh).toHaveLength(8);
   });
 
   it("saves as a draft, every type of it", () => {

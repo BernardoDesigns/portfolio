@@ -127,7 +127,7 @@ export const puckConfig: Config<{
     Embed: {
       fields: { url: { type: "text" }, title: { type: "text" }, aspect: { type: "number" }, caption: { type: "text" } },
       // The frame's address is made here from the stored link, so the page only ever frames Figma's own embed host.
-      render: ({ url, title, aspect, caption, placement }) => <Embed src={figmaEmbedSrc(url)} title={title} aspect={aspect} caption={caption} placement={placement} />,
+      render: ({ url, title, aspect, caption, placement }) => <Embed src={figmaEmbedSrc(url) ?? ""} title={title ?? ""} aspect={aspect} caption={caption} placement={placement} />,
     },
     // Sized by their corner points, so neither has a field in Settings.
     Divider: { fields: { space: { type: "number" } }, render: ({ space, placement }) => <Divider space={space} placement={placement} /> },

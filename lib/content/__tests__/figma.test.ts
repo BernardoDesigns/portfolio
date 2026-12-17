@@ -61,7 +61,7 @@ describe("v4: a Divider and a Spacer keep their size in pixels", () => {
       ]),
     );
     const want = [
-      { type: "Divider", props: { space: 24, id: "d1" } },
+      { type: "Divider", props: { space: 32, id: "d1" } },
       { type: "Divider", props: { space: 96, id: "d2" } },
       { type: "Spacer", props: { height: 48, id: "s1" } },
       { type: "Spacer", props: { height: 48, id: "s2" } },
@@ -100,6 +100,6 @@ describe("the Embed block", () => {
     expect(study({ url: "https://codepen.io/pen/1" }, "draft")).toMatch(/url must be a figma\.com link/);
     expect(study({ url: '<iframe src="https://www.figma.com/proto/AbC123/x">' }, "draft")).toMatch(/url must be a figma\.com link/);
     expect(study({ url: "", html: "<script>1</script>" }, "draft")).toMatch(/Unrecognized key.*html/);
-    expect(study({ url: "", aspect: 10 }, "draft")).toMatch(/aspect/);
+    expect(study({ url: "", aspect: 11 }, "draft")).toMatch(/aspect/);
   });
 });

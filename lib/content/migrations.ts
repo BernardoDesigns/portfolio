@@ -78,11 +78,13 @@ function v2ToV3(doc: RawDoc): RawDoc {
 
 /** What Small, Medium and Large were, in pixels (the stylesheet's .divider-* and .spacer-* until v4). */
 const ROOM: Record<string, number> = { sm: 24, md: 48, lg: 96 };
+/** A Divider's room starts at 32 (the page's own gap between blocks), so a Small one grows by 8 a side. */
+const DIVIDER_MIN = 32;
 
 /**
  * v4 sizes a Divider and a Spacer by their corner points (Dec 17 2026), not by Small, Medium or Large in a menu: a
  * Divider keeps the room above and below its rule as `space`, a Spacer its `height`, both in pixels. Each keeps the
- * size it had. Neither is given columns: with none it is the whole row, as before.
+ * size it had, but a Small Divider: its 24 becomes 32, the least a Divider's room can be. Neither is given columns: with none it is the whole row, as before.
  */
 function v3ToV4(doc: RawDoc): RawDoc {
   const sized = (blocks: unknown) =>
@@ -91,7 +93,7 @@ function v3ToV4(doc: RawDoc): RawDoc {
           if (block?.type !== "Divider" && block?.type !== "Spacer") return block;
           const { size, ...props } = (block.props ?? {}) as RawDoc;
           const px = ROOM[String(size)] ?? ROOM.md;
-          return { ...block, props: block.type === "Divider" ? { space: px, ...props } : { height: px, ...props } };
+          return { ...block, props: block.type === "Divider" ? { space: Math.max(DIVIDER_MIN, px), ...props } : { height: px, ...props } };
         })
       : blocks;
   const zones = isRecord(doc.zones) ? Object.fromEntries(Object.entries(doc.zones).map(([zone, blocks]) => [zone, sized(blocks)])) : doc.zones;

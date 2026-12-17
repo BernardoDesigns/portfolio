@@ -5,12 +5,6 @@ export type ImageSize = "inline" | "wide" | "full";
 
 /** The block types that take a placement: every block, since v4 a Divider and a Spacer too. */
 export const RESIZABLE = ["SectionHeading", "RichText", "Image", "Video", "BeforeAfter", "Embed", "Divider", "Spacer"] as const;
-/** The blocks whose corner points also set a height: a Divider's room, a Spacer's height, an Embed's shape. */
-export const TALL = ["Embed", "Divider", "Spacer"] as const;
-/** The corner points' steps and bounds for room and height, in pixels (the schema's `room`). */
-export const ROOM = { step: 8, min: 8, max: 240 } as const;
-/** Pixels snapped to the room's steps and kept inside its bounds. */
-export const snapRoom = (px: number) => Math.min(ROOM.max, Math.max(ROOM.min, Math.round(px / ROOM.step) * ROOM.step));
 
 /**
  * The columns an Image's stored size gives it on a wide screen while it has no placement of its own (sizes are no

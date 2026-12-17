@@ -40,18 +40,21 @@ test("block settings: Video link fills from Vimeo, Image alt and caption from im
   await expect(page).toHaveURL(`/edit/work/${SLUG}`, { timeout: 10_000 });
   await expect(blocks(page)).toHaveCount(1, { timeout: 20_000 });
 
-  // A block with nothing to set says so.
+  // A block with nothing to set has no Settings on its bar.
   await canvas(page).getByRole("button", { name: "Text", exact: true }).focus();
   await page.keyboard.press("Enter");
-  await bar(page).getByRole("button", { name: "Settings" }).click();
-  await expect(popover(page, "Text")).toContainText("Nothing to set for this block yet.");
-  await page.keyboard.press("Escape");
-  await expect(popover(page, "Text")).toHaveCount(0);
-  await expect(bar(page).getByRole("button", { name: "Settings" })).toBeFocused();
+  await expect(bar(page).getByRole("button", { name: "Duplicate" })).toBeVisible();
+  await expect(bar(page).getByRole("button", { name: "Settings" })).toHaveCount(0);
   await toPage(page);
 
   // Video: a found link is stored in full and fills the poster; a refused one leaves the block as it was.
   await add(page, "Video");
+  // Esc closes the popover and hands focus back to the button that opened it.
+  await bar(page).getByRole("button", { name: "Settings" }).click();
+  await expect(popover(page, "Video")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(popover(page, "Video")).toHaveCount(0);
+  await expect(bar(page).getByRole("button", { name: "Settings" })).toBeFocused();
   await bar(page).getByRole("button", { name: "Settings" }).click();
   const link = popover(page, "Video").getByLabel("Vimeo link");
   await link.click();

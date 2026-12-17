@@ -8,6 +8,7 @@ import { BlockFrame, blockLabel } from "../../components/editor/BlockFrame";
 import { BlockPicker } from "../../components/editor/BlockPicker";
 import { DropStrip } from "../../components/editor/DropStrip";
 import { RESIZABLE, type Placement } from "../content/layout";
+import { aspectOf, DIVIDER_HEIGHT, EMBED_HEIGHT, SPACER_HEIGHT, spaceOf, type Height } from "../../components/editor/heights";
 import type { BlockType, CaseStudy } from "../content/schema";
 import { archivoItalic } from "../../app/fonts/italic";
 import { FitHeadline } from "../../components/FitHeadline";
@@ -29,6 +30,16 @@ export const BLOCK_NAMES: Record<BlockType, string> = {
   Embed: "Figma embed",
   Divider: "Divider",
   Spacer: "Spacer",
+};
+
+/**
+ * The blocks whose corner points also set a height, and what each keeps of it: a Divider the room either side of its
+ * rule, a Spacer its height, an Embed its shape (width over height, so it holds at every screen width).
+ */
+const TALL: Partial<Record<BlockType, { range: Height; keep: (height: number, width: number) => Record<string, number> }>> = {
+  Divider: { range: DIVIDER_HEIGHT, keep: (height) => ({ space: spaceOf(height) }) },
+  Spacer: { range: SPACER_HEIGHT, keep: (height) => ({ height }) },
+  Embed: { range: EMBED_HEIGHT, keep: (height, width) => ({ aspect: Math.min(10, Math.max(0.1, aspectOf(height, width))) }) },
 };
 
 /** The picker lists the names in this order; a pick is read back to its type. */
@@ -63,7 +74,6 @@ function AddLine({ owner, at, after }: { owner: string; at: () => Place | null |
   const dispatch = usePuck((s) => s.dispatch);
   const layer = use(OpenLayer);
   const open = layer.picker === owner;
-  const line = useRef<HTMLDivElement>(null);
   const pick = (picked: string) => {
     const type = typeOf(picked);
     const from = at();
@@ -78,22 +88,24 @@ function AddLine({ owner, at, after }: { owner: string; at: () => Place | null |
     // After the picker's own focus return to "+", which runs as it closes.
     requestAnimationFrame(() => blocks?.children[to.index]?.querySelector<HTMLElement>(".editor-pick")?.focus());
   };
+  // Puck's delete hotkey looks for an open dialog on the host page only, so it misses the picker in the canvas: with
+  // focus on the picker but outside its field, Backspace would delete the selected block. The field keeps its keys.
+  // Heard on the block, not on a wrapper: the line is the block's own child, which is how the stylesheet finds it.
+  useEffect(() => {
+    const block = after.current;
+    if (!open || !block) return;
+    const keys = (event: KeyboardEvent) => {
+      const target = event.target as Element;
+      if (!target.closest(".editor-add") || target.tagName === "INPUT") return;
+      if (event.key === "Backspace" || event.key === "Delete") event.preventDefault();
+    };
+    block.addEventListener("keydown", keys);
+    return () => block.removeEventListener("keydown", keys);
+  }, [open, after]);
   return (
-    // No box of its own: the line still lays itself over the block's lower edge.
-    <div
-      ref={line}
-      style={{ display: "contents" }}
-      // Puck's delete hotkey looks for an open dialog on the host page only, so it misses the picker in the canvas: with
-      // focus on the picker but outside its field, Backspace would delete the selected block. The field keeps its keys.
-      onKeyDown={(event) => {
-        const field = (event.target as Element).tagName === "INPUT";
-        if (open && !field && (event.key === "Backspace" || event.key === "Delete")) event.preventDefault();
-      }}
-    >
-      <AddBlockLine onAdd={() => layer.onPicker(open ? null : owner)} open={open}>
-        {open && <BlockPicker types={NAMES} onPick={pick} onClose={() => layer.onPicker(null)} />}
-      </AddBlockLine>
-    </div>
+    <AddBlockLine onAdd={() => layer.onPicker(open ? null : owner)} open={open}>
+      {open && <BlockPicker types={NAMES} onPick={pick} onClose={() => layer.onPicker(null)} />}
+    </AddBlockLine>
   );
 }
 
@@ -318,6 +330,22 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
       recordHistory: !resizing.current,
     });
   };
+  // A height from a point, dragged or stepped by a key, recorded like the columns. The frame can ask for columns and a
+  // height in one pointer move, so the block is read fresh here and neither write undoes the other.
+  const tall = TALL[type];
+  const resizeHeight = (height: number, width: number) => {
+    const at = selectorOf(id);
+    const block = at && getPuck().getItemBySelector(at);
+    if (!tall || !at || !block) return;
+    if (resizing.current) resizing.current = "moved";
+    dispatch({
+      type: "replace",
+      destinationIndex: at.index,
+      destinationZone: at.zone,
+      data: { ...block, props: { ...block.props, ...tall.keep(height, width) } },
+      recordHistory: !resizing.current,
+    });
+  };
   const letGo = () => {
     if (resizing.current === "moved") dispatch({ type: "setUi", ui: { itemSelector: selectorOf(id) }, recordHistory: true });
     resizing.current = null;
@@ -446,6 +474,8 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
           return false;
         }}
         onResize={resize}
+        height={tall?.range}
+        onResizeHeight={resizeHeight}
         onMove={(direction) => {
           moveTo((selectorOf(id)?.index ?? 0) + (direction === "up" ? -1 : 1));
           // A focused element the move carries through the DOM loses focus: the handle takes it back, so Up and Down

@@ -50,12 +50,12 @@ describe("placement (start and span on the 12 columns)", () => {
     expect(problems(withLayout(layout))).toMatch(new RegExp(`placement.*${message}`, "i"));
   });
 
-  it("is taken by a Divider and a Spacer too, with their room in steps of 8 from 8 to 240", () => {
+  it("is taken by a Divider and a Spacer too, with their room in steps of 8 up to 240", () => {
     const doc = clinic();
     const divider = doc.content.find((b: { type: string }) => b.type === "Divider").props;
     divider.placement = { start: 3, span: 6 };
     expect(problems(doc)).toBe("");
-    for (const space of [0, 4, 44, 248, 24.5]) {
+    for (const space of [0, 24, 44, 248, 40.5]) {
       divider.space = space;
       expect(problems(doc), String(space)).toMatch(/Divider .*space/);
     }
