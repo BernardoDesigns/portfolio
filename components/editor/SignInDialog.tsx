@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, type FormEvent } from "react";
 import { CommandGlyph, ErrorGlyph, ShiftGlyph } from "../icons";
-import { useReturnFocus } from "./keys";
+import { useKeyboardLook, useReturnFocus } from "./keys";
 
 type Props = {
   onSubmit: (password: string) => void;
@@ -21,6 +21,7 @@ export function SignInDialog({ onSubmit, onClose, waiting = false, error, place 
   const pressOnBackdrop = useRef(false);
   const heading = useId();
   const problem = useId();
+  useKeyboardLook();
   useReturnFocus();
 
   useEffect(() => {

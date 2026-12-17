@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { act, createElement, useState } from "react";
+import { act, createElement, useState, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -13,7 +13,7 @@ import { PointerMenu, StatusChip } from "../../components/editor/PointerMenu";
 import { SettingsPopover } from "../../components/editor/SettingsPopover";
 import { PageMenu } from "../../components/editor/PageMenu";
 import { SignInDialog } from "../../components/editor/SignInDialog";
-import { onEscape } from "../../components/editor/keys";
+import { onEscape, useKeyboardLook } from "../../components/editor/keys";
 // Tells React that act() wraps the renders in the DOM tests below.
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -22,7 +22,11 @@ const read = (file: string) => readFileSync(path.join(root, file), "utf8");
 const kitFiles = readdirSync(path.join(root, "components/editor")).map((f) => `components/editor/${f}`);
 // Everything the editor kit adds to the stylesheet sits after its first marker.
 const css = read("app/globals.css");
-const kitCss = css.slice(css.indexOf("/* ==== Editor kit"));
+// Every focus look waits for keyboard use behind this gate. It weighs nothing, so the rules below are read without it, and
+// "focus looks" at the end of this file checks that it is there.
+const GATE = ":where(:root:not([data-keys-idle])) ";
+const gated = css.slice(css.indexOf("/* ==== Editor kit"));
+const kitCss = gated.replaceAll(GATE, "");
 const noop = () => {};
 const html = (props: Partial<Parameters<typeof SignInDialog>[0]> = {}) =>
   renderToStaticMarkup(createElement(SignInDialog, { onSubmit: noop, onClose: noop, ...props }));
@@ -676,6 +680,73 @@ describe("page menu in a DOM", () => {
     expect(onDiscard).not.toHaveBeenCalled();
     act(() => find("Duplicate case study").click());
     expect(onAction).toHaveBeenCalledWith("duplicate");
+  });
+});
+
+// Script may put focus anywhere, on load or on a press. Only keyboard use draws where it is.
+describe("focus looks", () => {
+  const unmounts: (() => void)[] = [];
+  afterEach(() => unmounts.splice(0).forEach((unmount) => unmount()));
+  const idle = (doc: Document = document) => doc.documentElement.hasAttribute("data-keys-idle");
+  const mount = (element: ReactElement) => {
+    const box = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(box);
+    act(() => root.render(element));
+    const unmount = () => (act(() => root.unmount()), box.remove());
+    unmounts.push(unmount);
+    return unmount;
+  };
+  const Listens = ({ canvas }: { canvas?: Document }) => (useKeyboardLook(canvas), null);
+  const press = (doc: Document = document) => doc.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+  const key = (name: string, more: KeyboardEventInit = {}, doc: Document = document) => doc.body.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, ...more }));
+
+  it("are off on a fresh page and after a press, through Shift, Cmd and shortcuts, and on from a key that navigates", () => {
+    mount(createElement(Listens));
+    expect(idle()).toBe(true);
+    for (const name of ["Tab", "ArrowRight", "Home", "Enter", " ", "Escape"]) {
+      for (const [other, more] of [["Shift"], ["Meta"], ["5", { metaKey: true, shiftKey: true }], ["s", { metaKey: true }], ["a"]] as [string, KeyboardEventInit?][]) key(other, more);
+      expect(idle()).toBe(true);
+      key(name);
+      expect(idle()).toBe(false);
+      press();
+      expect(idle()).toBe(true);
+    }
+  });
+
+  it("follow the canvas too: a Tab in it shows focus on both sides, a press in it hides it on both", () => {
+    const canvas = document.implementation.createHTMLDocument();
+    const unmount = mount(createElement(Listens, { canvas }));
+    expect([idle(), idle(canvas)]).toEqual([true, true]);
+    key("Tab", {}, canvas);
+    expect([idle(), idle(canvas)]).toEqual([false, false]);
+    press(canvas);
+    expect([idle(), idle(canvas)]).toEqual([true, true]);
+    unmount();
+    expect([idle(), idle(canvas)]).toEqual([false, false]);
+  });
+
+  it("keep the mark while any part of the page still listens, and a later part doesn't hide a look in use", () => {
+    const first = mount(createElement(Listens));
+    key("Tab");
+    const second = mount(createElement(Listens));
+    expect(idle()).toBe(false);
+    press();
+    second();
+    expect(idle()).toBe(true);
+    first();
+    expect(idle()).toBe(false);
+  });
+
+  it("wait on every page that edits: the bar, the index list and the sign-in page all listen", () => {
+    for (const file of ["PointerMenu", "IndexEditList", "SignInDialog"]) expect(read(`components/editor/${file}.tsx`)).toMatch(/^ {2}useKeyboardLook\((canvas)?\);$/m);
+  });
+
+  it("all sit behind the gate in the stylesheet, and the page's one ring is off while the keyboard is idle", () => {
+    const rules = [...gated.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]*){([^{}]*)}/g)].map((m) => ({ selectors: m[1].split(/,\n/).map((s) => s.trim()), body: m[2].trim() }));
+    const looks = rules.filter(({ body }) => body !== "outline: none;").flatMap(({ selectors }) => selectors).filter((s) => s.includes(":focus-visible") && !s.startsWith(".ba-"));
+    expect(looks.length).toBeGreaterThanOrEqual(18);
+    for (const selector of looks) expect(selector).toContain(GATE.trim());
+    expect(css).toMatch(/:where\(:root\[data-keys-idle\] :is\(a, button, input, select, textarea, summary, \[tabindex\]\):focus-visible\)\s*{\s*outline: none;/);
   });
 });
 
