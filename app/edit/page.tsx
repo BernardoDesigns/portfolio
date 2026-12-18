@@ -1,7 +1,6 @@
 import { Suspense } from "react";
-import { Grain } from "@/components/Grain";
 import { HomePage, LINES } from "@/components/home/HomePage";
-import { Seams } from "@/components/Seams";
+import { SiteFrame } from "@/components/SiteFrame";
 import { signOut } from "@/lib/auth/actions";
 import { getGitHubActivity } from "@/lib/github/activity";
 import { IndexEditor } from "@/lib/edit/index-editor";
@@ -19,19 +18,15 @@ import { SentenceField } from "@/lib/edit/sentence-field";
  */
 export default function EditHome() {
   return (
-    <>
-      {/* The public pages' frame (app/(site)/layout.tsx): the paper, the seams and the margins stay when editing starts. */}
-      <Grain />
-      <Seams />
-      <div className="site">
-        <main>
-          <h1 className="sr-only">Edit</h1>
-          <Suspense>
-            <Home />
-          </Suspense>
-        </main>
-      </div>
-    </>
+    // The public pages' frame: the paper, the seams and the margins stay when editing starts.
+    <SiteFrame>
+      <main>
+        <h1 className="sr-only">Edit</h1>
+        <Suspense>
+          <Home />
+        </Suspense>
+      </main>
+    </SiteFrame>
   );
 }
 
