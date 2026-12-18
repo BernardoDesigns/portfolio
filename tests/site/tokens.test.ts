@@ -117,7 +117,8 @@ describe("tokens and theme", () => {
     expect(css.match(/var\(--content-max\)/g)).toHaveLength(3);
     expect(css).toContain("--frame-edge: max(var(--gutter), (100vw - var(--content-max)) / 2);");
     expect(css.match(/padding-inline: var\(--gutter\)/g)).toHaveLength(1);
-    expect(read("app/(site)/layout.tsx")).toContain('<div className="site">{children}</div>');
+    expect(read("components/SiteFrame.tsx")).toContain('<div className="site">{children}</div>');
+    expect(read("app/(site)/layout.tsx")).toContain("<SiteFrame>{children}</SiteFrame>");
     expect(read("app/(site)/page.tsx")).toMatch(/<main>/);
   });
 
@@ -134,16 +135,14 @@ describe("tokens and theme", () => {
     expect(css).not.toMatch(/background-(?:clip|origin)/);
   });
 
-  // /edit/photography is the public page in edit mode. It is drawn outside the (site) layout, so it mounts the same three
-  // layers itself. Any other mount is a second seam layer, and fails here.
-  it("mounts the seam layer between the grain and the page, in the (site) layout and /edit/photography and nowhere else", () => {
+  // SiteFrame is the one place that mounts the grain, the seams and the page's div, for the (site) layout and for edit mode.
+  // The edit pages wear it too (app/edit/page.tsx, app/edit/photography/page.tsx). Any other mount is a second seam layer.
+  it("mounts the seam layer in SiteFrame, between the grain and the page, and in no other file", () => {
     expect(read("components/Seams.tsx")).toContain('<div className="seams" aria-hidden="true" />');
     const mounts = ["app", "components", "lib"].flatMap(filesUnder).filter((f) => /\.tsx$/.test(f) && /<Seams\b/.test(read(f)));
-    expect(mounts.sort()).toEqual(["app/(site)/layout.tsx", "app/edit/photography/page.tsx"]);
-    for (const mount of mounts) {
-      expect(read(mount).match(/<Seams\b/g), mount).toHaveLength(1);
-      expect(read(mount), mount).toMatch(/<Grain \/>\s*<Seams \/>\s*<div className="site">/);
-    }
+    expect(mounts).toEqual(["components/SiteFrame.tsx"]);
+    expect(read("components/SiteFrame.tsx")).toMatch(/<Grain \/>\s*<Seams \/>\s*<div className="site">/);
+    for (const page of ["app/(site)/layout.tsx", "app/edit/page.tsx", "app/edit/photography/page.tsx"]) expect(read(page), page).toContain("<SiteFrame>");
   });
 
   it("sets slab headings on the Tokens page at 0.9, and the mast at 0.82", () => {
@@ -268,7 +267,7 @@ describe("grain", () => {
   });
 
   it("is mounted by the (site) layout and by nothing outside it", () => {
-    expect(read("app/(site)/layout.tsx")).toMatch(/<Grain \/>/);
+    expect(read("components/SiteFrame.tsx")).toMatch(/<Grain \/>/);
     expect(read("app/layout.tsx")).not.toMatch(/Grain/);
     expect(existsSync(path.join(root, "app/page.tsx"))).toBe(false);
     expect(existsSync(path.join(root, "app/(site)/page.tsx"))).toBe(true);

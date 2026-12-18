@@ -41,7 +41,7 @@ export function PhotographyPage({
   const line = typeof sentence === "string" ? sentence.trim() && <p>{sentence}</p> : sentence;
   return (
     <>
-      <SiteNav />
+      <SiteNav editing={editing} />
       <main className="photography" data-editing={editing ? "" : undefined}>
         <header>
           {words === null ? (

@@ -1,54 +1,50 @@
 # Assumptions
 
 ## A1
-- Choice: the eyebrow is a `div.case-eyebrow` with three `span`s and two aria-hidden middot spans, not a `p`.
-- Why: `.case-header p` rules (Archivo, reading max-width) would otherwise hit it. Spaces sit outside the hidden spans so a screen reader hears the values apart.
-- Where: components/blocks/CaseStudyHeader.tsx
+- Choice: The public case study layout does not adopt CaseShell in this build. It keeps drawing SiteNav and SiteFooter itself. OWED: once PR 205 merges, app/(site)/work/[slug]/layout.tsx wraps its ViewTransition main in CaseShell, and tests/site/work-link.test.ts then asserts CaseShell there instead of `<SiteNav />`.
+- Why: PR 205 owns that layout and tests/site/foundations.test.ts; the owner said not to touch them.
+- Kind: unspecified
+- Where: app/(site)/work/[slug]/layout.tsx
+- Verdict:
 
 ## A2
-- Choice: `client` and `role` props typed `ReactNode` (were string), so the cms's inline-field nodes render inside the spans.
-- Where: components/blocks/CaseStudyHeader.tsx
+- Choice: The seam-mount test allows app/edit/page.tsx and app/edit/photography/page.tsx to mount Seams directly. Remove the `allowed` list in tests/site/tokens.test.ts once the cms lane swaps both to SiteFrame.
+- Why: cms built those two pages with their own Grain + Seams + div.site before SiteFrame existed.
+- Kind: unspecified
+- Where: tests/site/tokens.test.ts
+- Verdict:
 
 ## A3
-- Choice: full bleed is `width: 100vw` with `margin-inline: calc(50% - 50vw)` on the cover, plus `body:has(.case-study) { overflow-x: clip }` so a scrollbar's width never makes a horizontal scroll.
-- Why: the header is centered in the window (symmetric gutters). `clip` makes no scroll container, so nothing else changes.
-- Where: app/globals.css
+- Choice: SiteFrame lives in components/SiteFrame.tsx and CaseShell in components/case/CaseShell.tsx, as the brief named them. New components, none in the manifest to take.
+- Why: the SPEC names both.
+- Kind: invented-component
+- Where: components/SiteFrame.tsx, components/case/CaseShell.tsx
+- Verdict:
 
 ## A4
-- Choice: eyebrow and metric label sizes use the existing `--mono-size`; the summary keeps `--type-reading` (not the artboard's 24px); metric values use `--type-index` as criterion 7 says, not the artboard's 72px.
-- Where: app/globals.css
+- Choice: The state stories sit in stories/EditFrameStates.stories.tsx under "Editor/Edit mode keeps the frame", beside the sketch sheet. The article is the EditPage story's component with kit={false}; the publish bar is the real StatusChip with status "error" or "saving". Hover and focus act on the Work link; least room is a 320 wide viewport.
+- Why: the sketch file holds the killed option too; the editor's own StatusChip is never redrawn.
+- Kind: unspecified
+- Where: stories/EditFrameStates.stories.tsx
+- Verdict:
 
 ## A5
-- Choice (revise pass): header spacing follows the artboard, as a top margin on each part and no flex gap, so an absent summary or metrics leaves no gap. Eyebrow to headline clamp(14px, 1.4vw, 18px), headline to summary clamp(18px, 2.2vw, 28px), summary to cover clamp(32px, 4.4vw, 56px), cover to metrics clamp(28px, 3.1vw, 40px). With no summary the cover keeps its own 56px under the headline. Also: phone metric stack gap 1.375rem (22px from the artboard), 3-up column gap 1.5rem (24px), rule padding-top 1rem (16px).
-- Where: app/globals.css
-
-Revise pass 3: the summary is whatever follows the headline except the cover and metrics (`h1 + :not(img, dl)`), which takes the headline-to-summary margin, and its later nodes sit 1.25rem apart (the reading text's rhythm), so a multi-node summary and the editor canvas's Tiptap root both space correctly. Added the `multiSummary` fixture and the MultiParagraphSummary story (state `multi-paragraph-summary`).
-
-## A6
-- Choice: the metrics `dl` is the child of the header, and the 700px margin rule excludes it with `:not(img, dl)`, so it takes columns 1 to 12.
-- Where: app/globals.css
+- Choice: Renders came from a static Storybook build shot with Playwright (no base URL was running, and the brief said not to start one), so there is no .atelier/render-plan.json manifest. Shots and manifest.json are in the scratchpad, frame/states.
+- Why: the render harness needs a running base URL.
+- Kind: unspecified
+- Where: /private/tmp/claude-501/s/668150188968/scratchpad/frame/states/manifest.json
+- Verdict:
 
 ## A7
-- Choice: added `headerMetrics` fixture (Casetext's real three, the numbers the hand-off gave) to stories/fixtures.ts. The 60-character label case is `stress.label` on the first metric in LongestString.
-- Where: stories/fixtures.ts
+- Choice: Atelier's render harness ran on a static Storybook build through `--fixtures-dir .atelier/sb`, with no server (36 shots, slug edit-frame). Three warnings stand: least-room is pixel-identical to default at sm and md, because the harness has no 320 breakpoint and the story's own 320 viewport does not apply in it. The 320 shot is the static one from A5. Axe: 6 moderate `region` hits, all on the error story, where the story places the StatusChip outside a landmark; the real editor's bar is cms lane. In the lg shots the video and before/after fixtures paint blank, and in dark lg the three figures too; they paint at sm. Not looked into: block fixtures in a tall capture, not the frame this build adds.
+- Why: the owner allowed a Storybook on 6008, and the harness turned out not to need one.
+- Kind: unspecified
+- Where: .atelier/renders/edit-frame/manifest.json
+- Verdict:
 
-## A8
-- Choice: stories keep their old export names where a story elsewhere points at them; WallSelection and Empty are replaced by OneMetric, NoMetrics, MissingOptionalFields, FourthDropped and EyebrowReading. Revise pass: PointerDot's `HoverOnTheHeaderWall` is now `HoverOnTheHeadline` (plain 4px Ink outline), BlockFrame's `OnHeaderWall` is `OnHeadline` with a `headline` prop, and the wall comments in EditPage are reworded.
-- Where: stories/CaseStudyHeader.stories.tsx, stories/PointerDot.stories.tsx
-
-## A9
-- Choice: `expectImagesOnSeams` no longer includes `.case-header > img` (the cover skips the seams check, nothing else). CaseStudyHeader stories do not call it, since the cover is their only image; they check the cover spans the window instead.
-- Where: stories/measure.ts
-
-## A10
-- Choice: removed the `.case-header h1[data-edit-hover]` override, so the title takes the default dashed outline, 4px outside, in Ink.
-- Where: app/globals.css, tests/site/pointer-dot.test.ts
-
-## A11
-- Choice: direction.md also lost "wall" wording in the palette, Anton, frame and motion lines, and the slab line's old "thickens into the header wall" clause. Revise pass: the seam motif (line 46) and the Never line on images off a seam now except the case study cover. PR 2's motion is described in the motion lines as approved but built later.
-- Where: docs/direction.md
-
-## Noticed, not done
-- tests/site/tokens.test.ts:250 comment mentions "the header wall's" ::selection; left as it is (comment only, outside the finding's files).
-- lib/puck/__tests__/adapter.test.ts:68-70 still asserts the old `<dd>` markup (cms lane, owed).
-- lib/puck/config.tsx does not pass `metrics` yet: the cms half.
+## A6
+- Choice: Noticed, not done: docs/atelier-findings.md does not exist, and docs/atelier-status.md has Owed lines with no owners.
+- Why: outside this SPEC.
+- Kind: unspecified
+- Where: docs/
+- Verdict:

@@ -8,6 +8,7 @@ import { buildStatus, discardDraft, publishDraft, saveDraft } from "../edit/acti
 import { deleteStudy, duplicateStudy } from "../edit/studies";
 import { createAutosave, NO_ANSWER, type Status } from "../edit/autosave";
 import { pollBuild, type BuildLine } from "../edit/build-poll";
+import { useEditLinks } from "../edit/edit-links";
 import { isEditKey, isMac } from "../shortcut/edit-shortcut";
 import { Chrome } from "./chrome";
 import type { EditorData } from "./editor-data";
@@ -34,9 +35,21 @@ function Frame({ children, document: frame }: { children: ReactNode; document?: 
   useEffect(() => {
     if (!frame) return;
     frame.documentElement.classList.add(...document.documentElement.classList);
+    // The theme choice lives on this page's root: the canvas follows it, so the bar's switch turns the whole page.
+    const theme = () => {
+      const choice = document.documentElement.getAttribute("data-theme");
+      if (choice) frame.documentElement.setAttribute("data-theme", choice);
+      else frame.documentElement.removeAttribute("data-theme");
+    };
+    theme();
+    const themed = new MutationObserver(theme);
+    themed.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     frame.addEventListener("keydown", forwardKey);
     report(frame);
-    return () => frame.removeEventListener("keydown", forwardKey);
+    return () => {
+      themed.disconnect();
+      frame.removeEventListener("keydown", forwardKey);
+    };
   }, [frame, report]);
   return <>{children}</>;
 }
@@ -232,6 +245,11 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
     window.addEventListener("keydown", forwardKey);
     return () => window.removeEventListener("keydown", forwardKey);
   }, [autosave, exitTo]);
+
+  // The bar and the footer in the canvas are the site's own: their links open the editor's side of where they lead,
+  // once what's on screen is saved (docs/specs/edit-frame.md). Walks turn the iframe off: the canvas is then this page.
+  const go = useCallback((to: string) => leave.current(to), []);
+  useEditLinks(iframe ? canvas : globalThis.document, go);
 
   const phase: PublishPhase = publish === "publishing" ? "publishing" : publish?.ok ? "published" : "none";
   const choosing = status.kind === "conflict" || (status.kind === "error" && status.conflict);

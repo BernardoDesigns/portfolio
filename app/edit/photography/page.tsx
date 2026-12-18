@@ -1,7 +1,6 @@
 import { Suspense } from "react";
-import { Grain } from "@/components/Grain";
 import { PHOTOGRAPHY, PhotographyPage } from "@/components/PhotographyPage";
-import { Seams } from "@/components/Seams";
+import { SiteFrame } from "@/components/SiteFrame";
 import { HomeEditing } from "@/lib/edit/home-editing";
 import { HomePointer } from "@/lib/edit/home-pointer";
 import { photographyForEditing } from "@/lib/edit/load";
@@ -26,19 +25,17 @@ async function Photography() {
   const placement = page.placement ?? PHOTOGRAPHY.placement;
   return (
     <HomeEditing initial={change} drafted={drafted} page="photography" back="/photography" title="Photography">
-      <Grain />
-      <Seams />
-      <div className="site">
-        <PhotographyPage
-          editing
-          photos={photos}
-          more={PHOTOSTREAM}
-          placement={placement}
-          heading={<PhotographyHeading initial={page.heading || PHOTOGRAPHY.heading} />}
-          sentence={<PhotographySentence initial={page.sentence ?? PHOTOGRAPHY.sentence} />}
-          frame={(block) => <PhotosFrame initial={placement}>{block}</PhotosFrame>}
-        />
-      </div>
+      <SiteFrame>
+      <PhotographyPage
+        editing
+        photos={photos}
+        more={PHOTOSTREAM}
+        placement={placement}
+        heading={<PhotographyHeading initial={page.heading || PHOTOGRAPHY.heading} />}
+        sentence={<PhotographySentence initial={page.sentence ?? PHOTOGRAPHY.sentence} />}
+        frame={(block) => <PhotosFrame initial={placement}>{block}</PhotosFrame>}
+      />
+      </SiteFrame>
       <HomePointer />
     </HomeEditing>
   );

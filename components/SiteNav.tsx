@@ -9,16 +9,24 @@ import { STORY_TOLD } from "./home/story-told";
  * index on the home page (the element with id "work"), then the social links and the theme switch, far right as on
  * the home page. The home page has its own masthead and does not draw this.
  */
-export function SiteNav() {
+/**
+ * In edit mode the bar is the same bar (Bernardo, Dec 18, 2026: the page must not change when editing starts), and its
+ * two page links stay in edit mode: the name goes to home's edit page and Work to the index there. They are plain
+ * links aimed at the top window, since on a case study the bar is drawn inside the editor's canvas frame.
+ */
+export function SiteNav({ editing = false }: { editing?: boolean }) {
+  const [home, work] = editing ? ["/edit", "/edit#work"] : [`/#${STORY_TOLD}`, "/#work"];
+  const Go = editing ? "a" : Link;
+  const top = editing ? { target: "_top" } : {};
   return (
     <header className="site-nav">
-      <Link href={`/#${STORY_TOLD}`} className="site-nav-link">
+      <Go href={home} className="site-nav-link" {...top}>
         Bernardo Garcia
-      </Link>
+      </Go>
       <nav aria-label="Site">
-        <Link href="/#work" className="site-nav-link">
+        <Go href={work} className="site-nav-link" {...top}>
           Work
-        </Link>
+        </Go>
         <SocialRow />
         <ThemeSwitch />
       </nav>

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { CaseShell } from "../../components/case/CaseShell";
 import { SiteFooter } from "../../components/SiteFooter";
 import { SiteNav } from "../../components/SiteNav";
 import { GLIDE } from "../../components/home/ScrollDot";
@@ -19,7 +20,24 @@ describe("Work in every header", () => {
 
   it("is in the bar of the case study and photography pages", () => {
     expect(renderToStaticMarkup(createElement(SiteNav))).toMatch(/<a[^>]*href="\/#work"[^>]*>Work<\/a>/);
-    for (const page of ["app/(site)/work/[slug]/layout.tsx", "components/PhotographyPage.tsx"]) expect(read(page)).toContain("<SiteNav />");
+    // In edit mode the same bar keeps its reader in edit mode, and its links leave the canvas frame for the top window.
+    const editing = renderToStaticMarkup(createElement(SiteNav, { editing: true }));
+    expect(editing).toMatch(/<a href="\/edit" class="site-nav-link" target="_top">Bernardo Garcia<\/a>/);
+    expect(editing).toMatch(/<a href="\/edit#work" class="site-nav-link" target="_top">Work<\/a>/);
+    // Nothing else differs: the same header, links, social row and theme switch.
+    const shape = (html: string) => html.replace(/<a [^>]*class="site-nav-link"[^>]*>/g, "<a>");
+    expect(shape(editing)).toBe(shape(renderToStaticMarkup(createElement(SiteNav))));
+    expect(read("app/(site)/work/[slug]/layout.tsx")).toContain("<CaseShell>");
+    expect(read("components/PhotographyPage.tsx")).toContain("<SiteNav editing={editing} />");
+    expect(read("components/case/CaseShell.tsx")).toContain("<SiteNav editing={editing} />");
+  });
+
+  it("is drawn by CaseShell with the footer under the caller's main, and keeps edit mode when editing", () => {
+    const shell = (editing: boolean) =>
+      renderToStaticMarkup(createElement(CaseShell, { editing } as Parameters<typeof CaseShell>[0], createElement("main", null, "article")));
+    expect(shell(false)).toMatch(/^<header class="site-nav">.*<\/header><main>article<\/main><footer class="site-foot case-foot">/);
+    expect(shell(true)).toMatch(/href="\/edit" class="site-nav-link" target="_top"/);
+    expect(shell(true)).toContain("<main>article</main>");
   });
 
   it("rides with the scroll dot's own ride: one module, one pace", () => {
