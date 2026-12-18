@@ -6,7 +6,7 @@ export function SiteFooter({ className, ...rest }: ComponentProps<"footer">) {
   return (
     <footer className={className ? `site-foot ${className}` : "site-foot"} {...rest}>
       <SocialRow />
-      <p>© 2027 Bellwether Designs</p>
+      <p>© 2027 BernardoDesigns</p>
     </footer>
   );
 }
