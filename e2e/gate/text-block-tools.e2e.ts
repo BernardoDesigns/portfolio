@@ -1,0 +1,88 @@
+import { devices, expect, test, type Locator, type Page } from "@playwright/test";
+import { menu } from "./chrome";
+import { TEST_PASSWORD, THROWAWAY } from "./playwright.config";
+
+/**
+ * A text block can be copied and deleted by pointer. A click in a text block always lands in its text, so its bar is
+ * the text tools; Duplicate and Delete ride at the end of that bar. Before, they sat only in the block tools, which a
+ * text block showed from its grip tab or Esc and nowhere else. Edits a throwaway study's draft only.
+ */
+const EDIT = `/edit/work/${THROWAWAY.tools}`;
+const canvas = (page: Page) => page.frameLocator("iframe");
+const blocks = (page: Page) => canvas(page).locator("[data-puck-dropzone] .editor-block");
+const firstText = (page: Page) => canvas(page).locator("[data-puck-dropzone] .editor-block .ProseMirror").first();
+
+// Both tests count the same draft's blocks: one after the other.
+test.describe.configure({ mode: "serial" });
+
+async function signIn(page: Page) {
+  await page.goto("/edit/sign-in");
+  await page.getByLabel("Password").fill(TEST_PASSWORD);
+  await page.getByRole("button", { name: "Start editing" }).click();
+  await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+}
+
+test("with the caret in a text block, its bar ends with Duplicate and Delete, and both act on that block", async ({ page }) => {
+  await signIn(page);
+  await page.goto(EDIT);
+  await expect(blocks(page).first()).toBeVisible();
+  const before = await blocks(page).count();
+
+  await firstText(page).click();
+  await expect(menu(page)).toHaveAttribute("aria-label", "Text tools");
+  const names = await menu(page).getByRole("button").evaluateAll((all) => all.map((b) => b.getAttribute("aria-label") ?? b.textContent));
+  expect(names.slice(-2)).toEqual(["Duplicate", "Delete"]);
+  // His pick: the two block actions only. Moving stays with the grip.
+  expect(names).not.toContain("Move up");
+
+  await menu(page).getByRole("button", { name: "Duplicate" }).click();
+  await expect(blocks(page)).toHaveCount(before + 1);
+
+  await firstText(page).click();
+  await expect(menu(page)).toHaveAttribute("aria-label", "Text tools");
+  await menu(page).getByRole("button", { name: "Delete" }).click();
+  await expect(blocks(page)).toHaveCount(before);
+});
+
+test.describe("on a phone, by touch", () => {
+  const { defaultBrowserType: _engine, ...iphone } = devices["iPhone 13"];
+  test.use(iphone);
+
+  test("a tap in a text block, then Delete from its bar: reached with the bar's arrow, tapped where it is drawn", async ({ page }) => {
+    await signIn(page);
+    await page.goto(EDIT);
+    await expect(blocks(page).first()).toBeVisible();
+    const before = await blocks(page).count();
+    const text = firstText(page);
+    await text.scrollIntoViewIfNeeded();
+    const at = (await text.boundingBox())!;
+    await page.touchscreen.tap(at.x + 40, at.y + 12);
+    await expect(menu(page)).toHaveAttribute("aria-label", "Text tools");
+
+    const del = menu(page).getByRole("button", { name: "Delete" });
+    const inStrip = () =>
+      del.evaluate((el) => {
+        const strip = el.closest(".editor-scroll")!.getBoundingClientRect();
+        const box = el.getBoundingClientRect();
+        return box.left >= strip.left - 1 && box.right <= strip.right + 1;
+      });
+    const tapAt = async (target: Locator) => {
+      let [x, y] = [0, 0];
+      // Asked again while the strip is still sliding; at rest, what is drawn at the spot must be the control itself.
+      await expect(async () => {
+        const box = (await target.boundingBox())!;
+        [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+        expect(await target.evaluate((el, [px, py]) => el.contains(document.elementFromPoint(px, py)), [x, y]), "what a finger lands on").toBe(true);
+      }).toPass({ timeout: 3000 });
+      await page.touchscreen.tap(x, y);
+    };
+    // As many taps on the arrow as it takes, each where it is drawn, and never more than a few.
+    for (let taps = 0; taps < 4 && !(await inStrip()); taps++) {
+      await tapAt(menu(page).getByRole("button", { name: "More tools" }));
+      await page.waitForTimeout(600);
+    }
+    expect(await inStrip(), "Delete is in reach").toBe(true);
+    await tapAt(del);
+    await expect(blocks(page)).toHaveCount(before - 1);
+  });
+});

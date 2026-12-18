@@ -4395,7 +4395,7 @@ span.editor-more {
 @media (hover: hover) and (pointer: fine) {
   [data-edit-canvas],
   [data-edit-canvas] :not(
-    .editor-surface, .editor-surface *, .editor-frame, .editor-frame *, .editor-add, .editor-add *, .index-edit-btn, .index-edit-btn *, .index-new, .index-new *, .edit-control, .edit-control *,
+    .editor-surface, .editor-surface *, .editor-frame, .editor-frame *, .editor-add, .editor-add *, .index-edit-btn, .index-edit-btn *, .index-new, .index-new *,
     :is(a[href], button, [role="switch"]):not(.editor-block *, [contenteditable] *), :is(a[href], button, [role="switch"]):not(.editor-block *, [contenteditable] *) *,
     :is(input, textarea, [contenteditable]:not([contenteditable="false"])):focus,
     :is(input, textarea, [contenteditable]:not([contenteditable="false"])):focus *
