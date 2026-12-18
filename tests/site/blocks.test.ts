@@ -39,6 +39,8 @@ const poster = { src: "/samples/p.png", width: 1280, height: 720 };
 const beforeAfter = { id: "b", before: img, after: img, labels: { before: "Before it", after: "After it" }, startPosition: 37.6 };
 const embed = { src: "https://embed.figma.com/proto/abc?scaling=contain", title: "Flow", aspect: 1.5, caption: "C" };
 const render = (node: ReturnType<typeof createElement>) => renderToStaticMarkup(node);
+// The case study shell around a stand-in page, as Next renders it for one slug (the layout is async: it awaits params).
+const layout = async (slug = "humblebundle") => render(await CaseStudyLayout({ children: "x", params: Promise.resolve({ slug }) }));
 const doc = { type: "doc" as const, content: [{ type: "paragraph" as const, content: [{ type: "text" as const, text: "Hello" }] }] };
 
 // One of each block and the header, with every optional field filled.
@@ -56,9 +58,10 @@ const blocks: [string, ReturnType<typeof createElement>][] = [
 ];
 
 describe("page frame", () => {
-  it("renders one main around the children, between the site bar and the footer, and /work keeps its own single main", () => {
-    const html = render(createElement(CaseStudyLayout, null, "x"));
-    expect(html).toMatch(/^<header class="site-nav">.*<\/header><main class="case-study archivo-italic">x<\/main><footer class="site-foot case-foot">.*<\/footer>$/);
+  it("renders one main around the children, between the site bar and the footer, and /work keeps its own single main", async () => {
+    const html = await layout();
+    // The study, then Previous and Next project inside the main; the back-to-top band between the main and the footer.
+    expect(html).toMatch(/^<header class="site-nav">.*<\/header><main class="case-study archivo-italic">x<nav class="case-neighbours" aria-label="More work">.*<\/nav><\/main><div class="back-to-top"><button type="button" class="home-dot back-to-top-dot"[^>]*>.*<\/button><\/div><footer class="site-foot case-foot">.*<\/footer>$/);
     expect(html.match(/<main[ >]/g)).toHaveLength(1);
     expect(read("app/(site)/work/page.tsx").match(/<main[ >]/g)).toHaveLength(1);
   });
@@ -500,11 +503,11 @@ describe("both themes, markup and direction", () => {
     expect([...tokens].filter((t) => !["fg", "ground", "color-seam", "rule-slab", "rule-outline", "rule-divider"].includes(t))).toEqual([]);
   });
 
-  it("renders no style attribute in a block, the header or the layout, but one custom property where a value is free", () => {
+  it("renders no style attribute in a block, the header or the layout, but one custom property where a value is free", async () => {
     // The header's h1 carries its longest word's width (components/headline-fit.ts); any block the size it was dragged to.
     const fit = / style="--(?:headline-fit:[\d.]+|(?:divider-space|spacer-height):\d+px|embed-aspect:[\d.]+)"/g;
     for (const [name, node] of blocks) expect(render(node).replace(fit, ""), name).not.toMatch(/ style=/);
-    expect(render(createElement(CaseStudyLayout, null, "x"))).not.toMatch(/ style=/);
+    expect(await layout()).not.toMatch(/ style=/);
     // The slider's runtime custom property is set through the DOM (style.setProperty), never as a style attribute.
     const files = readdirSync(path.join(root, "components/blocks")).filter((f) => f.endsWith(".tsx") && !["CaseStudyHeader.tsx", "Divider.tsx", "Spacer.tsx", "Embed.tsx", "Picture.tsx", "Video.tsx", "RichText.tsx", "SectionHeading.tsx"].includes(f));
     for (const file of files) expect(read(`components/blocks/${file}`), file).not.toMatch(/\bstyle=/);
