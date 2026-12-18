@@ -1,14 +1,18 @@
 "use client";
 
+import type { MouseEvent } from "react";
+
 /**
  * Back to the top (Bernardo, Dec 18, 2026): the home page's scroll dot turned up, centered in a band of its own just
  * above the footer, so it never covers content. A press scrolls smoothly to the top; with reduced motion it jumps. Not the
  * home dot's glide: at its pace a long study takes most of a minute to climb.
+ * It is drawn in the editor's canvas too, a frame of its own, so it scrolls the window it is drawn in, not the global one.
  */
 export function BackToTop() {
-  const ride = () => {
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    scrollTo({ top: 0, behavior: reduced ? "instant" : "smooth" });
+  const ride = (event: MouseEvent<HTMLButtonElement>) => {
+    const view = event.currentTarget.ownerDocument.defaultView ?? window;
+    const reduced = view.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    view.scrollTo({ top: 0, behavior: reduced ? "instant" : "smooth" });
   };
   return (
     <div className="back-to-top">
