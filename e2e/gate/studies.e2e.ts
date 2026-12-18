@@ -121,8 +121,11 @@ test("a study's whole life: new → the page menu → duplicate → move between
   expect(from).toBeGreaterThanOrEqual(0);
   const to = from > 0 ? from - 1 : from + 1;
   await row(page, SLUG).getByRole("button", { name: `Move ${TITLE}` }).focus();
+  // The dot already says "draft" from the steps above, so it can't tell when this save lands: wait for the save itself.
+  const kept = page.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/edit");
   await page.keyboard.press(from > 0 ? "ArrowUp" : "ArrowDown");
   await expect.poll(() => place(page, SLUG)).toBe(to);
+  await kept;
   await drafted(page);
   await page.reload();
   await expect(row(page, SLUG)).toHaveAttribute("data-hidden", "true");

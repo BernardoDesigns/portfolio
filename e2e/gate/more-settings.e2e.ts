@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { TEST_PASSWORD } from "./playwright.config";
-import { fold, menu, pageTools, status } from "./chrome";
+import { fold, menu, pageTools, settle, status } from "./chrome";
 
 /**
  * A Divider and a Spacer sized by their corner points (no Settings of their own), a Figma embed and Before / after set
@@ -97,9 +97,12 @@ test("Divider and Spacer sized by their points, a Figma embed, Before / after im
   await expect(embed.getByRole("alert")).toHaveCount(0);
   await expect(canvas(page).locator(".embed iframe")).toHaveAttribute("src", /^https:\/\/embed\.figma\.com\/proto\/AbC123\/Demo\?.*scaling=contain/);
   await page.keyboard.press("Escape");
+  // Closing the settings hands focus back a frame later, which would take it from the point: let that land first.
+  await settle(page);
   // Its bottom point's Down makes the frame taller: the shape it stores gets narrower.
   const before = (await canvas(page).locator(".embed-box").boundingBox())!.height;
   await point(page, "br").focus();
+  await expect(point(page, "br")).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect.poll(async () => (await canvas(page).locator(".embed-box").boundingBox())!.height).toBeGreaterThan(before + 4);
   await fold(page);
