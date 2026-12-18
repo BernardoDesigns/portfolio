@@ -136,17 +136,13 @@ describe("tokens and theme", () => {
   });
 
   // SiteFrame is the one place that mounts the grain, the seams and the page's div, for the (site) layout and for edit mode.
-  // Two edit pages still mount the three layers themselves until the cms lane swaps them to SiteFrame; REMOVE `allowed`
-  // (and its loop) once app/edit/page.tsx and app/edit/photography/page.tsx use SiteFrame. Any other mount is a second seam layer.
+  // The edit pages wear it too (app/edit/page.tsx, app/edit/photography/page.tsx). Any other mount is a second seam layer.
   it("mounts the seam layer in SiteFrame, between the grain and the page, and in no other file", () => {
     expect(read("components/Seams.tsx")).toContain('<div className="seams" aria-hidden="true" />');
-    const allowed = ["app/edit/page.tsx", "app/edit/photography/page.tsx"];
     const mounts = ["app", "components", "lib"].flatMap(filesUnder).filter((f) => /\.tsx$/.test(f) && /<Seams\b/.test(read(f)));
-    expect(mounts.filter((f) => !allowed.includes(f))).toEqual(["components/SiteFrame.tsx"]);
-    for (const mount of [...mounts]) {
-      expect(read(mount).match(/<Seams\b/g), mount).toHaveLength(1);
-      expect(read(mount), mount).toMatch(/<Grain \/>\s*<Seams \/>\s*<div className="site">/);
-    }
+    expect(mounts).toEqual(["components/SiteFrame.tsx"]);
+    expect(read("components/SiteFrame.tsx")).toMatch(/<Grain \/>\s*<Seams \/>\s*<div className="site">/);
+    for (const page of ["app/(site)/layout.tsx", "app/edit/page.tsx", "app/edit/photography/page.tsx"]) expect(read(page), page).toContain("<SiteFrame>");
   });
 
   it("sets slab headings on the Tokens page at 0.9, and the mast at 0.82", () => {

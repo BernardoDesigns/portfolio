@@ -11,6 +11,7 @@ Site half (site lane), on claude/project-thread-8p3ypd:
 - SiteNav has an edit-mode form, SiteFrame frames the public pages, CaseShell stands around the public case study (PR 205's back-to-top band inside it), PhotographyPage passes `editing` to its bar: `npx vitest run` printed `Tests  1172 passed (1172)`
 - Types: `npx tsc --noEmit` printed nothing
 - Production build: `npm run build` (see Floor)
+- Atelier's render harness: `node ~/.claude/atelier/render/cli.mjs --plan .atelier/render-plan.json --fixtures-dir .atelier/sb` printed `Rendered 36 shots for edit-frame ... ok:36`, six states in light and dark at 375, 768 and 1280, overflow 0. Axe: 0 serious, 0 critical, 6 moderate (`region`, the error story only, where the story sets the publish bar outside a landmark). Five shots are in docs/sketches/edit-frame/renders/
 - Every state under States to cover that applies is rendered from the real components: stories "Editor/Edit mode keeps the frame" (Default, Hover, Focus, LeastRoom, Error, LeavingWhileSaving)
 
 Editor half (cms lane): to be filled by the cms build that carries this PR (e2e/gate/edit-frame.e2e.ts, the two promise checks).
@@ -20,7 +21,7 @@ Editor half (cms lane): to be filled by the cms build that carries this PR (e2e/
 - "the UI shouldnt change": only checked against a fake, so open a case study and home in edit mode on the preview and compare each with its public page. Owner: Bernardo, this lane.
 - "the edit dot pointer gets flipped to a normal link pointer when hovering over any navigation pathway": only checked against a fake, so hover the bar, the footer and an index row in edit mode on the preview. Owner: Bernardo, this lane.
 - Touch on a real phone: tap Work in a case study's bar in edit mode on the preview and land on the index, still editing. against: preview. Owner: Bernardo, this lane.
-- Dark theme renders of the six states: the shots labelled dark came out light, so dark was not looked at. Owner: the next site build, this lane.
+- In the 1280 renders the video and before/after fixtures paint blank, and in dark the three figures too; at 375 they paint. Not looked into, and not the frame this build adds: look at one case study with media on the preview in dark. Owner: Bernardo, this lane.
 - Criterion 7 does not say what a screen reader hears or where focus lands. Owner: Bernardo, this lane.
 
 ## Floor
@@ -30,7 +31,7 @@ Editor half (cms lane): to be filled by the cms build that carries this PR (e2e/
 - Throwaway content: none, only stories and fixtures were rendered
 - Sketch: matches docs/sketches/edit-frame
 - Carry: cms lane, `npm run e2e:gate` to be recorded by the cms build that carries this PR
-- Could not test: the real editor canvas with the bar in it (no server on the Mac), dark theme, a real phone, a trackpad iPad
+- Could not test: the real editor canvas with the bar in it (no server on the Mac), 320 in the harness (it has no such width), a real phone, a trackpad iPad
 
 ## Merge danger
 

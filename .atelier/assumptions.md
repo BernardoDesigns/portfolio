@@ -35,6 +35,13 @@
 - Where: /private/tmp/claude-501/s/668150188968/scratchpad/frame/states/manifest.json
 - Verdict:
 
+## A7
+- Choice: Atelier's render harness ran on a static Storybook build through `--fixtures-dir .atelier/sb`, with no server (36 shots, slug edit-frame). Three warnings stand: least-room is pixel-identical to default at sm and md, because the harness has no 320 breakpoint and the story's own 320 viewport does not apply in it. The 320 shot is the static one from A5. Axe: 6 moderate `region` hits, all on the error story, where the story places the StatusChip outside a landmark; the real editor's bar is cms lane. In the lg shots the video and before/after fixtures paint blank, and in dark lg the three figures too; they paint at sm. Not looked into: block fixtures in a tall capture, not the frame this build adds.
+- Why: the owner allowed a Storybook on 6008, and the harness turned out not to need one.
+- Kind: unspecified
+- Where: .atelier/renders/edit-frame/manifest.json
+- Verdict:
+
 ## A6
 - Choice: Noticed, not done: docs/atelier-findings.md does not exist, and docs/atelier-status.md has Owed lines with no owners.
 - Why: outside this SPEC.
