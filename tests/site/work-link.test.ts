@@ -27,7 +27,7 @@ describe("Work in every header", () => {
     // Nothing else differs: the same header, links, social row and theme switch.
     const shape = (html: string) => html.replace(/<a [^>]*class="site-nav-link"[^>]*>/g, "<a>");
     expect(shape(editing)).toBe(shape(renderToStaticMarkup(createElement(SiteNav))));
-    expect(read("app/(site)/work/[slug]/layout.tsx")).toContain("<SiteNav />");
+    expect(read("app/(site)/work/[slug]/layout.tsx")).toContain("<CaseShell>");
     expect(read("components/PhotographyPage.tsx")).toContain("<SiteNav editing={editing} />");
     expect(read("components/case/CaseShell.tsx")).toContain("<SiteNav editing={editing} />");
   });
