@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
-import { fold, menu, pageTools, status } from "./chrome";
+import { TEXT_END, fold, menu, pageTools, status } from "./chrome";
 
 /** The study's settings and the fixed hero (typed in place, cover selected), on a throwaway made with the New button and deleted at the end. */
 const TITLE = `E2E settings ${crypto.randomUUID().slice(0, 8)}`;
@@ -84,7 +84,7 @@ test("study settings from Page > Settings and the fixed hero: saved, reloaded, e
   const headline = hero(page).locator("h1 [contenteditable]");
   await headline.click();
   await expect(headline).toBeFocused();
-  await page.keyboard.press("ControlOrMeta+End");
+  await page.keyboard.press(TEXT_END);
   await page.keyboard.type(" typed");
   await expect(hero(page).locator("h1")).toHaveText(new RegExp(`^${TITLE} typed$`, "i"));
   await expect(menu(page)).toHaveCount(0);

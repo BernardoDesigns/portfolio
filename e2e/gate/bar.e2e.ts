@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
-import { fold, menu, pageTools } from "./chrome";
+import { LINE_END, LINE_START, TEXT_END, fold, menu, pageTools } from "./chrome";
 
 // Not a slug the other files edit, and nothing here publishes: it only leaves a draft in the test drafts folder.
 const SLUG = "sample-field-notes";
@@ -39,7 +39,7 @@ test("pointer menu: folded → text tools with the field's marks → a press on 
   for (const mark of ["H2", "H3", "Bold", "Italic", "Link", "List", "Quote", "Clear"]) {
     await expect(bar(page).getByRole("button", { name: mark })).toBeVisible();
   }
-  await page.keyboard.press("Shift+End");
+  await page.keyboard.press(`Shift+${LINE_END}`);
   await page.waitForTimeout(400);
   await bar(page).getByRole("button", { name: "Bold" }).click();
   await expect(bar(page).getByRole("button", { name: "Bold" })).toHaveAttribute("aria-pressed", "true");
@@ -63,15 +63,15 @@ test("pointer menu: folded → text tools with the field's marks → a press on 
   await expect(summary.locator("a")).toHaveCount(0);
   // With nothing selected, the address goes in as its own linked text.
   await summary.click();
-  await page.keyboard.press("End");
+  await page.keyboard.press(LINE_END);
   await bar(page).getByRole("button", { name: "Link" }).click();
   await address.fill("mailto:hi@example.com");
   await page.getByRole("button", { name: "Set link" }).click();
   await expect(summary.locator('a[href="mailto:hi@example.com"]')).toHaveText("mailto:hi@example.com");
   // By keyboard: focus moving from the field into the bar keeps text mode, and a mark applies with Enter.
   await summary.click();
-  await page.keyboard.press("Home");
-  await page.keyboard.press("Shift+End");
+  await page.keyboard.press(LINE_START);
+  await page.keyboard.press(`Shift+${LINE_END}`);
   const italic = bar(page).getByRole("button", { name: "Italic" });
   await italic.focus();
   await expect(bar(page)).toHaveAttribute("aria-label", "Text tools");
@@ -88,7 +88,7 @@ test("pointer menu: folded → text tools with the field's marks → a press on 
   await canvas(page).locator("header h1 [contenteditable]").click();
   await expect(menu(page)).toHaveCount(0);
   // One click is a live caret: what's typed lands in the field.
-  await page.keyboard.press("ControlOrMeta+End");
+  await page.keyboard.press(TEXT_END);
   await page.keyboard.type("!");
   await expect(canvas(page).locator("header h1")).toContainText("!");
   await page.waitForTimeout(400);
