@@ -13,6 +13,8 @@ import type { BlockType, CaseStudy } from "../content/schema";
 import { archivoItalic } from "../../app/fonts/italic";
 import { FitHeadline } from "../../components/FitHeadline";
 import { Grain } from "../../components/Grain";
+import { SiteFooter } from "../../components/SiteFooter";
+import { SiteNav } from "../../components/SiteNav";
 import { EDITOR_MAIN, studyArticle, type editorConfig, type HeaderSlots } from "./config";
 import { NEW_BLOCKS } from "./new-blocks";
 import { dropPlace, type Drop, type Resting } from "./reorder";
@@ -554,9 +556,13 @@ export function withFrames(config: EditorConfig): EditorConfig {
       <>
         {/* The page's paper: the site layout lays it under every public page, and the canvas is that page. */}
         <Grain />
+        {/* The site's bar and footer, as the public page's layout draws them: the page does not change when editing
+            starts (docs/specs/edit-frame.md). They are not blocks: nothing selects, drags or edits them. */}
+        <SiteNav editing />
         <main className={`${EDITOR_MAIN} ${archivoItalic.variable}`}>
           {studyArticle(props, headerSlots(Number(props.year), (props.metrics ?? []).length))}
         </main>
+        <SiteFooter className="case-foot" />
       </>
     ),
   };

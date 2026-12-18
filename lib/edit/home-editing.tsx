@@ -8,6 +8,7 @@ import type { HomeChange } from "../stores/types";
 import { exitKeys, isEditKey, isMac } from "../shortcut/edit-shortcut";
 import { buildStatus } from "./actions";
 import { pollBuild, type BuildLine } from "./build-poll";
+import { useEditLinks } from "./edit-links";
 import { discardHomeDraft, publishHome, saveHomeDraft, type SitePage } from "./home";
 
 /** Saves an edit into the home draft. Answers with the draft as kept (cleaned), or null when the save failed. */
@@ -148,16 +149,19 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
    * it, so focus goes first. Mid-publish the answer would be skipped, so it waits to be asked again.
    */
   const leaving = useRef(false);
-  const exit = useCallback(async () => {
+  const exit = useCallback(async (to: string = back) => {
     if (publishingNow.current || leaving.current) return;
     leaving.current = true;
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     await new Promise((resolve) => setTimeout(resolve, 50));
     // A save that failed answers null and stays here: the bar says why. A full load on purpose: the public home is then
     // drawn without any of the editor.
-    if ((await queue.current) !== null && waiting.current === 0) return location.assign(back);
+    if ((await queue.current) !== null && waiting.current === 0) return location.assign(to);
     leaving.current = false;
   }, [back]);
+  // The site's own links (the bar, the footer, an index row) open the editor's side of where they lead, once the edit is kept.
+  const go = useCallback((to: string) => void exit(to), [exit]);
+  useEditLinks(typeof document === "undefined" ? undefined : document, go);
   // Cmd+Shift+E (Ctrl+Shift+E off a Mac) leaves, as it does in a case study: the public pages' listener stands down under /edit.
   useEffect(() => {
     const mac = isMac();
