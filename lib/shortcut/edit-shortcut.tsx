@@ -28,6 +28,11 @@ export function isEditKey(event: Pick<KeyboardEvent, "key" | "code" | "shiftKey"
 }
 
 export const isMac = () => /Mac|iPhone|iPad|iPod/.test(navigator.platform);
+/**
+ * The edit key as a menu shows it beside Exit edit mode, or "" where there is no keyboard to press it on: a touch
+ * screen (the same test the bar uses to leave out its previews). A hint for a key nobody can press is noise.
+ */
+export const exitKeys = () => (window.matchMedia("(hover: none), (pointer: coarse)").matches ? "" : isMac() ? "⌘⇧E" : "Ctrl+Shift+E");
 
 export function EditShortcut() {
   useEffect(() => {
