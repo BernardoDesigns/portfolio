@@ -912,7 +912,7 @@ export const TextOutsideABlock: Story = {
     const tools = await canvas.findByRole("group", { name: "Text tools" });
     for (const name of ["Duplicate", "Delete"]) await expect(within(tools).queryByRole("button", { name })).toBeNull();
     // The strip's own tools, not the arrow that turns it.
-    const all = within(tools).getAllByRole("button").filter((button) => !button.classList.contains("editor-more"));
+    const all = within(tools).getAllByRole("button").filter((button) => !button.matches(".editor-more"));
     await expect(all[all.length - 1]).toHaveAccessibleName("Clear");
   },
 };
