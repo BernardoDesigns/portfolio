@@ -11,7 +11,7 @@ const root = path.resolve(__dirname, "../..");
 const css = readFileSync(path.join(root, "app/globals.css"), "utf8").replace(/\s+/g, " ");
 const base = { title: "Atlas", client: "C", role: "R", year: 2016, summary: null, cover: { src: "/c.png", alt: "", width: 1910, height: 1064 } };
 const metric = (n: number) => ({ value: `${n}x`, label: `Label ${n}` });
-const add = createElement("button", { type: "button" }, "Add a number");
+const add = createElement("button", { type: "button" }, "Add a highlight");
 const header = (props: object) => renderToStaticMarkup(createElement(CaseStudyHeader, { ...base, ...props }));
 // Each button's name: its aria-label, or else its text.
 const buttons = (html: string) =>
@@ -27,8 +27,8 @@ describe("hero fixed: the add-a-number slot", () => {
   });
 
   it("sets the slot as the row's last cell while there are fewer than 3 metrics, and draws the row for it with none", () => {
-    expect(header({ metrics: [], addMetric: add })).toContain('<dl><div class="case-add-metric"><button type="button">Add a number</button></div></dl>');
-    expect(header({ metrics: [metric(1), metric(2)], addMetric: add })).toMatch(/<dd>2<span class="metric-unit">x<\/span><\/dd><\/div><div class="case-add-metric"><button[^>]*>Add a number<\/button><\/div><\/dl>/);
+    expect(header({ metrics: [], addMetric: add })).toContain('<dl><div class="case-add-metric"><button type="button">Add a highlight</button></div></dl>');
+    expect(header({ metrics: [metric(1), metric(2)], addMetric: add })).toMatch(/<dd>2<span class="metric-unit">x<\/span><\/dd><\/div><div class="case-add-metric"><button[^>]*>Add a highlight<\/button><\/div><\/dl>/);
     expect(header({ metrics: [metric(1), metric(2), metric(3)], addMetric: add })).not.toContain("case-add-metric");
   });
 
@@ -44,12 +44,12 @@ describe("hero fixed: the add-a-number slot", () => {
 });
 
 describe("hero fixed: the remove control, the year and the canvas styles", () => {
-  const remove = (i: number) => createElement("button", { type: "button", "aria-label": `Remove number ${i + 1}` }, "×");
+  const remove = (i: number) => createElement("button", { type: "button", "aria-label": `Remove highlight ${i + 1}` }, "×");
 
   it("sets each metric's remove control in its own cell, and none on the public page", () => {
     const html = header({ metrics: [metric(1), metric(2)], removeMetric: remove });
-    expect(html).toContain('<dd>1<span class="metric-unit">x</span></dd><span class="editor-metric-remove"><button type="button" aria-label="Remove number 1">×</button></span></div>');
-    expect(html).toContain('aria-label="Remove number 2"');
+    expect(html).toContain('<dd>1<span class="metric-unit">x</span></dd><span class="editor-metric-remove"><button type="button" aria-label="Remove highlight 1">×</button></span></div>');
+    expect(html).toContain('aria-label="Remove highlight 2"');
     expect(header({ metrics: [metric(1)] })).not.toContain("editor-metric-remove");
   });
 
