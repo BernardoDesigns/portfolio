@@ -28,15 +28,9 @@ describe("text on the page and on the editor canvas", () => {
     expect(puck).toMatch(/\._RichTextEditor_\w+ \.rich-text \* p:first-of-type {\s*margin-top: 0;/);
   });
 
-  it("lets a text block's columns set its line from 768px, placed or on its default columns, with no cap on the text or a quote in it", () => {
-    // Every text block, not only a placed one: the frame the editor draws is the room the words have. The descendant
-    // form reaches the inline editor's root on the canvas too. The header's summary is no block and keeps its cap.
-    const fills = ".rich-text:not(.case-header *) :is(p, ul, ol, blockquote)";
-    expect(rule(fills)).toBe("max-width: none;");
-    expect(css).toMatch(/@media \(min-width: 768px\) {\s*\.rich-text:not\(\.case-header \*\) :is\(p, ul, ol, blockquote\) {/);
-    expect(css).not.toContain(".rich-text[data-start][data-span] :is(p");
-    // It comes after the cap, which it ties with on the canvas (.tiptap.ProseMirror > p), so it wins there by order.
-    expect(css.indexOf(fills)).toBeGreaterThan(css.indexOf("max-width: calc(var(--type-reading) * 30);"));
+  it("lets a text block's columns set its line from 768px, with no cap on the text or a quote in it", () => {
+    expect(rule(".rich-text[data-start][data-span] :is(p, ul, ol, blockquote)")).toBe("max-width: none;");
+    expect(css).toMatch(/@media \(min-width: 768px\) {\s*\.rich-text\[data-start\]\[data-span\] :is\(p, ul, ol, blockquote\) {/);
   });
 
   it("gives a blank line one line of height on the page, and drops Puck's grey chip and quote margins on the canvas", () => {

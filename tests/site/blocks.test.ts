@@ -137,10 +137,9 @@ describe("page frame", () => {
     // so a placed heading or before and after gives up its margins and an unplaced one keeps them.
     const placed = ".case-study :is(article, [data-puck-dropzone]) > [data-start]";
     expect(section).toContain(`${placed} {`);
-    // Besides it, the one rule keyed on data-start alone is the touching text blocks' padding (4b). A text's line is set
-    // by its columns whether it is placed or not, so that rule no longer asks for a placement.
-    expect(section.match(/\[data-start\]/g)).toHaveLength(2);
-    expect(section).toContain(".rich-text:not(.case-header *) :is(p, ul, ol, blockquote) {");
+    // Besides it, the rules keyed on data-start alone are the touching text blocks' padding (4b) and a text's line, which its columns set.
+    expect(section.match(/\[data-start\]/g)).toHaveLength(3);
+    expect(section).toContain(".rich-text[data-start][data-span] :is(p, ul, ol, blockquote) {");
   });
 
   it("pads only a text block, only on its right, only when another placed block follows it in its row, from 768px", () => {
