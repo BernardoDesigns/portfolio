@@ -86,6 +86,11 @@ describe("the end of a case study", () => {
     expect(renderToStaticMarkup(createElement(CaseNeighbours, kindredOf(tagged.slice(0, 5), "priority")))).toMatch(/Next →.*Something different →/);
   });
 
+  it("sets every eyebrow in Title Case, however it was typed", () => {
+    expect(css).toMatch(/\.home-label:not\(\.facade-caption\) \{\s*text-transform: capitalize;\s*\}/);
+    expect(css).toMatch(/\.section-heading p \{[^}]*text-transform: capitalize;\s*\}/);
+  });
+
   it("puts back to top in a band of its own, the home dot turned up", () => {
     expect(renderToStaticMarkup(createElement(BackToTop))).toMatch(/^<div class="back-to-top"><button type="button" class="home-dot back-to-top-dot"[^>]*><svg[\s\S]*<\/svg><span class="home-dot-label">Top<\/span><\/button><\/div>$/);
     expect(css).toMatch(/\.back-to-top \{[^}]*padding-block: clamp\(40px, 6vw, 72px\) calc\(clamp\(40px, 6vw, 72px\) \+ 18px\);/);

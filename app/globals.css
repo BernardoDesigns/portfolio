@@ -926,6 +926,12 @@ html {
   font-size: clamp(11px, 0.4vw + 9px, 13px);
 }
 
+/* Eyebrows read in Title Case wherever they sit, however they were typed (Bernardo, Dec 18, 2026): the home and case
+   study labels here, and a section heading's eyebrow below. The GitHub caption is a sentence, so it keeps its own case. */
+.home-label:not(.facade-caption) {
+  text-transform: capitalize;
+}
+
 .facade-block {
   margin: 0;
   container-type: inline-size;
@@ -1938,6 +1944,7 @@ body:has(.case-study) {
   margin-bottom: 0.75rem;
   font-family: var(--font-mono);
   font-size: var(--mono-size);
+  text-transform: capitalize;
 }
 
 .slab-heading-section {
