@@ -2537,14 +2537,27 @@ body:has(.case-study) {
   }
 }
 
-/* The chevron cell takes the room the strip leaves, flush against the pinned end. It is a hint, so its glyph is
-   drawn only when the strip has more that way, and it is blank bar fill otherwise. */
+/* The chevron cell takes the room the strip leaves, flush against the pinned end. Its glyph is drawn only when the
+   strip has more that way, and a press then moves the strip one strip's width there (Pill). Otherwise it is blank bar
+   fill. It is a button with nothing of a button's own look: the bar's fill, the bar's color, the bar's 44px height. */
 .editor-more {
   display: flex;
   flex: 1 1 0;
   align-items: center;
   justify-content: center;
   min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+span.editor-more {
+  cursor: default;
 }
 
 .editor-more svg {
@@ -2587,6 +2600,25 @@ body:has(.case-study) {
   height: 20px;
   background: var(--ground);
   transform: translateY(-50%);
+}
+
+/* On a phone the previews are left out (Bernardo, Dec 18, 2026): the window is already a phone's, a tablet's or a desktop's
+   width would not fit in it, and without them Page, the way out of edit mode, sits in view. Under 768, the bar's own phone
+   width, by width alone: a narrow window on a laptop has no room to preview a wider one either. Their group goes whole, so
+   none is a Tab stop, and the group after it starts the bar: no hairline, and the pill's curve on its first control. */
+@media (max-width: 767px) {
+  .editor-group:has(> .editor-device) {
+    display: none;
+  }
+
+  .editor-track > .editor-group:has(> .editor-device) + .editor-group::before {
+    content: none;
+  }
+
+  .editor-bar .editor-track > .editor-group:has(> .editor-device) + .editor-group > :first-child {
+    border-start-start-radius: min(var(--editor-radius-bar), 22px);
+    border-end-start-radius: min(var(--editor-radius-bar), 22px);
+  }
 }
 
 /* The end that stays readable when the strip scrolls: Publish, which also says where the page stands. */
@@ -2703,6 +2735,11 @@ body:has(.case-study) {
   transform: scaleX(1);
 }
 
+/* The chevron takes the same underscore, under the pointer and with keyboard focus. */
+:where(:root:not([data-keys-idle])) .editor-more:focus-visible .editor-label::after {
+  transform: scaleX(1);
+}
+
 @media (hover: hover) {
   :is(.editor-bar, .editor-chip) .editor-btn:hover:not([aria-disabled="true"], .editor-fill) {
     color: var(--ground);
@@ -2710,6 +2747,10 @@ body:has(.case-study) {
 
   /* Publish takes the underscore too, in its Ink label color, and keeps its pink fill. */
   :is(.editor-bar, .editor-chip, .editor-dialog) .editor-btn:hover:not([aria-disabled="true"]) .editor-label::after {
+    transform: scaleX(1);
+  }
+
+  .editor-more:hover .editor-label::after {
     transform: scaleX(1);
   }
 }
