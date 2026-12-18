@@ -10,7 +10,8 @@ import { drafted, fold, pageTools } from "./chrome";
 const TITLE = `E2E throwaway ${crypto.randomUUID().slice(0, 8)}`;
 const SLUG = `e2e-throwaway-${TITLE.split(" ").at(-1)}`;
 const COPY = `${SLUG}-copy`;
-const PUBLIC = ["casetext-ai-research", "gridspace-sift"];
+// The samples: opened, never changed. Real studies are left out so a real publish can never trip this.
+const PUBLIC = ["sample-clinic-scheduling", "sample-field-notes"];
 
 const layer = (page: Page) => page.locator(".editor-layer");
 const menu = (page: Page) => page.getByRole("menu", { name: "Page menu" });
@@ -114,16 +115,18 @@ test("a study's whole life: new → the page menu → duplicate → move between
   await row(page, SLUG).getByRole("button", { name: `Hide ${TITLE}` }).click();
   await drafted(page);
 
-  // Up on the grip moves the study one place, and the order is kept: a reload lists it there.
+  // An arrow on the grip moves the study one place, and the order is kept: a reload lists it there. Up, unless it is
+  // already first (where it lands depends on what else is in the list, which this test doesn't own).
   const from = await place(page, SLUG);
-  expect(from).toBeGreaterThan(0);
+  expect(from).toBeGreaterThanOrEqual(0);
+  const to = from > 0 ? from - 1 : from + 1;
   await row(page, SLUG).getByRole("button", { name: `Move ${TITLE}` }).focus();
-  await page.keyboard.press("ArrowUp");
-  await expect.poll(() => place(page, SLUG)).toBe(from - 1);
+  await page.keyboard.press(from > 0 ? "ArrowUp" : "ArrowDown");
+  await expect.poll(() => place(page, SLUG)).toBe(to);
   await drafted(page);
   await page.reload();
   await expect(row(page, SLUG)).toHaveAttribute("data-hidden", "true");
-  expect(await place(page, SLUG)).toBe(from - 1);
+  expect(await place(page, SLUG)).toBe(to);
 
   // An empty title makes nothing.
   await page.getByRole("button", { name: "+ New case study" }).click();

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { TEST_PASSWORD } from "./playwright.config";
+import { TEST_PASSWORD, THROWAWAY } from "./playwright.config";
 
 const WRONG = "That password didn't work.";
 
@@ -41,8 +41,8 @@ test("signed out → redirected, wrong → slowed, right → in, sign out → ou
   expect((await page.request.get("/api/edit/session")).status()).toBe(200);
 
   // Signed in, the sign-in page steps aside to wherever it was sent.
-  await page.goto("/edit/sign-in?next=%2Fedit%2Fwork%2Fdigital-dividend");
-  await expect(page).toHaveURL("/edit/work/digital-dividend");
+  await page.goto(`/edit/sign-in?next=%2Fedit%2Fwork%2F${THROWAWAY.hidden}`);
+  await expect(page).toHaveURL(`/edit/work/${THROWAWAY.hidden}`);
 
   // Sign out: out, and /edit sends us back.
   await page.goto("/edit");
