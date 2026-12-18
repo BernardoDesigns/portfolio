@@ -1,7 +1,7 @@
 import { ViewTransition } from "react";
 import { BackToTop } from "@/components/case/BackToTop";
 import { CaseNeighbours } from "@/components/case/CaseNeighbours";
-import { neighboursOf } from "@/components/case/neighbours";
+import { kindredOf, neighboursOf } from "@/components/case/neighbours";
 import { pourProps } from "@/components/case-transition";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
@@ -12,18 +12,19 @@ import { archivoItalic } from "../../../fonts/italic";
  *  seams. It carries Archivo Italic: declared here, the file preloads on case study routes and nowhere else.
  *  Opening a study from an index row (a navigation typed `case-open`) enters this whole route: React only runs an enter
  *  for a boundary that no host element mounting with it wraps, so the boundary sits outside the `<main>`.
- *  The site bar sits above it and the home page's footer under it, each in the same frame. The study ends with Previous
- *  and Next project in the public index's order, then the back-to-top dot in its own band over the footer. */
+ *  The site bar sits above it and the home page's footer under it, each in the same frame. The study ends with the smart pair
+ *  (More like this, Something different) picked from the public studies' tags, or Previous and Next when it has none, then the back-to-top dot in its own band over the footer. */
 export default async function CaseStudyLayout({ children, params }: LayoutProps<"/work/[slug]">) {
   const { slug } = await params;
-  const order = listPublicCaseStudies().map((study) => ({ slug: study.slug, title: study.root.props.title }));
+  const order = listPublicCaseStudies().map((study) => ({ slug: study.slug, title: study.root.props.title, tags: study.root.props.tags ?? [] }));
+  const kindred = kindredOf(order, slug);
   return (
     <>
       <SiteNav />
       <ViewTransition {...pourProps}>
         <main className={`case-study ${archivoItalic.variable}`}>
           {children}
-          <CaseNeighbours {...neighboursOf(order, slug)} />
+          <CaseNeighbours {...(kindred.different ? kindred : neighboursOf(order, slug))} />
         </main>
       </ViewTransition>
       <BackToTop />
