@@ -12,7 +12,8 @@ async function signedIn() {
   if (!(await editorSession())) redirect("/edit/sign-in");
 }
 
-export type Listed = { slug: string; title: string; year: number; hidden: boolean; status: "Draft" | "Unpublished changes" | "Published" };
+/** tags: the kind-of-project words from Settings, as the editor would open the study. Never shown; the case study end picks by them. */
+export type Listed = { slug: string; title: string; year: number; hidden: boolean; tags: string[]; status: "Draft" | "Unpublished changes" | "Published" };
 
 /**
  * Every case study the editor can open, as the editor would open it: title and hidden from the draft if there is one.
@@ -34,7 +35,7 @@ export async function listForEditing(stores?: Stores): Promise<Listed[]> {
       const draft = drafted.has(slug) ? await drafts.load(slug).catch(() => null) : null;
       const doc = draft?.doc ?? (live.has(slug) ? (await published.read(slug).catch(() => null))?.doc : undefined);
       const status = !live.has(slug) ? "Draft" : drafted.has(slug) ? "Unpublished changes" : "Published";
-      return { slug, title: doc?.root.props.title || slug, year: doc?.root.props.year ?? new Date().getFullYear(), hidden: doc?.root.props.hidden ?? false, status } as const;
+      return { slug, title: doc?.root.props.title || slug, year: doc?.root.props.year ?? new Date().getFullYear(), hidden: doc?.root.props.hidden ?? false, tags: doc?.root.props.tags ?? [], status } as const;
     }),
   );
 }

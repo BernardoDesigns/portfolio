@@ -2,7 +2,7 @@
 
 import { Puck, type Data } from "@puckeditor/core";
 import "@puckeditor/core/no-external.css";
-import { createContext, use, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { saveStatus, VIEWPORTS, type PublishPhase } from "../edit/bar-state";
 import { buildStatus, discardDraft, publishDraft, saveDraft } from "../edit/actions";
 import { deleteStudy, duplicateStudy } from "../edit/studies";
@@ -13,7 +13,8 @@ import { isEditKey, isMac } from "../shortcut/edit-shortcut";
 import { Chrome } from "./chrome";
 import type { EditorData } from "./editor-data";
 import { editorConfig } from "./config";
-import { withFrames } from "./frames";
+import type { Tagged } from "../../components/case/neighbours";
+import { EditorIndex, withFrames } from "./frames";
 import { EditorLayer, KEEP_MINE, type Discard, type PageNote, type Publish } from "./layer";
 import { MediaSlug, withMediaFields } from "./media-fields";
 
@@ -76,13 +77,16 @@ type Props = {
   /** The stored draft couldn't be read, so this opened the published page: a notice under the bar says so. */
   unreadable: boolean;
   iframe: boolean;
+  /** The editor's index in order, hidden studies too: the case study end picks its two rows from it. */
+  studies: readonly Tagged[];
   /** The public page on the production domain, linked once a publish is live. */
   /** Where Cmd/Ctrl+Shift+E and Exit go: the public page, or the home page if the public can't see this study. */
   exitTo: string;
 };
 
 /** The iframe is off for walks (WALK=1), since the walker can't reach into frames. */
-export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe, exitTo }: Props) {
+export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe, studies, exitTo }: Props) {
+  const index = useMemo(() => ({ slug, studies }), [slug, studies]);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [discard, setDiscard] = useState<Discard>("idle");
   const [publish, setPublish] = useState<Publish>(null);
@@ -310,6 +314,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
           block gives it no place) as a box that takes clicks. The frame is the one outline. */}
       <style>{"[data-puck-overlay] { display: none; }"}</style>
       <MediaSlug value={slug}>
+        <EditorIndex value={index}>
         <Puck
           config={config}
           data={data as Data}
@@ -370,6 +375,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
             layer={layer}
           />
         </Puck>
+        </EditorIndex>
       </MediaSlug>
     </CanvasDocument>
   );
