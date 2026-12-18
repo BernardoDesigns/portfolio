@@ -13,7 +13,10 @@ import type { BlockType, CaseStudy } from "../content/schema";
 import { archivoItalic } from "../../app/fonts/italic";
 import { FitHeadline } from "../../components/FitHeadline";
 import { Grain } from "../../components/Grain";
+import { BackToTop } from "../../components/case/BackToTop";
+import { CaseNeighbours } from "../../components/case/CaseNeighbours";
 import { CaseShell } from "../../components/case/CaseShell";
+import { kindredOf, neighboursOf, type Tagged } from "../../components/case/neighbours";
 import { EDITOR_MAIN, studyArticle, type editorConfig, type HeaderSlots } from "./config";
 import { NEW_BLOCKS } from "./new-blocks";
 import { dropPlace, type Drop, type Resting } from "./reorder";
@@ -527,6 +530,21 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
 
 type EditorConfig = typeof editorConfig;
 
+/** The study being edited and the editor's index in order, hidden studies too. */
+export const EditorIndex = createContext<{ slug: string; studies: readonly Tagged[] }>({ slug: "", studies: [] });
+
+/**
+ * The end of a case study in the canvas, as the public page's layout draws it: the smart pair, or Previous and Next for
+ * a study with no tags. It reads the editor's index, so a hidden study has rows and is reached by rows, and it takes this
+ * study's title and tags from what is on screen. Not blocks: nothing selects, drags or edits the rows.
+ */
+function CaseEnd({ title, tags }: { title: string; tags: readonly string[] }) {
+  const { slug, studies } = use(EditorIndex);
+  const order = studies.map((study) => (study.slug === slug ? { slug, title, tags } : study));
+  const kindred = kindredOf(order, slug);
+  return <CaseNeighbours editing {...(kindred.different ? kindred : neighboursOf(order, slug))} />;
+}
+
 /**
  * Every block framed, with an add line under it. `inline` hands each block Puck's drag ref, which is never attached: Puck then adds no wrapper,
  * overlay, click listener or drag of its own, and the frame is the one wrapper.
@@ -560,7 +578,9 @@ export function withFrames(config: EditorConfig): EditorConfig {
         <CaseShell editing>
           <main className={`${EDITOR_MAIN} ${archivoItalic.variable}`}>
             {studyArticle(props, headerSlots(Number(props.year), (props.metrics ?? []).length))}
+            <CaseEnd title={props.title ?? ""} tags={props.tags ?? []} />
           </main>
+          <BackToTop />
         </CaseShell>
       </>
     ),
