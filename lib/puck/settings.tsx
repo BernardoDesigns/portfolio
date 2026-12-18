@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SettingsPopover } from "../../components/editor/SettingsPopover";
 import type { BlockProps, CaseStudy } from "../content/schema";
 import { figmaCard, figmaLinkFrom, isFigmaLink, unframedFigmaProduct } from "../content/figma";
+import { tagsFromText, tagsProblem, tagsToText } from "../content/tags";
 import { isSafeHref } from "../content/urls";
 import { BLOCK_NAMES } from "./frames";
 import { sameProportions } from "./proportions";
@@ -70,7 +71,45 @@ export function StudySettings({ slug, onClose }: { slug: string; onClose: () => 
         Hover line
         <input type="text" placeholder="One line shown on hover" value={props.hoverLine ?? ""} onChange={(e) => set({ hoverLine: e.target.value || undefined })} />
       </label>
+      <StudyTags value={props.tags} onChange={(tags) => set({ tags })} />
     </Popover>
+  );
+}
+
+/**
+ * The study's tags, typed in one field with commas between them. Only a list that passes the rule lands on the study;
+ * one that doesn't stays in the field with the reason in words, and the study keeps the tags it had, so the draft
+ * still saves. Emptied, the tags are left out.
+ */
+function StudyTags({ value, onChange }: { value: string[] | undefined; onChange: (tags: string[] | undefined) => void }) {
+  const [typed, setTyped] = useState<string | null>(null);
+  const problem = typed === null ? undefined : tagsProblem(tagsFromText(typed));
+  return (
+    <>
+      <label>
+        Tags
+        <input
+          data-field="tags"
+          type="text"
+          placeholder="AI product, Legal"
+          value={typed ?? tagsToText(value)}
+          aria-invalid={problem ? true : undefined}
+          aria-describedby={problem ? "tags-problem" : "tags-note"}
+          onChange={(e) => {
+            setTyped(e.target.value);
+            const next = tagsFromText(e.target.value);
+            if (!tagsProblem(next)) onChange(next.length ? next : undefined);
+          }}
+          // A good list is stored, so the field can show the study again (an undo included). A bad one stays put.
+          onBlur={() => !problem && setTyped(null)}
+        />
+      </label>
+      {problem ? (
+        <p id="tags-problem" role="alert">{problem}</p>
+      ) : (
+        <p id="tags-note">Commas between tags. Studies that share one are offered as more like this.</p>
+      )}
+    </>
   );
 }
 

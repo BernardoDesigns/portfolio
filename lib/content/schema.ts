@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { CURRENT_SCHEMA_VERSION, migrate } from "./migrations";
 import { isFigmaLink } from "./figma";
+import { MAX_TAGS, MAX_TAG_LENGTH, repeatedTag } from "./tags";
 import { isSafeHref, isSafeUrl, isSitePath, protocolOf } from "./urls";
 import { editSchema } from "../media/recipe";
 
@@ -51,6 +52,21 @@ const optionalPattern = (pattern: RegExp, error: string) =>
  * bring: CR, LF, VT, FF, NEL, and Unicode's line and paragraph separators (Zl, Zp).
  */
 const oneLine = z.string().refine((value) => !/[\r\n\v\f\x85\p{Zl}\p{Zp}]/u.test(value), { error: "must be one line" });
+
+/**
+ * The words the site matches studies by at the end of a study. Optional: a study with none is simply never "like"
+ * another. Each is one trimmed line, and no two are the same word in other letter case.
+ */
+const tags = z
+  .array(
+    oneLine
+      .min(1, { error: "is an empty tag" })
+      .max(MAX_TAG_LENGTH, { error: `must be ${MAX_TAG_LENGTH} characters or fewer` })
+      .refine((tag) => tag === tag.trim(), { error: "must not start or end with a space" }),
+  )
+  .max(MAX_TAGS, { error: `must be ${MAX_TAGS} tags or fewer` })
+  .refine((list) => repeatedTag(list) === undefined, { error: "must not repeat a tag" })
+  .optional();
 
 const pixels = z.number().int().positive();
 
@@ -214,7 +230,7 @@ const caseStudy = (mode: ValidationMode) => {
           year: z.number().int().min(1990).max(2100),
           summary: richTextDoc(mode),
           cover: imageRef(mode),
-          tags: z.array(z.string()),
+          tags,
           order: z.number().int(),
           hidden: z.boolean(),
           /** The header's promise, in two parts so it can be set two-tone. A part may be empty, even at publish. */

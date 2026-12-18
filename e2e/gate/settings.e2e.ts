@@ -46,6 +46,10 @@ test("study settings from Page > Settings and the fixed hero: saved, reloaded, e
   await field(page, "Hover line").click();
   await expect(field(page, "Hover line")).toBeFocused();
   await page.keyboard.type("A hover");
+  // Tags: commas between them. A list past the rule says why and the study keeps the last good one.
+  await field(page, "Tags").fill("First tag,  Second ,");
+  await field(page, "Tags").fill("First tag, Second, first tag");
+  await expect(popover(page).getByRole("alert")).toHaveText('"first tag" is there twice.');
   // Esc closes the popover alone: the bar stays in page mode, and focus goes to the Page button (the menu item that
   // opened it is gone).
   await page.keyboard.press("Escape");
@@ -68,9 +72,11 @@ test("study settings from Page > Settings and the fixed hero: saved, reloaded, e
   await expect(field(page, "Promise, first part")).toHaveValue("Made calm");
   await expect(field(page, "Promise, second part")).toHaveValue("");
   await expect(field(page, "Hover line")).toHaveValue("A hover");
+  await expect(field(page, "Tags")).toHaveValue("First tag, Second");
   // Emptied optional fields never block a draft save. A half-typed order holds the last number.
   await field(page, "Promise, first part").fill("");
   await field(page, "Hover line").fill("");
+  await field(page, "Tags").fill("");
   await field(page, "Order on the work page").fill("-");
   await field(page, "Order on the work page").fill("99999999999999999999");
   await page.keyboard.press("Escape");
@@ -149,8 +155,8 @@ test("study settings from Page > Settings and the fixed hero: saved, reloaded, e
     .toBe(true);
   // It, or the layer it sits in, scrolls.
   expect(await popover(page).evaluate((el) => [el, el.parentElement!].some((at) => at.scrollHeight > at.clientHeight))).toBe(true);
-  await field(page, "Hover line").scrollIntoViewIfNeeded();
-  await expect(field(page, "Hover line")).toBeInViewport();
+  await field(page, "Tags").scrollIntoViewIfNeeded();
+  await expect(field(page, "Tags")).toBeInViewport();
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.keyboard.press("Escape");
   await expect(popover(page)).toHaveCount(0);
