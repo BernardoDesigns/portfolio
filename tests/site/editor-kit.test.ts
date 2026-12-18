@@ -381,8 +381,8 @@ describe("shared tools", () => {
     expect(buttons(out).map((b) => b.name)).not.toContain("");
   });
 
-  it("leaves the previews out on a phone, their group whole, so the bar starts at undo and Page is in view", () => {
-    expect(squashed(kitCss)).toContain("@media (max-width: 767px) { .editor-group:has(> .editor-device) { display: none; } .editor-track > .editor-group:has(> .editor-device) + .editor-group::before { content: none; }");
+  it("leaves the previews out on a phone and a tablet, their group whole, so the bar starts at undo and Page is in view", () => {
+    expect(squashed(kitCss)).toContain("@media (max-width: 767px), (hover: none), (pointer: coarse) { .editor-group:has(> .editor-device) { display: none; } .editor-track > .editor-group:has(> .editor-device) + .editor-group::before { content: none; }");
     // They are still in the markup, three in one group, ahead of undo: the stylesheet alone decides, so nothing flashes.
     expect(pageTools()).toMatch(/<div class="editor-group">(<button[^>]*class="editor-btn editor-device"[^>]*>[\s\S]*?<\/button>){3}<\/div><div class="editor-group"><button[^>]*aria-label="Undo"/);
     // Pill measures only controls that have a box.
