@@ -59,7 +59,8 @@ for (const { edit, back } of PAGES) {
     await tapInPlace(page, tools.getByRole("button", { name: /^Page/ }));
     const menu = page.getByRole("menu", { name: "Page menu" });
     await expect(menu).toBeVisible();
-    await tapInPlace(page, menu.getByRole("menuitem", { name: /^Exit edit mode/ }));
+    // No keyboard, so no key hint: the item is its words alone.
+    await tapInPlace(page, menu.getByRole("menuitem", { name: "Exit edit mode", exact: true }));
     await expect(page).toHaveURL(back, { timeout: 10_000 });
   });
 }
@@ -100,7 +101,7 @@ test.describe("on a tablet", () => {
     await expect(tools.getByRole("button", { name: /preview/i })).toHaveCount(0);
     await expect(tools.getByRole("button", { name: "Undo" })).toBeVisible();
     await tapInPlace(page, tools.getByRole("button", { name: /^Page/ }));
-    await tapInPlace(page, page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: /^Exit edit mode/ }));
+    await tapInPlace(page, page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Exit edit mode", exact: true }));
     await expect(page).toHaveURL("/work/sample-field-notes", { timeout: 10_000 });
   });
 });
