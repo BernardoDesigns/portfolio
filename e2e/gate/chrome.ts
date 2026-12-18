@@ -36,3 +36,12 @@ export async function fold(page: Page) {
  */
 export const settle = (page: Page) =>
   page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+
+/**
+ * Caret keys that mean the same on every computer. On a Mac, End and Home scroll the page and
+ * Cmd+End does nothing, so a test that pressed them typed in the middle of a word.
+ */
+const MAC = process.platform === "darwin";
+export const LINE_END = MAC ? "Meta+ArrowRight" : "End";
+export const LINE_START = MAC ? "Meta+ArrowLeft" : "Home";
+export const TEXT_END = MAC ? "Meta+ArrowDown" : "Control+End";

@@ -1,4 +1,4 @@
-import { chip, fold, menu, pageTools, status } from "./chrome";
+import { LINE_END, chip, fold, menu, pageTools, status } from "./chrome";
 import { expect, test, type Page } from "@playwright/test";
 import { THROWAWAY, TEST_PASSWORD } from "./playwright.config";
 
@@ -64,7 +64,7 @@ test("type → autosave → reload → a second tab conflicts → preview shows 
   // Puck mounts the Tiptap editor lazily, so wait for the live one (not the fallback) before clicking into it.
   const rich = page.frameLocator("iframe").locator(".ProseMirror[contenteditable=true]", { hasText: "Staff juggled three calendars" });
   await rich.locator("p", { hasText: "Staff juggled" }).click();
-  await page.keyboard.press("End");
+  await page.keyboard.press(LINE_END);
   await page.keyboard.type(" Typed in rich text.");
   await expect(rich).toContainText("Typed in rich text.");
   await Promise.all([page.waitForResponse((r) => r.request().method() === "POST" && r.url().endsWith(`/edit/work/${SLUG}`)), page.keyboard.press("ControlOrMeta+S")]);
