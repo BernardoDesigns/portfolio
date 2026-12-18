@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { HomePage, LINES } from "@/components/home/HomePage";
 import { SiteFrame } from "@/components/SiteFrame";
-import { signOut } from "@/lib/auth/actions";
 import { getGitHubActivity } from "@/lib/github/activity";
 import { IndexEditor } from "@/lib/edit/index-editor";
 import { HomePointer } from "@/lib/edit/home-pointer";
@@ -42,9 +41,6 @@ async function Home() {
         index={<IndexEditor studies={studies.map(({ slug, title, year, hidden }) => ({ id: slug, title, year, hidden, href: `/edit/work/${slug}` }))} />}
       />
       <HomePointer />
-      <form action={signOut}>
-        <button type="submit" className="edit-control">Sign out</button>
-      </form>
     </HomeEditing>
   );
 }
