@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { BackToTop } from "../../components/case/BackToTop";
 import { CaseNeighbours } from "../../components/case/CaseNeighbours";
-import { neighboursOf } from "../../components/case/neighbours";
+import { kindredOf, neighboursOf } from "../../components/case/neighbours";
 
 const order = ["a", "b", "c"].map((slug) => ({ slug, title: slug.toUpperCase() }));
 const css = readFileSync("app/globals.css", "utf8");
@@ -30,6 +30,60 @@ describe("the end of a case study", () => {
     const html = renderToStaticMarkup(createElement(CaseNeighbours, { ...neighboursOf(order, "b"), editing: true }));
     expect(html).toContain('href="/edit/work/a"');
     expect(html).toContain('href="/edit/work/c"');
+  });
+
+  /** His approved tags (Dec 18, 2026), in the live index's order, with the two hidden studies at the end. */
+  const tagged = [
+    { slug: "casetext", tags: ["AI product", "Legal", "First design hire"] },
+    { slug: "humble", tags: ["First design hire", "Systems"] },
+    { slug: "smart", tags: ["AI product", "Legal"] },
+    { slug: "priority", tags: ["Designed and built"] },
+    { slug: "gridspace", tags: ["AI product"] },
+    { slug: "atelier", tags: ["Designed and built"] },
+    { slug: "dividend", tags: ["Designed and built"] },
+  ].map((study) => ({ ...study, title: study.slug }));
+  const pair = (list: typeof tagged, slug: string) => {
+    const { like, next, different } = kindredOf(list, slug);
+    return [like?.slug, next?.slug, different?.slug];
+  };
+
+  it("picks more of the same by the lead tag and a change of pace by no shared tag, reading down the index", () => {
+    const live = tagged.slice(0, 5);
+    expect(pair(live, "casetext")).toEqual(["smart", undefined, "priority"]);
+    expect(pair(live, "humble")).toEqual(["casetext", undefined, "smart"]);
+    expect(pair(live, "smart")).toEqual(["gridspace", undefined, "priority"]);
+    expect(pair(live, "gridspace")).toEqual(["casetext", undefined, "humble"]);
+    expect(pair(live, "priority"), "no sibling yet: a plain Next on top, and the change of pace is another study").toEqual([undefined, "gridspace", "casetext"]);
+    expect(pair(tagged, "priority")).toEqual(["atelier", undefined, "gridspace"]);
+    expect(kindredOf(live, "casetext").like).toEqual({ slug: "smart", title: "smart", position: 3 });
+    expect(pair(live, "SMART"), "an unknown study").toEqual([undefined, undefined, undefined]);
+    expect(kindredOf([{ slug: "a", title: "A" }, ...live], "a"), "no tags: the page keeps Previous and Next").toEqual({});
+    expect(pair([{ slug: "x", title: "x", tags: [" legal "] }, ...live], "x")[0], "tags match whatever their case or spacing").toBe("casetext");
+  });
+
+  it("never strands a study: the smart rows reach every study from every other", () => {
+    for (const list of [tagged.slice(0, 5), tagged.slice(0, 6), tagged]) {
+      for (const from of list) {
+        const seen = new Set([from.slug]);
+        const queue = [from.slug];
+        while (queue.length > 0) {
+          for (const slug of pair(list, queue.pop() as string)) {
+            if (slug === undefined || seen.has(slug)) continue;
+            seen.add(slug);
+            queue.push(slug);
+          }
+        }
+        expect([...seen].sort(), `from ${from.slug} of ${list.length}`).toEqual(list.map((study) => study.slug).sort());
+      }
+    }
+  });
+
+  it("labels the smart rows by what they are", () => {
+    const html = renderToStaticMarkup(createElement(CaseNeighbours, kindredOf(tagged.slice(0, 5), "casetext")));
+    expect(html).toMatch(/href="\/work\/smart"><span class="index-num" aria-hidden="true">03<\/span><span class="index-title">smart<\/span><span class="index-year">More like this →<\/span>/);
+    expect(html).toMatch(/href="\/work\/priority">.*04.*Something different →/);
+    expect(html).not.toContain("Previous");
+    expect(renderToStaticMarkup(createElement(CaseNeighbours, kindredOf(tagged.slice(0, 5), "priority")))).toMatch(/Next →.*Something different →/);
   });
 
   it("puts back to top in a band of its own, the home dot turned up", () => {

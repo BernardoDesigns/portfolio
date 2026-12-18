@@ -33,7 +33,9 @@
         "width": 1600,
         "height": 1000
       },
-      "tags": [],
+      "tags": [
+        "Designed and built"
+      ],
       "order": 6,
       "hidden": true,
       "seo": {
