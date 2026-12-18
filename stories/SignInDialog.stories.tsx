@@ -120,7 +120,7 @@ export const Touch: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("You stay on this page. Cancel closes this and nothing changes.")).toBeVisible();
     const keys = getComputedStyle(canvas.getByText("⌘ ⇧ E").parentElement!).display;
-    await expect(keys === "none").toBe(matchMedia("(hover: none)").matches);
+    await expect(keys === "none").toBe(matchMedia("(hover: none), (pointer: coarse)").matches);
   },
 };
 

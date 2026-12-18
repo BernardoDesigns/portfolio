@@ -2439,8 +2439,8 @@ body:has(.case-study) {
   font-weight: 400;
 }
 
-/* A touch screen has no keys, so no shortcut. */
-@media (hover: none) {
+/* A touch screen has no keys, so no shortcut: a phone or a tablet, by the same test that leaves the previews off its bar. */
+@media (hover: none), (pointer: coarse) {
   .editor-dialog .editor-keys {
     display: none;
   }
