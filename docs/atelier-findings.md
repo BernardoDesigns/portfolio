@@ -10,3 +10,4 @@
 
 | When | What flipped | Caught at | Cost |
 |---|---|---|---|
+| 2026-12-18 14:23 | Text bar's block tools: built all four (move up, move down, Duplicate, Delete), the owner picked A, Duplicate and Delete only | branch, before any PR | 5 minutes, one trim commit |

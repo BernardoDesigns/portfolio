@@ -65,7 +65,7 @@ describe("pointer menu", () => {
 
   it("holds the old bar's controls for each mode and has no Done", () => {
     const text = mount(createElement(PointerMenu, menuProps()));
-    expect(names(text)).toEqual(["H2", "Bold", "Link", "Move up", "Move down", "Duplicate", "Delete"]);
+    expect(names(text)).toEqual(["H2", "Bold", "Link", "Duplicate", "Delete"]);
     act(() => mounted!.unmount());
     const image = mount(createElement(PointerMenu, menuProps({ mode: "image" })));
     // The corner points are the one way to size an image, so no Inline, Wide or Full.
