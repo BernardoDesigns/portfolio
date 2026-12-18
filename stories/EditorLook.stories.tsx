@@ -287,15 +287,15 @@ async function expectChevronTurns({ canvas, canvasElement, userEvent }: Paramete
 export const ChevronPressed: Story = { args: { mode: "page", status: "error", device: "desktop", canUndo: true }, play: expectChevronTurns };
 export const ChevronPressedImage: Story = { args: image, play: expectChevronTurns };
 
-// On a phone the previews are left out, so the bar starts at undo and Page, the way out of edit mode, is in view with
-// Publish and no chevron. From 768 they are there. Their group goes whole: none is drawn and none is a Tab stop.
-export const PhoneBar: Story = {
+// Only a computer has the previews. On a phone or a tablet they are left out, so the bar starts at undo and Page, the way out of edit mode, is in view with
+// Publish and no chevron. Their group goes whole: none is drawn and none is a Tab stop.
+export const NoPreviewsOffAComputer: Story = {
   args: { mode: "page", status: "unpublished", device: "desktop", canUndo: true },
   play: async ({ canvas, canvasElement }) => {
     const bar = canvasElement.querySelector<HTMLElement>(".editor-bar")!;
     await waitFor(() => expect(bar.dataset.more).toBeDefined());
     const shown = [...bar.querySelectorAll<HTMLElement>("button")].filter((b) => b.getClientRects().length).map((b) => b.getAttribute("aria-label") ?? b.textContent);
-    if (window.innerWidth >= 768) return expect(shown.slice(0, 3)).toEqual(["Phone preview", "Tablet preview", "Desktop preview"]);
+    if (!matchMedia("(max-width: 767px), (hover: none), (pointer: coarse)").matches) return expect(shown.slice(0, 3)).toEqual(["Phone preview", "Tablet preview", "Desktop preview"]);
     await waitFor(() => expect(bar.dataset.more).toBe("none"));
     await expect(shown).toEqual(["Undo", "Redo", "Page", "Publish"]);
     await expect(canvas.queryByRole("button", { name: "Phone preview" })).toBeNull();

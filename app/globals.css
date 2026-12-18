@@ -2602,11 +2602,12 @@ span.editor-more {
   transform: translateY(-50%);
 }
 
-/* On a phone the previews are left out (Bernardo, Dec 18, 2026): the window is already a phone's, a tablet's or a desktop's
-   width would not fit in it, and without them Page, the way out of edit mode, sits in view. Under 768, the bar's own phone
-   width, by width alone: a narrow window on a laptop has no room to preview a wider one either. Their group goes whole, so
-   none is a Tab stop, and the group after it starts the bar: no hairline, and the pill's curve on its first control. */
-@media (max-width: 767px) {
+/* Only a computer has the previews (Bernardo, Dec 18, 2026). A phone or a tablet is already the device: it can't show a
+   wider one, and without them Page, the way out of edit mode, sits in view. A computer here is a mouse or trackpad and a
+   window of 768px or more; a touch screen of any width is not one, and neither is a window too narrow to preview in.
+   Their group goes whole, so none is a Tab stop, and the group after it starts the bar: no hairline, and the pill's curve
+   on its first control. */
+@media (max-width: 767px), (hover: none), (pointer: coarse) {
   .editor-group:has(> .editor-device) {
     display: none;
   }
