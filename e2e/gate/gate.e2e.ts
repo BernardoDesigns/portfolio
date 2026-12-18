@@ -17,7 +17,7 @@ async function wrong(page: Page, password: string) {
   return Date.now() - started;
 }
 
-test("signed out → redirected, wrong → slowed, right → in, sign out → out", async ({ page, request }) => {
+test("signed out → redirected, wrong → slowed, right → in, session gone → out", async ({ page, request }) => {
   // Signed out: pages go to sign-in, carrying where they were going; the API says 401.
   await page.goto("/edit");
   await expect(page).toHaveURL("/edit/sign-in?next=%2Fedit");
@@ -44,11 +44,11 @@ test("signed out → redirected, wrong → slowed, right → in, sign out → ou
   await page.goto(`/edit/sign-in?next=%2Fedit%2Fwork%2F${THROWAWAY.hidden}`);
   await expect(page).toHaveURL(`/edit/work/${THROWAWAY.hidden}`);
 
-  // Sign out: out, and /edit sends us back.
+  // The editor has no Sign out (one editor, his own devices): Exit edit mode is the way out, and the session ends by
+  // itself. With the session gone, /edit sends us back.
   await page.goto("/edit");
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page).toHaveURL("/edit/sign-in");
-  expect((await page.context().cookies()).some((c) => c.name === "edit_session")).toBe(false);
+  await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
+  await page.context().clearCookies({ name: "edit_session" });
   await page.goto("/edit");
   await expect(page).toHaveURL("/edit/sign-in?next=%2Fedit");
 });
