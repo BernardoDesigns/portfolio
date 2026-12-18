@@ -1173,6 +1173,44 @@ html {
   background: var(--fg);
 }
 
+/* The end of a case study (Bernardo, Dec 18, 2026): Previous and Next project as the home index's own rows, the way
+   each goes in the year's column, then the back-to-top dot in a band of its own over the footer, so it covers nothing. */
+.case-neighbours {
+  margin-top: clamp(48px, 8vw, 120px);
+}
+
+.case-neighbours .home-label {
+  margin: 0 0 8px;
+}
+
+.case-neighbours .index-year {
+  justify-self: end;
+}
+
+/* Centered in the window, which is centered in the frame too. The band: room above, and room below for the dot's label,
+   which hangs under the dot. */
+.back-to-top {
+  display: flex;
+  justify-content: center;
+  padding-block: clamp(40px, 6vw, 72px) calc(clamp(40px, 6vw, 72px) + 18px);
+}
+
+.home-dot.back-to-top-dot {
+  position: relative;
+  top: auto;
+  left: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.back-to-top-dot:is(:hover, :where(:root:not([data-keys-idle])) :focus-visible) {
+  scale: 1.08;
+}
+
 /* ==== Photography ====
    The photostream page (docs/specs/photography.md), as Squarespace drew it: one column centered on the page, columns 3
    to 10 from 700px and all 12 under it, for the heading, its sentence and the button. The photos start there too and can

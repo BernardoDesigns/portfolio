@@ -1,0 +1,38 @@
+import Link from "next/link";
+import type { Neighbour } from "./neighbours";
+
+const twoDigits = (position: number) => String(position).padStart(2, "0");
+
+/**
+ * Previous and Next project at the end of a case study (Bernardo, Dec 18, 2026): the home index's own rows, numbered by
+ * their place in the index, with the way they go on the right. In edit mode the links stay in the editor.
+ */
+export function CaseNeighbours({ previous, next, editing = false }: { previous?: Neighbour; next?: Neighbour; editing?: boolean }) {
+  const rows = [
+    previous && { study: previous, way: "← Previous", rel: "prev" },
+    next && { study: next, way: "Next →", rel: "next" },
+  ].filter((row) => row !== undefined);
+  if (rows.length === 0) return null;
+  return (
+    <nav className="case-neighbours" aria-label="More work">
+      <p className="home-label">More work</p>
+      <ul className="index-list">
+        {rows.map(({ study, way, rel }) => (
+          <li key={rel}>
+            <Link
+              href={editing ? `/edit/work/${study.slug}` : `/work/${study.slug}`}
+              rel={rel}
+              className="slab index-row"
+            >
+              <span className="index-num" aria-hidden="true">
+                {twoDigits(study.position)}
+              </span>
+              <span className="index-title">{study.title}</span>
+              <span className="index-year">{way}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
