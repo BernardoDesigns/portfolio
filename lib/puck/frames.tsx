@@ -175,7 +175,7 @@ const say = (from: Element, words: string) => {
   if (status) status.textContent = words;
 };
 
-/** "Add a number", the hero's last cell while it has fewer than 3: an empty number goes in, and the caret into its value. */
+/** "Add a highlight", the hero's last cell while it has fewer than 3: an empty number goes in, and the caret into its value. */
 function AddMetric() {
   const root = useRoot();
   return (
@@ -185,7 +185,7 @@ function AddMetric() {
         const header = event.currentTarget.closest(".case-header");
         const metrics = [...(root.now().metrics ?? []), { value: "", label: "" }];
         root.set({ metrics });
-        say(event.currentTarget, `Number ${metrics.length} added`);
+        say(event.currentTarget, `Highlight ${metrics.length} added`);
         // Once the new cell is drawn. Puck's field can't take focus until it is hovered, so it is told it is, for the
         // moment it takes the caret.
         setTimeout(() => {
@@ -198,26 +198,26 @@ function AddMetric() {
         }, 50);
       }}
     >
-      Add a number
+      Add a highlight
     </button>
   );
 }
 
 /**
  * A number's small remove control. The last one removed leaves the field out of the study. Focus goes to the next
- * number's control, or to "Add a number" after the last.
+ * number's control, or to "Add a highlight" after the last.
  */
 function RemoveMetric({ index }: { index: number }) {
   const root = useRoot();
   return (
     <button
       type="button"
-      aria-label={`Remove number ${index + 1}`}
+      aria-label={`Remove highlight ${index + 1}`}
       onClick={(event) => {
         const header = event.currentTarget.closest(".case-header");
         const metrics = (root.now().metrics ?? []).filter((_, at) => at !== index);
         root.set({ metrics: metrics.length ? metrics : undefined });
-        say(event.currentTarget, `Number ${index + 1} removed`);
+        say(event.currentTarget, `Highlight ${index + 1} removed`);
         setTimeout(() => (header?.querySelectorAll<HTMLElement>(".editor-metric-remove button")[index] ?? header?.querySelector<HTMLElement>(".case-add-metric button"))?.focus(), 50);
       }}
     >

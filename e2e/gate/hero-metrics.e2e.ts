@@ -10,8 +10,8 @@ test.use({ viewport: { width: 1280, height: 800 } });
 
 const canvas = (page: Page) => page.frameLocator("iframe");
 const hero = (page: Page) => canvas(page).locator("header.case-header");
-const add = (page: Page) => hero(page).getByRole("button", { name: "Add a number" });
-const remove = (page: Page, n: number) => hero(page).getByRole("button", { name: `Remove number ${n}` });
+const add = (page: Page) => hero(page).getByRole("button", { name: "Add a highlight" });
+const remove = (page: Page, n: number) => hero(page).getByRole("button", { name: `Remove highlight ${n}` });
 const said = (page: Page) => canvas(page).locator("[data-hero-status]");
 
 test("hero numbers: added on the page, typed in place, saved, removed", async ({ page }) => {
@@ -29,20 +29,20 @@ test("hero numbers: added on the page, typed in place, saved, removed", async ({
   const eyebrow = hero(page).locator(".case-eyebrow [contenteditable]");
   for (const field of [eyebrow.nth(0), eyebrow.nth(1)]) expect((await field.boundingBox())!.width).toBeGreaterThan(20);
 
-  // None yet: the row holds only "Add a number".
+  // None yet: the row holds only "Add a highlight".
   await expect(hero(page).locator("dd")).toHaveCount(0);
   await expect(add(page)).toBeVisible();
 
   // Added on the page, up to 3: each is said aloud and takes the caret in its number, and at 3 the control is gone.
   for (let n = 1; n <= 3; n++) {
     await add(page).click();
-    await expect(said(page)).toHaveText(`Number ${n} added`);
+    await expect(said(page)).toHaveText(`Highlight ${n} added`);
     await expect(hero(page).locator("dd [contenteditable]").nth(n - 1)).toBeFocused();
   }
   await expect(add(page)).toHaveCount(0);
-  // Removed by its own small control: said aloud, and focus goes to the next number's control, or to "Add a number".
+  // Removed by its own small control: said aloud, and focus goes to the next number's control, or to "Add a highlight".
   await remove(page, 2).click();
-  await expect(said(page)).toHaveText("Number 2 removed");
+  await expect(said(page)).toHaveText("Highlight 2 removed");
   await expect(hero(page).locator("dd")).toHaveCount(2);
   await expect(remove(page, 2)).toBeFocused();
   await remove(page, 2).click();
@@ -74,7 +74,7 @@ test("hero numbers: added on the page, typed in place, saved, removed", async ({
   await expect(hero(page).locator("dd [contenteditable]")).toHaveText(/^4x$/i, { timeout: 20_000 });
   await expect(hero(page).locator("dt")).toHaveText(/^Faster research$/i);
 
-  // The last one removed: only "Add a number" again.
+  // The last one removed: only "Add a highlight" again.
   await remove(page, 1).click();
   await expect(hero(page).locator("dd")).toHaveCount(0);
   await expect(add(page)).toBeFocused();
