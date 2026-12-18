@@ -13,8 +13,11 @@ export const drafted = (page: Page) => expect(chip(page).locator(".editor-chip .
 /** The page tools (previews, undo, redo, Page, Publish), opened from the chip if they aren't up. */
 export async function pageTools(page: Page): Promise<Locator> {
   const tools = chip(page).getByRole("group", { name: "Page tools" });
-  if (!(await tools.isVisible())) await chip(page).locator(".editor-chip > button").click();
-  await expect(tools).toBeVisible();
+  // Asked again until it holds: on a page still waking up, the first press can land before the chip listens.
+  await expect(async () => {
+    if (!(await tools.isVisible())) await chip(page).locator(".editor-chip > button").click();
+    await expect(tools).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
   return tools;
 }
 
