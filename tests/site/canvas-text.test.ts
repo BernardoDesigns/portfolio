@@ -33,6 +33,22 @@ describe("text on the page and on the editor canvas", () => {
     expect(css).toMatch(/@media \(min-width: 768px\) {\s*\.rich-text\[data-start\]\[data-span\] :is\(p, ul, ol, blockquote\) {/);
   });
 
+  // Bernardo, Dec 18, 2026: the summary sits on columns 2 to 9 from 700px, and a cap narrower than those left its words
+  // short of the outline the editor draws around it. Body text keeps its rules exactly (the test above).
+  it("lets the header's summary fill its columns from 700px, on the page and in the editor's field alike", () => {
+    const fills = ".case-header > :is(p, ul, ol, blockquote), header.case-header > blockquote p, .case-header .tiptap.ProseMirror :is(p, ul, ol, blockquote)";
+    expect(rule(fills)).toBe("max-width: none;");
+    expect(css).toMatch(/@media \(min-width: 700px\) {\s*\.case-header > :is\(p, ul, ol, blockquote\),\s*header\.case-header > blockquote p,\s*\.case-header \.tiptap\.ProseMirror :is\(p, ul, ol, blockquote\) {/);
+    // After the cap and the quote's own cap would tie on the page, so order and the extra part decide: it comes after the cap.
+    const cap = css.indexOf("max-width: calc(var(--type-reading) * 30);");
+    expect(cap).toBeGreaterThan(-1);
+    expect(css.indexOf("header.case-header > blockquote p")).toBeGreaterThan(cap);
+    // Under 700px the cap is all there is, and it still names the page's summary, a text block and the editor's root.
+    expect(rule(".rich-text > :is(p, ul, ol, blockquote), .case-header > :is(p, ul, ol, blockquote), .tiptap.ProseMirror > :is(p, ul, ol, blockquote)")).toBe("max-width: calc(var(--type-reading) * 30);");
+    // The eyebrow is a div and the headline an h1: neither is named.
+    expect(fills).not.toMatch(/eyebrow|h1/);
+  });
+
   it("gives a blank line one line of height on the page, and drops Puck's grey chip and quote margins on the canvas", () => {
     expect(rule(".rich-text > p:empty:not(:only-child), .case-header > :is(p, ul, ol, blockquote) + p:empty")).toBe("min-height: 1lh;");
     expect(rule(".rich-text .tiptap.ProseMirror code")).toBe("padding: 0; border-radius: 0; background: none;");

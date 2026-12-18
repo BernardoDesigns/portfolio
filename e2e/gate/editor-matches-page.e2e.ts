@@ -118,3 +118,31 @@ for (const slug of SLUGS) {
     });
   }
 }
+
+/** Runs in the page: the header's headline and the first paragraph of its summary, the typed one in the editor. */
+function headerWidths() {
+  const header = document.querySelector(".case-header") as HTMLElement;
+  const summary = header.querySelector<HTMLElement>(":scope > p, .tiptap.ProseMirror > p") as HTMLElement;
+  const box = (el: Element) => el.getBoundingClientRect();
+  return { headline: box(header.querySelector("h1") as HTMLElement).width, summary: box(summary).width, left: box(summary).left - box(header).left };
+}
+
+test("the header's summary fills the headline's columns at 1440, on the page and in the editor alike", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`/work/${SLUGS[0]}`);
+  await settled(page);
+  const onPage = await page.evaluate(headerWidths);
+  // The summary runs as wide as the headline over it: no narrower box inside its columns (Bernardo, Dec 18, 2026).
+  expect(Math.abs(onPage.summary - onPage.headline), `summary ${onPage.summary}, headline ${onPage.headline}`).toBeLessThanOrEqual(SLACK);
+
+  await page.goto(`/edit/work/${SLUGS[0]}`);
+  await expect(page.frameLocator("iframe").locator(".case-header .tiptap.ProseMirror > p").first()).toBeVisible({ timeout: 10_000 });
+  const frame = page.frames().find((f) => f !== page.mainFrame() && f.url() !== "about:blank")!;
+  await settled(frame);
+  await expect
+    .poll(async () => {
+      const inEditor = await frame.evaluate(headerWidths);
+      return Math.abs(inEditor.summary - onPage.summary) <= SLACK && Math.abs(inEditor.left - onPage.left) <= SLACK;
+    }, { timeout: 10_000, intervals: [250] })
+    .toBe(true);
+});

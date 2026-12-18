@@ -356,6 +356,18 @@ describe("shared tools", () => {
     expect(groups([])).toEqual([2]);
   });
 
+  // The header's summary is text but no block: Duplicate and Delete would have nothing to act on there.
+  it("leaves Duplicate and Delete off the text bar when told they have no block, with no empty group or rule left behind", () => {
+    const tools = (without: ("duplicate" | "delete")[]) => elementTools({ mode: "text", marks: ["bold", "clear"], without });
+    const names = (out: string) => buttons(out).map((b) => b.name);
+    const groups = (out: string) => (out.match(/<div class="editor-group">.*?<\/div>/g) ?? []).length;
+    expect(names(tools(["duplicate", "delete"]))).toEqual(["Bold", "Clear"]);
+    expect(groups(tools(["duplicate", "delete"]))).toBe(2);
+    expect(names(tools(["delete"]))).toEqual(["Bold", "Clear", "Duplicate"]);
+    expect(names(tools(["duplicate"]))).toEqual(["Bold", "Clear", "Delete"]);
+    expect(groups(tools(["delete"]))).toBe(3);
+  });
+
   it("sizes the pill to the fraction, and lets script move the strip only on the chevron's press", () => {
     const src = read("components/editor/tools.tsx");
     expect(src).not.toMatch(/Math\.ceil/);

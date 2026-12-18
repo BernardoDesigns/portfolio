@@ -407,7 +407,8 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
           canMoveDown={selector !== undefined && selector.index < last}
           disabled={slab ? ["bold"] : canEdit ? [] : ["edit"]}
           // A block with nothing to set shows no Settings at all.
-          without={bare ? ["settings"] : []}
+          // The header's summary is typed like a block's text but is no block: nothing there to copy or delete.
+          without={mode === "text" && !selector ? ["duplicate", "delete"] : bare ? ["settings"] : []}
           fixed={headerSelected && !selector}
         >
           {link ? (

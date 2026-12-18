@@ -1670,7 +1670,8 @@ body:has(.case-study) {
 
 /* The reading column is the block's own columns (2 to 9 by default), and h2 and h3 are slabs as wide as it.
    Text with no columns of its own never runs wider than 30 type sizes: Archivo sets about 0.4em a character, so that is
-   about 75 characters. A block with columns fills them, below (Bernardo, Dec 17, 2026: the size he sets is the size).
+   about 75 characters. A block with columns fills them, below (Bernardo, Dec 17, 2026: the size he sets is the size),
+   and so does the header's summary from 700px (Dec 18, 2026).
 
    On /edit the text's own parent is the inline editor's root (.tiptap.ProseMirror), two boxes inside ours, so every rule
    here that reads a direct child names that root too, or the editor and the page part (tests/site/canvas-text.test.ts).
@@ -1718,6 +1719,18 @@ body:has(.case-study) {
 .case-header .rich-text .tiptap.ProseMirror[contenteditable] > * + p:has(> br.ProseMirror-trailingBreak:only-child),
 .case-header .rich-text .tiptap.ProseMirror[contenteditable] > * + p:has(> br.ProseMirror-trailingBreak:only-child) + * {
   margin-top: 0;
+}
+
+/* The header's summary fills its columns (Bernardo, Dec 18, 2026): from 700px it sits on columns 2 to 9, and a cap
+   narrower than those left its words short of the outline the editor draws around it. On the page the summary's
+   paragraphs, lists and quotes are the header's own children; on the canvas they sit in the inline editor's root. The
+   eyebrow and the headline are neither. Under 700px the cap above still holds. */
+@media (min-width: 700px) {
+  .case-header > :is(p, ul, ol, blockquote),
+  header.case-header > blockquote p,
+  .case-header .tiptap.ProseMirror :is(p, ul, ol, blockquote) {
+    max-width: none;
+  }
 }
 
 /* From 768px, where columns apply, they set the line's length: no cap on the text or on a quote's. */

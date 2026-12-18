@@ -904,6 +904,19 @@ export const WholePage: Story = {
   },
 };
 
+// Text that is no block (the case study header's summary): the marks only. Duplicate and Delete have nothing to act
+// on there, so neither shows, and Clear ends the strip with no divider after it.
+export const TextOutsideABlock: Story = {
+  args: { layout: "high", start: "text", without: ["duplicate", "delete"] },
+  play: async ({ canvas }) => {
+    const tools = await canvas.findByRole("group", { name: "Text tools" });
+    for (const name of ["Duplicate", "Delete"]) await expect(within(tools).queryByRole("button", { name })).toBeNull();
+    // The strip's own tools, not the arrow that turns it.
+    const all = within(tools).getAllByRole("button").filter((button) => !button.matches(".editor-more"));
+    await expect(all[all.length - 1]).toHaveAccessibleName("Clear");
+  },
+};
+
 // A block with nothing to set (a section heading): no Settings at all, and no divider left hanging. The menu opens on the arrows.
 export const BlockWithoutSettings: Story = {
   args: { layout: "high", start: "block", without: ["settings"] },

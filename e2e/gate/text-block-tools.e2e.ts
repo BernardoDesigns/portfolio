@@ -86,3 +86,20 @@ test.describe("on a phone, by touch", () => {
     await expect(blocks(page)).toHaveCount(before - 1);
   });
 });
+
+test("in the header's summary, which is no block, the text bar offers no Duplicate or Delete", async ({ page }) => {
+  await signIn(page);
+  await page.goto(EDIT);
+  await expect(blocks(page).first()).toBeVisible();
+  const before = await blocks(page).count();
+  // A block's text first, so a block was selected a moment ago: the summary must not inherit its tools.
+  await firstText(page).click();
+  await expect(menu(page).getByRole("button", { name: "Delete" })).toBeVisible();
+
+  await canvas(page).locator(".case-header .tiptap.ProseMirror").first().click();
+  await expect(menu(page)).toHaveAttribute("aria-label", "Text tools");
+  await expect(menu(page).getByRole("button", { name: "Bold" })).toBeVisible();
+  await expect(menu(page).getByRole("button", { name: "Delete" })).toHaveCount(0);
+  await expect(menu(page).getByRole("button", { name: "Duplicate" })).toHaveCount(0);
+  await expect(blocks(page)).toHaveCount(before);
+});
