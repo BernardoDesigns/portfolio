@@ -19,7 +19,7 @@ type Props = {
   cover: { src: string; alt: string; width: number; height: number };
   metrics?: { value: ReactNode; label: ReactNode }[];
   /**
-   * The editor's "Add a number" control, set as the metrics row's last cell while there are fewer than 3. With no
+   * The editor's "Add a highlight" control, set as the metrics row's last cell while there are fewer than 3. With no
    * metrics the row and its rule still draw to hold it. The public page passes none, so its markup is unchanged.
    */
   addMetric?: ReactNode;

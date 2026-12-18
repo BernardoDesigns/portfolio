@@ -20,6 +20,8 @@ Promises:
 
 ## Acceptance criteria
 
+Note, Dec 17, 2026: Bernardo renamed the control. Where items 2 and 9 say "Add a number", the button now reads "Add a highlight", its remove controls "Remove highlight N", and it says "Highlight N added" and "Highlight N removed".
+
 Site lane:
 
 - [ ] 1. `CaseStudyHeader` takes an optional `addMetric?: ReactNode`. When it is given and there are fewer than 3 metrics, it renders as the last cell of the metrics row, after the metrics; with 0 metrics the row and its rule render to hold it. With 3 metrics, or with no `addMetric`, the row renders exactly as today. The public page passes none, so its markup is unchanged (a `tests/site` check on the server render).

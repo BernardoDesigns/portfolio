@@ -161,8 +161,8 @@ export const FitWhileTyping: Story = {
   },
 };
 
-// On /edit the cms passes an "Add a number" button while there are fewer than 3 metrics (docs/specs/hero-fixed.md, 1 and 2).
-const addButton = <button type="button">Add a number</button>;
+// On /edit the cms passes an "Add a highlight" button while there are fewer than 3 metrics (docs/specs/hero-fixed.md, 1 and 2).
+const addButton = <button type="button">Add a highlight</button>;
 
 /** The add cell: last in the row, the same width and top as a metric, under the one rule; none once there are 3. */
 async function expectAddCell(canvasElement: HTMLElement, metrics: number) {
@@ -176,7 +176,7 @@ async function expectAddCell(canvasElement: HTMLElement, metrics: number) {
   expect(list.children).toHaveLength(metrics + 1);
   expect(list.lastElementChild).toBe(cell);
   expect(getComputedStyle(list).borderTopWidth).toBe("6px");
-  const button = within(cell!).getByRole("button", { name: "Add a number" });
+  const button = within(cell!).getByRole("button", { name: "Add a highlight" });
   const style = getComputedStyle(button);
   expect(style.borderTopStyle).toBe("dashed");
   expect(style.borderTopWidth).toBe("1px");
@@ -205,13 +205,13 @@ export const RemoveNumber: Story = {
     metrics: headerMetrics.slice(0, 2),
     addMetric: addButton,
     removeMetric: (i) => (
-      <button type="button" aria-label={`Remove number ${i + 1}`}>
+      <button type="button" aria-label={`Remove highlight ${i + 1}`}>
         ×
       </button>
     ),
   },
   play: async ({ canvas }) => {
-    const button = canvas.getByRole("button", { name: "Remove number 1" });
+    const button = canvas.getByRole("button", { name: "Remove highlight 1" });
     const cell = button.closest<HTMLElement>(".case-header > dl > div")!;
     await expect(getComputedStyle(button).opacity).toBe("0");
     button.focus();

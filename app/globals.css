@@ -1568,7 +1568,7 @@ body:has(.case-study) {
   overflow-wrap: anywhere;
 }
 
-/* On /edit only: the "Add a number" cell after the last metric, the same width and top as one, a dashed 1px outline in
+/* On /edit only: the "Add a highlight" cell after the last metric, the same width and top as one, a dashed 1px outline in
    the text colour (the editor's dashed targets), mono capitals, no hue. The cms passes the button. */
 .case-header > dl > .case-add-metric > button {
   display: flex;
