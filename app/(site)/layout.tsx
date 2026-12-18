@@ -1,13 +1,6 @@
-import { Grain } from "@/components/Grain";
-import { Seams } from "@/components/Seams";
+import { SiteFrame } from "@/components/SiteFrame";
 
-/** Every public page: the grain, the seams over it, and the page, whose main the stylesheet's `.site > main` frames. */
+/** Every public page: the grain, the seams over it, and the page (see SiteFrame). */
 export default function SiteLayout({ children }: LayoutProps<"/">) {
-  return (
-    <>
-      <Grain />
-      <Seams />
-      <div className="site">{children}</div>
-    </>
-  );
+  return <SiteFrame>{children}</SiteFrame>;
 }
