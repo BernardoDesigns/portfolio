@@ -7,6 +7,7 @@ import { TEST_PASSWORD } from "./playwright.config";
  * passed here and failed on a real phone. So each target must already be on screen, inside the bar, before the tap.
  */
 const { defaultBrowserType: _engine, ...iphone } = devices["iPhone 13"];
+const { defaultBrowserType: _tablet, ...ipad } = devices["iPad Pro 11 landscape"];
 test.use(iphone);
 
 /** A tap where the control is drawn. Fails if it is off screen or clipped by the bar's strip, as a thumb would. */
@@ -51,7 +52,7 @@ for (const { edit, back } of PAGES) {
     const tools = wrap.getByRole("group", { name: "Page tools" });
     await expect(tools).toBeVisible();
 
-    // No previews on a phone: a phone can't show a wider screen. Without them Page fits, so nothing hides behind an arrow.
+    // No previews off a computer: a phone can't show a wider screen. Without them Page fits, so nothing hides behind an arrow.
     await expect(tools.getByRole("button", { name: /preview/i })).toHaveCount(0);
     await expect(tools.locator("button.editor-more")).toHaveCount(0);
 
@@ -85,4 +86,21 @@ test("on a phone, a bar too long for the screen: the arrow is a button, and a ta
   }
   expect(await inStrip()).toBe(true);
   await expect(bar.getByRole("button", { name: "Earlier tools" })).toBeVisible();
+});
+
+test.describe("on a tablet", () => {
+  test.use(ipad);
+
+  test("touch at any width: no previews (computers only), Page is in reach, and Exit edit mode leaves", async ({ page }) => {
+    await page.goto("/edit/work/sample-field-notes");
+    const wrap = page.locator(".editor-chip-wrap");
+    await tapInPlace(page, wrap.locator(".editor-chip > button"));
+    const tools = wrap.getByRole("group", { name: "Page tools" });
+    await expect(tools).toBeVisible();
+    await expect(tools.getByRole("button", { name: /preview/i })).toHaveCount(0);
+    await expect(tools.getByRole("button", { name: "Undo" })).toBeVisible();
+    await tapInPlace(page, tools.getByRole("button", { name: /^Page/ }));
+    await tapInPlace(page, page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: /^Exit edit mode/ }));
+    await expect(page).toHaveURL("/work/sample-field-notes", { timeout: 10_000 });
+  });
 });
