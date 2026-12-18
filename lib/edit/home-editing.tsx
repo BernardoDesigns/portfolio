@@ -5,7 +5,7 @@ import { StatusChip } from "@/components/editor/PointerMenu";
 import { PageMenu } from "@/components/editor/PageMenu";
 import type { SaveStatus } from "@/components/editor/types";
 import type { HomeChange } from "../stores/types";
-import { isEditKey, isMac } from "../shortcut/edit-shortcut";
+import { exitKeys, isEditKey, isMac } from "../shortcut/edit-shortcut";
 import { buildStatus } from "./actions";
 import { pollBuild, type BuildLine } from "./build-poll";
 import { discardHomeDraft, publishHome, saveHomeDraft, type SitePage } from "./home";
@@ -207,7 +207,7 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
             onDiscard={() => void discard()}
             canDiscard={drafted && !publishing}
             onClose={() => setPageOpen(false)}
-            exitHint={isMac() ? "⌘⇧E" : "Ctrl+Shift+E"}
+            exitHint={exitKeys()}
           />
         ) : discarding ? (
           <div className="editor-layer editor-surface" role="status">

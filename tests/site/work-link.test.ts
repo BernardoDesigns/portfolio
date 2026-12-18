@@ -78,6 +78,6 @@ describe("the bar on phones", () => {
 
 describe("the footer", () => {
   it("is dated for the public launch in January 2027", () => {
-    expect(renderToStaticMarkup(createElement(SiteFooter))).toContain("<p>© 2027 Bellwether Designs</p>");
+    expect(renderToStaticMarkup(createElement(SiteFooter))).toContain("<p>© 2027 BernardoDesigns</p>");
   });
 });

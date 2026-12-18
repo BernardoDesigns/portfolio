@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
-import { fold, menu, pageTools } from "./chrome";
+import { LINE_END, fold, menu, pageTools } from "./chrome";
 
 /**
  * Kit B's frames on the real canvas, on a throwaway made with the New button and deleted at the end. Random per run,
@@ -64,7 +64,7 @@ test("frames: select by keyboard, Esc, block mode, reorder by the handle's keys 
   await expect(frames(page)).toHaveCount(2);
   await toPage(page);
   await canvas(page).locator("[data-puck-dropzone] .editor-block .ProseMirror[contenteditable=true]").nth(1).click();
-  await page.keyboard.press("End");
+  await page.keyboard.press(LINE_END);
   await page.keyboard.type(" Beta");
   await toPage(page);
   await expect.poll(() => order(page)).toEqual(["Alpha", "Alpha Beta"]);

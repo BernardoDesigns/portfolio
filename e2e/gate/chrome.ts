@@ -13,8 +13,11 @@ export const drafted = (page: Page) => expect(chip(page).locator(".editor-chip .
 /** The page tools (previews, undo, redo, Page, Publish), opened from the chip if they aren't up. */
 export async function pageTools(page: Page): Promise<Locator> {
   const tools = chip(page).getByRole("group", { name: "Page tools" });
-  if (!(await tools.isVisible())) await chip(page).locator(".editor-chip > button").click();
-  await expect(tools).toBeVisible();
+  // Asked again until it holds: on a page still waking up, the first press can land before the chip listens.
+  await expect(async () => {
+    if (!(await tools.isVisible())) await chip(page).locator(".editor-chip > button").click();
+    await expect(tools).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
   return tools;
 }
 
@@ -36,3 +39,12 @@ export async function fold(page: Page) {
  */
 export const settle = (page: Page) =>
   page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+
+/**
+ * Caret keys that mean the same on every computer. On a Mac, End and Home scroll the page and
+ * Cmd+End does nothing, so a test that pressed them typed in the middle of a word.
+ */
+const MAC = process.platform === "darwin";
+export const LINE_END = MAC ? "Meta+ArrowRight" : "End";
+export const LINE_START = MAC ? "Meta+ArrowLeft" : "Home";
+export const TEXT_END = MAC ? "Meta+ArrowDown" : "Control+End";
