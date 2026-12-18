@@ -210,7 +210,7 @@ describe("sign-in dialog", () => {
 
   it("has Cancel on every device, and drops the shortcut on a touch screen by stylesheet alone", () => {
     expect(byName(html(), "Cancel")!.attrs).toBe('type="button" class="editor-btn editor-line"');
-    expect(kitCss).toMatch(/@media \(hover: none\) {\s*\.editor-dialog \.editor-keys {\s*display: none;\s*}\s*}/);
+    expect(kitCss).toMatch(/@media \(hover: none\), \(pointer: coarse\) {\s*\.editor-dialog \.editor-keys {\s*display: none;\s*}\s*}/);
     expect(read("components/editor/SignInDialog.tsx")).not.toMatch(/matchMedia/);
   });
 
