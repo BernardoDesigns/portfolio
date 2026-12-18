@@ -334,11 +334,13 @@ describe("shared tools", () => {
     vi.unstubAllGlobals();
   });
 
-  it("shows only the marks passed in, in order, with a mark that is on pressed", () => {
+  it("shows only the marks passed in, in order, with a mark that is on pressed, then the block's own tools", () => {
     const names = (marks: readonly (typeof MARKS)[number][]) => buttons(elementTools({ mode: "text", marks: [...marks] })).map((b) => b.name);
-    expect(names(MARKS)).toEqual(["H2", "H3", "Bold", "Italic", "Link", "List", "Quote", "Clear"]);
+    // A click in a text block always lands in its text, so Delete and its neighbours have to be in this bar too.
+    const block = ["Move up", "Move down", "Duplicate", "Delete"];
+    expect(names(MARKS)).toEqual(["H2", "H3", "Bold", "Italic", "Link", "List", "Quote", "Clear", ...block]);
     expect(names(["h2", "h3", "bold", "italic", "link", "quote", "clear"])).not.toContain("List");
-    expect(names([])).toEqual([]);
+    expect(names([])).toEqual(block);
     const out = elementTools({ mode: "text", marks: [...MARKS], activeMarks: ["bold"] });
     expect(byName(out, "Bold")!.attrs).toContain('aria-pressed="true"');
     expect(byName(out, "Link")!.attrs).toContain('aria-pressed="false"');
@@ -347,10 +349,11 @@ describe("shared tools", () => {
   it("groups the marks by kind, and draws no group, rule or gap for a kind with nothing passed", () => {
     const groups = (marks: (typeof MARKS)[number][]) =>
       (elementTools({ mode: "text", marks }).match(/<div class="editor-group">.*?<\/div>/g) ?? []).map((group) => group.match(/<button/g)!.length);
-    expect(groups([...MARKS])).toEqual([2, 3, 2, 1]);
-    expect(groups(["h2", "h3", "bold", "italic", "link", "quote", "clear"])).toEqual([2, 3, 1, 1]);
-    expect(groups(["bold", "clear"])).toEqual([1, 1]);
-    expect(groups([])).toEqual([]);
+    // The last group of four is the block's own tools: move up, move down, duplicate, delete.
+    expect(groups([...MARKS])).toEqual([2, 3, 2, 1, 4]);
+    expect(groups(["h2", "h3", "bold", "italic", "link", "quote", "clear"])).toEqual([2, 3, 1, 1, 4]);
+    expect(groups(["bold", "clear"])).toEqual([1, 1, 4]);
+    expect(groups([])).toEqual([4]);
   });
 
   it("sizes the pill to the fraction, and lets script move the strip only on the chevron's press", () => {

@@ -234,6 +234,9 @@ export function ElementTools({
               ))}
             </Group>
           ))}
+      {/* A click in a text block always lands in its text, so the block's own tools ride along after the marks:
+          without them a pointer has no way to move, copy or delete the block. */}
+      {mode === "text" && <Group>{edit}</Group>}
       {mode === "image" && (
         <>
           <Group>
