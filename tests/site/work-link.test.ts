@@ -19,6 +19,13 @@ describe("Work in every header", () => {
 
   it("is in the bar of the case study and photography pages", () => {
     expect(renderToStaticMarkup(createElement(SiteNav))).toMatch(/<a[^>]*href="\/#work"[^>]*>Work<\/a>/);
+    // In edit mode the same bar keeps its reader in edit mode, and its links leave the canvas frame for the top window.
+    const editing = renderToStaticMarkup(createElement(SiteNav, { editing: true }));
+    expect(editing).toMatch(/<a href="\/edit" class="site-nav-link" target="_top">Bernardo Garcia<\/a>/);
+    expect(editing).toMatch(/<a href="\/edit#work" class="site-nav-link" target="_top">Work<\/a>/);
+    // Nothing else differs: the same header, links, social row and theme switch.
+    const shape = (html: string) => html.replace(/<a [^>]*class="site-nav-link"[^>]*>/g, "<a>");
+    expect(shape(editing)).toBe(shape(renderToStaticMarkup(createElement(SiteNav))));
     for (const page of ["app/(site)/work/[slug]/layout.tsx", "components/PhotographyPage.tsx"]) expect(read(page)).toContain("<SiteNav />");
   });
 
