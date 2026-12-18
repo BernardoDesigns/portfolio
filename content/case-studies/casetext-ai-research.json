@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "casetext-ai-research",
-  "updatedAt": "2026-12-18T19:19:08.931Z",
+  "updatedAt": "2026-12-18T19:48:26.737Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
@@ -842,39 +842,6 @@
                 {
                   "type": "text",
                   "text": "Three signals that the bet was working. More attorneys were showing up, we were winning share from the other challengers, and the community was contributing content that made the product better for everyone. Design wasn't just making the product experience better, it was moving the business."
-                }
-              ]
-            }
-          ]
-        },
-        "placement": {
-          "start": 3,
-          "span": 8
-        }
-      }
-    },
-    {
-      "type": "RichText",
-      "props": {
-        "id": "rt-12",
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Thomson Reuters acquired Casetext in 2023 for $650M, and CARA plus LLMs became the foundation of CoCounsel. The incumbents ended up buying the challenger."
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "I like ending here because it closes the loop. We started out making Westlaw look like a relic, and Westlaw's parent company ended up buying us for the tech."
                 }
               ]
             }
