@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "smart-contracts",
-  "updatedAt": "2026-12-17T20:30:34.931Z",
+  "updatedAt": "2026-12-18T19:46:38.732Z",
   "root": {
     "props": {
       "title": "AI Assisted Contract Review",
@@ -693,40 +693,6 @@
         "placement": {
           "start": 2,
           "span": 10
-        }
-      }
-    },
-    {
-      "type": "Image",
-      "props": {
-        "id": "img-6",
-        "image": {
-          "src": "/media/smart-contracts/5bee49e82b3b06a19371e1fa.png",
-          "alt": "Table comparing Casetext's CARA with Cicero. The machine: ML and data science rank and surface cases, versus an LLM that reads the contract and drafts language. Where it lives: a research platform of its own, versus inside Microsoft Word. What the lawyer brings: a brief, memo or rough draft, versus a contract plus a playbook. How we earned trust: sources and expert commentary beside the case, versus every redline waiting for attorney approval.",
-          "width": 2560,
-          "height": 677
-        },
-        "size": "wide",
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
-      "type": "Image",
-      "props": {
-        "id": "Image-9fbc7a50-77c7-4b01-b793-0beedbe22b00",
-        "image": {
-          "src": "/media/smart-contracts/8cfd7da7f1d651361cd93403.webp",
-          "alt": "",
-          "width": 1910,
-          "height": 1064
-        },
-        "size": "inline",
-        "placement": {
-          "start": 2,
-          "span": 8
         }
       }
     },
