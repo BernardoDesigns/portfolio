@@ -384,6 +384,11 @@ html {
   margin-right: calc(round(var(--frame-edge), 1px) - var(--frame-edge));
 }
 
+/* The footer's row starts at the left, so it is its left edge that moves to the whole pixel. */
+.site-foot-nav {
+  margin-left: calc(round(var(--frame-edge), 1px) - var(--frame-edge));
+}
+
 /* Theme switch: a 44 by 44px hit area around the 34 by 19px pill. The moon's end
    reads --moon-shift from the theme blocks above, so the right end is
    there at first paint, with a saved choice and with none. */
@@ -1145,6 +1150,26 @@ html {
 
 .site-nav > .site-nav-link {
   margin-left: -10px;
+}
+
+/* The footer's row: Work, then the social links, in the header's order and rhythm. Work's first letter sits on the
+   frame's left edge, less the letter's own side bearing. */
+.site-foot-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--nav-gap);
+}
+
+/* The header's row is hung from its right end, so its text ends on the targets' pixel whatever its width. This row is
+   hung from the left, so the link is given a whole-pixel width (four mono letters and its padding, rounded) and its
+   text sits at the right of it, moved over by the last letter's side bearing: every target after it then starts on a
+   whole pixel, and the gap to the first glyph measures the same 21.25 at every type size. */
+.site-foot-nav > .site-nav-link {
+  justify-content: flex-end;
+  width: round(calc(4ch + 20px), 1px);
+  margin-inline: -10px;
+  padding-right: calc(10px - 0.046em);
+  font-size: clamp(var(--type-mono-min), 1.5vw, var(--type-mono-max));
 }
 
 /* On phones the bar is the name, Work, the contact link and the theme switch, the same three as the home header

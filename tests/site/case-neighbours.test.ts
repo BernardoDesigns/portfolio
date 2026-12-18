@@ -37,3 +37,18 @@ describe("the end of a case study", () => {
     expect(css).toMatch(/\.back-to-top \{[^}]*padding-block: clamp\(40px, 6vw, 72px\) calc\(clamp\(40px, 6vw, 72px\) \+ 18px\);/);
   });
 });
+
+/** Work in the footer (Bernardo, Dec 18, 2026): the header's link and rhythm, at the foot of every page. */
+describe("the footer's Work link", () => {
+  it("leads the footer's row, before the social links, and goes to the index", async () => {
+    const { SiteFooter } = await import("../../components/SiteFooter");
+    const html = renderToStaticMarkup(createElement(SiteFooter));
+    expect(html).toMatch(/^<footer class="site-foot"><nav class="site-foot-nav" aria-label="Footer"><a class="site-nav-link" href="\/#work">Work<\/a><ul class="social-row">/);
+  });
+
+  it("keeps the nav rhythm: a whole-pixel link, its text at the right, the row on a whole pixel", () => {
+    expect(css).toMatch(/\.site-foot-nav \{\s*display: flex;\s*align-items: center;\s*gap: var\(--nav-gap\);/);
+    expect(css).toMatch(/\.site-foot-nav > \.site-nav-link \{\s*justify-content: flex-end;\s*width: round\(calc\(4ch \+ 20px\), 1px\);\s*margin-inline: -10px;\s*padding-right: calc\(10px - 0\.046em\);/);
+    expect(css).toMatch(/\.site-foot-nav \{\s*margin-left: calc\(round\(var\(--frame-edge\), 1px\) - var\(--frame-edge\)\);/);
+  });
+});
