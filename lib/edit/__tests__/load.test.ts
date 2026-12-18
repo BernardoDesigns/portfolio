@@ -117,3 +117,25 @@ describe("listForEditing", () => {
     for (const read of reads) expect(read).not.toHaveBeenCalled();
   });
 });
+
+describe("on live production", () => {
+  beforeEach(() => vi.stubEnv("VERCEL_ENV", "production"));
+
+  it("the editor's list leaves the samples out and keeps every other study", async () => {
+    const slugs = (await listForEditing(stores)).map((study) => study.slug);
+    expect(slugs.filter((slug) => slug.startsWith("sample-"))).toEqual([]);
+    expect(slugs.length).toBeGreaterThan(0);
+  });
+
+  it("a sample's editor is not found", async () => {
+    await expect(loadForEditing("sample-field-notes", stores)).rejects.toThrow("404");
+  });
+});
+
+describe("off production", () => {
+  it.each(["preview", undefined])("the samples stay in the editor's list (VERCEL_ENV %s)", async (env) => {
+    vi.stubEnv("VERCEL_ENV", env as string);
+    const slugs = (await listForEditing(stores)).map((study) => study.slug);
+    expect(slugs).toEqual(expect.arrayContaining(["sample-clinic-scheduling", "sample-field-notes"]));
+  });
+});

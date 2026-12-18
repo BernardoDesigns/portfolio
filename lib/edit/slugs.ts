@@ -10,6 +10,13 @@ export const RESERVED = new Set(["new", "edit", "api", "media", "work", "sign-in
 const SAMPLES = new Set(["sample-clinic-scheduling", "sample-field-notes"]);
 export const isProtected = (slug: string) => SAMPLES.has(slug);
 
+/**
+ * Whether the editor leaves a study out altogether. On live production the samples are: they can't be shown, published
+ * over or deleted there, so a row for one only offers things that don't work. Local, CI and preview builds keep them,
+ * since that is where the tests open them.
+ */
+export const offEditor = (slug: string, env: Record<string, string | undefined> = process.env) => env.VERCEL_ENV === "production" && SAMPLES.has(slug);
+
 /** A title as a slug: lowercase ASCII words joined by hyphens, accents dropped, at most 60 characters. */
 export function slugify(title: string): string {
   const words = title
