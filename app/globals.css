@@ -1669,8 +1669,9 @@ body:has(.case-study) {
 }
 
 /* The reading column is the block's own columns (2 to 9 by default), and h2 and h3 are slabs as wide as it.
-   Text with no columns of its own never runs wider than 30 type sizes: Archivo sets about 0.4em a character, so that is
-   about 75 characters. A block with columns fills them, below (Bernardo, Dec 17, 2026: the size he sets is the size).
+   Under 768px, and in the header's summary, text never runs wider than 30 type sizes: Archivo sets about 0.4em a
+   character, so that is about 75 characters. From 768px a text block fills its columns, below (Bernardo, Dec 17, 2026:
+   the size he sets is the size; Dec 18: the default columns count as his too).
 
    On /edit the text's own parent is the inline editor's root (.tiptap.ProseMirror), two boxes inside ours, so every rule
    here that reads a direct child names that root too, or the editor and the page part (tests/site/canvas-text.test.ts).
@@ -1720,9 +1721,11 @@ body:has(.case-study) {
   margin-top: 0;
 }
 
-/* From 768px, where columns apply, they set the line's length: no cap on the text or on a quote's. */
+/* From 768px, where columns apply, they set the line's length: no cap on the text or on a quote's. That holds for a
+   block on its default columns too (Bernardo, Dec 18, 2026): the frame the editor draws is the room the words have,
+   never a narrower box inside it that nobody can see. The header's summary is no block and keeps its cap. */
 @media (min-width: 768px) {
-  .rich-text[data-start][data-span] :is(p, ul, ol, blockquote) {
+  .rich-text:not(.case-header *) :is(p, ul, ol, blockquote) {
     max-width: none;
   }
 }
