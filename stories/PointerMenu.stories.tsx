@@ -783,8 +783,9 @@ export const PageToolsFlow: Story = {
     await expect(tools).toBeVisible();
     await expect(tools.contains(document.activeElement)).toBe(true);
     await expect(canvasElement.querySelectorAll("[aria-live=polite]")[1]).toHaveTextContent("Page tools");
-    const names = [...tools.querySelectorAll("button")].map((b) => b.getAttribute("aria-label") ?? b.textContent);
-    await expect(names).toEqual(["Phone preview", "Tablet preview", "Desktop preview", "Undo", "Redo", "Page", "Publish"]);
+    // The controls, without the chevron (a button only where the strip has more) and, off a computer, without the previews.
+    const names = [...tools.querySelectorAll<HTMLElement>("button:not(.editor-more)")].filter((b) => b.getClientRects().length).map((b) => b.getAttribute("aria-label") ?? b.textContent);
+    await expect(names).toEqual([...(matchMedia("(max-width: 767px), (hover: none), (pointer: coarse)").matches ? [] : ["Phone preview", "Tablet preview", "Desktop preview"]), "Undo", "Redo", "Page", "Publish"]);
     await waitFor(() => {
       expect(Math.abs(window.innerHeight - rect(tools).bottom - 16)).toBeLessThanOrEqual(1);
       expect(rect(tools).left).toBeGreaterThanOrEqual(16 - 1);

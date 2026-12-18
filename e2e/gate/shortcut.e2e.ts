@@ -1,10 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { TEST_PASSWORD } from "./playwright.config";
+import { HIDDEN_TITLE, TEST_PASSWORD, THROWAWAY } from "./playwright.config";
 
-const PUBLIC = "casetext-ai-research";
-const PUBLIC_TITLE = "From Hours To Minutes";
-const HIDDEN = "digital-dividend";
-const HIDDEN_TITLE = "Digital Dividend";
+// The tests' own studies, never a real one: a real publish can rename, hide or delete those.
+const PUBLIC = "sample-clinic-scheduling";
+const PUBLIC_TITLE = "Sample: Rethinking clinic scheduling";
+const HIDDEN = THROWAWAY.hidden;
 
 /**
  * Cmd on a Mac, Ctrl elsewhere: what the listener checks for. Off /edit, waits for the listener's marker first: a page

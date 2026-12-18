@@ -2,7 +2,7 @@
 
 // The pieces the pointer menu and the status chip share: the pill, its tools, and the words they say.
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   CaretGlyph, CheckGlyph, DesktopFilledGlyph, DesktopGlyph, DownGlyph, ItalicGlyph, PhoneFilledGlyph,
   PhoneGlyph, RedoGlyph, TabletFilledGlyph, TabletGlyph, UndoGlyph, UpGlyph, WarningGlyph,
@@ -89,9 +89,22 @@ export function Pill({ label, margin, end, children }: PillProps) {
   const strip = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const pinned = useRef<HTMLDivElement>(null);
+  // Which way the strip has more, for the chevron: "none" when it has none, or when its cell is too narrow to draw it.
+  const [more, setMore] = useState<"none" | "left" | "right">("none");
 
-  // Script measures; CSS moves. The stylesheet snaps the strip's scroll to a control's left edge and never gets a scroll
-  // position from here. This reads the strip and its controls, and sets two things: the strip's width, so it ends on a
+  // The chevron pressed: the strip moves one strip's width the way it points, and the stylesheet's snap rests it on a
+  // control's left edge. This is the one place script moves the strip (a phone had no other way to reach what was past it).
+  // Forward it goes by what the strip now shows, which ends on a control's edge; back, by the most the strip can show.
+  const back = useRef(0);
+  const turn = () => {
+    const box = strip.current;
+    if (!box || more === "none") return;
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    box.scrollBy({ left: more === "right" ? box.clientWidth : -back.current, behavior: smooth ? "smooth" : "auto" });
+  };
+
+  // Script measures; CSS moves. The stylesheet snaps the strip's scroll to a control's left edge, and but for the chevron's
+  // press never gets a scroll position from here. This reads the strip and its controls, and sets two things: the strip's width, so it ends on a
   // control's right edge, and which way the chevron points (data-more on the bar). The bar's own width follows its content
   // to the fraction, and the stylesheet moves it there over the pour.
   useEffect(() => {
@@ -103,9 +116,10 @@ export function Pill({ label, margin, end, children }: PillProps) {
       const pinnedWidth = widthOf(pinned.current);
       const room = document.documentElement.clientWidth - 2 * margin - BORDER_PX - pinnedWidth;
       const origin = track.current!.getBoundingClientRect().left;
-      const edges = [...track.current!.querySelectorAll(".editor-btn")].map((control) => {
-        const { left, right } = control.getBoundingClientRect();
-        return [left - origin, right - origin];
+      // A control the stylesheet leaves out (the previews on a phone) has no box, and is not counted.
+      const edges = [...track.current!.querySelectorAll(".editor-btn")].flatMap((control) => {
+        const { left, right, width } = control.getBoundingClientRect();
+        return width ? [[left - origin, right - origin]] : [];
       });
       if (!edges.length) return;
       const content = edges[edges.length - 1][1];
@@ -122,7 +136,10 @@ export function Pill({ label, margin, end, children }: PillProps) {
       const more = fits ? "none" : ends.some((to) => to > rest + width + 1) ? "right" : rest > 1 ? "left" : "none";
       box.style.width = `${width}px`;
       bar.current!.dataset.more = more;
-      bar.current!.dataset.hint = room - width >= CHEVRON_PX ? "on" : "off";
+      back.current = reach;
+      const hint = room - width >= CHEVRON_PX;
+      bar.current!.dataset.hint = hint ? "on" : "off";
+      setMore(hint ? more : "none");
       bar.current!.style.setProperty("--bar-width", `${(fits ? content : room) + pinnedWidth + BORDER_PX}px`);
     };
     let settle = 0;
@@ -160,10 +177,19 @@ export function Pill({ label, margin, end, children }: PillProps) {
           {children}
         </div>
       </div>
-      {/* A hint, not a control: which way the strip has more. It fills what the strip leaves, against the pinned end. */}
-      <span className="editor-more" aria-hidden="true">
-        <CaretGlyph />
-      </span>
+      {/* Which way the strip has more, and a press takes it there. It fills what the strip leaves, against the pinned end.
+          With no more either way it is blank bar fill and no control at all. */}
+      {more === "none" ? (
+        <span className="editor-more" aria-hidden="true">
+          <CaretGlyph />
+        </span>
+      ) : (
+        <button type="button" className="editor-more" aria-label={more === "left" ? "Earlier tools" : "More tools"} onClick={turn}>
+          <span className="editor-label">
+            <CaretGlyph />
+          </span>
+        </button>
+      )}
       {end && (
         <div ref={pinned} className="editor-pinned">
           {end}

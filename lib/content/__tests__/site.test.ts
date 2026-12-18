@@ -26,9 +26,9 @@ function problems(raw: unknown): string {
 const settings = (...reel: unknown[]) => ({ schemaVersion: 1, reel });
 
 describe("content/site.json", () => {
+  // The live file: it must parse, whatever it holds. What it holds is Bernardo's, so nothing here pins it.
   it("passes, through the loader the site lane calls", () => {
-    const { reel } = getSiteSettings();
-    expect(reel.length).toBeGreaterThan(0);
+    expect(() => getSiteSettings()).not.toThrow();
   });
 
   it("points only at files that exist in public/", () => {

@@ -207,7 +207,8 @@ type ToolsProps = Omit<StatusChipProps, "statusText" | "toolsOpen" | "children" 
 function Tools({ chip, status, shown, onRetry, canPublish, asked, onAction, pageTools, ...page }: ToolsProps) {
   useReturnFocus({ opener: () => chip.current });
   useLayoutEffect(() => {
-    if (asked) chip.current?.closest(".editor-chip-wrap")?.querySelector<HTMLElement>(".editor-bar .editor-btn")?.focus();
+    // The first control that is drawn: on a phone the previews are left out, and one with no box can't take focus.
+    if (asked) [...(chip.current?.closest(".editor-chip-wrap")?.querySelectorAll<HTMLElement>(".editor-bar .editor-btn") ?? [])].find((control) => control.getClientRects().length)?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (

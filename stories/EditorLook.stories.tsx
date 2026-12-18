@@ -84,14 +84,16 @@ async function expectInsidePill(canvasElement: HTMLElement) {
   const [barTop] = radii(bar);
   await expect(barTop).toBeGreaterThanOrEqual(22);
   await expect(radii(canvasElement.querySelector(".editor-pointer, .editor-chip-wrap")!)).toEqual([0, 0, 0, 0]);
-  const first = canvasElement.querySelector(".editor-track .editor-btn")!;
+  // Only what is drawn: on a phone the previews are left out.
+  const drawn = [...canvasElement.querySelectorAll(".editor-track .editor-btn")].filter((control) => control.getClientRects().length);
+  const first = drawn[0];
   const actions = [...canvasElement.querySelectorAll(".editor-pinned > .editor-btn")];
-  const last = !actions.length && bar.dataset.more === "none" ? [...canvasElement.querySelectorAll(".editor-track .editor-btn")].pop() : undefined;
+  const last = !actions.length && bar.dataset.more === "none" ? drawn[drawn.length - 1] : undefined;
   for (const action of actions) expectInnerPill(action, bar);
   if (actions.length) await waitFor(() => expect(bar.getBoundingClientRect().right - actions[actions.length - 1].getBoundingClientRect().right).toBeCloseTo(4, 0));
   await expect(radii(first).slice(0, 2).every((r) => r >= 22)).toBe(true);
   if (last) await expect(radii(last).slice(2).every((r) => r >= 22)).toBe(true);
-  for (const control of canvasElement.querySelectorAll(".editor-track .editor-btn")) {
+  for (const control of drawn) {
     const [tl, bl, tr, br] = radii(control);
     if (control !== first) expect([tl, bl], control.textContent ?? "").toEqual([2, 2]);
     if (control !== last) expect([tr, br], control.textContent ?? "").toEqual([2, 2]);
@@ -173,7 +175,9 @@ export const StripScrolled: Story = {
 // against the pinned end (when the pill has one). The scroll here stands in for a thumb; the component writes none.
 async function expectWholeControls(canvasElement: HTMLElement) {
   const find = (selector: string) => canvasElement.querySelector<HTMLElement>(selector)!;
-  const [strip, bar, cell] = [".editor-scroll", ".editor-bar", ".editor-more"].map(find);
+  const [strip, bar] = [".editor-scroll", ".editor-bar"].map(find);
+  // The cell is a span while the strip has no more and a button once it has, so it is looked up each time.
+  const cell = { querySelector: (q: string) => find(".editor-more").querySelector(q), getBoundingClientRect: () => find(".editor-more").getBoundingClientRect() };
   const pinned = canvasElement.querySelector<HTMLElement>(".editor-pinned");
   const chevron = () => getComputedStyle(cell.querySelector("svg")!).display !== "none";
   const check = () => {
@@ -244,6 +248,66 @@ export const WholeControls: Story = {
   },
 };
 
+// The chevron is a control: where a strip hides controls past its right edge, a phone had no way to reach them. Each
+// press moves the strip a strip's width and the snap rests it; pressed to the end, the last control is whole in view and
+// the chevron points back, and pressed back, the first control rests at the strip's left again.
+async function expectChevronTurns({ canvas, canvasElement, userEvent }: Parameters<NonNullable<Story["play"]>>[0]) {
+  const bar = canvasElement.querySelector<HTMLElement>(".editor-bar")!;
+  const strip = canvasElement.querySelector<HTMLElement>(".editor-scroll")!;
+  await waitFor(() => expect(bar.dataset.more).toBeDefined());
+  // Everything fits: the cell is blank fill and no control.
+  if (bar.dataset.more === "none") return expect(canvasElement.querySelector("button.editor-more")).toBeNull();
+  const press = async (name: string, until: string) => {
+    for (let turns = 0; bar.dataset.more !== until; turns++) {
+      await expect(turns).toBeLessThan(6);
+      const from = strip.scrollLeft;
+      const button = await canvas.findByRole("button", { name });
+      await expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+      await expect(button.getBoundingClientRect().width).toBeGreaterThanOrEqual(24);
+      const look = getComputedStyle(button);
+      // No fill (its alpha is 0), no edge and no ring of its own.
+      await expect(look.backgroundColor).toMatch(/, 0\)$/);
+      await expect([look.borderTopWidth, look.outlineStyle]).toEqual(["0px", "none"]);
+      await userEvent.click(button);
+      await waitFor(() => expect(strip.scrollLeft).not.toBe(from), { timeout: 3000 });
+      // The strip comes to rest, and Pill reads it again.
+      await new Promise((done) => setTimeout(done, 700));
+    }
+  };
+  await press("More tools", "left");
+  const controls = [...strip.querySelectorAll<HTMLElement>(".editor-btn")].filter((control) => control.getClientRects().length);
+  const [box, last] = [strip.getBoundingClientRect(), controls[controls.length - 1].getBoundingClientRect()];
+  await expect(last.left).toBeGreaterThanOrEqual(box.left - 1);
+  await expect(last.right).toBeLessThanOrEqual(box.right + 1);
+  await press("Earlier tools", "right");
+  await expect(strip.scrollLeft).toBeLessThanOrEqual(1);
+}
+
+// The widest page tools and the widest element tools, by the chevron.
+export const ChevronPressed: Story = { args: { mode: "page", status: "error", device: "desktop", canUndo: true }, play: expectChevronTurns };
+export const ChevronPressedImage: Story = { args: image, play: expectChevronTurns };
+
+// Only a computer has the previews. On a phone or a tablet they are left out, so the bar starts at undo and Page, the way out of edit mode, is in view with
+// Publish and no chevron. Their group goes whole: none is drawn and none is a Tab stop.
+export const NoPreviewsOffAComputer: Story = {
+  args: { mode: "page", status: "unpublished", device: "desktop", canUndo: true },
+  play: async ({ canvas, canvasElement }) => {
+    const bar = canvasElement.querySelector<HTMLElement>(".editor-bar")!;
+    await waitFor(() => expect(bar.dataset.more).toBeDefined());
+    const shown = [...bar.querySelectorAll<HTMLElement>("button")].filter((b) => b.getClientRects().length).map((b) => b.getAttribute("aria-label") ?? b.textContent);
+    if (!matchMedia("(max-width: 767px), (hover: none), (pointer: coarse)").matches) return expect(shown.slice(0, 3)).toEqual(["Phone preview", "Tablet preview", "Desktop preview"]);
+    await waitFor(() => expect(bar.dataset.more).toBe("none"));
+    await expect(shown).toEqual(["Undo", "Redo", "Page", "Publish"]);
+    await expect(canvas.queryByRole("button", { name: "Phone preview" })).toBeNull();
+    const [strip, undo, page] = [bar.querySelector(".editor-scroll")!, canvas.getByRole("button", { name: "Undo" }), canvas.getByRole("button", { name: "Page" })].map((el) => el.getBoundingClientRect());
+    await expect(Math.abs(undo.left - strip.left)).toBeLessThanOrEqual(1);
+    await expect(page.right).toBeLessThanOrEqual(strip.right + 1);
+    // No hairline ahead of undo: its group starts the bar.
+    await expect(getComputedStyle(canvas.getByRole("button", { name: "Undo" }).parentElement!, "::before").content).toBe("none");
+    await expect(bar.getBoundingClientRect().right).toBeLessThanOrEqual(document.documentElement.clientWidth);
+  },
+};
+
 // The widest element tools, whole in the strip too.
 export const WholeControlsImage: Story = {
   args: image,
@@ -255,7 +319,7 @@ export const PublishFocus: Story = {
   args: { mode: "page", status: "unpublished" },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const publish = canvas.getByRole("button", { name: "Publish" });
-    const first = canvasElement.querySelector<HTMLElement>(".editor-track .editor-btn")!;
+    const first = [...canvasElement.querySelectorAll<HTMLElement>(".editor-track .editor-btn")].find((control) => control.getClientRects().length)!;
     await userEvent.tab();
     for (let i = 0; i < 12 && document.activeElement !== first; i++) await userEvent.tab();
     await expect(first).toHaveFocus();

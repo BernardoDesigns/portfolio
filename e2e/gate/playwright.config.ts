@@ -19,13 +19,24 @@ export const PUBLISH_ROOT = process.env.E2E_PUBLISH_ROOT;
 /**
  * Every publish in e2e goes to a throwaway study, never a sample: copies of two samples under their own slugs, in the
  * temp published folder only. Not in the build, so they have no public page; the editor reads them from the store.
+ * `hidden` is the hidden study the gate and shortcut tests open.
  */
-export const THROWAWAY = { loop: "e2e-throwaway-loop", media: "e2e-throwaway-media", edit: "e2e-throwaway-edit" } as const;
-const THROWAWAY_FROM = { [THROWAWAY.loop]: "sample-clinic-scheduling", [THROWAWAY.media]: "sample-field-notes", [THROWAWAY.edit]: "sample-field-notes" };
+export const THROWAWAY = { loop: "e2e-throwaway-loop", media: "e2e-throwaway-media", edit: "e2e-throwaway-edit", hidden: "e2e-throwaway-hidden" } as const;
+export const HIDDEN_TITLE = "E2E hidden study";
+const THROWAWAY_FROM = { [THROWAWAY.loop]: "sample-clinic-scheduling", [THROWAWAY.media]: "sample-field-notes", [THROWAWAY.edit]: "sample-field-notes", [THROWAWAY.hidden]: "sample-field-notes" };
+/**
+ * The tests' own content only: the sample-* studies and the throwaways. The real case studies stay out of the store,
+ * so a real publish (a new block, a rename, a study hidden or deleted) can never turn the gate red.
+ */
 if (!fs.existsSync(path.join(PUBLISH_ROOT, "content"))) {
-  fs.cpSync(path.join(__dirname, "../../content/case-studies"), path.join(PUBLISH_ROOT, "content"), { recursive: true });
-  for (const [slug, from] of Object.entries(THROWAWAY_FROM)) {
-    const study = JSON.parse(fs.readFileSync(path.join(PUBLISH_ROOT, "content", `${from}.json`), "utf8"));
+  const from = path.join(__dirname, "../../content/case-studies");
+  fs.mkdirSync(path.join(PUBLISH_ROOT, "content"), { recursive: true });
+  for (const file of fs.readdirSync(from).filter((f) => f.startsWith("sample-") && f.endsWith(".json"))) {
+    fs.copyFileSync(path.join(from, file), path.join(PUBLISH_ROOT, "content", file));
+  }
+  for (const [slug, source] of Object.entries(THROWAWAY_FROM)) {
+    const study = JSON.parse(fs.readFileSync(path.join(PUBLISH_ROOT, "content", `${source}.json`), "utf8"));
+    if (slug === THROWAWAY.hidden) Object.assign(study.root.props, { title: HIDDEN_TITLE, hidden: true });
     fs.writeFileSync(path.join(PUBLISH_ROOT, "content", `${slug}.json`), JSON.stringify({ ...study, slug }, null, 2));
   }
 }

@@ -40,6 +40,7 @@ const elementTools = (props: Partial<Parameters<typeof PointerMenu>[0]> = {}) =>
 const menu = (props: Partial<Parameters<typeof PageMenu>[0]> = {}) =>
   renderToStaticMarkup(createElement(PageMenu, { title: "Atlas", onAction: noop, onDelete: noop, onClose: noop, ...props }));
 // Each button as { name, attrs }: the name is aria-label, else the text.
+const squashed = (value: string) => value.replace(/\s+/g, " ");
 const buttons = (out: string) =>
   [...out.matchAll(/<button ([^>]*)>([\s\S]*?)<\/button>/g)].map(([, attrs, inner]) => ({
     attrs,
@@ -352,22 +353,40 @@ describe("shared tools", () => {
     expect(groups([])).toEqual([]);
   });
 
-  it("sizes the pill to the fraction, and lets script measure the strip but never move it", () => {
+  it("sizes the pill to the fraction, and lets script move the strip only on the chevron's press", () => {
     const src = read("components/editor/tools.tsx");
     expect(src).not.toMatch(/Math\.ceil/);
-    // No script in the pill sets or asks for a scroll position: no scrollLeft write, scrollTo, scrollBy or scrollIntoView.
-    expect(src).not.toMatch(/scrollLeft\s*(=[^=]|\+=)|scrollTo\(|scrollBy\(|scrollTo\b\s*=/);
+    // Nothing in the pill sets a scroll position but the chevron's press, which moves the strip by its own width and
+    // leaves the resting place to the snap: no scrollLeft write, scrollTo or scrollIntoView, and one scrollBy.
+    expect(src).not.toMatch(/scrollLeft\s*(=[^=]|\+=)|scrollTo\(|scrollTo\b\s*=/);
+    expect(src.match(/scrollBy\(/g)).toHaveLength(1);
+    expect(src).toMatch(/const turn = \(\) => {[^}]*prefers-reduced-motion: reduce[^}]*scrollBy\({ left: more === "right" \? box\.clientWidth : -back\.current/);
     expect(src).not.toMatch(/scrollIntoView/);
     expect(src).toMatch(/box\.style\.width/);
   });
 
-  it("snaps the strip in CSS, with the chevron as a hidden hint cell against the pinned end", () => {
+  it("snaps the strip in CSS, with the chevron a named button in its cell against the pinned end", () => {
     expect(kitCss).toMatch(/\.editor-scroll\s*{[^}]*scroll-snap-type: x mandatory;/);
     expect(kitCss).toMatch(/\.editor-track \.editor-btn\s*{\s*scroll-snap-align: start;/);
     expect(kitCss).toMatch(/\.editor-more\s*{[^}]*flex: 1 1 0;/);
     const out = pageTools();
+    // At rest, before anything is measured, it is blank fill and no control. With more to show it is a button with a name.
     expect(out).toMatch(/<span class="editor-more" aria-hidden="true"><svg[^>]*>[\s\S]*?<\/svg><\/span><div class="editor-pinned"/);
+    const src = read("components/editor/tools.tsx");
+    expect(src).toContain('<button type="button" className="editor-more" aria-label={more === "left" ? "Earlier tools" : "More tools"} onClick={turn}>');
+    // It keeps the bar's look: no fill, no outline of its own, the bar's 44px height, and the bar's underscore under the pointer.
+    expect(kitCss).toMatch(/\.editor-more\s*{[^}]*min-height: 44px;[^}]*border: 0;\s*background: transparent;\s*color: inherit;/);
+    expect(kitCss).toMatch(/\.editor-more:hover \.editor-label::after\s*{\s*transform: scaleX\(1\);/);
+    expect(kitCss).toMatch(/\.editor-more:focus-visible \.editor-label::after\s*{\s*transform: scaleX\(1\);/);
     expect(buttons(out).map((b) => b.name)).not.toContain("");
+  });
+
+  it("leaves the previews out on a phone and a tablet, their group whole, so the bar starts at undo and Page is in view", () => {
+    expect(squashed(kitCss)).toContain("@media (max-width: 767px), (hover: none), (pointer: coarse) { .editor-group:has(> .editor-device) { display: none; } .editor-track > .editor-group:has(> .editor-device) + .editor-group::before { content: none; }");
+    // They are still in the markup, three in one group, ahead of undo: the stylesheet alone decides, so nothing flashes.
+    expect(pageTools()).toMatch(/<div class="editor-group">(<button[^>]*class="editor-btn editor-device"[^>]*>[\s\S]*?<\/button>){3}<\/div><div class="editor-group"><button[^>]*aria-label="Undo"/);
+    // Pill measures only controls that have a box.
+    expect(read("components/editor/tools.tsx")).toContain("return width ? [[left - origin, right - origin]] : [];");
   });
 
   it("draws italic as a glyph, so the mark is not an italic letter", () => {
