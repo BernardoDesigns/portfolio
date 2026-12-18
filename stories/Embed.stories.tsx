@@ -39,12 +39,23 @@ export const Empty: Story = {
 
 export const LongestString: Story = { args: { caption: stress.caption } };
 
+// Under 768px a published Make site opens in a new tab: the block is too small for it.
+const phone = () => matchMedia("(max-width: 767px)").matches;
+
 // A published Make site: the poster and its button, and nothing loaded from Figma until a press.
 export const MakeRun: Story = {
   args: sampleMake,
   play: async ({ canvas, canvasElement }) => {
     await expect(canvasElement.querySelector("iframe")).toBeNull();
-    await expect(canvas.getByRole("button", { name: "Run it here" })).toBeVisible();
+    if (phone()) {
+      const link = canvas.getByRole("link", { name: "Open project" });
+      await expect(link).toHaveAttribute("href", sampleMake.src);
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(canvas.queryByRole("button")).toBeNull();
+    } else {
+      await expect(canvas.getByRole("button", { name: "Run it here" })).toBeVisible();
+      await expect(canvas.queryByRole("link")).toBeNull();
+    }
     const [box, poster] = [".embed-box", ".embed-box img"].map((part) => canvasElement.querySelector(part)!.getBoundingClientRect());
     await expect([poster.width, poster.height]).toEqual([box.width, box.height]);
     await expect(canvasElement.querySelector(".embed-box picture")).not.toBeNull();
@@ -56,6 +67,7 @@ export const MakeRun: Story = {
 export const MakeRunning: Story = {
   args: sampleMake,
   play: async ({ canvas, canvasElement, userEvent }) => {
+    if (phone()) return;
     await userEvent.click(canvas.getByRole("button", { name: "Run it here" }));
     const frame = canvas.getByTitle("Scheduling concept");
     await expect(frame).toHaveFocus();

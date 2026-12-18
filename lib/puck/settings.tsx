@@ -257,7 +257,7 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
           <>
             <p data-field="make-note">
               {make.card === "run"
-                ? "Shows your poster with a Run it here button. The project loads on the page when a visitor presses it."
+                ? "Shows your poster with a Run it here button. The project loads on the page when a visitor presses it. On a phone it opens in a new tab."
                 : "Figma doesn't run an unpublished Make file on other sites, so this shows your poster with an Open in Figma Make button. To run it on the page, publish it in Make and paste its figma.site link."}
             </p>
             <ImagePicker value={embed.poster} onChange={(poster) => set({ poster })} field={{ label: "Poster image" }} />

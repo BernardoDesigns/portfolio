@@ -126,7 +126,9 @@ export async function expectCornerButton(root: ParentNode, selector: string) {
   await loadAllImages(root);
   const el = root.querySelector(selector)!;
   const box = el.getBoundingClientRect();
-  const button = el.querySelector(".btn")!.getBoundingClientRect();
+  const shown = [...el.querySelectorAll(".btn")].filter((b) => b.getClientRects().length);
+  expect(shown).toHaveLength(1);
+  const button = shown[0].getBoundingClientRect();
   const [left, bottom] = [button.left - box.left, box.bottom - button.bottom];
   expect(Math.abs(left - bottom)).toBeLessThanOrEqual(TOLERANCE);
   expect(left).toBeGreaterThanOrEqual(12 - TOLERANCE);
