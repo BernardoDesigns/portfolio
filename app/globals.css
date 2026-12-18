@@ -384,6 +384,11 @@ html {
   margin-right: calc(round(var(--frame-edge), 1px) - var(--frame-edge));
 }
 
+/* The footer's row starts at the left, so it is its left edge that moves to the whole pixel. */
+.site-foot-nav {
+  margin-left: calc(round(var(--frame-edge), 1px) - var(--frame-edge));
+}
+
 /* Theme switch: a 44 by 44px hit area around the 34 by 19px pill. The moon's end
    reads --moon-shift from the theme blocks above, so the right end is
    there at first paint, with a saved choice and with none. */
@@ -1147,6 +1152,26 @@ html {
   margin-left: -10px;
 }
 
+/* The footer's row: Work, then the social links, in the header's order and rhythm. Work's first letter sits on the
+   frame's left edge, less the letter's own side bearing. */
+.site-foot-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--nav-gap);
+}
+
+/* The header's row is hung from its right end, so its text ends on the targets' pixel whatever its width. This row is
+   hung from the left, so the link is given a whole-pixel width (four mono letters and its padding, rounded) and its
+   text sits at the right of it, moved over by the last letter's side bearing: every target after it then starts on a
+   whole pixel, and the gap to the first glyph measures the same 21.25 at every type size. */
+.site-foot-nav > .site-nav-link {
+  justify-content: flex-end;
+  width: round(calc(4ch + 20px), 1px);
+  margin-inline: -10px;
+  padding-right: calc(10px - 0.046em);
+  font-size: clamp(var(--type-mono-min), 1.5vw, var(--type-mono-max));
+}
+
 /* On phones the bar is the name, Work, the contact link and the theme switch, the same three as the home header
    (Bernardo, Dec 17, 2026); the other social links are in the footer only. */
 @media (max-width: 699px) {
@@ -1171,6 +1196,44 @@ html {
   flex: 0 0 100%;
   height: var(--rule-outline);
   background: var(--fg);
+}
+
+/* The end of a case study (Bernardo, Dec 18, 2026): Previous and Next project as the home index's own rows, the way
+   each goes in the year's column, then the back-to-top dot in a band of its own over the footer, so it covers nothing. */
+.case-neighbours {
+  margin-top: clamp(48px, 8vw, 120px);
+}
+
+.case-neighbours .home-label {
+  margin: 0 0 8px;
+}
+
+.case-neighbours .index-year {
+  justify-self: end;
+}
+
+/* Centered in the window, which is centered in the frame too. The band: room above, and room below for the dot's label,
+   which hangs under the dot. */
+.back-to-top {
+  display: flex;
+  justify-content: center;
+  padding-block: clamp(40px, 6vw, 72px) calc(clamp(40px, 6vw, 72px) + 18px);
+}
+
+.home-dot.back-to-top-dot {
+  position: relative;
+  top: auto;
+  left: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.back-to-top-dot:is(:hover, :where(:root:not([data-keys-idle])) :focus-visible) {
+  scale: 1.08;
 }
 
 /* ==== Photography ====

@@ -51,7 +51,7 @@ describe("slab", () => {
   it("draws the one footer on the home page and under a case study, and the site bar above a case study", () => {
     expect(read("components/home/HomePage.tsx")).toContain("<SiteFooter data-wipe />");
     const layout = read("app/(site)/work/[slug]/layout.tsx");
-    expect(layout).toMatch(/<SiteNav \/>\s*<ViewTransition[^>]*>\s*<main[\s\S]*<\/main>\s*<\/ViewTransition>\s*<SiteFooter className="case-foot" \/>/);
+    expect(layout).toMatch(/<SiteNav \/>\s*<ViewTransition[^>]*>\s*<main[\s\S]*<\/main>\s*<\/ViewTransition>\s*<BackToTop \/>\s*<SiteFooter className="case-foot" \/>/);
     const bar = renderToStaticMarkup(createElement(SiteNav));
     expect(bar).toMatch(/<a[^>]*href="\/#story"[^>]*>Bernardo Garcia<\/a>/);
     expect(bar).toMatch(/<a[^>]*href="\/#work"[^>]*>Work<\/a>/);
