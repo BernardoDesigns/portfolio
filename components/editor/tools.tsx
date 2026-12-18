@@ -235,11 +235,12 @@ export function ElementTools({
             </Group>
           ))}
       {/* A click in a text block always lands in its text, so Duplicate and Delete ride along after the marks: without
-          them a pointer has no way to copy or delete the block. The move arrows stay with the block's own tools. */}
-      {mode === "text" && (
+          them a pointer has no way to copy or delete the block. The move arrows stay with the block's own tools.
+          Text that is no block (the header's summary) passes them in `without`: a tool with nothing to act on is not shown. */}
+      {mode === "text" && !(without.includes("duplicate") && without.includes("delete")) && (
         <Group>
-          <Tool label="Duplicate" onPress={act("duplicate")} />
-          <Tool label="Delete" onPress={act("delete")} />
+          {!without.includes("duplicate") && <Tool label="Duplicate" onPress={act("duplicate")} />}
+          {!without.includes("delete") && <Tool label="Delete" onPress={act("delete")} />}
         </Group>
       )}
       {mode === "image" && (

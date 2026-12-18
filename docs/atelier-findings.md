@@ -8,6 +8,7 @@
 - 2026-12-18, quick fix: the back to top dot called the global scrollTo, and in the editor's canvas (a frame rendered from the host page) the global window is the host's, so a press scrolled nothing. Instead: a component that can be drawn inside the editor's canvas reads its window from its own element (ownerDocument.defaultView), never the global.
 - 2026-12-18, quick fix: the header's summary sat on columns 2 to 9 but a 75 character cap ended its lines sooner, so the editor's outline showed room the words never used. Instead: an element takes its width from one source; a cap narrower than the columns it is placed on makes the outline lie.
 - 2026-12-18, quick fix: a screenshot of capped text was read as a body text block, and the fix changed every public text block before anyone asked which element it was. Instead: name the element back to the owner, from the page it is on, before changing a rule that reaches public pages.
+- 2026-12-18, quick fix: Duplicate and Delete were added to the text bar for text blocks, and showed in the header's summary too, which is text but no block, so both buttons were dead there. Instead: when a tool joins a mode, list every place that mode shows and check the tool can act in each; where it can't, it is not drawn.
 
 ## Reversals
 
