@@ -3,6 +3,7 @@ import { editorSession } from "../auth/gate";
 import { sortByOrder } from "../content/repo";
 import { ContentError, type CaseStudy } from "../content/schema";
 import { getStores, isSlug, type DraftStore, type HomeChange, type HomeDraftStore, type PhotographyChange, type PublishedStore } from "../stores";
+import { offEditor } from "./slugs";
 
 type Stores = { drafts: DraftStore; published: PublishedStore; home?: HomeDraftStore; photography?: HomeDraftStore };
 
@@ -24,7 +25,8 @@ export async function listForEditing(stores?: Stores): Promise<Listed[]> {
   const [slugs, withDraft, order] = await Promise.all([published.list(), drafts.list(), published.order().catch(() => [] as string[])]);
   const live = new Set(slugs);
   const drafted = new Set(withDraft.map((d) => d.slug));
-  const all = sortByOrder([...new Set([...slugs, ...drafted])], (slug) => slug, order, (a, b) => a.localeCompare(b));
+  const mine = [...new Set([...slugs, ...drafted])].filter((slug) => !offEditor(slug));
+  const all = sortByOrder(mine, (slug) => slug, order, (a, b) => a.localeCompare(b));
   return Promise.all(
     all.map(async (slug) => {
       // A file that can't be read (or storage that doesn't answer) lists by its slug, unlabelled: the list is how
@@ -99,7 +101,7 @@ export type Loaded = { doc: CaseStudy; source: "draft" | "published"; unreadable
  */
 export async function loadForEditing(slug: string, stores?: Stores): Promise<Loaded> {
   await signedIn();
-  if (!isSlug(slug)) notFound();
+  if (!isSlug(slug) || offEditor(slug)) notFound();
   const { drafts, published } = stores ?? getStores();
   let broken: unknown;
   const draft = await drafts.load(slug).catch((error: unknown) => {
