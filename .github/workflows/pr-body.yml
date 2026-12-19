@@ -1,0 +1,32 @@
+# Every pull request carries its paperwork in its description: a "Lane:" line, "## Owed" lines with owners and a
+# "## Floor" (lib/checks/check-pr-body.ts; Bernardo, Dec 19 2026: every PR, whoever opens it, two-line fixes included).
+# Its own file so Atelier's installer, which owns checks.yml, never overwrites it. "edited" is in the list so fixing
+# the description re-runs the check without a push.
+name: PR body
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+concurrency:
+  group: pr-body-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pr-body:
+    name: pr body
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      # The description reaches the script as an environment variable, never as part of the command line.
+      - name: Lane, Owed and Floor
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON lib/checks/check-pr-body.ts

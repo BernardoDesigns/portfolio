@@ -31,3 +31,7 @@ Exceptions from C2:
 - **cms** creates `components/blocks/` in C2 as bare semantic HTML with no styling. From S5 on, **site** owns and styles it.
 
 Neither window edits the other's lane. If work needs the other lane, stop and say so.
+
+## PR descriptions
+
+Every pull request's description carries a `Lane:` line, a `## Owed` section whose every line ends with `Owner: <who>` (or one line `- Nothing owed.`), and a `## Floor` section saying what was run. The `pr body` check (`lib/checks/check-pr-body.ts`) fails the PR until it does, whoever opens it and however small the change. Editing the description re-runs the check.
