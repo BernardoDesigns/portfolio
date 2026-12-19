@@ -28,10 +28,6 @@ export function StudySettings({ slug, onClose }: { slug: string; onClose: () => 
   // Order is typed as text, so "-" or "" on the way to a number holds while typed; only a whole number lands. Not
   // typing, it shows the stored order (an undo included).
   const [typed, setTyped] = useState<string | null>(null);
-  const promise = (part: "lead" | "rest", value: string) => {
-    const next = { lead: props.promise?.lead ?? "", rest: props.promise?.rest ?? "", [part]: value };
-    set({ promise: next.lead || next.rest ? next : undefined });
-  };
 
   return (
     <Popover title="Case study · Settings" onClose={onClose}>
@@ -58,18 +54,6 @@ export function StudySettings({ slug, onClose }: { slug: string; onClose: () => 
           }}
           onBlur={() => setTyped(null)}
         />
-      </label>
-      <label>
-        Promise, first part
-        <input type="text" placeholder="What changed" value={props.promise?.lead ?? ""} onChange={(e) => promise("lead", e.target.value)} />
-      </label>
-      <label>
-        Promise, second part
-        <input type="text" placeholder="and for whom" value={props.promise?.rest ?? ""} onChange={(e) => promise("rest", e.target.value)} />
-      </label>
-      <label>
-        Hover line
-        <input type="text" placeholder="One line shown on hover" value={props.hoverLine ?? ""} onChange={(e) => set({ hoverLine: e.target.value || undefined })} />
       </label>
       <StudyTags value={props.tags} onChange={(tags) => set({ tags })} />
     </Popover>

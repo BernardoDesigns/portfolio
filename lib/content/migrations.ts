@@ -137,5 +137,19 @@ export function migrate(raw: unknown): RawDoc {
     }
     doc = { ...step(doc), schemaVersion: from + 1 };
   }
-  return doc;
+  return withoutRetired(doc);
+}
+
+/**
+ * Root fields the editor offered once and no page ever read (Dec 19, 2026): the header's two-part promise and the
+ * hover line. None was ever published; a draft that still holds one loses it on its next read instead of becoming
+ * unreadable under the strict root.
+ */
+const RETIRED = ["promise", "hoverLine"];
+function withoutRetired(doc: RawDoc): RawDoc {
+  const root = doc.root;
+  if (!isRecord(root) || !isRecord(root.props) || !RETIRED.some((key) => key in (root.props as object))) return doc;
+  const props = { ...(root.props as Record<string, unknown>) };
+  for (const key of RETIRED) delete props[key];
+  return { ...doc, root: { ...root, props } };
 }
