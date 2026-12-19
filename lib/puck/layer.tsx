@@ -7,7 +7,7 @@ import { onEscape } from "../../components/editor/keys";
 import { exitKeys } from "../shortcut/edit-shortcut";
 import { PublishWalk } from "../../components/editor/PublishWalk";
 import type { GoTo } from "./chrome";
-import { allDone, isDone, nextOpen, type Walk } from "./walk";
+import { isDone, nextOpen, type Walk } from "./walk";
 
 export type Discard = "idle" | "confirm" | "deleting" | "conflict" | "error";
 /** What a Page menu item left in the slot: a plain line, work under way, a delete's question, or words on a failure. */
@@ -240,7 +240,7 @@ const inSettings = (fix: string) => /in Settings\.$/.test(fix);
 /**
  * The publish walk (docs/specs/publish-walk.md): one problem at a time, its element chosen and scrolled into view, the
  * next one a beat after it's fixed. Show all lists them, each a jump. Esc ends it, and so does a press on the page's
- * ground; Publish checks everything again.
+ * empty ground (never one on an element: that's how a fix is made); Publish checks everything again.
  */
 function WalkLayer({ walk, goTo, onWalk }: { walk: Walk; goTo: GoTo; onWalk: (next: Walk | null) => void }) {
   const { steps, at, mode } = walk;
@@ -251,19 +251,19 @@ function WalkLayer({ walk, goTo, onWalk }: { walk: Walk; goTo: GoTo; onWalk: (ne
   useEffect(() => {
     if (mode === "one" && step?.block) go.current(step.block, inSettings(step.fix));
   }, [at, mode, step?.block, step?.fix]);
-  const move = (i: number | null) => i !== null && onWalk({ ...walk, at: i, mode: "one" });
+  const move = (i: number | null) => i !== null && i >= 0 && onWalk({ ...walk, at: i, mode: "one" });
+  // The kit's walk is the bar's alert line itself, so it takes the slot as it is. Its places read "Image, block 4", and
+  // its fix stands as a sentence of its own.
   return (
-    <Layer alert onEscape={() => onWalk(null)}>
-      <PublishWalk
-        problems={steps.map((s, i) => ({ id: s.key, where: s.where, fix: s.fix, done: isDone(walk, i) }))}
-        at={at}
-        mode={allDone(walk) ? "done" : mode}
-        onGo={(id) => move(steps.findIndex((s) => s.key === id))}
-        onNext={() => move(nextOpen(walk, at))}
-        onBack={() => move(at > 0 ? at - 1 : null)}
-        onMode={(next) => onWalk({ ...walk, mode: next })}
-        onEnd={() => onWalk(null)}
-      />
-    </Layer>
+    <PublishWalk
+      problems={steps.map((s, i) => ({ id: s.key, where: s.where.replace(/ \(block (\d+)\)$/, ", block $1") || "The study", fix: s.fix.charAt(0).toUpperCase() + s.fix.slice(1), done: isDone(walk, i) }))}
+      at={at}
+      mode={mode}
+      onGo={move}
+      onNext={() => move(nextOpen(walk, at))}
+      onBack={() => move(at - 1)}
+      onMode={(next) => onWalk({ ...walk, mode: next })}
+      onEnd={() => onWalk(null)}
+    />
   );
 }
