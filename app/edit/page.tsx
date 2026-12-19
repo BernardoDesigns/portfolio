@@ -38,7 +38,7 @@ async function Home() {
         activity={activity}
         sentence={<SentenceField initial={sentence} />}
         words={<LinesField initial={lines.length ? lines : LINES} />}
-        index={<IndexEditor studies={studies.map(({ slug, title, year, hidden }) => ({ id: slug, title, year, hidden, href: `/edit/work/${slug}` }))} />}
+        index={<IndexEditor studies={studies.map(({ slug, title, year, hidden, status }) => ({ id: slug, title, year, hidden, status, href: `/edit/work/${slug}` }))} />}
       />
       <HomePointer />
     </HomeEditing>

@@ -3,6 +3,7 @@ import { TEST_PASSWORD, THROWAWAY } from "./playwright.config";
 import { chip, pageTools } from "./chrome";
 
 /** Unpublish in a study's Page menu: a live study goes off the site and stays whole. On throwaways, never a sample. */
+const FRESH = `E2E status ${crypto.randomUUID().slice(0, 8)}`;
 const item = (page: Page) => page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Unpublish" });
 const row = (page: Page, slug: string) => page.locator("li.index-edit-row", { has: page.locator(`a[href="/edit/work/${slug}"]`) });
 
@@ -35,6 +36,21 @@ test("Unpublish takes a live study off the site, says so, and is offered only wh
   await expect(item(page)).toHaveCount(0);
   await page.goto("/edit");
   await expect(row(page, slug)).toHaveAttribute("data-hidden", "true");
+
+  // The index says where each study stands: a new one is a Draft, one with edits waiting says so, a clean one says nothing.
+  await expect(row(page, slug)).not.toContainText(/Draft|Unpublished changes/);
+  await page.getByRole("button", { name: "+ New case study" }).click();
+  await page.getByLabel("Case study title").fill(FRESH);
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/edit\/work\/e2e-status-/, { timeout: 10_000 });
+  const fresh = new URL(page.url()).pathname.split("/").at(-1)!;
+  await page.goto("/edit");
+  await expect(row(page, fresh)).toContainText("Draft");
+  await page.goto(`/edit/work/${fresh}`);
+  await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
+  await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Delete case study…" }).click();
+  await page.getByRole("button", { name: "Delete case study" }).click();
+  await expect(page).toHaveURL("/edit", { timeout: 10_000 });
 });
 
 test.describe("on a phone", () => {
