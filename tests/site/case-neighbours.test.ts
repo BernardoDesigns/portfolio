@@ -93,7 +93,7 @@ describe("the end of a case study", () => {
 
   it("draws one dot on the right: floating in the last column while reading, resting in a band over the footer", () => {
     const dot = '<button type="button" class="home-dot back-to-top-dot"[^>]*><svg[\\s\\S]*?<\\/svg><span class="home-dot-label">Top<\\/span><\\/button>';
-    expect(renderToStaticMarkup(createElement(BackToTop))).toMatch(new RegExp(`^<div class="back-to-top">${dot}<\\/div><div class="back-to-top back-to-top-float">${dot}<\\/div>$`));
+    expect(renderToStaticMarkup(createElement(BackToTop))).toMatch(new RegExp(`^<div class="back-to-top">${dot}<\\/div><div class="back-to-top back-to-top-float" inert="" aria-hidden="true">${dot}<\\/div>$`));
     expect(css).toMatch(/\.back-to-top \{\s*display: flex;\s*justify-content: flex-end;\s*padding-block: clamp\(40px, 6vw, 72px\) calc\(clamp\(40px, 6vw, 72px\) \+ 18px\);/);
     expect(css, "centered in the frame's last column, or on the frame's edge where a column is narrower than the dot").toContain("margin: 0 max(0px, calc(100% / 24 - 24px)) 0 0;");
     expect(css).toMatch(/\.back-to-top-float \{\s*position: fixed;\s*inset: 50% 0 auto;[^}]*visibility: hidden;/);
