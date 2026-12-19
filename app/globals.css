@@ -126,8 +126,7 @@ html {
 .site > main,
 .case-study,
 .site-nav,
-.case-foot,
-.back-to-top {
+.case-foot {
   box-sizing: content-box;
   max-width: var(--content-max);
   margin-inline: auto;
@@ -1219,16 +1218,18 @@ html {
   justify-self: end;
 }
 
-/* Back to top (Bernardo, Dec 19, 2026): one dot, always on the right. Its box is the frame, like the footer's, and the
-   dot sits centered in the frame's last column, or against the frame's right edge where a column is narrower than the
-   dot (phones). The band: room above, and room below for the dot's label, which hangs under the dot. */
+/* Back to top (Bernardo, Dec 19, 2026): one dot, always on the right, on one line everywhere: floating or resting over
+   the footer, public or in edit mode, phone or desktop. That line is the editor's folded dot's: its center 16px + 22px
+   in from the window's right edge, so the dot's own edge is that less half its 48px. The band: room above, and room below
+   for the dot's label, which hangs under the dot. */
 .back-to-top {
   display: flex;
   justify-content: flex-end;
   padding-block: clamp(40px, 6vw, 72px) calc(clamp(40px, 6vw, 72px) + 18px);
+  padding-inline: calc(16px + 22px - 24px);
 }
 
-/* The same dot while the study is read: fixed at mid height in that column, shown by BackToTop between the header and
+/* The same dot while the study is read: fixed at mid height on that line, shown by BackToTop between the header and
    the end rows. Phones float it too, in the bottom right corner (below). */
 .back-to-top-float {
   position: fixed;
@@ -1278,19 +1279,30 @@ html {
   }
 }
 
-/* Phones rest it in the bottom right corner instead, one gutter in from the frame's edge and the window's foot, plus 18px
-   for the Top label's line under the dot (Bernardo, Dec 19, 2026). In edit mode the editor's folded dot owns that corner
-   (16px in, 44px tall), so the Top dot and its label sit 12px above it, centered on it. The edit-mode bar is the one whose links leave the canvas for the editor's own window. */
+/* Phones rest it low instead, one gutter up from the window's foot, and drop the Top label, which would sit over the
+   words; the button keeps it as its name (Bernardo, Dec 19, 2026). In edit mode the editor's folded dot owns that corner
+   (16px up, 44px tall), so the Top dot sits 12px above it. The edit-mode bar is the one whose links leave the canvas for
+   the editor's own window. */
 @media (max-width: 699px) {
   .back-to-top-float {
-    inset: auto 0 calc(var(--gutter) + 18px + env(safe-area-inset-bottom));
+    inset: auto 0 calc(var(--gutter) + env(safe-area-inset-bottom));
     height: auto;
     translate: none;
   }
 
   .site-nav:has(a[target="_top"]) ~ .back-to-top-float {
-    bottom: calc(16px + 44px + 12px + 18px + env(safe-area-inset-bottom));
-    padding-inline: calc(16px + 22px - 24px);
+    bottom: calc(16px + 44px + 12px + env(safe-area-inset-bottom));
+  }
+
+  .back-to-top-dot .home-dot-label {
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .back-to-top:not(.back-to-top-float) {
+    padding-block-end: clamp(40px, 6vw, 72px);
   }
 }
 
@@ -1298,7 +1310,7 @@ html {
   position: relative;
   top: auto;
   left: auto;
-  margin: 0 max(0px, calc(100% / 24 - 24px)) 0 0;
+  margin: 0;
   padding: 0;
   border: 0;
   font: inherit;
