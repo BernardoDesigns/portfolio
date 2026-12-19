@@ -106,8 +106,9 @@ describe("checkForPublish", () => {
     const video = doc.content[at] as Extract<CaseStudy["content"][number], { type: "Video" }>;
     Object.assign(video.props, { vimeoUrl: "https://vimeo.com/111", videoId: "111", hash: "" });
     const result = await checkForPublish(doc);
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       ok: false,
+      steps: [{ key: `${video.props.id}|video`, block: video.props.id, local: false }],
       problems: [`Video (block ${at + 1}): No public Vimeo video has that link. Check it, or make the video public.`],
     });
   });

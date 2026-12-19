@@ -37,11 +37,19 @@ type Props = {
   settings: string | null;
   onSettings: (about: string | null) => void;
   slug: string;
-  /** The one layer above the status chip, if any (the page menu, a message), given the title as it stands. */
-  layer: (title: string) => ReactNode;
+  /** A press in the canvas that landed on no element. */
+  onGround?: () => void;
+  /**
+   * The one layer above the status chip, if any (the page menu, a message), given the title as it stands and a way to
+   * put an element in front of the person (the publish walk).
+   */
+  layer: (title: string, go: GoTo) => ReactNode;
 };
 
 const ROOT_ZONE = "root:default-zone";
+
+/** Shows an element as chosen and scrolls it to the middle: a block by id, the header's cover, or its title. */
+export type GoTo = (block: string, settings?: boolean) => void;
 
 /**
  * Everything inside <Puck>: the pointer menu, the status chip, the edit dot and the canvas. The chrome sits outside the
@@ -118,7 +126,7 @@ function Pointer({ canvas }: { canvas: Document | undefined }) {
 
 const BARE = new Set(["SectionHeading", "RichText", "Divider", "Spacer"]);
 
-export function Chrome({ canvas, status, publishing, failed, canPublish, onPublish, onRetry, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, layer }: Props) {
+export function Chrome({ canvas, status, publishing, failed, canPublish, onPublish, onRetry, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, onGround, layer }: Props) {
   const { appState, dispatch, history, selectedItem, getSelectorForId } = usePuck();
   const caret = useCaretField(canvas);
   // Focus in the bar (Tab from a field, or the link layer) keeps the field it came from: the marks stay reachable.
@@ -293,12 +301,36 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
     if (onMenu) requestAnimationFrame(() => inputs.current === before && stop?.focus());
   };
 
+  /**
+   * The walk's way to an element: chosen as a click would choose it, then scrolled to the middle of the canvas. Focus
+   * stays in the walk, so its Next is still one key away. settings: a link to paste, so the popover opens too.
+   */
+  const goTo: GoTo = (block, settings = false) => {
+    if (field || link) leaveText();
+    const scroll = (el: Element | null | undefined) => el?.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (block === "cover" || block === "title") {
+      header.select(block === "cover");
+      if (block === "title") deselect();
+      return requestAnimationFrame(() => scroll(canvas?.querySelector(".case-header")));
+    }
+    const at = getSelectorForId(block);
+    if (!at) return;
+    setHeaderSelected(false);
+    dispatch({ type: "setUi", ui: { itemSelector: at }, recordHistory: false });
+    if (settings) onSettings(block);
+    // The frame is drawn on the next render: scroll to it once it's there.
+    requestAnimationFrame(() => requestAnimationFrame(() => scroll(canvas?.querySelector(".editor-frame")?.parentElement)));
+  };
+
   // The same rule inside the canvas, where the kit's listener can't hear: a press that lands on no element lets go. An
   // element is a block's own content (or the header's), its frame, a "+" and its picker, or the chrome. The strip between
   // two blocks is ground, though it lies inside a block's wrapper, which keeps the click from Puck's own deselect.
   const chose = mode !== null;
-  const foldNow = useRef(fold);
-  useEffect(() => void (foldNow.current = fold));
+  const ground = useRef(fold);
+  useEffect(() => void (ground.current = () => {
+    onGround?.();
+    fold();
+  }));
   useEffect(() => {
     if (!chose || !canvas) return;
     const press = (event: PointerEvent) => {
@@ -306,9 +338,9 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
       if (!target.closest || target.closest(`${CHROME}, .editor-frame, .editor-surface, .editor-add-btn, .editor-layer`)) return;
       const block = target.closest(".editor-block");
       // The header's own ground is ground: only its fields and its cover are elements.
-      if (target.closest(".case-header") && !target.closest(EDITABLE) && !target.matches(COVER)) return foldNow.current();
+      if (target.closest(".case-header") && !target.closest(EDITABLE) && !target.matches(COVER)) return ground.current();
       const onElement = !!block && !target.closest(".editor-add") && (target.matches(".editor-pick") || !!block.children[1]?.contains(target));
-      if (!onElement) foldNow.current();
+      if (!onElement) ground.current();
     };
     canvas.addEventListener("pointerdown", press, true);
     return () => canvas.removeEventListener("pointerdown", press, true);
@@ -446,7 +478,7 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
           onAction={(action) => (action === "tools" ? setToolsOpen((open) => !open) : onAction(action))}
         >
           {/* The study's settings, opened from the page menu with nothing selected, hang here too. */}
-          {shown && !mode ? <StudySettings slug={slug} onClose={closeSettings} /> : layer(String(appState.data.root.props?.title ?? ""))}
+          {shown && !mode ? <StudySettings slug={slug} onClose={closeSettings} /> : layer(String(appState.data.root.props?.title ?? ""), goTo)}
         </StatusChip>
         <input
           ref={chooser}

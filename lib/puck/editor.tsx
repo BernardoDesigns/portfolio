@@ -10,8 +10,10 @@ import { createAutosave, NO_ANSWER, type Status } from "../edit/autosave";
 import { pollBuild, type BuildLine } from "../edit/build-poll";
 import { useEditLinks } from "../edit/edit-links";
 import { isEditKey, isMac } from "../shortcut/edit-shortcut";
-import { Chrome } from "./chrome";
-import type { EditorData } from "./editor-data";
+import { Chrome, type GoTo } from "./chrome";
+import { fromEditorData, type EditorData } from "./editor-data";
+import { stillNeeded } from "../content/publish-steps";
+import { isDone, nextOpen, recheck, startWalk, type Walk } from "./walk";
 import { editorConfig } from "./config";
 import type { Tagged } from "../../components/case/neighbours";
 import { EditorIndex, withFrames } from "./frames";
@@ -94,6 +96,14 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [discard, setDiscard] = useState<Discard>("idle");
   const [publish, setPublish] = useState<Publish>(null);
+  // What a refused Publish asked for, walked one step at a time. It outlives edits: they're how its steps get done.
+  const [walk, setWalk] = useState<Walk | null>(null);
+  // A fixed step moves on by itself, a beat later, so the tick is seen first.
+  useEffect(() => {
+    if (!walk || walk.mode !== "one" || !isDone(walk, walk.at)) return;
+    const later = setTimeout(() => setWalk((shown) => (shown ? { ...shown, at: nextOpen(shown, shown.at) ?? shown.at } : shown)), 700);
+    return () => clearTimeout(later);
+  }, [walk]);
   const [canvas, setCanvas] = useState<Document>();
   const [menu, setMenu] = useState(false);
   // The block whose add line has its picker open. One layer at a time: the picker and the page menu shut each other.
@@ -146,6 +156,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
    * overwrite: after "The published version changed since you started".
    */
   async function runPublish(overwrite = false) {
+    setWalk(null);
     setPublish("publishing");
     stopBuild.current();
     // Puck's rich text hands over its last keystrokes up to 200ms late, as with Cmd/Ctrl-S.
@@ -167,7 +178,13 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
         return setPublish(result);
       }
       // An edit made while publishing: the answer is about the draft before it, so say that instead.
-      setPublish(autosave.unsaved() ? { ok: false, unsaved: true } : result);
+      if (autosave.unsaved()) return setPublish({ ok: false, unsaved: true });
+      // Problems in the study are walked, one at a time; the store's own (unreadable, a sample) stay a plain line.
+      if ("steps" in result && result.steps?.length) {
+        setPublish(null);
+        return setWalk(startWalk(result.steps));
+      }
+      setPublish(result);
     } finally {
       autosave.start();
     }
@@ -176,6 +193,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   /** An edit makes a finished check stale, so it goes. A publish stays: its build is still worth following. */
   function change(next: unknown) {
     setPublish((shown) => (shown === "publishing" || shown?.ok ? shown : null));
+    setWalk((shown) => shown && recheck(shown, stillNeeded(fromEditorData(slug, next))));
     autosave.change(next);
   }
 
@@ -286,7 +304,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   const choosing = status.kind === "conflict" || (status.kind === "error" && status.conflict);
   // A failed "Keep mine" leaves the conflict open, so the choice stays under the bar. The Page menu shows in page mode
   // only, which the chrome knows: in a block or a field it isn't the page's, and its button is gone.
-  const layer = (title: string) => (
+  const layer = (title: string, goTo: GoTo) => (
     <EditorLayer
       status={status}
       publish={publish}
@@ -298,6 +316,8 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       live={live}
       title={title}
       note={note}
+      walk={walk}
+      goTo={goTo}
       on={{
         reload: () => location.reload(),
         keepMine: () => void autosave.save(true),
@@ -313,6 +333,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
         },
         cancelDiscard: () => setDiscard("idle"),
         dismiss: () => setPublish(null),
+        walk: (next) => setWalk(next),
         closeMenu: () => setMenu(false),
         closeNote: () => setNote(null),
         // Never two at once: a delete under a running publish could see no published file, then the publish lands.
@@ -405,6 +426,8 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
             settings={settings}
             onSettings={onSettings}
             slug={slug}
+            // The walk's way out on a phone, where there's no Esc: a press on the page's ground.
+            onGround={() => setWalk(null)}
             layer={layer}
           />
         </Puck>

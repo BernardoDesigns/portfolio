@@ -154,7 +154,11 @@ describe("publishDraft (GitHub faked by the fs store)", () => {
   it("lists what fails, naming the block, and publishes nothing", async () => {
     const before = await baseSha();
     const saved = (await saveDraft(slug, titled(""), null, false, before)) as { etag: string };
-    expect(await publishDraft(slug, saved.etag)).toEqual({ ok: false, problems: ["Title: the study needs a title."] });
+    expect(await publishDraft(slug, saved.etag)).toEqual({
+      ok: false,
+      problems: ["Title: the study needs a title."],
+      steps: [{ key: "title", block: "title", where: "Title", fix: "the study needs a title.", local: true }],
+    });
     expect(await baseSha()).toBe(before);
     expect(await getStores().drafts.load(slug)).not.toBeNull();
   });

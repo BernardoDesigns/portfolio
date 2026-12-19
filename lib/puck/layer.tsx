@@ -5,6 +5,9 @@ import { NO_ANSWER, type Status } from "../edit/autosave";
 import type { BuildLine } from "../edit/build-poll";
 import { onEscape } from "../../components/editor/keys";
 import { exitKeys } from "../shortcut/edit-shortcut";
+import { PublishWalk } from "../../components/editor/PublishWalk";
+import type { GoTo } from "./chrome";
+import { allDone, isDone, nextOpen, type Walk } from "./walk";
 
 export type Discard = "idle" | "confirm" | "deleting" | "conflict" | "error";
 /** What a Page menu item left in the slot: a plain line, work under way, a delete's question, or words on a failure. */
@@ -25,6 +28,9 @@ export type LayerProps = {
   /** The study's title as it stands, for the delete question. */
   title: string;
   note: PageNote;
+  /** A refused Publish's steps, walked one at a time. */
+  walk: Walk | null;
+  goTo: GoTo;
   on: {
     reload: () => void;
     keepMine: () => void;
@@ -38,6 +44,8 @@ export type LayerProps = {
     deleteStudy: (anyway?: boolean) => void;
     unpublish: () => void;
     closeNote: () => void;
+    /** The walk moved, or ended (null). */
+    walk: (next: Walk | null) => void;
   };
 };
 
@@ -75,7 +83,7 @@ export const KEEP_MINE = "keep-mine";
  * (the discard flow, the Page menu), then what a publish said, then passive trouble the bar already flags. The wording
  * is the editor's from before the bar.
  */
-export function EditorLayer({ status, publish, build, discard, unreadable, menu, drafted, live, title, note, on }: LayerProps): ReactNode {
+export function EditorLayer({ status, publish, build, discard, unreadable, menu, drafted, live, title, note, walk, goTo, on }: LayerProps): ReactNode {
   if (status.kind === "conflict" || (status.kind === "error" && status.conflict)) {
     return (
       <Layer alert>
@@ -138,6 +146,7 @@ export function EditorLayer({ status, publish, build, discard, unreadable, menu,
 
   const saveError = status.kind === "error" ? <Layer alert>Couldn&apos;t save: {status.message}</Layer> : null;
 
+  if (walk) return <WalkLayer walk={walk} goTo={goTo} onWalk={on.walk} />;
   if (publish && publish !== "publishing") {
     if (publish.ok) {
       // A publish that went through is news, and a failed build stays until the next publish: a save error made since
@@ -223,4 +232,38 @@ function Menu({ title, drafted, live, on }: Pick<LayerProps, "title" | "drafted"
     return () => document.removeEventListener("focusout", left);
   }, [close]);
   return <PageMenu title={title} onAction={on.item} onDelete={() => on.deleteStudy()} onDiscard={on.discard} canDiscard={drafted} onUnpublish={live ? on.unpublish : undefined} onClose={on.closeMenu} exitHint={exitKeys()} />;
+}
+
+/** A link to paste or a picture chosen in the popover: the walk opens Settings on the way there. */
+const inSettings = (fix: string) => /in Settings\.$/.test(fix);
+
+/**
+ * The publish walk (docs/specs/publish-walk.md): one problem at a time, its element chosen and scrolled into view, the
+ * next one a beat after it's fixed. Show all lists them, each a jump. Esc ends it, and so does a press on the page's
+ * ground; Publish checks everything again.
+ */
+function WalkLayer({ walk, goTo, onWalk }: { walk: Walk; goTo: GoTo; onWalk: (next: Walk | null) => void }) {
+  const { steps, at, mode } = walk;
+  const step = steps[at];
+  // Each new step is put in front of the person once; the walk's own re-renders (a tick, a keystroke) leave it.
+  const go = useRef(goTo);
+  useEffect(() => void (go.current = goTo));
+  useEffect(() => {
+    if (mode === "one" && step?.block) go.current(step.block, inSettings(step.fix));
+  }, [at, mode, step?.block, step?.fix]);
+  const move = (i: number | null) => i !== null && onWalk({ ...walk, at: i, mode: "one" });
+  return (
+    <Layer alert onEscape={() => onWalk(null)}>
+      <PublishWalk
+        problems={steps.map((s, i) => ({ id: s.key, where: s.where, fix: s.fix, done: isDone(walk, i) }))}
+        at={at}
+        mode={allDone(walk) ? "done" : mode}
+        onGo={(id) => move(steps.findIndex((s) => s.key === id))}
+        onNext={() => move(nextOpen(walk, at))}
+        onBack={() => move(at > 0 ? at - 1 : null)}
+        onMode={(next) => onWalk({ ...walk, mode: next })}
+        onEnd={() => onWalk(null)}
+      />
+    </Layer>
+  );
 }
