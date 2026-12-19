@@ -1579,12 +1579,20 @@ picture > source {
 }
 
 .case-header > img,
-.case-header > picture > img {
+.case-header > picture > img,
+.case-header > .empty-slot {
   width: 100vw;
   max-width: none;
   height: auto;
   margin-top: clamp(2rem, 4.4vw, 3.5rem);
   margin-inline: calc(50% - 50vw);
+}
+
+/* No cover yet: the empty slot holds the cover's place, edge to edge. On the editor canvas the cover's own img stays, with
+   no file, laid exactly over the slot, so a press on the slot is still a press on the cover. */
+.case-header > .empty-slot + img[data-shape] {
+  aspect-ratio: var(--shape);
+  margin-top: calc(-100vw / var(--shape));
 }
 
 body:has(.case-study) {
@@ -2058,7 +2066,7 @@ body:has(.case-study) {
 /* The empty slot: an image, video, before and after or embed with nothing in it yet, which only a draft holds. One quiet
    box in the block's shape, filled with the seam's tint so it is the same grey in both themes, with the block's name
    on its middle and, for an embed, what to do under it. */
-.empty-slot span {
+.empty-slot span span {
   display: block;
   margin-top: 0.5rem;
 }

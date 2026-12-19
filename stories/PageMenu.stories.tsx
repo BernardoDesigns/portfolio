@@ -265,6 +265,19 @@ export const ItemDisabled: Story = {
   },
 };
 
+// A study that is live and shown: Unpublish sits between Discard draft… and Delete, in their group, and fires its own call.
+export const Unpublish: Story = {
+  args: { onUnpublish: fn() },
+  play: async ({ args, canvas, canvasElement, userEvent }) => {
+    await expect(canvas.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([...ITEM_LABELS.slice(0, 7), "Unpublish", ITEM_LABELS[7]]);
+    await expect(canvasElement.querySelectorAll(".editor-menu hr")).toHaveLength(2);
+    await userEvent.click(canvas.getByRole("menuitem", { name: "Unpublish" }));
+    await expect(args.onUnpublish).toHaveBeenCalledTimes(1);
+    await expect(args.onAction).not.toHaveBeenCalled();
+    await expect(canvas.queryByRole("alertdialog")).toBeNull();
+  },
+};
+
 // The 71-character title in the question, over the widest page tools (the button says Not saved · Retry).
 export const LongestString: Story = {
   render: () => <Stateful title={stress.title} status="error" confirm />,

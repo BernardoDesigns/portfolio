@@ -1,9 +1,9 @@
 // Shots of Storybook stories from a static build, with no server: every request is answered from the build folder.
-// Run: npx storybook build -o <build>, then node tools/story-shots.cjs <build> <out> <story id>...
+// Run: npx storybook build -o <build>, then node tools/story-shots.mjs <build> <out> <story id>...
 // A story id is the address's: blocks-emptyslot--all-four. Each is shot at 1440 and 390, light and dark.
-const fs = require("node:fs");
-const path = require("node:path");
-const { chromium } = require("playwright");
+import fs from "node:fs";
+import path from "node:path";
+import { chromium } from "playwright";
 
 const [build, out, ...stories] = process.argv.slice(2);
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".woff2": "font/woff2", ".png": "image/png", ".webp": "image/webp", ".avif": "image/avif", ".svg": "image/svg+xml", ".jpg": "image/jpeg" };
@@ -26,15 +26,22 @@ const sizes = [[1440, 900], [390, 844]];
       });
       const page = await context.newPage();
       page.on("pageerror", (error) => failed.push(`${theme} ${width}: ${error.message}`));
-      for (const story of stories) {
-        await page.goto(`${ORIGIN}/iframe.html?id=${story}&viewMode=story&globals=theme:${theme}`);
+      // A story may carry more: id,args=status:unpublished,hover=.editor-chip,view (view: the window alone, not the whole page).
+      for (const spec of stories) {
+        const [story, ...more] = spec.split(",");
+        const option = (name) => more.find((part) => part.startsWith(`${name}=`))?.slice(name.length + 1);
+        await page.goto(`${ORIGIN}/iframe.html?id=${story}&viewMode=story&globals=theme:${theme}${option("args") ? `&args=${option("args")}` : ""}`);
         await page.waitForSelector("#storybook-root > *");
         await page.evaluate(() => document.fonts.ready);
         // Room for the play function, whose failure Storybook shows over the story.
         await page.waitForTimeout(1500);
         const error = page.locator(".sb-errordisplay");
         if (await error.isVisible()) failed.push(`${story} ${theme} ${width}: ${(await error.innerText()).trim().slice(0, 300)}`);
-        await page.screenshot({ path: path.join(out, `${story.split("--")[1]}-${width}-${theme}.png`), fullPage: true });
+        if (option("hover")) await page.hover(option("hover"));
+        if (option("click")) await page.click(option("click"));
+        if (option("hover") || option("click")) await page.waitForTimeout(600);
+        const name = [story.split("--")[1], option("args")?.replace(/[^\w]+/g, "-")].filter(Boolean).join("-");
+        await page.screenshot({ path: path.join(out, `${name}-${width}-${theme}.png`), fullPage: !more.includes("view") });
       }
       await context.close();
     }

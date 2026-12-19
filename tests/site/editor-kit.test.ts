@@ -460,6 +460,17 @@ describe("page menu", () => {
     expect(menu({ exitHint: "" })).toContain(">Exit edit mode</button>");
   });
 
+  it("lists Unpublish between Discard draft… and Delete only when onUnpublish is passed, and `only` still filters it", () => {
+    expect(menu()).not.toContain("Unpublish");
+    const out = menu({ onUnpublish: noop });
+    expect(buttons(out).map((b) => b.name).slice(-3)).toEqual(["Discard draft…", "Unpublish", "Delete case study…"]);
+    expect(out.match(/<hr/g)).toHaveLength(2);
+    expect(byName(out, "Unpublish")!.attrs).not.toContain("aria-disabled");
+    expect(menu({ onUnpublish: noop, only: ["exit", "discard"] })).not.toContain("Unpublish");
+    expect(buttons(menu({ onUnpublish: noop, only: ["exit", "unpublish"] })).map((b) => b.name)).toEqual(["Exit edit mode · Esc", "Unpublish"]);
+    expect(menu({ only: ["exit", "unpublish"] })).not.toContain("Unpublish");
+  });
+
   it("asks about the draft in words that never say it cannot be undone", () => {
     const out = menu({ title: "Atlas", startConfirming: "discard" });
     expect(out).toContain("Discard the draft of &quot;Atlas&quot;? Your unpublished changes will be lost.");
@@ -600,6 +611,15 @@ describe("page menu in a DOM", () => {
     expect(document.activeElement).toBe(find("Exit edit mode · Esc"));
     act(() => find("Discard draft…").click());
     expect(box.querySelector('[role="alertdialog"]')!.textContent).toContain('Discard the draft of "Home"? Your unpublished changes will be lost.');
+  });
+
+  it("fires onUnpublish alone from Unpublish, with no question and no other callback", () => {
+    const onUnpublish = vi.fn();
+    const { box, find, onAction, onDelete, onDiscard } = mount({ onUnpublish });
+    act(() => find("Unpublish").click());
+    expect(onUnpublish).toHaveBeenCalledTimes(1);
+    for (const other of [onAction, onDelete, onDiscard]) expect(other).not.toHaveBeenCalled();
+    expect(box.querySelector('[role="alertdialog"]')).toBeNull();
   });
 
   it("fires an item's callback when it is pressed", () => {

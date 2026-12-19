@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { BeforeAfter } from "../../components/blocks/BeforeAfter";
+import { CaseStudyHeader } from "../../components/blocks/CaseStudyHeader";
 import { Embed } from "../../components/blocks/Embed";
 import { EmptySlot, shapeOf } from "../../components/blocks/EmptySlot";
 import { Image } from "../../components/blocks/Image";
@@ -15,7 +16,7 @@ const root = path.resolve(__dirname, "../..");
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
 const css = read("app/globals.css");
 const render = (node: ReturnType<typeof createElement>) => renderToStaticMarkup(node);
-const slot = (name: string, shape: string, more = "") => `<div class="empty-slot"${more} data-shape="" style="--shape:${shape}"><p>${name}`;
+const slot = (name: string, shape: string, more = "") => `<div class="empty-slot"${more} data-shape="" style="--shape:${shape}"><span>${name}`;
 const WIDE = String(16 / 9);
 const filled = { src: "/samples/a.png", alt: "Alt", width: 1200, height: 800 };
 
@@ -30,7 +31,7 @@ describe("empty slot", () => {
     expect(image()).toContain(slot("Image", WIDE));
     expect(video()).toContain(slot("Video", WIDE, ' data-resize-height=""'));
     expect(compare()).toContain(slot("Before / after", WIDE, ' data-resize-height=""'));
-    expect(embed()).toContain(`${slot("Figma embed", WIDE, ' data-resize-height=""')}<span>Paste a Figma link in Settings</span></p></div>`);
+    expect(embed()).toContain(`${slot("Figma embed", WIDE, ' data-resize-height=""')}<span>Paste a Figma link in Settings</span></span></div>`);
     for (const html of [image(), video(), compare(), embed()]) {
       expect(html.match(/class="empty-slot"/g)).toHaveLength(1);
       expect(html).not.toMatch(/<img|<picture|<iframe|<input|<button|<a /);
@@ -55,7 +56,7 @@ describe("empty slot", () => {
     // A 1 by 1 stand-in is no shape.
     expect(shapeOf({ width: 1, height: 1 })).toBeUndefined();
     expect(image({ image: { src: "", alt: "", width: 1, height: 1 } })).toContain(`style="--shape:${WIDE}"`);
-    expect(render(createElement(EmptySlot, { kind: "Image" }))).toBe(`${slot("Image", WIDE)}</p></div>`);
+    expect(render(createElement(EmptySlot, { kind: "Image" }))).toBe(`${slot("Image", WIDE)}</span></div>`);
   });
 
   it("marks the part a corner point resizes: an image only on the canvas, as its picture is", () => {
@@ -78,10 +79,10 @@ describe("empty slot", () => {
 
   it("is one box rule: the seam's tint under mono type, centered, in the block's shape, the same in both themes", () => {
     const rules = (css.match(/^[^{}\n]*\.empty-slot[^{}]*{[^}]*}/gm) ?? []).map((found) => found.replace(/\s+/g, " "));
-    // The box, and the room between the name and the hint under it.
-    expect(rules.map((found) => found.slice(0, found.indexOf(" {")))).toEqual([".empty-slot span", ".empty-slot[data-shape]"]);
-    expect(rules[0]).toBe(".empty-slot span { display: block; margin-top: 0.5rem; }");
-    const rule = rules[1];
+    // The cover's two (below), then the box, and the room between the name and the hint under it.
+    expect(rules.map((found) => found.slice(0, found.indexOf(" {"))).slice(2)).toEqual([".empty-slot span span", ".empty-slot[data-shape]"]);
+    expect(rules[2]).toBe(".empty-slot span span { display: block; margin-top: 0.5rem; }");
+    const rule = rules[3];
     expect(rule).toContain("display: grid; place-items: center;");
     expect(rule).toContain("aspect-ratio: var(--shape);");
     expect(rule).toContain("background: var(--color-seam);");
@@ -90,6 +91,28 @@ describe("empty slot", () => {
     // The embed's old dashed slot is gone, so there is one look.
     expect(css).not.toContain(".embed-box:not(:has(iframe, .btn))");
     expect(read("docs/direction.md")).toContain("the fill of a media block with nothing in it yet");
+  });
+
+  it("holds an empty cover's place edge to edge, with no img on the page and the cover's own img over it on the canvas", () => {
+    const base = { title: "T", client: "C", role: "R", year: 2026, summary: null };
+    const empty = { src: "", alt: "", width: 1, height: 1 };
+    const page = render(createElement(CaseStudyHeader, { ...base, cover: empty }));
+    expect(page).toContain(`${slot("Cover", WIDE)}</span></div></header>`);
+    expect(page).not.toMatch(/<img|<picture/);
+    // The canvas is the caller that passes the metric controls: the editor finds the cover as `.case-header > img`.
+    const canvas = render(createElement(CaseStudyHeader, { ...base, cover: empty, removeMetric: () => null }));
+    expect(canvas).toContain(`${slot("Cover", WIDE)}</span></div><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" width="1" height="1" data-shape="" style="--shape:${WIDE}"/>`);
+    // A cover with a size but no file keeps that shape; a cover with a file has no slot and no shape on its img.
+    expect(render(createElement(CaseStudyHeader, { ...base, cover: { ...empty, width: 1910, height: 955 } }))).toContain('style="--shape:2"');
+    const filledCanvas = render(createElement(CaseStudyHeader, { ...base, cover: filled, removeMetric: () => null }));
+    expect(filledCanvas).not.toMatch(/empty-slot|data-shape/);
+    expect(render(createElement(CaseStudyHeader, { ...base, cover: filled }))).not.toContain("empty-slot");
+
+    const squashed = css.replace(/\s+/g, " ");
+    // The slot bleeds as the cover does, by the cover's own rule.
+    expect(squashed).toContain(".case-header > img, .case-header > picture > img, .case-header > .empty-slot { width: 100vw; max-width: none; height: auto;");
+    expect(squashed).toContain(".case-header > .empty-slot + img[data-shape] { aspect-ratio: var(--shape); margin-top: calc(-100vw / var(--shape)); }");
+    for (const story of ["NoCover", "NoCoverOnCanvas"]) expect(read("stories/CaseStudyHeader.stories.tsx")).toContain(`export const ${story}: Story`);
   });
 
   it("has a story that shows all four", () => {

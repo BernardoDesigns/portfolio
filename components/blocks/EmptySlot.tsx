@@ -1,10 +1,10 @@
 import { shapeProps } from "./Picture";
 
-/** The media blocks, named as the block picker names them. */
-export type SlotKind = "Image" | "Video" | "Before / after" | "Figma embed";
+/** The media blocks, named as the block picker names them, and the case study's cover. */
+export type SlotKind = "Image" | "Video" | "Before / after" | "Figma embed" | "Cover";
 
 /** The shape a slot takes when its block has none of its own yet. */
-const DEFAULT_SHAPE = 16 / 9;
+export const DEFAULT_SHAPE = 16 / 9;
 
 /** A picture's own shape, when it has a real size: a study's first cover is 1 by 1, which is no shape. */
 export const shapeOf = ({ width, height }: { width: number; height: number }) => (width > 1 && height > 1 ? width / height : undefined);
@@ -18,10 +18,11 @@ export const shapeOf = ({ width, height }: { width: number; height: number }) =>
 export function EmptySlot({ kind, hint, shape, resizes }: { kind: SlotKind; hint?: string; shape?: number; resizes?: boolean }) {
   return (
     <div className="empty-slot" {...(resizes ? { "data-resize-height": "" } : {})} {...shapeProps(shape || DEFAULT_SHAPE)}>
-      <p>
+      {/* A span, not a paragraph: in the case study header a paragraph is reading text. */}
+      <span>
         {kind}
         {hint ? <span>{hint}</span> : null}
-      </p>
+      </span>
     </div>
   );
 }
