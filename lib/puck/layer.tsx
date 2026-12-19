@@ -8,7 +8,7 @@ import { exitKeys } from "../shortcut/edit-shortcut";
 
 export type Discard = "idle" | "confirm" | "deleting" | "conflict" | "error";
 /** What a Page menu item left in the slot: a plain line, work under way, a delete's question, or words on a failure. */
-export type PageNote = null | "history" | "duplicating" | "deleting" | "changed" | { error: string };
+export type PageNote = null | "history" | "duplicating" | "deleting" | "unpublishing" | "unpublished" | "changed" | { error: string };
 export type Publish = PublishResult | { ok: false; unsaved: true } | { ok: false; error: true } | "publishing" | null;
 
 export type LayerProps = {
@@ -20,6 +20,8 @@ export type LayerProps = {
   /** The Page button's layer is open. */
   menu: boolean;
   drafted: boolean;
+  /** The study is on the site for visitors now, so Unpublish has something to take down. */
+  live: boolean;
   /** The study's title as it stands, for the delete question. */
   title: string;
   note: PageNote;
@@ -34,6 +36,7 @@ export type LayerProps = {
     closeMenu: () => void;
     item: (item: PageMenuItem) => void;
     deleteStudy: (anyway?: boolean) => void;
+    unpublish: () => void;
     closeNote: () => void;
   };
 };
@@ -72,7 +75,7 @@ export const KEEP_MINE = "keep-mine";
  * (the discard flow, the Page menu), then what a publish said, then passive trouble the bar already flags. The wording
  * is the editor's from before the bar.
  */
-export function EditorLayer({ status, publish, build, discard, unreadable, menu, drafted, title, note, on }: LayerProps): ReactNode {
+export function EditorLayer({ status, publish, build, discard, unreadable, menu, drafted, live, title, note, on }: LayerProps): ReactNode {
   if (status.kind === "conflict" || (status.kind === "error" && status.conflict)) {
     return (
       <Layer alert>
@@ -107,9 +110,10 @@ export function EditorLayer({ status, publish, build, discard, unreadable, menu,
     );
   }
 
-  if (menu) return <Menu title={title} drafted={drafted} on={on} />;
+  if (menu) return <Menu title={title} drafted={drafted} live={live} on={on} />;
   if (note === "duplicating") return <Layer>Copying the case study…</Layer>;
   if (note === "deleting") return <Layer>Deleting the case study…</Layer>;
+  if (note === "unpublishing") return <Layer>Taking it off the site…</Layer>;
   if (note === "changed") {
     return (
       <Layer key="delete-changed" alert onEscape={on.closeNote}>
@@ -120,7 +124,11 @@ export function EditorLayer({ status, publish, build, discard, unreadable, menu,
   }
   if (note) {
     const line =
-      note === "history" ? "Undo and redo cover this session. Past versions come after launch." : note.error;
+      note === "history"
+        ? "Undo and redo cover this session. Past versions come after launch."
+        : note === "unpublished"
+          ? "Unpublished. It's off the site and everything here is kept. The eye on its row in the index shows it again."
+          : note.error;
     return (
       <Layer key="page-note" alert={typeof note === "object"} onEscape={on.closeNote}>
         {line} <Btn onClick={on.closeNote} autoFocus>Done</Btn>
@@ -200,7 +208,7 @@ export function EditorLayer({ status, publish, build, discard, unreadable, menu,
  * open behind the person. Checked once focus has settled, since the menu swapping in place for a question drops focus
  * for a moment.
  */
-function Menu({ title, drafted, on }: Pick<LayerProps, "title" | "drafted" | "on">) {
+function Menu({ title, drafted, live, on }: Pick<LayerProps, "title" | "drafted" | "live" | "on">) {
   // Focus leaving the menu closes it. Listened for on the document, not on a wrapper: the menu has to be the chip's own
   // child to stack above it.
   const close = on.closeMenu;
@@ -214,5 +222,5 @@ function Menu({ title, drafted, on }: Pick<LayerProps, "title" | "drafted" | "on
     document.addEventListener("focusout", left);
     return () => document.removeEventListener("focusout", left);
   }, [close]);
-  return <PageMenu title={title} onAction={on.item} onDelete={() => on.deleteStudy()} onDiscard={on.discard} canDiscard={drafted} onClose={on.closeMenu} exitHint={exitKeys()} />;
+  return <PageMenu title={title} onAction={on.item} onDelete={() => on.deleteStudy()} onDiscard={on.discard} canDiscard={drafted} onUnpublish={live ? on.unpublish : undefined} onClose={on.closeMenu} exitHint={exitKeys()} />;
 }

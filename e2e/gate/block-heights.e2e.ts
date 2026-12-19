@@ -39,20 +39,18 @@ test("a video's box, text and a heading take a height from their points; it save
   await expect(page).toHaveURL(`/edit/work/${SLUG}`, { timeout: 20_000 });
   await expect(blocks(page)).toHaveCount(1, { timeout: 20_000 });
 
-  // A video: its box starts at the poster's own shape, with none stored. Down on a bottom point makes the box taller and
-  // stores the shape; Up, back at the poster's own height, takes the shape off again.
+  // A video with no link yet is its slot, in the slot's own shape with none stored. Down on a bottom point makes it taller
+  // and stores the shape; Up, back at its own height, takes the shape off again.
   await add(page, "Video");
-  const box = canvas(page).locator(".video-box").first();
-  await expect(box).not.toHaveAttribute("data-shape", /.*/);
-  const own = await tall(page, ".video-box");
+  const SLOT = ".video .empty-slot";
+  const own = await tall(page, SLOT);
   await step(page, "br", "ArrowDown");
-  await expect(box).toHaveAttribute("data-shape", "");
-  await expect.poll(() => tall(page, ".video-box")).toBeGreaterThan(own + 4);
+  await expect.poll(() => tall(page, SLOT)).toBeGreaterThan(own + 4);
   await page.keyboard.press("ArrowUp");
-  await expect(box).not.toHaveAttribute("data-shape", /.*/);
+  await expect.poll(() => tall(page, SLOT)).toBeLessThan(own + 4);
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
-  await expect.poll(() => tall(page, ".video-box")).toBeGreaterThan(own + 12);
+  await expect.poll(() => tall(page, SLOT)).toBeGreaterThan(own + 12);
   // The same point still sets the columns.
   await page.keyboard.press("ArrowLeft");
   await expect(canvas(page).getByText(/^Columns \d+ to \d+ of 12$/)).toBeAttached();
@@ -83,7 +81,9 @@ test("a video's box, text and a heading take a height from their points; it save
   await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
   await page.reload();
   await expect(blocks(page)).toHaveCount(3, { timeout: 20_000 });
-  await expect(canvas(page).locator(".video-box").first()).toHaveAttribute("data-shape", "");
+  // The slot keeps the stored shape: taller for its width than the 16:9 it starts at (its columns changed, so not by height).
+  const kept = (await canvas(page).locator(SLOT).first().boundingBox())!;
+  expect(kept.width / kept.height).toBeLessThan(16 / 9 - 0.02);
   await expect(canvas(page).locator(".section-heading").last()).toHaveAttribute("style", /--min-height:\s*\d+px/);
   await expect(canvas(page).locator("[data-puck-dropzone] .rich-text").first()).toHaveAttribute("style", /--min-height:\s*\d+px/);
   await expect(menu(page)).toHaveCount(0);

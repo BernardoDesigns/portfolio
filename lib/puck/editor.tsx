@@ -5,7 +5,7 @@ import "@puckeditor/core/no-external.css";
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { saveStatus, VIEWPORTS, type PublishPhase } from "../edit/bar-state";
 import { buildStatus, discardDraft, publishDraft, saveDraft } from "../edit/actions";
-import { deleteStudy, duplicateStudy } from "../edit/studies";
+import { deleteStudy, duplicateStudy, hideStudy } from "../edit/studies";
 import { createAutosave, NO_ANSWER, type Status } from "../edit/autosave";
 import { pollBuild, type BuildLine } from "../edit/build-poll";
 import { useEditLinks } from "../edit/edit-links";
@@ -79,13 +79,17 @@ type Props = {
   iframe: boolean;
   /** The editor's index in order, hidden studies too: the case study end picks its two rows from it. */
   studies: readonly Tagged[];
+  /** Published and shown to visitors: Unpublish is offered. */
+  live: boolean;
+  /** This load follows an Unpublish from here: the word that it's done shows once. */
+  unpublished?: boolean;
   /** The public page on the production domain, linked once a publish is live. */
   /** Where Cmd/Ctrl+Shift+E and Exit go: the public page, or the home page if the public can't see this study. */
   exitTo: string;
 };
 
 /** The iframe is off for walks (WALK=1), since the walker can't reach into frames. */
-export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe, studies, exitTo }: Props) {
+export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe, studies, live, unpublished = false, exitTo }: Props) {
   const index = useMemo(() => ({ slug, studies }), [slug, studies]);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [discard, setDiscard] = useState<Discard>("idle");
@@ -104,7 +108,11 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
     }
     setSettings(about);
   }, []);
-  const [note, setNote] = useState<PageNote>(null);
+  const [note, setNote] = useState<PageNote>(unpublished ? "unpublished" : null);
+  // An unpublish loads the page again (the server saved the draft anew) with a mark in the address; the mark goes at once.
+  useEffect(() => {
+    if (unpublished) history.replaceState(null, "", location.pathname);
+  }, [unpublished]);
   const [{ autosave, rebase, sha }] = useState(() => {
     // The sha each save records: the loaded one, then each publish's new one.
     let sha = baseSha;
@@ -219,6 +227,25 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
     autosave.start();
   }
 
+  /**
+   * Takes the study off the site: the published file goes hidden, as the index's eye does it, and nothing else about it
+   * changes. What's on screen is saved first, since the server then writes the draft's hidden flag; the page loads
+   * again to pick that draft up, or the next save here would meet it as someone else's.
+   */
+  async function runUnpublish() {
+    setNote("unpublishing");
+    await autosave.save();
+    await autosave.save();
+    if (autosave.unsaved()) return setNote({ error: "The latest changes aren't saved yet, so it's still on the site. Save, then unpublish again." });
+    await autosave.stop();
+    const result = await hideStudy(slug, true).catch(() => ({ ok: false, error: `Couldn't unpublish it: ${NO_ANSWER}` }) as const);
+    if (!result.ok) {
+      setNote({ error: result.error });
+      return autosave.start();
+    }
+    location.assign(`${location.pathname}?unpublished`);
+  }
+
   /** Cmd/Ctrl+Shift+E and the menu's Exit and All case studies land here. */
   const leave = useRef((to?: string) => void to);
 
@@ -268,6 +295,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       unreadable={unreadable}
       menu={menu}
       drafted={drafted}
+      live={live}
       title={title}
       note={note}
       on={{
@@ -292,6 +320,11 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
           setMenu(false);
           if (busy.current) return;
           void runDelete(anyway);
+        },
+        unpublish: () => {
+          setMenu(false);
+          if (busy.current) return;
+          void runUnpublish();
         },
         // Each item closes the menu; its answer, if any, takes the slot.
         item: (item) => {

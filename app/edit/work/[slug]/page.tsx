@@ -5,19 +5,22 @@ import { Editor } from "@/lib/puck/editor";
 import { toEditorData } from "@/lib/puck/editor-data";
 
 /** Bare chrome until site styles it (S9/S10). Proxy gates this route; loadForEditing checks again. */
-export default function EditCaseStudy({ params }: PageProps<"/edit/work/[slug]">) {
+export default function EditCaseStudy({ params, searchParams }: PageProps<"/edit/work/[slug]">) {
   return (
     <Suspense>
-      <Loaded params={params} />
+      <Loaded params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Loaded({ params }: Pick<PageProps<"/edit/work/[slug]">, "params">) {
+async function Loaded({ params, searchParams }: Pick<PageProps<"/edit/work/[slug]">, "params" | "searchParams">) {
   const { slug } = await params;
+  const unpublished = "unpublished" in (await searchParams);
   const { doc, source, unreadableDraft, etag, baseSha } = await loadForEditing(slug);
   // The editor's index, hidden studies too: the case study end walks it, so every study has a way in while editing.
-  const studies = (await listForEditing()).map(({ slug, title, tags }) => ({ slug, title, tags }));
+  const listed = await listForEditing();
+  const studies = listed.map(({ slug, title, tags }) => ({ slug, title, tags }));
+  const mine = listed.find((study) => study.slug === slug);
   return (
     <>
       {/* Walks set WALK=1: the walker can't type into an iframe. */}
@@ -29,6 +32,8 @@ async function Loaded({ params }: Pick<PageProps<"/edit/work/[slug]">, "params">
         hasDraft={source === "draft" || unreadableDraft}
         unreadable={unreadableDraft}
         studies={studies}
+        unpublished={unpublished}
+        live={mine !== undefined && mine.status !== "Draft" && !mine.hidden}
         iframe={process.env.WALK !== "1"}
         // The same list the proxy uses, so the exit never lands on a 404. Home is /edit's public side.
         exitTo={getPublicCaseStudy(slug) ? `/work/${slug}` : "/"}
