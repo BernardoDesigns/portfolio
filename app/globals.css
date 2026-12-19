@@ -3097,6 +3097,59 @@ span.editor-more {
   border-radius: 0 0 22px 22px;
 }
 
+/* The publish walk is that alert line: what Publish refused over, one place at a time, or all of them as a list of rows.
+   Its lines wrap inside 44rem. The list takes a third of the window at most and scrolls inside itself, so on a phone the
+   block being fixed stays in view above it. A row is a 44px control that trades the two colors like a menu row. */
+.editor-chip-wrap > .editor-walk {
+  width: auto;
+  max-width: min(calc(100vw - 32px), 44rem);
+}
+
+.editor-walk p {
+  margin: 0;
+}
+
+.editor-walk p + p {
+  margin-top: 0.25rem;
+}
+
+.editor-walk p:has(> .editor-btn) {
+  margin-top: 0.5rem;
+}
+
+.editor-walk-list {
+  max-height: min(34svh, 16rem);
+  margin: 0.25rem -0.5rem 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.editor-walk-row {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.375rem 0.5rem;
+  border: 0;
+  border-radius: var(--editor-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.editor-walk-row[aria-current="step"] {
+  font-weight: 700;
+}
+
+.editor-walk-row:hover,
+:where(:root:not([data-keys-idle])) .editor-walk-row:focus-visible {
+  background: var(--ground);
+  color: var(--fg);
+}
+
 /* One shape per state, in the pill's type color: solid (nothing to publish), a 2px ring (saving), a dashed 2px ring
    (publishing), and Marking pink with a 1px ring only when Publish is pink (changes to publish). In front of Publishing the dashed ring turns, and holds still
    under Reduce Motion. */
