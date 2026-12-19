@@ -91,9 +91,16 @@ describe("the end of a case study", () => {
     expect(css).toMatch(/\.section-heading p \{[^}]*text-transform: capitalize;\s*\}/);
   });
 
-  it("puts back to top in a band of its own, the home dot turned up", () => {
-    expect(renderToStaticMarkup(createElement(BackToTop))).toMatch(/^<div class="back-to-top"><button type="button" class="home-dot back-to-top-dot"[^>]*><svg[\s\S]*<\/svg><span class="home-dot-label">Top<\/span><\/button><\/div>$/);
-    expect(css).toMatch(/\.back-to-top \{[^}]*padding-block: clamp\(40px, 6vw, 72px\) calc\(clamp\(40px, 6vw, 72px\) \+ 18px\);/);
+  it("draws one dot on the right: floating in the last column while reading, resting in a band over the footer", () => {
+    const dot = '<button type="button" class="home-dot back-to-top-dot"[^>]*><svg[\\s\\S]*?<\\/svg><span class="home-dot-label">Top<\\/span><\\/button>';
+    expect(renderToStaticMarkup(createElement(BackToTop))).toMatch(new RegExp(`^<div class="back-to-top">${dot}<\\/div><div class="back-to-top back-to-top-float">${dot}<\\/div>$`));
+    expect(css).toMatch(/\.back-to-top \{\s*display: flex;\s*justify-content: flex-end;\s*padding-block: clamp\(40px, 6vw, 72px\) calc\(clamp\(40px, 6vw, 72px\) \+ 18px\);/);
+    expect(css, "centered in the frame's last column, or on the frame's edge where a column is narrower than the dot").toContain("margin: 0 max(0px, calc(100% / 24 - 24px)) 0 0;");
+    expect(css).toMatch(/\.back-to-top-float \{\s*position: fixed;\s*inset: 50% 0 auto;[^}]*visibility: hidden;/);
+    expect(css).toMatch(/\.back-to-top-float\[data-shown\] \{\s*opacity: 1;\s*visibility: visible;/);
+    expect(css, "phones have no margin to float in").toMatch(/@media \(max-width: 699px\) \{\s*\.back-to-top-float \{\s*display: none;/);
+    const src = readFileSync("components/case/BackToTop.tsx", "utf8");
+    expect(src, "floats between the header and the end rows, so two dots never show at once").toMatch(/header\.getBoundingClientRect\(\)\.bottom < 0[\s\S]*end\.getBoundingClientRect\(\)\.top > view\.innerHeight/);
   });
 
   // In the editor the dot is drawn inside the canvas's frame while the script runs in the host page, so the global
