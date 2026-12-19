@@ -191,46 +191,15 @@ describe("drafts are forgiving about unfilled media and links", () => {
   });
 });
 
-describe("C11 fields: promise, hoverLine", () => {
-  /** The clinic sample with the new fields set. */
-  function withFields(promise: unknown, hoverLine: unknown) {
+describe("retired root fields: promise, hoverLine", () => {
+  it("a draft that still holds them reads, without them, at both bars", () => {
     const doc = clinic();
-    Object.assign(doc.root.props, { promise, hoverLine });
-    return doc;
-  }
-
-  // Only the two samples: a real study, or a copy made in the editor, may fill these fields at any time.
-  it("the two samples and the draft fixture leave them out, and still pass", () => {
-    for (const file of ["sample-clinic-scheduling.json", "sample-field-notes.json"]) {
-      const doc = readJson(path.join(SAMPLES_DIR, file));
-      expect(doc.root.props).not.toHaveProperty("promise");
-      expect(doc.root.props).not.toHaveProperty("hoverLine");
-    }
-    expect(readJson(DRAFT_FIXTURE).root.props).not.toHaveProperty("promise");
-  });
-
-  it("are accepted when filled, at both bars", () => {
-    const doc = withFields({ lead: "Fewer double bookings.", rest: "Less time on the phone." }, "Scheduling, untangled");
-    expect(problems(doc)).toBe("");
-    expect(problems(doc, "draft")).toBe("");
-  });
-
-  it("never block a draft save when empty", () => {
-    expect(problems(withFields({ lead: "", rest: "" }, ""), "draft")).toBe("");
-  });
-
-  it("refuse a line break in the one-line fields", () => {
+    Object.assign(doc.root.props, { promise: { lead: "Fewer double bookings.", rest: "Less time on the phone." }, hoverLine: "Scheduling" });
     for (const mode of ["draft", "publish"] as const) {
-      const message = problems(withFields({ lead: "One\ntwo", rest: "a b" }, "a\r\nb"), mode);
-      expect(message).toContain("root.props.promise.lead must be one line");
-      expect(message).toContain("root.props.promise.rest must be one line");
-      expect(message).toContain("root.props.hoverLine must be one line");
+      const read = parseCaseStudy(doc, { mode, source: "test" });
+      expect(read.root.props).not.toHaveProperty("promise");
+      expect(read.root.props).not.toHaveProperty("hoverLine");
     }
-  });
-
-  it("refuse a promise missing a part or carrying an extra key", () => {
-    expect(problems(withFields({ lead: "Only a lead" }, undefined), "draft")).toContain("root.props.promise.rest");
-    expect(problems(withFields({ lead: "", rest: "", tone: "x" }, undefined), "draft")).toContain("root.props.promise");
   });
 });
 

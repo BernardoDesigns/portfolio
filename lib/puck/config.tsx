@@ -149,9 +149,6 @@ export const puckConfig: Config<{
       tags: stub,
       order: stub,
       hidden: stub,
-      // Data only until the settings popover gives them a home.
-      promise: stub,
-      hoverLine: stub,
       // Typed in place on the hero; added and removed in the study's settings.
       metrics: { type: "array", max: 3, arrayFields: { value: inline, label: inline } },
       seo: stub,

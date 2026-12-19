@@ -233,10 +233,6 @@ const caseStudy = (mode: ValidationMode) => {
           tags,
           order: z.number().int(),
           hidden: z.boolean(),
-          /** The header's promise, in two parts so it can be set two-tone. A part may be empty, even at publish. */
-          promise: z.strictObject({ lead: oneLine, rest: oneLine }).optional(),
-          /** The line shown when the study is hovered in a list. */
-          hoverLine: oneLine.optional(),
           /** The hero's numbers, up to 3, under one rule below the cover. None: no rule, nothing drawn. */
           metrics: z.array(z.strictObject({ value: required(mode), label: required(mode) })).max(3).optional(),
           seo: z.strictObject({
