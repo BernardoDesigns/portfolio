@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ViewTransition } from "react";
+import { ViewTransition, type ReactNode } from "react";
 import { CASE_OPEN, drainProps } from "./case-transition";
 
 export type IndexEntry = { title: string; year: number; href: string };
@@ -10,12 +10,16 @@ const twoDigits = (position: number) => String(position).padStart(2, "0");
 // stylesheet (.slab, .index-row). The number comes from the row's position. A
 // click on the row carries the type case-open: the list drains away and the
 // study's headline slides in.
-export function IndexRow({ position, title, year, href }: IndexEntry & { position: number }) {
+// `note` is edit mode's: words in front of the year. The public index never passes it.
+export function IndexRow({ position, title, year, href, note }: IndexEntry & { position: number; note?: ReactNode }) {
   return (
     <Link href={href} className="slab index-row" transitionTypes={[CASE_OPEN]}>
       <span className="index-num" aria-hidden="true">{twoDigits(position)}</span>
       <span className="index-title">{title}</span>
-      <span className="index-year">{year}</span>
+      <span className="index-year">
+        {note}
+        {year}
+      </span>
     </Link>
   );
 }
