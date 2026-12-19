@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { devices, expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
 import { chip, fold, menu, pageTools } from "./chrome";
 
@@ -13,7 +13,7 @@ const blocks = (page: Page) => canvas(page).locator("[data-puck-dropzone] .edito
 const picker = (page: Page) => canvas(page).getByRole("dialog", { name: "Add block" });
 const slots = (page: Page) => canvas(page).locator("[data-puck-dropzone] .empty-slot");
 
-test("an unfilled media block is a named slot that still selects, and Publish says what to fill in plain words", async ({ page }) => {
+test("an unfilled media block is a named slot that still selects, and Publish walks to each thing to fill, one at a time", async ({ page }) => {
   await page.goto("/edit/sign-in");
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
@@ -47,20 +47,99 @@ test("an unfilled media block is a named slot that still selects, and Publish sa
   await expect(menu(page).getByRole("button", { name: "Replace image" })).toBeVisible();
   await fold(page);
 
-  // Publish still refuses, and names each thing to fill by the block's name and place, never by an id.
+  // Publish still refuses, and walks to each thing to fill, one at a time, by the block's name and place, never an id.
+  // Six: the cover, the image, the video's link, the before and the after picture, the Figma link.
   await (await pageTools(page)).getByRole("button", { name: "Publish" }).click();
-  const words = chip(page);
-  await expect(words).toContainText("Can't publish yet", { timeout: 15_000 });
-  await expect(words).toContainText("Cover: no picture yet.");
-  await expect(words).toContainText("Image (block 2): no picture yet.");
-  await expect(words).toContainText("Video (block 3): no Vimeo link yet.");
-  await expect(words).toContainText("Figma embed (block 5): no Figma link yet.");
-  await expect(words).not.toContainText("content[");
-  await chip(page).getByRole("button", { name: "Done" }).click();
+  const walk = chip(page).locator(".editor-walk");
+  await expect(walk).toContainText("1 of 6 · Cover", { timeout: 15_000 });
+  await expect(walk).toContainText("No picture yet.");
+  await expect(walk).not.toContainText("content[");
+  // The walk chooses the cover, as a click on it would, and focus stays in the walk.
+  await expect(menu(page)).toHaveAttribute("aria-label", "Image tools");
+  await walk.getByRole("button", { name: "Next" }).click();
+  await expect(walk).toContainText("2 of 6 · Image, block 2");
+  await expect(menu(page)).toHaveAttribute("aria-label", "Image tools");
+  await walk.getByRole("button", { name: "Back" }).click();
+  await expect(walk).toContainText("1 of 6 · Cover");
+
+  // Show all lists the open ones, each a jump. The Figma link is pasted where the walk opened Settings: ticked, then on.
+  await walk.getByRole("button", { name: "Show all" }).click();
+  await expect(walk.locator(".editor-walk-row")).toHaveCount(6);
+  await walk.getByRole("button", { name: /^Figma embed, block 5/ }).click();
+  await expect(walk).toContainText("6 of 6 · Figma embed, block 5");
+  const link = page.getByLabel("Figma link");
+  await expect(link).toBeVisible();
+  await link.fill("https://www.figma.com/design/abc123/Walk");
+  await expect(walk).toContainText("Fixed.");
+  // A beat later the walk goes round to the first one still open.
+  await expect(walk).toContainText("1 of 6 · Cover", { timeout: 5_000 });
+  await walk.getByRole("button", { name: "Show all" }).click();
+  await expect(walk).toContainText("6 things to fix · 1 done");
+  await expect(walk.locator(".editor-walk-row")).toHaveCount(5);
+
+  // Esc ends the walk and stays in edit mode.
+  await walk.getByRole("button", { name: "One at a time" }).click();
+  await page.keyboard.press("Escape");
+  await expect(walk).toHaveCount(0);
+  await expect(page).toHaveURL(`/edit/work/${SLUG}`);
 
   // Gone again: delete the throwaway.
   await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
   await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Delete case study…" }).click();
   await page.getByRole("button", { name: "Delete case study" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+});
+
+test.describe("on a phone", () => {
+  const { defaultBrowserType: _engine, ...iphone } = devices["iPhone 13"];
+  test.use(iphone);
+  const PHONE_TITLE = `E2E walk ${crypto.randomUUID().slice(0, 8)}`;
+  const PHONE_SLUG = `e2e-walk-${PHONE_TITLE.split(" ").at(-1)}`;
+
+  /** A tap where the control is drawn, after checking it's on screen: a tap that had to scroll would pass only here. */
+  async function tap(page: Page, target: ReturnType<Page["locator"]>) {
+    await expect(target).toBeVisible();
+    const box = (await target.boundingBox())!;
+    const view = page.viewportSize()!;
+    expect(box.y >= 0 && box.y + box.height <= view.height && box.x >= 0 && box.x + box.width <= view.width).toBe(true);
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  }
+
+  test("the walk's controls are in reach of a thumb, and a tap on the page's ground ends it", async ({ page }) => {
+    await page.goto("/edit/sign-in");
+    await page.getByLabel("Password").fill(TEST_PASSWORD);
+    await page.getByRole("button", { name: "Start editing" }).tap();
+    await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+    await page.getByRole("button", { name: "+ New case study" }).tap();
+    await page.getByLabel("Case study title").fill(PHONE_TITLE);
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(`/edit/work/${PHONE_SLUG}`, { timeout: 10_000 });
+
+    const wrap = chip(page);
+    await wrap.locator(".editor-chip > button").tap();
+    await tap(page, wrap.getByRole("group", { name: "Page tools" }).getByRole("button", { name: "Publish" }));
+    const walk = wrap.locator(".editor-walk");
+    await expect(walk).toContainText("1 of", { timeout: 15_000 });
+    await expect(walk).toContainText("Cover");
+    await tap(page, walk.getByRole("button", { name: "Show all" }));
+    await tap(page, walk.locator(".editor-walk-row").first());
+    await expect(walk).toContainText("1 of");
+
+    // The header's ground, beside the title: no element, so the walk ends.
+    const header = page.frameLocator("iframe").locator(".case-header");
+    const box = (await header.boundingBox())!;
+    await page.touchscreen.tap(box.x + box.width - 8, box.y + 8);
+    await expect(walk).toHaveCount(0);
+    // Ended, not just hidden with a folded bar: opened again, the bar has no walk under it.
+    const tools = wrap.getByRole("group", { name: "Page tools" });
+    if (!(await tools.isVisible())) await wrap.locator(".editor-chip > button").tap();
+    await expect(tools).toBeVisible();
+    await expect(walk).toHaveCount(0);
+
+    // Gone again: delete the throwaway.
+    await tap(page, wrap.getByRole("group", { name: "Page tools" }).getByRole("button", { name: /^Page/ }));
+    await tap(page, page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Delete case study…" }));
+    await tap(page, page.getByRole("button", { name: "Delete case study" }));
+    await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  });
 });

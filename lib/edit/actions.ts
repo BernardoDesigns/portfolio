@@ -2,6 +2,7 @@
 
 import { requireEditor } from "../auth/gate";
 import { checkForPublish, mediaIn } from "../content/publish-checks";
+import type { Step } from "../content/publish-steps";
 import { readMedia } from "../media/variants";
 import { ContentError } from "../content/schema";
 import { fromEditorData } from "../puck/editor-data";
@@ -44,11 +45,12 @@ const UNREADABLE = "The stored draft can't be read, so there's nothing to publis
 
 /**
  * sha: the published file's new sha, the next draft's baseSha. commit: what buildStatus follows. draftLeft: the draft
- * couldn't be deleted. changed: the published file moved since the draft began.
+ * couldn't be deleted. changed: the published file moved since the draft began. steps: the problems one by one, for the
+ * editor's walk, when they come from checking the study (not from the store).
  */
 export type PublishResult =
   | { ok: true; sha: string; commit: string; draftLeft?: true }
-  | { ok: false; problems: string[] }
+  | { ok: false; problems: string[]; steps?: Step[] }
   | { ok: false; conflict: true }
   | { ok: false; changed: true };
 
