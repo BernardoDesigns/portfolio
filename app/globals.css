@@ -1254,10 +1254,12 @@ html {
     visibility var(--duration-case-fade) var(--ease-case-fade);
 }
 
-/* It comes in the way a case study's headline does: from 48px left of its place, on the headline's curve, while it fades
-   in (Bernardo, Dec 19, 2026). It leaves by fading only; once faded it slides back out of sight, ready for next time. */
+/* It comes in the way a case study's headline does: from the left of its place, on the headline's curve, while it fades
+   in, but from 24px (Bernardo, Dec 19, 2026). It leaves by fading only; once faded it slides back out of sight, ready for
+   next time. */
 .back-to-top-float .back-to-top-dot {
-  translate: calc(var(--case-slide) * -1) 0;
+  --dot-slide: 24px;
+  translate: calc(var(--dot-slide) * -1) 0;
   transition:
     scale calc(var(--duration-pour) / 2) var(--ease-pour),
     translate var(--duration-case-slide) var(--ease-case) calc(var(--duration-pour) / 2);
