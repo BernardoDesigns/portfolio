@@ -15,6 +15,8 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 export function BackToTop() {
   const band = useRef<HTMLDivElement>(null);
   const [floating, setFloating] = useState(false);
+  /** A press's ride to the top: the floating dot sits it out, so it never flashes on the way up (Bernardo, Dec 19, 2026). */
+  const riding = useRef(false);
 
   useEffect(() => {
     const doc = band.current?.ownerDocument;
@@ -23,11 +25,16 @@ export function BackToTop() {
     let frame = 0;
     const read = () => {
       frame = 0;
+      // The ride ends at the top, or when the reader takes the page back.
+      if (riding.current && view.scrollY <= 0) riding.current = false;
       const header = doc.querySelector(".case-header");
       const end = doc.querySelector(".case-neighbours") ?? band.current;
       const past = header !== null && header.getBoundingClientRect().bottom < 0;
       const before = end !== null && end.getBoundingClientRect().top > view.innerHeight;
-      setFloating(past && before);
+      setFloating(!riding.current && past && before);
+    };
+    const takeBack = () => {
+      riding.current = false;
     };
     const ask = () => {
       frame ||= view.requestAnimationFrame(read);
@@ -35,9 +42,12 @@ export function BackToTop() {
     read();
     view.addEventListener("scroll", ask, { passive: true });
     view.addEventListener("resize", ask);
+    const takers = ["wheel", "touchstart", "keydown"] as const;
+    for (const type of takers) view.addEventListener(type, takeBack, { passive: true });
     return () => {
       view.removeEventListener("scroll", ask);
       view.removeEventListener("resize", ask);
+      for (const type of takers) view.removeEventListener(type, takeBack);
       view.cancelAnimationFrame(frame);
     };
   }, []);
@@ -45,6 +55,8 @@ export function BackToTop() {
   const ride = (event: MouseEvent<HTMLButtonElement>) => {
     const view = event.currentTarget.ownerDocument.defaultView ?? window;
     const reduced = view.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    riding.current = true;
+    setFloating(false);
     view.scrollTo({ top: 0, behavior: reduced ? "instant" : "smooth" });
   };
   const dot = (
