@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 4,
   "slug": "gridspace-sift",
-  "updatedAt": "2026-12-11T12:00:00Z",
+  "updatedAt": "2026-12-19T14:28:14.231Z",
   "root": {
     "props": {
       "title": "A Crystal Ball For Call Centers",
@@ -33,11 +33,6 @@
       ],
       "order": 5,
       "hidden": false,
-      "seo": {
-        "title": "Gridspace Sift: a crystal ball for call centers",
-        "description": "Sift Live turned call center AI into a live early warning system. In a 12 week USAA pilot, first call resolution rose 12.7% and handle time fell 21.8%.",
-        "ogImage": null
-      },
       "metrics": [
         {
           "value": "+12.7%",
@@ -51,9 +46,34 @@
           "value": "-21.8%",
           "label": "Average handle time"
         }
-      ]
+      ],
+      "seo": {
+        "title": "Gridspace Sift: a crystal ball for call centers",
+        "description": "Sift Live turned call center AI into a live early warning system. In a 12 week USAA pilot, first call resolution rose 12.7% and handle time fell 21.8%.",
+        "ogImage": null
+      }
     }
   },
-  "content": [],
+  "content": [
+    {
+      "type": "Image",
+      "props": {
+        "id": "Image-c8f98651-60e8-4369-a887-34f5850a6f12",
+        "image": {
+          "src": "/media/gridspace-sift/c1e10fcbacec01b4e08b4d62.webp",
+          "alt": "",
+          "name": "Add Child Node.png",
+          "width": 2560,
+          "height": 1674,
+          "original": "originals/gridspace-sift/f5b307b9-c25e-48d1-bc20-2c3f46084514.png"
+        },
+        "size": "inline",
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    }
+  ],
   "zones": {}
 }
