@@ -99,6 +99,10 @@ describe("the end of a case study", () => {
     expect(css).toMatch(/\.back-to-top-float \{\s*position: fixed;\s*inset: 50% 0 auto;[^}]*visibility: hidden;/);
     expect(css).toMatch(/\.back-to-top-float\[data-shown\] \{\s*opacity: 1;\s*visibility: visible;/);
     expect(css, "phones float it too").not.toMatch(/\.back-to-top-float \{\s*display: none;/);
+    expect(css, "comes in like the headline: from the left, on the headline's curve, while it fades").toMatch(/\.back-to-top-float \.back-to-top-dot \{\s*translate: calc\(var\(--case-slide\) \* -1\) 0;/);
+    expect(css).toMatch(/\.back-to-top-float\[data-shown\] \.back-to-top-dot \{\s*translate: 0 0;[^}]*translate var\(--duration-case-slide\) var\(--ease-case\);/);
+    expect(css, "phones rest it in the bottom right corner").toMatch(/@media \(max-width: 699px\) \{\s*\.back-to-top-float \{\s*inset: auto 0 calc\(var\(--gutter\) \+ 18px \+ env\(safe-area-inset-bottom\)\);/);
+    expect(css, "in edit mode it clears the editor's dot").toMatch(/\.site-nav:has\(a\[target="_top"\]\) ~ \.back-to-top-float \{\s*bottom: calc\(16px \+ 44px \+ 12px \+ 18px/);
     const src = readFileSync("components/case/BackToTop.tsx", "utf8");
     expect(src, "floats between the header and the end rows, so two dots never show at once").toMatch(/header\.getBoundingClientRect\(\)\.bottom < 0[\s\S]*end\.getBoundingClientRect\(\)\.top > view\.innerHeight/);
   });

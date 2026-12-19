@@ -1229,8 +1229,7 @@ html {
 }
 
 /* The same dot while the study is read: fixed at mid height in that column, shown by BackToTop between the header and
-   the end rows. On phones the column is narrower than the dot, so it rides the frame's right edge, over the words
-   (Bernardo, Dec 19, 2026: it floats on phones too). */
+   the end rows. Phones float it too, in the bottom right corner (below). */
 .back-to-top-float {
   position: fixed;
   inset: 50% 0 auto;
@@ -1250,6 +1249,47 @@ html {
 .back-to-top-float[data-shown] {
   opacity: 1;
   visibility: visible;
+  transition:
+    opacity var(--duration-case-fade) var(--ease-case-fade),
+    visibility var(--duration-case-fade) var(--ease-case-fade);
+}
+
+/* It comes in the way a case study's headline does: from 48px left of its place, on the headline's curve, while it fades
+   in (Bernardo, Dec 19, 2026). It leaves by fading only; once faded it slides back out of sight, ready for next time. */
+.back-to-top-float .back-to-top-dot {
+  translate: calc(var(--case-slide) * -1) 0;
+  transition:
+    scale calc(var(--duration-pour) / 2) var(--ease-pour),
+    translate var(--duration-case-slide) var(--ease-case) calc(var(--duration-pour) / 2);
+}
+
+.back-to-top-float[data-shown] .back-to-top-dot {
+  translate: 0 0;
+  transition:
+    scale calc(var(--duration-pour) / 2) var(--ease-pour),
+    translate var(--duration-case-slide) var(--ease-case);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top-float .back-to-top-dot {
+    translate: 0 0;
+  }
+}
+
+/* Phones rest it in the bottom right corner instead, one gutter in from the frame's edge and the window's foot, plus 18px
+   for the Top label's line under the dot (Bernardo, Dec 19, 2026). In edit mode the editor's folded dot owns that corner
+   (16px in, 44px tall), so the Top dot and its label sit 12px above it, centered on it. The edit-mode bar is the one whose links leave the canvas for the editor's own window. */
+@media (max-width: 699px) {
+  .back-to-top-float {
+    inset: auto 0 calc(var(--gutter) + 18px + env(safe-area-inset-bottom));
+    height: auto;
+    translate: none;
+  }
+
+  .site-nav:has(a[target="_top"]) ~ .back-to-top-float {
+    bottom: calc(16px + 44px + 12px + 18px + env(safe-area-inset-bottom));
+    padding-inline: calc(16px + 22px - 24px);
+  }
 }
 
 .home-dot.back-to-top-dot {
