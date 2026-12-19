@@ -2,7 +2,8 @@ import { ViewTransition, type CSSProperties, type ReactNode } from "react";
 import { pourProps } from "../case-transition";
 import { headlineFit } from "../headline-fit";
 import { MetricValue } from "./MetricValue";
-import { Picture } from "./Picture";
+import { DEFAULT_SHAPE, EmptySlot, shapeOf } from "./EmptySlot";
+import { Picture, shapeProps } from "./Picture";
 
 type Props = {
   title: string;
@@ -28,6 +29,11 @@ type Props = {
 };
 
 const MAX_METRICS = 3;
+/**
+ * One clear pixel, for the canvas's cover img while there is no cover: an img with no file draws the browser's own edge
+ * around itself, over the slot. Nothing is fetched.
+ */
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 
 /**
  * The case study's header: an eyebrow, the headline, the summary, the full-bleed cover and up to 3 metrics under one rule.
@@ -39,6 +45,8 @@ const plainHeadline = (title: ReactNode) => <h1>{title}</h1>;
 export function CaseStudyHeader({ title, headline = plainHeadline, client, role, year, summary, cover, metrics = [], addMetric, removeMetric }: Props) {
   const shown = metrics.slice(0, MAX_METRICS);
   const adding = addMetric !== undefined && shown.length < MAX_METRICS;
+  // An empty cover's shape: its own when it has a real size, else 16 by 9.
+  const shape = shapeOf(cover) ?? DEFAULT_SHAPE;
   return (
     <ViewTransition {...pourProps}>
       <header className="case-header">
@@ -52,15 +60,17 @@ export function CaseStudyHeader({ title, headline = plainHeadline, client, role,
           headline(title)
         )}
         {summary}
+        {/* No cover yet (a new study's is empty): the slot holds its place. Only a draft has one. */}
+        {cover.src ? null : <EmptySlot kind="Cover" shape={shape} />}
         {removeMetric ? (
           // On the editor canvas (the one caller that passes the metric controls) the cover stays a bare img: the editor
-          // finds it as `.case-header > img` to select and replace it.
+          // finds it as `.case-header > img` to select and replace it. With no file it lies over the slot, in its shape.
           // eslint-disable-next-line @next/next/no-img-element -- the cover keeps its own width and height from the content
-          <img src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} />
-        ) : (
+          <img src={cover.src || BLANK} alt={cover.alt} width={cover.width} height={cover.height} {...(cover.src ? {} : shapeProps(shape))} />
+        ) : cover.src ? (
           // It bleeds to both window edges and is the first thing seen, so it asks for the whole window and loads first.
           <Picture {...cover} sizes="100vw" eager />
-        )}
+        ) : null}
         {(shown.length > 0 || adding) && (
           <dl>
             {shown.map(({ value, label }, i) => (

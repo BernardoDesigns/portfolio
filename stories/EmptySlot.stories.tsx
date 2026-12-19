@@ -38,7 +38,7 @@ export const AllFour: Story = {
   ),
   play: async ({ canvasElement }) => {
     const all = slots(canvasElement);
-    await expect(all.map((slot) => slot.querySelector("p")!.firstChild!.textContent)).toEqual(["Image", "Video", "Before / after", "Figma embed"]);
+    await expect(all.map((slot) => slot.querySelector("span")!.firstChild!.textContent)).toEqual(["Image", "Video", "Before / after", "Figma embed"]);
     await expect(canvasElement.querySelectorAll("img, iframe, input")).toHaveLength(0);
     for (const slot of all) {
       await expect(Math.abs(ratio(slot) - 16 / 9)).toBeLessThan(0.02);
