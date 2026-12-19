@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "gridspace-sift",
-  "updatedAt": "2026-12-19T14:28:14.231Z",
+  "updatedAt": "2026-12-19T14:33:58.855Z",
   "root": {
     "props": {
       "title": "A Crystal Ball For Call Centers",
@@ -29,7 +29,8 @@
         "height": 1674
       },
       "tags": [
-        "AI product"
+        "AI product",
+        "Live Dashboard"
       ],
       "order": 5,
       "hidden": false,
