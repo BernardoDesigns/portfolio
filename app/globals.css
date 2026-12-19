@@ -2055,13 +2055,21 @@ body:has(.case-study) {
   }
 }
 
-/* No link yet: the slot. */
-.embed-box:not(:has(iframe, .btn)) {
+/* The empty slot: an image, video, before and after or embed with nothing in it yet, which only a draft holds. One quiet
+   box in the block's shape, filled with the seam's tint so it is the same grey in both themes, with the block's name
+   on its middle and, for an embed, what to do under it. */
+.empty-slot span {
+  display: block;
+  margin-top: 0.5rem;
+}
+
+.empty-slot[data-shape] {
   display: grid;
   place-items: center;
+  aspect-ratio: var(--shape);
   padding: 16px;
-  outline: var(--rule-divider) dashed var(--fg);
-  outline-offset: calc(-1 * var(--rule-divider));
+  overflow: hidden;
+  background: var(--color-seam);
   font-family: var(--font-mono);
   font-size: var(--mono-size);
   text-align: center;

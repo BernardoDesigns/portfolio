@@ -1,5 +1,6 @@
 import { PRESETS } from "../../lib/content/layout";
 import type { BlockProps } from "../../lib/content/schema";
+import { EmptySlot, shapeOf } from "./EmptySlot";
 import { Picture, sizesFor, zoomOf } from "./Picture";
 
 type ImageRef = BlockProps<"Image">["image"];
@@ -28,8 +29,13 @@ function nameWithoutAlt(href: string, caption?: string) {
  * Puck hands every block its `puck` prop at runtime. On the editor canvas there is no anchor, so a click selects the block.
  */
 export function Image({ image, caption, size, placement, shape, link, puck }: BlockProps<"Image"> & { shape?: number; puck?: { isEditing?: boolean } }) {
-  const picture = <BlockImg image={image} span={placement?.span ?? PRESETS[size].span} shape={shape} resizes={puck?.isEditing} />;
-  const href = puck?.isEditing ? undefined : link;
+  // Nothing uploaded yet: the slot, and never an img with no file behind it.
+  const picture = image.src ? (
+    <BlockImg image={image} span={placement?.span ?? PRESETS[size].span} shape={shape} resizes={puck?.isEditing} />
+  ) : (
+    <EmptySlot kind="Image" shape={shape ?? shapeOf(image)} resizes={puck?.isEditing} />
+  );
+  const href = puck?.isEditing || !image.src ? undefined : link;
   return (
     <figure className={`block-image block-image-${size}`} data-start={placement?.start} data-span={placement?.span}>
       {href ? (

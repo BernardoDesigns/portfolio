@@ -284,7 +284,7 @@ describe("embed", () => {
     expect(render(createElement(Embed, embed))).toContain('style="--embed-aspect:1.5"');
     expect(rule(".embed-box")).toMatch(/aspect-ratio: var\(--embed-aspect\);/);
     const empty = render(createElement(Embed, { ...embed, src: "", caption: undefined }));
-    expect(empty).toContain("<p>Paste a Figma link in Settings</p>");
+    expect(empty).toContain("<p>Figma embed<span>Paste a Figma link in Settings</span></p>");
     expect(empty).not.toMatch(/iframe|figcaption/);
   });
 
