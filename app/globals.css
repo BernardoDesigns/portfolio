@@ -4118,8 +4118,10 @@ span.editor-more {
   }
 }
 
-/* A hidden study is the row at 50 percent, with its eye closed. The year misses 4.5:1 at this strength: Bernardo's accepted exception, ruled Dec 13, 2026. The grip and the eye stay whole. */
-.index-edit-row[data-hidden] .index-row {
+/* A hidden study is its number and title at 50 percent, with its eye closed. Its year, its status words and their dot
+   stay whole, and so do the grip and the eye: the dimmed title is enough (Bernardo's ruling, Dec 19, 2026, in place of
+   the whole row at 50 percent). */
+.index-edit-row[data-hidden] :is(.index-num, .index-title) {
   opacity: 0.5;
 }
 
