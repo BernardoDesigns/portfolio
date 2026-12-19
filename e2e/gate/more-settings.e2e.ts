@@ -116,7 +116,9 @@ test("Divider and Spacer sized by their points, a Figma embed, Before / after im
   await pair.getByLabel("After label").fill("Now");
   await pair.getByLabel("Slider starts at (%)").fill("30");
   await page.keyboard.press("Escape");
-  await expect(canvas(page).locator(`img[src^="/media/${SLUG}/"]`)).toHaveCount(1);
+  // One picture of the two: nothing to compare yet, so the block is still its slot, and no half slider is drawn.
+  await expect(canvas(page).locator(".before-after .empty-slot, figure:has(> .empty-slot)").filter({ hasText: "Before / after" })).toHaveCount(1);
+  await expect(canvas(page).locator(`img[src^="/media/${SLUG}/"]`)).toHaveCount(0);
   await saved(page);
 
   // Saved: a reload keeps every setting.

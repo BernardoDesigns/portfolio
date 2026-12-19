@@ -58,6 +58,27 @@ describe("a row", () => {
     expect(host.querySelector("li[data-hidden]")?.textContent).toContain("Field notes");
   });
 
+  it("says Draft or Unpublished changes in front of the year behind Publish's dot, and nothing for Published or no status", () => {
+    const stands = ["Draft", "Unpublished changes", "Published"] as const;
+    mount({ rows: [...rows.map((row, i) => ({ ...row, status: stands[i] })), { id: "s3", title: "Bare", year: 2021, href: "/work/3" }] });
+    const years = [...host.querySelectorAll(".index-year")];
+    expect(years.map((year) => year.innerHTML)).toEqual([
+      '<span class="index-status"><span class="editor-dot" data-shape="ready" aria-hidden="true"></span>Draft</span>2024',
+      '<span class="index-status"><span class="editor-dot" data-shape="ready" aria-hidden="true"></span>Unpublished changes</span>2024',
+      "2024",
+      "2021",
+    ]);
+    // The words are in the link, so they are read with the title; the dot is not.
+    expect(host.querySelectorAll("a")[0].textContent).toBe("01AtlasDraft2024");
+    // The dot is the bar's own, so the pink has one rule; the words keep one line, and from 768 the years end on one edge.
+    expect(css).toMatch(/\.index-status\s*{[^}]*white-space: nowrap;/);
+    expect(css).not.toMatch(/\.index-status[^{]*{[^}]*(color-signal|opacity)/);
+    expect(css).toMatch(/\.index-edit-list \.index-year\s*{\s*text-align: right;/);
+    expect(direction).toContain("that same dot in front of the words Draft or Unpublished changes on an index row in edit mode");
+    // The public row takes no note.
+    expect(readFileSync(path.resolve(__dirname, "../../app/(site)/work/page.tsx"), "utf8")).not.toMatch(/note=|status=/);
+  });
+
   it("moves one place per Up or Down and says it, and reports nothing at the ends", () => {
     const { onMove } = mount();
     key(button("Move Field notes"), "ArrowUp");
@@ -203,8 +224,11 @@ describe("the look", () => {
     expect(rule(".index-edit-btn")).toMatch(/min-width: 44px;[\s\S]*min-height: 44px;/);
   });
 
-  it("holds a hidden row at 50 percent and a carried row on the ground, the one shadow and the grabbing cursor, with no transition", () => {
-    expect(rule(".index-edit-row[data-hidden] .index-row")).toContain("opacity: 0.5;");
+  it("holds a hidden row's number and title at 50 percent, its year and status whole, and a carried row on the ground, the one shadow and the grabbing cursor, with no transition", () => {
+    expect(rule(".index-edit-row[data-hidden] :is(.index-num, .index-title)")).toContain("opacity: 0.5;");
+    // Nothing else on a hidden row is dimmed: not the link, the year, the status words or their dot.
+    expect(css.match(/\.index-edit-row\[data-hidden\][^{]*{/g)).toEqual([".index-edit-row[data-hidden] :is(.index-num, .index-title) {"]);
+    expect(direction).toContain("A hidden study's row has its number and title at 50 percent strength with the eye struck through; its year, its status words and their dot stay whole");
     const carried = rule(".index-edit-row[data-carried]");
     expect(carried).toContain("background-color: var(--ground)");
     expect(carried).toContain("box-shadow: var(--editor-shadow)");
@@ -233,7 +257,7 @@ describe("the look", () => {
   });
 
   it("is named in the direction", () => {
-    for (const phrase of ["index row's type at 50 percent opacity", "dashed 1px outline of the new case study row", "1px line under its title field", "index row carried by its grip", "slide one slot toward its place", "glides from where it was let go into its slot", "every row slides back to its place", "setting the transforms of the index rows during a drag", 'the label "Case study title" in JetBrains Mono at the chrome size'])
+    for (const phrase of ["index row's number and title at 50 percent opacity", "dashed 1px outline of the new case study row", "1px line under its title field", "index row carried by its grip", "slide one slot toward its place", "glides from where it was let go into its slot", "every row slides back to its place", "setting the transforms of the index rows during a drag", 'the label "Case study title" in JetBrains Mono at the chrome size'])
       expect(direction).toContain(phrase);
   });
 });

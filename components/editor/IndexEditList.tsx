@@ -8,8 +8,14 @@ import { onEscape, useKeyboardLook } from "./keys";
 // How long the move status keeps its words. It is cleared once heard, so the same words can be heard again.
 const STATUS_MS = 1000;
 
-/** A study in the list. `id` names it to the parent in `onHide`. */
-export type IndexEditEntry = IndexEntry & { id: string; hidden?: boolean };
+/** Where a study stands, in the words lib/edit/load.ts lists it by. */
+export type IndexStatus = "Draft" | "Unpublished changes" | "Published";
+
+/**
+ * A study in the list. `id` names it to the parent in `onHide`. `status` is said in front of the year, behind the pink
+ * dot Publish wears when there is something to publish; Published, or none, says nothing.
+ */
+export type IndexEditEntry = IndexEntry & { id: string; hidden?: boolean; status?: IndexStatus };
 
 /** The slot a held row is making: it is moving from place `from` to place `to`, and its own height is the room to make. */
 type Room = { from: number; to: number; height: number };
@@ -42,7 +48,7 @@ function landing(held: HTMLElement, y: number) {
  * Up and Down moves it one place, and the eye hides or shows it. The row holds no study data: the parent reorders `rows`
  * and passes the new places back. A held row is carried: ground fill, the editor's one shadow, grabbing cursor, at once.
  */
-export function IndexEditRow({ id, title, year, href, hidden = false, index, total, onMove, onHide, shift = 0, onRoom }: RowProps) {
+export function IndexEditRow({ id, title, year, href, hidden = false, status, index, total, onMove, onHide, shift = 0, onRoom }: RowProps) {
   const grip = useRef<HTMLButtonElement>(null);
   const item = useRef<HTMLLIElement>(null);
   const held = useRef(false);
@@ -139,7 +145,20 @@ export function IndexEditRow({ id, title, year, href, hidden = false, index, tot
       >
         <HandleGlyph />
       </button>
-      <IndexRow position={index + 1} title={title} year={year} href={href} />
+      <IndexRow
+        position={index + 1}
+        title={title}
+        year={year}
+        href={href}
+        note={
+          status && status !== "Published" ? (
+            <span className="index-status">
+              <span className="editor-dot" data-shape="ready" aria-hidden="true" />
+              {status}
+            </span>
+          ) : undefined
+        }
+      />
       {hidden && <span className="sr-only">Hidden</span>}
       <button type="button" className="index-edit-btn index-edit-eye" aria-pressed={hidden} aria-label={`${hidden ? "Show" : "Hide"} ${title}`} onClick={() => onHide(id, !hidden)}>
         {hidden ? <EyeOffGlyph /> : <EyeGlyph />}

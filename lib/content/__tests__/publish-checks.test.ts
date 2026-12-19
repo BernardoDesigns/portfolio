@@ -39,9 +39,30 @@ describe("checkForPublish", () => {
     const result = await checkForPublish(doc);
     expect(result.ok).toBe(false);
     const problems = result.ok ? [] : result.problems;
-    expect(problems).toContain("root.props.title is required");
+    expect(problems).toContain("Title: the study needs a title.");
     expect(problems.some((p) => p.includes("alt"))).toBe(false);
-    expect(problems.find((p) => p.includes("rt-link"))).toMatch(/^content\[\d+\] RichText rt-link: .*href is an empty link$/);
+    expect(problems.find((p) => p.startsWith("Text"))).toMatch(/^Text \(block \d+\): a link has no address yet\.$/);
+  });
+
+  it("says an empty slot as what to fill, once per block, by the block's name and place", async () => {
+    const doc = copy("sample-clinic-scheduling");
+    const empty = { src: "", alt: "", width: 1, height: 1 };
+    doc.root.props.cover = empty;
+    doc.content = [
+      { type: "Image", props: { id: "i", image: empty, size: "inline" } },
+      { type: "Video", props: { id: "v", vimeoUrl: "", videoId: "", mode: "player", poster: { src: "", width: 16, height: 9 }, aspect: 16 / 9 } },
+      { type: "BeforeAfter", props: { id: "b", before: empty, after: empty, labels: { before: "Before", after: "After" }, startPosition: 50 } },
+      { type: "Embed", props: { id: "e", url: "", aspect: 16 / 9 } },
+    ];
+    const result = await checkForPublish(doc);
+    expect(result.ok ? [] : result.problems).toEqual([
+      "Cover: no picture yet. Click it and choose a file.",
+      "Image (block 1): no picture yet. Click it and choose a file.",
+      "Video (block 2): no Vimeo link yet. Paste one in Settings.",
+      "Before / after (block 3): the before picture is missing. Choose it in Settings.",
+      "Before / after (block 3): the after picture is missing. Choose it in Settings.",
+      "Figma embed (block 4): no Figma link yet. Paste one in Settings.",
+    ]);
   });
 
   it("checks videos in zones too", async () => {
@@ -75,7 +96,7 @@ describe("checkForPublish", () => {
     const result = await checkForPublish(doc);
     expect(result.ok ? [] : result.problems).toEqual([
       `root: /media/other-study/${"b".repeat(24)}.webp isn't an image uploaded to this case study. Upload it here again.`,
-      `content[${at}] Image img-detail: /media/${doc.slug}/photo.jpg isn't an image uploaded to this case study. Upload it here again.`,
+      `Image (block ${at + 1}): /media/${doc.slug}/photo.jpg isn't an image uploaded to this case study. Upload it here again.`,
     ]);
   });
 
@@ -87,7 +108,7 @@ describe("checkForPublish", () => {
     const result = await checkForPublish(doc);
     expect(result).toEqual({
       ok: false,
-      problems: [`content[${at}] Video ${video.props.id}: vimeoUrl: No public Vimeo video has that link. Check it, or make the video public.`],
+      problems: [`Video (block ${at + 1}): No public Vimeo video has that link. Check it, or make the video public.`],
     });
   });
 });

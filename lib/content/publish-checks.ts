@@ -35,6 +35,51 @@ export function mediaIn(slug: string, doc: CaseStudy): string[] {
   return [...new Set(basesIn(slug, doc).flatMap((name) => mediaFamily(name, widths.get(name) ?? 0)))];
 }
 
+const NAMES: Record<string, string> = { Image: "Image", Video: "Video", BeforeAfter: "Before / after", Embed: "Figma embed", SectionHeading: "Heading", RichText: "Text" };
+/** What to do about a slot that is still empty, by the field the schema named. */
+const EMPTY: [RegExp, string][] = [
+  [/^image\.src /, "no picture yet. Click it and choose a file."],
+  [/^before\.src /, "the before picture is missing. Choose it in Settings."],
+  [/^after\.src /, "the after picture is missing. Choose it in Settings."],
+  [/^(vimeoUrl|videoId|poster\.src) /, "no Vimeo link yet. Paste one in Settings."],
+  [/^url /, "no Figma link yet. Paste one in Settings."],
+  [/^title /, "the heading has no words yet."],
+];
+
+type Slots = { cover?: { src?: unknown }; image?: { src?: unknown }; before?: { src?: unknown }; after?: { src?: unknown }; vimeoUrl?: unknown; url?: unknown; title?: unknown };
+
+/** Whether the field a problem names is simply not filled in yet, rather than filled in wrong. */
+function unfilled(field: string, props: Slots | undefined): boolean {
+  const value = /^(image|before|after)\.src /.test(field)
+    ? props?.[field.slice(0, field.indexOf(".")) as "image" | "before" | "after"]?.src
+    : /^(vimeoUrl|videoId|poster\.src) /.test(field)
+      ? props?.vimeoUrl
+      : props?.[field.slice(0, field.indexOf(" ")) as "url" | "title"];
+  return typeof value !== "string" || value.trim() === "";
+}
+
+/**
+ * The problem lines in the editor's own words: a block by its name in the picker and its place on the page, never its
+ * id, and an empty slot as what to fill, not as the rule its emptiness broke. A line that names no known part stays as
+ * it is. One line per thing to do: a video with no link broke three rules, and says so once.
+ */
+export function inPlainWords(problems: string[], doc: unknown): string[] {
+  const draft = (doc ?? {}) as { root?: { props?: Slots }; content?: { props?: Slots }[] };
+  const lines = problems.map((line) => {
+    if (/^root\.props\.title /.test(line)) return "Title: the study needs a title.";
+    if (/^root\.props\.cover\.src /.test(line) && !draft.root?.props?.cover?.src) return "Cover: no picture yet. Click it and choose a file.";
+    const at = /^content\[(\d+)\] (\w+) \S+: (.*)$/.exec(line);
+    if (!at) return line;
+    const [, index, type, field] = at;
+    const block = draft.content?.[Number(index)];
+    const who = `${NAMES[type] ?? type} (block ${Number(index) + 1})`;
+    if (/href is an empty link$/.test(field)) return `${who}: a link has no address yet.`;
+    const fix = EMPTY.find(([pattern]) => pattern.test(field))?.[1];
+    return fix && unfilled(field, block?.props) ? `${who}: ${fix}` : `${who}: ${field.replace(/^vimeoUrl: /, "")}`;
+  });
+  return [...new Set(lines)];
+}
+
 export type PublishCheck = { ok: true; doc: CaseStudy } | { ok: false; problems: string[] };
 
 /**
@@ -50,7 +95,7 @@ export async function checkForPublish(draft: DraftDoc): Promise<PublishCheck> {
     doc = parseCaseStudy(raw, { mode: "publish", source: "@" });
   } catch (error) {
     if (!(error instanceof ContentError)) throw error;
-    return { ok: false, problems: error.message.split("\n").map((line) => line.replace(/^@:? /, "")) };
+    return { ok: false, problems: inPlainWords(error.message.split("\n").map((line) => line.replace(/^@:? /, "")), raw) };
   }
   const lists = [["content", doc.content] as const, ...Object.entries(doc.zones).map(([zone, list]) => [`zones.${zone}`, list] as const)];
   const videos = lists.flatMap(([at, list]) =>
@@ -66,5 +111,5 @@ export async function checkForPublish(draft: DraftDoc): Promise<PublishCheck> {
       if (!ours.has(src)) problems.push(`${where}: ${src} isn't an image uploaded to this case study. Upload it here again.`);
     }
   }
-  return problems.length ? { ok: false, problems: [...new Set(problems)] } : { ok: true, doc };
+  return problems.length ? { ok: false, problems: inPlainWords([...new Set(problems)], doc) } : { ok: true, doc };
 }

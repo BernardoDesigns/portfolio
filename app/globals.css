@@ -1579,12 +1579,20 @@ picture > source {
 }
 
 .case-header > img,
-.case-header > picture > img {
+.case-header > picture > img,
+.case-header > .empty-slot {
   width: 100vw;
   max-width: none;
   height: auto;
   margin-top: clamp(2rem, 4.4vw, 3.5rem);
   margin-inline: calc(50% - 50vw);
+}
+
+/* No cover yet: the empty slot holds the cover's place, edge to edge. On the editor canvas the cover's own img stays, with
+   no file, laid exactly over the slot, so a press on the slot is still a press on the cover. */
+.case-header > .empty-slot + img[data-shape] {
+  aspect-ratio: var(--shape);
+  margin-top: calc(-100vw / var(--shape));
 }
 
 body:has(.case-study) {
@@ -2055,13 +2063,21 @@ body:has(.case-study) {
   }
 }
 
-/* No link yet: the slot. */
-.embed-box:not(:has(iframe, .btn)) {
+/* The empty slot: an image, video, before and after or embed with nothing in it yet, which only a draft holds. One quiet
+   box in the block's shape, filled with the seam's tint so it is the same grey in both themes, with the block's name
+   on its middle and, for an embed, what to do under it. */
+.empty-slot span span {
+  display: block;
+  margin-top: 0.5rem;
+}
+
+.empty-slot[data-shape] {
   display: grid;
   place-items: center;
+  aspect-ratio: var(--shape);
   padding: 16px;
-  outline: var(--rule-divider) dashed var(--fg);
-  outline-offset: calc(-1 * var(--rule-divider));
+  overflow: hidden;
+  background: var(--color-seam);
   font-family: var(--font-mono);
   font-size: var(--mono-size);
   text-align: center;
@@ -4076,8 +4092,36 @@ span.editor-more {
   overflow-wrap: anywhere;
 }
 
-/* A hidden study is the row at 50 percent, with its eye closed. The year misses 4.5:1 at this strength: Bernardo's accepted exception, ruled Dec 13, 2026. The grip and the eye stay whole. */
-.index-edit-row[data-hidden] .index-row {
+/* Where a study stands (Draft, Unpublished changes), in front of its year: the dot Publish wears, then the words. From 768
+   the years end on one edge, so a row with words keeps its year under the others'. */
+.index-status {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  margin-right: 0.75rem;
+  white-space: nowrap;
+}
+
+/* The dot sits on the words' middle and leaves the baseline to them, so the year stays on their line. */
+.index-status .editor-dot {
+  align-self: center;
+}
+
+@media (min-width: 768px) {
+  .index-status {
+    gap: 0.5rem;
+    margin-right: 1.25rem;
+  }
+
+  .index-edit-list .index-year {
+    text-align: right;
+  }
+}
+
+/* A hidden study is its number and title at 50 percent, with its eye closed. Its year, its status words and their dot
+   stay whole, and so do the grip and the eye: the dimmed title is enough (Bernardo's ruling, Dec 19, 2026, in place of
+   the whole row at 50 percent). */
+.index-edit-row[data-hidden] :is(.index-num, .index-title) {
   opacity: 0.5;
 }
 

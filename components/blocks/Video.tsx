@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, 
 import type { BlockProps } from "../../lib/content/schema";
 import { Button } from "../Button";
 import { PauseGlyph, PlayGlyph } from "../icons";
+import { EmptySlot, shapeOf } from "./EmptySlot";
 import { browserSignals, createLoop, type Loop, type LoopState } from "./loop-playback";
 import { Picture, shapeProps, sizesFor, zoomOf } from "./Picture";
 
@@ -168,5 +169,14 @@ function LoopVideo(props: Props) {
 }
 
 export function Video(props: Props) {
+  // No video or no poster yet: the slot, and no player around a file that isn't there.
+  if (!props.videoId || !props.poster.src) {
+    return (
+      <figure className="video" data-start={props.placement?.start} data-span={props.placement?.span}>
+        <EmptySlot kind="Video" shape={props.shape ?? shapeOf(props.poster)} resizes />
+        {props.caption ? <figcaption>{props.caption}</figcaption> : null}
+      </figure>
+    );
+  }
   return props.mode === "loop" ? <LoopVideo {...props} /> : <PlayerVideo {...props} />;
 }

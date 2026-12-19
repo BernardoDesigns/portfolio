@@ -284,7 +284,7 @@ describe("embed", () => {
     expect(render(createElement(Embed, embed))).toContain('style="--embed-aspect:1.5"');
     expect(rule(".embed-box")).toMatch(/aspect-ratio: var\(--embed-aspect\);/);
     const empty = render(createElement(Embed, { ...embed, src: "", caption: undefined }));
-    expect(empty).toContain("<p>Paste a Figma link in Settings</p>");
+    expect(empty).toContain("<span>Figma embed<span>Paste a Figma link in Settings</span></span>");
     expect(empty).not.toMatch(/iframe|figcaption/);
   });
 
@@ -471,7 +471,7 @@ describe("reading text and headings", () => {
 
   it("sets the eyebrow in mono at 0.06em, and the cover to the window edges with its own aspect ratio", () => {
     expect(rule(".case-eyebrow")).toMatch(/font-family: var\(--font-mono\); font-size: var\(--mono-size\); letter-spacing: 0\.06em; text-transform: uppercase;/);
-    expect(rule(".case-header > img,\n.case-header > picture > img")).toMatch(/width: 100vw; max-width: none; height: auto; margin-top: clamp\(2rem, 4\.4vw, 3\.5rem\); margin-inline: calc\(50% - 50vw\);/);
+    expect(rule(".case-header > img,\n.case-header > picture > img,\n.case-header > .empty-slot")).toMatch(/width: 100vw; max-width: none; height: auto; margin-top: clamp\(2rem, 4\.4vw, 3\.5rem\); margin-inline: calc\(50% - 50vw\);/);
   });
 
   it("hangs the metrics under one 6px rule in --fg, 3 up from 768px, and gives no item a rule of its own", () => {

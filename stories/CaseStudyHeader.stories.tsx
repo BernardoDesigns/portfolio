@@ -228,6 +228,41 @@ export const AddNumberFull: Story = {
   play: async ({ canvasElement }) => expectAddCell(canvasElement, 3),
 };
 
+// A new study, as createStudy makes it: no cover yet (an empty src, 1 by 1). The slot holds the cover's place, edge to edge.
+const noCover = { src: "", alt: "", width: 1, height: 1 };
+async function expectCoverSlot(canvasElement: HTMLElement) {
+  const slot = canvasElement.querySelector<HTMLElement>(".case-header > .empty-slot")!;
+  await expect(slot).toHaveTextContent("Cover");
+  const box = slot.getBoundingClientRect();
+  await expect(Math.abs(box.left)).toBeLessThanOrEqual(1);
+  await expect(Math.abs(box.right - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  await expect(Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.02);
+  return box;
+}
+
+export const NoCover: Story = {
+  args: { cover: noCover, metrics: [] },
+  play: async ({ canvasElement }) => {
+    await expectCoverSlot(canvasElement);
+    await expect(canvasElement.querySelector(".case-header img")).toBeNull();
+  },
+};
+
+// On the editor canvas the cover's own img stays, with no file, exactly over the slot: a press on the slot lands on the
+// cover, which is what the editor selects and replaces.
+export const NoCoverOnCanvas: Story = {
+  args: { cover: noCover, metrics: [], addMetric: addButton, removeMetric: () => null },
+  play: async ({ canvasElement }) => {
+    const slot = await expectCoverSlot(canvasElement);
+    const cover = canvasElement.querySelector<HTMLElement>(".case-header > img")!;
+    const over = cover.getBoundingClientRect();
+    for (const side of ["left", "top", "width", "height"] as const) await expect(Math.abs(over[side] - slot[side])).toBeLessThanOrEqual(1);
+    await expect(document.elementFromPoint(slot.left + slot.width / 2, slot.top + slot.height / 2)).toBe(cover);
+    // The highlights row starts under the slot, not over it.
+    await expect(canvasElement.querySelector(".case-header > dl")!.getBoundingClientRect().top).toBeGreaterThanOrEqual(slot.bottom);
+  },
+};
+
 // The three values are read in order, the middots not at all.
 export const EyebrowReading: Story = {
   play: async ({ canvasElement }) => {

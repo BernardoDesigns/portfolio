@@ -1,6 +1,7 @@
 import type { Placement } from "../../lib/content/layout";
 import type { BlockProps } from "../../lib/content/schema";
 import { BeforeAfterBox } from "../BeforeAfterBox";
+import { EmptySlot, shapeOf } from "./EmptySlot";
 import { BlockImg } from "./Image";
 
 /**
@@ -12,10 +13,15 @@ import { BlockImg } from "./Image";
 export function BeforeAfter({ before, after, labels, startPosition, placement, shape }: BlockProps<"BeforeAfter"> & { placement?: Placement; shape?: number }) {
   return (
     <div role="group" aria-label="Before and after comparison" className="before-after" data-start={placement?.start} data-span={placement?.span}>
-      <BeforeAfterBox start={Math.round(startPosition)} shape={shape}>
-        <BlockImg image={before} span={placement?.span} shape={shape} boxed />
-        <BlockImg image={after} span={placement?.span} shape={shape} boxed />
-      </BeforeAfterBox>
+      {before.src && after.src ? (
+        <BeforeAfterBox start={Math.round(startPosition)} shape={shape}>
+          <BlockImg image={before} span={placement?.span} shape={shape} boxed />
+          <BlockImg image={after} span={placement?.span} shape={shape} boxed />
+        </BeforeAfterBox>
+      ) : (
+        // Until both are uploaded there is nothing to compare: the slot, in the shape of whichever is there.
+        <EmptySlot kind="Before / after" shape={shape ?? shapeOf(before.src ? before : after)} resizes />
+      )}
       {labels.before || labels.after ? (
         <div className="ba-labels">
           {labels.before ? <p>{labels.before}</p> : null}

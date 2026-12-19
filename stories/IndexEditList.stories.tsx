@@ -90,7 +90,9 @@ export const HiddenRow: Story = {
   play: async ({ canvas, canvasElement }) => {
     const eye = canvas.getByRole("button", { name: "Show Field notes for researchers" });
     await expect(eye).toHaveAttribute("aria-pressed", "true");
-    await expect(getComputedStyle(rowsOf(canvasElement)[1].querySelector(".index-row")!).opacity).toBe("0.5");
+    // The number and the title dim; the year, and the link that holds them, stay whole.
+    const strength = (selector: string) => getComputedStyle(rowsOf(canvasElement)[1].querySelector(selector)!).opacity;
+    await expect([".index-num", ".index-title", ".index-year", ".index-row"].map(strength)).toEqual(["0.5", "0.5", "1", "1"]);
     // The title is still a link.
     await expect(canvas.getByRole("link", { name: /Field notes for researchers/ })).toHaveAttribute("href", "/work/field-notes");
     // The row says it is hidden to a screen reader, after the study, in a visually hidden element: and only the hidden row does.
@@ -115,6 +117,37 @@ const hold = async (grip: HTMLElement, over: () => number) => {
 const slides = (root: HTMLElement) => rowsOf(root).map((row) => row.style.transform);
 
 // The core task: the fourth study held over the top row. The three above it have slid down one slot, the rest have not.
+// Where each study stands: shown and published (no words), hidden and published, a new draft (hidden until its first
+// publish), and live with edits waiting. The words sit in front of the year behind Publish's pink dot.
+export const Statuses: Story = {
+  args: {
+    rows: [
+      { ...seven[0], status: "Published" },
+      { ...seven[1], status: "Published", hidden: true },
+      { ...seven[2], status: "Draft", hidden: true },
+      { ...seven[3], status: "Unpublished changes" },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const rows = rowsOf(canvasElement);
+    await expect(rows.map((row) => row.querySelector(".index-status")?.textContent ?? "")).toEqual(["", "", "Draft", "Unpublished changes"]);
+    const dot = rows[3].querySelector<HTMLElement>(".index-status .editor-dot")!;
+    await expect(dot).toHaveAttribute("aria-hidden", "true");
+    // The dot is Publish's: the bar's own element, 10px, with a fill that is not the type's color.
+    await expect(dot.getBoundingClientRect().width).toBe(10);
+    await expect(getComputedStyle(dot).backgroundColor).not.toBe(getComputedStyle(dot).color);
+    // On a hidden row the dot, the words and the year stay whole: only the number and the title dim.
+    for (const part of [".index-status", ".index-status .editor-dot", ".index-year"]) await expect(getComputedStyle(rows[2].querySelector(part)!).opacity).toBe("1");
+    await expect(getComputedStyle(rows[2].querySelector(".index-title")!).opacity).toBe("0.5");
+    // From 768 the years end on one edge, words or none.
+    if (window.innerWidth >= 768) {
+      const ends = rows.map((row) => row.querySelector(".index-year")!.getBoundingClientRect().right);
+      for (const end of ends) await expect(Math.abs(end - ends[0])).toBeLessThanOrEqual(1);
+    }
+    for (const row of rows) await expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth);
+  },
+};
+
 export const RowsMakingRoom: Story = {
   args: { rows: entries },
   play: async ({ canvas, canvasElement }) => {

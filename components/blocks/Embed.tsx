@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Placement } from "../../lib/content/layout";
 import { EmbedFrame } from "./EmbedFrame";
+import { EmptySlot } from "./EmptySlot";
 import { MakeRun } from "./MakeRun";
 import { Picture, sizesFor, zoomOf } from "./Picture";
 import { OpenGlyph } from "../icons";
@@ -28,6 +29,14 @@ type Props = {
  */
 export function Embed({ src, title, aspect, caption, placement, card, poster }: Props) {
   const waits = Boolean(src && card);
+  if (!src) {
+    return (
+      <figure className="embed" data-start={placement?.start} data-span={placement?.span}>
+        <EmptySlot kind="Figma embed" hint="Paste a Figma link in Settings" shape={aspect} resizes />
+        {caption ? <figcaption>{caption}</figcaption> : null}
+      </figure>
+    );
+  }
   return (
     <figure className="embed" data-start={placement?.start} data-span={placement?.span}>
       <div className={waits ? "embed-box video-box" : "embed-box"} data-resize-height="" style={{ "--embed-aspect": aspect } as CSSProperties}>
@@ -46,10 +55,8 @@ export function Embed({ src, title, aspect, caption, placement, card, poster }: 
               </a>
             )}
           </>
-        ) : src ? (
-          <EmbedFrame src={src} title={title || "Figma prototype"} />
         ) : (
-          <p>Paste a Figma link in Settings</p>
+          <EmbedFrame src={src} title={title || "Figma prototype"} />
         )}
       </div>
       {caption ? <figcaption>{caption}</figcaption> : null}
