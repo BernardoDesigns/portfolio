@@ -105,6 +105,8 @@ describe("the end of a case study", () => {
     expect(css, "phones drop the label's line").toMatch(/@media \(max-width: 699px\) \{\s*\.back-to-top-float \{\s*--top-label: 0px;/);
     expect(css, "in edit mode it clears the editor's dot").toMatch(/\.site-nav:has\(a\[target="_top"\]\) ~ \.back-to-top-float \{\s*bottom: calc\(16px \+ 44px \+ 12px \+ var\(--top-label\)/);
     const src = readFileSync("components/case/BackToTop.tsx", "utf8");
+    expect(src, "a press's ride up keeps the floating dot away until the top, or until the reader takes the page back").toMatch(/riding\.current = true;\s*setFloating\(false\);[\s\S]*/);
+    expect(src).toMatch(/setFloating\(!riding\.current && past && before\)/);
     expect(src, "floats between the header and the end rows, so two dots never show at once").toMatch(/header\.getBoundingClientRect\(\)\.bottom < 0[\s\S]*end\.getBoundingClientRect\(\)\.top > view\.innerHeight/);
   });
 
