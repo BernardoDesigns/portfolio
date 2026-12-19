@@ -6,8 +6,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
  * Back to the top (Bernardo, Dec 18 and 19, 2026): the home page's scroll dot turned up, one dot, always on the right.
  * While a study is read it floats at mid height in the frame's last column, which no text, heading or image reaches: it
  * shows once the header has left the window and bows out as the end rows arrive. There it rests, in a band of its own
- * between those rows and the footer, on the right, so it never covers content. Phones have no margin to float in, so
- * they get the resting dot alone.
+ * between those rows and the footer, on the right. Phones float it too, on the frame's right edge, over the words.
  * A press scrolls smoothly to the top; with reduced motion it jumps. Not the home dot's glide: at its pace a long study
  * takes most of a minute to climb.
  * It is drawn in the editor's canvas too, a frame of its own, so it reads and scrolls the window it is drawn in, not

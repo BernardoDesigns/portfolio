@@ -98,7 +98,7 @@ describe("the end of a case study", () => {
     expect(css, "centered in the frame's last column, or on the frame's edge where a column is narrower than the dot").toContain("margin: 0 max(0px, calc(100% / 24 - 24px)) 0 0;");
     expect(css).toMatch(/\.back-to-top-float \{\s*position: fixed;\s*inset: 50% 0 auto;[^}]*visibility: hidden;/);
     expect(css).toMatch(/\.back-to-top-float\[data-shown\] \{\s*opacity: 1;\s*visibility: visible;/);
-    expect(css, "phones have no margin to float in").toMatch(/@media \(max-width: 699px\) \{\s*\.back-to-top-float \{\s*display: none;/);
+    expect(css, "phones float it too").not.toMatch(/\.back-to-top-float \{\s*display: none;/);
     const src = readFileSync("components/case/BackToTop.tsx", "utf8");
     expect(src, "floats between the header and the end rows, so two dots never show at once").toMatch(/header\.getBoundingClientRect\(\)\.bottom < 0[\s\S]*end\.getBoundingClientRect\(\)\.top > view\.innerHeight/);
   });

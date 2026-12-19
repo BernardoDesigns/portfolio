@@ -1229,7 +1229,8 @@ html {
 }
 
 /* The same dot while the study is read: fixed at mid height in that column, shown by BackToTop between the header and
-   the end rows. Phones have no margin for it, so there the resting dot is the only one. */
+   the end rows. On phones the column is narrower than the dot, so it rides the frame's right edge, over the words
+   (Bernardo, Dec 19, 2026: it floats on phones too). */
 .back-to-top-float {
   position: fixed;
   inset: 50% 0 auto;
@@ -1249,12 +1250,6 @@ html {
 .back-to-top-float[data-shown] {
   opacity: 1;
   visibility: visible;
-}
-
-@media (max-width: 699px) {
-  .back-to-top-float {
-    display: none;
-  }
 }
 
 .home-dot.back-to-top-dot {
