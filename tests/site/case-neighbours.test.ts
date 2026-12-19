@@ -97,13 +97,13 @@ describe("the end of a case study", () => {
     expect(css).toMatch(/\.back-to-top \{\s*display: flex;\s*justify-content: flex-end;\s*padding-block: clamp\(40px, 6vw, 72px\) calc\(clamp\(40px, 6vw, 72px\) \+ 18px\);/);
     expect(css, "one line everywhere: the editor dot's center, 16px + 22px in from the window's right edge").toMatch(/\.back-to-top \{[^}]*padding-inline: calc\(16px \+ 22px - 24px\);/);
     expect(css, "phones drop the label but keep it as the button's name").toMatch(/\.back-to-top-dot \.home-dot-label \{\s*width: 1px;\s*height: 1px;\s*overflow: hidden;\s*clip-path: inset\(50%\);/);
-    expect(css).toMatch(/\.back-to-top-float \{\s*position: fixed;\s*inset: 50% 0 auto;[^}]*visibility: hidden;/);
+    expect(css, "floats in the window's bottom right corner, above the label's line").toMatch(/\.back-to-top-float \{\s*--top-label: 24px;\s*position: fixed;\s*inset: auto 0 calc\(14px \+ var\(--top-label\) \+ env\(safe-area-inset-bottom\)\);[^}]*visibility: hidden;/);
     expect(css).toMatch(/\.back-to-top-float\[data-shown\] \{\s*opacity: 1;\s*visibility: visible;/);
     expect(css, "phones float it too").not.toMatch(/\.back-to-top-float \{\s*display: none;/);
     expect(css, "comes in like the headline: from the left, on the headline's curve, while it fades").toMatch(/\.back-to-top-float \.back-to-top-dot \{\s*--dot-slide: 24px;\s*translate: calc\(var\(--dot-slide\) \* -1\) 0;/);
     expect(css).toMatch(/\.back-to-top-float\[data-shown\] \.back-to-top-dot \{\s*translate: 0 0;[^}]*translate var\(--duration-case-slide\) var\(--ease-case\);/);
-    expect(css, "phones rest it in the bottom right corner").toMatch(/@media \(max-width: 699px\) \{\s*\.back-to-top-float \{\s*inset: auto 0 calc\(var\(--gutter\) \+ env\(safe-area-inset-bottom\)\);/);
-    expect(css, "in edit mode it clears the editor's dot").toMatch(/\.site-nav:has\(a\[target="_top"\]\) ~ \.back-to-top-float \{\s*bottom: calc\(16px \+ 44px \+ 12px \+ env/);
+    expect(css, "phones drop the label's line").toMatch(/@media \(max-width: 699px\) \{\s*\.back-to-top-float \{\s*--top-label: 0px;/);
+    expect(css, "in edit mode it clears the editor's dot").toMatch(/\.site-nav:has\(a\[target="_top"\]\) ~ \.back-to-top-float \{\s*bottom: calc\(16px \+ 44px \+ 12px \+ var\(--top-label\)/);
     const src = readFileSync("components/case/BackToTop.tsx", "utf8");
     expect(src, "floats between the header and the end rows, so two dots never show at once").toMatch(/header\.getBoundingClientRect\(\)\.bottom < 0[\s\S]*end\.getBoundingClientRect\(\)\.top > view\.innerHeight/);
   });

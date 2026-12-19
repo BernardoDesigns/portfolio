@@ -1229,18 +1229,20 @@ html {
   padding-inline: calc(16px + 22px - 24px);
 }
 
-/* The same dot while the study is read: fixed at mid height on that line, shown by BackToTop between the header and
-   the end rows. Phones float it too, in the bottom right corner (below). */
+/* The same dot while the study is read, shown by BackToTop between the header and the end rows: fixed in the window's
+   bottom right corner on every width, as far up from the foot as it is in from the right (14px), plus 24px for the Top
+   label where it shows, so the label's foot sits 14px up too (Bernardo, Dec 19, 2026). In edit mode the editor's folded dot owns that corner (16px up,
+   44px tall), so the Top dot sits 12px above it, on the same line. The edit-mode bar is the one whose links leave the
+   canvas for the editor's own window. */
 .back-to-top-float {
+  --top-label: 24px;
   position: fixed;
-  inset: 50% 0 auto;
+  inset: auto 0 calc(14px + var(--top-label) + env(safe-area-inset-bottom));
   z-index: 6;
-  height: 0;
   padding-block: 0;
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  translate: 0 -24px;
   /* Visibility switches at the start of a fade in and at the end of a fade out, so a hidden dot takes no press or tab. */
   transition:
     opacity calc(var(--duration-pour) / 2) var(--ease-pour),
@@ -1279,19 +1281,14 @@ html {
   }
 }
 
-/* Phones rest it low instead, one gutter up from the window's foot, and drop the Top label, which would sit over the
-   words; the button keeps it as its name (Bernardo, Dec 19, 2026). In edit mode the editor's folded dot owns that corner
-   (16px up, 44px tall), so the Top dot sits 12px above it. The edit-mode bar is the one whose links leave the canvas for
-   the editor's own window. */
+.site-nav:has(a[target="_top"]) ~ .back-to-top-float {
+  bottom: calc(16px + 44px + 12px + var(--top-label) + env(safe-area-inset-bottom));
+}
+
+/* Phones drop the Top label, which would sit over the words; the button keeps it as its name (Bernardo, Dec 19, 2026). */
 @media (max-width: 699px) {
   .back-to-top-float {
-    inset: auto 0 calc(var(--gutter) + env(safe-area-inset-bottom));
-    height: auto;
-    translate: none;
-  }
-
-  .site-nav:has(a[target="_top"]) ~ .back-to-top-float {
-    bottom: calc(16px + 44px + 12px + env(safe-area-inset-bottom));
+    --top-label: 0px;
   }
 
   .back-to-top-dot .home-dot-label {
