@@ -126,7 +126,8 @@ html {
 .site > main,
 .case-study,
 .site-nav,
-.case-foot {
+.case-foot,
+.back-to-top {
   box-sizing: content-box;
   max-width: var(--content-max);
   margin-inline: auto;
@@ -1218,19 +1219,49 @@ html {
   justify-self: end;
 }
 
-/* Centered in the window, which is centered in the frame too. The band: room above, and room below for the dot's label,
-   which hangs under the dot. */
+/* Back to top (Bernardo, Dec 19, 2026): one dot, always on the right. Its box is the frame, like the footer's, and the
+   dot sits centered in the frame's last column, or against the frame's right edge where a column is narrower than the
+   dot (phones). The band: room above, and room below for the dot's label, which hangs under the dot. */
 .back-to-top {
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
   padding-block: clamp(40px, 6vw, 72px) calc(clamp(40px, 6vw, 72px) + 18px);
+}
+
+/* The same dot while the study is read: fixed at mid height in that column, shown by BackToTop between the header and
+   the end rows. Phones have no margin for it, so there the resting dot is the only one. */
+.back-to-top-float {
+  position: fixed;
+  inset: 50% 0 auto;
+  z-index: 6;
+  height: 0;
+  padding-block: 0;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -24px;
+  /* Visibility switches at the start of a fade in and at the end of a fade out, so a hidden dot takes no press or tab. */
+  transition:
+    opacity calc(var(--duration-pour) / 2) var(--ease-pour),
+    visibility calc(var(--duration-pour) / 2) var(--ease-pour);
+}
+
+.back-to-top-float[data-shown] {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (max-width: 699px) {
+  .back-to-top-float {
+    display: none;
+  }
 }
 
 .home-dot.back-to-top-dot {
   position: relative;
   top: auto;
   left: auto;
-  margin: 0;
+  margin: 0 max(0px, calc(100% / 24 - 24px)) 0 0;
   padding: 0;
   border: 0;
   font: inherit;
