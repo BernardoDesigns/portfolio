@@ -7,6 +7,7 @@ import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState,
 import { ANNOUNCE, ElementTools, PageTools, Pill, PublishTool, STATUS } from "./tools";
 import { onEscape, useReturnFocus, useKeyboardLook } from "./keys";
 import type { BarAction, Device, ElementToolsProps, Failed, SaveStatus } from "./types";
+import { useStayInView } from "./viewport";
 
 // A box in top-window coordinates (CSS pixels from the top left of the browser window, as getBoundingClientRect gives
 // them in the top document). lib/puck adds the canvas iframe's own offset to the element's rect inside the iframe.
@@ -242,6 +243,8 @@ const dotShape = ({ status, publishing, canPublish = true }: Pick<StatusChipProp
 // place. A normal Tab stop, last in the chrome.
 export function StatusChip({ statusText, toolsOpen = false, onAction, children, canvas, ...tools }: StatusChipProps) {
   const chip = useRef<HTMLButtonElement>(null);
+  const wrap = useRef<HTMLDivElement>(null);
+  useStayInView(wrap);
   useKeyboardLook(canvas);
   const { status, publishing = false, pageOpen = false, failed = status === "error" ? "save" : undefined } = tools;
   const words = statusText ?? STATUS[status];
@@ -319,6 +322,7 @@ export function StatusChip({ statusText, toolsOpen = false, onAction, children, 
 
   return (
     <div
+      ref={wrap}
       className="editor-chip-wrap"
       data-open={open ? "" : undefined}
       onKeyDown={toolsOpen || pageOpen || (held && !failing) ? onEscape(() => (pageOpen ? onAction("page") : fold())) : undefined}
