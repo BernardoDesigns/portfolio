@@ -3108,14 +3108,12 @@ span.editor-more {
 }
 
 /* The status chip: a pill with a dot and the status words, parked 16px from the bottom right. The page tools open above it
-   and the layers (the page menu, the messages) above them. Under 768 it is its dot alone and the words are for a reader.
-   --editor-lift is set by script (components/editor/viewport.ts) only where the window it is fixed to ends under the part
-   in view, as iOS Safari leaves it after its keyboard goes: the chip stays in view there too. */
+   and the layers (the page menu, the messages) above them. Under 768 it is its dot alone and the words are for a reader. */
 .editor-chip-wrap {
   position: fixed;
   z-index: 50;
   right: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom) + var(--editor-lift, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column-reverse;
   align-items: flex-end;
