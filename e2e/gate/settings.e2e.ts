@@ -41,13 +41,13 @@ test("study settings from Page > Settings and the fixed hero: saved, reloaded, e
   await expect(field(page, "Slug")).toBeFocused();
   await field(page, "Hidden from the work page").check();
   await field(page, "Order on the work page").fill("3");
-  await field(page, "Promise, first part").fill("Made calm");
+  // The retired fields are gone: nothing on the site ever showed them.
+  await expect(popover(page).getByText(/Promise|Hover line/)).toHaveCount(0);
   // A press in a field takes focus there, as typing needs (the bar around it holds presses).
-  await field(page, "Hover line").click();
-  await expect(field(page, "Hover line")).toBeFocused();
-  await page.keyboard.type("A hover");
+  await field(page, "Tags").click();
+  await expect(field(page, "Tags")).toBeFocused();
   // Tags: commas between them. A list past the rule says why and the study keeps the last good one.
-  await field(page, "Tags").fill("First tag,  Second ,");
+  await page.keyboard.type("First tag,  Second ,");
   await field(page, "Tags").fill("First tag, Second, first tag");
   await expect(popover(page).getByRole("alert")).toHaveText('"first tag" is there twice.');
   // Esc closes the popover alone: the bar stays in page mode, and focus goes to the Page button (the menu item that
@@ -69,13 +69,8 @@ test("study settings from Page > Settings and the fixed hero: saved, reloaded, e
   await openFromMenu(page);
   await expect(field(page, "Hidden from the work page")).toBeChecked();
   await expect(field(page, "Order on the work page")).toHaveValue("3");
-  await expect(field(page, "Promise, first part")).toHaveValue("Made calm");
-  await expect(field(page, "Promise, second part")).toHaveValue("");
-  await expect(field(page, "Hover line")).toHaveValue("A hover");
   await expect(field(page, "Tags")).toHaveValue("First tag, Second");
   // Emptied optional fields never block a draft save. A half-typed order holds the last number.
-  await field(page, "Promise, first part").fill("");
-  await field(page, "Hover line").fill("");
   await field(page, "Tags").fill("");
   await field(page, "Order on the work page").fill("-");
   await field(page, "Order on the work page").fill("99999999999999999999");

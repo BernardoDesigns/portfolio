@@ -1,43 +1,54 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-14T00:34:10.287Z",
+  "updatedAt": "2026-12-19T22:50:01.338Z",
   "root": {
     "props": {
       "title": "ATELIER IS",
-      "client": "",
-      "role": "",
-      "year": 2026,
+      "client": "BernardoDesigns",
+      "role": "Personal R&D",
+      "year": 2027,
       "summary": {
         "type": "doc",
         "content": [
           {
-            "type": "blockquote",
+            "type": "paragraph",
             "content": [
               {
-                "type": "paragraph",
-                "content": [
-                  {
-                    "type": "text",
-                    "text": "this is a test"
-                  }
-                ]
+                "type": "text",
+                "text": "this is a test and it should autosave"
               }
             ]
           }
         ]
       },
       "cover": {
-        "src": "/media/atelier/656080243087bb8946005b98.png",
+        "src": "/media/atelier/9d4accb73a8bc6b68c6f3e85.webp",
         "alt": "Atelier case study cover, coming soon",
-        "width": 1600,
-        "height": 1000
+        "name": "Screenshot 2026-11-15 at 10.23.03 AM.png",
+        "width": 2560,
+        "height": 628,
+        "original": "originals/atelier/21eb2804-947f-4b61-81e5-770403052f8f.png",
+        "edit": {
+          "crop": {
+            "x": 0.04139314177852334,
+            "y": 0.3393094580590958,
+            "w": 0.9212242966999385,
+            "h": 0.32657670093823443
+          },
+          "source": "originals/atelier/21eb2804-947f-4b61-81e5-770403052f8f.png",
+          "base": "cad3ff6ff38cebe49b079df2.webp"
+        }
       },
-      "tags": [
-        "Designed and built"
-      ],
-      "order": 6,
+      "tags": [],
+      "order": 2,
       "hidden": true,
+      "metrics": [
+        {
+          "value": "Un Gato",
+          "label": "Y un viejo"
+        }
+      ],
       "seo": {
         "title": "",
         "description": "",
@@ -45,6 +56,26 @@
       }
     }
   },
-  "content": [],
+  "content": [
+    {
+      "type": "Image",
+      "props": {
+        "id": "Image-55904aa9-e929-4c55-a3ce-87da70ebcc04",
+        "image": {
+          "src": "/media/atelier/423731de7991a8d59d9f31d1.webp",
+          "alt": "",
+          "name": "IMG_1379.jpeg",
+          "width": 1440,
+          "height": 2560,
+          "original": "originals/atelier/7f879581-ccf1-43af-9572-1959aa558d46.jpg"
+        },
+        "size": "inline",
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    }
+  ],
   "zones": {}
 }
