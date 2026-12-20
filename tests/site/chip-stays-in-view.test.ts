@@ -5,82 +5,108 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { StatusChip } from "../../components/editor/PointerMenu";
-import { isIOS, withoutFocusZoom } from "../../components/editor/viewport";
+import { LIFT, LIFT_MAX, liftFor } from "../../components/editor/viewport";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const css = readFileSync(path.resolve(__dirname, "../../app/globals.css"), "utf8");
-const PAGE = "width=device-width, initial-scale=1";
-const IPHONE = { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_2 like Mac OS X) AppleWebKit/605.1.15", platform: "iPhone", maxTouchPoints: 5 };
-const IPAD = { userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15", platform: "MacIntel", maxTouchPoints: 5 };
-const MAC = { ...IPAD, maxTouchPoints: 0 };
-const ANDROID = { userAgent: "Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 Chrome/140.0 Mobile", platform: "Linux armv81", maxTouchPoints: 5 };
 
-describe("which devices zoom on focus", () => {
-  it("is an iPhone and an iPad, and no Mac or Android phone", () => {
-    expect([IPHONE, IPAD, MAC, ANDROID].map(isIOS)).toEqual([true, true, false, false]);
+describe("how far to lift", () => {
+  const whole = { offsetTop: 0, height: 800, scale: 1 };
+  it("is nothing while the window ends where the view does", () => {
+    expect(liftFor(800, whole)).toBe(0);
+    expect(liftFor(800.4, whole)).toBe(0);
   });
-});
-
-describe("the viewport without the zoom on focus", () => {
-  it("adds a maximum scale of 1, once, and never takes a pinch away by name", () => {
-    expect(withoutFocusZoom(PAGE)).toBe(`${PAGE}, maximum-scale=1`);
-    expect(withoutFocusZoom(withoutFocusZoom(PAGE))).toBe(`${PAGE}, maximum-scale=1`);
-    expect(withoutFocusZoom("")).toBe("maximum-scale=1");
-    expect(withoutFocusZoom(PAGE)).not.toMatch(/user-scalable/);
+  it("is what lies under the view, to the pixel, wherever the view sits in the window", () => {
+    expect(liftFor(859.6, whole)).toBe(60);
+    expect(liftFor(900, { offsetTop: 40, height: 800, scale: 1 })).toBe(60);
   });
-  it("leaves a page that sets its own maximum alone", () => {
-    expect(withoutFocusZoom(`${PAGE}, maximum-scale=5`)).toBe(`${PAGE}, maximum-scale=5`);
+  it("is nothing for a keyboard, so the chip never rides up over what is being typed, and nothing while pinched in", () => {
+    expect(liftFor(800 + LIFT_MAX, whole)).toBe(LIFT_MAX);
+    expect(liftFor(800 + LIFT_MAX + 1, whole)).toBe(0);
+    expect(liftFor(860, { ...whole, scale: 2 })).toBe(0);
+    expect(liftFor(700, whole)).toBe(0);
   });
 });
 
 describe("the status chip", () => {
   let host: HTMLElement;
   let root: Root;
-  let meta: HTMLMetaElement;
-  const on = (device: typeof IPHONE) => {
-    for (const [key, value] of Object.entries(device)) vi.spyOn(navigator, key as keyof typeof IPHONE, "get").mockReturnValue(value as never);
-  };
-  const mount = () => act(() => root.render(createElement(StatusChip, { status: "live", onAction: () => {} })));
+  // The view the browser reports, and the window the chip hangs from, as the test sets them.
+  const view = Object.assign(new EventTarget(), { offsetTop: 0, height: 800, scale: 1 });
+  let layout = 800;
+  const frames: FrameRequestCallback[] = [];
+  const flush = () => act(() => frames.splice(0).forEach((frame) => frame(0)));
 
   beforeEach(() => {
-    meta = document.createElement("meta");
-    meta.name = "viewport";
-    meta.content = PAGE;
-    document.head.append(meta);
+    layout = 800;
+    view.height = 800;
+    vi.stubGlobal("visualViewport", view);
+    Object.defineProperty(window, "visualViewport", { value: view, configurable: true });
+    vi.stubGlobal("requestAnimationFrame", (frame: FrameRequestCallback) => frames.push(frame));
+    vi.stubGlobal("cancelAnimationFrame", () => {});
     host = document.createElement("div");
     document.body.append(host);
     root = createRoot(host);
+    act(() => root.render(createElement(StatusChip, { status: "live", onAction: () => {} })));
+    const wrap = host.querySelector<HTMLElement>(".editor-chip-wrap")!;
+    // No layout here: the chip's box is its window's end less its distance from the bottom, as a browser lays it out.
+    const bottom = () => 16 + (parseFloat(wrap.style.getPropertyValue(LIFT)) || 0);
+    wrap.getBoundingClientRect = () => ({ bottom: layout - bottom() }) as DOMRect;
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) => (element === wrap ? ({ bottom: `${bottom()}px` } as CSSStyleDeclaration) : real(element, pseudo)));
   });
   afterEach(() => {
     act(() => root.unmount());
     host.remove();
-    meta.remove();
+    frames.length = 0;
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+  const lift = () => host.querySelector<HTMLElement>(".editor-chip-wrap")!.style.getPropertyValue(LIFT);
+
+  it("sets no lift while its window is the view", () => {
+    flush();
+    expect(lift()).toBe("");
   });
 
-  it("turns the zoom on focus off on an iPhone while it is on the page, and gives the page its viewport back after", () => {
-    on(IPHONE);
-    mount();
-    expect(meta.content).toBe(`${PAGE}, maximum-scale=1`);
-    act(() => root.unmount());
-    expect(meta.content).toBe(PAGE);
-    root = createRoot(host);
+  it("lifts by what is under the view when the view changes, holds there, and lets go when the window is whole again", () => {
+    flush();
+    layout = 860;
+    view.dispatchEvent(new Event("resize"));
+    flush();
+    expect(lift()).toBe("60px");
+    // Measured again with the lift on: the same answer, not twice it.
+    window.dispatchEvent(new Event("scroll"));
+    flush();
+    expect(lift()).toBe("60px");
+    layout = 800;
+    window.dispatchEvent(new Event("scroll"));
+    flush();
+    expect(lift()).toBe("");
   });
 
-  it("leaves the viewport alone everywhere else, where a maximum scale would stop a pinch", () => {
-    for (const device of [MAC, ANDROID]) {
-      on(device);
-      mount();
-      expect(meta.content).toBe(PAGE);
-      act(() => root.unmount());
-      root = createRoot(host);
-      vi.restoreAllMocks();
-    }
+  it("stays behind a keyboard", () => {
+    view.height = 460;
+    view.dispatchEvent(new Event("resize"));
+    flush();
+    expect(lift()).toBe("");
   });
 
-  it("is parked by one rule, 16px from the bottom right, with nothing moving it", () => {
-    expect(css).toContain("bottom: calc(16px + env(safe-area-inset-bottom));");
-    expect(css).not.toContain("--editor-lift");
+  it("measures again after focus leaves a field, since the keyboard's going says nothing", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    flush();
+    layout = 860;
+    document.dispatchEvent(new Event("focusout"));
+    expect(frames).toHaveLength(0);
+    vi.advanceTimersByTime(100);
+    flush();
+    expect(lift()).toBe("60px");
+    vi.useRealTimers();
+  });
+
+  it("reads the lift in the one rule that parks it", () => {
+    expect(css).toContain("bottom: calc(16px + env(safe-area-inset-bottom) + var(--editor-lift, 0px));");
+    expect(css.match(/--editor-lift/g)).toHaveLength(2);
   });
 });
