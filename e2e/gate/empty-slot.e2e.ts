@@ -114,6 +114,8 @@ test.describe("on a phone", () => {
     await page.getByLabel("Case study title").fill(PHONE_TITLE);
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(`/edit/work/${PHONE_SLUG}`, { timeout: 10_000 });
+    // Edit pages don't let iOS zoom in on a field: a zoom that outlives the keyboard leaves the bar under the screen.
+    await expect(page.locator('meta[name="viewport"]')).toHaveAttribute("content", /maximum-scale=1/);
 
     const wrap = chip(page);
     await wrap.locator(".editor-chip > button").tap();
