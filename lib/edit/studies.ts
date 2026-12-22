@@ -4,7 +4,7 @@ import { requireEditor } from "../auth/gate";
 import { CURRENT_SCHEMA_VERSION } from "../content/migrations";
 import { mediaIn } from "../content/publish-checks";
 import { readOrMake } from "../media/variants";
-import { ContentError, type DraftDoc } from "../content/schema";
+import { ContentError, withVisibility, type DraftDoc } from "../content/schema";
 import { cleanLines, DraftConflictError, getStores, isSlug, PublishConflictError } from "../stores";
 import { isProtected, slugify, uniqueSlug } from "./slugs";
 
@@ -73,10 +73,11 @@ export type HideResult = { ok: true; commit: string | null } | { ok: false; erro
  * Hides the study from the site, or shows it again, straight away: the published file with only `hidden` changed, as
  * one commit. A draft keeps in step: the same flag, and the new published sha as its base when it began from the old
  * one, so its next publish isn't told the page changed. A study that was never published only has its draft changed.
+ * A hidden study leaves the index and keeps its link. offSite (Unpublish) takes the page down as well.
  */
-export async function hideStudy(slug: string, hidden: boolean): Promise<HideResult> {
+export async function hideStudy(slug: string, hidden: boolean, offSite = false): Promise<HideResult> {
   await requireEditor();
-  if (!isSlug(slug) || typeof hidden !== "boolean") return NOT_A_STUDY;
+  if (!isSlug(slug) || typeof hidden !== "boolean" || typeof offSite !== "boolean") return NOT_A_STUDY;
   if (isProtected(slug)) return { ok: false, error: "Sample case studies stay as they are: the tests read them." };
   const { drafts, published } = getStores();
   try {
@@ -89,13 +90,14 @@ export async function hideStudy(slug: string, hidden: boolean): Promise<HideResu
     ]);
     if (!page && !draft) return NOT_A_STUDY;
     let landed: { sha: string; commit: string } | null = null;
-    if (page && page.doc.root.props.hidden !== hidden) {
-      const doc = { ...page.doc, updatedAt: new Date().toISOString(), root: { props: { ...page.doc.root.props, hidden } } };
+    const now = page?.doc.root.props;
+    if (page && now && (now.hidden !== hidden || (hidden && Boolean(now.offSite) !== offSite))) {
+      const doc = { ...page.doc, updatedAt: new Date().toISOString(), root: { props: withVisibility(now, hidden, offSite) } };
       landed = await published.commit({ slug, doc, expect: page.sha, media: [], readMedia: async () => null });
     }
     if (draft) {
       const baseSha = landed && draft.doc.baseSha === page?.sha ? landed.sha : draft.doc.baseSha;
-      const doc: DraftDoc = { ...draft.doc, root: { props: { ...draft.doc.root.props, hidden } }, ...(baseSha ? { baseSha } : {}) };
+      const doc: DraftDoc = { ...draft.doc, root: { props: withVisibility(draft.doc.root.props, hidden, offSite) }, ...(baseSha ? { baseSha } : {}) };
       await drafts.save(slug, doc, { ifMatch: draft.etag }).catch((error: unknown) => {
         // On the site already; the draft another tab just saved keeps its own flag until that tab saves again.
         if (!(error instanceof DraftConflictError)) throw error;
@@ -188,7 +190,7 @@ export async function duplicateStudy(slug: string): Promise<StudyResult> {
     (copy) => {
       const doc: DraftDoc = JSON.parse(JSON.stringify(source).replaceAll(`"/media/${slug}/`, `"/media/${copy}/`));
       delete doc.baseSha;
-      const props = { ...doc.root.props, title: `Copy of ${source.root.props.title}`, hidden: true };
+      const props = { ...withVisibility(doc.root.props, true), title: `Copy of ${source.root.props.title}` };
       return { ...doc, slug: copy, updatedAt: new Date().toISOString(), root: { props } };
     },
     async (copy) => {

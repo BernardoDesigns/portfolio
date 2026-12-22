@@ -70,11 +70,17 @@ export function sortByOrder<T>(items: T[], slugOf: (item: T) => string, order: r
 }
 
 /**
- * Whether a study stays off the public site. Hidden ones always do. The sample-* studies are test fixtures that the
- * tests read as public, so they show on local, CI and preview builds and stay off live production only.
+ * Whether a study has no public page at all, not even by its link: an unpublished one. The sample-* studies are test
+ * fixtures that the tests read as public, so they show on local, CI and preview builds and stay off live production only.
  */
+export function offSite(study: CaseStudy, env: Record<string, string | undefined> = process.env): boolean {
+  const { hidden, offSite: unpublished } = study.root.props;
+  return (hidden && unpublished === true) || (env.VERCEL_ENV === "production" && study.slug.startsWith("sample-"));
+}
+
+/** Whether a study stays out of every public list. A hidden one does, though its link still opens it (`offSite`). */
 export function offPublic(study: CaseStudy, env: Record<string, string | undefined> = process.env): boolean {
-  return study.root.props.hidden || (env.VERCEL_ENV === "production" && study.slug.startsWith("sample-"));
+  return study.root.props.hidden || offSite(study, env);
 }
 
 /**
@@ -86,7 +92,12 @@ export function listPublicCaseStudies(dir?: string, order: readonly string[] = d
   return sortByOrder(shown, (study) => study.slug, order, (a, b) => a.root.props.order - b.root.props.order || a.slug.localeCompare(b.slug));
 }
 
-/** Slugs that get a /work/[slug] page. Use for generateStaticParams. */
+/** Slugs that get a /work/[slug] page: the public ones, and hidden ones, which only their link reaches. */
+export function listLinkableSlugs(dir?: string): string[] {
+  return loadAllCaseStudies(dir).filter((study) => !offSite(study)).map((study) => study.slug);
+}
+
+/** Slugs in the public list. */
 export function listPublicSlugs(dir?: string): string[] {
   return listPublicCaseStudies(dir).map((study) => study.slug);
 }
@@ -97,9 +108,15 @@ export function getCaseStudy(slug: string, dir?: string): CaseStudy | undefined 
 }
 
 /**
- * For public pages. With Cache Components a slug left out of generateStaticParams can still
- * render at runtime, so the page calls notFound() when this returns undefined.
+ * For /work/[slug]: a public study, or a hidden one opened by its link. With Cache Components a slug left out of
+ * generateStaticParams can still render at runtime, so the page calls notFound() when this returns undefined.
  */
+export function getLinkableCaseStudy(slug: string, dir?: string): CaseStudy | undefined {
+  const study = getCaseStudy(slug, dir);
+  return study && !offSite(study) ? study : undefined;
+}
+
+/** A study the public list shows. */
 export function getPublicCaseStudy(slug: string, dir?: string): CaseStudy | undefined {
   const study = getCaseStudy(slug, dir);
   return study && !offPublic(study) ? study : undefined;

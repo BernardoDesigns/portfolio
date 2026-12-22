@@ -232,7 +232,10 @@ const caseStudy = (mode: ValidationMode) => {
           cover: imageRef(mode),
           tags,
           order: z.number().int(),
+          /** Left out of the index. The page still answers at its address, so it can be linked or sent. */
           hidden: z.boolean(),
+          /** Unpublished: with `hidden`, the page is off the site too, and its address is a 404. Kept by withVisibility. */
+          offSite: z.boolean().optional(),
           /** The hero's numbers, up to 3, under one rule below the cover. None: no rule, nothing drawn. */
           metrics: z.array(z.strictObject({ value: required(mode), label: required(mode) })).max(3).optional(),
           seo: z.strictObject({
@@ -338,4 +341,15 @@ export function parseCaseStudy(raw: unknown, options: { mode: ValidationMode; so
     throw new ContentError(lines.join("\n"));
   }
   return result.data as CaseStudy;
+}
+
+/**
+ * Header fields with `hidden` set. offSite is Unpublish's: the page goes too, not only its row. Setting `hidden` any
+ * other way drops the old mark, so a study shown again and hidden later has a working link.
+ */
+export function withVisibility<P extends { hidden: boolean; offSite?: boolean }>(props: P, hidden: boolean, offSite = false): P {
+  const next = { ...props, hidden };
+  delete next.offSite;
+  if (hidden && offSite) next.offSite = true;
+  return next;
 }

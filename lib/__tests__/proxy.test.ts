@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { getRewrittenUrl, isRewrite, unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { issueSession, issueThrottle } from "../auth/tokens";
+import { loadAllCaseStudies } from "../content/repo";
 import { config, proxy } from "../../proxy";
 
 const run = (path: string, cookie?: string) =>
@@ -27,6 +28,12 @@ describe("proxy", () => {
 
   it("lets a public slug through", () => {
     expect(isRewrite(run("/work/sample-field-notes"))).toBe(false);
+  });
+
+  it("lets a hidden study's link through", () => {
+    const hidden = loadAllCaseStudies().find((study) => study.root.props.hidden && !study.root.props.offSite);
+    // Real studies come and go: with none hidden there is nothing to ask here, and lib/content covers the rule.
+    if (hidden) expect(isRewrite(run(`/work/${hidden.slug}`))).toBe(false);
   });
 
   it("rewrites an unknown slug to a path no route matches, so Next answers 404", () => {

@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, sessionExpiry } from "./lib/auth/tokens";
-import { listPublicSlugs } from "./lib/content/repo";
+import { listLinkableSlugs } from "./lib/content/repo";
 
 /** Published content only changes with a new build and deploy, so the slugs are read once per server process. */
-let publicSlugs: Set<string> | undefined;
+let linkableSlugs: Set<string> | undefined;
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -13,11 +13,12 @@ export function proxy(request: NextRequest) {
 
 /**
  * With Cache Components a check inside the page runs after the prerendered shell is sent, so the status stays 200.
- * Answering here, before any rendering, is what gives a hidden or unknown slug a real 404.
+ * Answering here, before any rendering, is what gives an unpublished or unknown slug a real 404. A hidden study is let
+ * through: its link works, it is only left out of the lists.
  */
 function work(pathname: string, request: NextRequest) {
-  publicSlugs ??= new Set(listPublicSlugs());
-  if (publicSlugs.has(pathname.split("/")[2])) return NextResponse.next();
+  linkableSlugs ??= new Set(listLinkableSlugs());
+  if (linkableSlugs.has(pathname.split("/")[2])) return NextResponse.next();
   // A draft preview of an unpublished study. The page checks Draft Mode and the session again before showing a draft.
   if (request.cookies.has("__prerender_bypass") && sessionExpiry(request.cookies.get(SESSION_COOKIE)?.value)) {
     return NextResponse.next();

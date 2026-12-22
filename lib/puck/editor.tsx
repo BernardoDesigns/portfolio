@@ -81,12 +81,12 @@ type Props = {
   iframe: boolean;
   /** The editor's index in order, hidden studies too: the case study end picks its two rows from it. */
   studies: readonly Tagged[];
-  /** Published and shown to visitors: Unpublish is offered. */
+  /** Published with a page visitors can open, a hidden study's link included: Unpublish is offered. */
   live: boolean;
   /** This load follows an Unpublish from here: the word that it's done shows once. */
   unpublished?: boolean;
   /** The public page on the production domain, linked once a publish is live. */
-  /** Where Cmd/Ctrl+Shift+E and Exit go: the public page, or the home page if the public can't see this study. */
+  /** Where Cmd/Ctrl+Shift+E and Exit go: the public page, or the home page if this study has no page. */
   exitTo: string;
 };
 
@@ -246,7 +246,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   }
 
   /**
-   * Takes the study off the site: the published file goes hidden, as the index's eye does it, and nothing else about it
+   * Takes the study off the site: the published file goes hidden and off the site, so its link stops too, and nothing else about it
    * changes. What's on screen is saved first, since the server then writes the draft's hidden flag; the page loads
    * again to pick that draft up, or the next save here would meet it as someone else's.
    */
@@ -256,7 +256,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
     await autosave.save();
     if (autosave.unsaved()) return setNote({ error: "The latest changes aren't saved yet, so it's still on the site. Save, then unpublish again." });
     await autosave.stop();
-    const result = await hideStudy(slug, true).catch(() => ({ ok: false, error: `Couldn't unpublish it: ${NO_ANSWER}` }) as const);
+    const result = await hideStudy(slug, true, true).catch(() => ({ ok: false, error: `Couldn't unpublish it: ${NO_ANSWER}` }) as const);
     if (!result.ok) {
       setNote({ error: result.error });
       return autosave.start();

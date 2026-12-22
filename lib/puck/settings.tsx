@@ -38,7 +38,7 @@ export function StudySettings({ slug, onClose }: { slug: string; onClose: () => 
       </label>
       <p id="slug-note">Set when the study was made. Renaming comes later.</p>
       <label>
-        <input type="checkbox" checked={props.hidden ?? false} onChange={(e) => set({ hidden: e.target.checked })} />
+        <input type="checkbox" checked={props.hidden ?? false} onChange={(e) => set({ hidden: e.target.checked, offSite: undefined })} />
         Hidden from the work page
       </label>
       <label>

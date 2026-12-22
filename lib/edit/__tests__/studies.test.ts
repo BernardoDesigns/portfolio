@@ -142,6 +142,17 @@ describe("hideStudy", () => {
     expect((await getStores().published.read(SLUG))!.doc.root.props.hidden).toBe(false);
   });
 
+  it("unpublishes: off the site as well as hidden, also from hidden, and showing it again clears both", async () => {
+    await publishTestNotes();
+    const props = async () => (await getStores().published.read(SLUG))!.doc.root.props;
+    await hideStudy(SLUG, true);
+    expect(await props()).not.toHaveProperty("offSite");
+    expect(await hideStudy(SLUG, true, true)).toMatchObject({ ok: true, commit: expect.any(String) });
+    expect(await props()).toMatchObject({ hidden: true, offSite: true });
+    await hideStudy(SLUG, false);
+    expect(await props()).toEqual({ ...study().root.props, hidden: false });
+  });
+
   it("keeps a draft in step: the flag, and the new published sha as its base", async () => {
     const sha = await publishTestNotes();
     const edited = { ...study(), baseSha: sha };

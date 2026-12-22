@@ -1,7 +1,7 @@
 "use server";
 
 import { requireEditor } from "../auth/gate";
-import { ContentError, type DraftDoc } from "../content/schema";
+import { ContentError, withVisibility, type DraftDoc } from "../content/schema";
 import { DraftConflictError, getStores, type HomeChange } from "../stores";
 import { isProtected } from "./slugs";
 
@@ -57,7 +57,7 @@ export async function publishHome(page: SitePage = "home"): Promise<HomePublishR
       const own = await drafts.load(slug).catch(() => null);
       if (!own) continue;
       const baseSha = shas[slug] && own.doc.baseSha === before.get(slug) ? shas[slug] : own.doc.baseSha;
-      const doc: DraftDoc = { ...own.doc, root: { props: { ...own.doc.root.props, hidden } }, ...(baseSha ? { baseSha } : {}) };
+      const doc: DraftDoc = { ...own.doc, root: { props: withVisibility(own.doc.root.props, hidden) }, ...(baseSha ? { baseSha } : {}) };
       await drafts.save(slug, doc, { ifMatch: own.etag }).catch((error: unknown) => {
         // On the site already; the draft another tab just saved keeps its own flag until that tab saves again.
         if (!(error instanceof DraftConflictError)) throw error;

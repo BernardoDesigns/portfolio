@@ -96,7 +96,7 @@ With a mouse, a scroll dot takes the place of the cursor. It carries a ring that
 
 ### Work index
 
-`/work` lists the case studies as rows: a title and a year under a slab rule. Order comes from one list in `content/site.json`, and hidden studies are left out.
+`/work` lists the case studies as rows: a title and a year under a slab rule. Order comes from one list in `content/site.json`, and hidden studies are left out. A hidden study still opens at its own address, `/work/<slug>`, so it can be linked or sent, and it asks search engines not to list it. Unpublish takes the page down as well.
 
 ### Case study
 
@@ -312,7 +312,7 @@ lib/edit/          Server Actions: save, publish, create, duplicate, delete
 lib/media/         Image processing and Vimeo lookup
 lib/puck/          Puck wiring and the adapter
 lib/stores/        Storage adapters: local files, Vercel Blob, GitHub
-proxy.ts           The edit gate, and real 404s for hidden studies
+proxy.ts           The edit gate, and real 404s for unpublished studies
 stories/           Storybook stories
 tests/, e2e/       Site tests and end-to-end tests
 docs/direction.md  The design direction

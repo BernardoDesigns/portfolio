@@ -5,13 +5,15 @@ import { afterEach, describe, expect, it } from "vitest";
 import { migrate } from "../migrations";
 import {
   getCaseStudy,
+  getLinkableCaseStudy,
   getPublicCaseStudy,
+  listLinkableSlugs,
   listPublicCaseStudies,
   listPublicSlugs,
   loadAllCaseStudies,
   offPublic,
 } from "../repo";
-import { caseStudyDraftSchema, parseCaseStudy } from "../schema";
+import { caseStudyDraftSchema, parseCaseStudy, withVisibility } from "../schema";
 
 const ROOT = path.resolve(__dirname, "../../..");
 const SAMPLES_DIR = path.join(ROOT, "content/case-studies");
@@ -355,10 +357,26 @@ describe("repo (hidden)", () => {
     expect(listPublicCaseStudies(dir, ["late", "secret", "gone"]).map((s) => s.slug)).toEqual(["late", "middle", "early"]);
   });
 
-  it("still returns a hidden case study to the editor, never to public pages", () => {
-    const dir = contentDir({ "secret.json": study("secret", 1, true) });
+  it("keeps a hidden case study out of the public list, and opens it by its link", () => {
+    const dir = contentDir({ "secret.json": study("secret", 1, true), "open.json": study("open", 2) });
     expect(getCaseStudy("secret", dir)?.slug).toBe("secret");
     expect(getPublicCaseStudy("secret", dir)).toBeUndefined();
+    expect(getLinkableCaseStudy("secret", dir)?.slug).toBe("secret");
+    expect(listLinkableSlugs(dir).sort()).toEqual(["open", "secret"]);
+  });
+
+  it("gives an unpublished case study no page, even by its link, until it is shown again", () => {
+    const gone = study("gone", 1);
+    gone.root.props = withVisibility(gone.root.props, true, true);
+    const dir = contentDir({ "gone.json": gone });
+    expect(listPublicSlugs(dir)).toEqual([]);
+    expect(listLinkableSlugs(dir)).toEqual([]);
+    expect(getLinkableCaseStudy("gone", dir)).toBeUndefined();
+    expect(getCaseStudy("gone", dir)?.slug).toBe("gone");
+    // Shown, then hidden again: the old mark is gone, so the link works.
+    const back = withVisibility(withVisibility(gone.root.props, false), true);
+    expect(back).toMatchObject({ hidden: true });
+    expect(back).not.toHaveProperty("offSite");
   });
 
   it("keeps the sample-* studies off live production only, where the tests never read them", () => {
@@ -369,6 +387,7 @@ describe("repo (hidden)", () => {
     try {
       expect(listPublicCaseStudies(dir).map((s) => s.slug)).toEqual(["real"]);
       expect(getPublicCaseStudy("sample-a", dir)).toBeUndefined();
+      expect(getLinkableCaseStudy("sample-a", dir)).toBeUndefined();
       expect(getCaseStudy("sample-a", dir)?.slug).toBe("sample-a");
     } finally {
       if (before === undefined) delete process.env.VERCEL_ENV;

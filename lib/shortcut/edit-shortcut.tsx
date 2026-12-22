@@ -5,7 +5,7 @@ import { watchKeyboardLook } from "./keyboard-look";
 
 /**
  * Cmd+Shift+E (Ctrl+Shift+E off a Mac) on a public page opens edit mode for it. The root layout mounts this, so the
- * 404 a hidden study shows has it too. Every page ships it, so it imports nothing but React:
+ * 404 an unpublished study shows has it too. Every page ships it, so it imports nothing but React:
  * lib/checks/check-public-bundles.ts fails the build if it pulls in editor code.
  */
 
