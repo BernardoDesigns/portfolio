@@ -8,6 +8,8 @@ import { STORY_TOLD } from "./home/story-told";
  * scrub story already told (nobody sits through it twice), Work goes to the
  * index on the home page (the element with id "work"), then the social links and the theme switch, far right as on
  * the home page. The home page has its own masthead and does not draw this.
+ *
+ * His logo sits in front of the name, inside the same link, so the two light up and go home as one (Dec 22, 2026).
  */
 /**
  * In edit mode the bar is the same bar (Bernardo, Dec 18, 2026: the page must not change when editing starts), and its
@@ -21,6 +23,7 @@ export function SiteNav({ editing = false }: { editing?: boolean }) {
   return (
     <header className="site-nav">
       <Go href={home} className="site-nav-link" {...top}>
+        <span className="site-nav-logo" aria-hidden="true" />
         Bernardo Garcia
       </Go>
       <nav aria-label="Site">

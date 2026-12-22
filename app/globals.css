@@ -1364,7 +1364,36 @@ html {
 }
 
 .site-nav > .site-nav-link {
+  gap: 8px;
   margin-left: -10px;
+}
+
+/* The logo in front of the name (Bernardo's sizes, Dec 22, 2026: 30px, 24px on phones, 8px from the name). It keeps its
+   own charcoal and white in both themes. Under 340px it steps down to 18px and the bar drops its own gap (the links'
+   padding already keeps them apart), since the row would otherwise push the theme switch past the frame's edge. */
+.site-nav-logo {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  background: url("/logo.webp") center / contain no-repeat;
+}
+
+@media (max-width: 699px) {
+  .site-nav-logo {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@media (max-width: 339px) {
+  .site-nav {
+    gap: 0;
+  }
+
+  .site-nav-logo {
+    width: 18px;
+    height: 18px;
+  }
 }
 
 /* The footer's row: Work, then the social links, in the header's order and rhythm. Work's first letter sits on the
