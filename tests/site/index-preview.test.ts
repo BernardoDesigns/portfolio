@@ -63,6 +63,13 @@ describe("where the window goes", () => {
   });
 });
 
+describe("the phone's button", () => {
+  it("sits in the dock and fades in as it comes up, with nothing travelling from the finger", () => {
+    expect(css).toMatch(/\.index-dock\[data-open\] \.index-dock-open \{\s*opacity: 1;\s*transition: opacity var\(--duration-pour\) var\(--ease-case-fade\) calc\(var\(--duration-pour\) \/ 2\);[^}]*@starting-style \{\s*opacity: 0;/);
+    expect(css + read("components/home/IndexDock.tsx")).not.toMatch(/index-dock-flight|data-flying/);
+  });
+});
+
 describe("what is on the page before anyone points at a row", () => {
   it("has an empty window and an inert dock, so nothing is read twice", () => {
     const dot = renderToStaticMarkup(createElement(ScrollDot, { previews }));
@@ -81,6 +88,6 @@ describe("what is on the page before anyone points at a row", () => {
   });
 
   it("travels nowhere with reduced motion", () => {
-    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s*\.home-dot,\s*\.home-dot::before,\s*\.home-preview \*,\s*\.index-dock,[^}]*transition: none;/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s*\.home-dot,\s*\.home-dot::before,\s*\.home-preview \*,\s*\.index-dock,\s*\.index-dock\[data-open\] \.index-dock-open,[^}]*transition: none;/);
   });
 });

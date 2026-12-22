@@ -1053,23 +1053,23 @@ html {
   font-size: 15px;
 }
 
-/* The dot on its way from the finger to the button, which waits unseen until it lands. */
-.index-dock[data-flying] .index-dock-open {
+/* The button fades in as it comes into view: from halfway through the window's rise to half a pour after it lands. It
+   leaves whole, with the window. */
+.index-dock-open {
   opacity: 0;
+  transition-property: opacity;
+  transition-duration: 0s;
+  transition-delay: var(--duration-pour);
 }
 
-.index-dock-flight {
-  position: fixed;
-  z-index: 7;
-  border-radius: 999px;
-  background: var(--fg);
-  outline: var(--rule-outline) solid var(--ground);
-  pointer-events: none;
-  transition:
-    left calc(var(--duration-pour) * 1.4) var(--ease-pour),
-    top calc(var(--duration-pour) * 1.4) var(--ease-pour),
-    width calc(var(--duration-pour) * 1.4) var(--ease-pour),
-    height calc(var(--duration-pour) * 1.4) var(--ease-pour);
+.index-dock[data-open] .index-dock-open {
+  opacity: 1;
+  transition: opacity var(--duration-pour) var(--ease-case-fade) calc(var(--duration-pour) / 2);
+
+  /* The first tap also puts the button on the page, so it needs a place to fade from. */
+  @starting-style {
+    opacity: 0;
+  }
 }
 
 /* The previewed row stays filled. A tap leaves :hover stuck on a touch screen, so there only the open row counts. */
@@ -1309,6 +1309,7 @@ html {
   .home-dot::before,
   .home-preview *,
   .index-dock,
+  .index-dock[data-open] .index-dock-open,
   [data-wipe-state] {
     transition: none;
   }
