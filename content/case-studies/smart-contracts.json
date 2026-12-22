@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "smart-contracts",
-  "updatedAt": "2026-12-18T19:46:38.732Z",
+  "updatedAt": "2026-12-22T19:20:11.782Z",
   "root": {
     "props": {
       "title": "AI Assisted Contract Review",
@@ -44,20 +44,6 @@
       ],
       "order": 4,
       "hidden": false,
-      "metrics": [
-        {
-          "value": "Easiest path to yes",
-          "label": "Microsoft Word Plugin"
-        },
-        {
-          "value": "First Designer",
-          "label": "Global Remote Team"
-        },
-        {
-          "value": "1 Designer",
-          "label": "18 Engineers"
-        }
-      ],
       "seo": {
         "title": "Cicero: AI assisted contract review",
         "description": "An AI plugin inside Microsoft Word that reads contracts, sorts risk by playbook category and drafts redlines, with every change waiting for the attorney's approval.",
@@ -66,55 +52,6 @@
     }
   },
   "content": [
-    {
-      "type": "RichText",
-      "props": {
-        "id": "rt-1",
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Fast forward past ChatGPT. Now the model can read a full contract and write replacement language on its own. That's an advantage and a liability at the same time, especially for people whose names go on the document."
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Cicero is an AI plugin that lives inside Microsoft Word. It reads a contract, flags risky language by category, and drafts new language for the attorney to approve. Same lawyers, same fear of getting it "
-                },
-                {
-                  "type": "text",
-                  "marks": [
-                    {
-                      "type": "link",
-                      "attrs": {
-                        "href": "https://www.espn.com"
-                      }
-                    }
-                  ],
-                  "text": "wrong"
-                },
-                {
-                  "type": "text",
-                  "text": ", so the design job is keeping the attorney in charge of what the AI writes."
-                }
-              ]
-            }
-          ]
-        },
-        "placement": {
-          "start": 3,
-          "span": 7
-        }
-      }
-    },
     {
       "type": "SectionHeading",
       "props": {
@@ -179,18 +116,6 @@
       }
     },
     {
-      "type": "SectionHeading",
-      "props": {
-        "id": "sh-2",
-        "eyebrow": "The process",
-        "title": "From everyday contracts to collective bargaining",
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
       "type": "Image",
       "props": {
         "id": "img-2",
@@ -201,6 +126,67 @@
           "height": 1461
         },
         "size": "wide",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-1",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Fast forward past ChatGPT. Now the model can read a full contract and write replacement language on its own. That's an advantage and a liability at the same time, especially for people whose names go on the document."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Cicero is an AI plugin that lives inside Microsoft Word. It reads a contract, flags risky language by category, and drafts new language for the attorney to approve. Same lawyers, same fear of getting it "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "link",
+                      "attrs": {
+                        "href": "https://www.espn.com"
+                      }
+                    }
+                  ],
+                  "text": "wrong"
+                },
+                {
+                  "type": "text",
+                  "text": ", so the design job is keeping the attorney in charge of what the AI writes."
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 7
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-2",
+        "eyebrow": "The process",
+        "title": "From everyday contracts to collective bargaining",
         "placement": {
           "start": 2,
           "span": 10
