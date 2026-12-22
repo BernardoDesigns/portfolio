@@ -3,8 +3,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { IndexDock } from "@/components/home/IndexDock";
-import { metaLine, plainText } from "@/components/home/index-previews";
+import { metaLine, plainText, previewOf } from "@/components/home/index-previews";
 import { hangsUp, holdIn, leftOf, PREVIEW } from "@/components/home/preview-window";
+import { RowPreviews } from "@/components/case/RowPreviews";
 import { ScrollDot } from "@/components/home/ScrollDot";
 import type { RichTextDoc } from "@/lib/puck/rich-text";
 
@@ -89,5 +90,33 @@ describe("what is on the page before anyone points at a row", () => {
 
   it("travels nowhere with reduced motion", () => {
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s*\.home-dot,\s*\.home-dot::before,\s*\.home-preview \*,\s*\.index-dock,\s*\.index-dock\[data-open\] \.index-dock-open,[^}]*transition: none;/);
+  });
+});
+
+/** The same preview on the pair of rows that ends a case study (Bernardo, Dec 22, 2026). */
+describe("the end of a case study", () => {
+  it("has its own dot and dock, both empty until a row is reached", () => {
+    const html = renderToStaticMarkup(createElement(RowPreviews, { previews }));
+    expect(html).toMatch(/^<div class="home-dot-anchor row-dot" aria-hidden="true"><div class="home-preview">/);
+    expect(html).toContain('<span class="home-dot-open">Click to open</span>');
+    expect(html).toMatch(/<div class="index-dock" role="dialog"[^>]*inert=""><\/div>$/);
+    expect(html).not.toContain("Atlas");
+  });
+
+  it("shows the dot on the rows only, over the Top dot", () => {
+    expect(css).toMatch(/\.row-dot \{\s*z-index: 7;/);
+    expect(css).toMatch(/\.row-dot \.home-dot:not\(\[data-shown\]\) \{\s*opacity: 0;/);
+    expect(css).toMatch(/\.dot-cursor \.case-neighbours \.index-list,\s*\.dot-cursor \.case-neighbours \.index-list \* \{\s*cursor: none;/);
+  });
+
+  it("keeps out of edit mode: only the public layout draws it", () => {
+    expect(read("app/(site)/work/[slug]/layout.tsx")).toContain("<RowPreviews previews={previews} />");
+    expect(read("lib/puck/frames.tsx") + read("components/case/CaseNeighbours.tsx")).not.toContain("RowPreviews");
+  });
+
+  it("gives a row the words of its study", () => {
+    const summary = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "A map." }] }] };
+    const study = { slug: "atlas", root: { props: { title: "Atlas", client: "Acme", role: "Lead", year: 2024, summary } } };
+    expect(previewOf(study as unknown as Parameters<typeof previewOf>[0])).toEqual(previews[0]);
   });
 });

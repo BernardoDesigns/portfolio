@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ViewTransition } from "react";
 import { drainProps } from "@/components/case-transition";
 import { HomePage } from "@/components/home/HomePage";
-import { metaLine, plainText } from "@/components/home/index-previews";
+import { previewOf } from "@/components/home/index-previews";
 import { IndexList } from "@/components/IndexRow";
 import { getGitHubActivity } from "@/lib/github/activity";
 import { listPublicCaseStudies } from "@/lib/content/repo";
@@ -24,12 +24,7 @@ export default async function Home() {
     year: props.year,
     href: `/work/${slug}`,
   }));
-  const previews = studies.map(({ slug, root: { props } }) => ({
-    href: `/work/${slug}`,
-    title: props.title,
-    meta: metaLine(props.client, props.role, props.year),
-    summary: plainText(props.summary),
-  }));
+  const previews = studies.map(previewOf);
   // Opening a study from a row (case-open) drains this whole page. The boundary sits outside the `<main>`, because React
   // only runs an exit for a boundary that no removed host element wraps.
   return (

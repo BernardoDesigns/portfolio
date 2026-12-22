@@ -52,7 +52,7 @@ describe("slab", () => {
     expect(read("components/home/HomePage.tsx")).toContain("<SiteFooter data-wipe />");
     const layout = read("app/(site)/work/[slug]/layout.tsx");
     // CaseShell is the bar, what it is given, then the footer; the layout gives it the main and the back-to-top band.
-    expect(layout).toMatch(/<CaseShell>\s*<ViewTransition[^>]*>\s*<main[\s\S]*<\/main>\s*<\/ViewTransition>\s*<BackToTop \/>\s*<\/CaseShell>/);
+    expect(layout).toMatch(/<CaseShell>\s*<ViewTransition[^>]*>\s*<main[\s\S]*<\/main>\s*<\/ViewTransition>\s*\{previews\.length > 0 \? <RowPreviews previews=\{previews\} \/> : null\}\s*<BackToTop \/>\s*<\/CaseShell>/);
     expect(read("components/case/CaseShell.tsx")).toMatch(/<SiteNav editing=\{editing\} \/>\s*\{children\}\s*<SiteFooter className="case-foot" \/>/);
     const bar = renderToStaticMarkup(createElement(SiteNav));
     expect(bar).toMatch(/<a[^>]*href="\/#story"[^>]*>Bernardo Garcia<\/a>/);

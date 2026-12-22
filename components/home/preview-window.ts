@@ -1,5 +1,8 @@
 import type { IndexPreview } from "./index-previews";
 
+/** Bernardo's picked dot (Dec 13, 2026): 48px, 50ms lag, "Scroll" label, progress ring, small once the story ends. */
+export const DOT = { size: 48, small: 14, lag: 0.05 } as const;
+
 /**
  * Bernardo's picks (Dec 22, 2026): on the pointer, after a pause. `dwell` is how long the pointer rests on a row before
  * the window opens, so a quick pass over the list only shows the button. `button` is the dot stretched over a row, and
@@ -13,6 +16,12 @@ const reach = { x: pad + button.width / 2, y: pad + button.height / 2 };
 
 /** The dot's place for a pointer at `x`: held in from the window's sides, so the whole button always shows. */
 export const holdIn = (x: number, view: number) => Math.min(Math.max(x, edge + reach.x), view - edge - reach.x);
+
+/** Where the button sits on a row that nothing points at (the keyboard, reduced motion): right of the titles. */
+export function seatAt(row: Element) {
+  const box = row.getBoundingClientRect();
+  return { x: holdIn(box.left + box.width * 0.62, document.documentElement.clientWidth), y: box.top + box.height / 2 };
+}
 
 /** The window's left side, from the pointer: the button in its left corner, slid left as far as the screen asks. */
 export const leftOf = (x: number, width: number, view: number) => Math.max(reach.x - width, Math.min(-reach.x, view - edge - width - x));
