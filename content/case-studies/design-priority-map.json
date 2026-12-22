@@ -5,8 +5,8 @@
   "root": {
     "props": {
       "title": "Confidence in Your Roadmap",
-      "client": "Confidential (under NDA)",
-      "role": "Design Consultant",
+      "client": "Stealth Startup",
+      "role": "Founding Director of Design",
       "year": 2026,
       "summary": {
         "type": "doc",
@@ -23,7 +23,7 @@
               },
               {
                 "type": "text",
-                "text": "An internal AI tool that helps decide what's right to build. Not one that decides."
+                "text": "An experimental AI tool that helps you make better product choices. It doesn't make them for you."
               }
             ]
           }
@@ -44,7 +44,7 @@
       "hidden": false,
       "seo": {
         "title": "Priority Map: confidence in your roadmap",
-        "description": "An internal AI tool that turns customer feedback, the company mission and engineering effort into a priority map for quarterly planning. People still make the call.",
+        "description": "An experimental AI tool that turns customer feedback, the company mission and engineering effort into a priority map for quarterly planning. People still make the call.",
         "ogImage": null
       }
     }
@@ -247,7 +247,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Better prep for the room, not a replacement for it. The map goes into horse trading. It doesn't replace it."
+                  "text": "Better prep for the room, not a replacement for it. The map is meant to go into horse trading, not replace it."
                 }
               ]
             }
@@ -283,7 +283,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "The company had never had a designer. They brought me on as a consultant to unify the product and be its design voice, reporting to the CPO. Before that, an outside agency did the design work, and it tended to pass the CPO's requests straight through instead of turning them into design decisions."
+                  "text": "The company had never had a designer, and it was very unclear what I should work on. So I built a map to get us aligned."
                 }
               ]
             },
@@ -292,7 +292,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "There was no Product Manager yet, so the first thing I did was meet with the heads of Sales, Marketing, Customer Success and Engineering and ask how product choices were being made."
+                  "text": "Sales, Marketing, Customer Success and Engineering each hold a different piece of the evidence."
                 }
               ]
             },
@@ -312,11 +312,11 @@
                               "type": "bold"
                             }
                           ],
-                          "text": "Customer Success and Sales"
+                          "text": "Customer Success and Sales."
                         },
                         {
                           "type": "text",
-                          "text": " kept the feedback database in Notion, every customer ask in their own words. Sales knew how much each customer or prospect's deal was worth. A treasure trove, and it wasn't being used for the roadmap."
+                          "text": " Customer asks often sit in one place and deal value in another. Neither reaches the roadmap on its own."
                         }
                       ]
                     }
@@ -335,11 +335,11 @@
                               "type": "bold"
                             }
                           ],
-                          "text": "Engineering"
+                          "text": "Engineering."
                         },
                         {
                           "type": "text",
-                          "text": " had a log of previous sprints for scope and bandwidth. Team bandwidth was a guesstimate. I briefed the head of engineering on the concept, and he opened Notion and Linear to Claude through MCP to get the data that was missing."
+                          "text": " Past sprints say a lot about team bandwidth, but it was a guesstimate. The early version read Notion and Linear through MCP to fill that gap."
                         }
                       ]
                     }
@@ -352,7 +352,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "The map was a way to put that data in front of the leaders making the calls."
+                  "text": "The map is a way to put that evidence in front of the people making the calls."
                 }
               ]
             }
@@ -406,7 +406,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "The table shows six of the twelve fields, the same fields as the original database. They're Atrium records, so the names are synthetic."
+                  "text": "The table shows six of the twelve fields. The records are synthetic, written for Atrium in the shape of real feedback data."
                 }
               ]
             }
@@ -423,7 +423,7 @@
       "props": {
         "id": "sh-5",
         "eyebrow": "The solution",
-        "title": "I built a tool for the real problem and invented a proxy for the story",
+        "title": "I built a tool for a real problem and invented a company to show it",
         "placement": {
           "start": 2,
           "span": 10
@@ -442,7 +442,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "I built the original for a real company. Their data is under NDA, so Atrium is the proxy company: a fictional meeting notes platform for highly regulated enterprises. All of the demo's data is synthetic, directly modeled from the original tool's data sets."
+                  "text": "I built the early version as Founding Director of Design, using real Notion and Linear data, to get aligned on what to work on. This demo runs on Atrium, a fictional meeting notes platform Claude and I invented. Claude wrote its data, and only the shape comes from real feedback data."
                 }
               ]
             },
@@ -451,7 +451,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "What's real: the problem, the shape of the data and a roadmap decided in a horse-trading room."
+                  "text": "What's real: the problem and the shape of the data."
                 }
               ]
             }
@@ -544,7 +544,7 @@
                               "type": "bold"
                             }
                           ],
-                          "text": "Built for the planning room."
+                          "text": "Designed for the planning room."
                         },
                         {
                           "type": "text",
@@ -987,7 +987,7 @@
       "props": {
         "id": "sh-14",
         "eyebrow": "Calculating effort",
-        "title": "Engineering effort was scored from real Linear data",
+        "title": "Engineering owns the effort score",
         "placement": {
           "start": 2,
           "span": 10
@@ -1006,7 +1006,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Effort is half of the map, and it's the one input fictional data can't prove, so here's the model. In the original, effort came from engineering's work in Linear, through Linear's MCP connector. This four-step model is how I'd grade it now:"
+                  "text": "Effort is half of the map, and it's the one input fictional data can't prove, so here's the model. In the early version, effort came from engineering's work in Linear. This four-step model is how I'd grade it now:"
                 }
               ]
             },
@@ -1112,7 +1112,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "The AI gathers the evidence and does the math. Engineering owns the number. In this rebuild, no real team sized anything."
+                  "text": "The AI gathers the evidence and does the math. Engineering owns the number. In this demo, no real team sized anything."
                 }
               ]
             }
@@ -1157,7 +1157,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "The meters aren't the AI's opinion. Customers asking, prospects asking, severity and recency come straight from fields the customer team already fills in. Engineering effort comes from engineering. Mission fit is the one that doesn't come from a field: leadership writes the mission, the AI applies it, and the reason closes the paragraph."
+                  "text": "The meters aren't the AI's opinion. Customers asking, prospects asking, severity and recency are designed to come from fields a customer team already fills in. Engineering effort would come from engineering. Mission fit is the one that doesn't come from a field: leadership writes the mission, the AI applies it, and the reason closes the paragraph."
                 }
               ]
             },
@@ -1182,7 +1182,7 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-16",
-        "eyebrow": "Atrium, the proxy company",
+        "eyebrow": "Atrium, the fictional company",
         "title": "How the proxy was made",
         "placement": {
           "start": 2,
@@ -1211,7 +1211,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Then one Claude prompt transformed the real feedback into synthetic feedback: same themes, new names, nothing proprietary."
+                  "text": "Then I had Claude study the shape of real feedback data and write 197 new records as if they were Atrium's."
                 }
               ]
             }
