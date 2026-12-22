@@ -256,12 +256,12 @@ describe("grain", () => {
     // Selected text is not a box: a ::selection rule may trade the two colors, as the header wall's does.
     // Nor are the video button's and the before and after grip's fills: small Poured grey controls laid over a picture,
     // named in the direction's palette, that hide no grain the page ground shows.
-    // Nor is the home scroll dot's "Open" pill: a 76 by 32 cursor label that trades colors against an index row's Ink
-    // fill (Bernardo's pick, Dec 13 2026), so it only ever sits on a row that already covers the grain.
+    // Nor are the home index's preview window and its phone dock (Bernardo's pick, Dec 22 2026): opaque layers on purpose,
+    // over the rows for as long as one is previewed.
     // The editor kit's chrome is an opaque layer on purpose (a dialog over a dimmed page), so its rules are out of this count.
     const boxes = css
       .replace(/[^{}]*::selection\s*{[^}]*}/g, "")
-      .replace(/\.(?:video-box \.btn|ba-grip|home-dot\[data-over="row"\])\s*{[^}]*}/g, "")
+      .replace(/\.(?:video-box \.btn|ba-grip|home-preview-sheet|index-dock)\s*{[^}]*}/g, "")
       .replace(/[^{}]*\.(?:editor|index-edit)-[^{}]*{[^}]*}/g, "");
     expect(boxes.match(/background(-color)?:\s*var\(--ground\)/g)).toHaveLength(1);
   });

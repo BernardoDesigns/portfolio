@@ -2,7 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { KEYS_IDLE } from "@/lib/shortcut/keyboard-look";
 import { GLIDE, glide, stopGlide } from "./glide";
+import type { IndexPreview } from "./index-previews";
+import { holdIn, previewWindow } from "./preview-window";
 import { readReveal, subscribeReveal } from "./reveal-progress";
 
 export { GLIDE };
@@ -15,15 +18,17 @@ export const HOLD = { ms: 1500, drain: 250, slop: 10, to: "/edit" } as const;
 
 /**
  * The scroll dot. It sits parked under the rule on load. With a fine pointer it takes over the cursor and trails it,
- * with a ring for the story's progress, then shrinks to a small dot once the story is done, and reads "Open" over an
- * index row, and steps aside for the regular pointer over the header's social links and theme switch. On touch, or with reduced motion, it stays parked and fades on the first scroll. Decoration only:
+ * with a ring for the story's progress, then shrinks to a small dot once the story is done. Over an index row it
+ * stretches into "Click to open", and after a pause the study's preview unrolls from behind it (Bernardo, Dec 22, 2026). With the keyboard, or with
+ * reduced motion, button and window sit at the right of the row instead, with nothing travelling. It steps aside for the regular pointer over the header's social links and theme switch. On touch, or with reduced motion, it stays parked and fades on the first scroll. Decoration only:
  * the page reads the same without it.
  *
  * On touch the parked dot also takes a finger: a tap rides the whole page down at GLIDE.pace, and a hold of HOLD.ms opens sign-in, the
  * phone's stand-in for the edit shortcut. Nothing shows it is there until the ring starts to fill.
  */
-export function ScrollDot() {
+export function ScrollDot({ previews = [] }: { previews?: IndexPreview[] }) {
   const dot = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -31,14 +36,15 @@ export function ScrollDot() {
     const root = document.documentElement;
     const fine = matchMedia("(hover: hover) and (pointer: fine)");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const target = { x: 0, y: 0 },
+    const preview = previewWindow(sheet.current!, previews);
+    const mouse = { x: 0, y: 0 },
+      target = { x: 0, y: 0 },
       at = { x: 0, y: 0 };
     let following = false,
+      pinned: Element | null = null,
       frame = 0,
       last = 0;
 
-    // What the pointer is over. Asked again on every scroll and reveal step, since the page moves under a still
-    // pointer and no pointer event says so.
     // The hold: 0 to 1 while a finger rests on the parked dot, back to 0 once it lifts.
     const hit = el.querySelector<HTMLElement>(".home-dot-hit")!;
     let held = 0,
@@ -90,16 +96,63 @@ export function ScrollDot() {
     };
     const noMenu = (event: Event) => event.preventDefault();
 
+    const draw = () => {
+      const move = `translate(${at.x}px, ${at.y}px)`;
+      el.style.transform = move;
+      sheet.current!.style.transform = move;
+      preview.move(at.x);
+    };
+
+    // What the pointer is over. Asked again on every scroll and reveal step, since the page moves under a still
+    // pointer and no pointer event says so.
     const sense = (under: Element | null) => {
-      el.dataset.over = under?.closest?.(".index-row")
+      const row = under?.closest?.(".index-row") ?? null;
+      el.dataset.over = row
         ? "row"
         : under?.closest?.(".home-top :is(a, button)")
           ? "control"
           : "";
+      target.x = row ? holdIn(mouse.x, root.clientWidth) : mouse.x;
+      target.y = mouse.y;
+      preview.over(row);
+    };
+
+    // The keyboard and reduced motion have no trailing dot, so the button and its window sit at the row's right end,
+    // clear of the titles, and stay with the row as the page scrolls.
+    const seat = (row: Element) => {
+      const box = row.getBoundingClientRect();
+      at.x = holdIn(box.left + box.width * 0.62, root.clientWidth);
+      at.y = box.top + box.height / 2;
+      draw();
+    };
+    const pin = (row: Element) => {
+      if (row === pinned) return;
+      pinned = row;
+      cancelAnimationFrame(frame);
+      last = 0;
+      el.hidden = false;
+      el.style.opacity = "1";
+      el.dataset.follow = "on";
+      el.dataset.over = "row";
+      seat(row);
+      preview.over(row, true);
+    };
+    const unpin = () => {
+      if (!pinned) return;
+      pinned = null;
+      preview.over(null);
+      el.dataset.over = "";
+      if (!following) {
+        delete el.dataset.follow;
+        el.style.transform = "";
+      }
+      paint();
+      if (following && !last) frame = requestAnimationFrame(step);
     };
 
     const paint = () => {
-      if (following) sense(document.elementFromPoint(target.x, target.y));
+      if (pinned) seat(pinned);
+      else if (following) sense(document.elementFromPoint(mouse.x, mouse.y));
       const progress = readReveal();
       const top = scrollY < 4;
       el.dataset.label = top ? "scroll" : "";
@@ -109,7 +162,7 @@ export function ScrollDot() {
         el.dataset.ring = following && !top && progress < 1 ? "on" : "";
       }
       el.dataset.done = following && progress >= 1 ? "on" : "";
-      if (!following) el.style.opacity = String(Math.max(0, 1 - scrollY / 120));
+      if (!following && !pinned) el.style.opacity = String(Math.max(0, 1 - scrollY / 120));
     };
 
     const step = (now: number) => {
@@ -118,35 +171,52 @@ export function ScrollDot() {
       const k = 1 - Math.exp(-dt / DOT.lag);
       at.x += (target.x - at.x) * k;
       at.y += (target.y - at.y) * k;
-      el.style.transform = `translate(${at.x}px, ${at.y}px)`;
+      draw();
       if (Math.hypot(target.x - at.x, target.y - at.y) > 0.3)
         frame = requestAnimationFrame(step);
       else last = 0;
     };
 
     const onMove = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse" || !fine.matches || reduced.matches)
+      if (event.pointerType !== "mouse" || !fine.matches) return;
+      if (reduced.matches) {
+        const row = (event.target as Element).closest?.(".index-row");
+        if (row) pin(row);
+        else unpin();
         return;
-      target.x = event.clientX;
-      target.y = event.clientY;
+      }
+      mouse.x = event.clientX;
+      mouse.y = event.clientY;
       if (!following) {
         following = true;
-        Object.assign(at, target);
+        Object.assign(at, mouse);
         el.dataset.follow = "on";
         el.style.opacity = "1";
         root.classList.add("dot-cursor");
       }
+      unpin();
       sense(event.target as Element);
       el.hidden = false;
       paint();
       if (!last) frame = requestAnimationFrame(step);
     };
-    const onLeave = () => following && (el.hidden = true);
+    const onLeave = () => {
+      if (reduced.matches) unpin();
+      if (!following || pinned) return;
+      el.hidden = true;
+      preview.over(null);
+    };
+    const onFocus = (event: FocusEvent) => {
+      const row = (event.target as Element).closest?.(".index-row:focus-visible");
+      if (row && fine.matches && !root.hasAttribute(KEYS_IDLE)) pin(row);
+    };
     // A row that wipes in under a still pointer only counts once its wipe has finished, after the last scroll event.
     const onSettle = (event: TransitionEvent) =>
       (event.target as Element).closest?.(".home-rest") && paint();
 
     addEventListener("pointermove", onMove, { passive: true });
+    addEventListener("focusin", onFocus);
+    addEventListener("focusout", unpin);
     root.addEventListener("pointerleave", onLeave);
     addEventListener("scroll", paint, { passive: true });
     addEventListener("transitionend", onSettle);
@@ -162,6 +232,10 @@ export function ScrollDot() {
       cancelAnimationFrame(frame);
       cancelAnimationFrame(holdFrame);
       stopGlide();
+      preview.stop();
+      delete el.dataset.follow;
+      el.dataset.over = "";
+      el.style.transform = "";
       hit.removeEventListener("pointerdown", onDown);
       hit.removeEventListener("pointerup", onUp);
       hit.removeEventListener("pointercancel", onCancel);
@@ -169,16 +243,27 @@ export function ScrollDot() {
       hit.removeEventListener("pointermove", onDrift);
       hit.removeEventListener("contextmenu", noMenu);
       removeEventListener("pointermove", onMove);
+      removeEventListener("focusin", onFocus);
+      removeEventListener("focusout", unpin);
       root.removeEventListener("pointerleave", onLeave);
       removeEventListener("scroll", paint);
       removeEventListener("transitionend", onSettle);
       root.classList.remove("dot-cursor");
       unsubscribe();
     };
-  }, [router]);
+  }, [router, previews]);
 
   return (
     <div className="home-dot-anchor" aria-hidden="true">
+      <div ref={sheet} className="home-preview">
+        <div className="home-preview-sheet">
+          <div className="home-preview-copy">
+            <p className="home-preview-meta" />
+            <p className="home-preview-title" />
+            <p className="home-preview-summary" />
+          </div>
+        </div>
+      </div>
       <div ref={dot} className="home-dot">
         <svg
           viewBox="0 0 16 16"
@@ -190,7 +275,7 @@ export function ScrollDot() {
           <path d="M8 2.5v10M3.8 8.6 8 12.8l4.2-4.2" />
         </svg>
         <span className="home-dot-hit" />
-        <span className="home-dot-open">Open</span>
+        <span className="home-dot-open">Click to open</span>
         <span className="home-dot-label">Scroll</span>
       </div>
     </div>
