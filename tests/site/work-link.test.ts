@@ -32,6 +32,13 @@ describe("Work in every header", () => {
     expect(read("components/case/CaseShell.tsx")).toContain("<SiteNav editing={editing} />");
   });
 
+  it("starts level with the big name on home, and the name leaves the links their room on small phones", () => {
+    const css = read("app/globals.css");
+    expect(css).toMatch(/\.home-top \{[^}]*margin-bottom: -31\.5px;/);
+    expect(css).toMatch(/\.home-mast \{[^}]*width: fit-content;\s*margin: 0\.033em 0 0;/);
+    expect(css).toMatch(/margin-top: 0\.012em;[^}]*font-size: clamp\(36px, calc\(\(100vw - 2 \* var\(--gutter\) - 146px\) \/ 3\.82\), max\(48px, 7\.2vw\)\);/);
+  });
+
   it("has his logo in front of the name, at his sizes, and the smallest phones drop the last name", () => {
     const css = read("app/globals.css");
     expect(css).toMatch(/\.site-nav > \.site-nav-link \{\s*gap: 18px;/);
