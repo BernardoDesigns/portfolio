@@ -14,15 +14,17 @@ const AIR = 12;
  * fades in as it comes up. The list stays live above it: another row swaps the words, and the same row, the X or Esc
  * closes it. It goes by what touched the row, not by the screen's size, so a mouse or the keyboard always opens the
  * study itself, as does a page without script.
+ * `list` is the rows it serves: the home index, or the pair at the end of a case study, which opens a study plainly, with
+ * no index to drain away (`pours`).
  */
-export function IndexDock({ previews }: { previews: IndexPreview[] }) {
+export function IndexDock({ previews, list = ".home-index", pours = true }: { previews: IndexPreview[]; list?: string; pours?: boolean }) {
   const dock = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLAnchorElement>(null);
   const [open, setOpen] = useState<string | null>(null);
   // The words stay in the window while it slides away.
   const [shown, setShown] = useState<IndexPreview | null>(null);
 
-  const rowOf = (href: string) => document.querySelector<HTMLElement>(`.home-index .index-row[href="${CSS.escape(href)}"]`);
+  const rowOf = (href: string) => document.querySelector<HTMLElement>(`${list} .index-row[href="${CSS.escape(href)}"]`);
   const close = () => {
     if (open) rowOf(open)?.focus({ preventScroll: true });
     setOpen(null);
@@ -39,7 +41,7 @@ export function IndexDock({ previews }: { previews: IndexPreview[] }) {
     const onClick = (event: MouseEvent) => {
       // detail is 0 for a click made by a key: Enter on a row opens the study.
       if (!finger || event.detail === 0) return;
-      const row = (event.target as Element).closest?.(".home-index .index-row");
+      const row = (event.target as Element).closest?.(`${list} .index-row`);
       const preview = row && previews.find(({ href }) => href === row.getAttribute("href"));
       if (!preview) return;
       // Caught on the way down, so the row's own link sees it as handled and stays on the page.
@@ -53,7 +55,7 @@ export function IndexDock({ previews }: { previews: IndexPreview[] }) {
       document.removeEventListener("pointerdown", onDown, true);
       document.removeEventListener("click", onClick, true);
     };
-  }, [open, previews]);
+  }, [open, previews, list]);
 
   useLayoutEffect(() => {
     const row = open && rowOf(open);
@@ -78,8 +80,8 @@ export function IndexDock({ previews }: { previews: IndexPreview[] }) {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && close();
     // Scrolled away from the list, the window has nothing left to preview.
-    const watch = new IntersectionObserver(([list]) => !list.isIntersecting && setOpen(null));
-    watch.observe(document.querySelector(".home-index")!);
+    const watch = new IntersectionObserver(([rows]) => !rows.isIntersecting && setOpen(null));
+    watch.observe(document.querySelector(list)!);
     addEventListener("keydown", onKey);
     return () => {
       watch.disconnect();
@@ -103,7 +105,7 @@ export function IndexDock({ previews }: { previews: IndexPreview[] }) {
             {shown.title}
           </p>
           <p className="home-preview-summary">{shown.summary}</p>
-          <Link ref={button} href={shown.href} className="index-dock-open" transitionTypes={[CASE_OPEN]}>
+          <Link ref={button} href={shown.href} className="index-dock-open" transitionTypes={pours ? [CASE_OPEN] : undefined}>
             Tap to open
           </Link>
         </>

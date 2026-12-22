@@ -2,8 +2,10 @@ import { ViewTransition } from "react";
 import { BackToTop } from "@/components/case/BackToTop";
 import { CaseNeighbours } from "@/components/case/CaseNeighbours";
 import { CaseShell } from "@/components/case/CaseShell";
+import { RowPreviews } from "@/components/case/RowPreviews";
 import { kindredOf, neighboursOf } from "@/components/case/neighbours";
 import { pourProps } from "@/components/case-transition";
+import { previewOf } from "@/components/home/index-previews";
 import { listPublicCaseStudies } from "@/lib/content/repo";
 import { archivoItalic } from "../../../fonts/italic";
 
@@ -13,19 +15,25 @@ import { archivoItalic } from "../../../fonts/italic";
  *  for a boundary that no host element mounting with it wraps, so the boundary sits outside the `<main>`.
  *  CaseShell draws the site bar above it and the home page's footer under it, each in the same frame, as it does in
  *  the editor's canvas. The study ends with the smart pair (More like this, Something different) picked from the public
- *  studies' tags, or Previous and Next when it has none, then the back-to-top dot in its own band over the footer. */
+ *  studies' tags, or Previous and Next when it has none, each with the home index's
+ *  preview, then the back-to-top dot in its own band over the footer. */
 export default async function CaseStudyLayout({ children, params }: LayoutProps<"/work/[slug]">) {
   const { slug } = await params;
-  const order = listPublicCaseStudies().map((study) => ({ slug: study.slug, title: study.root.props.title, tags: study.root.props.tags ?? [] }));
+  const studies = listPublicCaseStudies();
+  const order = studies.map((study) => ({ slug: study.slug, title: study.root.props.title, tags: study.root.props.tags ?? [] }));
   const kindred = kindredOf(order, slug);
+  const ends = kindred.different ? kindred : neighboursOf(order, slug);
+  const linked = Object.values(ends).map((study) => study?.slug);
+  const previews = studies.filter((study) => linked.includes(study.slug)).map(previewOf);
   return (
     <CaseShell>
       <ViewTransition {...pourProps}>
         <main className={`case-study ${archivoItalic.variable}`}>
           {children}
-          <CaseNeighbours {...(kindred.different ? kindred : neighboursOf(order, slug))} />
+          <CaseNeighbours {...ends} />
         </main>
       </ViewTransition>
+      {previews.length > 0 ? <RowPreviews previews={previews} /> : null}
       <BackToTop />
     </CaseShell>
   );

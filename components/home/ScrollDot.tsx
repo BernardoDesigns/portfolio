@@ -5,13 +5,11 @@ import { useEffect, useRef } from "react";
 import { KEYS_IDLE } from "@/lib/shortcut/keyboard-look";
 import { GLIDE, glide, stopGlide } from "./glide";
 import type { IndexPreview } from "./index-previews";
-import { holdIn, previewWindow } from "./preview-window";
+import { DOT, holdIn, previewWindow, seatAt } from "./preview-window";
+import { PreviewSheet } from "./PreviewSheet";
 import { readReveal, subscribeReveal } from "./reveal-progress";
 
-export { GLIDE };
-
-/** Bernardo's picked dot (Dec 13, 2026): 48px, 50ms lag, "Scroll" label, progress ring, small once the story ends. */
-export const DOT = { size: 48, small: 14, lag: 0.05 } as const;
+export { DOT, GLIDE };
 
 /** The phone's way into edit mode (Dec 15, 2026): hold the parked dot for `ms` and the ring fills, then sign-in opens. */
 export const HOLD = { ms: 1500, drain: 250, slop: 10, to: "/edit" } as const;
@@ -120,9 +118,7 @@ export function ScrollDot({ previews = [] }: { previews?: IndexPreview[] }) {
     // The keyboard and reduced motion have no trailing dot, so the button and its window sit at the row's right end,
     // clear of the titles, and stay with the row as the page scrolls.
     const seat = (row: Element) => {
-      const box = row.getBoundingClientRect();
-      at.x = holdIn(box.left + box.width * 0.62, root.clientWidth);
-      at.y = box.top + box.height / 2;
+      Object.assign(at, seatAt(row));
       draw();
     };
     const pin = (row: Element) => {
@@ -255,15 +251,7 @@ export function ScrollDot({ previews = [] }: { previews?: IndexPreview[] }) {
 
   return (
     <div className="home-dot-anchor" aria-hidden="true">
-      <div ref={sheet} className="home-preview">
-        <div className="home-preview-sheet">
-          <div className="home-preview-copy">
-            <p className="home-preview-meta" />
-            <p className="home-preview-title" />
-            <p className="home-preview-summary" />
-          </div>
-        </div>
-      </div>
+      <PreviewSheet ref={sheet} />
       <div ref={dot} className="home-dot">
         <svg
           viewBox="0 0 16 16"

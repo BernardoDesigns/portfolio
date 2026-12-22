@@ -96,6 +96,8 @@ With a mouse, a scroll dot takes the place of the cursor. It carries a ring that
 
 A finger cannot hover, so on touch the first tap on an index row opens the same preview docked to the bottom edge, and "Tap to open" goes to the study (`components/home/IndexDock.tsx`). It goes by what touched the row, not by the width of the screen.
 
+The two rows at the end of a case study open the same previews (`components/case/RowPreviews.tsx`). There the dot shows on the rows only.
+
 ### Work index
 
 `/work` lists the case studies as rows: a title and a year under a slab rule. Order comes from one list in `content/site.json`, and hidden studies are left out. A hidden study still opens at its own address, `/work/<slug>`, so it can be linked or sent, and it asks search engines not to list it. Unpublish takes the page down as well.

@@ -1003,7 +1003,7 @@ html {
   right: 0;
   bottom: 0;
   left: 0;
-  z-index: 6;
+  z-index: 7;
   max-height: calc(100svh - 96px);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -1073,20 +1073,20 @@ html {
 }
 
 /* The previewed row stays filled. A tap leaves :hover stuck on a touch screen, so there only the open row counts. */
-.home-index .index-row[data-open] {
+:is(.home-index, .case-neighbours) .index-row[data-open] {
   --row-t: 1;
 }
 
-.home-index .index-row[data-open]::before {
+:is(.home-index, .case-neighbours) .index-row[data-open]::before {
   transform: scaleY(1);
 }
 
 @media (hover: none) {
-  .home-index .index-row:hover:not([data-open]) {
+  :is(.home-index, .case-neighbours) .index-row:hover:not([data-open]) {
     --row-t: 0;
   }
 
-  .home-index .index-row:hover:not([data-open])::before {
+  :is(.home-index, .case-neighbours) .index-row:hover:not([data-open])::before {
     transform: scaleY(0);
   }
 }
@@ -1094,6 +1094,20 @@ html {
 .dot-cursor .home:not([data-editing]),
 .dot-cursor .home:not([data-editing]) * {
   cursor: none;
+}
+
+/* At the end of a case study the dot takes the pointer's place on the two rows only (RowPreviews), over the Top dot. */
+.dot-cursor .case-neighbours .index-list,
+.dot-cursor .case-neighbours .index-list * {
+  cursor: none;
+}
+
+.row-dot {
+  z-index: 7;
+}
+
+.row-dot .home-dot:not([data-shown]) {
+  opacity: 0;
 }
 
 /* Over the header's social links and theme switch the dot steps aside and the regular pointer comes back. */
@@ -1389,7 +1403,8 @@ html {
 /* The footer under a case study: the home page's footer in the content frame, under a rule of its own. */
 .case-foot {
   margin-top: 0;
-  padding-bottom: 28px;
+  /* Room for the open dock, as on home, so the footer can scroll clear of it. */
+  padding-bottom: calc(28px + var(--dock-room, 0px));
 }
 
 .case-foot::before {
