@@ -19,7 +19,7 @@ export function RowPreviews({ previews }: { previews: IndexPreview[] }) {
   return (
     <>
       <RowDot previews={previews} />
-      <IndexDock previews={previews} list={LIST} pours={false} />
+      <IndexDock previews={previews} list={LIST} />
     </>
   );
 }

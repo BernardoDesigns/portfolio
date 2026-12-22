@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import * as transition from "../../components/case-transition";
 
-const { CASE_OPEN, drainProps, pourProps } = transition;
+const { CASE_OPEN, drainProps, pourProps, studyProps } = transition;
 const read = (file: string) => readFileSync(path.resolve(__dirname, "../..", file), "utf8");
 const css = read("app/globals.css");
 const squashed = css.replace(/\s+/g, " ");
@@ -14,7 +14,8 @@ describe("case transition", () => {
     expect(CASE_OPEN).toBe("case-open");
     expect(drainProps).toEqual({ default: "none", exit: { [CASE_OPEN]: "case-drain", default: "none" } });
     expect(pourProps).toEqual({ default: "none", enter: { [CASE_OPEN]: "case-pour", default: "none" } });
-    expect(Object.keys(transition).sort()).toEqual(["CASE_OPEN", "drainProps", "pourProps"]);
+    expect(Object.keys(transition).sort()).toEqual(["CASE_OPEN", "drainProps", "pourProps", "studyProps"]);
+    expect(studyProps).toEqual({ ...pourProps, exit: drainProps.exit });
   });
 });
 
@@ -34,8 +35,15 @@ describe("on a real route change", () => {
   // React runs an enter or an exit only for a boundary that no host element mounting or unmounting with it wraps, so on a
   // navigation the boundaries sit outside each route's <main>; the ones in IndexList and CaseStudyHeader serve the story.
   it("enters the case study route and drains home, each boundary outside its <main>", () => {
-    expect(read("app/(site)/work/[slug]/layout.tsx")).toMatch(/<CaseShell>\s*<ViewTransition \{\.\.\.pourProps\}>\s*<main className=\{`case-study/);
+    expect(read("app/(site)/work/[slug]/layout.tsx")).toMatch(/<CaseShell>\s*<ViewTransition \{\.\.\.studyProps\}>\s*<main className=\{`case-study/);
     expect(read("app/(site)/page.tsx")).toMatch(/return \(\s*<ViewTransition \{\.\.\.drainProps\}>\s*<main>/);
+  });
+});
+
+describe("from the rows that end a case study", () => {
+  it("opens the next study as a home row does, from the row and from the phone's dock, and plainly in edit mode", () => {
+    expect(read("components/case/CaseNeighbours.tsx")).toContain("transitionTypes={editing ? undefined : [CASE_OPEN]}");
+    expect(read("components/home/IndexDock.tsx")).toContain("transitionTypes={[CASE_OPEN]}");
   });
 });
 
