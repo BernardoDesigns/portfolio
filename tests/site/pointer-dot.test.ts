@@ -267,6 +267,15 @@ describe("the page's own links", () => {
   });
 });
 
+describe("the hero numbers' controls", () => {
+  it("gives the cursor back over add and remove, where the editor hides the dot too, by one selector", async () => {
+    const { HERO_CONTROLS } = await import("../../lib/edit/pointer-yields");
+    const none = plain.match(/\[data-edit-canvas\] :not\(([^{]*)\) {\s*cursor: none;/)![1];
+    expect(none).toContain(`${HERO_CONTROLS},`);
+    expect(read("lib/puck/chrome.tsx")).toMatch(/const YIELDS = `[^`]*\$\{HERO_CONTROLS\}/);
+  });
+});
+
 describe("direction", () => {
   it("has one line for the pointer follower under Light and motion", () => {
     const section = read("docs/direction.md").match(/^## Light and motion\n([\s\S]*?)\n## /m)![1];
