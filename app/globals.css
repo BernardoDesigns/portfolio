@@ -534,13 +534,15 @@ html {
   z-index: 1;
 }
 
-/* The social links and the theme switch, pinned with the name at the header's top right. */
+/* The social links and the theme switch, pinned with the name at the header's top right. The row and the name share one
+   top edge (Bernardo, Dec 22, 2026): the switch is the tallest thing in the row and sits 12.5px down its 44px target, so
+   the name is pulled up by the other 31.5px and its capitals start level with the switch. */
 .home-top {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: var(--nav-gap);
-  margin-bottom: -12px;
+  margin-bottom: -31.5px;
 }
 
 /* Work, as in the bar on every other page: the same mono link, at the same size. */
@@ -557,7 +559,10 @@ html {
 }
 
 .home-mast {
-  margin: 0;
+  /* As wide as its words, so it never covers the links beside it. The top margin is how far the capitals reach above
+     their line box at this leading. */
+  width: fit-content;
+  margin: 0.033em 0 0;
   font-family: var(--font-display);
   font-size: clamp(48px, 7.2vw, 104px);
   font-weight: 400;
@@ -568,6 +573,9 @@ html {
 /* Stacked on phones, the name takes the story words' leading so its two lines keep the same gap. */
 @media (max-width: 699px) {
   .home-mast {
+    margin-top: 0.012em;
+    /* "Bernardo" is 3.82em wide and the links beside it take 146px with the nav gap: under 375px the name gives way. */
+    font-size: clamp(36px, calc((100vw - 2 * var(--gutter) - 146px) / 3.82), max(48px, 7.2vw));
     line-height: var(--leading-statement);
   }
 
