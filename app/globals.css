@@ -1413,77 +1413,62 @@ html {
   justify-self: end;
 }
 
-/* Back to top (Bernardo, Dec 19, 2026): one dot, always on the right, on one line everywhere: floating or resting over
-   the footer, public or in edit mode, phone or desktop. That line is the editor's folded dot's: its center 16px + 22px
-   in from the window's right edge, so the dot's own edge is that less half its 48px. The band: room above, and room below
-   for the dot's label, which hangs under the dot. */
+/* Back to top (Bernardo, Dec 19 and 22, 2026): one dot, always on the right, on one line everywhere: floating or parked
+   over the footer, public or in edit mode, phone or desktop. That line is the editor's folded dot's: its center
+   16px + 22px in from the window's right edge, so the dot's own edge is that less half its 48px. The band is the dot's
+   place at the end: room above, and room below for the dot's label, which hangs under the dot. While shown it is sticky,
+   so the dot holds the window's bottom right corner until the page brings the band up to it, and never trades places
+   with another. The corner is as far up from the foot as it is in from the right (14px), plus 24px for the Top label
+   where it shows, so the label's foot sits 14px up too. Unshown, it waits in its place at the page's end. */
 .back-to-top {
+  --top-label: 24px;
+  --band-room: clamp(40px, 6vw, 72px);
+  --band-foot: calc(var(--band-room) + 18px);
+  --corner: 14px;
+  position: sticky;
+  z-index: 6;
   display: flex;
   justify-content: flex-end;
-  padding-block: clamp(40px, 6vw, 72px) calc(clamp(40px, 6vw, 72px) + 18px);
+  padding-block: var(--band-room) var(--band-foot);
   padding-inline: calc(16px + 22px - 24px);
-}
-
-/* The same dot while the study is read, shown by BackToTop between the header and the end rows: fixed in the window's
-   bottom right corner on every width, as far up from the foot as it is in from the right (14px), plus 24px for the Top
-   label where it shows, so the label's foot sits 14px up too (Bernardo, Dec 19, 2026). In edit mode the editor's folded dot owns that corner (16px up,
-   44px tall), so the Top dot sits 12px above it, on the same line. The edit-mode bar is the one whose links leave the
-   canvas for the editor's own window. */
-.back-to-top-float {
-  --top-label: 24px;
-  position: fixed;
-  inset: auto 0 calc(14px + var(--top-label) + env(safe-area-inset-bottom));
-  z-index: 6;
-  padding-block: 0;
   pointer-events: none;
   opacity: 0;
-  visibility: hidden;
-  /* Visibility switches at the start of a fade in and at the end of a fade out, so a hidden dot takes no press or tab. */
+  /* It lets go of the corner only once it has faded. */
   transition:
     opacity calc(var(--duration-pour) / 2) var(--ease-pour),
-    visibility calc(var(--duration-pour) / 2) var(--ease-pour);
+    bottom calc(var(--duration-pour) / 2) var(--ease-pour) calc(var(--duration-pour) / 2) allow-discrete;
 }
 
-.back-to-top-float[data-shown] {
+.back-to-top[data-shown] {
+  bottom: calc(var(--corner) + var(--top-label) + env(safe-area-inset-bottom) - var(--band-foot));
   opacity: 1;
-  visibility: visible;
-  transition:
-    opacity var(--duration-case-fade) var(--ease-case-fade),
-    visibility var(--duration-case-fade) var(--ease-case-fade);
+  transition: opacity var(--duration-case-fade) var(--ease-case-fade);
 }
 
 /* It comes in the way a case study's headline does: from the left of its place, on the headline's curve, while it fades
    in, but from 24px (Bernardo, Dec 19, 2026). It leaves by fading only; once faded it slides back out of sight, ready for
    next time. */
-.back-to-top-float .back-to-top-dot {
+.back-to-top-dot {
   --dot-slide: 24px;
   translate: calc(var(--dot-slide) * -1) 0;
-  transition:
-    scale calc(var(--duration-pour) / 2) var(--ease-pour),
-    translate var(--duration-case-slide) var(--ease-case) calc(var(--duration-pour) / 2);
 }
 
-.back-to-top-float[data-shown] .back-to-top-dot {
+.back-to-top[data-shown] .back-to-top-dot {
   translate: 0 0;
-  transition:
-    scale calc(var(--duration-pour) / 2) var(--ease-pour),
-    translate var(--duration-case-slide) var(--ease-case);
+  pointer-events: auto;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .back-to-top-float .back-to-top-dot {
-    translate: 0 0;
-  }
-}
-
-.site-nav:has(a[target="_top"]) ~ .back-to-top-float {
-  bottom: calc(16px + 44px + 12px + var(--top-label) + env(safe-area-inset-bottom));
+/* In edit mode the editor's folded dot owns the corner (16px up, 44px tall), so the Top dot sits 12px above it, on the
+   same line. The edit-mode bar is the one whose links leave the canvas for the editor's own window. */
+.site-nav:has(a[target="_top"]) ~ .back-to-top {
+  --corner: calc(16px + 44px + 12px);
 }
 
 /* Phones drop the Top label, which would sit over the words; the button keeps it as its name (Bernardo, Dec 19, 2026). */
 @media (max-width: 699px) {
-  .back-to-top-float {
+  .back-to-top {
     --top-label: 0px;
+    --band-foot: var(--band-room);
   }
 
   .back-to-top-dot .home-dot-label {
@@ -1491,10 +1476,6 @@ html {
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
-  }
-
-  .back-to-top:not(.back-to-top-float) {
-    padding-block-end: clamp(40px, 6vw, 72px);
   }
 }
 
@@ -1506,8 +1487,22 @@ html {
   padding: 0;
   border: 0;
   font: inherit;
-  pointer-events: auto;
   cursor: pointer;
+  transition:
+    scale calc(var(--duration-pour) / 2) var(--ease-pour),
+    translate var(--duration-case-slide) var(--ease-case) calc(var(--duration-pour) / 2);
+}
+
+.back-to-top[data-shown] .home-dot.back-to-top-dot {
+  transition:
+    scale calc(var(--duration-pour) / 2) var(--ease-pour),
+    translate var(--duration-case-slide) var(--ease-case);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top-dot {
+    translate: 0 0;
+  }
 }
 
 .back-to-top-dot:is(:hover, :where(:root:not([data-keys-idle])) :focus-visible) {
