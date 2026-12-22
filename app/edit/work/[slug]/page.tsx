@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getPublicCaseStudy } from "@/lib/content/repo";
+import { getLinkableCaseStudy } from "@/lib/content/repo";
 import { listForEditing, loadForEditing } from "@/lib/edit/load";
 import { Editor } from "@/lib/puck/editor";
 import { toEditorData } from "@/lib/puck/editor-data";
@@ -33,10 +33,10 @@ async function Loaded({ params, searchParams }: Pick<PageProps<"/edit/work/[slug
         unreadable={unreadableDraft}
         studies={studies}
         unpublished={unpublished}
-        live={mine !== undefined && mine.status !== "Draft" && !mine.hidden}
+        live={mine !== undefined && mine.status !== "Draft" && !mine.offSite}
         iframe={process.env.WALK !== "1"}
         // The same list the proxy uses, so the exit never lands on a 404. Home is /edit's public side.
-        exitTo={getPublicCaseStudy(slug) ? `/work/${slug}` : "/"}
+        exitTo={getLinkableCaseStudy(slug) ? `/work/${slug}` : "/"}
       />
     </>
   );

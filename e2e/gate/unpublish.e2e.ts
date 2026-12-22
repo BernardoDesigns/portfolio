@@ -19,11 +19,10 @@ test("Unpublish takes a live study off the site, says so, and is offered only wh
   const slug = THROWAWAY.unpublish;
   await expect(row(page, slug)).not.toHaveAttribute("data-hidden", "true");
 
-  // A study that isn't on the site has nothing to take down: no item.
+  // A hidden study still opens by its link, so it can be taken down too: the item is there.
   await page.goto(`/edit/work/${THROWAWAY.hidden}`);
   await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
-  await expect(page.getByRole("menu", { name: "Page menu" })).toBeVisible();
-  await expect(item(page)).toHaveCount(0);
+  await expect(item(page)).toBeVisible();
 
   await page.goto(`/edit/work/${slug}`);
   await (await pageTools(page)).getByRole("button", { name: "Page" }).click();

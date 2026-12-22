@@ -1,6 +1,6 @@
 import type { Placement } from "../content/layout";
 import { createHash } from "node:crypto";
-import { ContentError, parseCaseStudy, type CaseStudy, type DraftDoc } from "../content/schema";
+import { ContentError, parseCaseStudy, withVisibility, type CaseStudy, type DraftDoc } from "../content/schema";
 import { isMediaName } from "../media/names";
 
 export { isMediaName, mediaType } from "../media/names";
@@ -269,7 +269,7 @@ export function withHome(text: string | null, change: HomeChange): string | null
 export function withHidden(slug: string, text: string, hidden: boolean): string | null {
   const doc = parsePublished(slug, JSON.parse(text), `${slug}.json`);
   if (doc.root.props.hidden === hidden) return null;
-  return serialize({ ...doc, updatedAt: new Date().toISOString(), root: { props: { ...doc.root.props, hidden } } });
+  return serialize({ ...doc, updatedAt: new Date().toISOString(), root: { props: withVisibility(doc.root.props, hidden) } });
 }
 
 export type BuildState = "building" | "live" | "failed";

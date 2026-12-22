@@ -149,6 +149,7 @@ export const puckConfig: Config<{
       tags: stub,
       order: stub,
       hidden: stub,
+      offSite: stub,
       // Typed in place on the hero; added and removed in the study's settings.
       metrics: { type: "array", max: 3, arrayFields: { value: inline, label: inline } },
       seo: stub,
