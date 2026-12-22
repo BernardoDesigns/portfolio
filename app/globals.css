@@ -1364,7 +1364,32 @@ html {
 }
 
 .site-nav > .site-nav-link {
+  gap: 18px;
   margin-left: -10px;
+}
+
+/* The logo in front of the name (Bernardo's sizes, Dec 22, 2026: 35px, 29px on phones, 18px from the name). It keeps its
+   own charcoal and white in both themes. */
+.site-nav-logo {
+  flex: none;
+  width: 35px;
+  height: 35px;
+  background: url("/logo.webp") center / contain no-repeat;
+}
+
+@media (max-width: 699px) {
+  .site-nav-logo {
+    width: 29px;
+    height: 29px;
+  }
+}
+
+/* On the smallest phones the full name would push the theme switch past the frame's edge, so it is his first name only
+   (Bernardo, Dec 22, 2026). The logo keeps its size. */
+@media (max-width: 359px) {
+  .site-nav-surname {
+    display: none;
+  }
 }
 
 /* The footer's row: Work, then the social links, in the header's order and rhythm. Work's first letter sits on the

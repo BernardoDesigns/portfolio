@@ -55,7 +55,7 @@ describe("slab", () => {
     expect(layout).toMatch(/<CaseShell>\s*<ViewTransition[^>]*>\s*<main[\s\S]*<\/main>\s*<\/ViewTransition>\s*\{previews\.length > 0 \? <RowPreviews previews=\{previews\} \/> : null\}\s*<BackToTop \/>\s*<\/CaseShell>/);
     expect(read("components/case/CaseShell.tsx")).toMatch(/<SiteNav editing=\{editing\} \/>\s*\{children\}\s*<SiteFooter className="case-foot" \/>/);
     const bar = renderToStaticMarkup(createElement(SiteNav));
-    expect(bar).toMatch(/<a[^>]*href="\/#story"[^>]*>Bernardo Garcia<\/a>/);
+    expect(bar).toMatch(/<a[^>]*href="\/#story"[^>]*><span class="site-nav-logo" aria-hidden="true"><\/span><span>Bernardo<span class="site-nav-surname"> Garcia<\/span><\/span><\/a>/);
     expect(bar).toMatch(/<a[^>]*href="\/#work"[^>]*>Work<\/a>/);
     for (const { href } of siteConfig.social) expect(bar).toContain(`href="${href}"`);
     expect(bar).toMatch(/<\/ul><button[^>]*role="switch"[^>]*aria-label="Dark theme"/);

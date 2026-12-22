@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -22,7 +22,7 @@ describe("Work in every header", () => {
     expect(renderToStaticMarkup(createElement(SiteNav))).toMatch(/<a[^>]*href="\/#work"[^>]*>Work<\/a>/);
     // In edit mode the same bar keeps its reader in edit mode, and its links leave the canvas frame for the top window.
     const editing = renderToStaticMarkup(createElement(SiteNav, { editing: true }));
-    expect(editing).toMatch(/<a href="\/edit" class="site-nav-link" target="_top">Bernardo Garcia<\/a>/);
+    expect(editing).toMatch(/<a href="\/edit" class="site-nav-link" target="_top"><span class="site-nav-logo" aria-hidden="true"><\/span><span>Bernardo<span class="site-nav-surname"> Garcia<\/span><\/span><\/a>/);
     expect(editing).toMatch(/<a href="\/edit#work" class="site-nav-link" target="_top">Work<\/a>/);
     // Nothing else differs: the same header, links, social row and theme switch.
     const shape = (html: string) => html.replace(/<a [^>]*class="site-nav-link"[^>]*>/g, "<a>");
@@ -30,6 +30,15 @@ describe("Work in every header", () => {
     expect(read("app/(site)/work/[slug]/layout.tsx")).toContain("<CaseShell>");
     expect(read("components/PhotographyPage.tsx")).toContain("<SiteNav editing={editing} />");
     expect(read("components/case/CaseShell.tsx")).toContain("<SiteNav editing={editing} />");
+  });
+
+  it("has his logo in front of the name, at his sizes, and the smallest phones drop the last name", () => {
+    const css = read("app/globals.css");
+    expect(css).toMatch(/\.site-nav > \.site-nav-link \{\s*gap: 18px;/);
+    expect(css).toMatch(/\.site-nav-logo \{\s*flex: none;\s*width: 35px;\s*height: 35px;\s*background: url\("\/logo\.webp"\)/);
+    expect(css).toMatch(/@media \(max-width: 699px\) \{\s*\.site-nav-logo \{\s*width: 29px;\s*height: 29px;/);
+    expect(css).toMatch(/@media \(max-width: 359px\) \{\s*\.site-nav-surname \{\s*display: none;/);
+    expect(existsSync("public/logo.webp")).toBe(true);
   });
 
   it("is drawn by CaseShell with the footer under the caller's main, and keeps edit mode when editing", () => {
