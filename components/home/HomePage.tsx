@@ -5,6 +5,8 @@ import { ThemeSwitch } from "@/components/ThemeSwitch";
 import type { GitHubActivity } from "@/lib/github/activity";
 import { Facade } from "./Facade";
 import { HomeStory } from "./HomeStory";
+import { IndexDock } from "./IndexDock";
+import type { IndexPreview } from "./index-previews";
 import { ScrollDot } from "./ScrollDot";
 import { WorkLink } from "./WorkLink";
 import { WipeIn } from "./WipeIn";
@@ -22,6 +24,7 @@ export function HomePage({
   lines = LINES,
   words,
   index,
+  previews,
   activity,
   editing = false,
 }: {
@@ -31,6 +34,8 @@ export function HomePage({
   /** Edit mode: the lines as fields (list items), in place of the plain ones. */
   words?: ReactNode;
   index: ReactNode;
+  /** What each row shows before it is opened: the window at the pointer, the dock on a phone. Edit mode passes none. */
+  previews?: IndexPreview[];
   activity: GitHubActivity;
   editing?: boolean;
 }) {
@@ -52,7 +57,7 @@ export function HomePage({
             </h1>
             <div className="home-sentence">{sentence}</div>
             <hr className="home-rule" />
-            {editing ? null : <ScrollDot />}
+            {editing ? null : <ScrollDot previews={previews} />}
           </>
         }
       />
@@ -76,6 +81,7 @@ export function HomePage({
         </div>
         <SiteFooter data-wipe />
       </WipeIn>
+      {previews && !editing ? <IndexDock previews={previews} /> : null}
     </div>
   );
 }

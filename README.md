@@ -92,7 +92,9 @@ Top to bottom:
 2. **The story.** The name and sentence stay pinned while the page scrolls a little over two screens, and four lines rise in one after another: Understand it, Sketch it, Build it, Ship it.
 3. **The GitHub facade**, then **Selected work** (the case study index) and the footer with social links, each wiping in from the left as it comes into view.
 
-With a mouse, a scroll dot takes the place of the cursor. It carries a ring that fills with the story's progress, shrinks once the story ends, and reads "Open" over an index row. On touch screens it stays parked and fades on the first scroll. It is decoration: the page reads the same without it.
+With a mouse, a scroll dot takes the place of the cursor. It carries a ring that fills with the story's progress, shrinks once the story ends, and stretches into "Click to open" over an index row. Rest there a fifth of a second and a window unrolls from behind it with the study's client, role, year, title and summary. With the keyboard, or with reduced motion, the window sits at the right of the row and nothing travels. On touch screens it stays parked and fades on the first scroll. It is decoration: the page reads the same without it.
+
+A finger cannot hover, so on touch the first tap on an index row opens the same preview docked to the bottom edge, and "Tap to open" goes to the study (`components/home/IndexDock.tsx`). It goes by what touched the row, not by the width of the screen.
 
 ### Work index
 
