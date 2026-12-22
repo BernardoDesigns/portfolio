@@ -15,3 +15,6 @@ export const pourProps = {
   default: "none",
   enter: { [CASE_OPEN]: "case-pour", default: "none" },
 } as const;
+
+/** A whole case study: it enters as above, and drains as the home page does when a row at its end opens the next one. */
+export const studyProps = { ...pourProps, exit: drainProps.exit } as const;

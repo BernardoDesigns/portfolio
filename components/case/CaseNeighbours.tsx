@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CASE_OPEN } from "../case-transition";
 import type { Neighbour } from "./neighbours";
 
 const twoDigits = (position: number) => String(position).padStart(2, "0");
@@ -6,6 +7,7 @@ const twoDigits = (position: number) => String(position).padStart(2, "0");
 /**
  * Previous and Next project at the end of a case study (Bernardo, Dec 18, 2026): the home index's own rows, numbered by
  * their place in the index, with the way they go on the right. In edit mode the links stay in the editor.
+ * On the public page a row opens its study as a home row does: this one drains away and the next headline slides in.
  * A study with tags gets the smart pair instead (`kindredOf`): More like this, and Something different.
  */
 export function CaseNeighbours({
@@ -37,6 +39,7 @@ export function CaseNeighbours({
             <Link
               href={editing ? `/edit/work/${study.slug}` : `/work/${study.slug}`}
               rel={rel}
+              transitionTypes={editing ? undefined : [CASE_OPEN]}
               className="slab index-row"
             >
               <span className="index-num" aria-hidden="true">

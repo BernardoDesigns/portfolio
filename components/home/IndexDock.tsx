@@ -14,10 +14,9 @@ const AIR = 12;
  * fades in as it comes up. The list stays live above it: another row swaps the words, and the same row, the X or Esc
  * closes it. It goes by what touched the row, not by the screen's size, so a mouse or the keyboard always opens the
  * study itself, as does a page without script.
- * `list` is the rows it serves: the home index, or the pair at the end of a case study, which opens a study plainly, with
- * no index to drain away (`pours`).
+ * `list` is the rows it serves: the home index, or the pair at the end of a case study.
  */
-export function IndexDock({ previews, list = ".home-index", pours = true }: { previews: IndexPreview[]; list?: string; pours?: boolean }) {
+export function IndexDock({ previews, list = ".home-index" }: { previews: IndexPreview[]; list?: string }) {
   const dock = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLAnchorElement>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -105,7 +104,7 @@ export function IndexDock({ previews, list = ".home-index", pours = true }: { pr
             {shown.title}
           </p>
           <p className="home-preview-summary">{shown.summary}</p>
-          <Link ref={button} href={shown.href} className="index-dock-open" transitionTypes={pours ? [CASE_OPEN] : undefined}>
+          <Link ref={button} href={shown.href} className="index-dock-open" transitionTypes={[CASE_OPEN]}>
             Tap to open
           </Link>
         </>
