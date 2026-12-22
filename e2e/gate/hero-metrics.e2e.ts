@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
 import { menu, pageTools, status } from "./chrome";
 
@@ -33,6 +33,17 @@ test("hero numbers: added on the page, typed in place, saved, removed", async ({
   await expect(hero(page).locator("dd")).toHaveCount(0);
   await expect(add(page)).toBeVisible();
 
+  // The edit dot is on the header's words, and makes way for the hand over the numbers' own controls.
+  const dot = page.locator(".pointer-dot");
+  const givesWay = async (control: Locator) => {
+    await hero(page).locator("h1").hover();
+    await expect(dot).toBeVisible();
+    await control.hover();
+    await expect(dot).toBeHidden();
+    await expect(control).toHaveCSS("cursor", "pointer");
+  };
+  await givesWay(add(page));
+
   // Added on the page, up to 3: each is said aloud and takes the caret in its number, and at 3 the control is gone.
   for (let n = 1; n <= 3; n++) {
     await add(page).click();
@@ -40,6 +51,7 @@ test("hero numbers: added on the page, typed in place, saved, removed", async ({
     await expect(hero(page).locator("dd [contenteditable]").nth(n - 1)).toBeFocused();
   }
   await expect(add(page)).toHaveCount(0);
+  await givesWay(remove(page, 2));
   // Removed by its own small control: said aloud, and focus goes to the next number's control, or to "Add a highlight".
   await remove(page, 2).click();
   await expect(said(page)).toHaveText("Highlight 2 removed");

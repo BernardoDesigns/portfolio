@@ -9,7 +9,7 @@ import { PointerDot, pointFromEvent, type Point } from "../../components/editor/
 import { PointerMenu, StatusChip, type Box, type ElementMode } from "../../components/editor/PointerMenu";
 import { isSafeHref } from "../content/urls";
 import { deviceOf, VIEWPORTS } from "../edit/bar-state";
-import { FOLLOWS } from "../edit/pointer-yields";
+import { FOLLOWS, HERO_CONTROLS } from "../edit/pointer-yields";
 import { COVER, HeaderState, OpenLayer } from "./frames";
 import { editStart, ImageEditLayer, useEditedImage, type EditTarget } from "./image-edit";
 import { BlockSettings, CoverSettings, StudySettings, type FieldAsked } from "./settings";
@@ -61,7 +61,7 @@ const OPENERS = { replace: "Replace image", alt: "Alt text", caption: "Caption" 
 const EDITABLE = '[contenteditable]:not([contenteditable="false"])';
 /** A field that takes text, and the canvas's own controls: over these the dot makes way for the cursor. */
 const OPEN = `input, textarea, ${EDITABLE}`;
-const YIELDS = `.editor-surface, .editor-frame, .editor-add, ${FOLLOWS}`;
+const YIELDS = `.editor-surface, .editor-frame, .editor-add, ${HERO_CONTROLS}, ${FOLLOWS}`;
 /** The menu's height with its gap and the room it keeps from the window's edge. */
 const MENU_ROOM = 64;
 const CHROME = ".editor-pointer, .editor-chip-wrap";

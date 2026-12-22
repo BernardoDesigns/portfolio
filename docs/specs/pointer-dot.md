@@ -21,6 +21,7 @@ Promises:
 - Touch, pen and keyboard get no dot.
 - Inside an open field, and over menus and layers, the normal cursor shows.
 - Over the page's own links and buttons the normal cursor shows too (Bernardo, Dec 16, 2026). A link inside a block or a field keeps the dot, because a click there edits it.
+- Over the hero numbers' own controls, "Add a highlight" and each number's ×, it shows as well, though they sit in the header (Bernardo, Dec 22, 2026).
 
 ## Acceptance criteria
 
