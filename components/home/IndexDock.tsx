@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CASE_OPEN } from "../case-transition";
+import { swipeDock } from "./dock-swipe";
 import type { IndexPreview } from "./index-previews";
 
 /** The room kept between the tapped row and the dock's top edge. */
@@ -11,8 +12,8 @@ const AIR = 12;
 /**
  * The phone's preview (Bernardo, Dec 22, 2026). A finger cannot hover, so the first tap on a row opens this window,
  * docked to the bottom edge, and "Tap to open" goes to the study. The button sits in the window and
- * fades in as it comes up. The list stays live above it: another row swaps the words, and the same row, the X or Esc
- * closes it. It goes by what touched the row, not by the screen's size, so a mouse or the keyboard always opens the
+ * fades in as it comes up. The rows above it stay live: another row swaps the words, and the same row, a swipe down on
+ * the window, the X or Esc closes it. The page behind holds still until then (Bernardo, Dec 23, 2026). It goes by what touched the row, not by the screen's size, so a mouse or the keyboard always opens the
  * study itself, as does a page without script.
  * `list` is the rows it serves: the home index, or the pair at the end of a case study.
  */
@@ -74,6 +75,11 @@ export function IndexDock({ previews, list = ".home-index" }: { previews: IndexP
       root.style.removeProperty("--dock-room");
     };
   }, [open]);
+
+  const up = open !== null;
+  useLayoutEffect(() => {
+    if (up) return swipeDock(dock.current!, () => setOpen(null));
+  }, [up]);
 
   useEffect(() => {
     if (!open) return;

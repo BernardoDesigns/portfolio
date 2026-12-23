@@ -1008,7 +1008,7 @@ html {
 }
 
 /* The phone's preview (Bernardo, Dec 22, 2026): the same window docked to the bottom edge, opened by the first tap on a
-   row (IndexDock). The rows above it stay live. */
+   row (IndexDock). The rows above it stay live and the page holds still. A swipe down closes it (dock-swipe.ts). */
 .index-dock {
   position: fixed;
   right: 0;
@@ -1031,6 +1031,15 @@ html {
 .index-dock[data-open] {
   transform: none;
   visibility: visible;
+}
+
+/* Under a finger it sits where the finger puts it. Let go, it runs out at the finger's own pace, with no slow start. */
+.index-dock[data-held] {
+  transition: none;
+}
+
+.index-dock[data-swiped] {
+  transition-timing-function: var(--ease-case);
 }
 
 .index-dock-top {
