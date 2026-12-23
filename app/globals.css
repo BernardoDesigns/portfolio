@@ -1019,7 +1019,7 @@ html {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 6px var(--frame-edge) max(20px, env(safe-area-inset-bottom));
-  border-top: var(--rule-slab) solid var(--fg);
+  border-top: var(--rule-outline) solid var(--fg);
   background: var(--ground);
   transform: translateY(100%);
   visibility: hidden;
