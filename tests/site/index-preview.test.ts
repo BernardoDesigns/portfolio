@@ -86,9 +86,16 @@ describe("the swipe that closes the dock (Bernardo, Dec 23, 2026)", () => {
     expect(letsGo(200, -0.5, 340)).toBe(false);
   });
 
+  it("is hinted at by a handle that is a button, in place of an X", () => {
+    const dock = read("components/home/IndexDock.tsx");
+    expect(dock).toContain('<button type="button" className="index-dock-grip" aria-label="Close preview" onClick={close} />');
+    expect(dock).not.toContain("<svg");
+    expect(css).toMatch(/\.index-dock-top \{\s*position: sticky;\s*top: 0;/);
+  });
+
   it("listens for moves it can hold back, or the page would scroll behind it", () => {
     expect(read("components/home/dock-swipe.ts")).toMatch(/const live = \{ passive: false \};[\s\S]*"touchmove", onMove, live[\s\S]*"wheel", onWheel, live/);
-    expect(css).toMatch(/\.index-dock\[data-held\] \{\s*transition: none;/);
+    expect(css).toMatch(/\.index-dock\[data-open\]\[data-held\] \{\s*transition: none;/);
   });
 });
 
@@ -110,7 +117,7 @@ describe("what is on the page before anyone points at a row", () => {
   });
 
   it("travels nowhere with reduced motion", () => {
-    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s*\.home-dot,\s*\.home-dot::before,\s*\.home-preview \*,\s*\.index-dock,\s*\.index-dock\[data-open\] \.index-dock-open,[^}]*transition: none;/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s*\.home-dot,\s*\.home-dot::before,\s*\.home-preview \*,\s*\.index-dock,\s*\.index-dock\[data-open\],\s*\.index-dock\[data-open\] \.index-dock-open,[^}]*transition: none;/);
   });
 });
 

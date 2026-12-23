@@ -985,8 +985,7 @@ html {
   transition: none;
 }
 
-.home-preview-meta,
-.index-dock-top {
+.home-preview-meta {
   font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.4;
@@ -1018,7 +1017,7 @@ html {
   max-height: calc(100svh - 96px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 6px var(--frame-edge) max(20px, env(safe-area-inset-bottom));
+  padding: 0 var(--frame-edge) max(20px, env(safe-area-inset-bottom));
   border-top: var(--rule-outline) solid var(--fg);
   background: var(--ground);
   transform: translateY(100%);
@@ -1028,13 +1027,15 @@ html {
     visibility var(--duration-pour) var(--ease-pour);
 }
 
+/* Visible at once on the way in: until it is, its button can't take focus. */
 .index-dock[data-open] {
   transform: none;
   visibility: visible;
+  transition: transform var(--duration-pour) var(--ease-pour);
 }
 
 /* Under a finger it sits where the finger puts it. Let go, it runs out at the finger's own pace, with no slow start. */
-.index-dock[data-held] {
+.index-dock[data-open][data-held] {
   transition: none;
 }
 
@@ -1042,22 +1043,46 @@ html {
   transition-timing-function: var(--ease-case);
 }
 
+/* The handle: a short bar that says the window can be pulled, and closes it when tapped. It keeps to the top while the words
+   scroll under it, so the way out always shows. The target is 44px tall and reaches down over the first line. */
 .index-dock-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: 28px;
+  background: inherit;
+}
+
+.index-dock-grip {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 20px;
+}
+
+.index-dock-grip::before {
+  content: "";
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--fg);
+}
+
+.index-dock-grip::after {
+  content: "";
+  position: absolute;
+  inset: -4px -28px -20px;
+}
+
+.index-dock .home-preview-meta {
   text-wrap: balance;
 }
 
-/* The X's drawn strokes, not its 44px target, end on the content's right edge. */
-.index-dock-top .icon-link {
-  flex: none;
-  margin-right: -14px;
-}
-
 .index-dock .home-preview-title {
-  margin-top: 2px;
+  margin-top: 6px;
 }
 
 .index-dock-open {
@@ -1343,6 +1368,7 @@ html {
   .home-dot::before,
   .home-preview *,
   .index-dock,
+  .index-dock[data-open],
   .index-dock[data-open] .index-dock-open,
   [data-wipe-state] {
     transition: none;
