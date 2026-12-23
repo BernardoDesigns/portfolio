@@ -364,7 +364,7 @@ html {
 
 /* The switch's pill sits 4.5px inside its target; a text link's last letter ends its 10px padding and the letter's own
    side bearing (0.046em in the mono) before the target does. */
-:is(.home-top, .site-nav > nav) > .theme-switch {
+:is(.home-top, .site-nav > nav, .site-foot-nav) > .theme-switch {
   margin-inline: -4.5px;
 }
 
@@ -1440,7 +1440,7 @@ html {
   }
 }
 
-/* The footer's row: Work, then the social links, in the header's order and rhythm. Work's first letter sits on the
+/* The footer's row: Work, the social links, then the theme switch, in the header's order and rhythm. Work's first letter sits on the
    frame's left edge, less the letter's own side bearing. */
 .site-foot-nav {
   display: flex;

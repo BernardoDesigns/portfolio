@@ -127,6 +127,9 @@ describe("the footer's Work link", () => {
     const { SiteFooter } = await import("../../components/SiteFooter");
     const html = renderToStaticMarkup(createElement(SiteFooter));
     expect(html).toMatch(/^<footer class="site-foot"><nav class="site-foot-nav" aria-label="Footer"><a class="site-nav-link" href="\/#work">Work<\/a><ul class="social-row">/);
+    // The theme switch ends the row, as it does in the header, and gives back the same air around its pill.
+    expect(html).toMatch(/<\/ul><button[^>]*role="switch"[^>]*aria-label="Dark theme"[^>]*>.*<\/button><\/nav>/);
+    expect(css).toMatch(/:is\(\.home-top, \.site-nav > nav, \.site-foot-nav\) > \.theme-switch \{\s*margin-inline: -4\.5px;/);
   });
 
   it("keeps the nav rhythm: a whole-pixel link, its text at the right, the row on a whole pixel", () => {
