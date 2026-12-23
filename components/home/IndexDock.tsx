@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CASE_OPEN } from "../case-transition";
+import { swipeDock } from "./dock-swipe";
 import type { IndexPreview } from "./index-previews";
 
 /** The room kept between the tapped row and the dock's top edge. */
@@ -11,8 +12,9 @@ const AIR = 12;
 /**
  * The phone's preview (Bernardo, Dec 22, 2026). A finger cannot hover, so the first tap on a row opens this window,
  * docked to the bottom edge, and "Tap to open" goes to the study. The button sits in the window and
- * fades in as it comes up. The list stays live above it: another row swaps the words, and the same row, the X or Esc
- * closes it. It goes by what touched the row, not by the screen's size, so a mouse or the keyboard always opens the
+ * fades in as it comes up. The rows above it stay live: another row swaps the words, and the same row, a swipe down on
+ * the window, a tap on its handle or Esc closes it. The handle is there for the swipe to be seen, and it is a button so
+ * that a screen reader or a key can close the window too. The page behind holds still until then (Bernardo, Dec 23, 2026). It goes by what touched the row, not by the screen's size, so a mouse or the keyboard always opens the
  * study itself, as does a page without script.
  * `list` is the rows it serves: the home index, or the pair at the end of a case study.
  */
@@ -75,6 +77,11 @@ export function IndexDock({ previews, list = ".home-index" }: { previews: IndexP
     };
   }, [open]);
 
+  const up = open !== null;
+  useLayoutEffect(() => {
+    if (up) return swipeDock(dock.current!, () => setOpen(null));
+  }, [up]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && close();
@@ -93,13 +100,9 @@ export function IndexDock({ previews, list = ".home-index" }: { previews: IndexP
       {shown && (
         <>
           <div className="index-dock-top">
-            <p>{shown.meta}</p>
-            <button type="button" className="icon-link" aria-label="Close preview" onClick={close}>
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-                <path d="m5 5 14 14M19 5 5 19" />
-              </svg>
-            </button>
+            <button type="button" className="index-dock-grip" aria-label="Close preview" onClick={close} />
           </div>
+          <p className="home-preview-meta">{shown.meta}</p>
           <p id="index-dock-title" className="home-preview-title">
             {shown.title}
           </p>

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { letsGo, SWIPE } from "@/components/home/dock-swipe";
 import { IndexDock } from "@/components/home/IndexDock";
 import { metaLine, plainText, previewOf } from "@/components/home/index-previews";
 import { hangsUp, holdIn, leftOf, PREVIEW } from "@/components/home/preview-window";
@@ -71,6 +72,33 @@ describe("the phone's button", () => {
   });
 });
 
+describe("the swipe that closes the dock (Bernardo, Dec 23, 2026)", () => {
+  it("closes on a long pull or a flick down, and goes back up on anything less", () => {
+    expect(letsGo(90, 0, 340)).toBe(true);
+    expect(letsGo(80, 0, 340)).toBe(false);
+    expect(letsGo(SWIPE.far + 1, 0, 900)).toBe(true);
+    expect(letsGo(20, 0.6, 340)).toBe(true);
+    expect(letsGo(20, 0.1, 340)).toBe(false);
+  });
+
+  it("stays open when the finger never pulled it down, or was on its way back up", () => {
+    expect(letsGo(0, 2, 340)).toBe(false);
+    expect(letsGo(200, -0.5, 340)).toBe(false);
+  });
+
+  it("is hinted at by a handle that is a button, in place of an X", () => {
+    const dock = read("components/home/IndexDock.tsx");
+    expect(dock).toContain('<button type="button" className="index-dock-grip" aria-label="Close preview" onClick={close} />');
+    expect(dock).not.toContain("<svg");
+    expect(css).toMatch(/\.index-dock-top \{\s*position: sticky;\s*top: 0;/);
+  });
+
+  it("listens for moves it can hold back, or the page would scroll behind it", () => {
+    expect(read("components/home/dock-swipe.ts")).toMatch(/const live = \{ passive: false \};[\s\S]*"touchmove", onMove, live[\s\S]*"wheel", onWheel, live/);
+    expect(css).toMatch(/\.index-dock\[data-open\]\[data-held\] \{\s*transition: none;/);
+  });
+});
+
 describe("what is on the page before anyone points at a row", () => {
   it("has an empty window and an inert dock, so nothing is read twice", () => {
     const dot = renderToStaticMarkup(createElement(ScrollDot, { previews }));
@@ -89,7 +117,7 @@ describe("what is on the page before anyone points at a row", () => {
   });
 
   it("travels nowhere with reduced motion", () => {
-    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s*\.home-dot,\s*\.home-dot::before,\s*\.home-preview \*,\s*\.index-dock,\s*\.index-dock\[data-open\] \.index-dock-open,[^}]*transition: none;/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s*\.home-dot,\s*\.home-dot::before,\s*\.home-preview \*,\s*\.index-dock,\s*\.index-dock\[data-open\],\s*\.index-dock\[data-open\] \.index-dock-open,[^}]*transition: none;/);
   });
 });
 
