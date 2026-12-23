@@ -13,8 +13,9 @@ export function useTheme(): Theme {
 //
 // The moon is drawn from two exact circles so its gap to the pill is the same everywhere: a disc of radius 6.5
 // centered on the pill's left round end (9.5, 9.5), with a bite of radius 6.55 centered at (15.1, 5.9). The path runs
-// 0.4 inside both and a 0.8 round-joined stroke brings the edge back out and rounds the two tips. The pill's inner
-// edge is a radius of 8.5, so the ring between moon and pill is 2 all the way around.
+// 0.4 inside both and a 0.8 round-joined stroke brings the edge back out and rounds the two tips. The outline is 1.5,
+// the icons' line, and grows outward (Bernardo, Dec 23, 2026): the pill is 35 by 20, half a unit past the 34 by 19 its
+// parts are drawn on. So its inner edge keeps a radius of 8.5, and the ring between moon and pill is 2 all the way around.
 export function ThemeSwitch() {
   const theme = useTheme();
   return (
@@ -26,8 +27,8 @@ export function ThemeSwitch() {
       className="theme-switch"
       onClick={() => setTheme(theme === "dark" ? "light" : "dark", document.documentElement)}
     >
-      <svg width="34" height="19" viewBox="0 0 34 19" fill="none" aria-hidden="true">
-        <rect x="0.5" y="0.5" width="33" height="18" rx="9" className="theme-track" />
+      <svg width="35" height="20" viewBox="-0.5 -0.5 35 20" fill="none" aria-hidden="true">
+        <rect x="0.25" y="0.25" width="33.5" height="18.5" rx="9.25" strokeWidth="1.5" className="theme-track" />
         <path
           className="moon"
           fill="currentColor"

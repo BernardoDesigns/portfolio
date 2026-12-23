@@ -318,10 +318,10 @@ html {
    few pixels; the ink never does.
 
    The air is geometry: (44 - the glyph's drawn width with its stroke) / 2, so 12.375 for GitHub (19.25 wide), 12.75
-   for LinkedIn (18.5), 11.75 for Flickr (20.5), 12.25 for the envelope (19.5) and 5 for the switch (34).
+   for LinkedIn (18.5), 11.75 for Flickr (20.5), 12.25 for the envelope (19.5) and 4.5 for the switch (35).
    Browsers draw each target on a whole pixel, so two targets that start on different fractions round different ways
    and the gap drifts by up to a pixel. The airs below are therefore split left and right so that every target in a
-   row starts on the same fraction as the switch (each step from one target to the next is a whole number), and the
+   row starts on the same fraction as the switch's pill (each step from one target to the next is a whole number), and the
    two glyphs whose width asks for an odd fraction are nudged inside their target by that fraction instead. */
 :root {
   --nav-gap: 21.25px;
@@ -362,10 +362,10 @@ html {
   transform: translateX(-0.25px);
 }
 
-/* The switch's pill sits 5px inside its target; a text link's last letter ends its 10px padding and the letter's own
+/* The switch's pill sits 4.5px inside its target; a text link's last letter ends its 10px padding and the letter's own
    side bearing (0.046em in the mono) before the target does. */
 :is(.home-top, .site-nav > nav) > .theme-switch {
-  margin-inline: -5px;
+  margin-inline: -4.5px;
 }
 
 :is(.home-top, .site-nav > nav) > .site-nav-link {
@@ -389,7 +389,7 @@ html {
   margin-left: calc(round(var(--frame-edge), 1px) - var(--frame-edge));
 }
 
-/* Theme switch: a 44 by 44px hit area around the 34 by 19px pill. The moon's end
+/* Theme switch: a 44 by 44px hit area around the 35 by 20px pill. The moon's end
    reads --moon-shift from the theme blocks above, so the right end is
    there at first paint, with a saved choice and with none. */
 .theme-switch {
@@ -401,8 +401,10 @@ html {
   cursor: pointer;
 }
 
+/* No fill: the page and its grain show through, as they do inside the icons. A flat ground fill hid the grain, so the
+   pill's inside was paler than the page on light and blacker on dark, and its ink looked purer than the icons' though it
+   is the same token (Bernardo, Dec 23, 2026). */
 .theme-track {
-  fill: var(--ground);
   stroke: var(--fg);
 }
 
@@ -535,14 +537,14 @@ html {
 }
 
 /* The social links and the theme switch, pinned with the name at the header's top right. The row and the name share one
-   top edge (Bernardo, Dec 22, 2026): the switch is the tallest thing in the row and sits 12.5px down its 44px target, so
-   the name is pulled up by the other 31.5px and its capitals start level with the switch. */
+   top edge (Bernardo, Dec 22, 2026): the switch is the tallest thing in the row and sits 12px down its 44px target, so
+   the name is pulled up by the other 32px and its capitals start level with the switch. */
 .home-top {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: var(--nav-gap);
-  margin-bottom: -31.5px;
+  margin-bottom: -32px;
 }
 
 /* Work, as in the bar on every other page: the same mono link, at the same size. */
