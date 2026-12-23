@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { KEYS_IDLE } from "@/lib/shortcut/keyboard-look";
 import { IndexDock } from "../home/IndexDock";
 import type { IndexPreview } from "../home/index-previews";
-import { DOT, holdIn, previewWindow, seatAt } from "../home/preview-window";
+import { DOT, holdIn, isApart, previewWindow, seatAt } from "../home/preview-window";
 import { PreviewSheet } from "../home/PreviewSheet";
 
 const LIST = ".case-neighbours .index-list";
@@ -33,7 +33,9 @@ function RowDot({ previews }: { previews: IndexPreview[] }) {
     const root = document.documentElement;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const fine = matchMedia("(hover: hover) and (pointer: fine)");
-    const preview = previewWindow(sheet.current!, previews);
+    const preview = previewWindow(sheet.current!, previews, () => {
+      if (following && !last) frame = requestAnimationFrame(step);
+    });
     const mouse = { x: 0, y: 0 },
       at = { x: 0, y: 0 };
     let row: Element | null = null,
@@ -58,7 +60,12 @@ function RowDot({ previews }: { previews: IndexPreview[] }) {
       last = 0;
       show(null);
       delete el.dataset.shown;
-      root.classList.remove("dot-cursor");
+      root.classList.remove("dot-cursor", "dot-apart");
+    };
+    const seat = (on: Element) => {
+      Object.assign(at, seatAt(on));
+      at.y = preview.hold(at.y);
+      draw();
     };
     // The keyboard and reduced motion: nothing trails, so button and window sit on the row and stay with it.
     const pin = (next: Element) => {
@@ -66,19 +73,21 @@ function RowDot({ previews }: { previews: IndexPreview[] }) {
       leave();
       pinned = true;
       el.dataset.shown = "";
-      Object.assign(at, seatAt(next));
-      draw();
+      seat(next);
       show(next, true);
+      seat(next);
     };
     const step = (now: number) => {
       const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
       last = now;
       const k = 1 - Math.exp(-dt / DOT.lag);
       const x = row ? holdIn(mouse.x, root.clientWidth) : mouse.x;
+      const y = preview.hold(mouse.y);
+      root.classList.toggle("dot-apart", isApart(y, mouse.y));
       at.x += (x - at.x) * k;
-      at.y += (mouse.y - at.y) * k;
+      at.y += (y - at.y) * k;
       draw();
-      if (Math.hypot(x - at.x, mouse.y - at.y) > 0.3) frame = requestAnimationFrame(step);
+      if (Math.hypot(x - at.x, y - at.y) > 0.3) frame = requestAnimationFrame(step);
       else last = 0;
     };
     // The list, not the row, is where the dot lives, so it stays out in the gap between two rows.
@@ -112,10 +121,8 @@ function RowDot({ previews }: { previews: IndexPreview[] }) {
     };
     // The page moves under a still pointer, and no pointer event says so.
     const onScroll = () => {
-      if (pinned && row) {
-        Object.assign(at, seatAt(row));
-        draw();
-      } else if (pointed) sense(document.elementFromPoint(mouse.x, mouse.y));
+      if (pinned && row) seat(row);
+      else if (pointed) sense(document.elementFromPoint(mouse.x, mouse.y));
     };
     const onFocus = (event: FocusEvent) => {
       const next = (event.target as Element).closest?.(`${LIST} .index-row:focus-visible`);

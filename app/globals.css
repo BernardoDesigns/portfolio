@@ -992,15 +992,11 @@ html {
   top: calc(var(--top, 0px) - var(--box-top));
   left: calc(var(--left, 0px) - var(--box-left));
   width: var(--copy-width);
-  padding: 70px 22px 22px;
+  /* The button always has the foot of the window (Bernardo, Dec 23, 2026). */
+  padding: 22px 22px 70px;
   transition:
     top var(--duration-pour) var(--ease-pour),
     left var(--duration-pour) var(--ease-pour);
-}
-
-/* No room under the row: the window hangs up from the pointer, with the button in its bottom corner. */
-.home-preview[data-up="on"] .home-preview-copy {
-  padding: 22px 22px 70px;
 }
 
 .home-preview[data-open="on"] .home-preview-sheet {
@@ -1181,6 +1177,12 @@ html {
 .dot-cursor .case-neighbours .index-list,
 .dot-cursor .case-neighbours .index-list * {
   cursor: none;
+}
+
+/* Near the top of the screen the button is held down at the window's foot, off the pointer, so the regular one comes
+   back to show the place (preview-window.ts, isApart). */
+.dot-cursor.dot-apart :is(.home:not([data-editing]), .case-neighbours) .index-list * {
+  cursor: pointer;
 }
 
 .row-dot {

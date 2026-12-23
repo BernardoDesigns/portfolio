@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { KEYS_IDLE } from "@/lib/shortcut/keyboard-look";
 import { GLIDE, glide, stopGlide } from "./glide";
 import type { IndexPreview } from "./index-previews";
-import { DOT, holdIn, previewWindow, seatAt } from "./preview-window";
+import { DOT, holdIn, isApart, previewWindow, seatAt } from "./preview-window";
 import { PreviewSheet } from "./PreviewSheet";
 import { readReveal, subscribeReveal } from "./reveal-progress";
 
@@ -34,7 +34,10 @@ export function ScrollDot({ previews = [] }: { previews?: IndexPreview[] }) {
     const root = document.documentElement;
     const fine = matchMedia("(hover: hover) and (pointer: fine)");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const preview = previewWindow(sheet.current!, previews);
+    const preview = previewWindow(sheet.current!, previews, () => {
+      paint();
+      if (following && !last) frame = requestAnimationFrame(step);
+    });
     const mouse = { x: 0, y: 0 },
       target = { x: 0, y: 0 },
       at = { x: 0, y: 0 };
@@ -111,14 +114,16 @@ export function ScrollDot({ previews = [] }: { previews?: IndexPreview[] }) {
           ? "control"
           : "";
       target.x = row ? holdIn(mouse.x, root.clientWidth) : mouse.x;
-      target.y = mouse.y;
       preview.over(row);
+      target.y = preview.hold(mouse.y);
+      root.classList.toggle("dot-apart", isApart(target.y, mouse.y));
     };
 
     // The keyboard and reduced motion have no trailing dot, so the button and its window sit at the row's right end,
     // clear of the titles, and stay with the row as the page scrolls.
     const seat = (row: Element) => {
       Object.assign(at, seatAt(row));
+      at.y = preview.hold(at.y);
       draw();
     };
     const pin = (row: Element) => {
@@ -132,6 +137,7 @@ export function ScrollDot({ previews = [] }: { previews?: IndexPreview[] }) {
       el.dataset.over = "row";
       seat(row);
       preview.over(row, true);
+      seat(row);
     };
     const unpin = () => {
       if (!pinned) return;
@@ -244,7 +250,7 @@ export function ScrollDot({ previews = [] }: { previews?: IndexPreview[] }) {
       root.removeEventListener("pointerleave", onLeave);
       removeEventListener("scroll", paint);
       removeEventListener("transitionend", onSettle);
-      root.classList.remove("dot-cursor");
+      root.classList.remove("dot-cursor", "dot-apart");
       unsubscribe();
     };
   }, [router, previews]);

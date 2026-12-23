@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { letsGo, SWIPE } from "@/components/home/dock-swipe";
 import { IndexDock } from "@/components/home/IndexDock";
 import { metaLine, plainText, previewOf } from "@/components/home/index-previews";
-import { hangsUp, holdIn, leftOf, PREVIEW } from "@/components/home/preview-window";
+import { holdDown, holdIn, isApart, leftOf, PREVIEW } from "@/components/home/preview-window";
 import { RowPreviews } from "@/components/case/RowPreviews";
 import { ScrollDot } from "@/components/home/ScrollDot";
 import type { RichTextDoc } from "@/lib/puck/rich-text";
@@ -66,10 +66,23 @@ describe("where the window goes", () => {
     }
   });
 
-  it("hangs up only when it does not fit below and there is more room above", () => {
-    expect(hangsUp(200, 320, 900)).toBe(false);
-    expect(hangsUp(800, 320, 900)).toBe(true);
-    expect(hangsUp(100, 320, 300)).toBe(false);
+  it("always has the button at its foot (Bernardo, Dec 23, 2026), and is whole on the screen wherever the pointer is", () => {
+    const foot = PREVIEW.pad + PREVIEW.button.height / 2;
+    for (let pointer = 0; pointer <= 800; pointer += 10) {
+      const y = holdDown(pointer, 320, 800);
+      expect(y + foot - 320).toBeGreaterThanOrEqual(PREVIEW.edge);
+      expect(y + foot).toBeLessThanOrEqual(800 - PREVIEW.edge);
+    }
+    expect(holdDown(500, 320, 800), "on the pointer wherever there is room").toBe(500);
+    expect(holdDown(-40, 320, 800), "a row scrolled off takes it along").toBe(-40);
+    expect(css).toMatch(/\.home-preview-copy \{[^}]*padding: 22px 22px 70px;/);
+    expect(css + read("components/home/preview-window.ts")).not.toMatch(/data-up|dataset\.up/);
+  });
+
+  it("gives the regular pointer back while the button is held off it", () => {
+    expect(isApart(298, 100)).toBe(true);
+    expect(isApart(500, 500)).toBe(false);
+    expect(css).toMatch(/\.dot-cursor\.dot-apart [^{]*\.index-list \* \{\s*cursor: pointer;/);
   });
 });
 
