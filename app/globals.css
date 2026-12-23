@@ -401,13 +401,15 @@ html {
   cursor: pointer;
 }
 
+/* No fill: the page and its grain show through, as they do inside the icons. A flat ground fill hid the grain, so the
+   pill's inside was paler than the page on light and blacker on dark, and its ink looked purer than the icons' though it
+   is the same token (Bernardo, Dec 23, 2026). */
 .theme-track {
-  fill: var(--ground);
   stroke: var(--fg);
 }
 
 /* 15px, not 16: the moon is a 13px disc with a bite out of it, and 15px carries the disc from the center of the
-   pill's left round end to the center of its right one, so the gap to the outline is 2px all the way around.
+   pill's left round end to the center of its right one, so the gap to the outline is 1.5px all the way around.
    On dark it also sits half a pixel higher (Bernardo, Dec 17, 2026). The pixels are the same in both themes, but the
    soft top pixel of the upper tip reads as ink when it is dark on pale and fades when it is pale on dark, so the dark
    moon looked a row low. Half a pixel is one device pixel on a 2x screen. */

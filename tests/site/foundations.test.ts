@@ -186,6 +186,14 @@ describe("theme switch", () => {
     expect(src).toMatch(/width="34" height="19"/);
     expect(block(".theme-switch")).toMatch(/width: 44px;\s*height: 44px;/);
   });
+
+  it("draws its outline with the icons' line and color, and no fill, so the page's grain shows inside", () => {
+    const line = /strokeWidth="([\d.]+)"/.exec(read("components/icons.tsx"))![1];
+    const track = /<rect [^>]*className="theme-track" \/>/.exec(read("components/ThemeSwitch.tsx"))![0];
+    expect(track).toContain(`strokeWidth="${line}"`);
+    expect(block(".theme-track")).toMatch(/stroke: var\(--fg\);/);
+    expect(block(".theme-track")).not.toMatch(/fill|stroke-width/);
+  });
 });
 
 describe("carry-overs", () => {
