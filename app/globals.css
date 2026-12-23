@@ -1157,9 +1157,10 @@ html {
   opacity: 0;
 }
 
-/* Over the header's social links and theme switch the dot steps aside and the regular pointer comes back. */
-.dot-cursor .home .home-top :is(a, button),
-.dot-cursor .home .home-top :is(a, button) * {
+/* Over every link and button but an index row (the header's and the footer's, theme switch included) the dot steps aside
+   and the regular pointer comes back. */
+.dot-cursor .home :is(a, button):not(.index-row),
+.dot-cursor .home :is(a, button):not(.index-row) * {
   cursor: pointer;
 }
 
