@@ -37,6 +37,14 @@ describe("the words", () => {
   });
 });
 
+describe("where the dot steps aside", () => {
+  it("gives the regular pointer back over every link and button but a row, so the footer's match the header's", () => {
+    // The script hides the dot and the stylesheet shows the cursor: both name the whole home page, not one row of links.
+    expect(read("components/home/ScrollDot.tsx")).toContain('closest?.(".home :is(a, button)")');
+    expect(css).toMatch(/\.dot-cursor \.home :is\(a, button\):not\(\.index-row\),\s*\.dot-cursor \.home :is\(a, button\):not\(\.index-row\) \* \{\s*cursor: pointer;/);
+  });
+});
+
 describe("where the window goes", () => {
   it("waits 200ms, and its button is the size the stylesheet draws", () => {
     expect(PREVIEW.dwell).toBe(200);

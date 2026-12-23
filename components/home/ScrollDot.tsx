@@ -18,7 +18,7 @@ export const HOLD = { ms: 1500, drain: 250, slop: 10, to: "/edit" } as const;
  * The scroll dot. It sits parked under the rule on load. With a fine pointer it takes over the cursor and trails it,
  * with a ring for the story's progress, then shrinks to a small dot once the story is done. Over an index row it
  * stretches into "Click to open", and after a pause the study's preview unrolls from behind it (Bernardo, Dec 22, 2026). With the keyboard, or with
- * reduced motion, button and window sit at the right of the row instead, with nothing travelling. It steps aside for the regular pointer over the header's social links and theme switch. On touch, or with reduced motion, it stays parked and fades on the first scroll. Decoration only:
+ * reduced motion, button and window sit at the right of the row instead, with nothing travelling. It steps aside for the regular pointer over every other link and button, in the header and the footer alike. On touch, or with reduced motion, it stays parked and fades on the first scroll. Decoration only:
  * the page reads the same without it.
  *
  * On touch the parked dot also takes a finger: a tap rides the whole page down at GLIDE.pace, and a hold of HOLD.ms opens sign-in, the
@@ -107,7 +107,7 @@ export function ScrollDot({ previews = [] }: { previews?: IndexPreview[] }) {
       const row = under?.closest?.(".index-row") ?? null;
       el.dataset.over = row
         ? "row"
-        : under?.closest?.(".home-top :is(a, button)")
+        : under?.closest?.(".home :is(a, button)")
           ? "control"
           : "";
       target.x = row ? holdIn(mouse.x, root.clientWidth) : mouse.x;
