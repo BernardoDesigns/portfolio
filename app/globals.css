@@ -781,7 +781,7 @@ html {
   --dot: 48px;
   position: absolute;
   top: clamp(28px, 5vh, 56px);
-  left: 63%;
+  left: 50%;
   z-index: 5;
   display: grid;
   place-items: center;
@@ -798,12 +798,6 @@ html {
     margin var(--duration-pour) var(--ease-pour),
     scale calc(var(--duration-pour) / 2) var(--ease-pour),
     opacity calc(var(--duration-pour) / 2) var(--ease-pour);
-}
-
-@media (max-width: 699px) {
-  .home-dot {
-    left: 50%;
-  }
 }
 
 .home-dot[data-follow] {
@@ -1758,6 +1752,25 @@ html {
   }
 }
 
+/* A tablet held upright, 700 to 899px, centers everything: 1 column free on each side instead of 1 and 3, and a wide image
+   on all 12 (Bernardo, Dec 22, 2026, on an iPad mini, 744px wide). The uneven columns are a wide screen's look. Under 768px,
+   where placements do nothing, every block took them, so a study he had set centered lost its center there. Text fills
+   these columns: the 75 character cap is a little narrower and would leave it off center again. */
+@media (min-width: 700px) and (width < 900px) {
+  :is(article, .editor-block) > :is(.rich-text, .section-heading, .block-image-inline),
+  .case-header > :not(img, picture, dl) {
+    margin-inline: var(--col);
+  }
+
+  :is(article, .editor-block) > .block-image-wide {
+    margin-right: 0;
+  }
+
+  .rich-text :is(p, ul, ol, blockquote) {
+    max-width: none;
+  }
+}
+
 /* A block that carries a placement (docs/specs/resize.md): from 768px it sits on its own columns, beside the block
    before it when it starts to the right of it and nothing in that row is in its way, and it fills them. Start and
    span are separate longhands, so neither set overrides the other. Under 768px the attributes do nothing. On the editor
@@ -1872,6 +1885,12 @@ html {
   }
 }
 
+@media (min-width: 700px) and (width < 900px) {
+  .case-header {
+    --headline-room: calc(100cqw * (var(--seam-columns) - 2) / var(--seam-columns));
+  }
+}
+
 .case-header h1 {
   font-family: var(--font-display);
   font-size: min(var(--type-headline), calc(var(--headline-room) / var(--headline-fit, 1)));
@@ -1914,7 +1933,7 @@ body:has(.case-study) {
   overflow-x: clip;
 }
 
-/* The metrics hang under one 6px rule across the 12 columns: no rule or divider on an item. 3 up in thirds from 768px,
+/* The metrics hang under one 6px rule across the 12 columns: no rule or divider on an item. 3 up in thirds from 700px,
    stacked with plain space between them under it. */
 .case-header > dl {
   display: grid;
@@ -1985,7 +2004,7 @@ body:has(.case-study) {
   color: var(--ground);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 700px) {
   .case-header > dl {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: 1.5rem;

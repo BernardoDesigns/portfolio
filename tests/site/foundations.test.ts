@@ -228,3 +228,11 @@ describe("carry-overs", () => {
     expect(sources.filter((f) => /@keyframes(?! case-(?:hold|slide|fade)\b| editor-spin\b)|\b(?:duration|delay|ease)-\d|\bduration-\[|\bease-\[|animate-/.test(read(f)))).toEqual([]);
   });
 });
+
+describe("scroll dot", () => {
+  it("is parked on the center line of the page at every width", () => {
+    const css = readFileSync("app/globals.css", "utf8");
+    expect(css.match(/^\.home-dot \{[^}]*}/m)?.[0]).toMatch(/left: 50%;[\s\S]*margin-left: calc\(var\(--dot\) \/ -2\);/);
+    expect(css).not.toMatch(/@media[^{]*\{\s*\.home-dot \{\s*left:/);
+  });
+});

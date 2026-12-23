@@ -112,7 +112,7 @@ The two rows at the end of a case study open the same previews (`components/case
 - the cover, bleeding to both window edges
 - up to three metrics hanging under one shared slab rule
 
-Below the header the page is a stack of blocks. Reading text and section headings sit on columns 2 to 9. Any block can be given a start column and a width, so two blocks can sit side by side from 768px up. On phones everything stacks.
+Below the header the page is a stack of blocks. Reading text and section headings sit on columns 2 to 9, or 2 to 11 on a tablet held upright, where the page is centered. Any block can be given a start column and a width, so two blocks can sit side by side from 768px up. On phones everything stacks.
 
 The seven blocks:
 

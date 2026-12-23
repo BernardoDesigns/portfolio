@@ -92,8 +92,14 @@ describe("page frame", () => {
     expect(from700).not.toContain(".case-header h1");
     expect(from700).toContain(`${root}.block-image-wide { margin-right: calc(var(--col) * 2); }`);
     expect(from700.match(/margin-(?:left|right|inline)/g)).toHaveLength(2);
+    // An upright tablet centers them: one column free on each side, and a wide image on all 12.
+    const tablet = squash(section.match(/@media \(min-width: 700px\) and \(width < 900px\) {\n  :is\(article[\s\S]*?\n}\n/)?.[0] ?? "");
+    expect(tablet).toContain(`${root}:is(.rich-text, .section-heading, .block-image-inline), .case-header > :not(img, picture, dl) { margin-inline: var(--col); }`);
+    expect(tablet).toContain(`${root}.block-image-wide { margin-right: 0; }`);
+    expect(tablet).toContain(".rich-text :is(p, ul, ol, blockquote) { max-width: none; }");
+    expect(squash(section)).toContain("@media (min-width: 700px) and (width < 900px) { .case-header { --headline-room: calc(100cqw * (var(--seam-columns) - 2) / var(--seam-columns)); } }");
     // No block is moved off the first column anywhere else, so under 700px all of them span 1 to 12.
-    const elsewhere = squash(section).replace(from700, "").replace(/\.editor-[^{]*{[^}]*}/g, "");
+    const elsewhere = squash(section).replace(from700, "").replace(tablet, "").replace(/\.editor-[^{]*{[^}]*}/g, "");
     // The other is the header cover's bleed to both window edges. List marks sit on the text seam, not in the gutter.
     expect(elsewhere.match(/margin-(?:left|right|inline):[^;]*;/g)).toEqual([
       "margin-inline: 0;",
@@ -474,9 +480,9 @@ describe("reading text and headings", () => {
     expect(rule(".case-header > img,\n.case-header > picture > img,\n.case-header > .empty-slot")).toMatch(/width: 100vw; max-width: none; height: auto; margin-top: clamp\(2rem, 4\.4vw, 3\.5rem\); margin-inline: calc\(50% - 50vw\);/);
   });
 
-  it("hangs the metrics under one 6px rule in --fg, 3 up from 768px, and gives no item a rule of its own", () => {
+  it("hangs the metrics under one 6px rule in --fg, 3 up from 700px, and gives no item a rule of its own", () => {
     expect(rule(".case-header > dl")).toMatch(/border-top: var\(--rule-slab\) solid var\(--fg\);/);
-    expect(section).toMatch(/@media \(min-width: 768px\) {\s*\.case-header > dl {\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
+    expect(section).toMatch(/@media \(min-width: 700px\) {\s*\.case-header > dl {\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
     expect(rule(".case-header > dl > div")).not.toMatch(/border/);
     expect(rule(".case-header > dl dd")).toMatch(/order: -1; font-family: var\(--font-display\); font-size: var\(--type-index\); line-height: var\(--leading-row\); text-transform: uppercase;/);
     expect(rule(".case-header > dl dt")).toMatch(/font-family: var\(--font-mono\); font-size: var\(--mono-size\); letter-spacing: 0\.04em; text-transform: uppercase;/);
