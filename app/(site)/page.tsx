@@ -21,7 +21,6 @@ export default async function Home() {
   const studies = listPublicCaseStudies();
   const rows = studies.map(({ slug, root: { props } }) => ({
     title: props.title,
-    year: props.year,
     href: `/work/${slug}`,
   }));
   const previews = studies.map(previewOf);

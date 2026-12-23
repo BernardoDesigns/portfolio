@@ -13,9 +13,9 @@ test("Open the field notes case study and press Play on its video. The player lo
   await open(page, testInfo, { baseUrl: "http://localhost:3100", start: "/work", serve: null, hostRoot: "../.." });
   expect(await isDone(page, DONE_WHEN), 'done-when must not hold before the first step').toBe(false);
   // why: open field notes case study
-  await test.step("1. click link \"Sample: A field notes app for researchers 2024\"", async () => {
-    const control = page.getByRole("link", { name: "Sample: A field notes app for researchers 2024", exact: true });
-    await expect(control, "step 1: link \"Sample: A field notes app for researchers 2024\" should be on the page").toBeVisible();
+  await test.step("1. click link \"Sample: A field notes app for researchers\"", async () => {
+    const control = page.getByRole("link", { name: "Sample: A field notes app for researchers", exact: true });
+    await expect(control, "step 1: link \"Sample: A field notes app for researchers\" should be on the page").toBeVisible();
     await control.click();
     await expect(page, "step 1: the page should be at /work/sample-field-notes").toHaveURL("http://localhost:3100/work/sample-field-notes");
   });

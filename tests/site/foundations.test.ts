@@ -70,8 +70,8 @@ describe("slab", () => {
 
 describe("index row", () => {
   const rows = [
-    { title: "Atlas", year: 2024, href: "/work/a" },
-    { title: "Field notes", year: 2023, href: "/work/b" },
+    { title: "Atlas", href: "/work/a" },
+    { title: "Field notes", href: "/work/b" },
   ];
 
   it("numbers rows from their position in two digits, and renders nothing with no rows", () => {
@@ -82,10 +82,26 @@ describe("index row", () => {
     expect(renderToStaticMarkup(createElement(IndexList, { rows: [] }))).toBe("");
   });
 
-  it("sizes number and title at clamp(36px, 6vw, 96px) and the year at 12 to 16px, line height 1", () => {
+  it("ends in an arrow, not the year, beside the title at every width", () => {
+    const html = renderToStaticMarkup(createElement(IndexList, { rows }));
+    expect(html.match(/<span class="index-way"><svg[^>]*aria-hidden="true"><path d="M4\.5 12h15[^>]*><\/path><\/svg><\/span><\/a>/g)).toHaveLength(2);
+    expect(html).not.toMatch(/\b(19|20)\d\d\b/);
+    expect(block(".index-list")).toMatch(/grid-template-columns: auto 1fr auto;/);
+    // Words beside the arrow go under the title with it up to 768. An arrow alone stays beside the title at every width.
+    expect(css).toMatch(/@media \(width < 768px\) \{\s*\.case-neighbours \.index-list \{\s*grid-template-columns: auto 1fr;\s*\}\s*:is\(\.case-neighbours, \.index-edit-list\) \.index-way \{\s*grid-column: 2;/);
+  });
+
+  it("sits on the row's middle, in from both edges by one inset, with nothing between a row's fill and the next slab", () => {
+    expect(block(".index-row")).toMatch(/--row-inset: 16px;\s*padding: 9px var\(--row-inset\);/);
+    expect(block(".index-row")).not.toContain("margin");
+    expect(css).toMatch(/@media \(width < 700px\) \{[^@]*\.index-row \{\s*--row-inset: 5px;/);
+    expect(block(".index-way")).toMatch(/align-self: center;/);
+  });
+
+  it("sizes number and title at clamp(36px, 6vw, 96px) and the arrow at 12 to 16px, line height 1", () => {
     expect(css).toMatch(/--type-index: clamp\(36px, 6vw, 96px\);/);
     expect(block(".index-row")).toMatch(/font-size: var\(--type-index\);[\s\S]*line-height: var\(--leading-row\);/);
-    expect(block(".index-year")).toMatch(/clamp\(var\(--type-mono-min\), 1\.5vw, var\(--type-mono-max\)\)/);
+    expect(block(".index-way")).toMatch(/clamp\(var\(--type-mono-min\), 1\.5vw, var\(--type-mono-max\)\)/);
     expect(block(".index-list")).toMatch(/border-bottom: var\(--rule-slab\) solid var\(--fg\)/);
   });
 
