@@ -55,6 +55,9 @@ export const XGlyph = glyph(
 
 export const PlayGlyph = glyph(<path d="M8 5.5v13l10.5-6.5Z" />);
 
+/** Goes on to something: an arrow to the right, the end of an index row. */
+export const ArrowGlyph = glyph(<path d="M4.5 12h15M13 5.5l6.5 6.5-6.5 6.5" />);
+
 /** Leaves this page: an arrow up and to the right. */
 export const OpenGlyph = glyph(<path d="M8 16 16.5 7.5M9.5 7.5h7v7" />);
 

@@ -48,7 +48,7 @@ function Stateful({ rows: start, outcome = "created", onMove, onHide, onCreate }
         setPending(true);
         if (outcome === "created")
           setTimeout(() => {
-            setRows((now) => [...now, { id: `new-${now.length}`, title, year: 2025, href: "/work/new" }]);
+            setRows((now) => [...now, { id: `new-${now.length}`, title, href: "/work/new" }]);
             setPending(false);
           }, 200);
       }}
@@ -90,9 +90,9 @@ export const HiddenRow: Story = {
   play: async ({ canvas, canvasElement }) => {
     const eye = canvas.getByRole("button", { name: "Show Field notes for researchers" });
     await expect(eye).toHaveAttribute("aria-pressed", "true");
-    // The number and the title dim; the year, and the link that holds them, stay whole.
+    // The number and the title dim; the arrow, and the link that holds them, stay whole.
     const strength = (selector: string) => getComputedStyle(rowsOf(canvasElement)[1].querySelector(selector)!).opacity;
-    await expect([".index-num", ".index-title", ".index-year", ".index-row"].map(strength)).toEqual(["0.5", "0.5", "1", "1"]);
+    await expect([".index-num", ".index-title", ".index-way", ".index-row"].map(strength)).toEqual(["0.5", "0.5", "1", "1"]);
     // The title is still a link.
     await expect(canvas.getByRole("link", { name: /Field notes for researchers/ })).toHaveAttribute("href", "/work/field-notes");
     // The row says it is hidden to a screen reader, after the study, in a visually hidden element: and only the hidden row does.
@@ -118,7 +118,7 @@ const slides = (root: HTMLElement) => rowsOf(root).map((row) => row.style.transf
 
 // The core task: the fourth study held over the top row. The three above it have slid down one slot, the rest have not.
 // Where each study stands: shown and published (no words), hidden and published, a new draft (hidden until its first
-// publish), and live with edits waiting. The words sit in front of the year behind Publish's pink dot.
+// publish), and live with edits waiting. The words sit in front of the arrow behind Publish's pink dot.
 export const Statuses: Story = {
   args: {
     rows: [
@@ -136,12 +136,12 @@ export const Statuses: Story = {
     // The dot is Publish's: the bar's own element, 10px, with a fill that is not the type's color.
     await expect(dot.getBoundingClientRect().width).toBe(10);
     await expect(getComputedStyle(dot).backgroundColor).not.toBe(getComputedStyle(dot).color);
-    // On a hidden row the dot, the words and the year stay whole: only the number and the title dim.
-    for (const part of [".index-status", ".index-status .editor-dot", ".index-year"]) await expect(getComputedStyle(rows[2].querySelector(part)!).opacity).toBe("1");
+    // On a hidden row the dot, the words and the arrow stay whole: only the number and the title dim.
+    for (const part of [".index-status", ".index-status .editor-dot", ".index-way"]) await expect(getComputedStyle(rows[2].querySelector(part)!).opacity).toBe("1");
     await expect(getComputedStyle(rows[2].querySelector(".index-title")!).opacity).toBe("0.5");
-    // From 768 the years end on one edge, words or none.
+    // From 768 the arrows end on one edge, words or none.
     if (window.innerWidth >= 768) {
-      const ends = rows.map((row) => row.querySelector(".index-year")!.getBoundingClientRect().right);
+      const ends = rows.map((row) => row.querySelector(".index-way")!.getBoundingClientRect().right);
       for (const end of ends) await expect(Math.abs(end - ends[0])).toBeLessThanOrEqual(1);
     }
     for (const row of rows) await expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth);

@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { CASE_OPEN } from "../case-transition";
+import { ArrowGlyph } from "../icons";
 import type { Neighbour } from "./neighbours";
 
 const twoDigits = (position: number) => String(position).padStart(2, "0");
 
 /**
  * Previous and Next project at the end of a case study (Bernardo, Dec 18, 2026): the home index's own rows, numbered by
- * their place in the index, with the way they go on the right. In edit mode the links stay in the editor.
+ * their place in the index, with the way they go, and the index's arrow, on the right. In edit mode the links stay in the editor.
  * On the public page a row opens its study as a home row does: this one drains away and the next headline slides in.
  * A study with tags gets the smart pair instead (`kindredOf`): More like this, and Something different.
  */
@@ -24,10 +25,10 @@ export function CaseNeighbours({
   editing?: boolean;
 }) {
   const rows = [
-    previous && { study: previous, way: "← Previous", rel: "prev", key: "previous" },
-    like && { study: like, way: "More like this →", rel: undefined, key: "like" },
-    next && { study: next, way: "Next →", rel: "next", key: "next" },
-    different && { study: different, way: "Something different →", rel: undefined, key: "different" },
+    previous && { study: previous, way: "Previous", rel: "prev", key: "previous" },
+    like && { study: like, way: "More like this", rel: undefined, key: "like" },
+    next && { study: next, way: "Next", rel: "next", key: "next" },
+    different && { study: different, way: "Something different", rel: undefined, key: "different" },
   ].filter((row) => row !== undefined);
   if (rows.length === 0) return null;
   return (
@@ -46,7 +47,10 @@ export function CaseNeighbours({
                 {twoDigits(study.position)}
               </span>
               <span className="index-title">{study.title}</span>
-              <span className="index-year">{way}</span>
+              <span className="index-way" data-back={rel === "prev" ? "" : undefined}>
+                {way}
+                <ArrowGlyph />
+              </span>
             </Link>
           </li>
         ))}

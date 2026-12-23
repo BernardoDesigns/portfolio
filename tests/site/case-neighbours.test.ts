@@ -21,8 +21,8 @@ describe("the end of a case study", () => {
 
   it("draws them as the home index's rows, numbered by place, with the way on the right", () => {
     const html = renderToStaticMarkup(createElement(CaseNeighbours, neighboursOf(order, "b")));
-    expect(html).toMatch(/<a rel="prev" class="slab index-row" href="\/work\/a"><span class="index-num" aria-hidden="true">01<\/span><span class="index-title">A<\/span><span class="index-year">← Previous<\/span><\/a>/);
-    expect(html).toMatch(/<a rel="next" class="slab index-row" href="\/work\/c">.*03.*C.*Next →/);
+    expect(html).toMatch(/<a rel="prev" class="slab index-row" href="\/work\/a"><span class="index-num" aria-hidden="true">01<\/span><span class="index-title">A<\/span><span class="index-way" data-back="">Previous<svg.*?<\/svg><\/span><\/a>/);
+    expect(html).toMatch(/<a rel="next" class="slab index-row" href="\/work\/c">.*03.*C.*Next<svg/);
     expect(renderToStaticMarkup(createElement(CaseNeighbours, {}))).toBe("");
   });
 
@@ -80,10 +80,10 @@ describe("the end of a case study", () => {
 
   it("labels the smart rows by what they are", () => {
     const html = renderToStaticMarkup(createElement(CaseNeighbours, kindredOf(tagged.slice(0, 5), "casetext")));
-    expect(html).toMatch(/href="\/work\/smart"><span class="index-num" aria-hidden="true">03<\/span><span class="index-title">smart<\/span><span class="index-year">More like this →<\/span>/);
-    expect(html).toMatch(/href="\/work\/priority">.*04.*Something different →/);
+    expect(html).toMatch(/href="\/work\/smart"><span class="index-num" aria-hidden="true">03<\/span><span class="index-title">smart<\/span><span class="index-way">More like this<svg.*?<\/svg><\/span>/);
+    expect(html).toMatch(/href="\/work\/priority">.*04.*Something different<svg/);
     expect(html).not.toContain("Previous");
-    expect(renderToStaticMarkup(createElement(CaseNeighbours, kindredOf(tagged.slice(0, 5), "priority")))).toMatch(/Next →.*Something different →/);
+    expect(renderToStaticMarkup(createElement(CaseNeighbours, kindredOf(tagged.slice(0, 5), "priority")))).toMatch(/Next<svg.*Something different<svg/);
   });
 
   it("sets every eyebrow in Title Case, however it was typed", () => {

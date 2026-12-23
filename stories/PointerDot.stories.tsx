@@ -176,7 +176,7 @@ export const PageLinks: Story = {
   render: () => (
     <div data-edit-canvas="" style={{ display: "grid", gap: "var(--block-gap)", padding: "var(--col)" }}>
       <SiteNav />
-      <IndexRow position={1} title="Casetext" year={2023} href="/edit/work/casetext" />
+      <IndexRow position={1} title="Casetext" href="/edit/work/casetext" />
       <div className="editor-block"><a href="#block">A link in a block</a></div>
       <p contentEditable suppressContentEditableWarning><a href="#field">A link in a field</a></p>
     </div>

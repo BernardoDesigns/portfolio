@@ -13,21 +13,20 @@ import type { RichTextDoc } from "@/lib/puck/rich-text";
 // content/case-studies/; the titles are stand-ins until the C10 import.
 export const longestTitle: IndexEntry = {
   title: "Redesigning the end-to-end onboarding experience for enterprise clinics",
-  year: 2025,
   href: "/work/longest",
 };
 
-export const shortestTitle: IndexEntry = { title: "Atlas", year: 2024, href: "/work/atlas" };
+export const shortestTitle: IndexEntry = { title: "Atlas", href: "/work/atlas" };
 
 export const manyRows: IndexEntry[] = [
   longestTitle,
   shortestTitle,
-  { title: "Field notes for researchers", year: 2024, href: "/work/field-notes" },
-  { title: "Clinic scheduling", year: 2023, href: "/work/clinic-scheduling" },
-  { title: "Design system audit", year: 2023, href: "/work/design-system-audit" },
-  { title: "Checkout in three steps", year: 2022, href: "/work/checkout" },
-  { title: "Handoff without meetings", year: 2022, href: "/work/handoff" },
-  { title: "Archive", year: 2021, href: "/work/archive" },
+  { title: "Field notes for researchers", href: "/work/field-notes" },
+  { title: "Clinic scheduling", href: "/work/clinic-scheduling" },
+  { title: "Design system audit", href: "/work/design-system-audit" },
+  { title: "Checkout in three steps", href: "/work/checkout" },
+  { title: "Handoff without meetings", href: "/work/handoff" },
+  { title: "Archive", href: "/work/archive" },
 ];
 
 // X is drawn but not in the site config, so it shows through a fixture entry.

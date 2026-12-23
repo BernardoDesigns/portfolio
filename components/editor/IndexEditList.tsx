@@ -12,7 +12,7 @@ const STATUS_MS = 1000;
 export type IndexStatus = "Draft" | "Unpublished changes" | "Published";
 
 /**
- * A study in the list. `id` names it to the parent in `onHide`. `status` is said in front of the year, behind the pink
+ * A study in the list. `id` names it to the parent in `onHide`. `status` is said in front of the arrow, behind the pink
  * dot Publish wears when there is something to publish; Published, or none, says nothing.
  */
 export type IndexEditEntry = IndexEntry & { id: string; hidden?: boolean; status?: IndexStatus };
@@ -48,7 +48,7 @@ function landing(held: HTMLElement, y: number) {
  * Up and Down moves it one place, and the eye hides or shows it. The row holds no study data: the parent reorders `rows`
  * and passes the new places back. A held row is carried: ground fill, the editor's one shadow, grabbing cursor, at once.
  */
-export function IndexEditRow({ id, title, year, href, hidden = false, status, index, total, onMove, onHide, shift = 0, onRoom }: RowProps) {
+export function IndexEditRow({ id, title, href, hidden = false, status, index, total, onMove, onHide, shift = 0, onRoom }: RowProps) {
   const grip = useRef<HTMLButtonElement>(null);
   const item = useRef<HTMLLIElement>(null);
   const held = useRef(false);
@@ -148,7 +148,6 @@ export function IndexEditRow({ id, title, year, href, hidden = false, status, in
       <IndexRow
         position={index + 1}
         title={title}
-        year={year}
         href={href}
         note={
           status && status !== "Published" ? (

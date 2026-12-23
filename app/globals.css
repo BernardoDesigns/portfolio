@@ -194,7 +194,7 @@ html {
    that rises from the bottom edge, so the 2px focus outline stays outside it. */
 .index-list {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto 1fr auto;
   column-gap: 1.5rem;
   margin: 0;
   padding: 0;
@@ -226,7 +226,7 @@ html {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto 1fr auto;
   column-gap: 1.5rem;
   align-items: baseline;
   /* The bottom margin keeps the 2px focus ring clear of the next row's slab. */
@@ -263,22 +263,57 @@ html {
   text-transform: uppercase;
 }
 
-.index-year {
-  grid-column: 2;
-  margin-top: 0.5rem;
+/* The row's end: an arrow drawn like the icons, on the middle of the title, its tip on the list's right
+   edge (3.75px is the air the glyph leaves in its box). The box gives 6px back above and below, so it never makes a row
+   taller. */
+.index-way {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  justify-self: end;
   font-family: var(--font-mono);
   font-size: clamp(var(--type-mono-min), 1.5vw, var(--type-mono-max));
 }
 
-@media (min-width: 768px) {
-  .index-row,
-  .index-list {
-    grid-template-columns: auto 1fr auto;
+.index-way svg {
+  flex: none;
+  margin: -6px -3.75px -6px 0;
+}
+
+/* At the end of a case study words come with it, on the title's baseline. Previous points back, ahead of its word. */
+.case-neighbours .index-way {
+  gap: 6px;
+  align-self: baseline;
+}
+
+.case-neighbours .index-way[data-back] svg {
+  order: -1;
+  margin-right: 0;
+  transform: scaleX(-1);
+}
+
+/* Where there is no room beside the title it goes under it, against the right edge: on phones, so a title keeps the
+   width it had, and up to 768 where words come with it (the end of a case study, edit mode). */
+@media (width < 768px) {
+  .case-neighbours .index-list {
+    grid-template-columns: auto 1fr;
   }
 
-  .index-year {
-    grid-column: auto;
-    margin-top: 0;
+  :is(.case-neighbours, .index-edit-list) .index-way {
+    grid-column: 2;
+    margin-top: 0.5rem;
+  }
+}
+
+@media (width < 700px) {
+  .index-list,
+  .index-row {
+    grid-template-columns: auto 1fr;
+  }
+
+  .index-way {
+    grid-column: 2;
+    margin-top: 0.5rem;
   }
 }
 
@@ -1496,10 +1531,6 @@ html {
 
 .case-neighbours .home-label {
   margin: 0 0 8px;
-}
-
-.case-neighbours .index-year {
-  justify-self: end;
 }
 
 /* Back to top (Bernardo, Dec 19 and 22, 2026): one dot, always on the right, on one line everywhere: floating or parked
@@ -4536,8 +4567,8 @@ span.editor-more {
   overflow-wrap: anywhere;
 }
 
-/* Where a study stands (Draft, Unpublished changes), in front of its year: the dot Publish wears, then the words. From 768
-   the years end on one edge, so a row with words keeps its year under the others'. */
+/* Where a study stands (Draft, Unpublished changes), in front of its arrow: the dot Publish wears, then the words. From 768
+   the arrows end on one edge, so a row with words keeps its arrow under the others'. */
 .index-status {
   display: inline-flex;
   align-items: baseline;
@@ -4546,7 +4577,7 @@ span.editor-more {
   white-space: nowrap;
 }
 
-/* The dot sits on the words' middle and leaves the baseline to them, so the year stays on their line. */
+/* The dot sits on the words' middle and leaves the baseline to them, so the arrow stays on their line. */
 .index-status .editor-dot {
   align-self: center;
 }
@@ -4556,13 +4587,9 @@ span.editor-more {
     gap: 0.5rem;
     margin-right: 1.25rem;
   }
-
-  .index-edit-list .index-year {
-    text-align: right;
-  }
 }
 
-/* A hidden study is its number and title at 50 percent, with its eye closed. Its year, its status words and their dot
+/* A hidden study is its number and title at 50 percent, with its eye closed. Its arrow, its status words and their dot
    stay whole, and so do the grip and the eye: the dimmed title is enough (Bernardo's ruling, Dec 19, 2026, in place of
    the whole row at 50 percent). */
 .index-edit-row[data-hidden] :is(.index-num, .index-title) {

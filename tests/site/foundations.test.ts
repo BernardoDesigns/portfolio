@@ -70,8 +70,8 @@ describe("slab", () => {
 
 describe("index row", () => {
   const rows = [
-    { title: "Atlas", year: 2024, href: "/work/a" },
-    { title: "Field notes", year: 2023, href: "/work/b" },
+    { title: "Atlas", href: "/work/a" },
+    { title: "Field notes", href: "/work/b" },
   ];
 
   it("numbers rows from their position in two digits, and renders nothing with no rows", () => {
@@ -82,10 +82,20 @@ describe("index row", () => {
     expect(renderToStaticMarkup(createElement(IndexList, { rows: [] }))).toBe("");
   });
 
-  it("sizes number and title at clamp(36px, 6vw, 96px) and the year at 12 to 16px, line height 1", () => {
+  it("ends in an arrow, not the year, beside the title, and under it on phones", () => {
+    const html = renderToStaticMarkup(createElement(IndexList, { rows }));
+    expect(html.match(/<span class="index-way"><svg[^>]*aria-hidden="true"><path d="M4\.5 12h15[^>]*><\/path><\/svg><\/span><\/a>/g)).toHaveLength(2);
+    expect(html).not.toMatch(/\b(19|20)\d\d\b/);
+    expect(block(".index-list")).toMatch(/grid-template-columns: auto 1fr auto;/);
+    // On phones it goes under, so a title keeps its width. Words beside the arrow need that room up to 768.
+    expect(css).toMatch(/@media \(width < 700px\) \{\s*\.index-list,\s*\.index-row \{\s*grid-template-columns: auto 1fr;\s*\}\s*\.index-way \{\s*grid-column: 2;/);
+    expect(css).toMatch(/@media \(width < 768px\) \{\s*\.case-neighbours \.index-list \{\s*grid-template-columns: auto 1fr;\s*\}\s*:is\(\.case-neighbours, \.index-edit-list\) \.index-way \{\s*grid-column: 2;/);
+  });
+
+  it("sizes number and title at clamp(36px, 6vw, 96px) and the arrow at 12 to 16px, line height 1", () => {
     expect(css).toMatch(/--type-index: clamp\(36px, 6vw, 96px\);/);
     expect(block(".index-row")).toMatch(/font-size: var\(--type-index\);[\s\S]*line-height: var\(--leading-row\);/);
-    expect(block(".index-year")).toMatch(/clamp\(var\(--type-mono-min\), 1\.5vw, var\(--type-mono-max\)\)/);
+    expect(block(".index-way")).toMatch(/clamp\(var\(--type-mono-min\), 1\.5vw, var\(--type-mono-max\)\)/);
     expect(block(".index-list")).toMatch(/border-bottom: var\(--rule-slab\) solid var\(--fg\)/);
   });
 
