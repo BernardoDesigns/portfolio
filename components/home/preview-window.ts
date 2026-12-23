@@ -26,23 +26,31 @@ export function seatAt(row: Element) {
 /** The window's left side, from the pointer: the button in its left corner, slid left as far as the screen asks. */
 export const leftOf = (x: number, width: number, view: number) => Math.max(reach.x - width, Math.min(-reach.x, view - edge - width - x));
 
-/** Whether the window hangs up from the pointer: only when it does not fit under it, and has more room over it. */
-export function hangsUp(y: number, height: number, view: number) {
-  const under = view - edge - (y - reach.y);
-  const over = y + reach.y - edge;
-  return under < height && over > under;
+/**
+ * The button's height on the screen for a pointer at `y`. The button is always at the window's foot (Bernardo, Dec 23,
+ * 2026), so the window needs its whole height above it: near the top of the screen the button is held down that far, and
+ * near the bottom it is held up. A row that has scrolled off takes its button along.
+ */
+export function holdDown(y: number, height: number, view: number) {
+  if (y < 0 || y > view) return y;
+  return Math.min(Math.max(y, edge + height - reach.y), view - edge - reach.y);
 }
+
+/** Whether the button is held so far off the pointer that the regular pointer has to come back to show the place. */
+export const isApart = (held: number, y: number) => Math.abs(held - y) > button.height / 2;
 
 /**
  * The window behind the dot. `ScrollDot` moves it with the dot and says which row the pointer is on; this fills it,
- * measures it and opens it. The stylesheet does the moving.
+ * measures it and opens it. The stylesheet does the moving. `onOpen` runs when the pause is over: from then on `hold` may
+ * hold the button off the pointer.
  */
-export function previewWindow(el: HTMLElement, previews: IndexPreview[]) {
+export function previewWindow(el: HTMLElement, previews: IndexPreview[], onOpen: () => void) {
   const byHref = new Map(previews.map((preview) => [preview.href, preview]));
   const copy = el.querySelector<HTMLElement>(".home-preview-copy")!;
   const [meta, title, summary] = copy.children;
   let row: Element | null = null,
     x = 0,
+    height = 0,
     timer = 0;
 
   const slide = () => el.style.setProperty("--left", `${leftOf(x, copy.offsetWidth, document.documentElement.clientWidth)}px`);
@@ -55,6 +63,8 @@ export function previewWindow(el: HTMLElement, previews: IndexPreview[]) {
       x = at;
       if (row) slide();
     },
+    /** Where the button goes for a pointer at `y`: on it, until the open window needs the room. */
+    hold: (y: number) => (isOpen() ? holdDown(y, height, innerHeight) : y),
     /** On a row, or off all of them with null. `now` skips the pause: a key press or reduced motion asked for it. */
     over(next: Element | null, now = false) {
       if (next === row) return;
@@ -73,18 +83,19 @@ export function previewWindow(el: HTMLElement, previews: IndexPreview[]) {
       title.textContent = preview.title;
       summary.textContent = preview.summary;
       el.dataset.row = "on";
-      const box = next.getBoundingClientRect();
-      const height = copy.offsetHeight;
-      const up = hangsUp(box.top + box.height / 2, height, innerHeight);
-      el.dataset.up = up ? "on" : "";
-      el.style.setProperty("--top", `${up ? reach.y - height : -reach.y}px`);
+      height = copy.offsetHeight;
+      el.style.setProperty("--top", `${reach.y - height}px`);
       el.style.setProperty("--height", `${height}px`);
       slide();
       if (swap) return;
       void el.offsetWidth;
       delete el.dataset.snap;
       if (now) el.dataset.open = "on";
-      else timer = window.setTimeout(() => (el.dataset.open = "on"), PREVIEW.dwell);
+      else
+        timer = window.setTimeout(() => {
+          el.dataset.open = "on";
+          onOpen();
+        }, PREVIEW.dwell);
     },
     /** Shut at once. The page may only be hidden behind the study it opened, and comes back with the same elements. */
     stop() {
