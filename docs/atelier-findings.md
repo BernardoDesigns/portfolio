@@ -12,6 +12,7 @@
 - 2026-12-22, quick fix: case studies sat 55px left of center on an iPad mini (744px wide). The uneven default columns (2 to 9, one free on the left and three on the right) began at 700px, but the placements set in the editor only began at 768px, so in between a study placed centered lost its center. Instead: rules that depend on each other change at one breakpoint, or the gap between two breakpoints gets a layout of its own that is drawn and looked at.
 - 2026-12-22, quick fix: the scroll dot was centered under 700px and parked at 63% above it, a desktop composition that a tablet inherited. Instead: an off-center position is a wide screen's choice; anything standing alone on the center line is centered at every width unless the owner picked otherwise.
 - 2026-12-22, quick fix: renders were taken at 375, 768 and 1280, and an iPad mini is 744 upright, so no check ever saw either fault. Instead: the harness adds 744 by 1133 and 1133 by 744 with touch on, and measures the left and right room of each main part, not only whether anything overflows.
+- 2026-12-22, quick fix: with reduced motion on, the scroll dot lay on the first story line. It was drawn for a stage that starts empty, and with reduced motion the lines stand there from the start. Instead: every state a page can open in (reduced motion, no script, edit mode) is rendered and checked for overlap, not only the animated one.
 
 ## Reversals
 

@@ -88,7 +88,7 @@ describe("page frame", () => {
     expect(from700).toContain(
       `${root}:is(.rich-text, .section-heading, .block-image-inline), .case-header > :not(img, picture, dl) { margin-inline: var(--col) calc(var(--col) * 3); }`,
     );
-    // The eyebrow, headline and summary keep 2 to 9. The cover and the metrics keep to themselves.
+    // The cover and the metrics keep to themselves.
     expect(from700).not.toContain(".case-header h1");
     expect(from700).toContain(`${root}.block-image-wide { margin-right: calc(var(--col) * 2); }`);
     expect(from700.match(/margin-(?:left|right|inline)/g)).toHaveLength(2);
@@ -98,8 +98,11 @@ describe("page frame", () => {
     expect(tablet).toContain(`${root}.block-image-wide { margin-right: 0; }`);
     expect(tablet).toContain(".rich-text :is(p, ul, ol, blockquote) { max-width: none; }");
     expect(squash(section)).toContain("@media (min-width: 700px) and (width < 900px) { .case-header { --headline-room: calc(100cqw * (var(--seam-columns) - 2) / var(--seam-columns)); } }");
+    // Wider, the header's words are centered on 3 to 10.
+    const wide = "@media (min-width: 900px) { .case-header > :not(img, picture, dl) { margin-inline: calc(var(--col) * 2); } }";
+    expect(squash(section)).toContain(wide);
     // No block is moved off the first column anywhere else, so under 700px all of them span 1 to 12.
-    const elsewhere = squash(section).replace(from700, "").replace(tablet, "").replace(/\.editor-[^{]*{[^}]*}/g, "");
+    const elsewhere = squash(section).replace(from700, "").replace(tablet, "").replace(wide, "").replace(/\.editor-[^{]*{[^}]*}/g, "");
     // The other is the header cover's bleed to both window edges. List marks sit on the text seam, not in the gutter.
     expect(elsewhere.match(/margin-(?:left|right|inline):[^;]*;/g)).toEqual([
       "margin-inline: 0;",

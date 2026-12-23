@@ -235,4 +235,9 @@ describe("scroll dot", () => {
     expect(css.match(/^\.home-dot \{[^}]*}/m)?.[0]).toMatch(/left: 50%;[\s\S]*margin-left: calc\(var\(--dot\) \/ -2\);/);
     expect(css).not.toMatch(/@media[^{]*\{\s*\.home-dot \{\s*left:/);
   });
+
+  it("has a row of its own with reduced motion, where the story's lines stand from the start", () => {
+    const css = readFileSync("app/globals.css", "utf8");
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.home-pin \.home-dot-anchor \{\s*height: calc\(var\(--dot-top\) \+ 48px \+ 24px\);/);
+  });
 });
