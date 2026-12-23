@@ -31,8 +31,8 @@ export function CaseNeighbours({
   ].filter((row) => row !== undefined);
   if (rows.length === 0) return null;
   return (
-    <nav className="case-neighbours" aria-label="More work">
-      <p className="home-label">More work</p>
+    <nav className="case-neighbours" aria-label="Suggested Projects">
+      <p className="home-label">Suggested Projects</p>
       <ul className="index-list">
         {rows.map(({ study, way, rel, key }) => (
           <li key={key}>

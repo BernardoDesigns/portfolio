@@ -61,7 +61,7 @@ describe("page frame", () => {
   it("renders one main around the children, between the site bar and the footer, and /work keeps its own single main", async () => {
     const html = await layout();
     // The study, then Previous and Next project inside the main; their preview and the back-to-top band between the main and the footer.
-    expect(html).toMatch(/^<header class="site-nav">.*<\/header><main class="case-study archivo-italic">x<nav class="case-neighbours" aria-label="More work">.*<\/nav><\/main><div class="home-dot-anchor row-dot" aria-hidden="true">.*<\/div><div class="index-dock"[^>]*><\/div><div class="back-to-top"><button type="button" class="home-dot back-to-top-dot"[^>]*>.*<\/button><\/div><footer class="site-foot case-foot">.*<\/footer>$/);
+    expect(html).toMatch(/^<header class="site-nav">.*<\/header><main class="case-study archivo-italic">x<nav class="case-neighbours" aria-label="Suggested Projects">.*<\/nav><\/main><div class="home-dot-anchor row-dot" aria-hidden="true">.*<\/div><div class="index-dock"[^>]*><\/div><div class="back-to-top"><button type="button" class="home-dot back-to-top-dot"[^>]*>.*<\/button><\/div><footer class="site-foot case-foot">.*<\/footer>$/);
     expect(html.match(/<main[ >]/g)).toHaveLength(1);
     expect(read("app/(site)/work/page.tsx").match(/<main[ >]/g)).toHaveLength(1);
   });
