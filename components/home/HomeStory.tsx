@@ -60,6 +60,12 @@ export function HomeStory({
         trackEl.style.removeProperty("height");
         trackEl.removeAttribute("data-armed");
         stageEl.style.removeProperty("--mark");
+        // The lines stand at the stylesheet's size, which stops shrinking at 56px. On a narrow phone the widest one can be
+        // wider than the frame, so shrink them all until it fits.
+        const room = pinEl.clientWidth;
+        const widest = Math.max(...items.map((item) => item.getBoundingClientRect().width));
+        if (widest > room)
+          listEl.style.setProperty("--words-size", `${Math.floor((parseFloat(getComputedStyle(listEl).fontSize) * room) / widest)}px`);
         return;
       }
       // Size the words so the widest line fills STORY.fit of the frame, then shrink them if the pinned header

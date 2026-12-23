@@ -229,6 +229,15 @@ describe("carry-overs", () => {
   });
 });
 
+describe("story lines with reduced motion", () => {
+  it("shrink together when the widest is wider than the frame, before the layout stops", () => {
+    const story = readFileSync("components/home/HomeStory.tsx", "utf8");
+    const still = story.match(/if \(reduced\.matches\) \{\s*trackEl[\s\S]*?return;/)![0];
+    expect(still).toContain("const room = pinEl.clientWidth;");
+    expect(still).toMatch(/if \(widest > room\)\s*listEl\.style\.setProperty\("--words-size"/);
+  });
+});
+
 describe("scroll dot", () => {
   it("is parked on the center line of the page at every width", () => {
     const css = readFileSync("app/globals.css", "utf8");
