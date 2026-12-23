@@ -179,11 +179,11 @@ describe("theme switch", () => {
     expect(css).toMatch(/\.moon\s*{\s*transition:\s*none;/);
   });
 
-  it("is a switch named Dark theme in a 44 by 44px hit area around a 34 by 19px pill", () => {
+  it("is a switch named Dark theme in a 44 by 44px hit area around a 35 by 20px pill", () => {
     const src = read("components/ThemeSwitch.tsx");
     expect(src).toMatch(/role="switch"/);
     expect(src).toMatch(/aria-label="Dark theme"/);
-    expect(src).toMatch(/width="34" height="19"/);
+    expect(src).toMatch(/width="35" height="20"/);
     expect(block(".theme-switch")).toMatch(/width: 44px;\s*height: 44px;/);
   });
 
