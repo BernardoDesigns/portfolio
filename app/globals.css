@@ -229,9 +229,11 @@ html {
   grid-template-columns: auto 1fr auto;
   column-gap: 1.5rem;
   align-items: baseline;
-  /* The bottom margin keeps the 2px focus ring clear of the next row's slab. */
-  margin-bottom: calc(var(--rule-outline) * 3);
-  padding: 0.25rem 0 0.5rem;
+  /* The same air above and below, so the title and the arrow sit on the row's middle and the fill runs from slab to slab.
+     The number and the arrow come in from the list's edges by one inset, clear of the outer grid lines (Bernardo's
+     values, Dec 23, 2026: 16px, and 5px on phones). */
+  --row-inset: 16px;
+  padding: 9px var(--row-inset);
   color: color-mix(in srgb, var(--ground) calc(var(--row-t) * 100%), var(--fg));
   font-size: var(--type-index);
   line-height: var(--leading-row);
@@ -263,9 +265,8 @@ html {
   text-transform: uppercase;
 }
 
-/* The row's end: an arrow drawn like the icons, on the middle of the title, its tip on the list's right
-   edge (3.75px is the air the glyph leaves in its box). The box gives 6px back above and below, so it never makes a row
-   taller. */
+/* The row's end: an arrow drawn like the icons, on the middle of the row, its tip on the row's inset (3.75px is the air
+   the glyph leaves in its box). The box gives 6px back above and below, so it never makes a row taller. */
 .index-way {
   display: flex;
   align-items: center;
@@ -280,10 +281,9 @@ html {
   margin: -6px -3.75px -6px 0;
 }
 
-/* At the end of a case study words come with it, on the title's baseline. Previous points back, ahead of its word. */
+/* At the end of a case study words come with it. Previous points back, ahead of its word. */
 .case-neighbours .index-way {
   gap: 6px;
-  align-self: baseline;
 }
 
 .case-neighbours .index-way[data-back] svg {
@@ -292,26 +292,25 @@ html {
   transform: scaleX(-1);
 }
 
-/* Where there is no room beside the title it goes under it, against the right edge: on phones, so a title keeps the
-   width it had, and up to 768 where words come with it (the end of a case study, edit mode). */
+/* Phones: a 5px inset sets the arrow midway between the last two grid lines. */
+@media (width < 700px) {
+  .index-list {
+    column-gap: 1.25rem;
+  }
+
+  .index-row {
+    --row-inset: 5px;
+  }
+}
+
+/* Words beside the arrow (the end of a case study, edit mode) need more room than a narrow screen has next to a title,
+   so there the two go under it, against the right edge. */
 @media (width < 768px) {
   .case-neighbours .index-list {
     grid-template-columns: auto 1fr;
   }
 
   :is(.case-neighbours, .index-edit-list) .index-way {
-    grid-column: 2;
-    margin-top: 0.5rem;
-  }
-}
-
-@media (width < 700px) {
-  .index-list,
-  .index-row {
-    grid-template-columns: auto 1fr;
-  }
-
-  .index-way {
     grid-column: 2;
     margin-top: 0.5rem;
   }
