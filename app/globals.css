@@ -773,15 +773,24 @@ html {
    hides on the home page. Over an index row it stretches into the "Click to open" button, and the study's preview
    unrolls from behind it (Bernardo, Dec 22, 2026). */
 .home-dot-anchor {
+  --dot-top: clamp(28px, 5vh, 56px);
   position: relative;
   height: 0;
+}
+
+/* With reduced motion the story's lines stand from the start, so the parked dot and its label get a row of their own
+   above them instead of lying on the first line. */
+@media (prefers-reduced-motion: reduce) {
+  .home-pin .home-dot-anchor {
+    height: calc(var(--dot-top) + 48px + 24px);
+  }
 }
 
 .home-dot {
   --dot: 48px;
   position: absolute;
-  top: clamp(28px, 5vh, 56px);
-  left: 63%;
+  top: var(--dot-top);
+  left: 50%;
   z-index: 5;
   display: grid;
   place-items: center;
@@ -798,12 +807,6 @@ html {
     margin var(--duration-pour) var(--ease-pour),
     scale calc(var(--duration-pour) / 2) var(--ease-pour),
     opacity calc(var(--duration-pour) / 2) var(--ease-pour);
-}
-
-@media (max-width: 699px) {
-  .home-dot {
-    left: 50%;
-  }
 }
 
 .home-dot[data-follow] {
@@ -1758,6 +1761,33 @@ html {
   }
 }
 
+/* A tablet held upright, 700 to 899px, centers everything: 1 column free on each side instead of 1 and 3, and a wide image
+   on all 12 (Bernardo, Dec 22, 2026, on an iPad mini, 744px wide). The uneven columns are a wide screen's look. Under 768px,
+   where placements do nothing, every block took them, so a study he had set centered lost its center there. Text fills
+   these columns: the 75 character cap is a little narrower and would leave it off center again. */
+@media (min-width: 700px) and (width < 900px) {
+  :is(article, .editor-block) > :is(.rich-text, .section-heading, .block-image-inline),
+  .case-header > :not(img, picture, dl) {
+    margin-inline: var(--col);
+  }
+
+  :is(article, .editor-block) > .block-image-wide {
+    margin-right: 0;
+  }
+
+  .rich-text :is(p, ul, ol, blockquote) {
+    max-width: none;
+  }
+}
+
+/* Wider than that the eyebrow, headline and summary are centered too, on columns 3 to 10: as wide as before, one column
+   over, where a study's own text starts (Bernardo, Dec 22, 2026, on an iPad mini held sideways). */
+@media (min-width: 900px) {
+  .case-header > :not(img, picture, dl) {
+    margin-inline: calc(var(--col) * 2);
+  }
+}
+
 /* A block that carries a placement (docs/specs/resize.md): from 768px it sits on its own columns, beside the block
    before it when it starts to the right of it and nothing in that row is in its way, and it fills them. Start and
    span are separate longhands, so neither set overrides the other. Under 768px the attributes do nothing. On the editor
@@ -1824,8 +1854,8 @@ html {
 }
 
 /* Header: an eyebrow, the headline set on the ground, the summary, the cover and the metrics. No fill anywhere, so the
-   two colors trade in dark with no rule of their own. From 700px the eyebrow, headline and summary keep columns 2 to 9
-   (above). */
+   two colors trade in dark with no rule of their own. From 700px the eyebrow, headline and summary are centered
+   on their own columns (above). */
 .case-header {
   display: flex;
   flex-direction: column;
@@ -1872,6 +1902,12 @@ html {
   }
 }
 
+@media (min-width: 700px) and (width < 900px) {
+  .case-header {
+    --headline-room: calc(100cqw * (var(--seam-columns) - 2) / var(--seam-columns));
+  }
+}
+
 .case-header h1 {
   font-family: var(--font-display);
   font-size: min(var(--type-headline), calc(var(--headline-room) / var(--headline-fit, 1)));
@@ -1914,7 +1950,7 @@ body:has(.case-study) {
   overflow-x: clip;
 }
 
-/* The metrics hang under one 6px rule across the 12 columns: no rule or divider on an item. 3 up in thirds from 768px,
+/* The metrics hang under one 6px rule across the 12 columns: no rule or divider on an item. 3 up in thirds from 700px,
    stacked with plain space between them under it. */
 .case-header > dl {
   display: grid;
@@ -1985,7 +2021,7 @@ body:has(.case-study) {
   color: var(--ground);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 700px) {
   .case-header > dl {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: 1.5rem;
@@ -2050,7 +2086,7 @@ body:has(.case-study) {
   margin-top: 0;
 }
 
-/* The header's summary fills its columns (Bernardo, Dec 18, 2026): from 700px it sits on columns 2 to 9, and a cap
+/* The header's summary fills its columns (Bernardo, Dec 18, 2026): from 700px it sits on its own columns, and a cap
    narrower than those left its words short of the outline the editor draws around it. On the page the summary's
    paragraphs, lists and quotes are the header's own children; on the canvas they sit in the inline editor's root. The
    eyebrow and the headline are neither. Under 700px the cap above still holds. */
