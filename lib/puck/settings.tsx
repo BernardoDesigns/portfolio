@@ -300,7 +300,7 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
         {/* A widget has no shape to set: one line says why its corner points only change its width. */}
         {/* Any other page is framed as it is: one line says what to expect, since some sites refuse to be framed. */}
         {!widget && !make && isPageLink(embed.url) ? (
-          <p data-field="page-note">Frames this page in the block's box. If it stays blank, that site doesn't allow other sites to frame it.</p>
+          <p data-field="page-note">{"Frames this page in the block's box. If it stays blank, that site doesn't allow other sites to frame it."}</p>
         ) : null}
         {widget ? <p data-field="widget-note">Runs {widget.name} on the page, with no box around it. It follows your theme and sets its own height, so the corner points change its width only.</p> : null}
         <label>
