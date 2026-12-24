@@ -124,6 +124,8 @@ html {
    case study's main wherever else it is drawn (the editor canvas, the sign-in page). The content is at most
    --content-max wide and centered, with the gutter between it and each window edge. */
 .site > main,
+.oops > main,
+.build > :is(header, main),
 .case-study,
 .site-nav,
 .case-foot {
@@ -1991,6 +1993,323 @@ html {
 
 .back-to-top-dot:is(:hover, :where(:root:not([data-keys-idle])) :focus-visible) {
   scale: 1.08;
+}
+
+/* ==== Not found and Under construction ====
+   Two pages of one screen each, built on the fingerprint (Bernardo, Dec 24, 2026: "I love it, let's build it"). Both
+   draw a still print with the mark's mask first; the moving one, a canvas, takes its place once its script is in, and
+   nothing on it moves until a pointer, a finger or a key does. */
+.oops,
+.build {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.oops > *,
+.build > * {
+  width: calc(100% - 2 * var(--gutter));
+}
+
+/* On a phone the print is a little wider than the page. */
+.oops {
+  overflow-x: clip;
+}
+
+.oops > .site-nav {
+  z-index: 2;
+  padding-bottom: 0;
+}
+
+.oops-mark {
+  position: absolute;
+  display: block;
+  aspect-ratio: 1357 / 1913;
+  background: var(--fg);
+  mask: url("/fingerprint-mark.webp") center / contain no-repeat;
+  pointer-events: none;
+}
+
+[data-ready] .oops-mark {
+  visibility: hidden;
+}
+
+/* The pieces scatter over the whole page, the bar included, and lie under every word. */
+.oops > .oops-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The words stand on the page's middle, as home's dot and a study's header do. A drag moves the print, so it does not
+   scroll; a pinch still zooms. */
+.oops-room {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-block: 16px 32px;
+  text-align: center;
+  cursor: pointer;
+  touch-action: pinch-zoom;
+}
+
+/* Centered on the words, which stand 60px above the room's middle (what is under them is 120px tall), and never up into
+   the bar. */
+.oops-room > .oops-mark {
+  --mark-height: min(100% - 8px, 144vw);
+  z-index: -1;
+  top: max(0px, 50% - var(--mark-height) / 2 - 60px);
+  left: 50%;
+  height: var(--mark-height);
+  opacity: 0.16;
+  transform: translateX(-50%);
+}
+
+.oops-room > h1 {
+  font-family: var(--font-display);
+  font-size: min((100vw - 2 * var(--gutter)) / 4.1, 29svh, 280px);
+  line-height: var(--leading-statement);
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
+  transition: opacity calc(var(--duration-pour) / 2) var(--ease-pour);
+}
+
+.oops-room > h1 > span {
+  display: block;
+}
+
+/* Narrow and tall: three lines, so the words stay as big as the print behind them. */
+@media (max-width: 899px) and (orientation: portrait) {
+  .oops-room > h1 {
+    font-size: min((100vw - 2 * var(--gutter)) / 2.75, 18svh);
+  }
+
+  .oops-room > h1 > span:last-child {
+    width: min-content;
+    margin-inline: auto;
+    white-space: normal;
+  }
+}
+
+/* 404 is standing where the words were. They stay for a screen reader. */
+.oops-room[data-gathered] > h1 {
+  opacity: 0;
+}
+
+.oops-line {
+  margin-top: 24px;
+  font-family: var(--font-sans);
+  font-size: clamp(18px, 0.8vw + 12px, 22px);
+  line-height: 1.4;
+}
+
+.oops-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 24px;
+  margin-top: 20px;
+}
+
+/* The quiet action beside a button: its words, and the 2px underscore the editor's pills grow under the pointer. */
+.oops-press {
+  position: relative;
+  min-height: 44px;
+  padding: 0 4px;
+  font-family: var(--font-mono);
+  font-size: var(--type-mono-max);
+  cursor: pointer;
+}
+
+.oops-press::after {
+  content: "";
+  position: absolute;
+  inset: auto 4px 9px;
+  height: var(--rule-outline);
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform var(--duration-pour) var(--ease-pour);
+}
+
+@media (hover: hover) {
+  .oops-press:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+.build > header {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: clamp(6px, 1.4vw, 20px);
+}
+
+/* The pill, not its target, ends on the frame's edge, as in the bar. */
+.build > header > .theme-switch {
+  margin-right: -4.5px;
+}
+
+.build-room {
+  flex: 1;
+  display: grid;
+  align-items: center;
+  align-content: center;
+  gap: 24px;
+  padding-block: 8px 32px;
+}
+
+.build-words {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+/* "Construction" is as wide as its column. */
+.build-words > h1,
+.build-soon {
+  font-family: var(--font-display);
+  font-size: 18.4cqi;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.build-soon {
+  white-space: nowrap;
+}
+
+/* The slab is the progress: it fills as the print does. */
+.build-slab {
+  height: var(--rule-slab);
+  margin-block: 0.9rem 0.8rem;
+  background: var(--color-seam);
+}
+
+.build-slab > i {
+  display: block;
+  height: 100%;
+  background: var(--fg);
+  transform-origin: left;
+}
+
+.build-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 20px;
+  min-height: 44px;
+  margin-top: 12px;
+  font-family: var(--font-mono);
+  font-size: clamp(14px, 1.5vw, var(--type-mono-max));
+}
+
+.build-print {
+  position: relative;
+  order: -1;
+  justify-self: center;
+  height: min(100svh - 230px - 40vw, 118vw);
+  aspect-ratio: 1357 / 1913;
+  touch-action: pinch-zoom;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.build-print > .oops-mark {
+  inset: 0;
+  opacity: 0.14;
+}
+
+.build-print > canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* Built: the canvas reaches 15 percent past the print on every side (ROOM in ConstructionStage), so its pieces have room. */
+.build-print[data-built] > canvas {
+  position: absolute;
+  inset: -15%;
+  width: 130%;
+  height: 130%;
+  max-width: none;
+  pointer-events: none;
+}
+
+/* The brush's edge in place of the pointer, while there is something to ink. */
+.build-ring {
+  position: absolute;
+  top: calc(var(--ring, 0px) / -2);
+  left: calc(var(--ring, 0px) / -2);
+  width: var(--ring, 0px);
+  height: var(--ring, 0px);
+  border: var(--rule-divider) solid var(--fg);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-ready] > .build-print:not([data-built]):hover {
+    cursor: none;
+  }
+
+  [data-ready] > .build-print:not([data-built]):hover > .build-ring {
+    opacity: 1;
+  }
+}
+
+/* A tablet held upright: everything on the page's middle, as on every page. */
+@media (min-width: 700px) and (orientation: portrait) {
+  .build-words {
+    text-align: center;
+  }
+
+  .build-words > h1,
+  .build-soon {
+    font-size: 17cqi;
+  }
+
+  .build-line {
+    justify-content: center;
+  }
+
+  .build-print {
+    height: 50svh;
+  }
+}
+
+/* Room beside the words: the print stands at the right, where home's comes to rest. */
+@media (min-width: 600px) and (orientation: landscape) {
+  .build-room {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 0;
+  }
+
+  .build-print {
+    order: 0;
+    justify-self: end;
+    height: min(78svh, 48vw, 640px);
+  }
+}
+
+/* A phone on its side is shorter than the words: there the page scrolls under a finger. */
+@media (max-height: 480px) {
+  .oops-room {
+    touch-action: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oops-room > h1,
+  .oops-press::after {
+    transition: none;
+  }
 }
 
 /* ==== Photography ====

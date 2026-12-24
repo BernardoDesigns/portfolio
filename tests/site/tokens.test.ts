@@ -109,7 +109,7 @@ describe("tokens and theme", () => {
   });
 
   it("frames every public main, the case study's, and the bar and footer around it with one rule: 1280px of content, centered, inside the gutter", () => {
-    const frames = css.match(/^\.site > main,\n\.case-study,\n\.site-nav,\n\.case-foot {[^}]*}/gm) ?? [];
+    const frames = css.match(/^\.site > main,\n\.oops > main,\n\.build > :is\(header, main\),\n\.case-study,\n\.site-nav,\n\.case-foot {[^}]*}/gm) ?? [];
     expect(frames).toHaveLength(1);
     expect(squash(frames[0] ?? "")).toMatch(/box-sizing: content-box; max-width: var\(--content-max\); margin-inline: auto; padding-inline: var\(--gutter\);/);
     // No other rule sets the frame's width or its room at the sides.
