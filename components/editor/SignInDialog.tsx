@@ -9,13 +9,11 @@ type Props = {
   onClose: () => void;
   waiting?: boolean;
   error?: string;
-  /** Where the person stays when they close it, as the closing line says it. */
-  place?: string;
 };
 
 // The sign-in dialog is open while it is mounted. Cancel, Esc and a press on the backdrop all call onClose,
 // and the typed password goes with the field, on purpose.
-export function SignInDialog({ onSubmit, onClose, waiting = false, error, place = "this case study" }: Props) {
+export function SignInDialog({ onSubmit, onClose, waiting = false, error }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const pressOnBackdrop = useRef(false);
@@ -61,7 +59,7 @@ export function SignInDialog({ onSubmit, onClose, waiting = false, error, place 
     >
       <form onSubmit={submit}>
         <header>
-          <h2 id={heading}>Edit mode</h2>
+          <h2 id={heading}>Enter Content Manager</h2>
           <span className="editor-keys">
             <span aria-hidden="true">
               <CommandGlyph />
@@ -98,7 +96,6 @@ export function SignInDialog({ onSubmit, onClose, waiting = false, error, place 
         <p role="status" className="editor-status">
           {waiting ? "Checking…" : ""}
         </p>
-        <p>{`You stay on ${place}. Cancel closes this and nothing changes.`}</p>
       </form>
     </dialog>
   );

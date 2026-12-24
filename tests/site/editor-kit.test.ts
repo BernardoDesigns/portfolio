@@ -191,21 +191,16 @@ describe("key helpers", () => {
 });
 
 describe("sign-in dialog", () => {
-  it("shows the title, the shortcut, a password field with no label on screen, both buttons and the closing line", () => {
+  it("shows the title, the shortcut, a password field with no label on screen, both buttons and nothing under Cancel", () => {
     const out = html();
-    expect(out).toContain(">Edit mode</h2>");
+    expect(out).toContain(">Enter Content Manager</h2>");
     expect(out).toContain("⌘ ⇧ E");
     expect(out).toMatch(/<input[^>]*type="password"[^>]*aria-label="Password" placeholder="Password"/);
     expect(out).not.toMatch(/<label|>\s*Password/);
     expect(buttons(out).map((b) => b.name)).toEqual(["Start editing", "Cancel"]);
-    expect(out).toContain("<p>You stay on this case study. Cancel closes this and nothing changes.</p>");
+    // Cancel is the last thing to read: only the empty status follows it (Bernardo, Dec 24, 2026).
+    expect(out).toMatch(/Cancel<\/span><\/button><p role="status" class="editor-status"><\/p><\/form>/);
     expect(out).toMatch(/aria-labelledby="([^"]+)"[\s\S]*<h2 id="\1"/);
-  });
-
-  it("names the place in the closing line", () => {
-    const out = html({ place: "this page" });
-    expect(out).toContain("<p>You stay on this page. Cancel closes this and nothing changes.</p>");
-    expect(out).not.toContain("case study");
   });
 
   it("has Cancel on every device, and drops the shortcut on a touch screen by stylesheet alone", () => {

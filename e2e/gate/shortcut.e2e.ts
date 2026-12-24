@@ -14,7 +14,7 @@ async function shortcut(page: Page) {
   if (!new URL(page.url()).pathname.startsWith("/edit")) await expect(page.locator("html[data-edit-key=on]")).toBeAttached();
   await page.keyboard.press("ControlOrMeta+Shift+E");
 }
-const dialog = (page: Page) => page.getByRole("dialog", { name: "Edit mode" });
+const dialog = (page: Page) => page.getByRole("dialog", { name: "Enter Content Manager" });
 // The status line is server-rendered; the canvas iframe only exists once the editor has hydrated and listens.
 const editorReady = (page: Page) => expect(page.frameLocator("iframe").locator("body")).not.toBeEmpty({ timeout: 10_000 });
 
@@ -49,9 +49,9 @@ test("⌘⇧E from home goes to the edit list; the backdrop goes home", async ({
   await expect(page).toHaveURL("/edit/sign-in?next=%2Fedit");
   // A press on the backdrop, in the page's corner, far from the dialog.
   await expect(dialog(page)).toBeVisible();
-  // No study behind it: the closing line names the page. Cancel is there on every device, and the field's only
-  // visible "Password" is its placeholder.
-  await expect(dialog(page).getByText("You stay on this page. Cancel closes this and nothing changes.")).toBeVisible();
+  // No copy under Cancel (Bernardo, Dec 24, 2026). Cancel is there on every device, and the field's only visible
+  // "Password" is its placeholder.
+  await expect(dialog(page).getByText(/nothing changes/)).toHaveCount(0);
   await expect(dialog(page).getByRole("button", { name: "Cancel" })).toBeVisible();
   await expect(dialog(page).getByText("Password", { exact: true })).toHaveCount(0);
   await expect(dialog(page).getByLabel("Password")).toHaveAttribute("placeholder", "Password");
@@ -71,7 +71,7 @@ test("on a phone (touch, no hover) the dialog has no key hint, and Cancel goes h
   await page.goto("/edit/sign-in?next=%2Fedit");
   await expect(dialog(page)).toBeVisible();
   await expect(dialog(page).locator(".editor-keys")).toBeHidden();
-  await expect(dialog(page).getByText("You stay on this page. Cancel closes this and nothing changes.")).toBeVisible();
+  await expect(dialog(page).getByText(/nothing changes/)).toHaveCount(0);
   await dialog(page).getByRole("button", { name: "Cancel" }).tap();
   await expect(page).toHaveURL("/");
   await context.close();

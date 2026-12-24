@@ -158,7 +158,7 @@ test("a study's whole life: new → the page menu → duplicate → move between
   await expect(page.locator("html[data-edit-key=on]")).toBeAttached();
   await page.keyboard.press("ControlOrMeta+Shift+E");
   await expect(page).toHaveURL(`/edit/work/${PUBLIC[1]}`);
-  await expect(page.getByRole("dialog", { name: "Edit mode" })).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: "Enter Content Manager" })).toHaveCount(0);
   await editorReady(page);
 
   // Delete the copy, then the throwaway.

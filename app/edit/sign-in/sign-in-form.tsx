@@ -4,13 +4,11 @@ import { startTransition, useActionState } from "react";
 import { SignInDialog } from "@/components/editor/SignInDialog";
 import { signIn } from "@/lib/auth/actions";
 
-/** The kit's dialog on the signIn action. Cancel, Esc and the backdrop go back to the public page, or home.
- *  `place` names what stays behind the dialog: the kit says "this case study" unless told otherwise. */
-export function SignInForm({ next, back, place }: { next: string; back: string; place?: string }) {
+/** The kit's dialog on the signIn action. Cancel, Esc and the backdrop go back to the public page, or home. */
+export function SignInForm({ next, back }: { next: string; back: string }) {
   const [state, action, pending] = useActionState(signIn, {});
   return (
     <SignInDialog
-      place={place}
       waiting={pending}
       error={pending ? undefined : state.error}
       onSubmit={(password) => {
