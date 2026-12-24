@@ -60,9 +60,17 @@ async function lock(slug: string) {
 describe("proxy", () => {
   it.each([
     ["/work/x", true],
-    ["/work", false],
-    ["/work/x/y", false],
-    ["/", false],
+    // Every page: the whole site can be locked (proxy: the whole site, below).
+    ["/work", true],
+    ["/work/x/y", true],
+    ["/", true],
+    ["/photography", true],
+    ["/under-construction", true],
+    // Never a file: the Under construction page needs its styles, fonts, icons and the fingerprint.
+    ["/_next/static/chunks/a.css", false],
+    ["/fingerprint-mark.webp", false],
+    ["/favicon.ico", false],
+    ["/media/some-slug/cover.jpg", false],
     ["/edit", true],
     ["/edit/sign-in", true],
     ["/edit/some-slug", true],
@@ -70,7 +78,7 @@ describe("proxy", () => {
     ["/api/edit/session", true],
     ["/api/editor/x", true],
     ["/api/other", false],
-    ["/editorial", false],
+    ["/editorial", true],
   ])("matcher on %s: %s", (url, matches) => {
     expect(unstable_doesMiddlewareMatch({ config, url })).toBe(matches);
   });
@@ -305,5 +313,86 @@ describe("proxy: edit gate", () => {
     // Next patches console.error with a hook that only works inside its own runtime.
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect((await run("/edit", `edit_session=${token}`)).status).toBe(307);
+  });
+});
+
+/**
+ * Last in the file: the proxy believes the store's answer about the whole site for 15 seconds, so each test here starts
+ * a minute after the one before, on a clock of its own, and the last one leaves the site open.
+ */
+describe("proxy: the whole site", () => {
+  let clock = Date.now();
+  beforeEach(() => {
+    vi.stubEnv("EDIT_SESSION_SECRET", "p".repeat(32));
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime((clock += 60_000));
+  });
+  const close = (closed: boolean) => fsLockedStore(lockedDir).setSiteClosed(closed);
+  const PAGES = ["/", "/work", "/photography", "/work/sample-field-notes", `/work/${BUILT.hidden}`, "/work/no-such-case-study", "/under-construction"];
+
+  it("open: pages go through as ever, and the Under construction page is a 404 to a visitor", async () => {
+    for (const path of ["/", "/work", "/photography"]) expect((await run(path)).headers.get("x-middleware-next")).toBe("1");
+    const response = await run("/under-construction");
+    expect(getRewrittenUrl(response)).toBe("http://localhost:3000/404");
+    expect(response.status).toBe(404);
+    // The editor can look at it.
+    expect((await run("/under-construction", `edit_session=${issueSession()}`)).headers.get("x-middleware-next")).toBe("1");
+  });
+
+  it("locked: every address shows Under construction to a visitor, private links and locked studies too, as a 503 no cache keeps", async () => {
+    await lock("proxy-test-site-locked");
+    await close(true);
+    for (const path of [...PAGES, "/work/proxy-test-site-locked", "/work?x=1"]) {
+      const response = await run(path, `locked_visitor=${issueVisitor("v1")}`);
+      expect(getRewrittenUrl(response), path).toBe("http://localhost:3000/under-construction");
+      expect(response.status, path).toBe(503);
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+      expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+      expect(response.headers.get("retry-after")).toBe("3600");
+    }
+  });
+
+  it("locked: the editor, signed in, sees the site as it is, and the way in stays open", async () => {
+    await close(true);
+    const cookie = `edit_session=${issueSession()}`;
+    for (const path of ["/", "/work", "/work/sample-field-notes", "/under-construction"]) expect((await run(path, cookie)).headers.get("x-middleware-next"), path).toBe("1");
+    expect((await run("/edit/sign-in")).headers.get("x-middleware-next")).toBe("1");
+    expect((await run("/edit")).status).toBe(307);
+    // A forged session is a visitor.
+    expect((await run("/", "edit_session=9999999999.forged")).status).toBe(503);
+  });
+
+  it("believes the store for 15 seconds: a lock or an unlock reaches every visitor within that time", async () => {
+    expect((await run("/")).status).toBe(200);
+    await close(true);
+    vi.setSystemTime((clock += 14_000));
+    expect((await run("/")).status).toBe(200);
+    vi.setSystemTime((clock += 2_000));
+    expect((await run("/")).status).toBe(503);
+    await close(false);
+    vi.setSystemTime((clock += 14_000));
+    expect((await run("/")).status).toBe(503);
+    vi.setSystemTime((clock += 2_000));
+    expect((await run("/")).status).toBe(200);
+  });
+
+  it("keeps the last answer when the store fails or hangs: a locked site stays locked, an open one stays up", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await close(true);
+    expect((await run("/")).status).toBe(503);
+    vi.setSystemTime((clock += 60_000));
+    stand.in = { siteClosed: () => Promise.reject(new Error("store down")) } as unknown as LockedStore;
+    expect((await run("/")).status).toBe(503);
+    stand.in = undefined;
+    await close(false);
+    vi.setSystemTime((clock += 60_000));
+    expect((await run("/")).status).toBe(200);
+    vi.setSystemTime((clock += 60_000));
+    vi.useFakeTimers();
+    vi.setSystemTime(clock);
+    stand.in = { siteClosed: () => new Promise<boolean>(() => {}) } as unknown as LockedStore;
+    const pending = run("/");
+    await vi.advanceTimersByTimeAsync(1300);
+    expect((await pending).status).toBe(200);
   });
 });

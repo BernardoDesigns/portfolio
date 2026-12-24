@@ -175,6 +175,8 @@ const LOCKED_MEDIA = "locked-media/";
 const LOCK_SETTINGS = "locked-settings.json";
 /** One empty-ish file per study known never to have been in the public repo (LockedStore.neverPublic). */
 const LOCKED_NEVER = "locked-never-public/";
+/** The mark that closes the whole site to visitors (LockedStore.siteClosed). Its being there is all it says. */
+const SITE_CLOSED = "site-closed";
 
 export function blobLockedStore(): LockedStore {
   const key = (slug: string) => `${LOCKED}${checkSlug(slug)}.json`;
@@ -250,6 +252,19 @@ export function blobLockedStore(): LockedStore {
       const settings = { hash, version: randomUUID() };
       await put(LOCK_SETTINGS, `${JSON.stringify(settings, null, 2)}\n`, { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true });
       return settings;
+    },
+    async siteClosed() {
+      try {
+        await head(SITE_CLOSED);
+        return true;
+      } catch (error) {
+        if (error instanceof BlobNotFoundError) return false;
+        throw error;
+      }
+    },
+    async setSiteClosed(closed) {
+      if (closed) await put(SITE_CLOSED, "closed to visitors\n", { access: "private", contentType: "text/plain", addRandomSuffix: false, allowOverwrite: true });
+      else await del(SITE_CLOSED);
     },
   };
 }

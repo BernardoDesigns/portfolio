@@ -116,9 +116,9 @@ test("home in edit mode: edits save as a draft, Publish puts them on the site, D
   await expect(kept).toBeFocused();
   await page.keyboard.press("Escape");
   await pageTools(page);
-  // The Page menu is a case study's, with the two items every page has, and home's own: the password for locked studies.
+  // The Page menu is a case study's, with the two items every page has, and home's own: the password for locked studies and the whole site's lock.
   await chip.getByRole("button", { name: "Page" }).click();
-  await expect(chip.getByRole("menuitem")).toHaveText(["Password for locked studies…", /^Exit edit mode/, "Discard draft…"]);
+  await expect(chip.getByRole("menuitem")).toHaveText(["Password for locked studies…", "Lock whole site…", /^Exit edit mode/, "Discard draft…"]);
   await chip.getByRole("menuitem", { name: "Discard draft…" }).click();
   await chip.getByRole("button", { name: "Discard draft" }).click();
   await expect(page.getByRole("textbox", { name: "Home sentence" })).toHaveText("I make hard things feel calm, then ship them.", { timeout: 10_000 });

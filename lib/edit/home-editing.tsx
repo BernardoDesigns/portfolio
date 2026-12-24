@@ -13,6 +13,7 @@ import { pollBuild, type BuildLine } from "./build-poll";
 import { useEditLinks } from "./edit-links";
 import { discardHomeDraft, publishHome, saveHomeDraft, type SitePage } from "./home";
 import { setLockPassword, type LockPasswordResult } from "./lock";
+import { lockSite, useSiteLocked } from "./site-lock";
 
 /** Saves an edit into the home draft. Answers with the draft as kept (cleaned), or null when the save failed. */
 type Edit = (patch: HomeChange) => Promise<HomeChange | null>;
@@ -108,6 +109,9 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
   const [doing, setDoing] = useState("");
   const [pageOpen, setPageOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
+  // The whole site's lock: as the store has it, and what the bar says once a lock or an unlock went through.
+  const siteLocked = useSiteLocked();
+  const [siteSaid, setSiteSaid] = useState("");
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const waiting = useRef(0);
   const stopBuild = useRef(() => {});
@@ -232,6 +236,14 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
     return false;
   }, []);
 
+  /** Locks or unlocks the whole site, at once: no draft, no publish. The bar says what visitors now see. */
+  async function lockTheSite(locked: boolean) {
+    setSiteSaid("");
+    if (!(await run(locked ? "Locking the site…" : "Unlocking the site…", () => lockSite(locked)))) return;
+    setDoing("");
+    setSiteSaid(locked ? "Site locked. Visitors see Under construction." : "Site unlocked. Visitors are back in.");
+  }
+
   /**
    * Leaves edit mode for the public home, still signed in, once what was typed is kept: a field saves when focus leaves
    * it, so focus goes first. Mid-publish the answer would be skipped, so it waits to be asked again.
@@ -280,7 +292,7 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
         toolsOpen={toolsOpen}
         onAction={(action) => {
           if (action === "tools") return setToolsOpen((open) => !open);
-          if (action === "page") return setPageOpen((open) => !open);
+          if (action === "page") return (setSiteSaid(""), setPageOpen((open) => !open));
           if (action === "publish") return void publish();
           // The edit that wasn't kept, sent again as it was.
           // A full load after: a field that put its old words back then shows what was kept.
@@ -288,11 +300,14 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
         }}
         pageOnly
         pageOpen={pageOpen}
+        siteLocked={siteLocked}
       >
-        {/* The same Page menu as a case study's, with the two items every page has (docs/specs/same-edit-mode.md), and on home the password for locked studies. */}
+        {/* The same Page menu as a case study's, with the two items every page has (docs/specs/same-edit-mode.md), and on home the password for locked studies and the whole site's lock. */}
         {pageOpen ? (
           <PageMenu
-            only={page === "home" ? ["password", "exit", "discard"] : ["exit", "discard"]}
+            only={page === "home" ? ["password", "site", "exit", "discard"] : ["exit", "discard"]}
+            onSiteLock={page === "home" ? (locked) => void lockTheSite(locked) : undefined}
+            siteLocked={siteLocked}
             title={title}
             onPassword={
               page === "home"
@@ -321,6 +336,10 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
         ) : news ? (
           <div className="editor-layer editor-surface" role="alert">
             {news}
+          </div>
+        ) : siteSaid ? (
+          <div className="editor-layer editor-surface" role="status">
+            {siteSaid}
           </div>
         ) : null}
         {/* Inside the chip, so a press in the dialog doesn't fold the bar that Page, where focus returns, sits on. Esc

@@ -29,3 +29,29 @@ export async function lockPasswordSet(): Promise<boolean> {
   await requireEditor();
   return (await getLockedStore().settings()) !== null;
 }
+
+export type SiteLockResult = { ok: true } | { ok: false; error: string };
+
+/**
+ * Locks or unlocks the whole site, at once and without a publish: while it is locked every public address shows Under
+ * construction to visitors, private study links too, and the editor, signed in, still sees everything (proxy.ts). The
+ * mark is looked for again before this answers, so "locked" is only said of a site the store calls locked.
+ */
+export async function setSiteLocked(locked: unknown): Promise<SiteLockResult> {
+  await requireEditor();
+  if (typeof locked !== "boolean") return { ok: false, error: "Lock or unlock: nothing else can be asked." };
+  try {
+    const store = getLockedStore();
+    await store.setSiteClosed(locked);
+    if ((await store.siteClosed()) !== locked) return { ok: false, error: `The site is still ${locked ? "open" : "locked"}: the change didn't keep. Try again.` };
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: `Couldn't ${locked ? "lock" : "unlock"} the site: ${error instanceof Error ? error.message : String(error)}` };
+  }
+}
+
+/** Whether the whole site is locked right now. Null when the store can't say. */
+export async function siteLocked(): Promise<boolean | null> {
+  await requireEditor();
+  return getLockedStore().siteClosed().catch(() => null);
+}

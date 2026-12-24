@@ -36,7 +36,7 @@ vi.mock("../../stores", async (original) => {
 });
 const { discardHomeDraft, publishHome, saveHomeDraft } = await import("../home");
 const { discardDraft, publishDraft } = await import("../actions");
-const { lockPasswordSet, setLockPassword } = await import("../lock");
+const { lockPasswordSet, setLockPassword, setSiteLocked, siteLocked } = await import("../lock");
 const { createStudy, deleteStudy, duplicateStudy, hideStudy, reorderStudies } = await import("../studies");
 const { homeForEditing, listForEditing, loadForEditing } = await import("../load");
 const { issueSession } = await import("../../auth/tokens");
@@ -842,5 +842,36 @@ describe("a locked study in the editor", () => {
     await expect(loadForEditing(SLUG)).rejects.toThrow("store down");
     await expect(listForEditing()).rejects.toThrow("store down");
     expect(await duplicateStudy(SLUG).catch((error: Error) => error.message)).toBe("store down");
+  });
+});
+
+describe("the whole site's lock", () => {
+  it("is the editor's alone: locked and unlocked at once, with no draft and no publish, and only true or false", async () => {
+    cookie.value = issueSession();
+    expect(await siteLocked()).toBe(false);
+    expect(await setSiteLocked("yes")).toMatchObject({ ok: false });
+    expect(await siteLocked()).toBe(false);
+    expect(await setSiteLocked(true)).toEqual({ ok: true });
+    expect(await siteLocked()).toBe(true);
+    expect(await getStores().locked.siteClosed()).toBe(true);
+    // Locking a locked site, or opening an open one, is fine.
+    expect(await setSiteLocked(true)).toEqual({ ok: true });
+    expect(await setSiteLocked(false)).toEqual({ ok: true });
+    expect(await setSiteLocked(false)).toEqual({ ok: true });
+    expect(await siteLocked()).toBe(false);
+    cookie.value = undefined;
+    await expect(setSiteLocked(true)).rejects.toThrow("Unauthorized");
+    await expect(siteLocked()).rejects.toThrow("Unauthorized");
+    expect(await getStores().locked.siteClosed()).toBe(false);
+  });
+
+  it("never says locked of a site the store doesn't call locked, and says why in the store's words", async () => {
+    cookie.value = issueSession();
+    broken.locked = { setSiteClosed: async () => {} };
+    expect(await setSiteLocked(true)).toEqual({ ok: false, error: "The site is still open: the change didn't keep. Try again." });
+    broken.locked = { setSiteClosed: async () => Promise.reject(new Error("store down")) };
+    expect(await setSiteLocked(true)).toEqual({ ok: false, error: "Couldn't lock the site: store down" });
+    broken.locked = { siteClosed: async () => Promise.reject(new Error("store down")) };
+    expect(await siteLocked()).toBeNull();
   });
 });

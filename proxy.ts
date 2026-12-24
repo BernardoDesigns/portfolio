@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, sessionExpiry } from "./lib/auth/tokens";
 import { loadAllCaseStudies, lockedCardSlugs, offPublic, offSite } from "./lib/content/repo";
 import { LOCKED_MARK } from "./lib/lock/mark";
+import { CONSTRUCTION } from "./lib/lock/site";
 import { getLockedStore, isSlug } from "./lib/stores";
 
 /**
@@ -22,10 +23,60 @@ const PRIVATE = { "cache-control": "private, no-store", "x-robots-tag": "noindex
 /** Open pages the store said aren't locked, and until when that is believed. Only ever a "no": a "yes" is asked again each time. */
 const notLocked = new Map<string, number>();
 
-export function proxy(request: NextRequest) {
+/** How long the private store gets to say whether the whole site is locked, in front of every public page. */
+const SITE_WAIT_MS = 1200;
+/** How long its answer is believed on this server, so a busy site asks the store four times a minute, not per view. */
+const SITE_MEMO_MS = 15_000;
+/** The store's last answer about the whole site, and until when it is believed without asking again. */
+let site: { closed: boolean; until: number } | undefined;
+
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (pathname.startsWith("/work/")) return work(pathname, request);
-  return gate(pathname, request);
+  if (pathname === "/edit" || pathname.startsWith("/edit/") || pathname.startsWith("/api/edit")) return gate(pathname, request);
+  // Everything else is a public page. The editor, signed in, sees the site as it is, locked or not.
+  const session = request.cookies.get(SESSION_COOKIE)?.value;
+  const editor = session ? Boolean(sessionExpiry(session)) : false;
+  if (!editor) {
+    if (await siteClosed()) return construction(request);
+    // The page has no place on an open site: a visitor who asks for it gets a real 404.
+    if (pathname === CONSTRUCTION) return NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
+  }
+  if (/^\/work\/[^/]+$/.test(pathname)) return work(pathname, request);
+  return NextResponse.next();
+}
+
+/**
+ * The whole site, locked from the Page menu: every public address, a private study link too, shows Under construction
+ * until it is unlocked. The mark is in the private store, so locking needs no publish and no build, and every server
+ * believes the store's last answer for SITE_MEMO_MS: a lock or an unlock reaches every visitor within that time.
+ *
+ * A store that doesn't answer never takes the open site down, and never opens a locked one: the last answer stands. A
+ * server with no answer yet serves the site as built, and a locked study's own link still fails closed (work, below).
+ */
+async function siteClosed(): Promise<boolean> {
+  if (site && site.until > Date.now()) return site.closed;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const late = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`no answer in ${SITE_WAIT_MS} ms`)), SITE_WAIT_MS);
+    });
+    const closed = await Promise.race([getLockedStore().siteClosed(), late]);
+    site = { closed, until: Date.now() + SITE_MEMO_MS };
+    return closed;
+  } catch (error) {
+    console.error(`proxy: can't tell whether the site is locked: ${error instanceof Error ? error.message : String(error)}`);
+    return site?.closed ?? false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Under construction, at the address that was asked for: come back later (503), kept by no cache and no search engine. */
+function construction(request: NextRequest) {
+  const to = request.nextUrl.clone();
+  to.pathname = CONSTRUCTION;
+  to.search = "";
+  return NextResponse.rewrite(to, { status: 503, headers: { ...PRIVATE, "retry-after": "3600" } });
 }
 
 /**
@@ -131,4 +182,8 @@ function gate(pathname: string, request: NextRequest) {
   return NextResponse.redirect(signIn);
 }
 
-export const config = { matcher: ["/work/:slug", "/edit", "/edit/:path*", "/api/edit(.*)"] };
+/**
+ * Every page, and the editor's API. Left out: Next's own files, the other API routes, uploaded media, and any address
+ * that ends in a file extension (the icons, the fonts, the fingerprint), which the Under construction page needs too.
+ */
+export const config = { matcher: ["/api/edit(.*)", "/((?!api/|_next/|media/|.*\\.[a-zA-Z0-9]+$).*)"] };

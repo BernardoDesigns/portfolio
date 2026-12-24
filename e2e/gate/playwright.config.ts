@@ -57,6 +57,11 @@ export default defineConfig({
   timeout: 60_000,
   // A step that can't act fails in 15s and names its locator, instead of hanging until the test's own timeout says nothing.
   use: { browserName: "chromium", baseURL: "http://localhost:3200", actionTimeout: 15_000 },
+  // The whole site's lock closes every public page for a while, for every test at once: it runs alone, after the rest.
+  projects: [
+    { name: "gate", testIgnore: "site-lock.e2e.ts" },
+    { name: "site-lock", testMatch: "site-lock.e2e.ts", dependencies: ["gate"] },
+  ],
   webServer: {
     command: "npm run build && npm run start",
     cwd: "../..",

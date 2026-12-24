@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  CaretGlyph, CheckGlyph, DesktopFilledGlyph, DesktopGlyph, DownGlyph, ItalicGlyph, PhoneFilledGlyph,
+  CaretGlyph, CheckGlyph, LockGlyph, DesktopFilledGlyph, DesktopGlyph, DownGlyph, ItalicGlyph, PhoneFilledGlyph,
   PhoneGlyph, RedoGlyph, TabletFilledGlyph, TabletGlyph, UndoGlyph, UpGlyph, WarningGlyph,
 } from "../icons";
 
@@ -276,15 +276,17 @@ type PageToolsProps = {
   pageOpen?: boolean;
   // Page alone, with no previews and no undo or redo.
   pageOnly?: boolean;
+  // The whole site is locked to visitors: Page wears a small lock, and says so, until it is unlocked.
+  siteLocked?: boolean;
   onAction: (action: BarAction) => void;
 };
 
 // The page tools: the previews, undo and redo, and Page. Publish and the save status sit at the pinned end.
-export function PageTools({ onAction, device = "desktop", canUndo = false, canRedo = false, pageOpen = false, pageOnly = false }: PageToolsProps) {
+export function PageTools({ onAction, device = "desktop", canUndo = false, canRedo = false, pageOpen = false, pageOnly = false, siteLocked = false }: PageToolsProps) {
   const act = (action: BarAction) => () => onAction(action);
   const page = (
     <Group>
-      <Tool label={<>Page<CaretGlyph /></>} open={pageOpen} onPress={act("page")} />
+      <Tool label={<>{siteLocked && <span className="editor-site-lock"><LockGlyph /></span>}Page<CaretGlyph /></>} name={siteLocked ? "Page, site locked" : undefined} open={pageOpen} onPress={act("page")} />
     </Group>
   );
   if (pageOnly) return page;

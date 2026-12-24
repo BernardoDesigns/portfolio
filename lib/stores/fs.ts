@@ -295,11 +295,14 @@ export function fsLockedStore(dir: string): LockedStore {
   const mediaFile = (slug: string, name: string) => path.join(dir, "_media", mediaKey(slug, name));
   const settingsFile = path.join(dir, "_settings.json");
   const neverFile = (slug: string) => path.join(dir, "_never-public", checkSlug(slug));
+  const closedFile = path.join(dir, "_site-closed");
   let queue: Promise<unknown> = Promise.resolve();
   return {
     has: async (slug) => (await readIfThere(file(slug))) !== null,
     neverPublic: async (slug) => (await readIfThere(neverFile(slug))) !== null,
     setNeverPublic: (slug, never) => (never ? writeAtomic(neverFile(slug), "never in the public repo\n") : fs.rm(neverFile(slug), { force: true })),
+    siteClosed: async () => (await readIfThere(closedFile)) !== null,
+    setSiteClosed: (closed) => (closed ? writeAtomic(closedFile, "closed to visitors\n") : fs.rm(closedFile, { force: true })),
     async list() {
       const names = await fs.readdir(dir).catch((error: NodeJS.ErrnoException) => {
         if (error.code === "ENOENT") return [] as string[];
