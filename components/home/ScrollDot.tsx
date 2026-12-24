@@ -22,7 +22,7 @@ export const HOLD = { ms: 1500, drain: 250, slop: 10, to: "/edit" } as const;
  * the page reads the same without it.
  *
  * On touch the parked dot also takes a finger: a tap rides the whole page down at GLIDE.pace, and a hold of HOLD.ms opens sign-in, the
- * phone's stand-in for the edit shortcut. Nothing shows it is there until the ring starts to fill.
+ * phone's stand-in for the edit shortcut. Nothing shows it is there until its own pink ring starts to fill.
  */
 export function ScrollDot({ previews = [] }: { previews?: IndexPreview[] }) {
   const dot = useRef<HTMLDivElement>(null);
@@ -58,8 +58,10 @@ export function ScrollDot({ previews = [] }: { previews?: IndexPreview[] }) {
       held = Math.min(1, Math.max(0, held + (pressed ? dt / HOLD.ms : -dt / HOLD.drain)));
       // Reduced motion: the ring fills in thirds instead of sweeping.
       const shown = reduced.matches ? Math.floor(held * 3) / 3 : held;
-      el.style.setProperty("--progress", String(shown));
-      el.dataset.ring = held > 0 ? "on" : "";
+      el.style.setProperty("--held", String(shown));
+      // On until the drain is done, so the ring outlasts the finger. The story's ring (data-ring) is another one.
+      if (held > 0) el.dataset.held = "on";
+      else delete el.dataset.held;
       if (pressed && held >= 1) {
         pressed = null;
         router.push(HOLD.to);
@@ -158,11 +160,8 @@ export function ScrollDot({ previews = [] }: { previews?: IndexPreview[] }) {
       const progress = readReveal();
       const top = scrollY < 4;
       el.dataset.label = top ? "scroll" : "";
-      // While a finger holds the dot, the ring is the hold's, not the story's.
-      if (held === 0 && !pressed) {
-        el.style.setProperty("--progress", String(progress));
-        el.dataset.ring = following && !top && progress < 1 ? "on" : "";
-      }
+      el.style.setProperty("--progress", String(progress));
+      el.dataset.ring = following && !top && progress < 1 ? "on" : "";
       el.dataset.done = following && progress >= 1 ? "on" : "";
       if (!following && !pinned) el.style.opacity = String(Math.max(0, 1 - scrollY / 120));
     };
@@ -236,6 +235,8 @@ export function ScrollDot({ previews = [] }: { previews?: IndexPreview[] }) {
       stopGlide();
       preview.stop();
       delete el.dataset.follow;
+      delete el.dataset.hold;
+      delete el.dataset.held;
       el.dataset.over = "";
       el.style.transform = "";
       hit.removeEventListener("pointerdown", onDown);
