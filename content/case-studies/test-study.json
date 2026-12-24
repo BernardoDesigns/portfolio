@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 4,
+  "slug": "test-study",
+  "updatedAt": "2026-12-24T15:56:34.556Z",
+  "root": {
+    "props": {
+      "title": "test Study",
+      "client": "",
+      "role": "",
+      "year": 2026,
+      "summary": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph"
+          }
+        ]
+      },
+      "cover": {
+        "src": "/media/test-study/2246ae46953303786e250754.webp",
+        "alt": "",
+        "name": "Screenshot 2026-11-15 at 10.23.03 AM.png",
+        "width": 2560,
+        "height": 771,
+        "original": "originals/test-study/e9bdb7a7-a9d6-4e4a-84ec-14c674ab001a.png",
+        "edit": {
+          "crop": {
+            "x": 0.038303230646014236,
+            "y": 0.2955386773147757,
+            "w": 0.9236458131749273,
+            "h": 0.40156119469331764
+          },
+          "source": "originals/test-study/e9bdb7a7-a9d6-4e4a-84ec-14c674ab001a.png",
+          "base": "cad3ff6ff38cebe49b079df2.webp"
+        }
+      },
+      "tags": [],
+      "order": 0,
+      "hidden": true,
+      "seo": {
+        "title": "",
+        "description": "",
+        "ogImage": null
+      }
+    }
+  },
+  "content": [
+    {
+      "type": "RichText",
+      "props": {
+        "id": "text-1",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "zones": {}
+}
