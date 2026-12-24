@@ -25,6 +25,9 @@ const around = (doc: Document) => {
 
 // The block picker, anchored under the add line: a filter field over the list of block types.
 // Focus stays in the field. Up and Down move the highlighted row and Enter picks it.
+/** Words a type answers to in the filter besides its name. */
+const ALSO: Record<string, string> = { Embed: "Figma widget" };
+
 export function BlockPicker({ types, onPick, onClose }: Props) {
   const [typed, setTyped] = useState("");
   const [row, setRow] = useState(0);
@@ -50,7 +53,9 @@ export function BlockPicker({ types, onPick, onClose }: Props) {
     };
   }, []);
 
-  const shown = types.filter((type) => type.toLowerCase().includes(typed.toLowerCase()));
+  // A type is also found by what it holds: "figma" and "widget" still find Embed, which was "Figma embed" until
+  // Bernardo renamed it (Dec 24, 2026).
+  const shown = types.filter((type) => `${type} ${ALSO[type] ?? ""}`.toLowerCase().includes(typed.toLowerCase()));
   const at = Math.min(row, shown.length - 1);
 
   return (

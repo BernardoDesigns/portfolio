@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { parseCaseStudy } from "../schema";
-import { WIDGET_HEIGHT, isWidgetLink, themeMessage, widgetHeight, widgetHref, widgetMessage, widgetOf, widgetSrc } from "../widgets";
+import { WIDGET_HEIGHT, WIDGET_NAMES, isWidgetLink, widgetLinkFrom, themeMessage, widgetHeight, widgetHref, widgetMessage, widgetOf, widgetSrc } from "../widgets";
 
 const ADDRESS = "https://ask-the-map-theta.vercel.app/map/embed";
 const map = widgetOf(ADDRESS)!;
@@ -102,6 +102,44 @@ describe("a widget's messages", () => {
   it("tells the widget the theme", () => {
     expect(themeMessage(map, "dark")).toEqual({ type: "ask-the-map:theme", theme: "dark" });
     expect(themeMessage(map, "light")).toEqual({ type: "ask-the-map:theme", theme: "light" });
+  });
+});
+
+describe("a widget link as typed in the editor", () => {
+  it("reads any page on the widget's own site as the widget, and gives back the listed address", () => {
+    for (const typed of [
+      ADDRESS,
+      "https://ask-the-map-theta.vercel.app",
+      "https://ask-the-map-theta.vercel.app/",
+      "https://ask-the-map-theta.vercel.app/map",
+      "https://ask-the-map-theta.vercel.app/map/embed/",
+      "https://ask-the-map-theta.vercel.app/map/embed?theme=dark#top",
+      "http://ask-the-map-theta.vercel.app/map",
+      "ask-the-map-theta.vercel.app/map",
+      "  ASK-THE-MAP-THETA.vercel.app  ",
+    ])
+      expect(widgetLinkFrom(typed), typed).toBe(ADDRESS);
+  });
+
+  it("turns away a look-alike host, another port, a sign-in, other sites and anything that is no link", () => {
+    for (const typed of [
+      "",
+      "ask the map",
+      "https://ask-the-map-theta.vercel.app.evil.example/map/embed",
+      "https://evil.example/ask-the-map-theta.vercel.app/map/embed",
+      "https://ask-the-map-theta.vercel.app:8443/map/embed",
+      "https://user:pass@ask-the-map-theta.vercel.app/map/embed",
+      "https://evil.example@ask-the-map-theta.vercel.app/map/embed",
+      "https://ask-the-map-theta.vercel.app@evil.example/map/embed",
+      "https://ask-the-map-theta-vercel.app/map/embed",
+      "javascript:alert(1)//ask-the-map-theta.vercel.app",
+      "https://example.com/widget",
+    ])
+      expect(widgetLinkFrom(typed), typed).toBeUndefined();
+  });
+
+  it("names the widgets for the editor's words", () => {
+    expect(WIDGET_NAMES).toEqual(["Ask the map"]);
   });
 });
 

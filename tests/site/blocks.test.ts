@@ -294,7 +294,7 @@ describe("embed", () => {
     expect(render(createElement(Embed, embed))).toContain('style="--embed-aspect:1.5"');
     expect(rule(".embed-box")).toMatch(/aspect-ratio: var\(--embed-aspect\);/);
     const empty = render(createElement(Embed, { ...embed, src: "", caption: undefined }));
-    expect(empty).toContain("<span>Figma embed<span>Paste a Figma link in Settings</span></span>");
+    expect(empty).toContain("<span>Embed<span>Paste a Figma or widget link in Settings</span></span>");
     expect(empty).not.toMatch(/iframe|figcaption/);
   });
 
@@ -314,10 +314,10 @@ describe("embed", () => {
     expect(open).not.toContain("<iframe");
     expect(open).toMatch(/<a class="btn" href="https:\/\/www\.figma\.com\/make\/AbC123\/x" target="_blank" rel="noreferrer"><svg[^]*<\/svg>Open in Figma Make<\/a>/);
     // No poster yet: still a way in, and not the empty slot.
-    for (const card of ["run", "open"] as const) expect(render(createElement(Embed, { ...site, card, poster: undefined }))).not.toMatch(/<img|Paste a Figma link/);
+    for (const card of ["run", "open"] as const) expect(render(createElement(Embed, { ...site, card, poster: undefined }))).not.toMatch(/<img|Paste a Figma or widget link/);
     // No card: the frame as it was, and no button. No link: the slot, card or not.
     expect(render(createElement(Embed, site))).not.toMatch(/class="btn"|<img/);
-    expect(render(createElement(Embed, { ...site, src: "", card: "run" as const }))).toContain("Paste a Figma link in Settings");
+    expect(render(createElement(Embed, { ...site, src: "", card: "run" as const }))).toContain("Paste a Figma or widget link in Settings");
     expect(read("components/blocks/EmbedFrame.tsx")).not.toContain("top-navigation");
   });
 });
@@ -334,7 +334,7 @@ describe("embed, a trusted widget", () => {
     expect(out).toContain('<noscript><p class="embed-link"><a href="https://ask-the-map-theta.vercel.app/map/embed" target="_blank" rel="noreferrer">Open Ask the map in a new tab</a></p></noscript>');
     expect(out).toContain("<figcaption>C</figcaption>");
     // The frame is added in the browser, where the theme is known. No shape, no corner points, no card.
-    expect(out).not.toMatch(/<iframe|style=|data-resize-height|class="btn"|<img|Paste a Figma link/);
+    expect(out).not.toMatch(/<iframe|style=|data-resize-height|class="btn"|<img|Paste a Figma or widget link/);
   });
 
   it("draws nothing around it: no shape, as tall as the widget says, and one link when it can't run", () => {
