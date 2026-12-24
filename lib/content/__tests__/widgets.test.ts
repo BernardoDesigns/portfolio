@@ -1,0 +1,103 @@
+import { describe, expect, it } from "vitest";
+import { WIDGET_HEIGHT, isWidgetLink, themeMessage, widgetHeight, widgetHref, widgetMessage, widgetOf, widgetSrc } from "../widgets";
+
+const ADDRESS = "https://ask-the-map-theta.vercel.app/map/embed";
+const map = widgetOf(ADDRESS)!;
+
+describe("the widget list", () => {
+  it("takes the widget's own address, whole, over https", () => {
+    expect(map.name).toBe("Ask the map");
+    for (const link of [ADDRESS, "https://ASK-THE-MAP-THETA.vercel.app/map/embed", "https://ask-the-map-theta.vercel.app:443/map/embed"]) expect(isWidgetLink(link), link).toBe(true);
+  });
+
+  it("turns away a look-alike host, another path, http and anything added to the address", () => {
+    for (const link of [
+      "",
+      "http://ask-the-map-theta.vercel.app/map/embed",
+      "https://ask-the-map-theta.vercel.app.evil.example/map/embed",
+      "https://evil.example/ask-the-map-theta.vercel.app/map/embed",
+      "https://ask-the-map-thetа.vercel.app/map/embed",
+      "https://ask-the-map.vercel.app/map/embed",
+      "https://x.ask-the-map-theta.vercel.app/map/embed",
+      "https://ask-the-map-theta.vercel.app/",
+      "https://ask-the-map-theta.vercel.app/map",
+      "https://ask-the-map-theta.vercel.app/map/embed/",
+      "https://ask-the-map-theta.vercel.app/map/embed/more",
+      "https://ask-the-map-theta.vercel.app/map/embedded",
+      "https://ask-the-map-theta.vercel.app/MAP/embed",
+      "https://ask-the-map-theta.vercel.app:8443/map/embed",
+      "https://user@ask-the-map-theta.vercel.app/map/embed",
+      "https://user:pass@ask-the-map-theta.vercel.app/map/embed",
+      "https://ask-the-map-theta.vercel.app/map/embed?theme=dark",
+      "https://ask-the-map-theta.vercel.app/map/embed?",
+      "https://ask-the-map-theta.vercel.app/map/embed#x",
+      "//ask-the-map-theta.vercel.app/map/embed",
+      "ask-the-map-theta.vercel.app/map/embed",
+      "javascript:alert(1)",
+      `<iframe src="${ADDRESS}"></iframe>`,
+    ])
+      expect(isWidgetLink(link), link).toBe(false);
+  });
+
+  it("builds the frame's address from the list, with the page's theme in it", () => {
+    expect(widgetSrc(map, "dark")).toBe(`${ADDRESS}?theme=dark`);
+    expect(widgetSrc(widgetOf("https://ASK-THE-MAP-THETA.vercel.app:443/map/embed")!, "light")).toBe(`${ADDRESS}?theme=light`);
+    expect(widgetHref(map)).toBe(ADDRESS);
+  });
+});
+
+describe("a widget's messages", () => {
+  const frame = { is: "the frame's window" };
+  const other = { is: "another window" };
+  const from = (source: unknown, data: unknown) => widgetMessage(map, { source, data }, frame);
+
+  it("reads ready and height from the frame's own window", () => {
+    expect(from(frame, { type: "ask-the-map:ready" })).toEqual({ type: "ready" });
+    expect(from(frame, { type: "ask-the-map:height", height: 812.4 })).toEqual({ type: "height", height: 813 });
+  });
+
+  it("ignores the same messages from any other window, and from none", () => {
+    for (const source of [other, null, undefined, {}]) {
+      expect(from(source, { type: "ask-the-map:ready" })).toBeUndefined();
+      expect(from(source, { type: "ask-the-map:height", height: 900 })).toBeUndefined();
+    }
+    // A frame that hasn't loaded has no window: nothing matches it, a message with no source included.
+    expect(widgetMessage(map, { source: null, data: { type: "ask-the-map:ready" } }, null)).toBeUndefined();
+    expect(widgetMessage(map, { source: undefined, data: { type: "ask-the-map:ready" } }, undefined)).toBeUndefined();
+  });
+
+  it("ignores every other message, and a height that isn't a real number above zero", () => {
+    for (const data of [
+      null,
+      undefined,
+      "ask-the-map:ready",
+      42,
+      {},
+      { type: "ask-the-map:theme", theme: "dark" },
+      { type: "other:ready" },
+      { type: "ready" },
+      { type: ["ask-the-map:ready"] },
+      { type: "ask-the-map:height" },
+      { type: "ask-the-map:height", height: "900" },
+      { type: "ask-the-map:height", height: NaN },
+      { type: "ask-the-map:height", height: Infinity },
+      { type: "ask-the-map:height", height: 0 },
+      { type: "ask-the-map:height", height: -40 },
+    ])
+      expect(from(frame, data), JSON.stringify(data)).toBeUndefined();
+  });
+
+  it("keeps a height inside its range", () => {
+    expect(widgetHeight(1)).toBe(WIDGET_HEIGHT.min);
+    expect(widgetHeight(1e9)).toBe(WIDGET_HEIGHT.max);
+    expect(widgetHeight(640)).toBe(640);
+    expect(from(frame, { type: "ask-the-map:height", height: 5 })).toEqual({ type: "height", height: WIDGET_HEIGHT.min });
+    expect(WIDGET_HEIGHT.hold).toBeGreaterThanOrEqual(WIDGET_HEIGHT.min);
+    expect(WIDGET_HEIGHT.hold).toBeLessThanOrEqual(WIDGET_HEIGHT.max);
+  });
+
+  it("tells the widget the theme", () => {
+    expect(themeMessage(map, "dark")).toEqual({ type: "ask-the-map:theme", theme: "dark" });
+    expect(themeMessage(map, "light")).toEqual({ type: "ask-the-map:theme", theme: "light" });
+  });
+});
