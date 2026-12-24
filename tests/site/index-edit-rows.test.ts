@@ -453,6 +453,10 @@ describe("the look", () => {
     // Sign out left the page, and its class left the rule with it.
     expect(css).not.toContain(".edit-control");
     expect(rule(".index-edit-btn")).toContain("cursor: pointer");
+    // No sticky hover on a phone: the fill there is an open menu's or a key's focus, and the reset comes before the open rule.
+    const sticky = css.indexOf('@media (hover: none) {\n  .index-edit-btn:hover:not(:where(:root:not([data-keys-idle])) :focus-visible) {\n    background: transparent;\n    color: var(--fg);');
+    expect(sticky).toBeGreaterThan(-1);
+    expect(css.indexOf('.index-edit-more[aria-expanded="true"] {')).toBeGreaterThan(sticky);
     expect(rule(".index-new-btn")).toContain("cursor: pointer");
   });
 

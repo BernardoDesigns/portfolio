@@ -5060,6 +5060,16 @@ span.editor-more {
   color: var(--ground);
 }
 
+/* A phone has no hover, but keeps "hover" on the last thing tapped until something else is: the dots stayed filled after
+   their drawer closed, as if still pressed (Bernardo's iPhone, Dec 24, 2026). Where nothing can hover the fill is for an
+   open menu (below) and a key's focus alone. */
+@media (hover: none) {
+  .index-edit-btn:hover:not(:where(:root:not([data-keys-idle])) :focus-visible) {
+    background: transparent;
+    color: var(--fg);
+  }
+}
+
 .index-edit-grip {
   grid-column: 1;
   cursor: grab;
