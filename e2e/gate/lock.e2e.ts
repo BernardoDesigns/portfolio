@@ -4,7 +4,7 @@ import { expect, test, type APIRequestContext, type Page } from "@playwright/tes
 import sharp from "sharp";
 import { hashPassword } from "../../lib/auth/password";
 import { fsLockedStore } from "../../lib/stores/fs";
-import { chip, drafted, homeTurn, pageTools, status } from "./chrome";
+import { chip, drafted, rowPick, homeTurn, pageTools, status } from "./chrome";
 import { LOCKED_DIR, PUBLISH_ROOT, TEST_PASSWORD } from "./playwright.config";
 
 // Two throwaway locked studies, in the run's own private folder and nowhere else: not in the build, not in the
@@ -179,7 +179,10 @@ const privateFile = (slug: string) => path.join(LOCKED_DIR, `${slug}.json`);
 const privateMedia = (slug: string) => path.join(LOCKED_DIR, "_media", slug, IMAGE);
 const settingsFile = path.join(LOCKED_DIR, "_settings.json");
 const row = (page: Page, slug: string) => page.locator("li.index-edit-row", { has: page.locator(`a[href="/edit/work/${slug}"]`) });
-const lock = (page: Page, slug: string) => row(page, slug).locator(".index-edit-lock");
+/** The lock a locked row wears in front of its arrow. */
+const lockMark = (page: Page, slug: string) => row(page, slug).locator(".index-mark");
+/** The lock line of a row's menu: it locks an open study and unlocks a locked one. */
+const pressLock = (page: Page, slug: string) => rowPick(page, row(page, slug), /^(Lock behind|Remove) the password$/);
 const dialog = (page: Page) => page.getByRole("dialog", { name: "Password for locked studies" });
 
 /** A published study in the fake repo folder, with a cover image of its own, as a publish would have left it. */
@@ -236,13 +239,13 @@ test.describe("the lock in the editor", () => {
     fs.rmSync(settingsFile, { force: true });
     await signIn(page);
 
-    // Every row has the lock, shown or hidden. This one is hidden first: locked and hidden, only its link reaches it.
-    await expect(lock(page, UI)).toHaveAttribute("aria-pressed", "false");
-    await row(page, UI).getByRole("button", { name: `Hide ${UI_TITLES[UI]}` }).click();
+    // Every row's menu has the lock, shown or hidden. This one is hidden first: locked and hidden, only its link reaches it.
+    await expect(lockMark(page, UI)).toHaveCount(0);
+    await rowPick(page, row(page, UI), "Hide from the index");
     await expect(row(page, UI)).toHaveAttribute("data-hidden", "true");
 
     // No password yet: the press asks for one, and setting it locks the study.
-    await lock(page, UI).click();
+    await pressLock(page, UI);
     await expect(dialog(page)).toBeVisible();
     await dialog(page).getByLabel("New password").fill("short");
     await dialog(page).getByRole("button", { name: "Lock study" }).click();
@@ -251,7 +254,7 @@ test.describe("the lock in the editor", () => {
     await dialog(page).getByLabel("New password").fill(UI_PASSWORD);
     await dialog(page).getByRole("button", { name: "Lock study" }).click();
     await expect(dialog(page)).toHaveCount(0);
-    await expect(lock(page, UI)).toHaveAttribute("aria-pressed", "true");
+    await expect(lockMark(page, UI)).toHaveCount(1);
     // Only its scrypt hash is kept, and nothing has moved before Publish.
     expect(fs.readFileSync(settingsFile, "utf8")).not.toContain(UI_PASSWORD);
     expect(JSON.parse(fs.readFileSync(settingsFile, "utf8")).hash).toMatch(/^scrypt:/);
@@ -269,7 +272,7 @@ test.describe("the lock in the editor", () => {
 
     // The Page menu changes the password: the menu closes, the dialog says it replaces one, and focus goes back to Page.
     await page.reload();
-    await expect(lock(page, UI)).toHaveAttribute("aria-pressed", "true");
+    await expect(lockMark(page, UI)).toHaveCount(1);
     const before = JSON.parse(fs.readFileSync(settingsFile, "utf8")).version;
     const pageButton = (await pageTools(page)).getByRole("button", { name: "Page" });
     await pageButton.click();
@@ -299,8 +302,8 @@ test.describe("the lock in the editor", () => {
     await expect(status(page)).toHaveText("Live");
 
     // Unlock, Publish: back in the repo with its image, still hidden, and gone from the private store.
-    await lock(page, UI).click();
-    await expect(lock(page, UI)).toHaveAttribute("aria-pressed", "false");
+    await pressLock(page, UI);
+    await expect(lockMark(page, UI)).toHaveCount(0);
     await publish(page);
     await expect.poll(() => fs.existsSync(repoFile(UI)), { timeout: 20_000 }).toBe(true);
     expect(JSON.parse(fs.readFileSync(repoFile(UI), "utf8")).root.props).toMatchObject({ title: UI_TITLES[UI], hidden: true });
@@ -323,9 +326,9 @@ test.describe("the lock in the editor", () => {
     await expect(page).toHaveURL(/\/edit\/work\/e2e-lock-unready-/, { timeout: 10_000 });
     const unready = new URL(page.url()).pathname.split("/").at(-1)!;
     await page.goto("/edit");
-    await lock(page, unready).click();
+    await pressLock(page, unready);
     await expect(chip(page).getByRole("alert")).toContainText(`"${unready}" isn't ready to publish yet: `, { timeout: 10_000 });
-    await expect(lock(page, unready)).toHaveAttribute("aria-pressed", "false");
+    await expect(lockMark(page, unready)).toHaveCount(0);
     await page.goto(`/edit/work/${unready}`);
     await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
     await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Delete case study…" }).click();
@@ -343,8 +346,8 @@ test.describe("the lock in the editor", () => {
     await expect(row(page, copy)).toContainText("Draft");
     await expect(row(page, copy)).toHaveAttribute("data-hidden", "true");
 
-    await lock(page, copy).click();
-    await expect(lock(page, copy)).toHaveAttribute("aria-pressed", "true");
+    await pressLock(page, copy);
+    await expect(lockMark(page, copy)).toHaveCount(1);
     await publish(page);
     await expect.poll(() => fs.existsSync(privateFile(copy)), { timeout: 20_000 }).toBe(true);
     expect(JSON.parse(fs.readFileSync(privateFile(copy), "utf8")).root.props).toMatchObject({ title, hidden: true });
@@ -353,7 +356,7 @@ test.describe("the lock in the editor", () => {
     // goes last, once the commit has landed, so the page is loaded again until the publish is through.
     await expect(async () => {
       await page.reload();
-      await expect(lock(page, copy)).toHaveAttribute("aria-pressed", "true", { timeout: 3_000 });
+      await expect(lockMark(page, copy)).toHaveCount(1, { timeout: 3_000 });
       await expect(row(page, copy)).not.toContainText(/Draft|Unpublished changes/, { timeout: 1_000 });
     }).toPass({ timeout: 20_000 });
 
@@ -384,8 +387,8 @@ test.describe("the lock in the editor", () => {
     const title = UI_TITLES[LISTED];
 
     // Lock it as it is, listed. Nothing asks to hide it first, and its eye stays open.
-    await lock(page, LISTED).click();
-    await expect(lock(page, LISTED)).toHaveAttribute("aria-pressed", "true");
+    await pressLock(page, LISTED);
+    await expect(lockMark(page, LISTED)).toHaveCount(1);
     await expect(row(page, LISTED)).not.toHaveAttribute("data-hidden");
     await publish(page);
     await expect.poll(() => fs.existsSync(repoFile(LISTED)), { timeout: 20_000 }).toBe(false);
@@ -425,9 +428,9 @@ test.describe("the lock in the editor", () => {
 
     // The eye alone: hidden, it keeps its lock, its card leaves the repo and its slug leaves the order.
     await page.goto("/edit");
-    await row(page, LISTED).getByRole("button", { name: `Hide ${title}` }).click();
+    await rowPick(page, row(page, LISTED), "Hide from the index");
     await expect(row(page, LISTED)).toHaveAttribute("data-hidden", "true");
-    await expect(lock(page, LISTED)).toHaveAttribute("aria-pressed", "true");
+    await expect(lockMark(page, LISTED)).toHaveCount(1);
     await publish(page);
     await expect.poll(() => cardOf(LISTED), { timeout: 20_000 }).toBeUndefined();
     expect(JSON.parse(siteJson()).order ?? []).not.toContain(LISTED);
@@ -438,9 +441,9 @@ test.describe("the lock in the editor", () => {
 
     // Shown again and unlocked in one Publish: back in the repo, listed, with its image, and its card gone.
     await page.reload();
-    await row(page, LISTED).getByRole("button", { name: `Show ${title}` }).click();
-    await lock(page, LISTED).click();
-    await expect(lock(page, LISTED)).toHaveAttribute("aria-pressed", "false");
+    await rowPick(page, row(page, LISTED), "Show in the index");
+    await pressLock(page, LISTED);
+    await expect(lockMark(page, LISTED)).toHaveCount(0);
     await publish(page);
     await expect.poll(() => fs.existsSync(repoFile(LISTED)), { timeout: 20_000 }).toBe(true);
     expect(JSON.parse(fs.readFileSync(repoFile(LISTED), "utf8")).root.props).toMatchObject({ title, hidden: false });
@@ -456,23 +459,25 @@ test.describe("the lock on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
   takeTurns();
 
-  test("a first tap shows the lock, a second locks, and Publish moves the study", async ({ page }) => {
+  test("the dots bring the menu up from the bottom edge, a tap locks, and Publish moves the study", async ({ page }) => {
     await seed(TOUCH, true);
     await signIn(page);
-    await lock(page, TOUCH).scrollIntoViewIfNeeded();
-    await lock(page, TOUCH).tap();
-    await expect(lock(page, TOUCH)).toHaveAttribute("data-hint", "true");
-    await expect(lock(page, TOUCH)).toHaveAttribute("aria-pressed", "false");
-    // A tap anywhere else puts it back, and nothing was asked for.
-    await page.locator(".home-mast").tap({ position: { x: 2, y: 2 } });
-    await expect(lock(page, TOUCH)).not.toHaveAttribute("data-hint");
-    await expect(lock(page, TOUCH)).toHaveAttribute("aria-pressed", "false");
+    const dots = row(page, TOUCH).locator(".index-edit-more");
+    await dots.scrollIntoViewIfNeeded();
+    await dots.tap();
+    const sheet = page.locator(".index-edit-menu[data-open][data-touch]");
+    await expect(sheet).toBeVisible();
+    // A sheet: as wide as the screen and ending on its bottom edge, every line in reach.
+    await expect.poll(async () => Math.round((await sheet.boundingBox())!.y + (await sheet.boundingBox())!.height)).toBe(page.viewportSize()!.height);
+    expect((await sheet.boundingBox())!.width).toBe(page.viewportSize()!.width);
+    // The handle puts it away, and nothing was asked for.
+    await sheet.getByRole("button", { name: "Close menu" }).tap();
+    await expect(page.locator(".index-edit-menu[data-open]")).toHaveCount(0);
+    await expect(lockMark(page, TOUCH)).toHaveCount(0);
 
-    await lock(page, TOUCH).scrollIntoViewIfNeeded();
-    await lock(page, TOUCH).tap();
-    await expect(lock(page, TOUCH)).toHaveAttribute("aria-pressed", "false");
-    await lock(page, TOUCH).tap();
-    await expect(lock(page, TOUCH)).toHaveAttribute("aria-pressed", "true");
+    await dots.tap();
+    await sheet.getByRole("menuitem", { name: "Lock behind the password" }).tap();
+    await expect(lockMark(page, TOUCH)).toHaveCount(1);
     expect(fs.existsSync(repoFile(TOUCH))).toBe(true);
 
     await drafted(page);

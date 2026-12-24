@@ -7,7 +7,9 @@ import { longestTitle, manyRows, shortestTitle } from "./fixtures";
 
 const entries: IndexEditEntry[] = manyRows.map((row) => ({ ...row, id: row.href }));
 // Seven studies, so the status reads "Moved to 2 of 7". The second is "Field notes for researchers".
-const seven = entries.slice(1);
+const seven = entries.slice(1).map((row) => ({ ...row, live: true }));
+// The row menu is fixed to the screen, over the page.
+const menuLine = (name: string) => [...document.querySelectorAll<HTMLElement>(".index-edit-menu[data-open] button")].find((line) => line.textContent === name)!;
 const NEW = "+ New case study";
 
 type Props = {
@@ -17,11 +19,14 @@ type Props = {
   onMove: (from: number, to: number) => void;
   onHide: (id: string, hidden: boolean) => void;
   onLock: (id: string, locked: boolean) => void;
+  onDuplicate: (id: string) => void;
+  onUnpublish: (id: string) => void;
+  onDelete: (id: string) => void;
   onCreate: (title: string) => void;
 };
 
 // Stands in for the cms: it holds the rows the list reports back, since the kit keeps no study data.
-function Stateful({ rows: start, outcome = "created", onMove, onHide, onLock, onCreate }: Props) {
+function Stateful({ rows: start, outcome = "created", onMove, onHide, onLock, onDuplicate, onUnpublish, onDelete, onCreate }: Props) {
   const [rows, setRows] = useState(start);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string>();
@@ -46,6 +51,18 @@ function Stateful({ rows: start, outcome = "created", onMove, onHide, onLock, on
         onLock(id, locked);
         setRows((now) => now.map((row) => (row.id === id ? { ...row, locked } : row)));
       }}
+      onDuplicate={(id) => {
+        onDuplicate(id);
+        setRows((now) => now.flatMap((row) => (row.id === id ? [row, { ...row, id: `${id}-copy`, title: `Copy of ${row.title}`, hidden: true, live: false, status: "Draft" as const }] : [row])));
+      }}
+      onUnpublish={(id) => {
+        onUnpublish(id);
+        setRows((now) => now.map((row) => (row.id === id ? { ...row, hidden: true, live: false } : row)));
+      }}
+      onDelete={(id) => {
+        onDelete(id);
+        setRows((now) => now.filter((row) => row.id !== id));
+      }}
       onCreate={(title) => {
         onCreate(title);
         setError(undefined);
@@ -65,7 +82,7 @@ const meta = {
   title: "Editor/IndexEditList",
   component: Stateful,
   parameters: { layout: "padded" },
-  args: { rows: seven, onMove: fn(), onHide: fn(), onLock: fn(), onCreate: fn() },
+  args: { rows: seven, onMove: fn(), onHide: fn(), onLock: fn(), onDuplicate: fn(), onUnpublish: fn(), onDelete: fn(), onCreate: fn() },
 } satisfies Meta<typeof Stateful>;
 
 export default meta;
@@ -93,8 +110,8 @@ export const Focus: Story = {
 export const HiddenRow: Story = {
   args: { rows: seven.map((row, i) => (i === 1 ? { ...row, hidden: true } : row)) },
   play: async ({ canvas, canvasElement }) => {
-    const eye = canvas.getByRole("button", { name: "Show Field notes for researchers" });
-    await expect(eye).toHaveAttribute("aria-pressed", "true");
+    // Nothing in the row says hidden to the eye but the dimmed title: no mark, no closed eye (Bernardo, Dec 24, 2026).
+    await expect(rowsOf(canvasElement)[1].querySelector(".index-mark")).toBeNull();
     // The number and the title dim; the arrow, and the link that holds them, stay whole.
     const strength = (selector: string) => getComputedStyle(rowsOf(canvasElement)[1].querySelector(selector)!).opacity;
     await expect([".index-num", ".index-title", ".index-way", ".index-row"].map(strength)).toEqual(["0.5", "0.5", "1", "1"]);
@@ -108,26 +125,49 @@ export const HiddenRow: Story = {
   },
 };
 
-// The eye decides whether a study is listed, the lock decides whether it opens, so every row has a lock. Here the second
-// is hidden, the third hidden and locked, the fourth listed and locked (its title whole, its arrow kept). An unlocked
-// row's lock is a ghost: there under the pointer, gone at rest.
+// The eye decides whether a study is listed, the lock decides whether it opens. Here the second is hidden, the third
+// hidden and locked, the fourth listed and locked (its title whole). A locked row wears a lock in front of its arrow.
 export const LockedRow: Story = {
   args: {
     rows: seven.map((row, i) => (i === 1 ? { ...row, hidden: true } : i === 2 ? { ...row, hidden: true, locked: true } : i === 3 ? { ...row, locked: true } : row)),
   },
-  play: async ({ canvas, canvasElement }) => {
-    await expect(canvasElement.querySelectorAll("li[data-row] .index-edit-lock")).toHaveLength(seven.length);
-    const listed = canvas.getByRole("button", { name: `Unlock ${seven[3].title}` }).closest("li")!;
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelectorAll("li[data-row] .index-edit-more")).toHaveLength(seven.length);
+    await expect(canvasElement.querySelectorAll("li[data-row] .index-mark")).toHaveLength(2);
+    const listed = rowsOf(canvasElement)[3];
     await expect(listed).not.toHaveAttribute("data-hidden");
-    await expect(listed.querySelector(".index-way svg")).not.toBeNull();
+    await expect(listed.querySelector(".index-way > svg")).not.toBeNull();
   },
 };
 
-// A sample study can't be locked: its row has no lock and no slot for one.
+// A sample study can't be locked, unpublished or deleted: its menu is the eye and Duplicate.
 export const NoLockRow: Story = {
   args: { rows: seven.map((row, i) => (i === 0 ? { ...row, noLock: true } : row)) },
-  play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelectorAll("li[data-row] .index-edit-lock")).toHaveLength(seven.length - 1);
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: `More for ${seven[0].title}` }));
+    await expect([...document.querySelectorAll('.index-edit-menu[data-open] [role="menuitem"]')].map((line) => line.textContent)).toEqual(["Hide from the index", "Duplicate case study"]);
+  },
+};
+
+// The menu open on a locked, listed row: two groups, an icon on every line.
+export const MenuOpen: Story = {
+  args: { rows: seven.map((row, i) => (i === 1 ? { ...row, locked: true } : row)) },
+  play: async ({ canvas, userEvent }) => {
+    const dots = canvas.getByRole("button", { name: "More for Field notes for researchers" });
+    await userEvent.click(dots);
+    await expect(dots).toHaveAttribute("aria-expanded", "true");
+    await waitFor(() => expect(menuLine("Hide from the index")).toHaveFocus());
+    await expect(menuLine("Remove the password")).toBeVisible();
+  },
+};
+
+// Delete asks first, in the menu's place.
+export const MenuAsks: Story = {
+  play: async ({ canvas, args, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "More for Field notes for researchers" }));
+    await userEvent.click(menuLine("Delete case study…"));
+    await waitFor(() => expect(menuLine("Keep it")).toHaveFocus());
+    await expect(args.onDelete).not.toHaveBeenCalled();
   },
 };
 
@@ -351,13 +391,12 @@ export const KeyboardMove: Story = {
 // The core task: hide the second study, then move it to the top.
 export const HideThenMoveToTop: Story = {
   play: async ({ canvas, canvasElement, args, userEvent }) => {
-    const eye = canvas.getByRole("button", { name: "Hide Field notes for researchers" });
-    await userEvent.click(eye);
+    const dots = canvas.getByRole("button", { name: "More for Field notes for researchers" });
+    await userEvent.click(dots);
+    await userEvent.click(menuLine("Hide from the index"));
     await expect(args.onHide).toHaveBeenCalledTimes(1);
     await expect(args.onHide).toHaveBeenCalledWith("/work/field-notes", true);
-    const shown = canvas.getByRole("button", { name: "Show Field notes for researchers" });
-    await expect(shown).toHaveAttribute("aria-pressed", "true");
-    await expect(shown).toHaveFocus();
+    await expect(dots).toHaveFocus();
     canvas.getByRole("button", { name: "Move Field notes for researchers" }).focus();
     await userEvent.keyboard("{ArrowUp}");
     await expect(rowsOf(canvasElement)[0]).toHaveAttribute("data-hidden");
@@ -477,15 +516,15 @@ export const NoStudies: Story = { args: { rows: [] } };
 
 export const ManyRows: Story = { args: { rows: entries } };
 
-// The 71-character title wraps in its row, and the eye stays inside the viewport and clear of the title.
+// The 71-character title wraps in its row, and the dots stay inside the viewport and clear of the title.
 export const LongestString: Story = {
   args: { rows: [longestTitle, shortestTitle].map((row) => ({ ...row, id: row.href })) },
   play: async ({ canvasElement }) => {
     const [first] = rowsOf(canvasElement);
-    const eye = first.querySelector(".index-edit-eye")!.getBoundingClientRect();
-    const link = first.querySelector(".index-row")!.getBoundingClientRect();
+    const eye = first.querySelector(".index-edit-more")!.getBoundingClientRect();
+    const title = first.querySelector(".index-title")!.getBoundingClientRect();
     await expect(eye.right).toBeLessThanOrEqual(window.innerWidth);
-    await expect(link.right).toBeLessThanOrEqual(eye.left);
+    await expect(title.right).toBeLessThanOrEqual(eye.left);
     await expect(eye.width).toBeGreaterThanOrEqual(44);
     await expect(eye.height).toBeGreaterThanOrEqual(44);
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);

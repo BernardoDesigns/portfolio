@@ -49,6 +49,19 @@ export function useStudyLocks(): StudyLocks {
   return use(Locks) ?? NO_LOCKS;
 }
 
+/** Runs something that happens at once, outside the draft: true when it went through. */
+type Run = (doing: string, action: () => Promise<{ ok: true } | { ok: false; error?: string }>) => Promise<boolean>;
+const HomeRun = createContext<Run | null>(null);
+
+/**
+ * For what the index's rows do right away (duplicate, unpublish, delete). The bar says `doing` while it runs, and why
+ * if it fails. It waits for the saves under way first, and never runs during a publish. Outside the provider
+ * (Storybook) the action just runs.
+ */
+export function useHomeRun(): Run {
+  return use(HomeRun) ?? (async (_doing, action) => (await action()).ok);
+}
+
 const said = (error: unknown) => (error instanceof Error ? error.message : String(error));
 const BUILD: Record<Exclude<BuildLine, "building" | "live">, string> = {
   failed: "Published, but the site's build failed, so the site still shows the previous version. Vercel says why.",
@@ -91,7 +104,8 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
   const [publishFailed, setPublishFailed] = useState(false);
   // A save that didn't go through: the button says Not saved · Retry, and a press sends the edit again.
   const [unsaved, setUnsaved] = useState<HomeChange | null>(null);
-  const [discarding, setDiscarding] = useState(false);
+  // What is being done right now outside the draft, in the bar's words: "Discarding…", or a row's own action.
+  const [doing, setDoing] = useState("");
   const [pageOpen, setPageOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
@@ -192,14 +206,31 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
 
   async function discard() {
     setPageOpen(false);
-    setDiscarding(true);
+    setDoing("Discarding…");
     await queue.current;
     const result = await discardHomeDraft(page).catch((thrown: unknown) => ({ ok: false as const, error: said(thrown) }));
     // A full load: the fields then show the site's own words and order, with no draft over them.
     if (result.ok) return window.location.reload();
-    setDiscarding(false);
+    setDoing("");
     setTrouble(result.error);
   }
+
+  const running = useRef(false);
+  const run = useCallback<Run>(async (words, action) => {
+    if (publishingNow.current || running.current) return false;
+    running.current = true;
+    setPageOpen(false);
+    setTrouble("");
+    setDoing(words);
+    await queue.current;
+    const result = await action().catch((thrown: unknown) => ({ ok: false as const, error: said(thrown) }));
+    running.current = false;
+    // Done: the caller loads a page next, and the bar keeps its words until then.
+    if (result.ok) return true;
+    setDoing("");
+    setTrouble(result.error ?? "That didn't go through. Try again.");
+    return false;
+  }, []);
 
   /**
    * Leaves edit mode for the public home, still signed in, once what was typed is kept: a field saves when focus leaves
@@ -237,7 +268,9 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
 
   return (
     <HomeEdit value={edit}>
-      <Locks value={locks}>{children}</Locks>
+      <Locks value={locks}>
+        <HomeRun value={run}>{children}</HomeRun>
+      </Locks>
       <StatusChip
         status={status}
         statusText={waitingOnBuild && status === "unpublished" ? "Publishing" : undefined}
@@ -281,9 +314,9 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
             onClose={() => setPageOpen(false)}
             exitHint={exitKeys()}
           />
-        ) : discarding ? (
+        ) : doing ? (
           <div className="editor-layer editor-surface" role="status">
-            Discarding…
+            {doing}
           </div>
         ) : news ? (
           <div className="editor-layer editor-surface" role="alert">

@@ -165,6 +165,16 @@ export const LockGlyph = glyph(<path d="M5.5 10.5h13v9h-13zM8.5 10.5V7.5a3.5 3.5
 
 export const LockOpenGlyph = glyph(<path d="M5.5 10.5h13v9h-13zM8.5 10.5V6.5a3.5 3.5 0 0 1 6.8-1.2" />);
 
+// The index row's more button in edit mode: three dots, one over the other, drawn heavier so they read at a glance.
+export const MoreGlyph = glyph(<path d="M12 6h.01M12 12h.01M12 18h.01" strokeWidth="2.5" />);
+
+// The row menu's own: two sheets for Duplicate, an arrow coming down to a line for Unpublish, a bin for Delete.
+export const CopyGlyph = glyph(<path d="M8.5 8.5h11v11h-11zM15.5 8.5v-4h-11v11h4" />);
+
+export const TakeDownGlyph = glyph(<path d="M12 4.5v10M7.5 10.5l4.5 4.5 4.5-4.5M4.5 19.5h15" />);
+
+export const TrashGlyph = glyph(<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9L17.5 7M10 10.5v6M14 10.5v6" />);
+
 // A slanted I with its two serifs, drawn as a glyph so no italic type is used. It stands 12 units tall,
 // which at the bar's 20px drawing is the cap height of its letters (10px at 14px type).
 export const ItalicGlyph = glyph(<path d="M9.5 6h6.5M8 18h6.5M13.5 6l-3 12" />);

@@ -4,14 +4,17 @@ import { useRef, useState, type MouseEvent } from "react";
 import { IndexEditList, type IndexEditEntry } from "@/components/editor/IndexEditList";
 import { LockPasswordDialog } from "@/components/editor/LockPasswordDialog";
 import type { HomeChange } from "../stores/types";
-import { useHomeEdit, useStudyLocks } from "./home-editing";
-import { createStudy } from "./studies";
+import { deleteFromHome, unpublishFromHome } from "./home";
+import { useHomeEdit, useHomeRun, useStudyLocks } from "./home-editing";
+import { createStudy, duplicateStudy, studyFacts } from "./studies";
 
 /**
  * The index in edit mode, on /edit: the kit's rows. A move or a press of the eye shows at once and saves into the home
  * draft; the bar says so, and Publish puts it on the site. A press of the lock does the same, on any row, and the first
  * one ever asks for the password locked studies share. The eye decides whether a study is listed and the lock whether
  * it opens: neither changes the other. A new study opens in the editor with a full load.
+ * A row's menu also does three things right away, outside the draft: Duplicate opens the copy in the editor, and
+ * Unpublish and Delete load this page again, as the site and the stores then have it. The bar says what is under way.
  */
 export function IndexEditor({ studies }: { studies: IndexEditEntry[] }) {
   const [rows, setRows] = useState(studies);
@@ -19,6 +22,7 @@ export function IndexEditor({ studies }: { studies: IndexEditEntry[] }) {
   const [error, setError] = useState<string>();
   const edit = useHomeEdit();
   const locks = useStudyLocks();
+  const run = useHomeRun();
   // The study whose lock was pressed with no password set, while the dialog asks for one.
   const [asking, setAsking] = useState<string | null>(null);
   const [waiting, setWaiting] = useState(false);
@@ -58,6 +62,22 @@ export function IndexEditor({ studies }: { studies: IndexEditEntry[] }) {
           if (locked && !locks.passwordSet) return setAsking(id);
           void locks.toggle(id, locked);
         }}
+        onDuplicate={async (id) => {
+          let to = "";
+          const done = await run("Copying…", async () => {
+            const result = await duplicateStudy(id);
+            if (result.ok) to = result.to;
+            return result;
+          });
+          if (done) window.location.assign(to);
+        }}
+        onUnpublish={async (id) => {
+          if (await run("Taking it off the site…", () => unpublishFromHome(id))) window.location.reload();
+        }}
+        onDelete={async (id) => {
+          if (await run("Deleting…", () => deleteFromHome(id))) window.location.reload();
+        }}
+        facts={studyFacts}
         onCreate={async (title) => {
           setError(undefined);
           setPending(true);

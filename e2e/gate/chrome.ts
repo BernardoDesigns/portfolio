@@ -67,3 +67,12 @@ const MAC = process.platform === "darwin";
 export const LINE_END = MAC ? "Meta+ArrowRight" : "End";
 export const LINE_START = MAC ? "Meta+ArrowLeft" : "Home";
 export const TEXT_END = MAC ? "Meta+ArrowDown" : "Control+End";
+
+/** The row menu, open: fixed to the screen, over the page. */
+export const rowMenu = (page: Page) => page.locator(".index-edit-menu[data-open]");
+
+/** Opens an index row's more menu (the dots at its end) and presses the line with that name. */
+export async function rowPick(page: Page, row: Locator, name: string | RegExp) {
+  await row.locator(".index-edit-more").click();
+  await rowMenu(page).getByRole("menuitem", { name }).click();
+}
