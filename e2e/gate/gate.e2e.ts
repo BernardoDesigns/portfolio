@@ -5,7 +5,7 @@ const WRONG = "That password didn't work.";
 
 /** Submits the dialog and resolves with how long the server took to answer a wrong password, in ms. */
 async function wrong(page: Page, password: string) {
-  const dialog = page.getByRole("dialog", { name: "Edit mode" });
+  const dialog = page.getByRole("dialog", { name: "Enter Content Manager" });
   await dialog.getByLabel("Password").fill(password);
   const started = Date.now();
   await dialog.getByRole("button", { name: "Start editing" }).click();

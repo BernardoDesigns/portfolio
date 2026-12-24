@@ -26,8 +26,7 @@ async function Scene({ searchParams }: Pick<PageProps<"/edit/sign-in">, "searchP
       <Grain />
       {/* Only what the public can already see. A hidden, unpublished or unknown study gets the bare ground. */}
       {study ? <main className="seam case-study">{renderCaseStudy(study)}</main> : <Print />}
-      {/* No study drawn behind it (home's edit list, or a hidden study): the line says "this page". */}
-      <SignInForm next={next} back={back} place={study ? undefined : "this page"} />
+      <SignInForm next={next} back={back} />
     </>
   );
 }

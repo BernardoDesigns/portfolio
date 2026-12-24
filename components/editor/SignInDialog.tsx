@@ -9,8 +9,6 @@ type Props = {
   onClose: () => void;
   waiting?: boolean;
   error?: string;
-  /** Unused since the closing line went (Bernardo, Dec 24, 2026). The sign-in form still passes it. */
-  place?: string;
 };
 
 // The sign-in dialog is open while it is mounted. Cancel, Esc and a press on the backdrop all call onClose,
