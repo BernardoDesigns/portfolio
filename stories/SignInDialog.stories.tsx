@@ -18,9 +18,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("dialog", { name: "Edit mode" })).toBeVisible();
+    await expect(canvas.getByRole("dialog", { name: "Enter Content Manager" })).toBeVisible();
     await expect(canvas.getByText("⌘ ⇧ E")).toBeVisible();
-    await expect(canvas.getByText("You stay on this case study. Cancel closes this and nothing changes.")).toBeVisible();
     await expect(canvas.getByLabelText("Password")).toHaveFocus();
   },
 };
@@ -111,14 +110,12 @@ export const WrongPasswordFlow: Story = {
   },
 };
 
-// Phone width, with the page named. A touch screen has no keys, so the shortcut goes. Storybook cannot emulate hover: none, so
+// Phone width. A touch screen has no keys, so the shortcut goes. Storybook cannot emulate hover: none, so
 // on a desktop the shortcut still shows here: open it on a phone, or in device emulation.
 export const Touch: Story = {
-  args: { place: "this page" },
   parameters: { viewport: { options: { phone: { name: "Phone", styles: { width: "375px", height: "812px" } } } } },
   globals: { viewport: { value: "phone" } },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("You stay on this page. Cancel closes this and nothing changes.")).toBeVisible();
     const keys = getComputedStyle(canvas.getByText("⌘ ⇧ E").parentElement!).display;
     await expect(keys === "none").toBe(matchMedia("(hover: none), (pointer: coarse)").matches);
   },
