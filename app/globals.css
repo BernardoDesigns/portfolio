@@ -2115,7 +2115,7 @@ html {
 
 /* ==== Progress line ====
    The one sign that something slow is under way (Bernardo, Dec 24, 2026: "sometimes it takes a while and the page feels
-   broken"): a 2px line along the top edge of what is waiting, with its words small under it at the left. The editor's is
+   broken"): a line of slab weight (6px, the thickest rule in the language; first 2px, which he found "a little thin") along the top edge of what is waiting, with its words small under it at the left. The editor's is
    Marking pink and counts where it can; a widget's, on the public page, is the page's ink and only sweeps. Both sweep with
    the one keyframe below, a third of the line crossing it once a spin. */
 @keyframes progress-sweep {
@@ -2127,7 +2127,7 @@ html {
   }
 }
 
-/* The progress line (components/editor/ProgressLine.tsx; Bernardo, Dec 24, 2026): 2px along the top edge of what is
+/* The progress line (components/editor/ProgressLine.tsx; Bernardo, Dec 24, 2026): slab weight along the top edge of what is
    waiting, in Marking pink, since only the editor draws it. Counted, the fill grows from the left to --progress (0 to 1).
    Not counted ([data-busy]), a third of the line sweeps across, and under prefers-reduced-motion it holds still at half
    strength while the words carry it. It takes no click, and its words sit small under it at the left. */
@@ -2142,7 +2142,7 @@ html {
 
 .editor-progress-track {
   display: block;
-  height: var(--rule-outline);
+  height: var(--rule-slab);
   overflow: hidden;
   background: color-mix(in srgb, var(--color-signal) 25%, transparent);
 }
@@ -2184,6 +2184,11 @@ html {
   bottom: calc(var(--rule-divider) * -1);
 }
 
+/* In that small row the line keeps the outline's weight: a slab would crowd the file's name. */
+.editor-file-row .editor-progress-track {
+  height: var(--rule-outline);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .editor-progress-fill {
     transition: none;
@@ -2201,7 +2206,7 @@ html {
   position: relative;
 }
 
-/* Until the widget says it is ready, a 2px line sweeps along the top edge of its space with "Loading" and its name small
+/* Until the widget says it is ready, a line of slab weight sweeps along the top edge of its space with "Loading" and its name small
    under it (Bernardo, Dec 24, 2026). A page can't see how far another site's page has come, so the line never counts. It
    is the page's ink: Marking pink stays the editor's. Under prefers-reduced-motion it holds still at half strength. */
 .widget-wait {
@@ -2210,7 +2215,7 @@ html {
   left: 0;
   width: 100%;
   margin: 0;
-  padding: calc(var(--rule-outline) + 10px) 12px 0;
+  padding: calc(var(--rule-slab) + 10px) 12px 0;
   overflow: hidden;
   font-family: var(--font-mono);
   font-size: var(--mono-size);
@@ -2224,7 +2229,7 @@ html {
   position: absolute;
   top: 0;
   left: 0;
-  height: var(--rule-outline);
+  height: var(--rule-slab);
 }
 
 .widget-wait::before {

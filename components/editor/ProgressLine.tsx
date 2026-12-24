@@ -13,7 +13,7 @@ type Props = {
   style?: CSSProperties;
 };
 
-// The editor's progress line (Bernardo, Dec 24, 2026: "sometimes it takes a while and the page feels broken"): 2px in
+// The editor's progress line (Bernardo, Dec 24, 2026: "sometimes it takes a while and the page feels broken"): slab weight (6px) in
 // Marking pink along the top edge of what is waiting, its words small under it at the left. It takes no click.
 export function ProgressLine({ value, words, style }: Props) {
   const counted = value === null ? null : Math.min(1, Math.max(0, value));

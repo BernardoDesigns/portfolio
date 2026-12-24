@@ -62,9 +62,9 @@ test("upload a cover and replace an image: re-encoded, saved, private until publ
   await expect(study(page).locator(".editor-file-row .editor-progress")).toBeVisible();
   const line = canvas(page).getByRole("progressbar", { name: under });
   await expect(line).toBeVisible();
-  // Along the top edge of the header's frame, 2px, and it takes no click.
+  // Along the top edge of the header's frame, slab weight (6px), and it takes no click.
   const [bar2, frame] = [(await line.locator(".editor-progress-track").boundingBox())!, (await canvas(page).locator(".editor-block").first().boundingBox())!];
-  expect(Math.round(bar2.height)).toBe(2);
+  expect(Math.round(bar2.height)).toBe(6);
   expect(Math.abs(bar2.y - frame.y)).toBeLessThanOrEqual(1);
   expect(await line.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
   const alt = study(page).getByLabel("Alt text");
