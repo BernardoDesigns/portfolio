@@ -25,7 +25,8 @@ export function useHomeEdit(): Edit {
 
 /**
  * The lock, for the index's rows (the site lane draws the icon and the password dialog). A locked study is published to
- * the private store, and its link asks visitors for the one password that opens every locked study.
+ * the private store, and its link asks visitors for the one password that opens every locked study. Listed, its row
+ * shows in the public index with a lock; hidden, only its link reaches it.
  */
 export type StudyLocks = {
   /** Each study by slug: locked, as the page shows it now (the site's own, with the draft's presses over it). */
@@ -33,8 +34,8 @@ export type StudyLocks = {
   /** Whether that password is set. Publish refuses to lock anything until it is. */
   passwordSet: boolean;
   /**
-   * A press of a row's lock. Saves into the home draft, like the eye, and goes live on Publish. False: refused (only a
-   * hidden study can be locked) or not saved; `locked` is back as it was and the bar says why.
+   * A press of a row's lock. Saves into the home draft, like the eye, and goes live on Publish. False: refused (a
+   * draft that isn't ready to publish, a sample) or not saved; `locked` is back as it was and the bar says why.
    */
   toggle: (slug: string, locked: boolean) => Promise<boolean>;
   /** Sets or changes the password (8 characters at least), at once, not on Publish. A change signs every visitor out. */

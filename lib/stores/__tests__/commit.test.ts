@@ -420,6 +420,97 @@ describe("GitHub home publish that moves a study (a lock or an unlock)", () => {
   });
 });
 
+describe.each(["GitHub", "fs"] as const)("%s home publish with the locked studies' cards", (kind) => {
+  const SITE = "content/site.json";
+  const CARD = { slug: "big-client", title: "Big client, redesigned", client: "Big Client", role: "Lead designer", year: 2026, summary: "How a team of six rebuilt the checkout." };
+  const OTHER = { ...CARD, slug: "a-second-one", title: "A second one" };
+  const site = (extra: object = {}) => Buffer.from(`${JSON.stringify({ schemaVersion: 1, reel: [], ...extra }, null, 2)}\n`);
+  /** The store over a repo that starts with these files, how many commits it has made, and site.json as it stands. */
+  function made(siteFile: Buffer | null) {
+    if (kind === "GitHub") {
+      const fake = fakeRepo({ ...published(), ...(siteFile ? { [SITE]: siteFile } : {}) });
+      const store = githubPublishedStore({ owner: "o", repo: "r", branch: "main", token: async () => "t" }, fake.fetcher);
+      return { store, commits: () => fake.repo.calls.filter((call) => call.method === "PATCH").length, now: () => JSON.parse(fake.repo.file(SITE)!.toString()), has: (p: string) => fake.repo.file(p) !== undefined, message: () => fake.repo.message() };
+    }
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "cards-"));
+    fs.mkdirSync(path.join(root, "content/case-studies"), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, FILE), path.join(root, FILE));
+    if (siteFile) fs.writeFileSync(path.join(root, SITE), siteFile);
+    const store = fsPublishedStore(path.join(root, "content/case-studies"), path.join(root, "public/media"));
+    let commits = 0;
+    const counted: PublishedStore = { ...store, publishHome: async (...args) => {
+      const landed = await store.publishHome(...args);
+      if (landed.commit) commits++;
+      return landed;
+    } };
+    return { store: counted, commits: () => commits, now: () => JSON.parse(fs.readFileSync(path.join(root, SITE), "utf8")), has: (p: string) => fs.existsSync(path.join(root, p)), message: () => "" };
+  }
+
+  it("sets the whole list, sorted by slug, in the same one commit as the rest, and touches nothing else of site.json", async () => {
+    const { store, commits, now } = made(site({ order: ["x", "big-client"], sentence: "Before." }));
+    const { commit } = await store.publishHome({ sentence: "Calm, shipped." }, { cards: [CARD, OTHER] });
+    expect(commit).toEqual(expect.any(String));
+    expect(commits()).toBe(1);
+    expect(now()).toEqual({ schemaVersion: 1, reel: [], order: ["x", "big-client"], sentence: "Calm, shipped.", locked: [OTHER, CARD] });
+  });
+
+  it("takes a locked study's file out and puts its card in, in that one commit", async () => {
+    const { store, commits, now, has } = made(site());
+    await store.publishHome({}, { remove: [{ slug: SLUG, expect: PUBLISHED_SHA }], cards: [{ ...CARD, slug: SLUG }] });
+    expect(commits()).toBe(1);
+    expect(has(FILE)).toBe(false);
+    expect(now().locked).toEqual([{ ...CARD, slug: SLUG }]);
+  });
+
+  it("commits nothing when the list already says so, and drops the key with the last card", async () => {
+    const { store, commits, now } = made(site({ locked: [OTHER, CARD] }));
+    expect(await store.publishHome({}, { cards: [CARD, OTHER] })).toEqual({ commit: null, shas: {} });
+    expect(commits()).toBe(0);
+    await store.publishHome({}, { cards: [CARD] });
+    expect(now().locked).toEqual([CARD]);
+    await store.publishHome({}, { cards: [] });
+    expect(now()).toEqual({ schemaVersion: 1, reel: [] });
+    // Left out, the list is not touched.
+    const kept = made(site({ locked: [CARD] }));
+    await kept.store.publishHome({ sentence: "Only this." });
+    expect(kept.now().locked).toEqual([CARD]);
+  });
+
+  it("takes unlisted slugs out of the order, whether the change set it or it was there", async () => {
+    const { store, now } = made(site({ order: ["a", "hidden-locked", "b"] }));
+    await store.publishHome({}, { cards: [], unlist: ["hidden-locked"] });
+    expect(now().order).toEqual(["a", "b"]);
+    await store.publishHome({ order: ["hidden-locked", "b", "a"] }, { cards: [], unlist: ["hidden-locked"] });
+    expect(now().order).toEqual(["b", "a"]);
+    expect(await store.publishHome({}, { cards: [], unlist: ["hidden-locked"] })).toEqual({ commit: null, shas: {} });
+  });
+
+  it("refuses a card that carries anything but its six fields, or a field of the wrong kind, and commits nothing", async () => {
+    const { store, commits, now } = made(site({ sentence: "Before." }));
+    for (const bad of [{ ...CARD, cover: "/media/big-client/x.webp" }, { ...CARD, tags: ["fintech"] }, { ...CARD, seo: {} }, { ...CARD, content: [] }, { ...CARD, summary: { type: "doc" } }, { ...CARD, slug: "../etc" }, { ...CARD, year: "2026" }]) {
+      await expect(store.publishHome({ sentence: "Not landed." }, { cards: [bad as never] })).rejects.toThrow(/site\.json locked/);
+    }
+    expect(commits()).toBe(0);
+    expect(now()).toEqual({ schemaVersion: 1, reel: [], sentence: "Before." });
+  });
+
+  it("writes a list over one that can't be read, and makes a site.json when there is none", async () => {
+    const broken = made(site({ locked: [{ ...CARD, body: "leaked once by hand" }] }));
+    await broken.store.publishHome({}, { cards: [CARD] });
+    expect(broken.now().locked).toEqual([CARD]);
+    const none = made(null);
+    expect(await none.store.publishHome({}, { cards: [] })).toEqual({ commit: null, shas: {} });
+    await none.store.publishHome({}, { cards: [CARD] });
+    expect(none.now()).toEqual({ schemaVersion: 1, reel: [], locked: [CARD] });
+  });
+
+  it.runIf(kind === "GitHub")("says what the commit is when it isn't a home publish", async () => {
+    const { store, message } = made(site());
+    await store.publishHome({}, { cards: [CARD], message: "index: locked case studies" });
+    expect(message()).toBe("index: locked case studies");
+  });
+});
+
 describe("fs home publish that moves a study (dev and e2e)", () => {
   function folders() {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "fs-moves-"));

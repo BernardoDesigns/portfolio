@@ -153,19 +153,21 @@ describe("the lock's rules, when a press is saved", () => {
     expect(home.change.locked).toEqual({ [SLUG]: true });
   });
 
-  it("refuses to lock a study that is shown, in plain words, and keeps the draft as it was", async () => {
+  it("locks a study that is listed too: the eye decides whether it is listed, the lock whether it opens", async () => {
     await publishToRepo(study(false));
-    expect(await saveHomeDraft({ locked: { [SLUG]: true } })).toEqual({ ok: false, error: `Only a hidden case study can be locked. Hide "${SLUG}" first.` });
-    expect(await saveHomeDraft({ hidden: { [SLUG]: false }, locked: { [SLUG]: true } })).toMatchObject({ ok: false });
-    expect(await getStores().home.load()).toBeNull();
+    expect(await saveHomeDraft({ locked: { [SLUG]: true } })).toEqual({ ok: true, savedAt: expect.any(String), change: { locked: { [SLUG]: true } } });
+    expect(await saveHomeDraft({ hidden: { [SLUG]: false }, locked: { [SLUG]: true } })).toMatchObject({ ok: true });
+    const home = await homeForEditing();
+    expect(home.studies.find((s) => s.slug === SLUG)).toMatchObject({ locked: true, hidden: false });
+    // Nothing moved yet.
+    expect(await getStores().locked.has(SLUG)).toBe(false);
+    expect(await there(repoFile())).toBe(true);
   });
 
-  it("refuses to show a locked study, or one the draft locks: its title would be in the public repo", async () => {
-    const refusal = { ok: false, error: `"${SLUG}" is locked, so it stays hidden: in the index, its title would be in the public repo. Unlock it first.` };
-    expect(await saveHomeDraft({ hidden: { [SLUG]: false }, locked: { [SLUG]: true } })).toMatchObject({ ok: false });
+  it("lets a locked study be shown or hidden, with or without its lock changing", async () => {
+    expect(await saveHomeDraft({ hidden: { [SLUG]: false }, locked: { [SLUG]: true } })).toMatchObject({ ok: true });
     await lockIt();
-    expect(await saveHomeDraft({ hidden: { [SLUG]: false } })).toEqual(refusal);
-    // Hidden again is what it is already, and unlocking with the eye is one publish: both are fine.
+    expect(await saveHomeDraft({ hidden: { [SLUG]: false } })).toMatchObject({ ok: true });
     expect(await saveHomeDraft({ hidden: { [SLUG]: true } })).toMatchObject({ ok: true });
     expect(await saveHomeDraft({ hidden: { [SLUG]: false }, locked: { [SLUG]: false } })).toMatchObject({ ok: true });
   });
@@ -189,7 +191,7 @@ describe("the lock's rules, when a press is saved", () => {
     expect(await drafts.load(NEW)).not.toBeNull();
   });
 
-  it("refuses a never-published draft that isn't ready, naming the first problem, one that is shown, and one that can't be read", async () => {
+  it("refuses a never-published draft that isn't ready, naming the first problem, and one that can't be read", async () => {
     const { drafts } = getStores();
     const unready = study(true, NEW);
     unready.root.props.title = "";
@@ -197,8 +199,9 @@ describe("the lock's rules, when a press is saved", () => {
     const refused = await saveHomeDraft({ locked: { [NEW]: true } });
     expect(refused).toEqual({ ok: false, error: expect.stringMatching(new RegExp(`^"${NEW}" isn't ready to publish yet: .*title`, "i")) });
     expect(await getStores().home.load()).toBeNull();
+    // One that is shown locks like any other: hidden and locked don't wait on each other.
     await drafts.save(NEW, study(false, NEW));
-    expect(await saveHomeDraft({ locked: { [NEW]: true } })).toEqual({ ok: false, error: `Only a hidden case study can be locked. Hide "${NEW}" first.` });
+    expect(await saveHomeDraft({ locked: { [NEW]: true } })).toMatchObject({ ok: true });
     expect(await saveHomeDraft({ hidden: { [NEW]: true }, locked: { [NEW]: true } })).toMatchObject({ ok: true });
     await fs.writeFile(path.join(tmp, "drafts", `${NEW}.json`), "{ not json");
     expect(await saveHomeDraft({ locked: { [NEW]: true } })).toEqual({ ok: false, error: `The draft of "${NEW}" can't be read, so it can't be locked.` });
@@ -266,7 +269,8 @@ describe("locking on Publish", () => {
     broken.repo = { publishHome: (...args) => (calls.push(args), real.publishHome(...args)), commit: () => Promise.reject(new Error("no second commit")), remove: () => Promise.reject(new Error("no second commit")) };
     expect(await publishHome()).toMatchObject({ ok: true });
     expect(calls).toHaveLength(1);
-    expect(calls[0][1]).toEqual({ remove: [{ slug: SLUG, expect: expect.stringMatching(/^[0-9a-f]{40}$/) }], add: [] });
+    // Hidden, it has no card, and its slug is taken out of the order whatever list ends up there.
+    expect(calls[0][1]).toEqual({ remove: [{ slug: SLUG, expect: expect.stringMatching(/^[0-9a-f]{40}$/) }], add: [], cards: [], unlist: [SLUG] });
   });
 
   it("hides and locks in one publish: the private copy is the hidden one", async () => {
@@ -758,10 +762,8 @@ describe("a locked study in the editor", () => {
     expect((await locked.read(SLUG))!.doc.root.props.title).toBe("From this tab");
   });
 
-  it("refuses a publish that would show it, and says a missing image as any publish does", async () => {
+  it("says a missing image as any publish does, and leaves the private copy as it was", async () => {
     const { drafts, locked } = getStores();
-    const shown = { ...study(false), baseSha: await privateSha() };
-    expect(await publishDraft(SLUG, (await drafts.save(SLUG, shown)).etag)).toEqual({ ok: false, problems: [expect.stringContaining("is locked, so it stays hidden")] });
     const doc = edited("Needs an image", { baseSha: await privateSha() });
     doc.root.props.cover = { ...doc.root.props.cover, src: `/media/${SLUG}/${"e".repeat(24)}.webp` };
     expect(await publishDraft(SLUG, (await drafts.save(SLUG, doc)).etag)).toEqual({ ok: false, problems: [expect.stringContaining("is missing from storage")] });
@@ -769,12 +771,17 @@ describe("a locked study in the editor", () => {
     expect(await there(repoFile())).toBe(false);
   });
 
-  it("never lets a commit through the editor's store put a locked study in the repo, or show it", async () => {
+  it("never lets a commit through the editor's store put a locked study's file in the repo, shown or not", async () => {
     const { published, locked } = getStores();
     const doc = { ...study(false), updatedAt: "2026-12-24T12:00:00.000Z" };
-    expect(await published.commit({ slug: SLUG, doc, expect: "any", media: [], readMedia: async () => null })).toEqual({ sha: await privateSha(), commit: null });
+    // Shown, it gets its card: that commit is what the build follows. The study itself stays in the private store.
+    expect(await published.commit({ slug: SLUG, doc, expect: "any", media: [], readMedia: async () => null })).toEqual({ sha: await privateSha(), commit: expect.any(String) });
     expect(await there(repoFile())).toBe(false);
-    expect((await locked.read(SLUG))!.doc.root.props.hidden).toBe(true);
+    expect(await there(repoMedia())).toBe(false);
+    expect((await locked.read(SLUG))!.doc.root.props.hidden).toBe(false);
+    const hidden = { ...study(true), updatedAt: "2026-12-24T12:05:00.000Z" };
+    expect(await published.commit({ slug: SLUG, doc: hidden, expect: "any", media: [], readMedia: async () => null })).toEqual({ sha: await privateSha(), commit: expect.any(String) });
+    expect(await there(repoFile())).toBe(false);
   });
 
   it("discards a draft back to the locked page, and lists it with its slug taken", async () => {
@@ -800,8 +807,7 @@ describe("a locked study in the editor", () => {
     expect((await listForEditing()).find((s) => s.slug === `${SLUG}-copy`)).toMatchObject({ locked: false, status: "Draft" });
   });
 
-  it("can't be shown by the eye's own action, and Unpublish marks its private copy, with no commit", async () => {
-    expect(await hideStudy(SLUG, false)).toEqual({ ok: false, error: "It's locked, so it stays hidden. Unlock it on the index first." });
+  it("hidden, it is hidden again or unpublished in its private copy alone, with no commit", async () => {
     expect(await hideStudy(SLUG, true)).toEqual({ ok: true, commit: null });
     expect(await hideStudy(SLUG, true, true)).toEqual({ ok: true, commit: null });
     expect((await getStores().locked.read(SLUG))!.doc.root.props).toMatchObject({ hidden: true, offSite: true });

@@ -166,7 +166,12 @@ test("a new password signs every visitor out", async ({ page }) => {
 // The lock itself, through the editor's own UI, on throwaway studies seeded into the run's fake repo folder.
 const UI = "e2e-throwaway-lock-ui";
 const TOUCH = "e2e-throwaway-lock-touch";
-const UI_TITLES: Record<string, string> = { [UI]: "E2E lock through the editor", [TOUCH]: "E2E lock by touch" };
+const LISTED = "e2e-throwaway-lock-listed";
+const UI_TITLES: Record<string, string> = { [UI]: "E2E lock through the editor", [TOUCH]: "E2E lock by touch", [LISTED]: "E2E locked and listed" };
+// Words only a study's body and private fields hold: never in the public repo once it is locked.
+const BODY_MARK = "e2e-body-only-marker";
+const siteJson = () => fs.readFileSync(path.join(PUBLISH_ROOT, "site.json"), "utf8");
+const cardOf = (slug: string) => (JSON.parse(siteJson()).locked ?? []).find((card: { slug: string }) => card.slug === slug);
 const UI_PASSWORD = "e2e-ui-lock-password";
 const repoFile = (slug: string) => path.join(PUBLISH_ROOT, "content", `${slug}.json`);
 const repoMedia = (slug: string) => path.join(PUBLISH_ROOT, "media", slug);
@@ -182,7 +187,7 @@ async function seed(slug: string, hidden: boolean) {
   if (fs.existsSync(repoFile(slug)) || fs.existsSync(privateFile(slug))) return;
   const doc = JSON.parse(fs.readFileSync(repoFile("sample-field-notes"), "utf8"));
   Object.assign(doc, { slug });
-  Object.assign(doc.root.props, { title: UI_TITLES[slug], hidden, seo: { ...doc.root.props.seo, title: "" } });
+  Object.assign(doc.root.props, { title: UI_TITLES[slug], hidden, tags: [BODY_MARK], seo: { ...doc.root.props.seo, title: "", description: BODY_MARK } });
   doc.root.props.cover = { ...doc.root.props.cover, src: `/media/${slug}/${IMAGE}`, width: 800, height: 500 };
   fs.mkdirSync(repoMedia(slug), { recursive: true });
   fs.writeFileSync(path.join(repoMedia(slug), IMAGE), await sharp({ create: { width: 800, height: 500, channels: 3, background: "#775533" } }).webp().toBuffer());
@@ -231,8 +236,8 @@ test.describe("the lock in the editor", () => {
     fs.rmSync(settingsFile, { force: true });
     await signIn(page);
 
-    // Shown, a study has no lock. Hidden, it does.
-    await expect(lock(page, UI)).toHaveCount(0);
+    // Every row has the lock, shown or hidden. This one is hidden first: locked and hidden, only its link reaches it.
+    await expect(lock(page, UI)).toHaveAttribute("aria-pressed", "false");
     await row(page, UI).getByRole("button", { name: `Hide ${UI_TITLES[UI]}` }).click();
     await expect(row(page, UI)).toHaveAttribute("data-hidden", "true");
 
@@ -344,10 +349,13 @@ test.describe("the lock in the editor", () => {
     await expect.poll(() => fs.existsSync(privateFile(copy)), { timeout: 20_000 }).toBe(true);
     expect(JSON.parse(fs.readFileSync(privateFile(copy), "utf8")).root.props).toMatchObject({ title, hidden: true });
     expect(fs.existsSync(privateMedia(copy))).toBe(true);
-    // Published, so its draft is gone: the row no longer says Draft.
-    await page.reload();
-    await expect(lock(page, copy)).toHaveAttribute("aria-pressed", "true");
-    await expect(row(page, copy)).not.toContainText(/Draft|Unpublished changes/);
+    // Published, so its draft is gone: the row no longer says Draft. The private copy is written first and the draft
+    // goes last, once the commit has landed, so the page is loaded again until the publish is through.
+    await expect(async () => {
+      await page.reload();
+      await expect(lock(page, copy)).toHaveAttribute("aria-pressed", "true", { timeout: 3_000 });
+      await expect(row(page, copy)).not.toContainText(/Draft|Unpublished changes/, { timeout: 1_000 });
+    }).toPass({ timeout: 20_000 });
 
     // The watch was listening all along: a file written now is heard, after everything before it.
     fs.writeFileSync(path.join(PUBLISH_ROOT, "watch-canary.tmp"), "");
@@ -367,6 +375,80 @@ test.describe("the lock in the editor", () => {
     await open(visit).click();
     await expect(visit.getByRole("heading", { level: 1, name: title })).toBeVisible({ timeout: 10_000 });
     await visitor.close();
+  });
+
+  test("a listed study, locked: only its card is in the repo, its link asks for the password, and the eye and the lock each work alone", async ({ page, request }) => {
+    await seed(LISTED, false);
+    await fsLockedStore(LOCKED_DIR).setPassword(await hashPassword(UI_PASSWORD));
+    await signIn(page);
+    const title = UI_TITLES[LISTED];
+
+    // Lock it as it is, listed. Nothing asks to hide it first, and its eye stays open.
+    await lock(page, LISTED).click();
+    await expect(lock(page, LISTED)).toHaveAttribute("aria-pressed", "true");
+    await expect(row(page, LISTED)).not.toHaveAttribute("data-hidden");
+    await publish(page);
+    await expect.poll(() => fs.existsSync(repoFile(LISTED)), { timeout: 20_000 }).toBe(false);
+    expect(fs.existsSync(repoMedia(LISTED))).toBe(false);
+    const whole = JSON.parse(fs.readFileSync(privateFile(LISTED), "utf8"));
+    expect(whole.root.props).toMatchObject({ title, hidden: false });
+    expect(fs.existsSync(privateMedia(LISTED))).toBe(true);
+    // The repo's side: the six fields of its card, and nothing of its body, its tags, its SEO or its images.
+    const card = cardOf(LISTED);
+    expect(Object.keys(card).sort()).toEqual(["client", "role", "slug", "summary", "title", "year"]);
+    expect(card).toMatchObject({ slug: LISTED, title, client: whole.root.props.client, role: whole.root.props.role, year: whole.root.props.year });
+    expect(typeof card.summary).toBe("string");
+    expect(siteJson()).not.toContain(BODY_MARK);
+    expect(siteJson()).not.toContain(IMAGE);
+
+    // Signed out, its link is the password page; the password opens the study.
+    await asksForPassword(request, LISTED, title);
+    expect((await request.get(`/media/${LISTED}/${IMAGE}`)).status()).toBe(401);
+    const visitor = await page.context().browser()!.newContext();
+    const visit = await visitor.newPage();
+    await visit.goto(`/work/${LISTED}`);
+    await gateAlone(visit);
+    await form(visit).getByLabel("Password").fill(UI_PASSWORD);
+    await open(visit).click();
+    await expect(visit.getByRole("heading", { level: 1, name: title })).toBeVisible({ timeout: 10_000 });
+    await visitor.close();
+
+    // In its editor, Unpublish asks first, and for a locked study doesn't say its text stays on GitHub: it isn't there.
+    await page.goto(`/edit/work/${LISTED}`);
+    await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
+    const unpublish = page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Unpublish…" });
+    await unpublish.click();
+    // The words come from what the menu learned as it opened, so they are waited for.
+    await expect(page.getByRole("alertdialog")).not.toContainText("GitHub", { timeout: 10_000 });
+    await expect(page.getByRole("alertdialog")).toContainText(`Unpublish "${title}"? Its page goes offline and you keep it here.`);
+    await page.getByRole("alertdialog").getByRole("button", { name: "Keep it" }).click();
+
+    // The eye alone: hidden, it keeps its lock, its card leaves the repo and its slug leaves the order.
+    await page.goto("/edit");
+    await row(page, LISTED).getByRole("button", { name: `Hide ${title}` }).click();
+    await expect(row(page, LISTED)).toHaveAttribute("data-hidden", "true");
+    await expect(lock(page, LISTED)).toHaveAttribute("aria-pressed", "true");
+    await publish(page);
+    await expect.poll(() => cardOf(LISTED), { timeout: 20_000 }).toBeUndefined();
+    expect(JSON.parse(siteJson()).order ?? []).not.toContain(LISTED);
+    expect(siteJson()).not.toContain(title);
+    expect(JSON.parse(fs.readFileSync(privateFile(LISTED), "utf8")).root.props.hidden).toBe(true);
+    expect(fs.existsSync(repoFile(LISTED))).toBe(false);
+    await asksForPassword(request, LISTED, title);
+
+    // Shown again and unlocked in one Publish: back in the repo, listed, with its image, and its card gone.
+    await page.reload();
+    await row(page, LISTED).getByRole("button", { name: `Show ${title}` }).click();
+    await lock(page, LISTED).click();
+    await expect(lock(page, LISTED)).toHaveAttribute("aria-pressed", "false");
+    await publish(page);
+    await expect.poll(() => fs.existsSync(repoFile(LISTED)), { timeout: 20_000 }).toBe(true);
+    expect(JSON.parse(fs.readFileSync(repoFile(LISTED), "utf8")).root.props).toMatchObject({ title, hidden: false });
+    expect(fs.existsSync(path.join(repoMedia(LISTED), IMAGE))).toBe(true);
+    expect(cardOf(LISTED)).toBeUndefined();
+    await expect.poll(() => fs.existsSync(privateFile(LISTED)), { timeout: 10_000 }).toBe(false);
+    // Put back, so a re-run of this file against the same folder starts where it expects to.
+    await fsLockedStore(LOCKED_DIR).setPassword(await hashPassword(PASSWORD));
   });
 });
 

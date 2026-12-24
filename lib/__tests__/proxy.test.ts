@@ -8,15 +8,25 @@ import { issueSession, issueThrottle, issueVisitor } from "../auth/tokens";
 import type { CaseStudy } from "../content/schema";
 import type { LockedStore } from "../stores";
 
-/** The build's studies, with two the tests own: one in the public lists, one hidden, as an older build would still have them. */
-const BUILT = { listed: "proxy-test-listed", hidden: "proxy-test-hidden" };
+/**
+ * The build's studies, with those the tests own: in the public lists (one per test that asks about one, since a "not
+ * locked" is believed for half a minute), one hidden, as an older build would still have them, and what the build's
+ * site.json lists as locked: a card alone, and a card beside a file, which only a repo edited by hand could hold.
+ */
+const BUILT = { listed: "proxy-test-listed", hidden: "proxy-test-hidden", carded: "proxy-test-carded", both: "proxy-test-both" };
+const OPEN = ["a", "b", "c", "d", "e", "f"].map((n) => `proxy-test-open-${n}`);
 vi.mock("../content/repo", async (original) => {
   const repo = await original<typeof import("../content/repo")>();
   const as = (slug: string, hidden: boolean): CaseStudy => {
     const study = structuredClone(repo.getCaseStudy("sample-field-notes")!);
     return { ...study, slug, root: { props: { ...study.root.props, hidden } } };
   };
-  return { ...repo, loadAllCaseStudies: () => [...repo.loadAllCaseStudies(), as("proxy-test-listed", false), as("proxy-test-hidden", true)] };
+  const open = ["a", "b", "c", "d", "e", "f"].map((n) => as(`proxy-test-open-${n}`, false));
+  return {
+    ...repo,
+    loadAllCaseStudies: () => [...repo.loadAllCaseStudies(), as("proxy-test-listed", false), as("proxy-test-hidden", true), as("proxy-test-both", false), ...open],
+    lockedCardSlugs: () => ["proxy-test-carded", "proxy-test-both"],
+  };
 });
 /** The private store the proxy asks: a temp folder, or `stand.in` when a test needs one that fails or hangs. */
 const stand = vi.hoisted(() => ({ in: undefined as LockedStore | undefined }));
@@ -113,11 +123,96 @@ describe("proxy: locked studies", () => {
     expect(getRewrittenUrl(await run(`/work/${BUILT.hidden}`))).toBe(`http://localhost:3000/work/~${BUILT.hidden}`);
   });
 
-  it("never asks the private store about a study in the build's public lists", async () => {
-    const has = vi.fn<LockedStore["has"]>(async () => true);
-    stand.in = failing(has);
-    expect((await run(`/work/${BUILT.listed}`)).headers.get("x-middleware-next")).toBe("1");
-    expect(has).not.toHaveBeenCalled();
+  it("asks the private store about a study in the build's public lists too, so one locked a minute ago is closed at once", async () => {
+    const [slug] = OPEN;
+    expect((await run(`/work/${slug}`)).headers.get("x-middleware-next")).toBe("1");
+    // Locked since: the build still has its public page, and the next request already gets the password page.
+    vi.useFakeTimers({ now: Date.now() + 31_000, toFake: ["Date"] });
+    await lock(slug);
+    const response = await run(`/work/${slug}`);
+    expect(getRewrittenUrl(response)).toBe(`http://localhost:3000/work/~${slug}`);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+  });
+
+  it("believes a 'not locked' for a public study for half a minute, and a 'locked' never: that is asked every time", async () => {
+    const slug = OPEN[1];
+    const store = fsLockedStore(lockedDir);
+    const has = vi.fn<LockedStore["has"]>((asked) => store.has(asked));
+    stand.in = { ...store, has };
+    vi.useFakeTimers({ now: Date.now(), toFake: ["Date"] });
+    for (let n = 0; n < 3; n++) expect((await run(`/work/${slug}`)).headers.get("x-middleware-next")).toBe("1");
+    expect(has).toHaveBeenCalledTimes(1);
+    vi.setSystemTime(Date.now() + 30_001);
+    await lock(slug);
+    for (let n = 0; n < 3; n++) expect(isRewrite(await run(`/work/${slug}`))).toBe(true);
+    expect(has).toHaveBeenCalledTimes(4);
+    // A hidden study is never remembered either way.
+    has.mockClear();
+    await run(`/work/${BUILT.hidden}`);
+    await run(`/work/${BUILT.hidden}`);
+    expect(has).toHaveBeenCalledTimes(2);
+  });
+
+  it("serves a public study as built when the store fails or is slow: an ordinary page never goes down with it", async () => {
+    quiet();
+    stand.in = failing(async () => {
+      throw new Error("store down");
+    });
+    expect((await run(`/work/${OPEN[2]}`)).headers.get("x-middleware-next")).toBe("1");
+    // And asks again the next time: a failure is not remembered as "not locked".
+    const store = fsLockedStore(lockedDir);
+    await lock(OPEN[2]);
+    stand.in = store;
+    expect(isRewrite(await run(`/work/${OPEN[2]}`))).toBe(true);
+
+    vi.useFakeTimers();
+    stand.in = failing(() => new Promise(() => {}));
+    const answer = run(`/work/${OPEN[3]}`);
+    await vi.advanceTimersByTimeAsync(1200);
+    expect((await answer).headers.get("x-middleware-next")).toBe("1");
+  });
+
+  it("sends a locked study the index lists to the password page, like a hidden one", async () => {
+    await lock(BUILT.carded);
+    const response = await run(`/work/${BUILT.carded}`);
+    expect(getRewrittenUrl(response)).toBe(`http://localhost:3000/work/~${BUILT.carded}`);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+  });
+
+  it("never lets a slug the index lists as locked skip the store, whatever file sits beside its card", async () => {
+    quiet();
+    // Locked: the password page, though the build has a public file for it.
+    await lock(BUILT.both);
+    expect(getRewrittenUrl(await run(`/work/${BUILT.both}`))).toBe(`http://localhost:3000/work/~${BUILT.both}`);
+    // No answer: nothing is shown, for the one with a file and the one without.
+    stand.in = failing(async () => {
+      throw new Error("store down");
+    });
+    for (const slug of [BUILT.both, BUILT.carded]) {
+      const response = await run(`/work/${slug}`);
+      expect(response.status).toBe(503);
+      expect(response.headers.get("x-middleware-next")).toBeNull();
+      expect(isRewrite(response)).toBe(false);
+    }
+    vi.useFakeTimers();
+    stand.in = failing(() => new Promise(() => {}));
+    const answer = run(`/work/${BUILT.carded}`);
+    await vi.advanceTimersByTimeAsync(1200);
+    // Not the short wait of a public page: this one is not public.
+    await vi.advanceTimersByTimeAsync(1800);
+    expect((await answer).status).toBe(503);
+  });
+
+  it("says to come back in a minute, not 404, while the build that lists a study as locked has no page for the unlocked one", async () => {
+    // Unlocked (or deleted) since this build: the store has no copy, the build has only its card.
+    const response = await run(`/work/${BUILT.carded}`);
+    expect(response.status).toBe(503);
+    expect(response.headers.get("retry-after")).toBe("30");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(await response.text()).toBe("This case study is being updated. Try again in a minute.");
+    // With a file in the build beside the card, that file is what the repo publishes: it opens.
+    expect((await run(`/work/${BUILT.both}`)).headers.get("x-middleware-next")).toBe("1");
   });
 
   it("still gives an unknown slug a real 404 when nothing is locked, and the marked name can't be asked for", async () => {
@@ -140,7 +235,7 @@ describe("proxy: locked studies", () => {
       expect(response.headers.get("x-middleware-next")).toBeNull();
     }
     expect((await run(`/work/${BUILT.listed}`)).headers.get("x-middleware-next")).toBe("1");
-    expect((await run("/work/sample-field-notes")).headers.get("x-middleware-next")).toBe("1");
+    expect((await run(`/work/${OPEN[4]}`)).headers.get("x-middleware-next")).toBe("1");
   });
 
   it("fails closed the same way when the store has no credentials", async () => {

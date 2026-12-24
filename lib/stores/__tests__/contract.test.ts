@@ -222,6 +222,24 @@ describe.each(lockedAdapters)("LockedStore contract: %s", (name, make) => {
     await expect(store.remove(a)).resolves.toBeUndefined();
   });
 
+  it("marks a study as never public only when told to, clears the mark, and drops it with the study", async () => {
+    expect(await store.neverPublic(a)).toBe(false);
+    await store.commit(commitOf(a));
+    // Locking alone marks nothing: only a mark that was set says "never".
+    expect(await store.neverPublic(a)).toBe(false);
+    await store.setNeverPublic(a, true);
+    expect(await store.neverPublic(a)).toBe(true);
+    expect(await store.neverPublic(b)).toBe(false);
+    // A mark is no study: the list and the lock don't see it.
+    expect((await store.list()).filter((slug) => slug.startsWith(`contract-${run}-`))).toEqual([a]);
+    await store.setNeverPublic(a, false);
+    expect(await store.neverPublic(a)).toBe(false);
+    await expect(store.setNeverPublic(a, false)).resolves.toBeUndefined();
+    await store.setNeverPublic(a, true);
+    await store.remove(a);
+    expect(await store.neverPublic(a)).toBe(false);
+  });
+
   it.runIf(name === "fs")("has no password until one is set, and gives each one a new version", async () => {
     expect(await store.settings()).toBeNull();
     const first = await store.setPassword("scrypt:1:1:1:c2FsdA:aGFzaGhhc2hoYXNoaGFzaA");
@@ -236,6 +254,8 @@ describe.each(lockedAdapters)("LockedStore contract: %s", (name, make) => {
     await expect(store.read(slug)).rejects.toThrow("is not a valid slug");
     await expect(store.commit(commitOf(a, { slug }))).rejects.toThrow("is not a valid slug");
     await expect(store.readMedia(slug, ONE)).rejects.toThrow("is not a valid slug");
+    await expect(store.neverPublic(slug)).rejects.toThrow("is not a valid slug");
+    await expect((async () => store.setNeverPublic(slug, true))()).rejects.toThrow("is not a valid slug");
   });
 });
 

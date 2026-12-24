@@ -4,18 +4,37 @@ import { useId, useRef, useState } from "react";
 import { arrowFocus, onEscape, onTabOut, pageButton, trapTab, useReturnFocus } from "./keys";
 
 export type PageMenuItem = "preview" | "duplicate" | "history" | "settings" | "all" | "exit";
-// The two items that swap the menu for a question.
-type Ask = "delete" | "discard";
+// The three items that swap the menu for a question.
+type Ask = "delete" | "discard" | "unpublish";
 
-// The items with a prop of their own: the two questions, and Unpublish and the password, each there only when its prop is.
-type Own = Ask | "unpublish" | "password";
+// The items with a prop of their own: the three questions, and the password. Unpublish and the password are each there only when their prop is.
+type Own = Ask | "password";
+
+/**
+ * What the questions say, and their second button (Bernardo, Dec 24, 2026). The repo is public and git keeps whatever
+ * was ever published, so neither Unpublish nor Delete can promise to wipe it, and each says what stays. `locked`: the
+ * study is in the private store, so Unpublish leaves no text or images in the repo. `never`: nothing of the study was
+ * ever in the repo, known for sure; only then does Delete say no copy is left. Left out, both say the cautious thing.
+ */
+export function askWords(ask: Ask, title: string, { locked = false, never = false }: { locked?: boolean; never?: boolean } = {}): [words: string, yes: string] {
+  if (ask === "discard") return [`Discard the draft of "${title}"? Your unpublished changes will be lost.`, "Discard draft"];
+  if (ask === "unpublish") {
+    return [`Unpublish "${title}"? Its page goes offline and you keep it here.${locked ? "" : " Its text and images stay in the public GitHub repo."}`, "Unpublish"];
+  }
+  return [
+    never
+      ? `Delete "${title}"? It was never on GitHub, so no copy is left. This cannot be undone.`
+      : `Delete "${title}"? It leaves the site and the editor for good. Published versions stay in GitHub's public history.`,
+    "Delete case study",
+  ];
+}
 
 // The items in three groups, a 1px divider between each.
 const GROUPS: [PageMenuItem | Own, string][][] = [
   [["preview", "Preview"], ["duplicate", "Duplicate case study"], ["history", "History"], ["settings", "Settings (slug, hidden, order)"]],
   [["password", "Password for locked studies…"]],
   [["all", "All case studies"], ["exit", "Exit edit mode"]],
-  [["discard", "Discard draft…"], ["unpublish", "Unpublish"], ["delete", "Delete case study…"]],
+  [["discard", "Discard draft…"], ["unpublish", "Unpublish…"], ["delete", "Delete case study…"]],
 ];
 
 type Props = {
@@ -29,8 +48,11 @@ type Props = {
   // Default: whether `onDiscard` is passed, so Discard draft… reads disabled until it is.
   canDiscard?: boolean;
   // Takes the study off the site and back to a draft. The item shows only when this is passed (a study that is live and
-  // shown). It asks nothing here: the caller does what follows.
+  // shown). Fired from the unpublish question's second button only.
   onUnpublish?: () => void;
+  // What the unpublish and delete questions may truthfully say (askWords). Left out, the cautious words.
+  locked?: boolean;
+  never?: boolean;
   // Opens the dialog that sets the password for locked studies. The item shows only when this is passed (home's index).
   onPassword?: () => void;
   // Items that are disabled: aria-disabled, still reached by the arrow keys, and pressing one fires nothing.
@@ -41,14 +63,14 @@ type Props = {
   onClose: () => void;
   // The key that leaves edit mode, said after Exit edit mode. Empty says none.
   exitHint?: string;
-  // Opens on the delete question, or on the discard question when it is "discard".
-  startConfirming?: boolean | "discard";
+  // Opens on the delete question, or on the discard or unpublish question when it names one.
+  startConfirming?: boolean | "discard" | "unpublish";
 };
 
-// The page menu, anchored under the bar. Delete and Discard draft swap it in place for a question in words.
+// The page menu, anchored under the bar. Delete, Unpublish and Discard draft swap it in place for a question in words.
 // "back" is the menu again after a question, with focus on the item that asked it.
-export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = onDiscard !== undefined, onUnpublish, onPassword, disabledItems = [], only, onClose, exitHint = "Esc", startConfirming = false }: Props) {
-  const [ask, setAsk] = useState<Ask | null>(startConfirming === "discard" ? "discard" : startConfirming ? "delete" : null);
+export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = onDiscard !== undefined, onUnpublish, locked, never, onPassword, disabledItems = [], only, onClose, exitHint = "Esc", startConfirming = false }: Props) {
+  const [ask, setAsk] = useState<Ask | null>(startConfirming === true ? "delete" : startConfirming || null);
   const [back, setBack] = useState<Ask | null>(null);
   const question = useId();
   const box = useRef<HTMLDivElement>(null);
@@ -56,10 +78,8 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
   useReturnFocus({ opener: () => pageButton(box.current) });
 
   if (ask) {
-    const [words, yes, fire] =
-      ask === "delete"
-        ? [`Delete "${title}"? This cannot be undone.`, "Delete case study", onDelete]
-        : [`Discard the draft of "${title}"? Your unpublished changes will be lost.`, "Discard draft", onDiscard];
+    const [words, yes] = askWords(ask, title, { locked, never });
+    const fire = ask === "delete" ? onDelete : ask === "unpublish" ? onUnpublish : onDiscard;
     const keep = () => (setBack(ask), setAsk(null));
     return (
       <div
@@ -119,8 +139,8 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
       {groups.map((group, at) => [
         at > 0 && <hr key={`rule-${at}`} />,
         ...group.map(([id, label]) => {
-          const asks = id === "delete" || id === "discard";
-          const off = id === "discard" ? !canDiscard : !asks && id !== "unpublish" && id !== "password" && disabledItems.includes(id);
+          const asks = id === "delete" || id === "discard" || id === "unpublish";
+          const off = id === "discard" ? !canDiscard : !asks && id !== "password" && disabledItems.includes(id);
           return (
             <button
               key={id}
@@ -130,7 +150,7 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
               className="editor-btn"
               aria-disabled={off || undefined}
               autoFocus={back ? back === id : id === first}
-              onClick={off ? undefined : () => (asks ? setAsk(id) : id === "unpublish" ? onUnpublish?.() : id === "password" ? onPassword?.() : onAction(id))}
+              onClick={off ? undefined : () => (asks ? setAsk(id) : id === "password" ? onPassword?.() : onAction(id))}
             >
               {id === "exit" && exitHint ? `${label} · ${exitHint}` : label}
             </button>

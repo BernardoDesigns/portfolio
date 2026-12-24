@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { KEYS_IDLE } from "@/lib/shortcut/keyboard-look";
 import { IndexDock } from "../home/IndexDock";
 import type { IndexPreview } from "../home/index-previews";
-import { DOT, holdIn, isApart, previewWindow, seatAt } from "../home/preview-window";
+import { buttonWidth, DOT, holdIn, isApart, previewWindow, seatAt, wayOf } from "../home/preview-window";
 import { PreviewSheet } from "../home/PreviewSheet";
 
 const LIST = ".case-neighbours .index-list";
@@ -12,7 +12,7 @@ const LIST = ".case-neighbours .index-list";
 /**
  * The home index's preview on the two rows that end a case study (Bernardo, Dec 22, 2026): the window at the pointer, and
  * the dock on touch. A study is read with the regular pointer, so the dot only lives on these rows: it grows out of the
- * pointer into "Click to open" as a row is reached, and shrinks away as they are left. The keyboard and reduced motion
+ * pointer into "Click to open" as a row is reached ("Click to enter password" on a locked study's row), and shrinks away as they are left. The keyboard and reduced motion
  * get button and window at the right of the row, in place. Public pages only: in edit mode a press on a row stays plain.
  */
 export function RowPreviews({ previews }: { previews: IndexPreview[] }) {
@@ -51,6 +51,8 @@ function RowDot({ previews }: { previews: IndexPreview[] }) {
     const show = (next: Element | null, now = false) => {
       row = next;
       el.dataset.over = next ? "row" : "";
+      // A locked study's row: the button says so, and is as wide as its words.
+      if (next) el.dataset.way = wayOf(next);
       preview.over(next, now);
     };
     const leave = () => {
@@ -81,7 +83,7 @@ function RowDot({ previews }: { previews: IndexPreview[] }) {
       const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
       last = now;
       const k = 1 - Math.exp(-dt / DOT.lag);
-      const x = row ? holdIn(mouse.x, root.clientWidth) : mouse.x;
+      const x = row ? holdIn(mouse.x, root.clientWidth, buttonWidth(row)) : mouse.x;
       const y = preview.hold(mouse.y);
       root.classList.toggle("dot-apart", isApart(y, mouse.y));
       at.x += (x - at.x) * k;
@@ -151,6 +153,9 @@ function RowDot({ previews }: { previews: IndexPreview[] }) {
       <PreviewSheet ref={sheet} />
       <div ref={dot} className="home-dot" data-follow="on" data-done="on">
         <span className="home-dot-open">Click to open</span>
+        <span className="home-dot-open" data-way="password">
+          Click to enter password
+        </span>
       </div>
     </div>
   );

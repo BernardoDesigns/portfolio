@@ -8,6 +8,7 @@ import { LinesField } from "@/lib/edit/lines-field";
 import { HomeEditing } from "@/lib/edit/home-editing";
 import { homeForEditing } from "@/lib/edit/load";
 import { SentenceField } from "@/lib/edit/sentence-field";
+import { isProtected } from "@/lib/edit/slugs";
 
 /**
  * Home in edit mode: the same page as the public home, at rest, under the edit dot, with its sentence and its story's
@@ -39,7 +40,7 @@ async function Home() {
         activity={activity}
         sentence={<SentenceField initial={sentence} />}
         words={<LinesField initial={lines.length ? lines : LINES} />}
-        index={<IndexEditor studies={studies.map(({ slug, title, year, hidden, status }) => ({ id: slug, title, year, hidden, status, href: `/edit/work/${slug}` }))} />}
+        index={<IndexEditor studies={studies.map(({ slug, title, year, hidden, status }) => ({ id: slug, title, year, hidden, status, noLock: isProtected(slug), href: `/edit/work/${slug}` }))} />}
       />
       <HomePointer />
     </HomeEditing>

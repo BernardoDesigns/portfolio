@@ -970,7 +970,20 @@ html {
   outline: var(--rule-outline) solid var(--ground);
 }
 
-.home-dot[data-over="row"] .home-dot-open {
+/* Over a locked study's row the pill reads "Click to enter password": as wide as those words need, with the same air at
+   each end as "Click to open" has (preview-window.ts holds the same width). The two labels lie on each other and only
+   the row's own shows. */
+.home-dot[data-over="row"][data-way="password"] {
+  width: 208px;
+  margin-left: -104px;
+}
+
+.home-dot-open {
+  white-space: nowrap;
+}
+
+.home-dot[data-over="row"]:not([data-way="password"]) .home-dot-open:not([data-way]),
+.home-dot[data-over="row"][data-way="password"] .home-dot-open[data-way="password"] {
   opacity: 1;
 }
 
@@ -993,6 +1006,11 @@ html {
 .home-preview[data-row] {
   --box-left: -68px;
   --box-top: -18px;
+}
+
+/* Behind the wider "Click to enter password" pill. */
+.home-preview[data-row][data-way="password"] {
+  --box-left: -104px;
 }
 
 .home-preview-sheet {

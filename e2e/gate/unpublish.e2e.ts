@@ -4,7 +4,7 @@ import { chip, pageTools } from "./chrome";
 
 /** Unpublish in a study's Page menu: a live study goes off the site and stays whole. On throwaways, never a sample. */
 const FRESH = `E2E status ${crypto.randomUUID().slice(0, 8)}`;
-const item = (page: Page) => page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Unpublish" });
+const item = (page: Page) => page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Unpublish…" });
 const row = (page: Page, slug: string) => page.locator("li.index-edit-row", { has: page.locator(`a[href="/edit/work/${slug}"]`) });
 
 async function signIn(page: Page) {
@@ -27,6 +27,18 @@ test("Unpublish takes a live study off the site, says so, and is offered only wh
   await page.goto(`/edit/work/${slug}`);
   await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
   await item(page).click();
+  // It asks first, and tells the truth: an open study's text and images stay in the public repo. Keep it goes back.
+  const question = page.getByRole("alertdialog");
+  await expect(question).toContainText(/^Unpublish ".+"\? Its page goes offline and you keep it here\. Its text and images stay in the public GitHub repo\./);
+  await expect(question.getByRole("button", { name: "Keep it" })).toBeFocused();
+  await question.getByRole("button", { name: "Keep it" }).click();
+  await expect(item(page)).toBeFocused();
+  await page.goto("/edit");
+  await expect(row(page, slug)).not.toHaveAttribute("data-hidden", "true");
+  await page.goto(`/edit/work/${slug}`);
+  await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
+  await item(page).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Unpublish", exact: true }).click();
   await expect(chip(page)).toContainText("Unpublished. It's off the site", { timeout: 20_000 });
   await chip(page).getByRole("button", { name: "Done" }).click();
   // Done once: the item is gone, the study still opens here, and its row on the index is a hidden one.
@@ -48,6 +60,8 @@ test("Unpublish takes a live study off the site, says so, and is offered only wh
   await page.goto(`/edit/work/${fresh}`);
   await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
   await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Delete case study…" }).click();
+  // A draft never published: the one delete question that may say no copy is left.
+  await expect(page.getByRole("alertdialog")).toContainText("It was never on GitHub, so no copy is left. This cannot be undone.");
   await page.getByRole("button", { name: "Delete case study" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
 });
@@ -69,6 +83,11 @@ test.describe("on a phone", () => {
     const view = page.viewportSize()!;
     expect(box.y >= 0 && box.y + box.height <= view.height && box.x >= 0 && box.x + box.width <= view.width).toBe(true);
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    // The question stands where the menu was, its buttons in reach too.
+    const yes = page.getByRole("alertdialog").getByRole("button", { name: "Unpublish", exact: true });
+    const at = (await yes.boundingBox())!;
+    expect(at.y >= 0 && at.y + at.height <= view.height && at.x >= 0 && at.x + at.width <= view.width).toBe(true);
+    await yes.tap();
     await expect(chip(page)).toContainText("Unpublished. It's off the site", { timeout: 20_000 });
   });
 });

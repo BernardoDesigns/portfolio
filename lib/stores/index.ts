@@ -3,11 +3,11 @@ import { blobDraftStore, blobHomeDraftStore, blobLockedStore, blobMediaStore } f
 import { fsDraftStore, fsHomeDraftStore, fsLockedStore, fsMediaStore, fsPublishedStore } from "./fs";
 import { githubPublishedStore } from "./github";
 import { installationTokens, type TokenSource } from "./github-app";
-import { lockAware } from "./locked";
+import { indexMoves, indexTruth, lockAware, syncIndex } from "./locked";
 import type { DraftStore, HomeDraftStore, LockedStore, MediaStore, PublishedStore } from "./types";
 
 export * from "./types";
-export { lockAware };
+export { indexMoves, indexTruth, lockAware, syncIndex };
 
 type Env = Record<string, string | undefined>;
 export type StoreMode = "fs" | "remote";

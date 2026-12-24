@@ -173,11 +173,27 @@ async function under(prefix: string): Promise<string[]> {
 const LOCKED = "locked/";
 const LOCKED_MEDIA = "locked-media/";
 const LOCK_SETTINGS = "locked-settings.json";
+/** One empty-ish file per study known never to have been in the public repo (LockedStore.neverPublic). */
+const LOCKED_NEVER = "locked-never-public/";
 
 export function blobLockedStore(): LockedStore {
   const key = (slug: string) => `${LOCKED}${checkSlug(slug)}.json`;
   const mediaPath = (slug: string, name: string) => `${LOCKED_MEDIA}${mediaKey(slug, name)}`;
+  const neverKey = (slug: string) => `${LOCKED_NEVER}${checkSlug(slug)}`;
   return {
+    async neverPublic(slug) {
+      try {
+        await head(neverKey(slug));
+        return true;
+      } catch (error) {
+        if (error instanceof BlobNotFoundError) return false;
+        throw error;
+      }
+    },
+    async setNeverPublic(slug, never) {
+      if (never) await put(neverKey(slug), "never in the public repo\n", { access: "private", contentType: "text/plain", addRandomSuffix: false, allowOverwrite: true });
+      else await del(neverKey(slug));
+    },
     async has(slug) {
       try {
         await head(key(slug));
@@ -220,6 +236,7 @@ export function blobLockedStore(): LockedStore {
       await del(key(slug));
       const images = await under(`${LOCKED_MEDIA}${slug}/`);
       if (images.length) await del(images);
+      await del(neverKey(slug));
     },
     async settings() {
       const found = await fresh(LOCK_SETTINGS);

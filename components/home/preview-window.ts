@@ -10,21 +10,38 @@ export const DOT = { size: 48, small: 14, lag: 0.05 } as const;
  */
 export const PREVIEW = { dwell: 200, pad: 16, button: { width: 136, height: 36 }, edge: 12 } as const;
 
+/**
+ * Over a locked study's row the button reads "Click to enter password" (Bernardo, Dec 24, 2026): the same pill, as
+ * wide as its longer words need with the same air at each end (23 letters of the 12px mono, and 21px a side).
+ * globals.css draws the same width.
+ */
+export const PASSWORD_BUTTON = { width: 208, height: 36 } as const;
+
 const { pad, button, edge } = PREVIEW;
 /** From the pointer to the window's near side, when nothing pushes it: the button sits in the window's corner. */
 const reach = { x: pad + button.width / 2, y: pad + button.height / 2 };
+/** The same reach sideways, for a button `wide` px wide. */
+const reachOf = (wide: number) => pad + wide / 2;
 
-/** The dot's place for a pointer at `x`: held in from the window's sides, so the whole button always shows. */
-export const holdIn = (x: number, view: number) => Math.min(Math.max(x, edge + reach.x), view - edge - reach.x);
+/** Whether a row is a locked study's: its link carries data-locked (IndexRow). */
+export const isLocked = (row: Element | null) => row?.hasAttribute("data-locked") ?? false;
+/** The words the button says over a row, as the dot's data-way: a locked row asks for the password. */
+export const wayOf = (row: Element | null) => (isLocked(row) ? "password" : "open");
+/** How wide the button is over a row. */
+export const buttonWidth = (row: Element | null) => (isLocked(row) ? PASSWORD_BUTTON.width : button.width);
+
+/** The dot's place for a pointer at `x`: held in from the window's sides, so the whole button (`wide` px) always shows. */
+export const holdIn = (x: number, view: number, wide: number = button.width) => Math.min(Math.max(x, edge + reachOf(wide)), view - edge - reachOf(wide));
 
 /** Where the button sits on a row that nothing points at (the keyboard, reduced motion): right of the titles. */
 export function seatAt(row: Element) {
   const box = row.getBoundingClientRect();
-  return { x: holdIn(box.left + box.width * 0.62, document.documentElement.clientWidth), y: box.top + box.height / 2 };
+  return { x: holdIn(box.left + box.width * 0.62, document.documentElement.clientWidth, buttonWidth(row)), y: box.top + box.height / 2 };
 }
 
-/** The window's left side, from the pointer: the button in its left corner, slid left as far as the screen asks. */
-export const leftOf = (x: number, width: number, view: number) => Math.max(reach.x - width, Math.min(-reach.x, view - edge - width - x));
+/** The window's left side, from the pointer: the button (`wide` px) in its left corner, slid left as far as the screen asks. */
+export const leftOf = (x: number, width: number, view: number, wide: number = button.width) =>
+  Math.max(reachOf(wide) - width, Math.min(-reachOf(wide), view - edge - width - x));
 
 /**
  * The button's height on the screen for a pointer at `y`. The button is always at the window's foot (Bernardo, Dec 23,
@@ -53,7 +70,7 @@ export function previewWindow(el: HTMLElement, previews: IndexPreview[], onOpen:
     height = 0,
     timer = 0;
 
-  const slide = () => el.style.setProperty("--left", `${leftOf(x, copy.offsetWidth, document.documentElement.clientWidth)}px`);
+  const slide = () => el.style.setProperty("--left", `${leftOf(x, copy.offsetWidth, document.documentElement.clientWidth, buttonWidth(row))}px`);
   const isOpen = () => el.dataset.open === "on";
 
   return {
@@ -74,6 +91,7 @@ export function previewWindow(el: HTMLElement, previews: IndexPreview[], onOpen:
       if (!next || !preview) {
         delete el.dataset.open;
         delete el.dataset.row;
+        delete el.dataset.way;
         return;
       }
       const swap = isOpen();
@@ -83,6 +101,8 @@ export function previewWindow(el: HTMLElement, previews: IndexPreview[], onOpen:
       title.textContent = preview.title;
       summary.textContent = preview.summary;
       el.dataset.row = "on";
+      // The closed box is the button's own, so it is as wide as the button over this row.
+      el.dataset.way = wayOf(next);
       height = copy.offsetHeight;
       el.style.setProperty("--top", `${reach.y - height}px`);
       el.style.setProperty("--height", `${height}px`);
@@ -103,6 +123,7 @@ export function previewWindow(el: HTMLElement, previews: IndexPreview[], onOpen:
       row = null;
       delete el.dataset.open;
       delete el.dataset.row;
+      delete el.dataset.way;
     },
   };
 }

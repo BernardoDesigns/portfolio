@@ -132,15 +132,32 @@ describe("the lock", () => {
   };
   const hinted = (el: Element) => el.hasAttribute("data-hint");
 
-  it("is on hidden and locked rows only, and on none without onLock", () => {
+  // The eye decides whether a study is listed, the lock whether it opens (Bernardo, Dec 24, 2026): the two are apart.
+  it("is on every row, listed or hidden, but a sample's, and on none without onLock", () => {
     const { draw } = mount({ rows: hiddenRows, onLock: vi.fn() });
-    expect(host.querySelectorAll(".index-edit-lock")).toHaveLength(1);
+    expect(host.querySelectorAll(".index-edit-lock")).toHaveLength(3);
+    expect(host.querySelectorAll("li[data-lockable]")).toHaveLength(3);
+    expect(button("Lock Atlas").getAttribute("aria-pressed")).toBe("false");
     expect(button("Lock Field notes").getAttribute("aria-pressed")).toBe("false");
+    // A listed study, locked: its row is not dimmed, its eye still hides it, and it keeps its arrow.
     draw({ rows: rows.map((row) => (row.id === "s2" ? { ...row, locked: true } : row)) });
-    expect(host.querySelectorAll(".index-edit-lock")).toHaveLength(1);
     expect(button("Unlock Clinic").getAttribute("aria-pressed")).toBe("true");
+    expect(button("Hide Clinic").getAttribute("aria-pressed")).toBe("false");
+    const clinic = button("Unlock Clinic").closest("li")!;
+    expect(clinic.hasAttribute("data-hidden")).toBe(false);
+    expect(clinic.querySelector(".index-way svg")).not.toBeNull();
+    expect(clinic.textContent).not.toContain("Password needed");
+    // Hidden and locked at once.
+    draw({ rows: hiddenRows.map((row) => (row.id === "s1" ? { ...row, locked: true } : row)) });
+    expect(button("Unlock Field notes").closest("li")!.hasAttribute("data-hidden")).toBe(true);
+    // A sample can't be locked: no button, no slot.
+    draw({ rows: rows.map((row) => (row.id === "s0" ? { ...row, noLock: true } : row)) });
+    expect(host.querySelectorAll(".index-edit-lock")).toHaveLength(2);
+    expect(host.querySelectorAll("li[data-lockable]")).toHaveLength(2);
+    expect(host.querySelector("li:not([data-lockable]) .index-edit-lock")).toBeNull();
     draw({ rows: hiddenRows, onLock: undefined });
     expect(host.querySelector(".index-edit-lock")).toBeNull();
+    expect(host.querySelector("li[data-lockable]")).toBeNull();
   });
 
   it("with a mouse or a key, reports the new value on one press", () => {

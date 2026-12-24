@@ -1,19 +1,26 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, sessionExpiry } from "./lib/auth/tokens";
-import { loadAllCaseStudies, offPublic, offSite } from "./lib/content/repo";
+import { loadAllCaseStudies, lockedCardSlugs, offPublic, offSite } from "./lib/content/repo";
 import { LOCKED_MARK } from "./lib/lock/mark";
 import { getLockedStore, isSlug } from "./lib/stores";
 
 /**
  * Published content only changes with a new build and deploy, so the slugs are read once per server process.
- * listed: in the public lists. linkable: has a page, the hidden ones too.
+ * open: studies this build's public lists show from their own files. linkable: has a page in this build, the hidden
+ * ones too. carded: locked studies this build's index lists, from their cards in site.json; the build has no page for them.
  */
-let built: { listed: Set<string>; linkable: Set<string> } | undefined;
+let built: { open: Set<string>; linkable: Set<string>; carded: Set<string> } | undefined;
 
 /** How long the private store gets to say whether a slug is locked. */
 const STORE_WAIT_MS = 3000;
+/** The shorter wait in front of a page this build shows to everyone: past it the page is served as built. */
+const OPEN_WAIT_MS = 1200;
+/** How long "not locked" is believed for such a page, so a busy public study asks the store twice a minute, not per view. */
+const OPEN_MEMO_MS = 30_000;
 /** A locked study's address, gate or study: for this visitor only, and never for a search engine. */
 const PRIVATE = { "cache-control": "private, no-store", "x-robots-tag": "noindex, nofollow" };
+/** Open pages the store said aren't locked, and until when that is believed. Only ever a "no": a "yes" is asked again each time. */
+const notLocked = new Map<string, number>();
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -26,31 +33,50 @@ export function proxy(request: NextRequest) {
  * Answering here, before any rendering, is what gives an unpublished or unknown slug a real 404. A hidden study is let
  * through: its link works, it is only left out of the lists.
  *
- * A locked study is in the private store, not in the build. Its address goes to the page under a marked name, which
- * shows the password page or, to a visitor who gave the password, the study. That holds while an older build still has
- * the study's own static page: the store is asked before the build's list is believed.
+ * A locked study is in the private store, not in the build, whether the index lists it or not. Its address goes to the
+ * page under a marked name, which shows the password page or, to a visitor who gave the password, the study. Every
+ * address under /work/ asks the store before the build's lists are believed, so a study locked a minute ago is closed
+ * at once, while the build that still has its public page is the one answering.
+ *
+ * What a store that doesn't answer means depends on what this build would show without it. A page the build's own
+ * lists show to everyone is served as built: the store being slow or down never takes an ordinary public study down,
+ * and the cost is that a study locked since this build stays open until the store answers again or the new build is
+ * live. Anything else (hidden, unknown, or a locked study the index lists) fails closed: nothing is shown.
+ *
+ * The minutes between a Publish and its build going live:
+ * - Lock: the private copy is written before the commit, so the old build's page goes to the password page at once.
+ *   The old index still ends the row in an arrow; the row asks for the password, and never 404s.
+ * - Unlock: the private copy is removed once the commit has landed, and the old build has only the study's card. Its
+ *   row still shows, so its address says to come back in a minute (503) until the build with the page is live, in
+ *   place of a 404 or of content this build doesn't have.
+ * - A locked study deleted or unpublished: the same 503 for those minutes, then the new build's 404.
  */
 async function work(pathname: string, request: NextRequest) {
   const slug = pathname.split("/")[2];
   if (!built) {
     const studies = loadAllCaseStudies();
-    built = { listed: new Set(studies.filter((study) => !offPublic(study)).map((study) => study.slug)), linkable: new Set(studies.filter((study) => !offSite(study)).map((study) => study.slug)) };
+    const carded = new Set(lockedCardSlugs());
+    built = {
+      // A slug site.json lists as locked is never open, whatever file sits beside its card.
+      open: new Set(studies.filter((study) => !offPublic(study) && !carded.has(study.slug)).map((study) => study.slug)),
+      linkable: new Set(studies.filter((study) => !offSite(study)).map((study) => study.slug)),
+      carded,
+    };
   }
-  // A study in this build's public lists goes straight through, with no call to the private store: only a hidden study
-  // can be locked, so the store being slow or down never touches an ordinary public page. The cost: a study hidden and
-  // locked in one Publish keeps its public page until that Publish's build is live, as a hidden one does today.
-  if (built.listed.has(slug)) return NextResponse.next();
   if (isSlug(slug)) {
-    const locked = await lockedNow(slug);
-    // Fail closed: a hidden or unknown slug may be a locked study, so with no answer nothing is shown.
-    if (locked === undefined) {
-      return new NextResponse("This page can't be reached right now. Try again in a minute.", { status: 503, headers: { ...PRIVATE, "retry-after": "30" } });
-    }
+    const open = built.open.has(slug);
+    const locked = open ? await lockedOpen(slug) : await lockedNow(slug, STORE_WAIT_MS);
+    // Fail closed: a hidden or unknown slug, or one the index lists as locked, may be a locked study, so with no
+    // answer nothing is shown.
+    if (locked === undefined && !open) return later("This page can't be reached right now. Try again in a minute.");
     if (locked) {
       const to = request.nextUrl.clone();
       to.pathname = `/work/${LOCKED_MARK}${slug}`;
       return NextResponse.rewrite(to, { headers: PRIVATE });
     }
+    // The index this build made lists it as locked, the store says it isn't, and the build has no page for it: an
+    // unlock, an unpublish or a delete whose build isn't live yet.
+    if (built.carded.has(slug) && !built.linkable.has(slug)) return later("This case study is being updated. Try again in a minute.");
   }
   if (built.linkable.has(slug)) return NextResponse.next();
   // A draft preview of an unpublished study. The page checks Draft Mode and the session again before showing a draft.
@@ -61,12 +87,27 @@ async function work(pathname: string, request: NextRequest) {
   return NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
 }
 
+/** Nothing to show for now, in plain words, kept by no cache. */
+const later = (words: string) => new NextResponse(words, { status: 503, headers: { ...PRIVATE, "retry-after": "30" } });
+
+/**
+ * Whether a page this build shows to everyone has been locked since. A "no" is believed for OPEN_MEMO_MS; with no
+ * answer in time it is undefined, and the caller serves the page as built.
+ */
+async function lockedOpen(slug: string): Promise<boolean | undefined> {
+  if ((notLocked.get(slug) ?? 0) > Date.now()) return false;
+  const locked = await lockedNow(slug, OPEN_WAIT_MS);
+  if (locked === false) notLocked.set(slug, Date.now() + OPEN_MEMO_MS);
+  else notLocked.delete(slug);
+  return locked;
+}
+
 /** Whether the slug is locked, or undefined when the private store didn't say in time. */
-async function lockedNow(slug: string): Promise<boolean | undefined> {
+async function lockedNow(slug: string, wait: number): Promise<boolean | undefined> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const late = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error(`no answer in ${STORE_WAIT_MS} ms`)), STORE_WAIT_MS);
+      timer = setTimeout(() => reject(new Error(`no answer in ${wait} ms`)), wait);
     });
     return await Promise.race([getLockedStore().has(slug), late]);
   } catch (error) {

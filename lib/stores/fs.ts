@@ -30,6 +30,7 @@ import {
   photographyIn,
   withHidden,
   withHome,
+  withIndex,
   type DraftStore,
   type Commit,
   type HomeDraftStore,
@@ -212,7 +213,7 @@ export function fsPublishedStore(dir: string, mediaDir = path.join(dir, "../../p
         const writes: [string, string | Buffer][] = [];
         const shas: Record<string, string> = {};
         const before = await siteText();
-        const site = withHome(before, change);
+        const site = withIndex(withHome(before, change), moves.cards, moves.unlist);
         if (site !== null && site !== before) writes.push([siteFile, site]);
         const moved = new Set([...(moves.remove ?? []), ...adds.map(({ commit }) => commit)].map(({ slug }) => slug));
         for (const [slug, hidden] of Object.entries(change.hidden ?? {})) {
@@ -285,16 +286,20 @@ export function fsPublishedStore(dir: string, mediaDir = path.join(dir, "../../p
 }
 
 /**
- * Locked studies as files, outside the repo's content: <dir>/<slug>.json, their images in <dir>/_media/<slug>/, and
- * the password's hash in <dir>/_settings.json. The underscores keep both apart from every slug.
+ * Locked studies as files, outside the repo's content: <dir>/<slug>.json, their images in <dir>/_media/<slug>/, the
+ * never-public marks in <dir>/_never-public/, and the password's hash in <dir>/_settings.json. The underscores keep
+ * them apart from every slug.
  */
 export function fsLockedStore(dir: string): LockedStore {
   const file = (slug: string) => path.join(dir, `${checkSlug(slug)}.json`);
   const mediaFile = (slug: string, name: string) => path.join(dir, "_media", mediaKey(slug, name));
   const settingsFile = path.join(dir, "_settings.json");
+  const neverFile = (slug: string) => path.join(dir, "_never-public", checkSlug(slug));
   let queue: Promise<unknown> = Promise.resolve();
   return {
     has: async (slug) => (await readIfThere(file(slug))) !== null,
+    neverPublic: async (slug) => (await readIfThere(neverFile(slug))) !== null,
+    setNeverPublic: (slug, never) => (never ? writeAtomic(neverFile(slug), "never in the public repo\n") : fs.rm(neverFile(slug), { force: true })),
     async list() {
       const names = await fs.readdir(dir).catch((error: NodeJS.ErrnoException) => {
         if (error.code === "ENOENT") return [] as string[];
@@ -331,6 +336,7 @@ export function fsLockedStore(dir: string): LockedStore {
     async remove(slug) {
       await fs.rm(file(slug), { force: true });
       await fs.rm(path.join(dir, "_media", slug), { recursive: true, force: true });
+      await fs.rm(neverFile(slug), { force: true });
     },
     async settings() {
       const bytes = await readIfThere(settingsFile);

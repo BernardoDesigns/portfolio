@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { ViewTransition } from "react";
 import { drainProps } from "@/components/case-transition";
 import { HomePage } from "@/components/home/HomePage";
-import { previewOf } from "@/components/home/index-previews";
+import { previewOfItem } from "@/components/home/index-previews";
 import { IndexList } from "@/components/IndexRow";
 import { getGitHubActivity } from "@/lib/github/activity";
-import { listPublicCaseStudies } from "@/lib/content/repo";
+import { listIndex } from "@/lib/content/repo";
 import { getSiteSettings } from "@/lib/content/site";
 
 export const metadata: Metadata = { title: "Bernardo Garcia" };
@@ -17,13 +17,11 @@ export const metadata: Metadata = { title: "Bernardo Garcia" };
 export default async function Home() {
   const activity = await getGitHubActivity();
   // The sentence under the name and the story's lines are edited on /edit and lives in content/site.json.
-  const { sentence, lines } = getSiteSettings();
-  const studies = listPublicCaseStudies();
-  const rows = studies.map(({ slug, root: { props } }) => ({
-    title: props.title,
-    href: `/work/${slug}`,
-  }));
-  const previews = studies.map(previewOf);
+  const { sentence, lines, locked } = getSiteSettings();
+  // The public studies, and the locked ones the index lists, by their cards: all the build has of them.
+  const studies = listIndex(locked ?? []);
+  const rows = studies.map(({ slug, title, locked }) => ({ title, href: `/work/${slug}`, locked }));
+  const previews = studies.map(previewOfItem);
   // Opening a study from a row (case-open) drains this whole page. The boundary sits outside the `<main>`, because React
   // only runs an exit for a boundary that no removed host element wraps.
   return (

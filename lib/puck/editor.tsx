@@ -5,7 +5,7 @@ import "@puckeditor/core/no-external.css";
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { saveStatus, VIEWPORTS, type PublishPhase } from "../edit/bar-state";
 import { buildStatus, discardDraft, publishDraft, saveDraft } from "../edit/actions";
-import { deleteStudy, duplicateStudy, hideStudy } from "../edit/studies";
+import { deleteStudy, duplicateStudy, hideStudy, studyFacts, type StudyFacts } from "../edit/studies";
 import { createAutosave, NO_ANSWER, type Status } from "../edit/autosave";
 import { pollBuild, type BuildLine } from "../edit/build-poll";
 import { useEditLinks } from "../edit/edit-links";
@@ -106,6 +106,21 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   }, [walk]);
   const [canvas, setCanvas] = useState<Document>();
   const [menu, setMenu] = useState(false);
+  // What the Page menu's questions may truthfully say about GitHub, asked afresh each time the menu opens. Until the
+  // answer is in, and if it never comes, they say the cautious thing.
+  const [facts, setFacts] = useState<StudyFacts>();
+  useEffect(() => {
+    if (!menu) return;
+    let open = true;
+    studyFacts(slug).then(
+      (now) => open && setFacts(now),
+      () => {},
+    );
+    return () => {
+      open = false;
+      setFacts(undefined);
+    };
+  }, [menu, slug]);
   // The block whose add line has its picker open. One layer at a time: the picker and the page menu shut each other.
   const [picker, setPicker] = useState<string | null>(null);
   // The settings popover and what it's about: a block's id, or "study".
@@ -317,6 +332,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       drafted={drafted}
       live={live}
       title={title}
+      facts={facts}
       note={note}
       walk={walk}
       goTo={goTo}

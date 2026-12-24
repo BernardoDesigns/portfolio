@@ -2,10 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { cache } from "react";
 import { z } from "zod";
-import { listPublicSlugs } from "./repo";
+import { lockedCardSlugs, listPublicSlugs } from "./repo";
 import { ContentError, mediaSrc } from "./schema";
 
-/** One clip in the home hero's reel. `studySlug`, when set, is the public case study the clip links to. */
+/** One clip in the home hero's reel. `studySlug`, when set, is the case study the clip links to: a public one, or a locked one the index lists. */
 const clip = (publicSlugs: readonly string[]) =>
   z.strictObject({
     src: mediaSrc,
@@ -25,6 +25,22 @@ const siteSettings = (publicSlugs: readonly string[]) =>
     reel: z.array(clip(publicSlugs)),
     /** The order the index lists case studies in, by slug. A study not named comes after, by its own order. */
     order: z.array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, { error: "must be a slug" })).optional(),
+    /**
+     * The cards of the locked studies the index lists (lib/content/card): all the public repo holds of each. Strict, so
+     * a field that isn't one of the six fails the build instead of going out with it.
+     */
+    locked: z
+      .array(
+        z.strictObject({
+          slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, { error: "must be a slug" }),
+          title: z.string(),
+          client: z.string(),
+          role: z.string(),
+          year: z.int(),
+          summary: z.string(),
+        }),
+      )
+      .optional(),
     /** The home page's sentence under the name: one line of plain words. Optional: may be missing or empty. */
     sentence: z.string().max(240, { error: "must be 240 characters at most" }).optional(),
     /** The scrub story's lines on the home page, top to bottom. Optional: missing means the built-in four. */
@@ -74,5 +90,6 @@ export const getSiteSettings = cache((): SiteSettings => {
   } catch (error) {
     throw new ContentError(`site.json: not valid JSON (${(error as Error).message})`);
   }
-  return parseSiteSettings(raw, { source: "site.json", publicSlugs: listPublicSlugs() });
+  // A reel clip may lead to a locked study the index lists: its link asks for the password, like its row.
+  return parseSiteSettings(raw, { source: "site.json", publicSlugs: [...listPublicSlugs(), ...lockedCardSlugs()] });
 });
