@@ -50,7 +50,7 @@ export const widgetHref = (widget: Widget) => `${widget.origin}${widget.path}`;
  * after that the widget's own height is used, held between `min` and `max` so a wrong number can't hide the block or
  * push the rest of the page out of reach.
  */
-export const WIDGET_HEIGHT = { min: 160, max: 4000, hold: 560 } as const;
+export const WIDGET_HEIGHT = { min: 160, max: 4000, hold: 700 } as const;
 
 export const widgetHeight = (px: number) => Math.min(WIDGET_HEIGHT.max, Math.max(WIDGET_HEIGHT.min, Math.ceil(px)));
 
