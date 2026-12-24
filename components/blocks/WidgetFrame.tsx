@@ -45,6 +45,8 @@ function LiveFrame({ widget, title }: { widget: Widget; title: string }) {
   // widget again.
   const [src, setSrc] = useState(() => widgetSrc(widget, readTheme()));
   const [failed, setFailed] = useState(false);
+  // Until the widget has said it is ready its space says "Loading", so a slow one doesn't read as a broken page.
+  const [waiting, setWaiting] = useState(true);
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
 
@@ -57,12 +59,21 @@ function LiveFrame({ widget, title }: { widget: Widget; title: string }) {
     // "*": a frame locked this tightly has no origin to name. The message holds the theme and nothing else.
     // A widget hears only its parent, and a message posted from here is this window's. On the editor's canvas this window
     // is not the frame's parent, so there the theme goes in the address instead, and the widget loads again with it.
-    const tell = () => (view === window ? frame.current?.contentWindow?.postMessage(themeMessage(widget, readTheme()), "*") : setSrc(widgetSrc(widget, readTheme())));
+    const tell = () => {
+      if (view === window) return frame.current?.contentWindow?.postMessage(themeMessage(widget, readTheme()), "*");
+      const next = widgetSrc(widget, readTheme());
+      setSrc((now) => {
+        // A new address loads the widget again, so it is waited for again.
+        if (now !== next) setWaiting(true);
+        return next;
+      });
+    };
     const hear = (event: MessageEvent) => {
       const said = widgetMessage(widget, event, frame.current?.contentWindow);
       if (!said) return;
       if (said.type === "ready") {
         ready = true;
+        setWaiting(false);
         clearTimeout(patience);
         tell();
       } else box.current?.style.setProperty("--widget-height", `${said.height}px`);
@@ -92,6 +103,11 @@ function LiveFrame({ widget, title }: { widget: Widget; title: string }) {
     );
   return (
     <div className="widget-box" data-widget="" ref={box}>
+      {waiting && (
+        <p className="widget-wait" role="status">
+          Loading {widget.name}
+        </p>
+      )}
       <iframe src={src} title={title} sandbox={SANDBOX} loading="lazy" ref={frame} />
     </div>
   );

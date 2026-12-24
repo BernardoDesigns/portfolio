@@ -103,3 +103,26 @@ export const PicksFile: Story = {
     await expect(args.onPick).toHaveBeenCalledTimes(2);
   },
 };
+
+// A file on its way up: the row's own rule is the progress line, filled as far as the file has come, and the status says
+// the same in words. The popover keeps its size.
+export const Sending: Story = {
+  args: { fileName: fileField.longest, status: "Uploading 42%", progress: 0.42 },
+  play: async ({ canvasElement }) => {
+    const line = canvasElement.querySelector<HTMLElement>(".editor-progress")!;
+    await expect(line).toHaveAttribute("aria-hidden", "true");
+    await expect(line.style.getPropertyValue("--progress")).toBe("0.42");
+    const [rule, bar] = [row(canvasElement).getBoundingClientRect(), line.getBoundingClientRect()];
+    await expect(Math.abs(bar.bottom - rule.bottom)).toBeLessThanOrEqual(1);
+    await expect(bar.height).toBe(2);
+    await expect(canvasElement.querySelector('[role="status"]')).toHaveTextContent("Uploading 42%");
+  },
+};
+
+// The server is making the web sizes: nothing to count, so the line sweeps.
+export const MakingSizes: Story = {
+  args: { fileName: fileField.longest, status: "Making web sizes…", progress: null },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(".editor-progress")).toHaveAttribute("data-busy", "");
+  },
+};
