@@ -40,17 +40,21 @@ describe("Marking pink", () => {
     expect(reading).toEqual([]);
   });
 
-  it("is read by a primary action's fill (at rest, under the pointer and held), the dot that stands for it and the ring of the hold that opens the editor only", () => {
+  it("is read by a primary action's fill (at rest, under the pointer and held), the dot that stands for it, the ring of the hold that opens the editor and the editor's progress line only", () => {
     const users = [...rules.matchAll(/([^{}]+){([^}]*var\(--color-signal\)[^}]*)}/g)].map((m) => [m[1].trim(), m[2].trim()]);
     expect(users.map(([selector]) => selector)).toEqual([
       ".home-dot-hit::after",
+      // The editor's progress line (Bernardo, Dec 24, 2026): its track at a quarter strength and its fill.
+      ".editor-progress-track",
+      ".editor-progress-fill",
       ".editor-fill",
       ".editor-surface .editor-fill",
       '.editor-surface .editor-fill:hover:not([aria-disabled="true"])',
       '.editor-surface .editor-fill:active:not([aria-disabled="true"])',
       '.editor-dot[data-shape="ready"]',
     ]);
-    for (const [, body] of users.slice(1)) expect(body).toMatch(/background: var\(--color-signal\);/);
+    expect(users[1][1]).toMatch(/background: color-mix\(in srgb, var\(--color-signal\) 25%, transparent\);/);
+    for (const [, body] of users.slice(2)) expect(body).toMatch(/background: var\(--color-signal\);/);
   });
 
   it("keeps Publish pink under the pointer, with an Ink label and the underscore", () => {

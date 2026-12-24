@@ -2113,6 +2113,139 @@ html {
   outline-offset: 4px;
 }
 
+/* ==== Progress line ====
+   The one sign that something slow is under way (Bernardo, Dec 24, 2026: "sometimes it takes a while and the page feels
+   broken"): a 2px line along the top edge of what is waiting, with its words small under it at the left. The editor's is
+   Marking pink and counts where it can; a widget's, on the public page, is the page's ink and only sweeps. Both sweep with
+   the one keyframe below, a third of the line crossing it once a spin. */
+@keyframes progress-sweep {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 286% 0;
+  }
+}
+
+/* The progress line (components/editor/ProgressLine.tsx; Bernardo, Dec 24, 2026): 2px along the top edge of what is
+   waiting, in Marking pink, since only the editor draws it. Counted, the fill grows from the left to --progress (0 to 1).
+   Not counted ([data-busy]), a third of the line sweeps across, and under prefers-reduced-motion it holds still at half
+   strength while the words carry it. It takes no click, and its words sit small under it at the left. */
+.editor-progress {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+.editor-progress-track {
+  display: block;
+  height: var(--rule-outline);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-signal) 25%, transparent);
+}
+
+.editor-progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--color-signal);
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
+  transition: transform var(--duration-pour) var(--ease-spin);
+}
+
+.editor-progress[data-busy] .editor-progress-fill {
+  width: 35%;
+  transform: none;
+  transition: none;
+  animation: progress-sweep var(--duration-spin) var(--ease-pour) infinite;
+}
+
+.editor-progress-words {
+  display: block;
+  margin: 10px 0 0 12px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--fg);
+}
+
+/* A block's pictures dim under the line, so a picture being replaced reads as on its way out. */
+.editor-block[data-progress] img {
+  opacity: 0.45;
+}
+
+/* In the file field the row's own rule becomes the line: it lies on that rule, so the popover keeps its size. */
+.editor-file-row .editor-progress {
+  top: auto;
+  bottom: calc(var(--rule-divider) * -1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editor-progress-fill {
+    transition: none;
+  }
+
+  .editor-progress[data-busy] .editor-progress-fill {
+    width: 100%;
+    opacity: 0.5;
+    animation: none;
+  }
+}
+
+/* The widget's space (components/blocks/WidgetFrame.tsx) holds its waiting line at its own top edge. */
+.widget-box {
+  position: relative;
+}
+
+/* Until the widget says it is ready, a 2px line sweeps along the top edge of its space with "Loading" and its name small
+   under it (Bernardo, Dec 24, 2026). A page can't see how far another site's page has come, so the line never counts. It
+   is the page's ink: Marking pink stays the editor's. Under prefers-reduced-motion it holds still at half strength. */
+.widget-wait {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  padding: calc(var(--rule-outline) + 10px) 12px 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--mono-size);
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.widget-wait::before,
+.widget-wait::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: var(--rule-outline);
+}
+
+.widget-wait::before {
+  width: 100%;
+  background: color-mix(in srgb, var(--fg) 25%, transparent);
+}
+
+.widget-wait::after {
+  width: 35%;
+  background: var(--fg);
+  animation: progress-sweep var(--duration-spin) var(--ease-pour) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .widget-wait::after {
+    width: 100%;
+    opacity: 0.5;
+    animation: none;
+  }
+}
+
 /* ==== Case study blocks ====
    One frame, one stack. Every color here is --fg, --ground or the seam token.
    Nothing in this section moves. */

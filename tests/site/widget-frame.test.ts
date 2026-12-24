@@ -132,6 +132,28 @@ describe("a widget's frame", () => {
     expect([link.getAttribute("href"), link.getAttribute("target"), link.getAttribute("rel"), link.textContent]).toEqual([ADDRESS, "_blank", "noreferrer", "Open Ask the map in a new tab"]);
   });
 
+  it("says it is loading, by the widget's name, until the widget says it is ready, and to no other window's word", () => {
+    const { box, inside } = mount();
+    const line = () => box.querySelector(".widget-wait");
+    expect(line()!.textContent).toBe("Loading Ask the map");
+    expect(line()!.getAttribute("role")).toBe("status");
+    post(window, { type: "ask-the-map:ready" });
+    expect(line()).not.toBeNull();
+    post(inside, { type: "ask-the-map:height", height: 400 });
+    expect(line()).not.toBeNull();
+    post(inside, { type: "ask-the-map:ready" });
+    expect(line()).toBeNull();
+    expect(box.querySelector("iframe")).not.toBeNull();
+  });
+
+  it("drops the loading line with the frame when the widget can't run", () => {
+    const { box } = mount();
+    act(() => comeIntoView());
+    act(() => void vi.advanceTimersByTime(8_000));
+    expect(box.querySelector(".widget-wait")).toBeNull();
+    expect(box.querySelector("a")).not.toBeNull();
+  });
+
   it("keeps the frame once the widget has said it is ready", () => {
     const { box, inside } = mount();
     act(() => comeIntoView());

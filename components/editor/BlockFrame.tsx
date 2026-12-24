@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 import { HandleGlyph } from "../icons";
 import { snapHeight, type Height } from "./heights";
 import { onEscape } from "./keys";
+import { ProgressLine, type Progress } from "./ProgressLine";
 
 export type Columns = { start: number; span: number };
 
@@ -73,6 +74,9 @@ type Props = {
   // The block's name ("Image", "Case study header"): it names the frame's Tab stop and is read as "<label> selected".
   // Pass it on every block, or a screen reader hears "Block" fifteen times.
   label?: string;
+  // A slow job on this block (an image on its way up): the progress line is drawn along the block's top edge, selected or
+  // not, and the block's pictures dim under it until it is gone. Left out, nothing is drawn.
+  progress?: Progress;
   onSelect: () => void;
   // Esc on the frame, a point or the handle. Left out, Esc does nothing here. The parent's job, because the kit holds no
   // layer state and there is no global key listener: this callback must close the open layer first (the settings popover,
@@ -100,7 +104,7 @@ const capture = (event: PointerEvent<HTMLElement>) => {
 
 // Wraps one block. Selected, it draws a frame over the block's own box: a 2px outline outside it, a drag handle on its left
 // edge and four corner points. The frame sets only width and position (the columns), and asks the parent for a height.
-export function BlockFrame({ children, after, selected = false, fixed = false, movable = true, resizable = true, start, span, label = "Block", onSelect, onDeselect, onResize, height, onResizeHeight, onShift, onMove, onDragStart, onDrag, onDragEnd }: Props) {
+export function BlockFrame({ children, after, selected = false, fixed = false, movable = true, resizable = true, start, span, label = "Block", progress, onSelect, onDeselect, onResize, height, onResizeHeight, onShift, onMove, onDragStart, onDrag, onDragEnd }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const stop = useRef<HTMLButtonElement>(null);
   const origin = useRef({ x: 0, y: 0 });
@@ -259,7 +263,7 @@ export function BlockFrame({ children, after, selected = false, fixed = false, m
   };
 
   return (
-    <div ref={wrap} className="editor-block" data-span={custom || undefined} data-carried={carried || undefined} style={style} onKeyDown={escape} onClick={(event) => !selected && block().contains(event.target as Node) && onSelect()}>
+    <div ref={wrap} className="editor-block" data-span={custom || undefined} data-carried={carried || undefined} data-progress={progress ? "" : undefined} style={style} onKeyDown={escape} onClick={(event) => !selected && block().contains(event.target as Node) && onSelect()}>
       <button
         ref={stop}
         type="button"
@@ -269,6 +273,8 @@ export function BlockFrame({ children, after, selected = false, fixed = false, m
         onClick={() => !selected && onSelect()}
       />
       {children}
+      {/* Over the block's own box once it is measured, and over the whole row until then. */}
+      {progress && <ProgressLine value={progress.value} words={progress.words} style={box.width ? { left: box.x, top: box.y, width: box.width } : undefined} />}
       {selected && (
         <div
           className="editor-frame"

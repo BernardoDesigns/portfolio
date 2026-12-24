@@ -2,6 +2,7 @@
 
 import { useId, type ChangeEvent } from "react";
 import { ErrorGlyph } from "../icons";
+import { ProgressLine } from "./ProgressLine";
 
 // Any data-* attribute lands on the real input, so a test or the cms gate can find it.
 type DataProps = { [name in `data-${string}`]?: string };
@@ -21,11 +22,14 @@ type Props = DataProps & {
   status?: string;
   // The status is an error: the editor's error icon shows beside its words, as every editor error does. Default false.
   statusIsError?: boolean;
+  // A file on its way: 0 to 1 while it can be counted, null while it can't. The row's own rule becomes the progress line,
+  // so the popover keeps its size. Left out, the row is as ever. The status line says the same in words.
+  progress?: number | null;
 };
 
 // The file field of a settings popover: its label, then one boxed row that names the action and the current file. The row is
 // drawn by spans; the real input lies over it, unseen, so it keeps focus, the keyboard and the file dialog.
-export function FileField({ label, hasFile, fileName, accept, onPick, status, statusIsError = false, ...data }: Props) {
+export function FileField({ label, hasFile, fileName, accept, onPick, status, statusIsError = false, progress, ...data }: Props) {
   const id = useId();
   const [labelId, actionId, nameId] = [`${id}-label`, `${id}-action`, `${id}-name`];
 
@@ -47,6 +51,7 @@ export function FileField({ label, hasFile, fileName, accept, onPick, status, st
           {fileName || "No image yet"}
         </span>
         <input type="file" accept={accept} aria-labelledby={`${labelId} ${actionId}`} aria-describedby={nameId} onChange={pick} {...data} />
+        {progress !== undefined && <ProgressLine value={progress} />}
       </div>
       <p role="status" data-error={status && statusIsError ? "" : undefined}>
         {status && statusIsError && <ErrorGlyph />}
