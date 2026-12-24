@@ -459,6 +459,31 @@ test.describe("the lock on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
   takeTurns();
 
+  test("the sheet lies over everything that follows the index: the footer's links and the Top button", async ({ page }) => {
+    await signIn(page);
+    // The foot of the page, so the footer is on the screen where the sheet comes up.
+    await page.locator(".site-foot-nav").scrollIntoViewIfNeeded();
+    await expect(page.locator(".site-foot-nav")).toBeInViewport();
+    await page.locator(".index-edit-more").last().tap();
+    const sheet = page.locator(".index-edit-menu[data-open][data-touch]");
+    await expect(sheet).toBeVisible();
+    await expect.poll(async () => Math.round((await sheet.boundingBox())!.y + (await sheet.boundingBox())!.height)).toBe(page.viewportSize()!.height);
+    // Every part of the sheet, sampled on a grid: nothing of the page shows through or takes the tap.
+    const over = await sheet.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const found = new Set<string>();
+      for (let y = box.top + 6; y < box.bottom - 4; y += 12)
+        for (let x = 6; x < box.right - 4; x += 12) {
+          const top = document.elementFromPoint(x, y);
+          if (top && !el.contains(top) && !top.closest(".editor-surface, [class*='editor-']")) found.add((top.closest("a, button") ?? top).outerHTML.slice(0, 80));
+        }
+      return [...found];
+    });
+    expect(over).toEqual([]);
+    await sheet.getByRole("button", { name: "Close menu" }).tap();
+    await expect(page.locator(".index-edit-menu[data-open]")).toHaveCount(0);
+  });
+
   test("the dots bring the menu up from the bottom edge, a tap locks, and Publish moves the study", async ({ page }) => {
     await seed(TOUCH, true);
     await signIn(page);
