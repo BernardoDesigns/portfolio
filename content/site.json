@@ -28,15 +28,5 @@
   ],
   "photography": {
     "sentence": "I walk and notice things."
-  },
-  "locked": [
-    {
-      "slug": "test-study",
-      "title": "test Study",
-      "client": "",
-      "role": "",
-      "year": 2026,
-      "summary": ""
-    }
-  ]
+  }
 }
