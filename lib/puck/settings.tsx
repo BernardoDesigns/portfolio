@@ -10,7 +10,8 @@ import { tagsFromText, tagsProblem, tagsToText } from "../content/tags";
 import { isSafeHref } from "../content/urls";
 import { BLOCK_NAMES } from "./frames";
 import { sameProportions } from "./proportions";
-import { fillVideo, ImagePicker, VideoLink, type Picked } from "./media-fields";
+import { fillVideo, ImagePicker, UploadOwner, VideoLink, type Picked } from "./media-fields";
+import { HEADER } from "./uploads";
 
 const usePuck = createUsePuck();
 type RootProps = CaseStudy["root"]["props"];
@@ -199,6 +200,7 @@ export function CoverSettings({ asked, n, picked, onClose }: { asked: FieldAsked
     <div ref={box} style={{ display: "contents" }}>
       <Popover title="Cover" onClose={onClose}>
         {/* An upload lands on the study as it is then: what was typed meanwhile stays. */}
+        <UploadOwner value={HEADER}>
         <ImagePicker
           value={cover}
           onChange={(next) => {
@@ -207,6 +209,7 @@ export function CoverSettings({ asked, n, picked, onClose }: { asked: FieldAsked
           }}
           picked={picked}
         />
+        </UploadOwner>
       </Popover>
     </div>
   );
@@ -336,7 +339,8 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
   return (
     <div ref={box} style={{ display: "contents" }}>
       <Popover title={`${BLOCK_NAMES[block.type]} block · Settings`} onClose={onClose}>
-        {fields}
+        {/* An upload from here shows on this block on the page too (lib/puck/uploads.ts). */}
+        <UploadOwner value={block.props.id}>{fields}</UploadOwner>
       </Popover>
     </div>
   );

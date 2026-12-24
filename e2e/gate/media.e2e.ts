@@ -55,11 +55,25 @@ test("upload a cover and replace an image: re-encoded, saved, private until publ
   const coverChooser = page.waitForEvent("filechooser");
   await bar(page).getByRole("button", { name: "Replace image" }).click();
   await (await coverChooser).setFiles({ name: "cover.jpg", mimeType: "image/jpeg", buffer: big });
-  await expect(study(page).getByText("Uploading…")).toBeVisible();
+  // While it is held the field says how far the file has come, or that the server is at work, its row's rule is the
+  // progress line, and the same line is drawn on the cover on the page (Bernardo, Dec 24, 2026).
+  const under = /^(Uploading \d+%|Making web sizes)…?$/;
+  await expect(study(page).getByText(under)).toBeVisible();
+  await expect(study(page).locator(".editor-file-row .editor-progress")).toBeVisible();
+  const line = canvas(page).getByRole("progressbar", { name: under });
+  await expect(line).toBeVisible();
+  // Along the top edge of the header's frame, 2px, and it takes no click.
+  const [bar2, frame] = [(await line.locator(".editor-progress-track").boundingBox())!, (await canvas(page).locator(".editor-block").first().boundingBox())!];
+  expect(Math.round(bar2.height)).toBe(2);
+  expect(Math.abs(bar2.y - frame.y)).toBeLessThanOrEqual(1);
+  expect(await line.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
   const alt = study(page).getByLabel("Alt text");
   await alt.fill("A sage-green field, typed while uploading");
   typed();
   await expect(study(page).getByText("Uploaded, 2560 × 1707.")).toBeVisible({ timeout: 15_000 });
+  // Landed: both lines are gone.
+  await expect(canvas(page).getByRole("progressbar")).toHaveCount(0);
+  await expect(study(page).locator(".editor-progress")).toHaveCount(0);
   await expect(alt).toHaveValue("A sage-green field, typed while uploading");
   await page.unroute("**/api/edit/media");
   await page.keyboard.press("Escape");
@@ -81,6 +95,7 @@ test("upload a cover and replace an image: re-encoded, saved, private until publ
   await bar(page).getByRole("button", { name: "Replace image" }).click();
   await (await chooser).setFiles({ name: "sketch.png", mimeType: "image/png", buffer: small });
   await expect(imageBlock(page).getByText("Uploaded, 1200 × 800.")).toBeVisible({ timeout: 15_000 });
+  await expect(canvas(page).locator(".editor-progress")).toHaveCount(0);
   // The new block is the last (a repeat run finds the one an earlier run published above it).
   const image = canvas(page).locator(`figure.block-image img[src^="/media/${SLUG}/"]`).last();
   await expect(image).toHaveAttribute("width", "1200");
