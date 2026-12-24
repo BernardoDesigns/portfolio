@@ -7,8 +7,21 @@ export type PageMenuItem = "preview" | "duplicate" | "history" | "settings" | "a
 // The three items that swap the menu for a question.
 type Ask = "delete" | "discard" | "unpublish";
 
-// The items with a prop of their own: the three questions, and the password. Unpublish and the password are each there only when their prop is.
-type Own = Ask | "password";
+// The items with a prop of their own: the three questions, the password, and the whole site's lock. Unpublish, the
+// password and the site's lock are each there only when their prop is.
+type Own = Ask | "password" | "site";
+
+/**
+ * The whole site's lock (Bernardo, Dec 24, 2026). Locking asks first, in these words, and works right away, with no
+ * publish. Unlocking is one press and asks nothing.
+ */
+export const SITE_LOCK = {
+  lock: "Lock whole site…",
+  unlock: "Unlock site",
+  question: 'Lock the whole site? Right away, every page shows "Under construction" to visitors, private links too. You still see everything while you\'re signed in.',
+  keep: "Keep it open",
+  yes: "Lock site",
+} as const;
 
 /**
  * What the questions say, and their second button (Bernardo, Dec 24, 2026). The repo is public and git keeps whatever
@@ -32,7 +45,7 @@ export function askWords(ask: Ask, title: string, { locked = false, never = fals
 // The items in three groups, a 1px divider between each.
 const GROUPS: [PageMenuItem | Own, string][][] = [
   [["preview", "Preview"], ["duplicate", "Duplicate case study"], ["history", "History"], ["settings", "Settings (slug, hidden, order)"]],
-  [["password", "Password for locked studies…"]],
+  [["password", "Password for locked studies…"], ["site", SITE_LOCK.lock]],
   [["all", "All case studies"], ["exit", "Exit edit mode"]],
   [["discard", "Discard draft…"], ["unpublish", "Unpublish…"], ["delete", "Delete case study…"]],
 ];
@@ -55,6 +68,11 @@ type Props = {
   never?: boolean;
   // Opens the dialog that sets the password for locked studies. The item shows only when this is passed (home's index).
   onPassword?: () => void;
+  // Locks (true) or unlocks (false) the whole site. The item shows only when this is passed, under the password. Locking
+  // is fired from its question's second button only; unlocking from the item itself.
+  onSiteLock?: (locked: boolean) => void;
+  // Whether the whole site is locked now: the item then reads Unlock site.
+  siteLocked?: boolean;
   // Items that are disabled: aria-disabled, still reached by the arrow keys, and pressing one fires nothing.
   disabledItems?: PageMenuItem[];
   // The items this page has, in the menu's own order: home and Photography have Exit and Discard alone. Left out, all of them.
@@ -69,17 +87,17 @@ type Props = {
 
 // The page menu, anchored under the bar. Delete, Unpublish and Discard draft swap it in place for a question in words.
 // "back" is the menu again after a question, with focus on the item that asked it.
-export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = onDiscard !== undefined, onUnpublish, locked, never, onPassword, disabledItems = [], only, onClose, exitHint = "Esc", startConfirming = false }: Props) {
-  const [ask, setAsk] = useState<Ask | null>(startConfirming === true ? "delete" : startConfirming || null);
-  const [back, setBack] = useState<Ask | null>(null);
+export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = onDiscard !== undefined, onUnpublish, locked, never, onPassword, onSiteLock, siteLocked = false, disabledItems = [], only, onClose, exitHint = "Esc", startConfirming = false }: Props) {
+  const [ask, setAsk] = useState<Ask | "site" | null>(startConfirming === true ? "delete" : startConfirming || null);
+  const [back, setBack] = useState<Ask | "site" | null>(null);
   const question = useId();
   const box = useRef<HTMLDivElement>(null);
   // Page opened it, though a pointer press may have left focus on the body (Safari): name Page, not what was focused.
   useReturnFocus({ opener: () => pageButton(box.current) });
 
   if (ask) {
-    const [words, yes] = askWords(ask, title, { locked, never });
-    const fire = ask === "delete" ? onDelete : ask === "unpublish" ? onUnpublish : onDiscard;
+    const [words, yes] = ask === "site" ? [SITE_LOCK.question, SITE_LOCK.yes] : askWords(ask, title, { locked, never });
+    const fire = ask === "site" ? () => onSiteLock?.(true) : ask === "delete" ? onDelete : ask === "unpublish" ? onUnpublish : onDiscard;
     const keep = () => (setBack(ask), setAsk(null));
     return (
       <div
@@ -97,7 +115,7 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
         <p id={question}>{words}</p>
         <div className="editor-group">
           <button type="button" className="editor-btn" autoFocus onClick={keep}>
-            Keep it
+            {ask === "site" ? SITE_LOCK.keep : "Keep it"}
           </button>
           <button type="button" className="editor-btn" onClick={() => fire?.()}>
             {yes}
@@ -107,7 +125,7 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
     );
   }
 
-  const groups = GROUPS.map((group) => group.filter(([id]) => (id !== "unpublish" || onUnpublish) && (id !== "password" || onPassword) && (!only || only.includes(id)))).filter((group) => group.length);
+  const groups = GROUPS.map((group) => group.filter(([id]) => (id !== "unpublish" || onUnpublish) && (id !== "password" || onPassword) && (id !== "site" || onSiteLock) && (!only || only.includes(id)))).filter((group) => group.length);
   const first = groups[0]?.[0][0];
 
   // Focus enters on the first item (or the one that asked, coming back) and the arrows move it. Tab leaves and closes the
@@ -139,8 +157,9 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
       {groups.map((group, at) => [
         at > 0 && <hr key={`rule-${at}`} />,
         ...group.map(([id, label]) => {
-          const asks = id === "delete" || id === "discard" || id === "unpublish";
-          const off = id === "discard" ? !canDiscard : !asks && id !== "password" && disabledItems.includes(id);
+          // The site's lock asks before it locks, and unlocks at a press.
+          const asks = id === "delete" || id === "discard" || id === "unpublish" || (id === "site" && !siteLocked);
+          const off = id === "discard" ? !canDiscard : !asks && id !== "password" && id !== "site" && disabledItems.includes(id);
           return (
             <button
               key={id}
@@ -150,9 +169,9 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
               className="editor-btn"
               aria-disabled={off || undefined}
               autoFocus={back ? back === id : id === first}
-              onClick={off ? undefined : () => (asks ? setAsk(id) : id === "password" ? onPassword?.() : onAction(id))}
+              onClick={off ? undefined : () => (asks ? setAsk(id) : id === "password" ? onPassword?.() : id === "site" ? onSiteLock?.(false) : onAction(id))}
             >
-              {id === "exit" && exitHint ? `${label} · ${exitHint}` : label}
+              {id === "exit" && exitHint ? `${label} · ${exitHint}` : id === "site" && siteLocked ? SITE_LOCK.unlock : label}
             </button>
           );
         }),

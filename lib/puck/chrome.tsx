@@ -15,6 +15,7 @@ import { editStart, ImageEditLayer, useEditedImage, type EditTarget } from "./im
 import { BlockSettings, CoverSettings, StudySettings, type FieldAsked } from "./settings";
 import { activeMarks, applyMark, RICH_MARKS, useCaretField, useFieldEditor } from "./text-mode";
 import { trueCase } from "./true-case";
+import { useSiteLocked } from "../edit/site-lock";
 
 type Props = {
   /** The document the canvas lives in: Puck's iframe, or this page when the iframe is off (walks). */
@@ -361,6 +362,8 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
 
   // The page tools above the status chip. They stay as they are while elements come and go.
   const [toolsOpen, setToolsOpen] = useState(false);
+  // The whole site is locked to visitors: Page wears a lock here too.
+  const siteLocked = useSiteLocked();
 
   const onAction = (action: BarAction) => {
     if (action === "phone" || action === "tablet" || action === "desktop") {
@@ -483,6 +486,7 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
           device={deviceOf(width)}
           toolsOpen={toolsOpen}
           pageOpen={menuOpen}
+          siteLocked={siteLocked}
           onAction={(action) => (action === "tools" ? setToolsOpen((open) => !open) : onAction(action))}
         >
           {/* The study's settings, opened from the page menu with nothing selected, hang here too. */}

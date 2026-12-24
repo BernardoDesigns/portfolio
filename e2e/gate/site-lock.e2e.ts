@@ -1,0 +1,115 @@
+import fs from "node:fs";
+import path from "node:path";
+import { expect, test, type Browser, type Page } from "@playwright/test";
+import { LOCKED_DIR, TEST_PASSWORD, THROWAWAY } from "./playwright.config";
+import { chip, homeTurn, pageTools } from "./chrome";
+
+/**
+ * The whole site's lock (Bernardo, Dec 24, 2026): "Lock whole site…" in home's Page menu asks first, then shows Under
+ * construction at every public address, private links too, with no publish, while the editor still sees everything.
+ * It closes the site for every test at once, so this file runs in a project of its own, after all the others
+ * (playwright.config.ts), and always leaves the site open.
+ */
+const MARK = path.join(LOCKED_DIR, "_site-closed");
+const PUBLIC = ["/", "/work", "/photography", "/work/sample-field-notes", "/work/sample-clinic-scheduling", "/work/no-such-case-study"];
+const menu = (page: Page) => page.getByRole("menu", { name: "Page menu" });
+
+let giveBack = () => {};
+test.beforeEach(async () => {
+  test.setTimeout(180_000);
+  giveBack = await homeTurn();
+  fs.rmSync(MARK, { force: true });
+});
+test.afterEach(() => {
+  fs.rmSync(MARK, { force: true });
+  giveBack();
+});
+
+async function signIn(page: Page) {
+  await page.goto("/edit/sign-in");
+  await page.getByLabel("Password").fill(TEST_PASSWORD);
+  await page.getByRole("button", { name: "Start editing" }).click();
+  await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+}
+
+/** What a visitor, with no cookies at all, is answered at each address. */
+async function visitor(browser: Browser, paths: string[]) {
+  const context = await browser.newContext();
+  try {
+    const answers = [];
+    for (const at of paths) {
+      const response = await context.request.get(at, { maxRedirects: 0 });
+      const headers = response.headers();
+      // Under construction is known by what the proxy sends with it: come back in an hour, and keep no copy.
+      answers.push({ at, status: response.status(), closed: headers["retry-after"] === "3600", cache: headers["cache-control"], robots: headers["x-robots-tag"], body: await response.text() });
+    }
+    return answers;
+  } finally {
+    await context.close();
+  }
+}
+
+test("Lock whole site asks first, closes every public page at once with no publish, and Unlock site opens them again", async ({ page, browser }) => {
+  await signIn(page);
+  for (const { at, status, closed } of await visitor(browser, PUBLIC)) expect([at, status, closed]).toEqual([at, at.endsWith("no-such-case-study") ? 404 : 200, false]);
+  // Open, the page has no place on the site for a visitor.
+  expect((await visitor(browser, ["/under-construction"]))[0].status).toBe(404);
+
+  const tools = await pageTools(page);
+  await expect(tools.getByRole("button", { name: "Page", exact: true })).toBeVisible();
+  await tools.getByRole("button", { name: "Page" }).click();
+  // Under the password for locked studies, in the same group.
+  await expect(menu(page).getByRole("menuitem")).toHaveText(["Password for locked studies…", "Lock whole site…", /^Exit edit mode/, "Discard draft…"]);
+  await menu(page).getByRole("menuitem", { name: "Lock whole site…" }).click();
+  const question = chip(page).getByRole("alertdialog");
+  await expect(question).toContainText('Lock the whole site? Right away, every page shows "Under construction" to visitors, private links too. You still see everything while you\'re signed in.');
+  await expect(question.getByRole("button", { name: "Keep it open" })).toBeFocused();
+  // Keep it open goes back to the line that asked, and nothing is locked.
+  await question.getByRole("button", { name: "Keep it open" }).click();
+  await expect(menu(page).getByRole("menuitem", { name: "Lock whole site…" })).toBeFocused();
+  expect(fs.existsSync(MARK)).toBe(false);
+
+  await menu(page).getByRole("menuitem", { name: "Lock whole site…" }).click();
+  await chip(page).getByRole("alertdialog").getByRole("button", { name: "Lock site" }).click();
+  await expect(chip(page).getByRole("status").filter({ hasText: "Site locked" })).toHaveText("Site locked. Visitors see Under construction.", { timeout: 10_000 });
+  expect(fs.existsSync(MARK)).toBe(true);
+  // Page wears the lock, and says so. Nothing was drafted or published: Publish has nothing to send.
+  await expect(tools.getByRole("button", { name: "Page, site locked" })).toBeVisible();
+  await expect(tools.getByRole("button", { name: "Page, site locked" }).locator(".editor-site-lock svg")).toBeVisible();
+
+  // Every public address, a private link and an unknown one too, within the 15 seconds a server believes its last answer.
+  await expect.poll(async () => (await visitor(browser, ["/"]))[0].closed, { timeout: 25_000, intervals: [1000] }).toBe(true);
+  const home = (await visitor(browser, ["/under-construction"]))[0].body;
+  for (const { at, status, closed, cache, robots, body } of await visitor(browser, PUBLIC)) {
+    expect(closed, at).toBe(true);
+    // The proxy asks for 503. Vercel answers with it; `next start`, which serves this run, keeps the static page's 200.
+    expect([200, 503], at).toContain(status);
+    expect(cache, at).toBe("private, no-store");
+    expect(robots, at).toBe("noindex, nofollow");
+    // One page at every address, and nothing of the site in it.
+    expect(body.length, at).toBe(home.length);
+    expect(body, at).not.toContain("home-index");
+    expect(body, at).not.toContain("Selected work");
+  }
+  // The way in stays open, and so do the files the page needs.
+  const [signInPage, print] = await visitor(browser, ["/edit/sign-in", "/fingerprint-mark.webp"]);
+  expect([signInPage.status, signInPage.closed]).toEqual([200, false]);
+  expect([print.status, print.closed]).toEqual([200, false]);
+
+  // The editor still sees the site as it is, and the lock follows to every edit page.
+  await page.goto("/");
+  await expect(page.locator(".home-index")).toBeVisible();
+  await page.goto(`/edit/work/${THROWAWAY.hidden}`);
+  await expect((await pageTools(page)).getByRole("button", { name: "Page, site locked" })).toBeVisible({ timeout: 15_000 });
+
+  // Unlock is one press, and asks nothing.
+  await page.goto("/edit");
+  const again = await pageTools(page);
+  await again.getByRole("button", { name: "Page, site locked" }).click();
+  await menu(page).getByRole("menuitem", { name: "Unlock site" }).click();
+  await expect(chip(page).getByRole("status").filter({ hasText: "Site unlocked" })).toHaveText("Site unlocked. Visitors are back in.", { timeout: 10_000 });
+  expect(fs.existsSync(MARK)).toBe(false);
+  await expect(again.getByRole("button", { name: "Page", exact: true })).toBeVisible();
+  await expect.poll(async () => (await visitor(browser, ["/"]))[0].closed, { timeout: 25_000, intervals: [1000] }).toBe(false);
+  for (const { at, status, closed } of await visitor(browser, PUBLIC)) expect([at, status, closed]).toEqual([at, at.endsWith("no-such-case-study") ? 404 : 200, false]);
+});

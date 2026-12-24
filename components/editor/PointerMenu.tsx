@@ -168,6 +168,8 @@ export type StatusChipProps = {
   // The page tools are Page alone, for a page with no previews and no undo or redo (home, Photography). Publish and the
   // status stay as they are.
   pageOnly?: boolean;
+  // The whole site is locked to visitors: Page wears a small lock.
+  siteLocked?: boolean;
   // The bar's tools in place of the page tools. Publish and the status stay as they are.
   pageTools?: ReactNode;
   // A layer that hangs above the bar: the page menu, the messages layer. Trouble (role alert) joins the bar as its own line.

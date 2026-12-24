@@ -632,6 +632,33 @@ describe("page menu in a DOM", () => {
     expect(box.querySelector('[role="alertdialog"]')).not.toBeNull();
   });
 
+  it("has the whole site's lock only where it is asked for, under the password: it asks before locking, and unlocks at a press", () => {
+    const onSiteLock = vi.fn();
+    const home = { title: "Home", only: ["password", "site", "exit", "discard"] as Parameters<typeof PageMenu>[0]["only"], onPassword: noop };
+    expect(mount(home).box.querySelectorAll('[role="menuitem"]')).toHaveLength(3);
+    const { box, find } = mount({ ...home, onSiteLock });
+    expect([...box.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent)).toEqual(["Password for locked studies…", "Lock whole site…", "Exit edit mode · Esc", "Discard draft…"]);
+    act(() => find("Lock whole site…").click());
+    expect(onSiteLock).not.toHaveBeenCalled();
+    const asked = box.querySelector('[role="alertdialog"]')!;
+    expect(asked.querySelector("p")!.textContent).toBe('Lock the whole site? Right away, every page shows "Under construction" to visitors, private links too. You still see everything while you\'re signed in.');
+    expect([...asked.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Keep it open", "Lock site"]);
+    // The safe answer has focus, and brings the menu back with focus on the line that asked.
+    expect(document.activeElement).toBe(find("Keep it open"));
+    act(() => find("Keep it open").click());
+    expect(onSiteLock).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(find("Lock whole site…"));
+    act(() => find("Lock whole site…").click());
+    act(() => find("Lock site").click());
+    expect(onSiteLock.mock.calls).toEqual([[true]]);
+
+    const locked = mount({ ...home, onSiteLock, siteLocked: true });
+    expect(locked.find("Lock whole site…")).toBeUndefined();
+    act(() => locked.find("Unlock site").click());
+    expect(locked.box.querySelector('[role="alertdialog"]')).toBeNull();
+    expect(onSiteLock.mock.calls).toEqual([[true], [false]]);
+  });
+
   it("shows only the items a page has, with no divider for an empty group, and focus on the first of them", () => {
     const { box, find } = mount({ title: "Home", only: ["exit", "discard"] });
     expect([...box.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent)).toEqual(["Exit edit mode · Esc", "Discard draft…"]);

@@ -221,6 +221,7 @@ Since content is git, every publish is a commit you can read, diff and revert.
 - The password is stored only as a scrypt hash in an environment variable. A correct password sets a signed, http-only session cookie that lasts 12 hours.
 - `proxy.ts` (Next.js 16's name for middleware) is the first check. Every Server Action and every edit route checks the session again on its own, because an action is a POST anyone can send.
 - Wrong tries are slowed by a growing delay.
+- The whole site can be locked from home's Page menu ("Lock whole site…"). It needs no publish: a mark goes into the private store, and `proxy.ts` then answers every public address, private study links too, with the Under construction page and a 503, until "Unlock site". A signed-in editor still sees the site, and `/edit/sign-in` stays open. Each server believes the store's last answer for 15 seconds, so a lock or an unlock reaches every visitor within that time. Previews and production share the store, so locking on a preview locks production.
 - A missing or short signing secret keeps the gate shut. It fails closed.
 
 #### Public pages ship no editor code
@@ -316,7 +317,7 @@ lib/edit/          Server Actions: save, publish, create, duplicate, delete
 lib/media/         Image processing and Vimeo lookup
 lib/puck/          Puck wiring and the adapter
 lib/stores/        Storage adapters: local files, Vercel Blob, GitHub
-proxy.ts           The edit gate, and real 404s for unpublished studies
+proxy.ts           The edit gate, the whole site's lock, and real 404s for unpublished studies
 stories/           Storybook stories
 tests/, e2e/       Site tests and end-to-end tests
 docs/direction.md  The design direction

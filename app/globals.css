@@ -4106,6 +4106,16 @@ span.editor-more {
   height: 20px;
 }
 
+/* The whole site is locked to visitors: Page wears a small lock, drawn at the menu marks' 16px, until it is unlocked. */
+.editor-site-lock {
+  display: inline-flex;
+}
+
+.editor-site-lock svg {
+  width: 16px;
+  height: 16px;
+}
+
 :is(.editor-bar, .editor-chip, .editor-dialog) .editor-label::after {
   content: "";
   position: absolute;

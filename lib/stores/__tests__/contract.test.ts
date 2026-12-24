@@ -249,6 +249,17 @@ describe.each(lockedAdapters)("LockedStore contract: %s", (name, make) => {
     expect((await store.settings())?.hash).toBe("scrypt:1:1:1:c2FsdA:b3RoZXJvdGhlcm90aGVyb3Ro");
   });
 
+  it("closes the whole site with a mark and opens it by taking the mark away, and locks no study by it", async () => {
+    expect(await store.siteClosed()).toBe(false);
+    await expect(store.setSiteClosed(false)).resolves.toBeUndefined();
+    await store.setSiteClosed(true);
+    await store.setSiteClosed(true);
+    expect(await store.siteClosed()).toBe(true);
+    expect(await store.list()).toEqual([]);
+    await store.setSiteClosed(false);
+    expect(await store.siteClosed()).toBe(false);
+  });
+
   it.each(["../escape", "Upper", "a/b", ""])(`${name} rejects the slug %j before touching storage`, async (slug) => {
     await expect(store.has(slug)).rejects.toThrow("is not a valid slug");
     await expect(store.read(slug)).rejects.toThrow("is not a valid slug");
