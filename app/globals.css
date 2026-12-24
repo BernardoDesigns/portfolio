@@ -5169,12 +5169,23 @@ span.editor-more {
   height: auto;
   padding-bottom: max(12px, env(safe-area-inset-bottom));
   border-radius: 22px 22px 0 0;
+  overscroll-behavior: contain;
+  touch-action: none;
   transform: translateY(100%);
   transition: transform var(--duration-pour) var(--ease-pour);
 }
 
 .index-edit-menu[data-touch][data-open] {
   transform: none;
+}
+
+/* Under a finger it sits where the finger puts it, and let go it runs out at the finger's own pace, as the dock does. */
+.index-edit-menu[data-touch][data-held] {
+  transition: none;
+}
+
+.index-edit-menu[data-touch][data-swiped] {
+  transition-timing-function: var(--ease-case);
 }
 
 .index-edit-menu[data-touch] > div {
