@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { siteConfig, type SocialEntry } from "../app/(site)/site-config";
 import { ArrowGlyph } from "./icons";
 
@@ -9,8 +10,14 @@ import { ArrowGlyph } from "./icons";
 const BOARDS = 14;
 /** How far the page may move under the open panel before it closes, in px. */
 const SCROLL = 24;
-/** A tapped link's fill is seen through before the panel goes: one pour up, then a beat. */
-const SEEN = 600;
+/** How long the full row stands after its link has opened elsewhere (a new tab, the mail app) before the panel goes, in ms. */
+const SEEN = 280;
+/** The full row is on screen for this long before its link opens, in ms, so the last of the fill is seen. */
+const FULL = 60;
+
+/** How much of the row's fill is still to come, in ms: none under a pointer that was already there, or with reduced motion. */
+const leftOf = (row: HTMLElement) =>
+  Math.max(0, ...row.getAnimations({ subtree: true }).map((fill) => Number(fill.effect!.getComputedTiming().endTime) - Number(fill.currentTime ?? 0)));
 
 const ORDER: SocialEntry["network"][] = ["linkedin", "github", "flickr", "x", "email"];
 
@@ -29,9 +36,42 @@ export function SocialMenu({ entries = siteConfig.social }: { entries?: SocialEn
   const [held, setHeld] = useState<string>();
   const open = pour === "open";
 
+  // A link waits for its row to fill before it opens (Bernardo, Dec 24, 2026): left halfway, the fill looks broken.
+  const wait = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const through = useRef(false);
+
+  // Closing takes back a link that has not opened yet.
+  const shut = () => {
+    clearTimeout(wait.current);
+    wait.current = undefined;
+    setPour("shut");
+    setHeld(undefined);
+  };
+
+  const follow = (event: React.MouseEvent<HTMLAnchorElement>, network: string) => {
+    // The row's own second click, below, and a click that asks for a new tab or window go straight through.
+    if (through.current || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (wait.current) return;
+    const row = event.currentTarget;
+    flushSync(() => setHeld(network));
+    const left = leftOf(row);
+    // A plain timer, well under a second: a browser still counts the new tab as the tap's own, and does not block it.
+    wait.current = setTimeout(() => {
+      through.current = true;
+      row.click();
+      through.current = false;
+      // A page of this site takes the panel with it as it arrives. Anything else leaves this page standing.
+      const stays = row.target === "_blank" || row.origin !== location.origin || row.pathname === location.pathname;
+      wait.current = stays ? setTimeout(shut, SEEN) : undefined;
+    }, left && left + FULL);
+  };
+
   // Going back brings the same page out of hiding, so the panel is put away as the page goes.
   useLayoutEffect(
     () => () => {
+      clearTimeout(wait.current);
+      wait.current = undefined;
       setPour(undefined);
       setHeld(undefined);
     },
@@ -41,7 +81,6 @@ export function SocialMenu({ entries = siteConfig.social }: { entries?: SocialEn
   useEffect(() => {
     if (!open) return;
     const from = scrollY;
-    const shut = () => setPour("shut");
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       shut();
@@ -60,18 +99,6 @@ export function SocialMenu({ entries = siteConfig.social }: { entries?: SocialEn
     };
   }, [open]);
 
-  // A link was opened: its row stays filled for a moment, then the panel goes.
-  const [opened, setOpened] = useState(false);
-  useEffect(() => {
-    if (!opened) return;
-    const timer = setTimeout(() => {
-      setPour("shut");
-      setHeld(undefined);
-      setOpened(false);
-    }, SEEN);
-    return () => clearTimeout(timer);
-  }, [opened]);
-
   if (entries.length === 0) return null;
   const links = ORDER.flatMap((network) => entries.filter((entry) => entry.network === network));
   return (
@@ -83,7 +110,7 @@ export function SocialMenu({ entries = siteConfig.social }: { entries?: SocialEn
         aria-expanded={open}
         aria-controls={panel}
         aria-label="Social links"
-        onClick={() => setPour(open ? "shut" : "open")}
+        onClick={() => (open ? shut() : setPour("open"))}
       >
         {/* Its lines sit on 11.75, not 12, so their edges land on whole pixels as the theme switch's outline does: the
             two 1.5px lines are then drawn alike on every screen. */}
@@ -101,13 +128,12 @@ export function SocialMenu({ entries = siteConfig.social }: { entries?: SocialEn
               className: "social-way",
               href,
               "data-held": held === network ? "" : undefined,
-              // A finger cannot hover, so its press fills the row. A press that ends anywhere but in a click lets go of it.
+              // A finger cannot hover, so its press fills the row. A press that slides off or becomes a scroll lets go.
               onPointerDown: (event: React.PointerEvent) => event.pointerType !== "mouse" && setHeld(network),
-              onPointerLeave: () => setHeld(undefined),
-              onClick: () => {
-                setHeld(network);
-                setOpened(true);
-              },
+              onPointerCancel: () => setHeld(undefined),
+              onPointerUp: (event: React.PointerEvent) =>
+                !event.currentTarget.contains(document.elementFromPoint(event.clientX, event.clientY)) && setHeld(undefined),
+              onClick: (event: React.MouseEvent<HTMLAnchorElement>) => follow(event, network),
             };
             const inside = (
               <>

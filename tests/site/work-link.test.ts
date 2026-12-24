@@ -132,6 +132,11 @@ describe("the social links on phones", () => {
     expect(css).toMatch(/\.social-plus svg \{\s*transform-origin: 11\.75px 11\.75px;/);
   });
 
+  it("open only once the row is full, and at once when there is no fill to wait for", () => {
+    const source = read("components/SocialMenu.tsx");
+    expect(source).toMatch(/event\.preventDefault\(\);[\s\S]*const left = leftOf\(row\);[\s\S]*setTimeout\(\(\) => \{[\s\S]*row\.click\(\);[\s\S]*\}, left && left \+ FULL\);/);
+  });
+
   it("fill as the index rows do, over one pour", () => {
     expect(css).toMatch(/\.social-way \{[^}]*transition: --row-t var\(--duration-pour\) var\(--ease-pour\);/);
     expect(css).toMatch(/\.social-way::before \{[^}]*transform-origin: bottom;\s*transition: transform var\(--duration-pour\) var\(--ease-pour\);/);
