@@ -691,9 +691,14 @@ html {
   }
 }
 
+/* The lines stand in the middle of the room between the rule under the sentence and the rule over the GitHub strip
+   (Bernardo, Dec 24, 2026): --story-air from each rule to the capitals. The lower rule brings part of it as its own
+   margin, and 0.01em evens out the line boxes, which leave a little more under the last capitals than over the first. */
 .home-words {
-  margin: clamp(14px, 2vw, 30px) 0 0;
-  padding: 0 0 clamp(14px, 2vw, 30px);
+  --rule-air: clamp(14px, 1.8vw, 28px);
+  --story-air: calc(clamp(14px, 2vw, 30px) + var(--rule-air) / 2);
+  margin: calc(var(--story-air) + 0.01em) 0 0;
+  padding: 0 0 calc(var(--story-air) - var(--rule-air) - 0.01em);
   list-style: none;
   font-family: var(--font-display);
   font-size: var(--words-size, clamp(56px, 11vw, 150px));
@@ -709,7 +714,8 @@ html {
   }
 
   .home-words {
-    padding-bottom: 28px;
+    --rule-air: 0px;
+    --story-air: 21px;
   }
 
   .home-rest > [data-wipe]:first-child > .home-rule {
@@ -1225,6 +1231,18 @@ html {
 .home-rest {
   /* The dock, while it is open, adds its own height, so the last row can scroll clear of it. */
   padding-bottom: calc(28px + var(--dock-room, 0px));
+}
+
+/* Never shorter than the window's room under the pinned story, so the page can always scroll to the story's end. What is
+   left over goes between the index and the footer. */
+.home-track[data-armed] ~ .home-rest {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--pin-height, 100vh));
+}
+
+.home-track[data-armed] ~ .home-rest > .home-index {
+  margin-bottom: auto;
 }
 
 .home-label {

@@ -88,6 +88,9 @@ export function HomeStory({
       scrub = STORY.screens * innerHeight;
       trackEl.style.height = `${pinEl.offsetHeight + scrub}px`;
       trackEl.dataset.armed = "";
+      // The story ends as the strip under it meets the pin. On an upright tablet the rest of the page can be too short to
+      // scroll that far, which left a hole under the lines: it is at least as tall as the window's room under the pin.
+      trackEl.parentElement?.style.setProperty("--pin-height", `${pinEl.offsetHeight}px`);
       // The index's echo of the mark (phones): the same track and pin, measured from the index, so both stick as one.
       const indexEl = trackEl.parentElement?.querySelector<HTMLElement>(".home-index");
       const markEl = stageEl.querySelector<HTMLElement>(".home-mark");
