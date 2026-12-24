@@ -411,6 +411,13 @@ describe("the look", () => {
     expect(rule(".index-edit-menu:not([data-open])")).toContain("pointer-events: none;");
     expect(rule(".index-edit-menu[data-touch]")).toMatch(/inset: auto 0 0;[\s\S]*transform: translateY\(100%\);[\s\S]*transition: transform var\(--duration-pour\) var\(--ease-pour\);/);
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) {\s*\.index-edit-menu,\s*\.index-edit-menu\[data-touch\] {\s*transition: none;/);
+    // The sheet takes the dock's swipe: held it follows the finger with no pour, and the page behind holds still.
+    expect(rule(".index-edit-menu[data-touch][data-held]")).toContain("transition: none;");
+    expect(readFileSync(path.resolve(__dirname, "../../components/editor/RowMenu.tsx"), "utf8")).toMatch(/if \(open && touch && box\.current\) return swipeDock\(box\.current, \(\) => close\(\)\);/);
+    expect(direction).toContain("the page behind holds still while it is up, and a swipe down closes it the same way");
+    // The index is its own layer, so it rises with its menu: the footer and the Top button after it stay under the menu.
+    expect(rule(".home-index")).toContain("isolation: isolate;");
+    expect(rule(".home-index:has(.index-edit-menu)")).toContain(`z-index: ${/z-index: (\d+);/.exec(menu)![1]};`);
     expect(direction).toContain("The dots open the row's menu");
     expect(direction).toContain('Under "Right away": duplicate, unpublish (a live study only) and delete');
   });

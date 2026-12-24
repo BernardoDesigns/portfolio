@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { CopyGlyph, EyeGlyph, EyeOffGlyph, LockGlyph, LockOpenGlyph, MoreGlyph, TakeDownGlyph, TrashGlyph } from "../icons";
+import { swipeDock } from "../home/dock-swipe";
 import { arrowFocus, onEscape, trapTab } from "./keys";
 import { askWords } from "./PageMenu";
 
@@ -38,7 +39,8 @@ export type RowMenuProps = {
  * behind them, each line led by its icon. Hide and Lock wait for Publish; Duplicate, Unpublish and Delete happen right
  * away, and the menu says which is which. The menu unrolls from behind the dots the way the home preview's window does
  * from its pill: one box that grows from the button's own square to the menu, and rolls back into it. A finger brings
- * it up from the bottom edge instead, like the preview's dock, under a handle that closes it.
+ * it up from the bottom edge instead, like the preview's dock, under a handle that closes it; the page behind holds
+ * still, and a swipe down closes it too.
  * Enter or Space opens with focus on the first line, the arrows move, Esc closes and gives focus back to the dots, Tab
  * closes and moves on. Unpublish and Delete swap the menu in place for their question, with focus on Keep it.
  */
@@ -142,6 +144,14 @@ export function RowMenu({ title, hidden, locked, onHide, onLock, onDuplicate, on
       window.removeEventListener("scroll", moved);
       window.removeEventListener("resize", moved);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, touch]);
+
+  // The sheet is the home preview's dock in every way a finger can tell (Bernardo, Dec 24, 2026): while it is up the
+  // page behind holds still, a pull down moves it with the finger, and past a quarter of its height or on a flick it
+  // closes. A tap outside still closes it.
+  useLayoutEffect(() => {
+    if (open && touch && box.current) return swipeDock(box.current, () => close());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, touch]);
 

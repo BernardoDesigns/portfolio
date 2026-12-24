@@ -459,6 +459,31 @@ test.describe("the lock on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
   takeTurns();
 
+  test("the sheet lies over everything that follows the index: the footer's links and the Top button", async ({ page }) => {
+    await signIn(page);
+    // The foot of the page, so the footer is on the screen where the sheet comes up.
+    await page.locator(".site-foot-nav").scrollIntoViewIfNeeded();
+    await expect(page.locator(".site-foot-nav")).toBeInViewport();
+    await page.locator(".index-edit-more").last().tap();
+    const sheet = page.locator(".index-edit-menu[data-open][data-touch]");
+    await expect(sheet).toBeVisible();
+    await expect.poll(async () => Math.round((await sheet.boundingBox())!.y + (await sheet.boundingBox())!.height)).toBe(page.viewportSize()!.height);
+    // Every part of the sheet, sampled on a grid: nothing of the page shows through or takes the tap.
+    const over = await sheet.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const found = new Set<string>();
+      for (let y = box.top + 6; y < box.bottom - 4; y += 12)
+        for (let x = 6; x < box.right - 4; x += 12) {
+          const top = document.elementFromPoint(x, y);
+          if (top && !el.contains(top) && !top.closest(".editor-surface, [class*='editor-']")) found.add((top.closest("a, button") ?? top).outerHTML.slice(0, 80));
+        }
+      return [...found];
+    });
+    expect(over).toEqual([]);
+    await sheet.getByRole("button", { name: "Close menu" }).tap();
+    await expect(page.locator(".index-edit-menu[data-open]")).toHaveCount(0);
+  });
+
   test("the dots bring the menu up from the bottom edge, a tap locks, and Publish moves the study", async ({ page }) => {
     await seed(TOUCH, true);
     await signIn(page);
@@ -470,6 +495,28 @@ test.describe("the lock on a phone", () => {
     // A sheet: as wide as the screen and ending on its bottom edge, every line in reach.
     await expect.poll(async () => Math.round((await sheet.boundingBox())!.y + (await sheet.boundingBox())!.height)).toBe(page.viewportSize()!.height);
     expect((await sheet.boundingBox())!.width).toBe(page.viewportSize()!.width);
+    // The page behind holds still under a finger on the sheet, and a pull down closes it (Bernardo, Dec 24, 2026).
+    const cdp = await page.context().newCDPSession(page);
+    const box = (await sheet.boundingBox())!;
+    const x = Math.round(box.x + box.width / 2);
+    const finger = (type: "touchStart" | "touchMove" | "touchEnd", y?: number) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: y === undefined ? [] : [{ x, y: Math.round(y) }] });
+    const scrolled = await page.evaluate(() => scrollY);
+    // Up first: a drag that would scroll the page if the sheet let it through.
+    await finger("touchStart", box.y + 60);
+    for (let step = 1; step <= 6; step++) await finger("touchMove", box.y + 60 - step * 20);
+    await finger("touchEnd");
+    expect(await page.evaluate(() => scrollY)).toBe(scrolled);
+    await expect(sheet).toBeVisible();
+    // Down, past a quarter of its height: it follows the finger and closes.
+    await finger("touchStart", box.y + 20);
+    for (let step = 1; step <= 8; step++) await finger("touchMove", box.y + 20 + step * 20);
+    expect(await sheet.evaluate((el) => (el as HTMLElement).style.transform)).toMatch(/translateY\(1\d\dpx\)/);
+    await finger("touchEnd");
+    await expect(page.locator(".index-edit-menu[data-open]")).toHaveCount(0);
+    expect(await page.evaluate(() => scrollY)).toBe(scrolled);
+    await expect(lockMark(page, TOUCH)).toHaveCount(0);
+    await dots.tap();
+    await expect(sheet).toBeVisible();
     // The handle puts it away, and nothing was asked for.
     await sheet.getByRole("button", { name: "Close menu" }).tap();
     await expect(page.locator(".index-edit-menu[data-open]")).toHaveCount(0);

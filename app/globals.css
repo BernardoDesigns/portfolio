@@ -5119,6 +5119,13 @@ span.editor-more {
   border-radius: var(--editor-radius);
 }
 
+/* The index is a layer of its own (.home-index), so the menu's place in the stack counts only inside it, and whatever
+   follows the index on the page, the footer's links and the Top button, would lie over the menu. While a row's menu is
+   on the page the index itself comes up to the menu's level (Bernardo, Dec 24, 2026). */
+.home-index:has(.index-edit-menu) {
+  z-index: 60;
+}
+
 /* Rolling back it takes no press: script makes it inert, and takes it off the page once the fold has played. */
 .index-edit-menu:not([data-open]) {
   pointer-events: none;
@@ -5169,12 +5176,23 @@ span.editor-more {
   height: auto;
   padding-bottom: max(12px, env(safe-area-inset-bottom));
   border-radius: 22px 22px 0 0;
+  overscroll-behavior: contain;
+  touch-action: none;
   transform: translateY(100%);
   transition: transform var(--duration-pour) var(--ease-pour);
 }
 
 .index-edit-menu[data-touch][data-open] {
   transform: none;
+}
+
+/* Under a finger it sits where the finger puts it, and let go it runs out at the finger's own pace, as the dock does. */
+.index-edit-menu[data-touch][data-held] {
+  transition: none;
+}
+
+.index-edit-menu[data-touch][data-swiped] {
+  transition-timing-function: var(--ease-case);
 }
 
 .index-edit-menu[data-touch] > div {
