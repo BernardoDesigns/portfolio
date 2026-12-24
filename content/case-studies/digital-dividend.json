@@ -1,7 +1,7 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 4,
   "slug": "digital-dividend",
-  "updatedAt": "2026-12-13T20:50:47.408Z",
+  "updatedAt": "2026-12-24T19:46:56.922Z",
   "root": {
     "props": {
       "title": "Digital Dividend",
@@ -23,10 +23,20 @@
         ]
       },
       "cover": {
-        "src": "/media/digital-dividend/bd6b9c43f883b92db746be13.png",
+        "src": "/media/digital-dividend/daf11229bbfe41d66f974db8.webp",
         "alt": "Digital Dividend model explorer on an iPad: Fast Mover and Slow Mover curves against the Bloomberg consensus baseline, with today's stock price of $100.98 next to a projected value of $122.64",
         "width": 1728,
-        "height": 2512
+        "height": 556,
+        "edit": {
+          "crop": {
+            "x": 0,
+            "y": 0.12289067316704616,
+            "w": 1,
+            "h": 0.22151005527460896
+          },
+          "source": "bd6b9c43f883b92db746be13.png",
+          "base": "bd6b9c43f883b92db746be13.png"
+        }
       },
       "tags": [
         "Designed and built"
@@ -40,6 +50,20 @@
       }
     }
   },
-  "content": [],
+  "content": [
+    {
+      "type": "Embed",
+      "props": {
+        "id": "Embed-66a5fb37-22ab-4805-be6a-b091b7a4fbb3",
+        "url": "https://ask-the-map-theta.vercel.app/map/embed",
+        "title": "Ask the Map",
+        "aspect": 1.7777777777777777,
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    }
+  ],
   "zones": {}
 }
