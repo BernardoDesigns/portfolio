@@ -2,19 +2,26 @@
 
 import { useRef, useState, type MouseEvent } from "react";
 import { IndexEditList, type IndexEditEntry } from "@/components/editor/IndexEditList";
+import { LockPasswordDialog } from "@/components/editor/LockPasswordDialog";
 import type { HomeChange } from "../stores/types";
-import { useHomeEdit } from "./home-editing";
+import { useHomeEdit, useStudyLocks } from "./home-editing";
 import { createStudy } from "./studies";
 
 /**
  * The index in edit mode, on /edit: the kit's rows. A move or a press of the eye shows at once and saves into the home
- * draft; the bar says so, and Publish puts it on the site. A new study opens in the editor with a full load.
+ * draft; the bar says so, and Publish puts it on the site. A press of the lock does the same, and the first
+ * one ever asks for the password locked studies share. A new study opens in the editor with a full load.
  */
 export function IndexEditor({ studies }: { studies: IndexEditEntry[] }) {
   const [rows, setRows] = useState(studies);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string>();
   const edit = useHomeEdit();
+  const locks = useStudyLocks();
+  // The study whose lock was pressed with no password set, while the dialog asks for one.
+  const [asking, setAsking] = useState<string | null>(null);
+  const [waiting, setWaiting] = useState(false);
+  const [refused, setRefused] = useState<string>();
   // The rows as the draft last kept them: where the list goes back to when a save fails (the bar says why).
   const confirmed = useRef(studies);
   const show = async (next: IndexEditEntry[], patch: HomeChange) => {
@@ -34,7 +41,7 @@ export function IndexEditor({ studies }: { studies: IndexEditEntry[] }) {
   return (
     <section aria-label="Case studies" onClickCapture={open}>
       <IndexEditList
-        rows={rows}
+        rows={rows.map((row) => ({ ...row, locked: locks.locked[row.id] ?? false }))}
         pending={pending}
         error={error}
         onMove={(from, to) => {
@@ -44,6 +51,10 @@ export function IndexEditor({ studies }: { studies: IndexEditEntry[] }) {
         }}
         onHide={(id, hidden) => {
           show(rows.map((row) => (row.id === id ? { ...row, hidden } : row)), { hidden: { [id]: hidden } });
+        }}
+        onLock={(id, locked) => {
+          if (locked && !locks.passwordSet) return setAsking(id);
+          void locks.toggle(id, locked);
         }}
         onCreate={async (title) => {
           setError(undefined);
@@ -55,6 +66,26 @@ export function IndexEditor({ studies }: { studies: IndexEditEntry[] }) {
           setPending(false);
         }}
       />
+      {asking !== null && (
+        <LockPasswordDialog
+          locking
+          waiting={waiting}
+          error={refused}
+          onClose={() => {
+            setAsking(null);
+            setRefused(undefined);
+          }}
+          onSubmit={async (password) => {
+            setWaiting(true);
+            const result = await locks.setPassword(password);
+            setWaiting(false);
+            if (!result.ok) return setRefused(result.error);
+            setAsking(null);
+            setRefused(undefined);
+            void locks.toggle(asking, true);
+          }}
+        />
+      )}
     </section>
   );
 }

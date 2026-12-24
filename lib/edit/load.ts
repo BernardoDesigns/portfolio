@@ -2,18 +2,18 @@ import { notFound, redirect } from "next/navigation";
 import { editorSession } from "../auth/gate";
 import { sortByOrder } from "../content/repo";
 import { ContentError, type CaseStudy } from "../content/schema";
-import { getStores, isSlug, type DraftStore, type HomeChange, type HomeDraftStore, type PhotographyChange, type PublishedStore } from "../stores";
+import { getStores, isSlug, type DraftStore, type HomeChange, type HomeDraftStore, type LockedStore, type PhotographyChange, type PublishedStore } from "../stores";
 import { offEditor } from "./slugs";
 
-type Stores = { drafts: DraftStore; published: PublishedStore; home?: HomeDraftStore; photography?: HomeDraftStore };
+type Stores = { drafts: DraftStore; published: PublishedStore; home?: HomeDraftStore; photography?: HomeDraftStore; locked?: LockedStore };
 
 /** Signed out goes to sign-in. Proxy does this first; every editor page asks again, the way actions do. */
 async function signedIn() {
   if (!(await editorSession())) redirect("/edit/sign-in");
 }
 
-/** offSite: unpublished, so even its link is a 404. tags: the kind-of-project words from Settings, as the editor would open the study. Never shown; the case study end picks by them. */
-export type Listed = { slug: string; title: string; year: number; hidden: boolean; offSite: boolean; tags: string[]; status: "Draft" | "Unpublished changes" | "Published" };
+/** offSite: unpublished, so even its link is a 404. locked: published to the private store, and its link asks for the password. tags: the kind-of-project words from Settings, as the editor would open the study. Never shown; the case study end picks by them. */
+export type Listed = { slug: string; title: string; year: number; hidden: boolean; offSite: boolean; locked: boolean; tags: string[]; status: "Draft" | "Unpublished changes" | "Published" };
 
 /**
  * Every case study the editor can open, as the editor would open it: title and hidden from the draft if there is one.
@@ -21,10 +21,11 @@ export type Listed = { slug: string; title: string; year: number; hidden: boolea
  */
 export async function listForEditing(stores?: Stores): Promise<Listed[]> {
   await signedIn();
-  const { drafts, published } = stores ?? getStores();
+  const { drafts, published, locked } = stores ?? getStores();
   // The index's order. If it can't be read the list still shows, by slug.
-  const [slugs, withDraft, order] = await Promise.all([published.list(), drafts.list(), published.order().catch(() => [] as string[])]);
+  const [slugs, withDraft, order, privately] = await Promise.all([published.list(), drafts.list(), published.order().catch(() => [] as string[]), locked?.list() ?? []]);
   const live = new Set(slugs);
+  const lockedNow = new Set(privately);
   const drafted = new Set(withDraft.map((d) => d.slug));
   const mine = [...new Set([...slugs, ...drafted])].filter((slug) => !offEditor(slug));
   const all = sortByOrder(mine, (slug) => slug, order, (a, b) => a.localeCompare(b));
@@ -35,7 +36,7 @@ export async function listForEditing(stores?: Stores): Promise<Listed[]> {
       const draft = drafted.has(slug) ? await drafts.load(slug).catch(() => null) : null;
       const doc = draft?.doc ?? (live.has(slug) ? (await published.read(slug).catch(() => null))?.doc : undefined);
       const status = !live.has(slug) ? "Draft" : drafted.has(slug) ? "Unpublished changes" : "Published";
-      return { slug, title: doc?.root.props.title || slug, year: doc?.root.props.year ?? new Date().getFullYear(), hidden: doc?.root.props.hidden ?? false, offSite: Boolean(doc?.root.props.hidden && doc.root.props.offSite), tags: doc?.root.props.tags ?? [], status } as const;
+      return { slug, title: doc?.root.props.title || slug, year: doc?.root.props.year ?? new Date().getFullYear(), hidden: doc?.root.props.hidden ?? false, offSite: Boolean(doc?.root.props.hidden && doc.root.props.offSite), locked: lockedNow.has(slug), tags: doc?.root.props.tags ?? [], status } as const;
     }),
   );
 }
@@ -52,8 +53,11 @@ export async function linesForEditing(stores?: Stores): Promise<string[]> {
   return (stores ?? getStores()).published.lines().catch(() => []);
 }
 
-/** change: the stored draft's edits, empty when there is none. drafted: a draft is stored. The rest is as the draft leaves it. */
-export type HomeLoaded = { studies: Listed[]; sentence: string; lines: string[]; change: HomeChange; drafted: boolean };
+/**
+ * change: the stored draft's edits, empty when there is none. drafted: a draft is stored. passwordSet: there is a
+ * password for locked studies (yes or no, nothing else about it). The rest is as the draft leaves it.
+ */
+export type HomeLoaded = { studies: Listed[]; sentence: string; lines: string[]; change: HomeChange; drafted: boolean; passwordSet: boolean };
 
 /**
  * The home page as the editor opens it: the site's own, with the home draft laid over it. The draft's order comes
@@ -62,20 +66,21 @@ export type HomeLoaded = { studies: Listed[]; sentence: string; lines: string[];
 export async function homeForEditing(stores?: Stores): Promise<HomeLoaded> {
   await signedIn();
   const all = stores ?? getStores();
-  const [listed, sentence, lines, draft] = await Promise.all([
+  const [listed, sentence, lines, draft, settings] = await Promise.all([
     listForEditing(all),
     sentenceForEditing(all),
     linesForEditing(all),
     all.home?.load().catch(() => null) ?? null,
+    all.locked?.settings().catch(() => null) ?? null,
   ]);
   const change: HomeChange = { ...draft };
   delete (change as { updatedAt?: string }).updatedAt;
   const place = new Map((change.order ?? []).map((slug, at) => [slug, at]));
   const studies = listed
-    .map((study, at) => ({ study: { ...study, hidden: change.hidden?.[study.slug] ?? study.hidden }, at: place.get(study.slug) ?? place.size + at }))
+    .map((study, at) => ({ study: { ...study, hidden: change.hidden?.[study.slug] ?? study.hidden, locked: change.locked?.[study.slug] ?? study.locked }, at: place.get(study.slug) ?? place.size + at }))
     .sort((a, b) => a.at - b.at)
     .map(({ study }) => study);
-  return { studies, sentence: change.sentence ?? sentence, lines: change.lines ?? lines, change, drafted: draft !== null };
+  return { studies, sentence: change.sentence ?? sentence, lines: change.lines ?? lines, change, drafted: draft !== null, passwordSet: settings !== null };
 }
 
 /** page: the photography page's settings as the draft leaves them. change: the stored draft's edits, empty when there is none. */

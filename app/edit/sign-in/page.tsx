@@ -32,11 +32,12 @@ async function Scene({ searchParams }: Pick<PageProps<"/edit/sign-in">, "searchP
 }
 
 /** The bare ground is Bernardo's fingerprint, under a wash of the ground at 55 percent so the dark dialog doesn't sit on
- *  stark white, and darker in dark mode for the same reason. The dialog's usual dim is off here: the wash does its job. */
+ *  stark white, and darker in dark mode for the same reason. The dialog's usual dim is off here: the wash does its job. Only
+ *  the sign-in dialog's, since this page stays in the document, hidden, when the editor opens over it. */
 function Print() {
   return (
     <>
-      <style>{"body:has(main[data-print]) .editor-dialog::backdrop { background: transparent; }"}</style>
+      <style>{"body:has(main[data-print]) .editor-dialog:has([autocomplete='current-password'])::backdrop { background: transparent; }"}</style>
       <main
         data-print=""
         aria-hidden

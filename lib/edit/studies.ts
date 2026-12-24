@@ -74,13 +74,16 @@ export type HideResult = { ok: true; commit: string | null } | { ok: false; erro
  * one commit. A draft keeps in step: the same flag, and the new published sha as its base when it began from the old
  * one, so its next publish isn't told the page changed. A study that was never published only has its draft changed.
  * A hidden study leaves the index and keeps its link. offSite (Unpublish) takes the page down as well.
+ * A locked study's flag is written to its private copy, with no commit, and it can't be shown while it is locked.
  */
 export async function hideStudy(slug: string, hidden: boolean, offSite = false): Promise<HideResult> {
   await requireEditor();
   if (!isSlug(slug) || typeof hidden !== "boolean" || typeof offSite !== "boolean") return NOT_A_STUDY;
   if (isProtected(slug)) return { ok: false, error: "Sample case studies stay as they are: the tests read them." };
-  const { drafts, published } = getStores();
+  const { drafts, published, locked } = getStores();
   try {
+    // Shown, its title would be in the index, which is built from the public repo. Only the lock unlocks.
+    if (!hidden && (await locked.has(slug))) return { ok: false, error: "It's locked, so it stays hidden. Unlock it on the index first." };
     const [page, draft] = await Promise.all([
       published.read(slug),
       drafts.load(slug).catch((error: unknown) => {
@@ -89,7 +92,7 @@ export async function hideStudy(slug: string, hidden: boolean, offSite = false):
       }),
     ]);
     if (!page && !draft) return NOT_A_STUDY;
-    let landed: { sha: string; commit: string } | null = null;
+    let landed: { sha: string; commit: string | null } | null = null;
     const now = page?.doc.root.props;
     if (page && now && (now.hidden !== hidden || (hidden && Boolean(now.offSite) !== offSite))) {
       const doc = { ...page.doc, updatedAt: new Date().toISOString(), root: { props: withVisibility(now, hidden, offSite) } };

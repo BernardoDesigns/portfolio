@@ -30,9 +30,10 @@ export default function EditHome() {
 }
 
 async function Home() {
-  const [{ studies, sentence, lines, change, drafted }, activity] = await Promise.all([homeForEditing(), getGitHubActivity()]);
+  const [{ studies, sentence, lines, change, drafted, passwordSet }, activity] = await Promise.all([homeForEditing(), getGitHubActivity()]);
   return (
-    <HomeEditing initial={change} drafted={drafted}>
+    // The lock's state for the rows: useStudyLocks (lib/edit/home-editing) hands it on, with the press and the password.
+    <HomeEditing initial={change} drafted={drafted} locked={Object.fromEntries(studies.map((study) => [study.slug, study.locked]))} passwordSet={passwordSet}>
       <HomePage
         editing
         activity={activity}

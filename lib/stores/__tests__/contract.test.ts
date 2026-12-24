@@ -3,11 +3,11 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ContentError } from "../../content/schema";
-import { blobDraftStore } from "../blob";
-import { fsDraftStore, fsPublishedStore } from "../fs";
+import { blobDraftStore, blobLockedStore } from "../blob";
+import { fsDraftStore, fsLockedStore, fsPublishedStore } from "../fs";
 import { githubPublishedStore } from "../github";
 import { installationTokens } from "../github-app";
-import { DraftConflictError, gitBlobSha, type DraftStore, type PublishedStore } from "../types";
+import { checkReadBack, DraftConflictError, gitBlobSha, MissingMediaError, PublishConflictError, serialize, type Commit, type DraftStore, type LockedStore, type PublishedStore } from "../types";
 
 /**
  * One contract per store, run against every adapter. The fakes always run. The real adapters run when
@@ -129,6 +129,133 @@ describe.each(draftAdapters)("DraftStore contract: %s", (name, make) => {
     await expect(store.load(slug)).rejects.toThrow("is not a valid slug");
     await expect(store.save(slug, draft(a))).rejects.toThrow("is not a valid slug");
     await expect(store.delete(slug)).rejects.toThrow("is not a valid slug");
+  });
+});
+
+const lockedAdapters: [string, () => LockedStore][] = [
+  ["fs", () => fsLockedStore(path.join(tmp(), "locked"))],
+  ...(REMOTE ? ([["blob", blobLockedStore]] as [string, () => LockedStore][]) : []),
+];
+
+describe.each(lockedAdapters)("LockedStore contract: %s", (name, make) => {
+  let store: LockedStore;
+  const a = `contract-${run}-locked-a`;
+  const b = `contract-${run}-locked-b`;
+  const ONE = `${"1".repeat(24)}.webp`;
+  const TWO = `${"2".repeat(24)}.webp`;
+  const bytesOf = (file: string) => Buffer.from(`image ${file}`);
+  /** A published doc under any slug, hidden as every locked study is. */
+  const study = (slug: string, title = "Locked away") => {
+    const doc = read("content/case-studies/sample-field-notes.json");
+    return { ...doc, slug, root: { props: { ...doc.root.props, title, hidden: true } } };
+  };
+  const commitOf = (slug: string, overrides: Partial<Commit> = {}): Commit => ({ slug, doc: study(slug), expect: null, media: [ONE], readMedia: async (file) => bytesOf(file), ...overrides });
+  beforeEach(() => {
+    store = make();
+  });
+  afterEach(async () => {
+    await store.remove(a);
+    await store.remove(b);
+  });
+
+  it("has nothing locked to begin with", async () => {
+    expect(await store.has(a)).toBe(false);
+    expect(await store.read(a)).toBeNull();
+    expect(await store.readMedia(a, ONE)).toBeNull();
+    expect((await store.list()).filter((slug) => slug.startsWith(`contract-${run}-`))).toEqual([]);
+  });
+
+  it("keeps a study and its images, and reads them back with the git sha of the stored bytes", async () => {
+    const { sha } = await store.commit(commitOf(a));
+    expect(await store.has(a)).toBe(true);
+    const found = await store.read(a);
+    expect(found?.sha).toBe(sha);
+    // The same bytes every store writes for a study, so the sha is the one a draft's baseSha is compared with.
+    expect(sha).toBe(gitBlobSha(Buffer.from(serialize(found!.doc))));
+    expect(found?.doc.root.props.title).toBe("Locked away");
+    expect(await store.readMedia(a, ONE)).toEqual(bytesOf(ONE));
+  });
+
+  it("lists locked slugs only, sorted, whatever else it keeps", async () => {
+    await store.commit(commitOf(b));
+    await store.commit(commitOf(a));
+    await store.setPassword("scrypt:1:1:1:c2FsdA:aGFzaGhhc2hoYXNoaGFzaA");
+    expect((await store.list()).filter((slug) => slug.startsWith(`contract-${run}-`))).toEqual([a, b]);
+  });
+
+  it("writes over a study only from the sha it expects: null for none yet, any to overwrite", async () => {
+    const first = await store.commit(commitOf(a));
+    await expect(store.commit(commitOf(a, { doc: study(a, "Second") }))).rejects.toThrow(PublishConflictError);
+    await expect(store.commit(commitOf(a, { doc: study(a, "Second"), expect: "0".repeat(40) }))).rejects.toThrow(PublishConflictError);
+    await expect(store.commit(commitOf(b, { expect: first.sha }))).rejects.toThrow(PublishConflictError);
+    expect((await store.read(a))?.sha).toBe(first.sha);
+    expect(await store.has(b)).toBe(false);
+    const second = await store.commit(commitOf(a, { doc: study(a, "Second"), expect: first.sha }));
+    expect((await store.read(a))?.doc.root.props.title).toBe("Second");
+    const third = await store.commit(commitOf(a, { doc: study(a, "Third"), expect: "any" }));
+    expect(third.sha).not.toBe(second.sha);
+  });
+
+  it("skips an image it already has, and refuses the whole commit when one is missing", async () => {
+    await store.commit(commitOf(a));
+    const readMedia = async (file: string) => (file === ONE ? Promise.reject(new Error("read again")) : null);
+    await expect(store.commit(commitOf(a, { doc: study(a, "Not kept"), expect: "any", media: [ONE, TWO], readMedia }))).rejects.toThrow(MissingMediaError);
+    expect((await store.read(a))?.doc.root.props.title).toBe("Locked away");
+  });
+
+  it("refuses a doc that fails the publish bar, belongs to another slug, or still has a baseSha, and a name that isn't a media file", async () => {
+    await expect(store.commit(commitOf(a, { doc: untitled(study(a)) }))).rejects.toThrow(ContentError);
+    await expect(store.commit(commitOf(a, { doc: study(b) }))).rejects.toThrow(`must be "${a}"`);
+    await expect(store.commit(commitOf(a, { doc: { ...study(a), baseSha: "x" } as never }))).rejects.toThrow("baseSha");
+    await expect(store.commit(commitOf(a, { media: ["../escape.webp"] }))).rejects.toThrow("is not a media file name");
+    expect(await store.has(a)).toBe(false);
+  });
+
+  it("removes a study and its images, leaves the others, and is fine with one that isn't there", async () => {
+    await store.commit(commitOf(a));
+    await store.commit(commitOf(b));
+    await store.remove(a);
+    expect(await store.has(a)).toBe(false);
+    expect(await store.read(a)).toBeNull();
+    expect(await store.readMedia(a, ONE)).toBeNull();
+    expect(await store.readMedia(b, ONE)).toEqual(bytesOf(ONE));
+    await expect(store.remove(a)).resolves.toBeUndefined();
+  });
+
+  it.runIf(name === "fs")("has no password until one is set, and gives each one a new version", async () => {
+    expect(await store.settings()).toBeNull();
+    const first = await store.setPassword("scrypt:1:1:1:c2FsdA:aGFzaGhhc2hoYXNoaGFzaA");
+    expect(await store.settings()).toEqual({ hash: "scrypt:1:1:1:c2FsdA:aGFzaGhhc2hoYXNoaGFzaA", version: first.version });
+    const second = await store.setPassword("scrypt:1:1:1:c2FsdA:b3RoZXJvdGhlcm90aGVyb3Ro");
+    expect(second.version).not.toBe(first.version);
+    expect((await store.settings())?.hash).toBe("scrypt:1:1:1:c2FsdA:b3RoZXJvdGhlcm90aGVyb3Ro");
+  });
+
+  it.each(["../escape", "Upper", "a/b", ""])(`${name} rejects the slug %j before touching storage`, async (slug) => {
+    await expect(store.has(slug)).rejects.toThrow("is not a valid slug");
+    await expect(store.read(slug)).rejects.toThrow("is not a valid slug");
+    await expect(store.commit(commitOf(a, { slug }))).rejects.toThrow("is not a valid slug");
+    await expect(store.readMedia(slug, ONE)).rejects.toThrow("is not a valid slug");
+  });
+});
+
+describe("the fs locked store's own edges", () => {
+  it("reads a settings file that isn't a hash and a version as no password at all", async () => {
+    const dir = path.join(tmp(), "locked");
+    fs.mkdirSync(dir, { recursive: true });
+    const store = fsLockedStore(dir);
+    for (const bad of ["not json", JSON.stringify({ hash: "x" }), JSON.stringify({ hash: "", version: "v" }), "null"]) {
+      fs.writeFileSync(path.join(dir, "_settings.json"), bad);
+      expect(await store.settings()).toBeNull();
+    }
+    expect(await store.list()).toEqual([]);
+  });
+
+  it("only trusts a written file that reads back as the same bytes", () => {
+    const written = Buffer.from("the image");
+    expect(() => checkReadBack("x.webp", written, Buffer.from("the image"))).not.toThrow();
+    expect(() => checkReadBack("x.webp", written, Buffer.from("the imagE"))).toThrow("x.webp didn't read back");
+    expect(() => checkReadBack("x.webp", written, null)).toThrow("x.webp didn't read back");
   });
 });
 

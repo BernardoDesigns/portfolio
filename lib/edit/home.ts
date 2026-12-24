@@ -2,7 +2,8 @@
 
 import { requireEditor } from "../auth/gate";
 import { ContentError, withVisibility, type DraftDoc } from "../content/schema";
-import { DraftConflictError, getStores, type HomeChange } from "../stores";
+import { DraftConflictError, getStores, MissingMediaError, parseHomeChange, PublishConflictError, type HomeChange } from "../stores";
+import { lockPlan, LockTrouble, publishWithLocks } from "./lock-publish";
 import { isProtected } from "./slugs";
 
 const words = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -21,17 +22,19 @@ export type HomeSaveResult = { ok: true; change: HomeChange; savedAt: string } |
 
 /**
  * Saves the home page's edits as its draft: the whole change the page holds, in place of the draft that was there.
- * Nothing reaches the site until Publish.
+ * Nothing reaches the site until Publish. A lock or an eye the lock's rules don't allow is refused here, in plain
+ * words, so the row goes back at once.
  */
 export async function saveHomeDraft(change: unknown, page: SitePage = "home"): Promise<HomeSaveResult> {
   await requireEditor();
   try {
-    const hidden = Object.keys((change as HomeChange | null)?.hidden ?? {});
-    if (hidden.some(isProtected)) return { ok: false, error: "Sample case studies stay as they are: the tests read them." };
+    const { hidden, locked } = (change ?? {}) as HomeChange;
+    if ([...Object.keys(hidden ?? {}), ...Object.keys(locked ?? {})].some(isProtected)) return { ok: false, error: "Sample case studies stay as they are: the tests read them." };
+    if (page !== "photography") await lockPlan(parseHomeChange(own(page, change)), getStores(), true);
     const { updatedAt, ...kept } = await draftOf(page).save(own(page, change));
     return { ok: true, change: kept, savedAt: updatedAt };
   } catch (error) {
-    return { ok: false, error: error instanceof ContentError ? error.message : `Couldn't save: ${words(error)}` };
+    return { ok: false, error: error instanceof ContentError || error instanceof LockTrouble ? error.message : `Couldn't save: ${words(error)}` };
   }
 }
 
@@ -42,22 +45,27 @@ export type HomePublishResult = { ok: true; commit: string | null } | { ok: fals
  * Publishes the stored home draft as one commit, then deletes it. A study's own draft keeps in step with an eye that
  * was pressed: the same flag, and the new published sha as its base when it began from the old one, so its next
  * publish isn't told the page changed. A study that was never published only has its draft changed.
+ * A lock press moves the study between the repo and the private store in that same commit (./lock-publish), and its
+ * draft is rebased the same way. A locked study that was never published goes from its draft to the private store
+ * and never to the repo. Locking with no password set is refused.
  */
 export async function publishHome(page: SitePage = "home"): Promise<HomePublishResult> {
   await requireEditor();
-  const { drafts, published } = getStores();
+  const { drafts, media, published, repo, locked } = getStores();
   const home = draftOf(page);
   try {
     const draft = await home.load();
     if (!draft) return { ok: false, error: "There's nothing to publish." };
-    const eyes = Object.entries(draft.hidden ?? {});
-    const before = new Map(await Promise.all(eyes.map(async ([slug]) => [slug, (await published.read(slug).catch(() => null))?.sha] as const)));
-    const { commit, shas } = await published.publishHome(draft);
-    for (const [slug, hidden] of eyes) {
+    const pressed = [...new Set([...Object.keys(draft.hidden ?? {}), ...Object.keys(draft.locked ?? {})])];
+    const before = new Map(await Promise.all(pressed.map(async (slug) => [slug, (await published.read(slug).catch(() => null))?.sha] as const)));
+    const { commit, shas } = await publishWithLocks(draft, { repo, locked, drafts, media });
+    for (const slug of pressed) {
       const own = await drafts.load(slug).catch(() => null);
       if (!own) continue;
+      const hidden = draft.hidden?.[slug];
       const baseSha = shas[slug] && own.doc.baseSha === before.get(slug) ? shas[slug] : own.doc.baseSha;
-      const doc: DraftDoc = { ...own.doc, root: { props: withVisibility(own.doc.root.props, hidden) }, ...(baseSha ? { baseSha } : {}) };
+      const props = hidden === undefined ? own.doc.root.props : withVisibility(own.doc.root.props, hidden);
+      const doc: DraftDoc = { ...own.doc, root: { props }, ...(baseSha ? { baseSha } : {}) };
       await drafts.save(slug, doc, { ifMatch: own.etag }).catch((error: unknown) => {
         // On the site already; the draft another tab just saved keeps its own flag until that tab saves again.
         if (!(error instanceof DraftConflictError)) throw error;
@@ -67,6 +75,8 @@ export async function publishHome(page: SitePage = "home"): Promise<HomePublishR
     await home.delete().catch((error: unknown) => console.error(`publish home: the draft wasn't deleted: ${words(error)}`));
     return { ok: true, commit };
   } catch (error) {
+    if (error instanceof LockTrouble || error instanceof MissingMediaError) return { ok: false, error: error.message };
+    if (error instanceof PublishConflictError) return { ok: false, error: "A case study changed on the site just now, so nothing was published. Try again." };
     return { ok: false, error: `Couldn't publish: ${words(error)}` };
   }
 }

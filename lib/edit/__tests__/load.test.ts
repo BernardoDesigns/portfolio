@@ -99,9 +99,9 @@ describe("listForEditing", () => {
     const samples = ["sample-clinic-scheduling", "sample-draft", "sample-field-notes"];
     const listed = (await listForEditing(stores)).filter(({ slug }) => samples.includes(slug));
     expect(listed.sort((a, b) => a.slug.localeCompare(b.slug))).toEqual([
-      { slug: "sample-clinic-scheduling", title: "Sample: Rethinking clinic scheduling", year: expect.any(Number), hidden: false, offSite: false, tags: expect.any(Array), status: "Published" },
-      { slug: "sample-draft", title: "Sample: A case study still being written", year: expect.any(Number), hidden: false, offSite: false, tags: expect.any(Array), status: "Draft" },
-      { slug: "sample-field-notes", title: "Draft title", year: expect.any(Number), hidden: true, offSite: false, tags: expect.any(Array), status: "Unpublished changes" },
+      { slug: "sample-clinic-scheduling", title: "Sample: Rethinking clinic scheduling", year: expect.any(Number), hidden: false, locked: false, offSite: false, tags: expect.any(Array), status: "Published" },
+      { slug: "sample-draft", title: "Sample: A case study still being written", year: expect.any(Number), hidden: false, locked: false, offSite: false, tags: expect.any(Array), status: "Draft" },
+      { slug: "sample-field-notes", title: "Draft title", year: expect.any(Number), hidden: true, locked: false, offSite: false, tags: expect.any(Array), status: "Unpublished changes" },
     ]);
   });
 

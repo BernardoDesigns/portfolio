@@ -173,8 +173,10 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
         rebase(result.sha, !!result.draftLeft);
         setDraftGone(!result.draftLeft);
         stopBuild.current();
-        setBuild("building");
-        stopBuild.current = pollBuild(() => buildStatus(result.commit), setBuild);
+        // A locked study has no commit: its private copy is what visitors with the password see, at once.
+        const { commit } = result;
+        setBuild(commit ? "building" : "live");
+        if (commit) stopBuild.current = pollBuild(() => buildStatus(commit), setBuild);
         return setPublish(result);
       }
       // An edit made while publishing: the answer is about the draft before it, so say that instead.

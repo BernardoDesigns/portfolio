@@ -356,6 +356,104 @@ describe("GitHub home publish", () => {
   });
 });
 
+describe("GitHub home publish that moves a study (a lock or an unlock)", () => {
+  const SITE = "content/site.json";
+  const MEDIA = `public/media/${SLUG}/${OLD}`;
+  const made = (files: Record<string, Buffer>) => {
+    const fake = fakeRepo(files);
+    return { repo: fake.repo, store: githubPublishedStore({ owner: "o", repo: "r", branch: "main", token: async () => "t" }, fake.fetcher) };
+  };
+  const site = () => Buffer.from(`${JSON.stringify({ schemaVersion: 1, reel: [] }, null, 2)}\n`);
+
+  it("takes a study's JSON and all its media out in the same one commit as the rest", async () => {
+    const { repo, store } = made({ ...published(), [SITE]: site() });
+    const { commit, shas } = await store.publishHome({ sentence: "Calm, shipped.", hidden: { [SLUG]: true } }, { remove: [{ slug: SLUG, expect: PUBLISHED_SHA }] });
+    expect(commit).toBe(repo.head);
+    expect(repo.calls.filter((call) => call.method === "PATCH")).toHaveLength(1);
+    expect(repo.message()).toBe("home: publish");
+    expect(repo.file(FILE)).toBeUndefined();
+    expect(repo.file(MEDIA)).toBeUndefined();
+    expect(JSON.parse(repo.file(SITE)!.toString()).sentence).toBe("Calm, shipped.");
+    // The eye on a study that is leaving writes nothing: there is no file left to carry the flag.
+    expect(shas).toEqual({});
+  });
+
+  it("removes nothing, and commits nothing at all, when the study isn't the one that was copied", async () => {
+    const { repo, store } = made({ ...published(), [SITE]: site() });
+    const before = repo.head;
+    await expect(store.publishHome({ sentence: "Not landed." }, { remove: [{ slug: SLUG, expect: "0".repeat(40) }] })).rejects.toThrow(PublishConflictError);
+    await expect(store.publishHome({}, { remove: [{ slug: "never-published", expect: PUBLISHED_SHA }] })).rejects.toThrow(PublishConflictError);
+    await expect(store.publishHome({}, { remove: [{ slug: "../etc", expect: PUBLISHED_SHA }] })).rejects.toThrow("not a valid slug");
+    expect(repo.head).toBe(before);
+    expect(repo.file(FILE)).toBeDefined();
+  });
+
+  it("re-checks the removal when someone pushes in between: a study that changed meanwhile stays", async () => {
+    const { repo, store } = made({ ...published(), [SITE]: site() });
+    repo.beforeUpdate = () => repo.push({ [FILE]: Buffer.from(serialize({ ...sample(), updatedAt: "2026-12-24T00:00:00Z" })) });
+    await expect(store.publishHome({}, { remove: [{ slug: SLUG, expect: PUBLISHED_SHA }] })).rejects.toThrow(PublishConflictError);
+    expect(repo.file(FILE)).toBeDefined();
+    expect(repo.file(MEDIA)).toBeDefined();
+  });
+
+  it("puts a study and its media back in the same one commit, and commits nothing when the repo already has all of it", async () => {
+    const { repo, store } = made({ [SITE]: site() });
+    const back = commitOf({ expect: "any", media: [NEW] });
+    const { commit, shas } = await store.publishHome({ order: [SLUG] }, { add: [back] });
+    expect(commit).toBe(repo.head);
+    expect(repo.calls.filter((call) => call.method === "PATCH")).toHaveLength(1);
+    expect(JSON.parse(repo.file(FILE)!.toString()).root.props.title).toBe("Published by the test");
+    expect(repo.file(`public/media/${SLUG}/${NEW}`)).toEqual(bytesOf(NEW));
+    expect(shas).toEqual({ [SLUG]: gitBlobSha(repo.file(FILE)!) });
+    const head = repo.head;
+    expect(await store.publishHome({ order: [SLUG] }, { add: [back] })).toEqual({ commit: null, shas });
+    expect(repo.head).toBe(head);
+  });
+
+  it("puts nothing back when an image is missing, or the doc isn't one to publish", async () => {
+    const { repo, store } = made({ [SITE]: site() });
+    const before = repo.head;
+    await expect(store.publishHome({ sentence: "Not landed." }, { add: [commitOf({ expect: "any", media: [NEW], readMedia: async () => null })] })).rejects.toThrow(MissingMediaError);
+    await expect(store.publishHome({}, { add: [commitOf({ doc: { ...sample(), baseSha: "x" } as never })] })).rejects.toThrow("baseSha");
+    expect(repo.head).toBe(before);
+    expect(repo.file(FILE)).toBeUndefined();
+  });
+});
+
+describe("fs home publish that moves a study (dev and e2e)", () => {
+  function folders() {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "fs-moves-"));
+    fs.mkdirSync(path.join(root, "case-studies"));
+    fs.mkdirSync(path.join(root, "media", SLUG), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, FILE), path.join(root, "case-studies", `${SLUG}.json`));
+    fs.writeFileSync(path.join(root, "media", SLUG, OLD), bytesOf(OLD));
+    return { root, store: fsPublishedStore(path.join(root, "case-studies"), path.join(root, "media")) };
+  }
+
+  it("takes a study out with its media folder, and puts one back with its images", async () => {
+    const { root, store } = folders();
+    const { sha } = (await store.read(SLUG))!;
+    const out = await store.publishHome({ sentence: "Calm, shipped." }, { remove: [{ slug: SLUG, expect: sha }] });
+    expect(out.commit).toEqual(expect.any(String));
+    expect(await store.read(SLUG)).toBeNull();
+    expect(fs.existsSync(path.join(root, "media", SLUG))).toBe(false);
+    const back = await store.publishHome({}, { add: [commitOf({ expect: null, media: [NEW] })] });
+    expect(back.shas[SLUG]).toBe((await store.read(SLUG))!.sha);
+    expect(await store.readMedia(SLUG, NEW)).toEqual(bytesOf(NEW));
+    expect(await store.publishHome({}, { add: [commitOf({ expect: "any", media: [NEW] })] })).toEqual({ commit: null, shas: back.shas });
+  });
+
+  it("checks everything before it writes anything: a moved study or a missing image leaves the folder as it was", async () => {
+    const { root, store } = folders();
+    await expect(store.publishHome({ sentence: "Not landed." }, { remove: [{ slug: SLUG, expect: "0".repeat(40) }] })).rejects.toThrow(PublishConflictError);
+    await expect(store.publishHome({ sentence: "Not landed." }, { add: [commitOf({ slug: "another", doc: { ...sample(), slug: "another" }, expect: null, media: [NEW], readMedia: async () => null })] })).rejects.toThrow(MissingMediaError);
+    expect(await store.sentence()).toBe("");
+    expect(await store.read(SLUG)).not.toBeNull();
+    expect(fs.existsSync(path.join(root, "media", SLUG, OLD))).toBe(true);
+    expect(await store.read("another")).toBeNull();
+  });
+});
+
 describe("fs home publish and draft (dev and e2e)", () => {
   it("writes site.json and the study's flag, says nothing changed the second time, and keeps one draft", async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "fs-home-"));

@@ -35,8 +35,9 @@ async function Loaded({ params, searchParams }: Pick<PageProps<"/edit/work/[slug
         unpublished={unpublished}
         live={mine !== undefined && mine.status !== "Draft" && !mine.offSite}
         iframe={process.env.WALK !== "1"}
-        // The same list the proxy uses, so the exit never lands on a 404. Home is /edit's public side.
-        exitTo={getLinkableCaseStudy(slug) ? `/work/${slug}` : "/"}
+        // The same list the proxy uses, so the exit never lands on a 404: a study in the build, or a locked one, whose
+        // address the editor's session opens. Home is /edit's public side.
+        exitTo={getLinkableCaseStudy(slug) || (mine?.locked && !mine.offSite) ? `/work/${slug}` : "/"}
       />
     </>
   );

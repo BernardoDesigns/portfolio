@@ -20,6 +20,7 @@ import {
   photographyIn,
   withHidden,
   withHome,
+  type Commit,
   type PublishedStore,
 } from "./types";
 
@@ -80,6 +81,41 @@ export function githubPublishedStore(config: GitHubConfig, fetcher: typeof fetch
     }
   }
 
+  /** A null sha deletes the path from the tree. */
+  const gone = (path: string) => ({ path, mode: "100644", type: "blob", sha: null });
+
+  /** The tree entries that delete a study, if its file is still at expect's sha at this head: the JSON and all its media. */
+  async function removal(gh: Calls, head: string, slug: string, expect: string): Promise<object[]> {
+    const current = await gh<FileEntry>(`contents/${DIR}/${slug}.json?ref=${head}`);
+    if (current?.sha !== expect) throw new PublishConflictError(slug);
+    return [gone(`${DIR}/${slug}.json`), ...(await mediaAt(gh, slug, head)).map((f) => gone(`public/media/${slug}/${f.name}`))];
+  }
+
+  /**
+   * The tree entries that write a study at this head: the JSON, and the media the head lacks. blobs keeps the media
+   * blobs made so far (by path), across tries. Nothing when the head already has all of it, unless always.
+   */
+  async function addition(gh: Calls, head: string, { slug, expect, media, readMedia }: Commit, body: string, blobs: Map<string, string>, always = false): Promise<object[]> {
+    // The check and the write share this head: if main moves after it, the ref update fails and we re-check.
+    const current = await gh<FileEntry>(`contents/${DIR}/${slug}.json?ref=${head}`);
+    if (expect !== "any" && (current?.sha ?? null) !== expect) throw new PublishConflictError(slug);
+    const published = new Set((await mediaAt(gh, slug, head)).map((f) => f.name));
+    const missing = media.filter((n) => !published.has(n));
+    if (!always && !missing.length && current?.sha === gitBlobSha(Buffer.from(body))) return [];
+    for (const name of missing) {
+      const path = `public/media/${slug}/${name}`;
+      if (blobs.has(path)) continue;
+      const bytes = await readMedia(name);
+      if (!bytes) throw new MissingMediaError(slug, name);
+      const blob = await gh<{ sha: string }>("git/blobs", { method: "POST", body: { content: bytes.toString("base64"), encoding: "base64" } });
+      blobs.set(path, blob!.sha);
+    }
+    return [
+      { path: `${DIR}/${slug}.json`, mode: "100644", type: "blob", content: body },
+      ...missing.map((n) => ({ path: `public/media/${slug}/${n}`, mode: "100644", type: "blob", sha: blobs.get(`public/media/${slug}/${n}`) })),
+    ];
+  }
+
   return {
     order: async () => orderIn(textOf(await contents<FileEntry>(SITE))),
     sentence: async () => sentenceIn(textOf(await contents<FileEntry>(SITE))),
@@ -100,8 +136,12 @@ export function githubPublishedStore(config: GitHubConfig, fetcher: typeof fetch
       ]);
       return { commit };
     },
-    async publishHome(raw) {
+    async publishHome(raw, moves = {}) {
       const change = parseHomeChange(raw);
+      const adds = (moves.add ?? []).map((commit) => ({ commit, body: checkCommit(commit) }));
+      for (const { slug } of moves.remove ?? []) checkSlug(slug);
+      const moved = new Set([...(moves.remove ?? []), ...adds.map(({ commit }) => commit)].map(({ slug }) => slug));
+      const blobs = new Map<string, string>();
       let shas: Record<string, string> = {};
       // Every file is read at the head the commit lands on, so a push meanwhile is kept and a retry starts clean.
       const commit = await land(
@@ -115,11 +155,17 @@ export function githubPublishedStore(config: GitHubConfig, fetcher: typeof fetch
           const site = withHome(before, change);
           if (site !== null && site !== before) tree.push({ path: SITE, mode: "100644", type: "blob", content: site });
           for (const [slug, hidden] of Object.entries(change.hidden ?? {})) {
+            if (moved.has(slug)) continue;
             const current = await at(`${DIR}/${slug}.json`);
             const body = current && withHidden(slug, current, hidden);
             if (!body) continue;
             tree.push({ path: `${DIR}/${slug}.json`, mode: "100644", type: "blob", content: body });
             shas[slug] = gitBlobSha(Buffer.from(body));
+          }
+          for (const { slug, expect } of moves.remove ?? []) tree.push(...(await removal(gh, head, slug, expect)));
+          for (const { commit, body } of adds) {
+            tree.push(...(await addition(gh, head, commit, body, blobs)));
+            shas[commit.slug] = gitBlobSha(Buffer.from(body));
           }
           return tree;
         },
@@ -153,35 +199,13 @@ export function githubPublishedStore(config: GitHubConfig, fetcher: typeof fetch
     },
     async commit(commit) {
       const body = checkCommit(commit);
-      const { slug, expect, media, readMedia } = commit;
-      const blobs = new Map<string, string>(); // media blob shas, kept across tries
-      const made = await land(`publish: ${slug}`, async (gh, head) => {
-        // The check and the write share this head: if main moves after it, the ref update fails and we re-check.
-        const current = await gh<FileEntry>(`contents/${DIR}/${slug}.json?ref=${head}`);
-        if (expect !== "any" && (current?.sha ?? null) !== expect) throw new PublishConflictError(slug);
-        const published = new Set((await mediaAt(gh, slug, head)).map((f) => f.name));
-        for (const name of media.filter((n) => !published.has(n) && !blobs.has(n))) {
-          const bytes = await readMedia(name);
-          if (!bytes) throw new MissingMediaError(slug, name);
-          const blob = await gh<{ sha: string }>("git/blobs", { method: "POST", body: { content: bytes.toString("base64"), encoding: "base64" } });
-          blobs.set(name, blob!.sha);
-        }
-        return [
-          { path: `${DIR}/${slug}.json`, mode: "100644", type: "blob", content: body },
-          ...media.filter((n) => !published.has(n)).map((n) => ({ path: `public/media/${slug}/${n}`, mode: "100644", type: "blob", sha: blobs.get(n) })),
-        ];
-      });
+      const blobs = new Map<string, string>();
+      const made = await land(`publish: ${commit.slug}`, (gh, head) => addition(gh, head, commit, body, blobs, true));
       return { sha: gitBlobSha(Buffer.from(body)), commit: made };
     },
     async remove(slug, expect) {
       checkSlug(slug);
-      const commit = await land(`delete: ${slug}`, async (gh, head) => {
-        const current = await gh<FileEntry>(`contents/${DIR}/${slug}.json?ref=${head}`);
-        if (current?.sha !== expect) throw new PublishConflictError(slug);
-        // A null sha deletes the path from the tree.
-        const gone = (path: string) => ({ path, mode: "100644", type: "blob", sha: null });
-        return [gone(`${DIR}/${slug}.json`), ...(await mediaAt(gh, slug, head)).map((f) => gone(`public/media/${slug}/${f.name}`))];
-      });
+      const commit = await land(`delete: ${slug}`, (gh, head) => removal(gh, head, slug, expect));
       return { commit };
     },
     async readMedia(slug, name) {

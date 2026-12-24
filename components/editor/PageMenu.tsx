@@ -7,12 +7,13 @@ export type PageMenuItem = "preview" | "duplicate" | "history" | "settings" | "a
 // The two items that swap the menu for a question.
 type Ask = "delete" | "discard";
 
-// The items with a prop of their own: the two questions, and Unpublish, which is there only when its prop is.
-type Own = Ask | "unpublish";
+// The items with a prop of their own: the two questions, and Unpublish and the password, each there only when its prop is.
+type Own = Ask | "unpublish" | "password";
 
 // The items in three groups, a 1px divider between each.
 const GROUPS: [PageMenuItem | Own, string][][] = [
   [["preview", "Preview"], ["duplicate", "Duplicate case study"], ["history", "History"], ["settings", "Settings (slug, hidden, order)"]],
+  [["password", "Password for locked studies…"]],
   [["all", "All case studies"], ["exit", "Exit edit mode"]],
   [["discard", "Discard draft…"], ["unpublish", "Unpublish"], ["delete", "Delete case study…"]],
 ];
@@ -30,6 +31,8 @@ type Props = {
   // Takes the study off the site and back to a draft. The item shows only when this is passed (a study that is live and
   // shown). It asks nothing here: the caller does what follows.
   onUnpublish?: () => void;
+  // Opens the dialog that sets the password for locked studies. The item shows only when this is passed (home's index).
+  onPassword?: () => void;
   // Items that are disabled: aria-disabled, still reached by the arrow keys, and pressing one fires nothing.
   disabledItems?: PageMenuItem[];
   // The items this page has, in the menu's own order: home and Photography have Exit and Discard alone. Left out, all of them.
@@ -44,7 +47,7 @@ type Props = {
 
 // The page menu, anchored under the bar. Delete and Discard draft swap it in place for a question in words.
 // "back" is the menu again after a question, with focus on the item that asked it.
-export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = onDiscard !== undefined, onUnpublish, disabledItems = [], only, onClose, exitHint = "Esc", startConfirming = false }: Props) {
+export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = onDiscard !== undefined, onUnpublish, onPassword, disabledItems = [], only, onClose, exitHint = "Esc", startConfirming = false }: Props) {
   const [ask, setAsk] = useState<Ask | null>(startConfirming === "discard" ? "discard" : startConfirming ? "delete" : null);
   const [back, setBack] = useState<Ask | null>(null);
   const question = useId();
@@ -84,7 +87,7 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
     );
   }
 
-  const groups = GROUPS.map((group) => group.filter(([id]) => (id !== "unpublish" || onUnpublish) && (!only || only.includes(id)))).filter((group) => group.length);
+  const groups = GROUPS.map((group) => group.filter(([id]) => (id !== "unpublish" || onUnpublish) && (id !== "password" || onPassword) && (!only || only.includes(id)))).filter((group) => group.length);
   const first = groups[0]?.[0][0];
 
   // Focus enters on the first item (or the one that asked, coming back) and the arrows move it. Tab leaves and closes the
@@ -117,7 +120,7 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
         at > 0 && <hr key={`rule-${at}`} />,
         ...group.map(([id, label]) => {
           const asks = id === "delete" || id === "discard";
-          const off = id === "discard" ? !canDiscard : !asks && id !== "unpublish" && disabledItems.includes(id);
+          const off = id === "discard" ? !canDiscard : !asks && id !== "unpublish" && id !== "password" && disabledItems.includes(id);
           return (
             <button
               key={id}
@@ -127,7 +130,7 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
               className="editor-btn"
               aria-disabled={off || undefined}
               autoFocus={back ? back === id : id === first}
-              onClick={off ? undefined : () => (asks ? setAsk(id) : id === "unpublish" ? onUnpublish?.() : onAction(id))}
+              onClick={off ? undefined : () => (asks ? setAsk(id) : id === "unpublish" ? onUnpublish?.() : id === "password" ? onPassword?.() : onAction(id))}
             >
               {id === "exit" && exitHint ? `${label} · ${exitHint}` : label}
             </button>

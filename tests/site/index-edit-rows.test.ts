@@ -121,6 +121,56 @@ describe("a row", () => {
   });
 });
 
+describe("the lock", () => {
+  const hiddenRows = rows.map((row) => (row.id === "s1" ? { ...row, hidden: true } : row));
+  const pointer = (el: Element, type: string, pointerType: string) =>
+    act(() => void el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType })));
+  // A press by finger: the events a browser sends, the click counted (detail 1) as a real one is.
+  const tap = (el: Element) => {
+    pointer(el, "pointerdown", "touch");
+    act(() => void el.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 })));
+  };
+  const hinted = (el: Element) => el.hasAttribute("data-hint");
+
+  it("is on hidden and locked rows only, and on none without onLock", () => {
+    const { draw } = mount({ rows: hiddenRows, onLock: vi.fn() });
+    expect(host.querySelectorAll(".index-edit-lock")).toHaveLength(1);
+    expect(button("Lock Field notes").getAttribute("aria-pressed")).toBe("false");
+    draw({ rows: rows.map((row) => (row.id === "s2" ? { ...row, locked: true } : row)) });
+    expect(host.querySelectorAll(".index-edit-lock")).toHaveLength(1);
+    expect(button("Unlock Clinic").getAttribute("aria-pressed")).toBe("true");
+    draw({ rows: hiddenRows, onLock: undefined });
+    expect(host.querySelector(".index-edit-lock")).toBeNull();
+  });
+
+  it("with a mouse or a key, reports the new value on one press", () => {
+    const onLock = vi.fn();
+    const { draw } = mount({ rows: hiddenRows, onLock });
+    act(() => button("Lock Field notes").click());
+    expect(onLock).toHaveBeenLastCalledWith("s1", true);
+    draw({ rows: hiddenRows.map((row) => ({ ...row, locked: row.id === "s1" })) });
+    act(() => button("Unlock Field notes").click());
+    expect(onLock).toHaveBeenLastCalledWith("s1", false);
+    expect(onLock).toHaveBeenCalledTimes(2);
+  });
+
+  it("on touch, shows on the first tap and locks on the second; a tap elsewhere puts it back", () => {
+    const onLock = vi.fn();
+    mount({ rows: hiddenRows, onLock });
+    const lock = button("Lock Field notes");
+    tap(lock);
+    expect(hinted(lock)).toBe(true);
+    pointer(document.body, "pointerdown", "touch");
+    expect(hinted(lock)).toBe(false);
+    tap(lock);
+    expect(onLock).not.toHaveBeenCalled();
+    tap(lock);
+    expect(onLock).toHaveBeenCalledTimes(1);
+    expect(onLock).toHaveBeenCalledWith("s1", true);
+    expect(hinted(lock)).toBe(false);
+  });
+});
+
 describe("the new row", () => {
   const open = () => act(() => button("+ New case study").click());
 

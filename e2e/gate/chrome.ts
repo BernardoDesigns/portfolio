@@ -1,4 +1,23 @@
+import fs from "node:fs";
+import path from "node:path";
 import { expect, type Locator, type Page } from "@playwright/test";
+
+/**
+ * Home has one draft, and files run side by side: a test that edits home takes its turn here, so another's Publish or
+ * Discard never lands in the middle of it. A folder in the run's own publish root is the turn: making one either works
+ * or doesn't, whoever asks. Call what it answers with to give the turn back.
+ */
+export async function homeTurn(): Promise<() => void> {
+  const turn = path.join(process.env.E2E_PUBLISH_ROOT!, ".home-turn");
+  for (;;) {
+    try {
+      fs.mkdirSync(turn);
+      return () => fs.rmSync(turn, { recursive: true, force: true });
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+  }
+}
 
 /** The open pointer menu's pill. Its aria-label names its tools: "Text tools", "Image tools" or "Block tools". Folded, there is none. */
 export const menu = (page: Page) => page.locator(".editor-pointer:not([data-folded]) .editor-bar");

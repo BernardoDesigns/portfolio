@@ -1,6 +1,8 @@
 "use client";
 
-import { createContext, use, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { LockPasswordDialog } from "@/components/editor/LockPasswordDialog";
 import { StatusChip } from "@/components/editor/PointerMenu";
 import { PageMenu } from "@/components/editor/PageMenu";
 import type { SaveStatus } from "@/components/editor/types";
@@ -10,6 +12,7 @@ import { buildStatus } from "./actions";
 import { pollBuild, type BuildLine } from "./build-poll";
 import { useEditLinks } from "./edit-links";
 import { discardHomeDraft, publishHome, saveHomeDraft, type SitePage } from "./home";
+import { setLockPassword, type LockPasswordResult } from "./lock";
 
 /** Saves an edit into the home draft. Answers with the draft as kept (cleaned), or null when the save failed. */
 type Edit = (patch: HomeChange) => Promise<HomeChange | null>;
@@ -18,6 +21,31 @@ const HomeEdit = createContext<Edit | null>(null);
 /** What the home page's fields call with each edit. Outside the provider (Storybook) an edit is kept as typed and goes nowhere. */
 export function useHomeEdit(): Edit {
   return use(HomeEdit) ?? (async (patch) => patch);
+}
+
+/**
+ * The lock, for the index's rows (the site lane draws the icon and the password dialog). A locked study is published to
+ * the private store, and its link asks visitors for the one password that opens every locked study.
+ */
+export type StudyLocks = {
+  /** Each study by slug: locked, as the page shows it now (the site's own, with the draft's presses over it). */
+  locked: Record<string, boolean>;
+  /** Whether that password is set. Publish refuses to lock anything until it is. */
+  passwordSet: boolean;
+  /**
+   * A press of a row's lock. Saves into the home draft, like the eye, and goes live on Publish. False: refused (only a
+   * hidden study can be locked) or not saved; `locked` is back as it was and the bar says why.
+   */
+  toggle: (slug: string, locked: boolean) => Promise<boolean>;
+  /** Sets or changes the password (8 characters at least), at once, not on Publish. A change signs every visitor out. */
+  setPassword: (password: string) => Promise<LockPasswordResult>;
+};
+const Locks = createContext<StudyLocks | null>(null);
+const NO_LOCKS: StudyLocks = { locked: {}, passwordSet: false, toggle: async () => false, setPassword: async () => ({ ok: false, error: "Not in edit mode." }) };
+
+/** The lock's state and callbacks. Outside the provider (Storybook) nothing is locked and a press does nothing. */
+export function useStudyLocks(): StudyLocks {
+  return use(Locks) ?? NO_LOCKS;
 }
 
 const said = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -41,10 +69,13 @@ type Props = {
   back?: string;
   /** The page's name, as the Page menu's discard question says it. */
   title?: string;
+  /** Each study's lock by slug as the page opens, and whether the password for locked studies is set. Home only. */
+  locked?: Record<string, boolean>;
+  passwordSet?: boolean;
   children: ReactNode;
 };
 
-export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/", title = "Home", children }: Props) {
+export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/", title = "Home", locked: lockedAtLoad, passwordSet: passwordAtLoad = false, children }: Props) {
   // The draft as the page has it, and as the store last kept it.
   const change = useRef(initial);
   const kept = useRef(initial);
@@ -98,8 +129,9 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
   const edit = useCallback<Edit>(
     (patch) => {
       const hidden = patch.hidden ? { ...change.current.hidden, ...patch.hidden } : change.current.hidden;
+      const locked = patch.locked ? { ...change.current.locked, ...patch.locked } : change.current.locked;
       const photography = patch.photography ? { ...change.current.photography, ...patch.photography } : change.current.photography;
-      change.current = { ...change.current, ...patch, ...(hidden ? { hidden } : {}), ...(photography ? { photography } : {}) };
+      change.current = { ...change.current, ...patch, ...(hidden ? { hidden } : {}), ...(locked ? { locked } : {}), ...(photography ? { photography } : {}) };
       setUnsaved(null);
       // An edit after a publish starts a new draft: the last build's news no longer describes the page.
       stopBuild.current();
@@ -109,6 +141,30 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
     },
     [send],
   );
+
+  const [locked, setLocked] = useState(lockedAtLoad ?? {});
+  const [passwordSet, setPasswordSet] = useState(passwordAtLoad);
+  const locks = useMemo<StudyLocks>(
+    () => ({
+      locked,
+      passwordSet,
+      async toggle(slug, next) {
+        setLocked((now) => ({ ...now, [slug]: next }));
+        if (await edit({ locked: { [slug]: next } })) return true;
+        setLocked((now) => ({ ...now, [slug]: !next }));
+        return false;
+      },
+      async setPassword(password) {
+        const result = await setLockPassword(password).catch((thrown: unknown) => ({ ok: false as const, error: said(thrown) }));
+        if (result.ok) setPasswordSet(true);
+        return result;
+      },
+    }),
+    [locked, passwordSet, edit],
+  );
+  // The password dialog, from the Page menu.
+  const [passwordDialog, setPasswordDialog] = useState<"open" | "saving" | null>(null);
+  const [passwordRefused, setPasswordRefused] = useState<string>();
 
   async function publish() {
     setPublishing(true);
@@ -180,7 +236,7 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
 
   return (
     <HomeEdit value={edit}>
-      {children}
+      <Locks value={locks}>{children}</Locks>
       <StatusChip
         status={status}
         statusText={waitingOnBuild && status === "unpublished" ? "Publishing" : undefined}
@@ -199,11 +255,22 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
         pageOnly
         pageOpen={pageOpen}
       >
-        {/* The same Page menu as a case study's, with the two items every page has (docs/specs/same-edit-mode.md). */}
+        {/* The same Page menu as a case study's, with the two items every page has (docs/specs/same-edit-mode.md), and on home the password for locked studies. */}
         {pageOpen ? (
           <PageMenu
-            only={["exit", "discard"]}
+            only={page === "home" ? ["password", "exit", "discard"] : ["exit", "discard"]}
             title={title}
+            onPassword={
+              page === "home"
+                ? () => {
+                    // The menu goes first, in a render of its own: focus is back on Page before the dialog mounts, so
+                    // that is where it returns when the dialog closes.
+                    flushSync(() => setPageOpen(false));
+                    setPasswordRefused(undefined);
+                    setPasswordDialog("open");
+                  }
+                : undefined
+            }
             onAction={(item) => {
               setPageOpen(false);
               if (item === "exit") void exit();
@@ -220,6 +287,24 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
         ) : news ? (
           <div className="editor-layer editor-surface" role="alert">
             {news}
+          </div>
+        ) : null}
+        {/* Inside the chip, so a press in the dialog doesn't fold the bar that Page, where focus returns, sits on. Esc
+            closes the dialog alone: it stops here, or the chip would fold the bar with it. No box of its own. */}
+        {passwordDialog ? (
+          <div style={{ display: "contents" }} onKeyDown={(event) => event.key === "Escape" && event.stopPropagation()}>
+            <LockPasswordDialog
+              replacing={passwordSet}
+              waiting={passwordDialog === "saving"}
+              error={passwordRefused}
+              onClose={() => setPasswordDialog(null)}
+              onSubmit={async (password) => {
+                setPasswordDialog("saving");
+                const result = await locks.setPassword(password);
+                setPasswordRefused(result.ok ? undefined : result.error);
+                setPasswordDialog(result.ok ? null : "open");
+              }}
+            />
           </div>
         ) : null}
       </StatusChip>

@@ -4,6 +4,8 @@ import path from "node:path";
 import {
   checkCommit,
   checkIfMatch,
+  checkReadBack,
+  parseLockSettings,
   checkSlug,
   DraftConflictError,
   gitBlobSha,
@@ -29,7 +31,9 @@ import {
   withHidden,
   withHome,
   type DraftStore,
+  type Commit,
   type HomeDraftStore,
+  type LockedStore,
   type MediaStore,
   type PublishedStore,
 } from "./types";
@@ -149,6 +153,24 @@ async function writeAtomic(file: string, bytes: Buffer | string) {
 export function fsPublishedStore(dir: string, mediaDir = path.join(dir, "../../public/media"), siteFile = path.join(dir, "../site.json")): PublishedStore {
   let queue: Promise<unknown> = Promise.resolve();
   const siteText = async () => (await readIfThere(siteFile))?.toString("utf8") ?? null;
+  /**
+   * What a commit writes, checked first: the media the folder lacks, then the JSON. Nothing when the folder already has
+   * all of it, unless always.
+   */
+  async function filesOf({ slug, expect, media, readMedia }: Commit, body: string, always = false): Promise<[string, Buffer | string][]> {
+    const current = await readIfThere(path.join(dir, `${slug}.json`));
+    if (expect !== "any" && (current ? gitBlobSha(current) : null) !== expect) throw new PublishConflictError(slug);
+    const files: [string, Buffer | string][] = [];
+    for (const name of media) {
+      const file = path.join(mediaDir, mediaKey(slug, name));
+      if (await readIfThere(file)) continue;
+      const bytes = await readMedia(name);
+      if (!bytes) throw new MissingMediaError(slug, name);
+      files.push([file, bytes]);
+    }
+    if (!always && !files.length && current?.toString("utf8") === body) return [];
+    return [...files, [path.join(dir, `${slug}.json`), body]];
+  }
   return {
     order: async () => orderIn(await siteText()),
     sentence: async () => sentenceIn(await siteText()),
@@ -183,15 +205,18 @@ export function fsPublishedStore(dir: string, mediaDir = path.join(dir, "../../p
       queue = run.catch(() => {});
       return run;
     },
-    async publishHome(raw) {
+    async publishHome(raw, moves = {}) {
       const change = parseHomeChange(raw);
+      const adds = (moves.add ?? []).map((commit) => ({ commit, body: checkCommit(commit) }));
       const run = queue.then(async () => {
-        const writes: [string, string][] = [];
+        const writes: [string, string | Buffer][] = [];
         const shas: Record<string, string> = {};
         const before = await siteText();
         const site = withHome(before, change);
         if (site !== null && site !== before) writes.push([siteFile, site]);
+        const moved = new Set([...(moves.remove ?? []), ...adds.map(({ commit }) => commit)].map(({ slug }) => slug));
         for (const [slug, hidden] of Object.entries(change.hidden ?? {})) {
+          if (moved.has(slug)) continue;
           const file = path.join(dir, `${slug}.json`);
           const current = await readIfThere(file);
           const body = current && withHidden(slug, current.toString("utf8"), hidden);
@@ -199,29 +224,34 @@ export function fsPublishedStore(dir: string, mediaDir = path.join(dir, "../../p
           writes.push([file, body]);
           shas[slug] = gitBlobSha(Buffer.from(body));
         }
+        // Every check before any write, as GitHub's one commit would: a study that moved on stops the whole publish.
+        for (const { slug, expect } of moves.remove ?? []) {
+          const current = await readIfThere(path.join(dir, `${checkSlug(slug)}.json`));
+          if (!current || gitBlobSha(current) !== expect) throw new PublishConflictError(slug);
+        }
+        for (const { commit, body } of adds) {
+          const files = await filesOf(commit, body);
+          shas[commit.slug] = gitBlobSha(Buffer.from(body));
+          // The JSON last, after its images, so the file is never there without them.
+          writes.push(...files);
+        }
         for (const [file, body] of writes) await writeAtomic(file, body);
-        return { commit: writes.length ? gitBlobSha(Buffer.from(writes.map(([, body]) => body).join(""))) : null, shas };
+        for (const { slug } of moves.remove ?? []) {
+          await fs.rm(path.join(dir, `${slug}.json`));
+          await fs.rm(path.join(mediaDir, slug), { recursive: true, force: true });
+        }
+        const said = [...writes.map(([, body]) => body), ...(moves.remove ?? []).map(({ slug }) => `gone ${slug}`)];
+        return { commit: said.length ? gitBlobSha(Buffer.concat(said.map((part) => Buffer.from(part)))) : null, shas };
       });
       queue = run.catch(() => {});
       return run;
     },
     async commit(commit) {
       const body = checkCommit(commit);
-      const { slug, expect, media, readMedia } = commit;
       // One commit at a time, so the check and the write can't interleave with another's.
       const run = queue.then(async () => {
-        const current = await readIfThere(path.join(dir, `${slug}.json`));
-        if (expect !== "any" && (current ? gitBlobSha(current) : null) !== expect) throw new PublishConflictError(slug);
-        const files: [string, Buffer][] = [];
-        for (const name of media) {
-          const file = path.join(mediaDir, mediaKey(slug, name));
-          if (await readIfThere(file)) continue;
-          const bytes = await readMedia(name);
-          if (!bytes) throw new MissingMediaError(slug, name);
-          files.push([file, bytes]);
-        }
+        const files = await filesOf(commit, body, true);
         for (const [file, bytes] of files) await writeAtomic(file, bytes);
-        await writeAtomic(path.join(dir, `${slug}.json`), body);
         const sha = gitBlobSha(Buffer.from(body));
         return { sha, commit: sha };
       });
@@ -250,6 +280,70 @@ export function fsPublishedStore(dir: string, mediaDir = path.join(dir, "../../p
     },
     async list() {
       return slugsIn(await fs.readdir(dir));
+    },
+  };
+}
+
+/**
+ * Locked studies as files, outside the repo's content: <dir>/<slug>.json, their images in <dir>/_media/<slug>/, and
+ * the password's hash in <dir>/_settings.json. The underscores keep both apart from every slug.
+ */
+export function fsLockedStore(dir: string): LockedStore {
+  const file = (slug: string) => path.join(dir, `${checkSlug(slug)}.json`);
+  const mediaFile = (slug: string, name: string) => path.join(dir, "_media", mediaKey(slug, name));
+  const settingsFile = path.join(dir, "_settings.json");
+  let queue: Promise<unknown> = Promise.resolve();
+  return {
+    has: async (slug) => (await readIfThere(file(slug))) !== null,
+    async list() {
+      const names = await fs.readdir(dir).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === "ENOENT") return [] as string[];
+        throw error;
+      });
+      return slugsIn(names);
+    },
+    async read(slug) {
+      const bytes = await readIfThere(file(slug));
+      if (!bytes) return null;
+      return { doc: parsePublished(slug, JSON.parse(bytes.toString("utf8")), `locked ${slug}`), sha: gitBlobSha(bytes) };
+    },
+    async commit(commit) {
+      const body = Buffer.from(checkCommit(commit));
+      const { slug, expect, media, readMedia } = commit;
+      const run = queue.then(async () => {
+        const current = await readIfThere(file(slug));
+        if (expect !== "any" && (current ? gitBlobSha(current) : null) !== expect) throw new PublishConflictError(slug);
+        for (const name of media) {
+          if (await readIfThere(mediaFile(slug, name))) continue;
+          const bytes = await readMedia(name);
+          if (!bytes) throw new MissingMediaError(slug, name);
+          await writeAtomic(mediaFile(slug, name), bytes);
+          checkReadBack(`The image /media/${slug}/${name}`, bytes, await readIfThere(mediaFile(slug, name)));
+        }
+        await writeAtomic(file(slug), body);
+        checkReadBack(`${slug}.json`, body, await readIfThere(file(slug)));
+        return { sha: gitBlobSha(body) };
+      });
+      queue = run.catch(() => {});
+      return run;
+    },
+    readMedia: async (slug, name) => readIfThere(mediaFile(slug, name)),
+    async remove(slug) {
+      await fs.rm(file(slug), { force: true });
+      await fs.rm(path.join(dir, "_media", slug), { recursive: true, force: true });
+    },
+    async settings() {
+      const bytes = await readIfThere(settingsFile);
+      try {
+        return bytes ? parseLockSettings(JSON.parse(bytes.toString("utf8"))) : null;
+      } catch {
+        return null;
+      }
+    },
+    async setPassword(hash) {
+      const settings = { hash, version: randomUUID() };
+      await writeAtomic(settingsFile, `${JSON.stringify(settings, null, 2)}\n`);
+      return settings;
     },
   };
 }

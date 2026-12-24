@@ -16,11 +16,12 @@ type Props = {
   outcome?: "created" | "pending" | "error";
   onMove: (from: number, to: number) => void;
   onHide: (id: string, hidden: boolean) => void;
+  onLock: (id: string, locked: boolean) => void;
   onCreate: (title: string) => void;
 };
 
 // Stands in for the cms: it holds the rows the list reports back, since the kit keeps no study data.
-function Stateful({ rows: start, outcome = "created", onMove, onHide, onCreate }: Props) {
+function Stateful({ rows: start, outcome = "created", onMove, onHide, onLock, onCreate }: Props) {
   const [rows, setRows] = useState(start);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string>();
@@ -41,6 +42,10 @@ function Stateful({ rows: start, outcome = "created", onMove, onHide, onCreate }
         onHide(id, hidden);
         setRows((now) => now.map((row) => (row.id === id ? { ...row, hidden } : row)));
       }}
+      onLock={(id, locked) => {
+        onLock(id, locked);
+        setRows((now) => now.map((row) => (row.id === id ? { ...row, locked } : row)));
+      }}
       onCreate={(title) => {
         onCreate(title);
         setError(undefined);
@@ -60,7 +65,7 @@ const meta = {
   title: "Editor/IndexEditList",
   component: Stateful,
   parameters: { layout: "padded" },
-  args: { rows: seven, onMove: fn(), onHide: fn(), onCreate: fn() },
+  args: { rows: seven, onMove: fn(), onHide: fn(), onLock: fn(), onCreate: fn() },
 } satisfies Meta<typeof Stateful>;
 
 export default meta;
@@ -101,6 +106,11 @@ export const HiddenRow: Story = {
     await expect(rowsOf(canvasElement)[1].textContent).toMatch(/Field notes for researchers.*Hidden/);
     await expect(canvasElement.querySelectorAll("li[data-row] .sr-only")).toHaveLength(1);
   },
+};
+
+// Two hidden studies, the second locked. The first one's lock is a ghost: there under the pointer, gone at rest.
+export const LockedRow: Story = {
+  args: { rows: seven.map((row, i) => (i === 1 ? { ...row, hidden: true } : i === 2 ? { ...row, hidden: true, locked: true } : row)) },
 };
 
 // Takes the grip of a row down and on to a height, as a drag by hand does, and does not let go. The height is read after

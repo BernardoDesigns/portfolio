@@ -7,7 +7,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * not enough, since an action is a POST to whatever route uses it, and a matcher change can drop a route silently.
  */
 const root = path.resolve(import.meta.dirname, "../../..");
-const EXEMPT = new Set(["lib/auth/actions.ts#signIn", "lib/auth/actions.ts#signOut"]);
+/**
+ * The ways in, and the two a visitor uses: the password form for locked studies, and the image route, which serves a
+ * locked study's images to a visitor with the password. Each checks who is asking in its own way (lib/lock).
+ */
+const EXEMPT = new Set(["lib/auth/actions.ts#signIn", "lib/auth/actions.ts#signOut", "lib/lock/actions.ts#openLocked", "app/api/edit/media/[slug]/[name]/route.ts#GET"]);
 
 function files(dir: string): string[] {
   if (!fs.existsSync(path.join(root, dir))) return [];
