@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SocialMenu } from "./SocialMenu";
 import { SocialRow } from "./SocialRow";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { STORY_TOLD } from "./home/story-told";
@@ -34,6 +35,7 @@ export function SiteNav({ editing = false }: { editing?: boolean }) {
           Work
         </Go>
         <SocialRow />
+        <SocialMenu />
         <ThemeSwitch />
       </nav>
     </header>

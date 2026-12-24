@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SocialMenu } from "@/components/SocialMenu";
 import { SocialRow } from "@/components/SocialRow";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import type { GitHubActivity } from "@/lib/github/activity";
@@ -50,6 +51,7 @@ export function HomePage({
             <div className="home-top">
               <WorkLink />
               <SocialRow />
+              <SocialMenu />
               <ThemeSwitch />
             </div>
             <h1 className="home-mast">

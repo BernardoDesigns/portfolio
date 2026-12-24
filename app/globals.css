@@ -587,13 +587,6 @@ html {
   font-size: clamp(var(--type-mono-min), 1.5vw, var(--type-mono-max));
 }
 
-/* On phones only the contact link stays beside the switch, so the row still fits on the name's line. */
-@media (max-width: 699px) {
-  .home-top li:not(:has(a[href^="mailto:"])) {
-    display: none;
-  }
-}
-
 .home-mast {
   /* As wide as its words, so it never covers the links beside it. The top margin is how far the capitals reach above
      their line box at this leading. */
@@ -1522,11 +1515,299 @@ html {
   font-size: clamp(var(--type-mono-min), 1.5vw, var(--type-mono-max));
 }
 
-/* On phones the bar is the name, Work, the contact link and the theme switch, the same three as the home header
-   (Bernardo, Dec 17, 2026); the other social links are in the footer only. */
+/* On phones both headers hold Work, a plus and the theme switch, and the plus pours the social links down over the page
+   (SocialMenu; Bernardo, Dec 24, 2026). From 700px the icons are back and the plus is gone. */
+.social-menu {
+  display: none;
+}
+
 @media (max-width: 699px) {
-  .site-nav > nav li:not(:has(a[href^="mailto:"])) {
+  :is(.home-top, .site-nav > nav) > .social-row {
     display: none;
+  }
+
+  .social-menu {
+    display: block;
+  }
+
+  /* What the panel lies on: the window's width, from the page's top edge. On home that is the pin, which is only the
+     content wide; on the other pages it is the bar. */
+  .site-nav {
+    position: relative;
+  }
+
+  /* The header's row stays in use above the panel, and trades the two colors while the boards pass under it. */
+  :is(.home-top, .site-nav > nav) > *,
+  .site-nav > .site-nav-link {
+    z-index: 8;
+  }
+
+  :is(.home-top, .site-nav > nav) > .social-menu {
+    z-index: auto;
+  }
+
+  /* When the edge of the boards over each item passes it, in pours, on the way down and on the way back up. */
+  .social-plus {
+    --arrive: 0.25;
+    --leave: 0.56;
+  }
+
+  .theme-switch {
+    --arrive: 0.33;
+    --leave: 0.63;
+  }
+
+  .site-nav-link {
+    --arrive: 0.4;
+    --leave: 0.67;
+  }
+
+  .site-nav > .site-nav-link {
+    --arrive: 0.8;
+    --leave: 0.88;
+  }
+
+  :is(.home-top, .site-nav):has([data-pour="open"]) :is(.site-nav-link, .theme-switch, .social-plus) {
+    color: var(--ground);
+    animation: social-trade calc(var(--duration-pour) / 4) var(--ease-spin) calc(var(--duration-pour) * var(--arrive)) backwards;
+  }
+
+  :is(.home-top, .site-nav):has([data-pour="shut"]) :is(.site-nav-link, .theme-switch, .social-plus) {
+    animation: social-trade-back calc(var(--duration-pour) / 4) var(--ease-spin) calc(var(--duration-pour) * var(--leave)) backwards;
+  }
+
+  :is(.home-top, .site-nav):has([data-pour]) .theme-track {
+    stroke: currentColor;
+  }
+}
+
+/* Without script the plus could open nothing, so the contact link keeps its place. */
+@media (max-width: 699px) and (scripting: none) {
+  .social-menu,
+  :is(.home-top, .site-nav > nav) li:not(:has(a[href^="mailto:"])) {
+    display: none;
+  }
+
+  :is(.home-top, .site-nav > nav) > .social-row {
+    display: flex;
+  }
+}
+
+@keyframes social-trade {
+  from {
+    color: var(--fg);
+  }
+}
+
+@keyframes social-trade-back {
+  from {
+    color: var(--ground);
+  }
+}
+
+/* One icon with two readings: the X is the plus turned about its own middle, so its lines keep their length and weight. */
+.social-plus {
+  position: relative;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-inline: -12.75px -13.25px;
+  color: var(--fg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.social-plus svg {
+  transform-origin: 11.75px 11.75px;
+  transition: rotate var(--duration-pour) var(--ease-pour);
+}
+
+.social-plus[aria-expanded="true"] svg {
+  rotate: 45deg;
+}
+
+/* A finger's tap would leave the hover fill standing, so only a pointer that hovers gets it. */
+@media (hover: hover) {
+  .social-plus:hover {
+    background: var(--fg);
+    color: var(--ground);
+  }
+
+  [data-pour="open"] .social-plus:hover,
+  :is(.home-top, .site-nav):has([data-pour="open"]) .site-nav-link:hover {
+    background: var(--ground);
+    color: var(--fg);
+  }
+}
+
+/* The boards: one for each of the page's columns and one for each gutter, an Ink fill that falls from the top edge,
+   first under the plus and then out from it. */
+.social-boards {
+  --row: 64px;
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 7;
+  display: grid;
+  grid-template-columns: var(--gutter) repeat(var(--seam-columns), minmax(0, 1fr)) var(--gutter);
+  padding: 64px 0 10px;
+  visibility: hidden;
+}
+
+/* On home the containing box is the content's width, so the panel reaches out over both gutters. */
+.home-top .social-boards {
+  inset-inline: calc(-1 * var(--gutter));
+}
+
+[data-pour="shut"] .social-boards {
+  transition: visibility calc(var(--duration-pour) * 1.6) var(--ease-pour);
+}
+
+[data-pour="open"] .social-boards {
+  visibility: visible;
+}
+
+/* Each laps the next by a pixel, so no line of the page shows between two. */
+.social-boards > i {
+  position: absolute;
+  inset: 0 -1px 0 0;
+  background: var(--fg);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform var(--duration-pour) var(--ease-pour) calc(var(--n) * var(--duration-pour) / 24);
+}
+
+/* Its column, and how many boards it is from the plus. */
+.social-boards > i:nth-of-type(1) { grid-column: 1 / 2; --n: 11; }
+.social-boards > i:nth-of-type(2) { grid-column: 2 / 3; --n: 10; }
+.social-boards > i:nth-of-type(3) { grid-column: 3 / 4; --n: 9; }
+.social-boards > i:nth-of-type(4) { grid-column: 4 / 5; --n: 8; }
+.social-boards > i:nth-of-type(5) { grid-column: 5 / 6; --n: 7; }
+.social-boards > i:nth-of-type(6) { grid-column: 6 / 7; --n: 6; }
+.social-boards > i:nth-of-type(7) { grid-column: 7 / 8; --n: 5; }
+.social-boards > i:nth-of-type(8) { grid-column: 8 / 9; --n: 4; }
+.social-boards > i:nth-of-type(9) { grid-column: 9 / 10; --n: 3; }
+.social-boards > i:nth-of-type(10) { grid-column: 10 / 11; --n: 2; }
+.social-boards > i:nth-of-type(11) { grid-column: 11 / 12; --n: 1; }
+.social-boards > i:nth-of-type(12) { grid-column: 12 / 13; --n: 0; }
+.social-boards > i:nth-of-type(13) { grid-column: 13 / 14; --n: 1; }
+.social-boards > i:nth-of-type(14) { grid-column: 14 / 15; --n: 2; }
+
+.social-boards > i:last-of-type {
+  right: 0;
+}
+
+[data-pour="open"] .social-boards > i {
+  transform: none;
+  transition: transform calc(var(--duration-pour) * 1.25) var(--ease-pour) calc(var(--n) * var(--duration-pour) / 14);
+}
+
+.social-boards > ul {
+  position: relative;
+  grid-column: 2 / -2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: var(--rule-outline) solid var(--ground);
+  opacity: 0;
+  transition: opacity calc(var(--duration-pour) / 2) var(--ease-pour);
+}
+
+[data-pour="open"] .social-boards > ul {
+  opacity: 1;
+  transition-delay: var(--duration-pour);
+}
+
+.social-boards li {
+  overflow: hidden;
+  border-top: var(--rule-outline) solid var(--ground);
+}
+
+/* A row is the index row on Ink: the same face, inset and arrow, and the same fill, up from the bottom edge over one pour. */
+.social-way {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--row);
+  padding-inline: 5px;
+  color: color-mix(in srgb, var(--fg) calc(var(--row-t) * 100%), var(--ground));
+  font-family: var(--font-display);
+  font-size: clamp(36px, 12vw, 48px);
+  line-height: var(--leading-row);
+  text-transform: uppercase;
+  transition: --row-t var(--duration-pour) var(--ease-pour);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.social-way::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ground);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform var(--duration-pour) var(--ease-pour);
+}
+
+.social-way:is([data-held], :where(:root:not([data-keys-idle])) :focus-visible) {
+  --row-t: 1;
+}
+
+.social-way:is([data-held], :where(:root:not([data-keys-idle])) :focus-visible)::before {
+  transform: scaleY(1);
+}
+
+@media (hover: hover) {
+  .social-way:hover {
+    --row-t: 1;
+  }
+
+  .social-way:hover::before {
+    transform: scaleY(1);
+  }
+}
+
+.social-way svg {
+  flex: none;
+  margin-right: -3.75px;
+}
+
+/* The words rise into their rows, one after the next. */
+.social-boards li:nth-child(2) { --i: 1; }
+.social-boards li:nth-child(3) { --i: 2; }
+.social-boards li:nth-child(4) { --i: 3; }
+.social-boards li:nth-child(5) { --i: 4; }
+
+.social-way > * {
+  translate: 0 100%;
+}
+
+[data-pour="open"] .social-way > * {
+  translate: none;
+  transition: translate calc(var(--duration-pour) * 1.5) var(--ease-case) calc(var(--duration-pour) + var(--i, 0) * var(--duration-pour) / 5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .social-plus svg,
+  .social-boards,
+  .social-boards > i,
+  .social-boards > ul,
+  .social-way,
+  .social-way::before,
+  .social-way > *,
+  [data-pour] .social-boards,
+  [data-pour="open"] .social-boards > i,
+  [data-pour="open"] .social-boards > ul,
+  [data-pour="open"] .social-way > * {
+    transition: none;
+  }
+
+  :is(.home-top, .site-nav):has([data-pour]) :is(.site-nav-link, .theme-switch, .social-plus) {
+    animation: none;
   }
 }
 

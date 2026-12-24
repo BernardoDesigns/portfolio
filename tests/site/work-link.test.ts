@@ -5,7 +5,9 @@ import { describe, expect, it } from "vitest";
 import { CaseShell } from "../../components/case/CaseShell";
 import { SiteFooter } from "../../components/SiteFooter";
 import { SiteNav } from "../../components/SiteNav";
+import { SocialMenu } from "../../components/SocialMenu";
 import { GLIDE } from "../../components/home/ScrollDot";
+import { siteConfig } from "../../app/(site)/site-config";
 import { WorkLink } from "../../components/home/WorkLink";
 import { GLIDE as RIDE } from "../../components/home/glide";
 
@@ -15,7 +17,7 @@ const read = (path: string) => readFileSync(path, "utf8");
 describe("Work in every header", () => {
   it("is a plain link to the index on the home page, drawn like the bar's own", () => {
     expect(renderToStaticMarkup(createElement(WorkLink))).toBe('<a href="#work" class="site-nav-link">Work</a>');
-    expect(read("components/home/HomePage.tsx")).toMatch(/<div className="home-top">\s*<WorkLink \/>\s*<SocialRow \/>\s*<ThemeSwitch \/>/);
+    expect(read("components/home/HomePage.tsx")).toMatch(/<div className="home-top">\s*<WorkLink \/>\s*<SocialRow \/>\s*<SocialMenu \/>\s*<ThemeSwitch \/>/);
   });
 
   it("is in the bar of the case study and photography pages", () => {
@@ -101,12 +103,43 @@ describe("the nav rhythm", () => {
   });
 });
 
-describe("the bar on phones", () => {
-  it("keeps the contact link beside Work and the switch, on every page (Bernardo, Dec 17, 2026)", () => {
-    const css = read("app/globals.css");
-    expect(css).toMatch(/@media \(max-width: 699px\) \{\s*\.site-nav > nav li:not\(:has\(a\[href\^="mailto:"\]\)\) \{\s*display: none;/);
-    expect(css).toMatch(/@media \(max-width: 699px\) \{\s*\.home-top li:not\(:has\(a\[href\^="mailto:"\]\)\) \{\s*display: none;/);
-    expect(css).not.toMatch(/\.site-nav > nav > ul \{\s*display: none;/);
+/** On phones a plus stands where the icons do from 700px, and pours the links down (Bernardo, Dec 24, 2026). */
+describe("the social links on phones", () => {
+  const css = read("app/globals.css");
+  const menu = renderToStaticMarkup(createElement(SocialMenu));
+
+  it("are a plus beside Work and the switch, in both headers, in place of the icons", () => {
+    expect(css).toMatch(/\.social-menu \{\s*display: none;\s*\}/);
+    expect(css).toMatch(/@media \(max-width: 699px\) \{\s*:is\(\.home-top, \.site-nav > nav\) > \.social-row \{\s*display: none;\s*\}\s*\.social-menu \{\s*display: block;/);
+  });
+
+  it("keep the contact link where there is no script to open the plus", () => {
+    expect(css).toMatch(/@media \(max-width: 699px\) and \(scripting: none\) \{\s*\.social-menu,\s*:is\(\.home-top, \.site-nav > nav\) li:not\(:has\(a\[href\^="mailto:"\]\)\) \{\s*display: none;/);
+  });
+
+  it("are every link the site config has, each a named row, out of reach until the plus opens them", () => {
+    expect(menu).toMatch(/aria-expanded="false" aria-controls="[^"]+" aria-label="Social links"/);
+    expect(menu).toMatch(/class="social-boards" inert=""/);
+    for (const { href, label } of siteConfig.social) expect(menu).toMatch(new RegExp(`href="${href.replace(/[.?+]/g, "\\$&")}"[^>]*><span>${label}</span>`));
+    expect(menu.match(/class="social-way"/g)).toHaveLength(siteConfig.social.length);
+    expect(menu.match(/<i>/g)).toHaveLength(14);
+  });
+
+  it("open from one icon that only turns: the X is the plus at 45 degrees, in the switch's 1.5px line", () => {
+    expect(menu.match(/<button[\s\S]*?<\/button>/)![0].match(/<path/g)).toHaveLength(1);
+    expect(menu).toContain('stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M11.75 3.5v16.5M3.5 11.75h16.5">');
+    expect(css).toMatch(/\.social-plus\[aria-expanded="true"\] svg \{\s*rotate: 45deg;\s*\}/);
+    expect(css).toMatch(/\.social-plus svg \{\s*transform-origin: 11\.75px 11\.75px;/);
+  });
+
+  it("open only once the row is full, and at once when there is no fill to wait for", () => {
+    const source = read("components/SocialMenu.tsx");
+    expect(source).toMatch(/event\.preventDefault\(\);[\s\S]*const left = leftOf\(row\);[\s\S]*setTimeout\(\(\) => \{[\s\S]*row\.click\(\);[\s\S]*\}, left && left \+ FULL\);/);
+  });
+
+  it("fill as the index rows do, over one pour", () => {
+    expect(css).toMatch(/\.social-way \{[^}]*transition: --row-t var\(--duration-pour\) var\(--ease-pour\);/);
+    expect(css).toMatch(/\.social-way::before \{[^}]*transform-origin: bottom;\s*transition: transform var\(--duration-pour\) var\(--ease-pour\);/);
   });
 });
 
