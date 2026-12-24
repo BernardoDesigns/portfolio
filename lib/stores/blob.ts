@@ -1,6 +1,14 @@
-import { BlobError, BlobNotFoundError, BlobPreconditionFailedError, del, get, list, put } from "@vercel/blob";
+import { randomUUID } from "node:crypto";
+import { BlobError, BlobNotFoundError, BlobPreconditionFailedError, del, get, head, list, put } from "@vercel/blob";
 import {
+  checkCommit,
   checkIfMatch,
+  checkReadBack,
+  gitBlobSha,
+  MissingMediaError,
+  parseLockSettings,
+  parsePublished,
+  PublishConflictError,
   checkSlug,
   DraftConflictError,
   mediaKey,
@@ -12,6 +20,7 @@ import {
   parseHomeDraft,
   type DraftStore,
   type HomeDraftStore,
+  type LockedStore,
   type MediaStore,
 } from "./types";
 
@@ -130,6 +139,100 @@ export function blobHomeDraftStore(key: string = HOME): HomeDraftStore {
     },
     async delete() {
       await del(key);
+    },
+  };
+}
+
+/** A private blob's bytes and etag, straight from origin, or null when it isn't there. */
+async function fresh(pathname: string): Promise<{ bytes: Buffer; etag: string } | null> {
+  const found = await get(pathname, { access: "private", useCache: false }).catch((error: unknown) => {
+    if (error instanceof BlobNotFoundError) return null;
+    throw error;
+  });
+  if (!found || found.statusCode !== 200) return null;
+  return { bytes: Buffer.from(await new Response(found.stream).arrayBuffer()), etag: found.blob.etag.replace(/^W\//, "") };
+}
+
+/** Every pathname under a prefix. */
+async function under(prefix: string): Promise<string[]> {
+  const names: string[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await list({ prefix, cursor });
+    names.push(...page.blobs.map((blob) => blob.pathname));
+    cursor = page.hasMore ? page.cursor : undefined;
+  } while (cursor);
+  return names;
+}
+
+/**
+ * Locked studies in the same private store: locked/<slug>.json, their images under locked-media/<slug>/, and the
+ * password's hash in locked-settings.json. Nothing here is ever public: pages and images are read through the server,
+ * which checks the visitor first.
+ */
+const LOCKED = "locked/";
+const LOCKED_MEDIA = "locked-media/";
+const LOCK_SETTINGS = "locked-settings.json";
+
+export function blobLockedStore(): LockedStore {
+  const key = (slug: string) => `${LOCKED}${checkSlug(slug)}.json`;
+  const mediaPath = (slug: string, name: string) => `${LOCKED_MEDIA}${mediaKey(slug, name)}`;
+  return {
+    async has(slug) {
+      try {
+        await head(key(slug));
+        return true;
+      } catch (error) {
+        if (error instanceof BlobNotFoundError) return false;
+        throw error;
+      }
+    },
+    list: async () => slugsIn((await under(LOCKED)).map((pathname) => pathname.slice(LOCKED.length))),
+    async read(slug) {
+      const found = await fresh(key(slug));
+      if (!found) return null;
+      return { doc: parsePublished(slug, JSON.parse(found.bytes.toString("utf8")), `locked ${slug}`), sha: gitBlobSha(found.bytes) };
+    },
+    async commit(commit) {
+      const body = Buffer.from(checkCommit(commit));
+      const { slug, expect, media, readMedia } = commit;
+      const current = await fresh(key(slug));
+      if (expect !== "any" && (current ? gitBlobSha(current.bytes) : null) !== expect) throw new PublishConflictError(slug);
+      const stored = new Set(await under(`${LOCKED_MEDIA}${slug}/`));
+      for (const name of media) {
+        if (stored.has(mediaPath(slug, name))) continue;
+        const bytes = await readMedia(name);
+        if (!bytes) throw new MissingMediaError(slug, name);
+        await put(mediaPath(slug, name), bytes, { access: "private", contentType: mediaType(name), addRandomSuffix: false, allowOverwrite: true });
+        checkReadBack(`The image /media/${slug}/${name}`, bytes, (await fresh(mediaPath(slug, name)))?.bytes ?? null);
+      }
+      // The doc that was compared is the one replaced: a write in between fails the etag, or the create.
+      const precondition = current ? { ifMatch: current.etag } : { allowOverwrite: expect === "any" };
+      await put(key(slug), body, { access: "private", contentType: "application/json", addRandomSuffix: false, ...precondition }).catch((error: unknown) => {
+        const moved = error instanceof BlobPreconditionFailedError || (error instanceof BlobError && /already exists|does not exist/i.test(error.message));
+        throw moved ? new PublishConflictError(slug) : error;
+      });
+      checkReadBack(`${slug}.json`, body, (await fresh(key(slug)))?.bytes ?? null);
+      return { sha: gitBlobSha(body) };
+    },
+    readMedia: async (slug, name) => (await fresh(mediaPath(slug, name)))?.bytes ?? null,
+    async remove(slug) {
+      await del(key(slug));
+      const images = await under(`${LOCKED_MEDIA}${slug}/`);
+      if (images.length) await del(images);
+    },
+    async settings() {
+      const found = await fresh(LOCK_SETTINGS);
+      try {
+        return found ? parseLockSettings(JSON.parse(found.bytes.toString("utf8"))) : null;
+      } catch {
+        return null;
+      }
+    },
+    async setPassword(hash) {
+      const settings = { hash, version: randomUUID() };
+      await put(LOCK_SETTINGS, `${JSON.stringify(settings, null, 2)}\n`, { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true });
+      return settings;
     },
   };
 }

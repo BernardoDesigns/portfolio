@@ -114,7 +114,7 @@ describe("public pages never call Vimeo", () => {
     const importersOf = (module: RegExp) =>
       files.filter((f) => /\.tsx?$/.test(f) && !f.includes("__tests__") && module.test(fs.readFileSync(path.join(root, f), "utf8")));
     expect(importersOf(/(media\/|\.\/)vimeo["']/)).toEqual(["app/api/edit/vimeo/route.ts", "lib/content/publish-checks.ts"]);
-    // studies.ts only reads mediaIn (a duplicate's images); both are signed-in server actions.
-    expect(importersOf(/publish-checks["']/)).toEqual(["lib/edit/actions.ts", "lib/edit/studies.ts"]);
+    // studies.ts and lock-publish.ts only read mediaIn (a duplicate's images, a lock's); all run in signed-in server actions.
+    expect(importersOf(/publish-checks["']/)).toEqual(["lib/edit/actions.ts", "lib/edit/lock-publish.ts", "lib/edit/studies.ts"]);
   });
 });

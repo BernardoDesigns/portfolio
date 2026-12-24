@@ -47,14 +47,17 @@ export interface Commit {
 export interface PublishedStore {
   read(slug: string): Promise<Published | null>;
   list(): Promise<string[]>;
-  /** Writes content/case-studies/<slug>.json and public/media/<slug>/* together. Returns the file's new sha and the commit's. */
-  commit(commit: Commit): Promise<{ sha: string; commit: string }>;
+  /**
+   * Writes content/case-studies/<slug>.json and public/media/<slug>/* together. Returns the file's new sha and the
+   * commit's. commit null: a locked study, written to the private store, so there is no build to wait for.
+   */
+  commit(commit: Commit): Promise<{ sha: string; commit: string | null }>;
   /** How the production build of a commit is going. */
   build(commit: string): Promise<BuildState>;
   /** A published image's bytes, from public/media/<slug>/: what a duplicate copies. */
   readMedia(slug: string, name: string): Promise<Buffer | null>;
   /** Deletes the JSON and public/media/<slug>/ as one commit, if the file is still at expect's sha. */
-  remove(slug: string, expect: string): Promise<{ commit: string }>;
+  remove(slug: string, expect: string): Promise<{ commit: string | null }>;
   /** The order the index lists case studies in: the slug list kept in content/site.json. Empty when none is kept. */
   order(): Promise<string[]>;
   /** Writes that list as one commit, the rest of site.json untouched. The last write wins: there is one editor. */
@@ -70,11 +73,62 @@ export interface PublishedStore {
   /**
    * Publishes the home page's edits as one commit: site.json's sentence, lines and order, and each named study's file
    * with only `hidden` changed. A study that isn't published, or already has the flag, is left alone. shas: the new
-   * sha of each study file written. commit null: nothing differed, so nothing was committed.
+   * sha of each study file written. commit null: nothing differed, so nothing was committed. moves: studies a lock
+   * takes out of the repo, or an unlock puts back, in that same commit.
    */
-  publishHome(change: HomeChange): Promise<{ commit: string | null; shas: Record<string, string> }>;
+  publishHome(change: HomeChange, moves?: Moves): Promise<{ commit: string | null; shas: Record<string, string> }>;
   /** What content/site.json keeps for the photography page. Nothing when none is kept. */
   photography(): Promise<PhotographyChange>;
+}
+
+/** Whole studies a home publish moves out of the repo or back into it, in its one commit (lib/edit/lock). */
+export interface Moves {
+  /** Leaving: the JSON and all of public/media/<slug>/, only if the JSON is still at expect's sha. */
+  remove?: { slug: string; expect: string }[];
+  /** Coming back: each written as commit() writes it. One whose file and media are already there adds nothing. */
+  add?: Commit[];
+}
+
+/** The one password that opens every locked study, as a scrypt hash, and its version: a new one with every change. */
+export interface LockSettings {
+  hash: string;
+  version: string;
+}
+
+/**
+ * Locked case studies. The repo is public, so a locked study's JSON and images are not in it: they are here, in the
+ * private store, and only a visitor with the password (or the editor) is shown them. A study is locked exactly when
+ * its doc is here, and then this copy is the published one, whatever the repo still holds.
+ */
+export interface LockedStore {
+  /** Whether the slug is locked. Cheap: the doc is not read. */
+  has(slug: string): Promise<boolean>;
+  list(): Promise<string[]>;
+  /** The locked study, and the git blob sha of its stored bytes: the baseSha its next publish compares against. */
+  read(slug: string): Promise<Published | null>;
+  /**
+   * Writes the media the store lacks, then the doc, if the stored doc is still at expect's sha (null: none yet). Every
+   * file written is read back and compared, so a commit that returns is a copy that can be trusted.
+   */
+  commit(commit: Commit): Promise<{ sha: string }>;
+  readMedia(slug: string, name: string): Promise<Buffer | null>;
+  /** Deletes the doc first, so the study is no longer locked, then its media. One that isn't there is fine. */
+  remove(slug: string): Promise<void>;
+  /** Null when no password was ever set, or the file can't be read: then nothing can be locked or opened. */
+  settings(): Promise<LockSettings | null>;
+  /** Keeps the hash under a new version, which signs every visitor out. */
+  setPassword(hash: string): Promise<LockSettings>;
+}
+
+/** The settings file's contents, or null when they aren't a hash and a version. */
+export function parseLockSettings(raw: unknown): LockSettings | null {
+  const { hash, version } = (raw ?? {}) as Record<string, unknown>;
+  return typeof hash === "string" && hash && typeof version === "string" && version ? { hash, version } : null;
+}
+
+/** A stored file that doesn't read back as the bytes just written. */
+export function checkReadBack(what: string, written: Buffer, stored: Buffer | null): void {
+  if (!stored || !stored.equals(written)) throw new Error(`${what} didn't read back from private storage as it was written.`);
 }
 
 /** The order list in site.json's text: slugs only, each once. A missing file, or one with no list, has none. */
@@ -187,14 +241,15 @@ export function withPhotography(text: string | null, change: PhotographyChange):
 }
 
 /**
- * The home page's edits: any of its sentence, its story's lines, the index's order, and studies to hide or show
- * (slug to hidden). A field left out is not changed.
+ * The home page's edits: any of its sentence, its story's lines, the index's order, studies to hide or show (slug to
+ * hidden), and studies to lock or unlock (slug to locked). A field left out is not changed.
  */
 export interface HomeChange {
   sentence?: string;
   lines?: string[];
   order?: string[];
   hidden?: Record<string, boolean>;
+  locked?: Record<string, boolean>;
   /** The photography page's edits. They keep their own draft (the same shape, this field alone), and publish the same way. */
   photography?: PhotographyChange;
 }
@@ -204,10 +259,10 @@ export interface HomeDraft extends HomeChange {
   updatedAt: string;
 }
 
-/** A change as the stores keep it: only the four fields, each cleaned the way its own write cleans it. Throws on a bad one. */
+/** A change as the stores keep it: only its own fields, each cleaned the way its own write cleans it. Throws on a bad one. */
 export function parseHomeChange(raw: unknown): HomeChange {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new ContentError("home: must be an object");
-  const { sentence, lines, order, hidden, photography } = raw as Record<string, unknown>;
+  const { sentence, lines, order, hidden, locked, photography } = raw as Record<string, unknown>;
   const change: HomeChange = {};
   if (sentence !== undefined) {
     if (typeof sentence !== "string") throw new ContentError("home sentence: must be text");
@@ -221,12 +276,13 @@ export function parseHomeChange(raw: unknown): HomeChange {
     if (!Array.isArray(order) || !order.every((slug) => typeof slug === "string")) throw new ContentError("home order: must be a list of slugs");
     change.order = [...new Set(order.map(checkSlug))];
   }
-  if (hidden !== undefined) {
-    if (!hidden || typeof hidden !== "object" || Array.isArray(hidden)) throw new ContentError("home hidden: must be slugs to true or false");
-    change.hidden = {};
-    for (const [slug, flag] of Object.entries(hidden)) {
-      if (typeof flag !== "boolean") throw new ContentError(`home hidden ${slug}: must be true or false`);
-      change.hidden[checkSlug(slug)] = flag;
+  for (const [field, flags] of [["hidden", hidden], ["locked", locked]] as const) {
+    if (flags === undefined) continue;
+    if (!flags || typeof flags !== "object" || Array.isArray(flags)) throw new ContentError(`home ${field}: must be slugs to true or false`);
+    const kept: Record<string, boolean> = (change[field] = {});
+    for (const [slug, flag] of Object.entries(flags)) {
+      if (typeof flag !== "boolean") throw new ContentError(`home ${field} ${slug}: must be true or false`);
+      kept[checkSlug(slug)] = flag;
     }
   }
   if (photography !== undefined) change.photography = cleanPhotography(photography);

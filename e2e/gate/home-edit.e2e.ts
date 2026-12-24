@@ -1,11 +1,19 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { drafted, pageTools } from "./chrome";
+import { drafted, homeTurn, pageTools } from "./chrome";
 import { PUBLISH_ROOT, TEST_PASSWORD } from "./playwright.config";
 
 /** /edit is the home page in edit mode: the same page at rest, the sentence typed in place, the index's rows to edit. Edits save into the home draft; Publish puts them on the site. */
 test.use({ viewport: { width: 1280, height: 800 } });
+
+// The lock's tests edit home too (lock.e2e.ts): one at a time. The wait for a turn is part of the test's time.
+let giveBack = () => {};
+test.beforeEach(async () => {
+  test.setTimeout(180_000);
+  giveBack = await homeTurn();
+});
+test.afterEach(() => giveBack());
 
 test("home in edit mode: edits save as a draft, Publish puts them on the site, Discard drops them, the rows open their editors", async ({ page }) => {
   // A sentence to start from, as site.json keeps one. The rest of the file is kept by every publish.
@@ -108,9 +116,9 @@ test("home in edit mode: edits save as a draft, Publish puts them on the site, D
   await expect(kept).toBeFocused();
   await page.keyboard.press("Escape");
   await pageTools(page);
-  // The Page menu is a case study's, with the two items every page has.
+  // The Page menu is a case study's, with the two items every page has, and home's own: the password for locked studies.
   await chip.getByRole("button", { name: "Page" }).click();
-  await expect(chip.getByRole("menuitem")).toHaveText([/^Exit edit mode/, "Discard draft…"]);
+  await expect(chip.getByRole("menuitem")).toHaveText(["Password for locked studies…", /^Exit edit mode/, "Discard draft…"]);
   await chip.getByRole("menuitem", { name: "Discard draft…" }).click();
   await chip.getByRole("button", { name: "Discard draft" }).click();
   await expect(page.getByRole("textbox", { name: "Home sentence" })).toHaveText("I make hard things feel calm, then ship them.", { timeout: 10_000 });

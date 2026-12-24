@@ -160,6 +160,11 @@ export const EyeOffGlyph = glyph(
   </>,
 );
 
+// The index row's lock: shut on a locked study, its shackle swung open where a press unlocks it.
+export const LockGlyph = glyph(<path d="M5.5 10.5h13v9h-13zM8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" />);
+
+export const LockOpenGlyph = glyph(<path d="M5.5 10.5h13v9h-13zM8.5 10.5V6.5a3.5 3.5 0 0 1 6.8-1.2" />);
+
 // A slanted I with its two serifs, drawn as a glyph so no italic type is used. It stands 12 units tall,
 // which at the bar's 20px drawing is the cap height of its letters (10px at 14px type).
 export const ItalicGlyph = glyph(<path d="M9.5 6h6.5M8 18h6.5M13.5 6l-3 12" />);

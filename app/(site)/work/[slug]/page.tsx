@@ -2,10 +2,20 @@ import type { Metadata } from "next";
 import { draftMode } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { PasswordPage } from "@/components/case/PasswordPage";
 import { editorSession } from "@/lib/auth/gate";
-import { getLinkableCaseStudy, listLinkableSlugs } from "@/lib/content/repo";
+import { getLinkableCaseStudy, listLinkableSlugs, offSite } from "@/lib/content/repo";
+import { openLocked } from "@/lib/lock/actions";
+import { markedSlug } from "@/lib/lock/mark";
+import { mayOpenLocked } from "@/lib/lock/visitor";
 import { renderCaseStudy } from "@/lib/puck/adapter";
-import { getDraftStores } from "@/lib/stores";
+import { getDraftStores, getLockedStore, isSlug } from "@/lib/stores";
+
+/**
+ * A locked study's address reads the visitor's cookies with no boundary around it, so its page is sent whole and the
+ * password form is there without JavaScript. That address has no static shell, which this allows.
+ */
+export const instant = false;
 
 export function generateStaticParams() {
   return listLinkableSlugs().map((slug) => ({ slug }));
@@ -23,6 +33,9 @@ const preview = cache(async (slug: string) => {
 /** Request-scoped, so generateMetadata and the page share one load of the content. */
 const lookup = cache((slug: string) => getLinkableCaseStudy(slug));
 
+/** A locked study from the private store, once per request for the metadata and the page. Only ever asked after mayOpenLocked. */
+const lookupLocked = cache(async (slug: string) => (await getLockedStore().read(slug))?.doc);
+
 /**
  * notFound() shows the not-found UI for an unpublished or unknown slug. It does not set the status: under Cache Components
  * the prerendered shell is sent first, so on a first request the status can stay 200. proxy.ts gives the real 404.
@@ -36,20 +49,54 @@ async function load(params: PageProps<"/work/[slug]">["params"]) {
 }
 
 export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {
+  // A locked study's address never names the study to someone who hasn't been let in, and is never indexed.
+  const locked = markedSlug((await params).slug);
+  if (locked !== undefined) {
+    const study = isSlug(locked) && (await mayOpenLocked()) ? await lookupLocked(locked) : undefined;
+    return { title: study ? study.root.props.seo.title.trim() || study.root.props.title : "Private case study", robots: { index: false, follow: false } };
+  }
   const { title, seo, hidden } = (await load(params)).study.root.props;
   // A hidden study is for whoever has its link, so search engines are asked to leave it out.
   return { title: seo.title.trim() || title, ...(hidden ? { robots: { index: false, follow: false } } : {}) };
 }
 
-export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
+export default async function WorkPage({ params, searchParams }: PageProps<"/work/[slug]">) {
+  const locked = markedSlug((await params).slug);
+  if (locked !== undefined) {
+    return <Locked slug={locked} searchParams={searchParams} />;
+  }
   const { study, slug, draft } = await load(params);
   return (
     <>
-      {draft ? (
-        <p role="status">
-          Draft preview. <a href={`/api/preview/exit?slug=${slug}`}>Exit preview</a>
-        </p>
-      ) : null}
+      {draft ? <PreviewNote slug={slug} /> : null}
+      {renderCaseStudy(study)}
+    </>
+  );
+}
+
+function PreviewNote({ slug }: { slug: string }) {
+  return (
+    <p role="status">
+      Draft preview. <a href={`/api/preview/exit?slug=${slug}`}>Exit preview</a>
+    </p>
+  );
+}
+
+/**
+ * A locked study's address, sent here by the proxy (lib/lock/mark). The visitor is checked before anything of the study
+ * is read: without the password's cookie or an editor session, all that renders is the password page, which is given
+ * the slug from the address and nothing else. With one, the study is read from the private store for this request.
+ */
+async function Locked({ slug, searchParams }: { slug: string } & Pick<PageProps<"/work/[slug]">, "searchParams">) {
+  if (!isSlug(slug)) notFound();
+  const draft = await preview(slug);
+  if (!draft && !(await mayOpenLocked())) return <PasswordPage slug={slug} wrong={"wrong" in (await searchParams)} action={openLocked} />;
+  const study = draft ?? (await lookupLocked(slug));
+  // An unpublished study has no page, locked or not; only its draft preview shows.
+  if (!study || (!draft && offSite(study))) notFound();
+  return (
+    <>
+      {draft ? <PreviewNote slug={slug} /> : null}
       {renderCaseStudy(study)}
     </>
   );

@@ -7,6 +7,8 @@ import { kindredOf, neighboursOf } from "@/components/case/neighbours";
 import { studyProps } from "@/components/case-transition";
 import { previewOf } from "@/components/home/index-previews";
 import { listPublicCaseStudies } from "@/lib/content/repo";
+import { markedSlug } from "@/lib/lock/mark";
+import { mayOpenLocked } from "@/lib/lock/visitor";
 import { archivoItalic } from "../../../fonts/italic";
 
 /** The one `<main>` of a case study: the content frame, whose content box is the 12 columns. The site layout draws the
@@ -19,6 +21,8 @@ import { archivoItalic } from "../../../fonts/italic";
  *  preview, then the back-to-top dot in its own band over the footer. */
 export default async function CaseStudyLayout({ children, params }: LayoutProps<"/work/[slug]">) {
   const { slug } = await params;
+  // A locked study without the password is its password page alone: nothing of a case study stands around it.
+  if (markedSlug(slug) !== undefined && !(await mayOpenLocked())) return <>{children}</>;
   const studies = listPublicCaseStudies();
   const order = studies.map((study) => ({ slug: study.slug, title: study.root.props.title, tags: study.root.props.tags ?? [] }));
   const kindred = kindredOf(order, slug);

@@ -3,6 +3,10 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 export const SESSION_COOKIE = "edit_session";
 export const THROTTLE_COOKIE = "edit_throttle";
 export const SESSION_SECONDS = 12 * 60 * 60;
+/** A visitor who gave the password for locked case studies, and that form's own count of wrong tries. */
+export const VISITOR_COOKIE = "study_visitor";
+export const VISITOR_THROTTLE_COOKIE = "study_throttle";
+export const VISITOR_SECONDS = 12 * 60 * 60;
 export const MIN_DELAY_MS = 500;
 const MAX_STEP_MS = 30_000;
 
@@ -47,13 +51,31 @@ export function sessionExpiry(token: string | undefined, now = Date.now(), env: 
   if (Number.isInteger(expires) && expires * 1000 > now) return expires;
 }
 
-export function issueThrottle(failures: number, env: Env = process.env): string | undefined {
-  return issue("throttle", String(failures), env);
+/**
+ * A visitor token: the password's version and the token's expiry (unix seconds), signed under its own purpose, so it
+ * never passes as an editor session and a session never passes as one.
+ */
+export function issueVisitor(version: string, now = Date.now(), env: Env = process.env): string | undefined {
+  return issue("visitor", `${version}.${Math.floor(now / 1000) + VISITOR_SECONDS}`, env);
+}
+
+/** The password version the visitor's token was issued for, or undefined when it is missing, forged or expired. */
+export function visitorVersion(token: string | undefined, now = Date.now(), env: Env = process.env): string | undefined {
+  const value = open("visitor", token, env);
+  const dot = value?.lastIndexOf(".") ?? -1;
+  if (!value || dot < 1) return;
+  const expires = Number(value.slice(dot + 1));
+  if (Number.isInteger(expires) && expires * 1000 > now) return value.slice(0, dot);
+}
+
+/** purpose: whose tries these are. The visitor's form counts its own, so wrong tries there never slow the editor's sign-in. */
+export function issueThrottle(failures: number, env: Env = process.env, purpose: "throttle" | "visitor-throttle" = "throttle"): string | undefined {
+  return issue(purpose, String(failures), env);
 }
 
 /** Wrong tries so far. A missing or forged cookie reads as none: dropping it is always possible anyway. */
-export function readThrottle(token: string | undefined, env: Env = process.env): number {
-  const failures = Number(open("throttle", token, env));
+export function readThrottle(token: string | undefined, env: Env = process.env, purpose: "throttle" | "visitor-throttle" = "throttle"): number {
+  const failures = Number(open(purpose, token, env));
   return Number.isInteger(failures) && failures > 0 ? failures : 0;
 }
 

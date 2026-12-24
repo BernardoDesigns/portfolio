@@ -41,15 +41,18 @@ export async function saveDraft(slug: string, data: unknown, etag: string | null
   }
 }
 
+const LOCKED_STAYS_HIDDEN = "This case study is locked, so it stays hidden: in the index, its title would be in the public repo. Turn Hidden back on in Settings, or unlock it on the index first.";
+const LOCK_WAITING = "This case study's lock is waiting on the home page: until that is published, publishing here would put it in the public repo. Publish the home page first.";
 const UNREADABLE = "The stored draft can't be read, so there's nothing to publish. Edit to save over it (Keep mine), or discard it.";
 
 /**
- * sha: the published file's new sha, the next draft's baseSha. commit: what buildStatus follows. draftLeft: the draft
+ * sha: the published file's new sha, the next draft's baseSha. commit: what buildStatus follows; null for a locked
+ * study, which is written to the private store and is live at once, with no build. draftLeft: the draft
  * couldn't be deleted. changed: the published file moved since the draft began. steps: the problems one by one, for the
  * editor's walk, when they come from checking the study (not from the store).
  */
 export type PublishResult =
-  | { ok: true; sha: string; commit: string; draftLeft?: true }
+  | { ok: true; sha: string; commit: string | null; draftLeft?: true }
   | { ok: false; problems: string[]; steps?: Step[] }
   | { ok: false; conflict: true }
   | { ok: false; changed: true };
@@ -59,12 +62,14 @@ export type PublishResult =
  * A draft that has moved on, or is gone, is a conflict: the tab would publish something other than what's on screen.
  * One that can't be read is a problem, not a conflict: reloading would only open the published page again.
  * overwrite skips the baseSha check, after "The published version changed since you started".
+ * A locked study is published to the private store, never to the repo (the store sees to that), under the same check.
+ * One whose lock is pressed but not yet published is refused: here it would still go to the repo.
  */
 export async function publishDraft(slug: string, etag: string | null, overwrite = false): Promise<PublishResult> {
   await requireEditor();
   if (!isSlug(slug)) return { ok: false, problems: ["That isn't a case study."] };
   if (isProtected(slug)) return { ok: false, problems: ["Sample case studies aren't published from the editor: the tests read them. Duplicate it instead."] };
-  const { drafts, media, published } = getStores();
+  const { drafts, media, published, locked, home } = getStores();
   const draft = await drafts.load(slug).catch((error: unknown) => {
     if (error instanceof ContentError || error instanceof SyntaxError) return "unreadable" as const;
     throw error;
@@ -73,6 +78,16 @@ export async function publishDraft(slug: string, etag: string | null, overwrite 
   if (!draft || draft.etag !== etag) return { ok: false, conflict: true };
   const check = await checkForPublish(draft.doc);
   if (!check.ok) return check;
+  if (await locked.has(slug)) {
+    if (!check.doc.root.props.hidden) return { ok: false, problems: [LOCKED_STAYS_HIDDEN] };
+  } else {
+    // The index shows it locked already, but until home is published this publish would go to the public repo.
+    const pending = await home.load().catch((error: unknown) => {
+      if (error instanceof ContentError || error instanceof SyntaxError) return null;
+      throw error;
+    });
+    if (pending?.locked?.[slug]) return { ok: false, problems: [LOCK_WAITING] };
+  }
   try {
     const { sha, commit } = await published.commit({
       slug,

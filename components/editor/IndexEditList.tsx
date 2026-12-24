@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { ErrorGlyph, EyeGlyph, EyeOffGlyph, HandleGlyph } from "../icons";
+import { ErrorGlyph, EyeGlyph, EyeOffGlyph, HandleGlyph, LockGlyph, LockOpenGlyph } from "../icons";
 import { IndexRow, type IndexEntry } from "../IndexRow";
 import { onEscape, useKeyboardLook } from "./keys";
 
@@ -13,9 +13,10 @@ export type IndexStatus = "Draft" | "Unpublished changes" | "Published";
 
 /**
  * A study in the list. `id` names it to the parent in `onHide`. `status` is said in front of the arrow, behind the pink
- * dot Publish wears when there is something to publish; Published, or none, says nothing.
+ * dot Publish wears when there is something to publish; Published, or none, says nothing. `locked`: its link asks
+ * visitors for the password.
  */
-export type IndexEditEntry = IndexEntry & { id: string; hidden?: boolean; status?: IndexStatus };
+export type IndexEditEntry = IndexEntry & { id: string; hidden?: boolean; locked?: boolean; status?: IndexStatus };
 
 /** The slot a held row is making: it is moving from place `from` to place `to`, and its own height is the room to make. */
 type Room = { from: number; to: number; height: number };
@@ -28,6 +29,8 @@ type RowProps = IndexEditEntry & {
   onMove: (from: number, to: number) => void;
   // Called once per press of the eye with the new value of `hidden`.
   onHide: (id: string, hidden: boolean) => void;
+  // Called once per press of the lock with the new value of `locked`. Left out, no row has a lock.
+  onLock?: (id: string, locked: boolean) => void;
   // How far this row has slid to make room for a held row, in px.
   shift?: number;
   // Called with the slot as this row is held and moves, null when it lets go or is cancelled.
@@ -43,12 +46,64 @@ function landing(held: HTMLElement, y: number) {
   return rows.filter((row) => row !== held && top + row.offsetTop + row.offsetHeight / 2 < y).length;
 }
 
+type LockProps = { title: string; locked: boolean; onPress: (locked: boolean) => void };
+
+/**
+ * A hidden row's lock (Bernardo, Dec 24, 2026). Unlocked, its slot is empty: the pointer or the keyboard brings up a
+ * ghost of the lock, and a press locks. Locked, the lock stays, opens under the pointer, and a press takes it away.
+ * Touch has no hover, so a first tap shows what hover shows, the second does it, and a tap anywhere else puts it back.
+ */
+function RowLock({ title, locked, onPress }: LockProps) {
+  const button = useRef<HTMLButtonElement>(null);
+  const byTouch = useRef(false);
+  // Showing what a press would do: under a mouse, or after touch's first tap. A press ends it until the next one.
+  const [hint, setHint] = useState(false);
+
+  useEffect(() => {
+    if (!hint) return;
+    const away = (event: globalThis.PointerEvent) => {
+      if (!button.current?.contains(event.target as Node)) setHint(false);
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [hint]);
+
+  return (
+    <button
+      ref={button}
+      type="button"
+      className="index-edit-btn index-edit-lock"
+      aria-pressed={locked}
+      aria-label={`${locked ? "Unlock" : "Lock"} ${title}`}
+      data-hint={hint || undefined}
+      onPointerEnter={(event) => event.pointerType !== "touch" && setHint(true)}
+      onPointerLeave={(event) => event.pointerType !== "touch" && setHint(false)}
+      onPointerDown={(event) => {
+        byTouch.current = event.pointerType === "touch";
+      }}
+      onClick={(event) => {
+        // A key or a screen reader (detail 0) hears the button's name, so it needs no first tap.
+        if (byTouch.current && event.detail > 0 && !hint) return setHint(true);
+        setHint(false);
+        onPress(!locked);
+      }}
+    >
+      <span className="index-lock-shut">
+        <LockGlyph />
+      </span>
+      <span className="index-lock-open">
+        <LockOpenGlyph />
+      </span>
+    </button>
+  );
+}
+
 /**
  * One study in edit mode: the public IndexRow (not edited) between a grip and an eye. The grip drags the row, or with
- * Up and Down moves it one place, and the eye hides or shows it. The row holds no study data: the parent reorders `rows`
+ * Up and Down moves it one place, and the eye hides or shows it. A hidden row has a lock beside its eye. The row holds no study data: the parent reorders `rows`
  * and passes the new places back. A held row is carried: ground fill, the editor's one shadow, grabbing cursor, at once.
  */
-export function IndexEditRow({ id, title, href, hidden = false, status, index, total, onMove, onHide, shift = 0, onRoom }: RowProps) {
+export function IndexEditRow({ id, title, href, hidden = false, locked = false, status, index, total, onMove, onHide, onLock, shift = 0, onRoom }: RowProps) {
   const grip = useRef<HTMLButtonElement>(null);
   const item = useRef<HTMLLIElement>(null);
   const held = useRef(false);
@@ -79,6 +134,9 @@ export function IndexEditRow({ id, title, href, hidden = false, status, index, t
     el.style.transform = "";
   });
 
+  // Only a hidden study can be locked, and a locked one keeps its lock whatever its eye says.
+  const lockable = onLock !== undefined && (hidden || locked);
+
   const move = (to: number) => {
     refocus.current = true;
     onMove(index, to);
@@ -104,6 +162,7 @@ export function IndexEditRow({ id, title, href, hidden = false, status, index, t
       className="index-edit-row"
       data-row
       data-hidden={hidden || undefined}
+      data-lockable={lockable || undefined}
       data-carried={offset !== null || undefined}
       style={offset ? { transform: `translateY(${offset}px)` } : shift ? { transform: `translateY(${shift}px)` } : undefined}
     >
@@ -159,6 +218,7 @@ export function IndexEditRow({ id, title, href, hidden = false, status, index, t
         }
       />
       {hidden && <span className="sr-only">Hidden</span>}
+      {lockable && <RowLock title={title} locked={locked} onPress={(next) => onLock(id, next)} />}
       <button type="button" className="index-edit-btn index-edit-eye" aria-pressed={hidden} aria-label={`${hidden ? "Show" : "Hide"} ${title}`} onClick={() => onHide(id, !hidden)}>
         {hidden ? <EyeOffGlyph /> : <EyeGlyph />}
       </button>
@@ -261,13 +321,13 @@ function NewRow({ onCreate, pending, error }: NewRowProps) {
   );
 }
 
-type ListProps = { rows: IndexEditEntry[] } & Pick<RowProps, "onMove" | "onHide"> & Partial<Pick<NewRowProps, "pending" | "error">> & Pick<NewRowProps, "onCreate">;
+type ListProps = { rows: IndexEditEntry[] } & Pick<RowProps, "onMove" | "onHide" | "onLock"> & Partial<Pick<NewRowProps, "pending" | "error">> & Pick<NewRowProps, "onCreate">;
 
 /**
  * The index list in edit mode: the studies in the order `rows` holds them, numbered by place, then the new row, in one list.
  * Holds no study data and saves nothing. A status line, mounted empty, says each move: "Moved to 2 of 7".
  */
-export function IndexEditList({ rows, onMove, onHide, onCreate, pending = false, error }: ListProps) {
+export function IndexEditList({ rows, onMove, onHide, onLock, onCreate, pending = false, error }: ListProps) {
   useKeyboardLook();
   const [said, setSaid] = useState("");
   useEffect(() => {
@@ -321,6 +381,7 @@ export function IndexEditList({ rows, onMove, onHide, onCreate, pending = false,
             index={i}
             total={rows.length}
             onHide={onHide}
+            onLock={onLock}
             shift={shiftOf(i)}
             onRoom={setRoom}
             onMove={(from, to) => {

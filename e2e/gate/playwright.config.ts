@@ -41,6 +41,13 @@ if (!fs.existsSync(path.join(PUBLISH_ROOT, "content"))) {
   }
 }
 
+/**
+ * Locked case studies' private store: an empty temp folder, set once like the publish root so lock.e2e.ts can put its
+ * own throwaway studies and password in it. Never the repo's .data/locked.
+ */
+process.env.E2E_LOCKED_DIR ??= fs.mkdtempSync(path.join(os.tmpdir(), "gate-e2e-locked-"));
+export const LOCKED_DIR = process.env.E2E_LOCKED_DIR;
+
 export default defineConfig({
   testDir: ".",
   testMatch: "*.e2e.ts",
@@ -66,6 +73,7 @@ export default defineConfig({
       STORE_FS_MEDIA_DIR: path.join(os.tmpdir(), `gate-e2e-media-${process.pid}`),
       STORE_FS_PUBLISHED_DIR: path.join(PUBLISH_ROOT, "content"),
       STORE_FS_PUBLIC_MEDIA_DIR: path.join(PUBLISH_ROOT, "media"),
+      STORE_FS_LOCKED_DIR: LOCKED_DIR,
       // No network in CI: Vimeo's oEmbed answers from a fixture (videos 201476928 and 76979871, nothing else).
       VIMEO_OEMBED_FAKE: "1",
     },

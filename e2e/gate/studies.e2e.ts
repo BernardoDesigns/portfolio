@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
-import { drafted, fold, pageTools } from "./chrome";
+import { drafted, fold, homeTurn, pageTools } from "./chrome";
 
 /**
  * Its own throwaway study, made with the New button and deleted at the end; it only edits that and its copy. Public
@@ -52,6 +52,15 @@ async function deleteStudy(page: Page, slug: string, title: string, typeFirst?: 
   await page.reload();
   await expect(row(page, slug)).toHaveCount(0);
 }
+
+// This test presses an eye and moves a row on home, which has one draft that other files edit too: one at a time.
+// The wait for a turn is part of the test's time.
+let giveBack = () => {};
+test.beforeEach(async () => {
+  test.setTimeout(180_000);
+  giveBack = await homeTurn();
+});
+test.afterEach(() => giveBack());
 
 test("a study's whole life: new → the page menu → duplicate → move between studies → exit and the shortcut hop → delete both", async ({ page }) => {
   await page.goto("/edit/sign-in");

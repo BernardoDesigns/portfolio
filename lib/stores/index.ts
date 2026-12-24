@@ -1,11 +1,13 @@
 import path from "node:path";
-import { blobDraftStore, blobHomeDraftStore, blobMediaStore } from "./blob";
-import { fsDraftStore, fsHomeDraftStore, fsMediaStore, fsPublishedStore } from "./fs";
+import { blobDraftStore, blobHomeDraftStore, blobLockedStore, blobMediaStore } from "./blob";
+import { fsDraftStore, fsHomeDraftStore, fsLockedStore, fsMediaStore, fsPublishedStore } from "./fs";
 import { githubPublishedStore } from "./github";
 import { installationTokens, type TokenSource } from "./github-app";
-import type { DraftStore, HomeDraftStore, MediaStore, PublishedStore } from "./types";
+import { lockAware } from "./locked";
+import type { DraftStore, HomeDraftStore, LockedStore, MediaStore, PublishedStore } from "./types";
 
 export * from "./types";
+export { lockAware };
 
 type Env = Record<string, string | undefined>;
 export type StoreMode = "fs" | "remote";
@@ -37,7 +39,8 @@ function assertEnv(missing: string[]) {
 }
 
 type DraftStores = { drafts: DraftStore; media: MediaStore; home: HomeDraftStore; photography: HomeDraftStore };
-type Stores = DraftStores & { published: PublishedStore };
+/** published: what is published, a locked study's private copy included. repo: the public repo alone. */
+type Stores = DraftStores & { published: PublishedStore; repo: PublishedStore; locked: LockedStore };
 
 /** Drafts and uploaded media: the private Blob store, or local folders. */
 export function getDraftStores(env: Env = process.env, root: string = process.cwd()): DraftStores {
@@ -54,7 +57,14 @@ export function getDraftStores(env: Env = process.env, root: string = process.cw
   return { drafts: blobDraftStore(), media: blobMediaStore(), home: blobHomeDraftStore(), photography: blobHomeDraftStore("photography/draft.json") };
 }
 
-/** Published case studies: GitHub's content branch, or the repo's own folder. Never touches Blob. */
+/** Locked case studies and their password: the private Blob store, or a local folder (.data/locked, gitignored). */
+export function getLockedStore(env: Env = process.env, root: string = process.cwd()): LockedStore {
+  if (storeMode(env) === "fs") return fsLockedStore(env.STORE_FS_LOCKED_DIR || path.join(root, ".data/locked"));
+  assertEnv(missingDraftEnv(env));
+  return blobLockedStore();
+}
+
+/** Published case studies in the public repo: GitHub's content branch, or the repo's own folder. Never touches Blob. */
 export function getPublishedStore(env: Env = process.env, root: string = process.cwd()): PublishedStore {
   if (storeMode(env) === "fs") {
     return fsPublishedStore(
@@ -76,5 +86,7 @@ const tokenSources = new Map<string, [TokenSource, TokenSource]>();
 /** Both, for the editor. Remote checks every variable first, so one error names all that are missing. */
 export function getStores(env: Env = process.env, root: string = process.cwd()): Stores {
   if (storeMode(env) === "remote") assertEnv(missingRemoteEnv(env));
-  return { ...getDraftStores(env, root), published: getPublishedStore(env, root) };
+  const repo = getPublishedStore(env, root);
+  const locked = getLockedStore(env, root);
+  return { ...getDraftStores(env, root), published: lockAware(repo, locked), repo, locked };
 }
