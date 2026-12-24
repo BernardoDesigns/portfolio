@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import { parseCaseStudy } from "../schema";
 import { WIDGET_HEIGHT, isWidgetLink, themeMessage, widgetHeight, widgetHref, widgetMessage, widgetOf, widgetSrc } from "../widgets";
 
 const ADDRESS = "https://ask-the-map-theta.vercel.app/map/embed";
@@ -99,5 +102,39 @@ describe("a widget's messages", () => {
   it("tells the widget the theme", () => {
     expect(themeMessage(map, "dark")).toEqual({ type: "ask-the-map:theme", theme: "dark" });
     expect(themeMessage(map, "light")).toEqual({ type: "ask-the-map:theme", theme: "light" });
+  });
+});
+
+describe("an Embed block's link, in the schema", () => {
+  // A real published study, with one Embed block added.
+  const sample = JSON.parse(fs.readFileSync(path.join(__dirname, "../../../content/case-studies/sample-field-notes.json"), "utf8"));
+  const study = (url: string) => ({ ...sample, content: [...sample.content, { type: "Embed", props: { id: "embed-under-test", url, aspect: 1.5 } }] });
+  const takes = (url: string, mode: "draft" | "publish") => {
+    try {
+      parseCaseStudy(study(url), { mode, source: "test" });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  it("takes the widget's address and a Figma link, to save and to publish", () => {
+    for (const mode of ["draft", "publish"] as const) {
+      expect(takes(ADDRESS, mode), mode).toBe(true);
+      expect(takes("https://www.figma.com/proto/AbC123/Checkout", mode), mode).toBe(true);
+    }
+  });
+
+  it("turns away a look-alike host, the same host with another path, and http", () => {
+    for (const mode of ["draft", "publish"] as const)
+      for (const url of [
+        "https://ask-the-map-theta.vercel.app.evil.example/map/embed",
+        "https://ask-the-map-theta.vercel.app/map",
+        "https://ask-the-map-theta.vercel.app/map/embed/x",
+        "http://ask-the-map-theta.vercel.app/map/embed",
+        "https://ask-the-map-theta.vercel.app/map/embed?theme=dark",
+        "https://example.com/widget",
+      ])
+        expect(takes(url, mode), `${mode} ${url}`).toBe(false);
   });
 });
