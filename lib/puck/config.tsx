@@ -8,6 +8,7 @@ import { SectionHeading } from "../../components/blocks/SectionHeading";
 import { Spacer } from "../../components/blocks/Spacer";
 import { Video } from "../../components/blocks/Video";
 import { figmaCard, figmaEmbedSrc } from "../content/figma";
+import { pageName, pageSrc } from "../content/pages";
 import { widgetOf } from "../content/widgets";
 import type { BlockProps, BlockType, CaseStudy } from "../content/schema";
 import type { ReactNode } from "react";
@@ -135,6 +136,9 @@ export const puckConfig: Config<{
         if (widget) return <Embed src="" widget={widget} title={title ?? ""} aspect={aspect} caption={caption} placement={placement} />;
         const make = figmaCard(url);
         const still = make && poster?.src ? { src: poster.src, alt: poster.alt, width: poster.width, height: poster.height } : undefined;
+        // Any other https page is framed as it is (pages.ts), in the same locked frame, named by its site when untitled.
+        const page = make || figmaEmbedSrc(url) ? undefined : pageSrc(url);
+        if (page) return <Embed src={page} title={title || pageName(url)} aspect={aspect} caption={caption} placement={placement} />;
         return <Embed src={make?.src ?? figmaEmbedSrc(url) ?? ""} card={make?.card} poster={still} title={title ?? ""} aspect={aspect} caption={caption} placement={placement} />;
       },
     },

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { CURRENT_SCHEMA_VERSION, migrate } from "./migrations";
 import { isFigmaLink } from "./figma";
+import { isPageLink } from "./pages";
 import { isWidgetLink } from "./widgets";
 import { MAX_TAGS, MAX_TAG_LENGTH, repeatedTag } from "./tags";
 import { isSafeHref, isSafeUrl, isSitePath, protocolOf } from "./urls";
@@ -139,10 +140,11 @@ function richTextDoc(mode: ValidationMode) {
 const room = (min: number) => z.number().int().min(min).max(240).multipleOf(8);
 /**
  * What an Embed block runs, as pasted: the share link of a Figma prototype or file, which the page frames through Figma's
- * own embed of it (figma.ts), or the address of a trusted widget, whole (widgets.ts). No other host is framed.
+ * own embed of it (figma.ts), the address of a trusted widget, whole (widgets.ts), or any other https page, framed as it
+ * is (pages.ts).
  */
-const embedLink = z.string().refine((link) => isFigmaLink(link) || isWidgetLink(link), {
-  error: "must be a figma.com link to a prototype, file, board, deck or Make file, a published figma.site link, or the address of a trusted widget",
+const embedLink = z.string().refine((link) => isFigmaLink(link) || isWidgetLink(link) || isPageLink(link), {
+  error: "must be a figma.com link to a prototype, file, board, deck or Make file, a published figma.site link, the address of a trusted widget, or the https address of a page",
 });
 /** Where a block sits on the 12-column grid. Left out, the block keeps its default placement. */
 const column = z.number().int().min(1).max(12);

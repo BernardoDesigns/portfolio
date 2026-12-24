@@ -69,7 +69,7 @@ test("an unfilled media block is a named slot that still selects, and Publish wa
   await expect(walk.locator(".editor-walk-row")).toHaveCount(6);
   await walk.getByRole("button", { name: /^Embed, block 5/ }).click();
   await expect(walk).toContainText("6 of 6 · Embed, block 5");
-  const link = page.getByLabel("Figma or widget link");
+  const link = page.getByLabel("Link to embed");
   await expect(link).toBeVisible();
   await link.fill("https://www.figma.com/design/abc123/Walk");
   await expect(walk).toContainText("Fixed.");

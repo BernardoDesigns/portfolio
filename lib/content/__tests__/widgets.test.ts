@@ -163,16 +163,14 @@ describe("an Embed block's link, in the schema", () => {
     }
   });
 
-  it("turns away a look-alike host, the same host with another path, and http", () => {
-    for (const mode of ["draft", "publish"] as const)
-      for (const url of [
-        "https://ask-the-map-theta.vercel.app.evil.example/map/embed",
-        "https://ask-the-map-theta.vercel.app/map",
-        "https://ask-the-map-theta.vercel.app/map/embed/x",
-        "http://ask-the-map-theta.vercel.app/map/embed",
-        "https://ask-the-map-theta.vercel.app/map/embed?theme=dark",
-        "https://example.com/widget",
-      ])
-        expect(takes(url, mode), `${mode} ${url}`).toBe(false);
+  it("takes any other https page as a page, never as the widget, and turns away http", () => {
+    for (const mode of ["draft", "publish"] as const) {
+      for (const url of ["https://ask-the-map-theta.vercel.app.evil.example/map/embed", "https://ask-the-map-theta.vercel.app/map", "https://ask-the-map-theta.vercel.app/map/embed?theme=dark", "https://example.com/widget"]) {
+        expect(takes(url, mode), `${mode} ${url}`).toBe(true);
+        // Only the listed address, whole, gets the widget's bare frame and its messages.
+        expect(widgetOf(url), url).toBeUndefined();
+      }
+      expect(takes("http://ask-the-map-theta.vercel.app/map/embed", mode), mode).toBe(false);
+    }
   });
 });

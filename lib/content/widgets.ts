@@ -1,7 +1,7 @@
 /**
  * Trusted widgets, zod-free like figma.ts, so the editor can check a link as it's typed. A widget is a small app of
  * Bernardo's own, served from another site, that an Embed block runs on the page's own ground. The list is short and
- * lives here, in code: one address per widget, matched whole. No other host is framed, and no pasted HTML ever is.
+ * lives here, in code: one address per widget, matched whole. Any other page is framed in a box, as a page (pages.ts), and no pasted HTML ever is.
  *
  * A widget is locked tighter than Figma (sandbox "allow-scripts" and nothing else), so its frame has no origin of its
  * own: the page can't tell its messages by where they say they come from, only by the window that sent them.

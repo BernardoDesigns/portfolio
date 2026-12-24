@@ -74,26 +74,26 @@ test("Divider and Spacer sized by their points, an Embed, Before / after images,
   await expect(canvas(page).locator(".spacer")).toHaveAttribute("style", /--spacer-height:\s*40px/);
   await fold(page);
 
-  // An Embed: only a Figma or widget link lands, and it is framed from embed.figma.com.
+  // An Embed: what it can't frame stays in the field with the reason, and a Figma link is framed from embed.figma.com.
   await add(page, "Embed");
-  await expect(canvas(page).getByText("Paste a Figma or widget link in Settings")).toBeVisible();
+  await expect(canvas(page).getByText("Paste a link in Settings")).toBeVisible();
   const embed = await settings(page, "Embed");
-  await embed.getByLabel("Figma or widget link").fill("https://example.com/proto/abc/Demo");
-  await expect(embed.getByRole("alert")).toContainText("It runs a link from Share in Figma");
+  await embed.getByLabel("Link to embed").fill("http://example.com/proto/abc/Demo");
+  await expect(embed.getByRole("alert")).toContainText("This block can't frame that. Paste an https link");
   // A Make link is a poster card: Settings offers a poster for it, and nothing of it is framed at rest.
-  await embed.getByLabel("Figma or widget link").fill("https://www.figma.com/site/AbC123/Home");
+  await embed.getByLabel("Link to embed").fill("https://www.figma.com/site/AbC123/Home");
   await expect(embed.getByRole("alert")).toContainText("Publish it in Figma, then paste its figma.site link");
-  await embed.getByLabel("Figma or widget link").fill("https://www.figma.com/make/AbC123/Demo?t=x");
+  await embed.getByLabel("Link to embed").fill("https://www.figma.com/make/AbC123/Demo?t=x");
   await expect(embed.getByRole("alert")).toHaveCount(0);
   await expect(embed.getByText("Open in Figma Make button")).toBeVisible();
   await expect(canvas(page).locator(".embed iframe")).toHaveCount(0);
   await expect(canvas(page).locator(".embed").getByText("Open in Figma Make")).toBeVisible();
-  await embed.getByLabel("Figma or widget link").fill("https://quiet-river-1234.figma.site/?ref=x");
+  await embed.getByLabel("Link to embed").fill("https://quiet-river-1234.figma.site/?ref=x");
   await expect(embed.getByText("Run it here button")).toBeVisible();
   await expect(canvas(page).locator(".embed iframe")).toHaveCount(0);
   await expect(canvas(page).locator(".embed").getByText("Run it here")).toBeVisible();
   // A prototype link has no poster to pick, and is framed as ever.
-  await embed.getByLabel("Figma or widget link").fill("https://www.figma.com/proto/AbC123/Demo?node-id=1-2&t=xyz");
+  await embed.getByLabel("Link to embed").fill("https://www.figma.com/proto/AbC123/Demo?node-id=1-2&t=xyz");
   await expect(embed.getByRole("alert")).toHaveCount(0);
   await expect(canvas(page).locator(".embed iframe")).toHaveAttribute("src", /^https:\/\/embed\.figma\.com\/proto\/AbC123\/Demo\?.*scaling=contain/);
   await page.keyboard.press("Escape");
