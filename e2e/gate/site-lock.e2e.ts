@@ -106,6 +106,9 @@ test("Lock whole site asks first, closes every public page at once with no publi
   await page.goto("/edit");
   const again = await pageTools(page);
   await again.getByRole("button", { name: "Page, site locked" }).click();
+  // The open menu turns Page's caret over, and only the caret: the lock stays upright.
+  await expect(menu(page).getByRole("menuitem", { name: "Unlock site" })).toBeVisible();
+  expect(await again.locator(".editor-site-lock svg").evaluate((svg) => getComputedStyle(svg).transform)).toBe("none");
   await menu(page).getByRole("menuitem", { name: "Unlock site" }).click();
   await expect(chip(page).getByRole("status").filter({ hasText: "Site unlocked" })).toHaveText("Site unlocked. Visitors are back in.", { timeout: 10_000 });
   expect(fs.existsSync(MARK)).toBe(false);

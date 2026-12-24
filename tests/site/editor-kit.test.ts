@@ -659,6 +659,16 @@ describe("page menu in a DOM", () => {
     expect(onSiteLock.mock.calls).toEqual([[true], [false]]);
   });
 
+  it("keeps Page's lock upright while its menu is open: only the caret turns over", () => {
+    const flat = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const turn = flat.indexOf('.editor-surface .editor-btn[aria-expanded="true"] svg {');
+    const keep = flat.match(/\.editor-surface \.editor-btn\[aria-expanded="true"\] \.editor-site-lock svg\s*{([^}]*)}/);
+    expect(turn).toBeGreaterThan(-1);
+    expect(keep?.[1]).toMatch(/transform:\s*none/);
+    // Later in the sheet and more specific, so it wins over the caret's turn.
+    expect(flat.indexOf(keep![0])).toBeGreaterThan(turn);
+  });
+
   it("shows only the items a page has, with no divider for an empty group, and focus on the first of them", () => {
     const { box, find } = mount({ title: "Home", only: ["exit", "discard"] });
     expect([...box.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent)).toEqual(["Exit edit mode · Esc", "Discard draft…"]);
