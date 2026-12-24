@@ -464,8 +464,14 @@ test.describe("the lock on a phone", () => {
     // The foot of the page, so the footer is on the screen where the sheet comes up.
     await page.locator(".site-foot-nav").scrollIntoViewIfNeeded();
     await expect(page.locator(".site-foot-nav")).toBeInViewport();
-    await page.locator(".index-edit-more").last().tap();
     const sheet = page.locator(".index-edit-menu[data-open][data-touch]");
+    // First a near miss: the press lands beside the dots and only the click reaches them, as iOS does. On a phone that
+    // is still the sheet, never the hung menu (Bernardo's iPhone, Dec 24, 2026).
+    await page.locator(".index-edit-more").last().dispatchEvent("click", { detail: 1 });
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole("button", { name: "Close menu" }).tap();
+    await expect(page.locator(".index-edit-menu")).toHaveCount(0);
+    await page.locator(".index-edit-more").last().tap();
     await expect(sheet).toBeVisible();
     await expect.poll(async () => Math.round((await sheet.boundingBox())!.y + (await sheet.boundingBox())!.height)).toBe(page.viewportSize()!.height);
     // Every part of the sheet, sampled on a grid: nothing of the page shows through or takes the tap.
