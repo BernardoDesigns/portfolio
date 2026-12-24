@@ -70,7 +70,7 @@ describe("a locked study's row at the end of another study", () => {
     expect(html).toMatch(/<a rel="prev" class="slab index-row" href="\/work\/a">(?:(?!Password needed).)*<\/a>/);
   });
 
-  it("keeps its arrow in edit mode, where the lock is the button beside the row", () => {
+  it("keeps its arrow in edit mode, where the lock is a mark in the index's row", () => {
     const html = renderToStaticMarkup(createElement(CaseNeighbours, { ...neighboursOf(order, "b"), editing: true }));
     expect(html).toContain('href="/edit/work/c"');
     expect(html).not.toContain("Password needed");
@@ -140,7 +140,7 @@ describe("a locked study's preview", () => {
   });
 
   it("is in the direction, with the rule", () => {
-    for (const phrase of ['says "Password needed" to a screen reader', '"Tap to enter password" for a locked study', "the eye decides whether it is listed, the lock decides whether it opens", "A locked row in edit mode keeps its arrow"])
+    for (const phrase of ['says "Password needed" to a screen reader', '"Tap to enter password" for a locked study', "the eye decides whether a study is listed, the lock decides whether it opens", "it is a mark, not a button, and the row keeps its arrow"])
       expect(direction).toContain(phrase);
   });
 });

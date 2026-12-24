@@ -17,7 +17,7 @@ vi.mock("next/navigation", () => ({
     throw new Error("404");
   },
 }));
-const { discardHomeDraft, publishHome, saveHomeDraft } = await import("../home");
+const { deleteFromHome, discardHomeDraft, publishHome, saveHomeDraft, unpublishFromHome } = await import("../home");
 const { homeForEditing, photographyForEditing } = await import("../load");
 const { issueSession } = await import("../../auth/tokens");
 const { getStores, serialize } = await import("../../stores");
@@ -108,6 +108,61 @@ describe("the home draft", () => {
     await saveHomeDraft({ sentence: "Not this." });
     expect(await discardHomeDraft()).toEqual({ ok: true });
     expect(await homeForEditing()).toEqual(before);
+  });
+});
+
+describe("a row's menu, right away", () => {
+  it("unpublishes a study from home: off the site, still in the editor, and the draft's press of its eye is dropped", async () => {
+    const { published: store, home } = getStores();
+    await saveHomeDraft({ sentence: "Calm.", hidden: { [SLUG]: false } });
+    expect(await unpublishFromHome(SLUG)).toMatchObject({ ok: true, commit: expect.any(String) });
+    expect((await store.read(SLUG))!.doc.root.props).toMatchObject({ hidden: true, offSite: true });
+    // The rest of the draft is kept; only the eye that would have put the study back is gone.
+    const draft = await home.load();
+    expect(draft).toMatchObject({ sentence: "Calm." });
+    expect(draft!.hidden).toBeUndefined();
+    const listed = (await homeForEditing()).studies.find((study) => study.slug === SLUG)!;
+    expect(listed).toMatchObject({ hidden: true, offSite: true });
+    // The next Publish of home leaves it off the site.
+    expect(await publishHome()).toMatchObject({ ok: true });
+    expect((await store.read(SLUG))!.doc.root.props).toMatchObject({ hidden: true, offSite: true });
+  });
+
+  it("deletes a study from home, and the draft forgets it, so the next save and publish go through", async () => {
+    const { published: store, home } = getStores();
+    const others = (await homeForEditing()).studies.map((study) => study.slug).filter((slug) => slug !== SLUG);
+    await saveHomeDraft({ order: [SLUG, ...others], hidden: { [SLUG]: true }, locked: { [SLUG]: false } });
+    expect(await deleteFromHome(SLUG)).toEqual({ ok: true });
+    expect(await store.read(SLUG)).toBeNull();
+    expect((await homeForEditing()).studies.map((study) => study.slug)).not.toContain(SLUG);
+    const draft = await home.load();
+    expect(draft!.order).toEqual(others);
+    expect(draft!.hidden).toBeUndefined();
+    expect(draft!.locked).toBeUndefined();
+    expect(await saveHomeDraft({ order: draft!.order, sentence: "Still saves." })).toMatchObject({ ok: true });
+    expect(await publishHome()).toMatchObject({ ok: true });
+  });
+
+  it("deletes the home draft when the study was all it held, and leaves a draft that never named it alone", async () => {
+    const { home } = getStores();
+    await saveHomeDraft({ hidden: { [SLUG]: true } });
+    expect(await unpublishFromHome(SLUG)).toMatchObject({ ok: true });
+    expect(await home.load()).toBeNull();
+    await saveHomeDraft({ sentence: "Mine." });
+    const before = await home.load();
+    expect(await deleteFromHome(SLUG)).toEqual({ ok: true });
+    expect(await home.load()).toEqual(before);
+  });
+
+  it("refuses a sample, a slug that isn't one, and a visitor", async () => {
+    expect(await unpublishFromHome("sample-field-notes")).toMatchObject({ ok: false });
+    expect(await deleteFromHome("sample-field-notes")).toMatchObject({ ok: false });
+    expect(getPublicCaseStudy("sample-field-notes")).not.toBeNull();
+    expect(await deleteFromHome("../etc")).toMatchObject({ ok: false });
+    cookie.value = undefined;
+    await expect(unpublishFromHome(SLUG)).rejects.toThrow();
+    await expect(deleteFromHome(SLUG)).rejects.toThrow();
+    expect((await getStores().published.read(SLUG))!.doc.root.props.hidden).toBe(false);
   });
 });
 

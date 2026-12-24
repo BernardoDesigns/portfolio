@@ -34,6 +34,14 @@ function mount(props: Partial<ComponentProps<typeof IndexEditList>> = {}) {
 const button = (name: string) => [...host.querySelectorAll("button")].find((b) => b.getAttribute("aria-label") === name || b.textContent === name)!;
 const key = (el: Element, k: string) => act(() => void el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true })));
 const status = () => host.querySelector("p.sr-only[role=status]")!;
+// The row menu is fixed to the screen, over the page.
+const menu = () => document.querySelector(".index-edit-menu[data-open]")!;
+const line = (name: string) => [...menu().querySelectorAll("button")].find((b) => b.textContent === name)!;
+const open = (title: string) => act(() => button(`More for ${title}`).click());
+const pick = (title: string, name: string) => {
+  open(title);
+  act(() => line(name).click());
+};
 const field = () => host.querySelector<HTMLInputElement>("input")!;
 const type = (value: string) =>
   act(() => {
@@ -48,14 +56,17 @@ describe("a row", () => {
     expect(host.querySelectorAll("a")[1].getAttribute("href")).toBe("/work/1");
   });
 
-  it("hides and shows with the eye: once per press, named for what a press does", () => {
+  it("hides and shows from its menu: once per press, named for what a press does", () => {
     const { onHide, draw } = mount();
-    act(() => button("Hide Field notes").click());
+    pick("Field notes", "Hide from the index");
     expect(onHide).toHaveBeenCalledTimes(1);
     expect(onHide).toHaveBeenCalledWith("s1", true);
     draw({ rows: rows.map((row) => (row.id === "s1" ? { ...row, hidden: true } : row)) });
-    expect(button("Show Field notes").getAttribute("aria-pressed")).toBe("true");
+    pick("Field notes", "Show in the index");
+    expect(onHide).toHaveBeenLastCalledWith("s1", false);
     expect(host.querySelector("li[data-hidden]")?.textContent).toContain("Field notes");
+    // The dimmed title is all that says so to the eye: no mark stands in the row for it (Bernardo, Dec 24, 2026).
+    expect(host.querySelector("li[data-hidden] .index-mark")).toBeNull();
   });
 
   it("says Draft or Unpublished changes in front of the arrow behind Publish's dot, and nothing for Published or no status", () => {
@@ -63,8 +74,8 @@ describe("a row", () => {
     mount({ rows: [...rows.map((row, i) => ({ ...row, status: stands[i] })), { id: "s3", title: "Bare", href: "/work/3" }] });
     const ways = [...host.querySelectorAll(".index-way")];
     expect(ways.map((way) => way.innerHTML.replace(/<svg.*<\/svg>/, "ARROW"))).toEqual([
-      '<span class="index-status"><span class="editor-dot" data-shape="ready" aria-hidden="true"></span>Draft</span>ARROW',
-      '<span class="index-status"><span class="editor-dot" data-shape="ready" aria-hidden="true"></span>Unpublished changes</span>ARROW',
+      '<span class="index-notes"><span class="index-status"><span class="editor-dot" data-shape="ready" aria-hidden="true"></span><span class="index-status-words">Draft</span></span></span>ARROW',
+      '<span class="index-notes"><span class="index-status"><span class="editor-dot" data-shape="ready" aria-hidden="true"></span><span class="index-status-words">Unpublished changes</span></span></span>ARROW',
       "ARROW",
       "ARROW",
     ]);
@@ -94,7 +105,7 @@ describe("a row", () => {
     expect(words).toHaveLength(1);
     expect(words[0].textContent).toBe("Hidden");
     expect(words[0].previousElementSibling?.textContent).toContain("Field notes");
-    expect(words[0].closest("li")?.contains(button("Show Field notes"))).toBe(true);
+    expect(words[0].closest("li")?.contains(button("More for Field notes"))).toBe(true);
   });
 
   it("leaves a key move with no slide set on any row", () => {
@@ -121,87 +132,161 @@ describe("a row", () => {
   });
 });
 
-describe("the lock", () => {
+describe("the more menu", () => {
   const hiddenRows = rows.map((row) => (row.id === "s1" ? { ...row, hidden: true } : row));
-  const pointer = (el: Element, type: string, pointerType: string) =>
-    act(() => void el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType })));
-  // A press by finger: the events a browser sends, the click counted (detail 1) as a real one is.
-  const tap = (el: Element) => {
-    pointer(el, "pointerdown", "touch");
-    act(() => void el.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 })));
-  };
-  const hinted = (el: Element) => el.hasAttribute("data-hint");
+  const all = { onLock: vi.fn(), onDuplicate: vi.fn(), onUnpublish: vi.fn(), onDelete: vi.fn() };
+  const lines = () => [...menu().querySelectorAll('[role="menuitem"]')].map((line) => line.textContent);
 
-  // The eye decides whether a study is listed, the lock whether it opens (Bernardo, Dec 24, 2026): the two are apart.
-  it("is on every row, listed or hidden, but a sample's, and on none without onLock", () => {
-    const { draw } = mount({ rows: hiddenRows, onLock: vi.fn() });
-    expect(host.querySelectorAll(".index-edit-lock")).toHaveLength(3);
-    expect(host.querySelectorAll("li[data-lockable]")).toHaveLength(3);
-    expect(button("Lock Atlas").getAttribute("aria-pressed")).toBe("false");
-    expect(button("Lock Field notes").getAttribute("aria-pressed")).toBe("false");
-    // A listed study, locked: its row is not dimmed, its eye still hides it, and it keeps its arrow.
-    draw({ rows: rows.map((row) => (row.id === "s2" ? { ...row, locked: true } : row)) });
-    expect(button("Unlock Clinic").getAttribute("aria-pressed")).toBe("true");
-    expect(button("Hide Clinic").getAttribute("aria-pressed")).toBe("false");
-    const clinic = button("Unlock Clinic").closest("li")!;
-    expect(clinic.hasAttribute("data-hidden")).toBe(false);
-    expect(clinic.querySelector(".index-way svg")).not.toBeNull();
-    expect(clinic.textContent).not.toContain("Password needed");
-    // Hidden and locked at once.
-    draw({ rows: hiddenRows.map((row) => (row.id === "s1" ? { ...row, locked: true } : row)) });
-    expect(button("Unlock Field notes").closest("li")!.hasAttribute("data-hidden")).toBe(true);
-    // A sample can't be locked: no button, no slot.
-    draw({ rows: rows.map((row) => (row.id === "s0" ? { ...row, noLock: true } : row)) });
-    expect(host.querySelectorAll(".index-edit-lock")).toHaveLength(2);
-    expect(host.querySelectorAll("li[data-lockable]")).toHaveLength(2);
-    expect(host.querySelector("li:not([data-lockable]) .index-edit-lock")).toBeNull();
-    draw({ rows: hiddenRows, onLock: undefined });
-    expect(host.querySelector(".index-edit-lock")).toBeNull();
-    expect(host.querySelector("li[data-lockable]")).toBeNull();
+  it("ends every row with one button, and nothing of the eye or the lock is left as a button", () => {
+    mount({ rows: hiddenRows, ...all });
+    expect(host.querySelectorAll("li[data-row] .index-edit-more")).toHaveLength(3);
+    expect(host.querySelectorAll("li[data-row] button")).toHaveLength(6);
+    const dots = button("More for Atlas");
+    expect(dots.getAttribute("aria-haspopup")).toBe("menu");
+    expect(dots.getAttribute("aria-expanded")).toBe("false");
+    expect(document.querySelector(".index-edit-menu")).toBeNull();
   });
 
-  it("with a mouse or a key, reports the new value on one press", () => {
-    const onLock = vi.fn();
-    const { draw } = mount({ rows: hiddenRows, onLock });
-    act(() => button("Lock Field notes").click());
-    expect(onLock).toHaveBeenLastCalledWith("s1", true);
-    draw({ rows: hiddenRows.map((row) => ({ ...row, locked: row.id === "s1" })) });
-    act(() => button("Unlock Field notes").click());
-    expect(onLock).toHaveBeenLastCalledWith("s1", false);
-    expect(onLock).toHaveBeenCalledTimes(2);
+  it("opens with focus on its first line, a label over each group and an icon on every line", () => {
+    mount({ rows: rows.map((row) => ({ ...row, live: true })), ...all });
+    open("Atlas");
+    expect(button("More for Atlas").getAttribute("aria-expanded")).toBe("true");
+    expect(lines()).toEqual(["Hide from the index", "Lock behind the password", "Duplicate case study", "Unpublish…", "Delete case study…"]);
+    expect([...menu().querySelectorAll("small")].map((label) => label.textContent)).toEqual(["On Publish", "Right away"]);
+    expect(menu().querySelectorAll('[role="menuitem"] > svg')).toHaveLength(5);
+    expect(document.activeElement?.textContent).toBe("Hide from the index");
   });
 
-  it("on touch, shows on the first tap and locks on the second; a tap elsewhere puts it back", () => {
-    const onLock = vi.fn();
-    mount({ rows: hiddenRows, onLock });
-    const lock = button("Lock Field notes");
-    tap(lock);
-    expect(hinted(lock)).toBe(true);
-    pointer(document.body, "pointerdown", "touch");
-    expect(hinted(lock)).toBe(false);
-    tap(lock);
-    expect(onLock).not.toHaveBeenCalled();
-    tap(lock);
-    expect(onLock).toHaveBeenCalledTimes(1);
-    expect(onLock).toHaveBeenCalledWith("s1", true);
-    expect(hinted(lock)).toBe(false);
+  it("says what a press would do: Show for a hidden study, Remove the password for a locked one", () => {
+    mount({ rows: hiddenRows.map((row) => ({ ...row, locked: row.id === "s1" })), ...all });
+    open("Field notes");
+    expect(lines().slice(0, 2)).toEqual(["Show in the index", "Remove the password"]);
+  });
+
+  it("has Unpublish only for a study that is live, and no lock, unpublish or delete for a sample", () => {
+    const { draw } = mount({ rows, ...all });
+    open("Atlas");
+    expect(lines()).toEqual(["Hide from the index", "Lock behind the password", "Duplicate case study", "Delete case study…"]);
+    key(document.activeElement!, "Escape");
+    draw({ rows: rows.map((row) => ({ ...row, live: true, noLock: row.id === "s0" })) });
+    open("Atlas");
+    expect(lines()).toEqual(["Hide from the index", "Duplicate case study"]);
+  });
+
+  it("with no callbacks for them has neither a lock line nor the right away group", () => {
+    mount();
+    open("Atlas");
+    expect(lines()).toEqual(["Hide from the index"]);
+    expect([...menu().querySelectorAll("small")].map((label) => label.textContent)).toEqual(["On Publish"]);
+    expect(menu().querySelector("hr")).toBeNull();
+  });
+
+  it("reports a lock press with the new value, and Duplicate with the study, once each, and closes", () => {
+    const fns = { ...all, onLock: vi.fn(), onDuplicate: vi.fn() };
+    const { draw } = mount({ rows, ...fns });
+    pick("Field notes", "Lock behind the password");
+    expect(fns.onLock).toHaveBeenCalledWith("s1", true);
+    expect(button("More for Field notes").getAttribute("aria-expanded")).toBe("false");
+    draw({ rows: rows.map((row) => ({ ...row, locked: row.id === "s1" })) });
+    pick("Field notes", "Remove the password");
+    expect(fns.onLock).toHaveBeenLastCalledWith("s1", false);
+    expect(fns.onLock).toHaveBeenCalledTimes(2);
+    pick("Clinic", "Duplicate case study");
+    expect(fns.onDuplicate).toHaveBeenCalledTimes(1);
+    expect(fns.onDuplicate).toHaveBeenCalledWith("s2");
+  });
+
+  it("asks before Unpublish and Delete, in the menu's place, with focus on Keep it, and fires from the second button only", async () => {
+    const fns = { ...all, onUnpublish: vi.fn(), onDelete: vi.fn(), facts: vi.fn(async () => ({ locked: true, never: true })) };
+    mount({ rows: rows.map((row) => ({ ...row, live: true })), ...fns });
+    open("Clinic");
+    act(() => line("Unpublish…").click());
+    expect(fns.onUnpublish).not.toHaveBeenCalled();
+    const ask = menu().querySelector('[role="alertdialog"]')!;
+    expect(ask.textContent).toContain('Unpublish "Clinic"? Its page goes offline and you keep it here.');
+    expect(document.activeElement?.textContent).toBe("Keep it");
+    // What it may say about GitHub comes from the study's facts, asked as the question opens.
+    expect(fns.facts).toHaveBeenCalledWith("s2");
+    expect(ask.textContent).toContain("public GitHub repo");
+    await act(async () => {});
+    expect(menu().textContent).not.toContain("public GitHub repo");
+    // Keep it brings the menu back, with focus on the line that asked.
+    act(() => line("Keep it").click());
+    expect(document.activeElement?.textContent).toBe("Unpublish…");
+    act(() => line("Delete case study…").click());
+    await act(async () => {});
+    expect(menu().textContent).toContain("It was never on GitHub");
+    expect(fns.onDelete).not.toHaveBeenCalled();
+    act(() => line("Delete case study").click());
+    expect(fns.onDelete).toHaveBeenCalledTimes(1);
+    expect(fns.onDelete).toHaveBeenCalledWith("s2");
+    expect(fns.onUnpublish).not.toHaveBeenCalled();
+  });
+
+  it("moves with the arrows, closes on Esc with focus back on the dots, and rolls back off the page", () => {
+    vi.useFakeTimers();
+    mount({ rows, ...all });
+    open("Atlas");
+    key(document.activeElement!, "ArrowDown");
+    expect(document.activeElement?.textContent).toBe("Lock behind the password");
+    key(document.activeElement!, "ArrowUp");
+    key(document.activeElement!, "ArrowUp");
+    expect(document.activeElement?.textContent).toBe("Delete case study…");
+    key(document.activeElement!, "Escape");
+    expect(document.activeElement).toBe(button("More for Atlas"));
+    expect(button("More for Atlas").getAttribute("aria-expanded")).toBe("false");
+    expect(document.querySelector(".index-edit-menu")!.hasAttribute("data-open")).toBe(false);
+    act(() => void vi.advanceTimersByTime(400));
+    expect(document.querySelector(".index-edit-menu")).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it("closes on a press anywhere else, and a second press of the dots", () => {
+    mount({ rows, ...all });
+    open("Atlas");
+    act(() => void document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })));
+    expect(button("More for Atlas").getAttribute("aria-expanded")).toBe("false");
+    open("Atlas");
+    act(() => button("More for Atlas").click());
+    expect(button("More for Atlas").getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("under a finger comes up as a sheet with a handle that closes it; a key gets the hung menu", () => {
+    mount({ rows, ...all });
+    const dots = button("More for Atlas");
+    act(() => void dots.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" })));
+    act(() => void dots.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 })));
+    expect(document.querySelector(".index-edit-menu")!.hasAttribute("data-touch")).toBe(true);
+    act(() => document.querySelector<HTMLElement>(".index-edit-menu-handle")!.click());
+    expect(dots.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("puts a lock in front of a locked row's arrow, said as Locked, and keeps the arrow", () => {
+    mount({ rows: rows.map((row) => ({ ...row, locked: row.id === "s2", status: row.id === "s2" ? ("Draft" as const) : undefined })), ...all });
+    expect(host.querySelectorAll(".index-mark")).toHaveLength(1);
+    const way = button("More for Clinic").closest("li")!.querySelector(".index-way")!;
+    expect(way.querySelector(".index-notes .index-mark .sr-only")?.textContent).toBe("Locked");
+    // Status, then the lock, then the arrow.
+    expect(way.querySelector(".index-notes")!.firstElementChild?.className).toBe("index-status");
+    expect(way.lastElementChild?.tagName.toLowerCase()).toBe("svg");
+    expect(way.textContent).not.toContain("Password needed");
   });
 });
 
 describe("the new row", () => {
-  const open = () => act(() => button("+ New case study").click());
+  const openNew = () => act(() => button("+ New case study").click());
 
   it("shows alone with no studies, closed, until pressed", () => {
     mount({ rows: [] });
     expect(host.querySelectorAll("li[data-row]")).toHaveLength(0);
     expect(host.querySelector("input")).toBeNull();
-    open();
+    openNew();
     expect(document.activeElement).toBe(field());
   });
 
   it("creates once with the trimmed title, and says a blank one", () => {
     const { onCreate } = mount();
-    open();
+    openNew();
     type("   ");
     key(field(), "Enter");
     expect(onCreate).not.toHaveBeenCalled();
@@ -215,7 +300,7 @@ describe("the new row", () => {
 
   it("waits while pending: read-only, a second Enter does nothing, and it says Creating", () => {
     const { onCreate, draw } = mount();
-    open();
+    openNew();
     type("New study");
     key(field(), "Enter");
     draw({ pending: true });
@@ -229,7 +314,7 @@ describe("the new row", () => {
 
   it("keeps the title and says the error, and closes when the wait ends with no error", () => {
     const { draw } = mount();
-    open();
+    openNew();
     type("New study");
     draw({ pending: true });
     draw({ pending: false, error: "Could not create it." });
@@ -244,24 +329,24 @@ describe("the new row", () => {
 
   it("closes on Esc, drops what was typed and gives focus back", () => {
     mount();
-    open();
+    openNew();
     type("Half");
     key(field(), "Escape");
     expect(host.querySelector("input")).toBeNull();
     expect(document.activeElement).toBe(button("+ New case study"));
-    open();
+    openNew();
     expect(field().value).toBe("");
   });
 
   it("closes on Cancel like Esc, creates nothing, and hides Cancel while a study is being made", () => {
     const { onCreate, draw } = mount();
-    open();
+    openNew();
     type("Half");
     act(() => button("Cancel").click());
     expect(onCreate).not.toHaveBeenCalled();
     expect(host.querySelector("input")).toBeNull();
     expect(document.activeElement).toBe(button("+ New case study"));
-    open();
+    openNew();
     expect(field().value).toBe("");
     draw({ pending: true });
     expect(button("Cancel")).toBeUndefined();
@@ -269,7 +354,7 @@ describe("the new row", () => {
 
   it("names the field from a visible label above it", () => {
     mount();
-    open();
+    openNew();
     // The label points at the field by id: Cancel sits beside the field, and must not be named by the label.
     expect(host.querySelector(`label[for="${field().id}"]`)?.textContent).toBe("Case study title");
     expect(field().hasAttribute("aria-label")).toBe(false);
@@ -277,7 +362,7 @@ describe("the new row", () => {
 
   it("points the field at a message that exists (C74)", () => {
     mount();
-    open();
+    openNew();
     const id = field().getAttribute("aria-describedby")!;
     expect(host.querySelector(`[id="${id}"]`)).not.toBeNull();
   });
@@ -286,7 +371,7 @@ describe("the new row", () => {
 describe("the look", () => {
   const rule = (selector: string) => css.match(new RegExp(`${selector.replace(/[.[\]()]/g, "\\$&")}\\s*{([^}]*)}`))?.[1] ?? "";
 
-  it("gives the grip and the eye a 44 by 44px hit area", () => {
+  it("gives the grip and the dots a 44 by 44px hit area", () => {
     expect(rule(".index-edit-btn")).toMatch(/min-width: 44px;[\s\S]*min-height: 44px;/);
   });
 
@@ -294,12 +379,40 @@ describe("the look", () => {
     expect(rule(".index-edit-row[data-hidden] :is(.index-num, .index-title)")).toContain("opacity: 0.5;");
     // Nothing else on a hidden row is dimmed: not the link, the arrow, the status words or their dot.
     expect(css.match(/\.index-edit-row\[data-hidden\][^{]*{/g)).toEqual([".index-edit-row[data-hidden] :is(.index-num, .index-title) {"]);
-    expect(direction).toContain("A hidden study's row has its number and title at 50 percent strength with the eye struck through; its arrow, its status words and their dot stay whole");
+    expect(direction).toContain("A hidden study's row has its number and title at 50 percent strength and nothing else says so; its arrow, its status words and their dot stay whole");
     const carried = rule(".index-edit-row[data-carried]");
     expect(carried).toContain("background-color: var(--ground)");
     expect(carried).toContain("box-shadow: var(--editor-shadow)");
     expect(carried).toContain("cursor: grabbing");
     expect(carried).toContain("transition: none;");
+  });
+
+  it("ends the row with the dots on the list's edge, their fill drawn clear of the arrow beside them", () => {
+    const more = rule(".index-edit-more");
+    expect(more).toMatch(/justify-self: end;[\s\S]*width: 44px;/);
+    expect(more).toContain("clip-path: inset(4px 8px round var(--editor-radius));");
+    // The narrow last track is what brings the arrow in: 16px on a computer, 26px and 15px on the two phone widths.
+    expect(css).toMatch(/\.index-list\.index-edit-list {\s*grid-template-columns: 44px auto 1fr auto 16px;/);
+    expect(css).toMatch(/@media \(width < 700px\) {\s*\.index-list\.index-edit-list {\s*grid-template-columns: 44px auto 1fr auto 26px;/);
+    // Nothing of the eye and lock buttons, or of the phone's column of icons, is left.
+    expect(css).not.toMatch(/index-edit-(eye|lock)|index-lock-|data-lockable/);
+  });
+
+  it("keeps a phone row on one line: the way beside the title, and the status as its dot alone", () => {
+    const phone = css.slice(css.indexOf("/* On a phone the row keeps to one line"));
+    expect(phone).toMatch(/\.index-edit-list \.index-way {\s*grid-column: 3;\s*margin: 0;/);
+    expect(phone).toMatch(/\.index-edit-list \.index-status-words {[^}]*clip-path: inset\(50%\);/);
+  });
+
+  it("unrolls the menu over the pour from the dots' square, as a sheet under a finger, and at once under reduced motion", () => {
+    const menu = rule(".index-edit-menu");
+    expect(menu).toContain("position: fixed;");
+    for (const side of ["top", "left", "width", "height"]) expect(menu).toContain(`${side} var(--duration-pour) var(--ease-pour)`);
+    expect(rule(".index-edit-menu:not([data-open])")).toContain("pointer-events: none;");
+    expect(rule(".index-edit-menu[data-touch]")).toMatch(/inset: auto 0 0;[\s\S]*transform: translateY\(100%\);[\s\S]*transition: transform var\(--duration-pour\) var\(--ease-pour\);/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) {\s*\.index-edit-menu,\s*\.index-edit-menu\[data-touch\] {\s*transition: none;/);
+    expect(direction).toContain("The dots open the row's menu");
+    expect(direction).toContain('Under "Right away": duplicate, unpublish (a live study only) and delete');
   });
 
   it("slides a row by transform over the pour, steps under reduced motion, and never slides a carried row", () => {

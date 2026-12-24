@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
-import { drafted, fold, homeTurn, pageTools } from "./chrome";
+import { drafted, fold, homeTurn, pageTools, rowMenu, rowPick } from "./chrome";
 
 /**
  * Its own throwaway study, made with the New button and deleted at the end; it only edits that and its copy. Public
@@ -117,12 +117,16 @@ test("a study's whole life: new → the page menu → duplicate → move between
   await expect(row(page, COPY)).toHaveAttribute("data-hidden", "true");
   await expect(row(page, SLUG)).toHaveAttribute("data-hidden", "true");
 
-  // The index in edit mode. The eye shows the study, saved into the home draft: a reload still says so. Then hides it again.
-  await row(page, SLUG).getByRole("button", { name: `Show ${TITLE}` }).click();
+  // The index in edit mode. The row's menu shows the study, saved into the home draft: a reload still says so. Then
+  // hides it again. A draft that was never published has nothing to unpublish, so its menu has no such line.
+  await rowPick(page, row(page, SLUG), "Show in the index");
   await drafted(page);
   await page.reload();
   await expect(row(page, SLUG)).not.toHaveAttribute("data-hidden");
-  await row(page, SLUG).getByRole("button", { name: `Hide ${TITLE}` }).click();
+  await row(page, SLUG).locator(".index-edit-more").click();
+  await expect(rowMenu(page).getByRole("menuitem")).toHaveText(["Hide from the index", "Lock behind the password", "Duplicate case study", "Delete case study…"]);
+  await rowMenu(page).getByRole("menuitem", { name: "Hide from the index" }).click();
+  await expect(row(page, SLUG).locator(".index-edit-more")).toBeFocused();
   await drafted(page);
 
   // An arrow on the grip moves the study one place, and the order is kept: a reload lists it there. Up, unless it is
@@ -171,7 +175,20 @@ test("a study's whole life: new → the page menu → duplicate → move between
   await expect(page.getByRole("dialog", { name: "Enter Content Manager" })).toHaveCount(0);
   await editorReady(page);
 
-  // Delete the copy, then the throwaway.
-  await deleteStudy(page, COPY, `Copy of ${TITLE}`);
+  // Delete the copy from its row on home, then the throwaway from its own editor.
+  await page.goto("/edit");
+  await rowPick(page, row(page, COPY), "Delete case study…");
+  const question = rowMenu(page).getByRole("alertdialog");
+  await expect(question).toContainText(`Delete "Copy of ${TITLE}"? It was never on GitHub, so no copy is left. This cannot be undone.`, { timeout: 10_000 });
+  await expect(row(page, COPY)).toHaveCount(1);
+  await question.getByRole("button", { name: "Delete case study" }).click();
+  await expect(row(page, COPY)).toHaveCount(0, { timeout: 10_000 });
+  // The home draft named the copy nowhere it still does: a save after the delete goes through.
+  await rowPick(page, row(page, SLUG), "Show in the index");
+  await drafted(page);
+  await rowPick(page, row(page, SLUG), "Hide from the index");
+  await drafted(page);
+  await page.reload();
+  await expect(row(page, COPY)).toHaveCount(0);
   await deleteStudy(page, SLUG, TITLE, " and typed right before deleting");
 });

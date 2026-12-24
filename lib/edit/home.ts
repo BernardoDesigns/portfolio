@@ -5,6 +5,7 @@ import { ContentError, withVisibility, type DraftDoc } from "../content/schema";
 import { DraftConflictError, getStores, MissingMediaError, parseHomeChange, PublishConflictError, type HomeChange } from "../stores";
 import { lockPlan, LockTrouble, publishWithLocks } from "./lock-publish";
 import { isProtected } from "./slugs";
+import { deleteStudy, hideStudy, type HideResult } from "./studies";
 
 const words = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -93,4 +94,65 @@ export async function discardHomeDraft(page: SitePage = "home"): Promise<HomeDis
   } catch (error) {
     return { ok: false, error: `Couldn't discard: ${words(error)}` };
   }
+}
+
+/**
+ * Takes the study out of the home draft: its eye, its lock, its place in the order. A draft with nothing left is
+ * deleted. Only tidying: what was asked is done already, so a failure here is logged and nothing more.
+ */
+async function forget(slug: string, { eye = false, all = false }: { eye?: boolean; all?: boolean }) {
+  try {
+    const home = getStores().home;
+    const draft = await home.load();
+    if (!draft) return;
+    const change: HomeChange = { ...draft };
+    delete (change as { updatedAt?: string }).updatedAt;
+    const without = (map?: Record<string, boolean>) => {
+      if (!map || !(slug in map)) return map;
+      const rest = Object.fromEntries(Object.entries(map).filter(([other]) => other !== slug));
+      return Object.keys(rest).length ? rest : undefined;
+    };
+    const next: HomeChange = { ...change };
+    if (eye || all) next.hidden = without(change.hidden);
+    if (all) {
+      next.locked = without(change.locked);
+      if (change.order?.includes(slug)) next.order = change.order.filter((other) => other !== slug);
+    }
+    for (const key of ["hidden", "locked"] as const) if (next[key] === undefined) delete next[key];
+    if (JSON.stringify(next) === JSON.stringify(change)) return;
+    const empty = Object.keys(next).length === 0 || (Object.keys(next).length === 1 && next.order?.length === 0);
+    if (empty) await home.delete();
+    else await home.save(next);
+  } catch (error) {
+    console.error(`home draft: "${slug}" wasn't taken out of it: ${words(error)}`);
+  }
+}
+
+/**
+ * Unpublish, from a row of home's index: the study's page goes off the site at once (hideStudy, off the site) and it
+ * stays in the editor as a draft. A press of its eye waiting in the home draft is dropped, so the next Publish there
+ * can't put it back on the site.
+ */
+export async function unpublishFromHome(slug: string): Promise<HideResult> {
+  await requireEditor();
+  const result = await hideStudy(slug, true, true);
+  if (result.ok) await forget(slug, { eye: true });
+  return result;
+}
+
+export type HomeDeleteResult = { ok: true } | { ok: false; error: string };
+
+/**
+ * Delete, from a row of home's index: the study as it is now, published page and draft (deleteStudy). The index shows
+ * no study's text, so there is no "this changed since you opened it" to ask about: the question named the study, and
+ * what is there now is what goes. The home draft then forgets it, or the draft's next save would be refused for
+ * naming a study that isn't one any more.
+ */
+export async function deleteFromHome(slug: string): Promise<HomeDeleteResult> {
+  await requireEditor();
+  const result = await deleteStudy(slug, null, true);
+  // Off the site with its draft left behind is still gone from the index's point of view.
+  if (result.ok || ("error" in result && result.error.startsWith("It's off the site"))) await forget(slug, { all: true });
+  if (result.ok) return { ok: true };
+  return { ok: false, error: "error" in result ? result.error : "The published page changed just now. Try again." };
 }

@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { ErrorGlyph, EyeGlyph, EyeOffGlyph, HandleGlyph, LockGlyph, LockOpenGlyph } from "../icons";
+import { ErrorGlyph, HandleGlyph, LockGlyph } from "../icons";
 import { IndexRow, type IndexEntry } from "../IndexRow";
 import { onEscape, useKeyboardLook } from "./keys";
+import { RowMenu, type RowFacts } from "./RowMenu";
 
 // How long the move status keeps its words. It is cleared once heard, so the same words can be heard again.
 const STATUS_MS = 1000;
@@ -12,11 +13,12 @@ const STATUS_MS = 1000;
 export type IndexStatus = "Draft" | "Unpublished changes" | "Published";
 
 /**
- * A study in the list. `id` names it to the parent in `onHide`. `status` is said in front of the arrow, behind the pink
- * dot Publish wears when there is something to publish; Published, or none, says nothing. `locked`: its link asks
- * visitors for the password. `noLock`: a sample study, which can't be locked, so its row has no lock.
+ * A study in the list. `id` names it to the parent in every callback. `status` is said in front of the arrow, behind the
+ * pink dot Publish wears when there is something to publish; Published, or none, says nothing. `locked`: its link asks
+ * visitors for the password, and a lock stands in front of its arrow. `noLock`: a sample study, which can't be locked,
+ * unpublished or deleted, so its menu has none of the three. `live`: its page is on the site, so it can be unpublished.
  */
-export type IndexEditEntry = Omit<IndexEntry, "locked"> & { id: string; hidden?: boolean; locked?: boolean; noLock?: boolean; status?: IndexStatus };
+export type IndexEditEntry = Omit<IndexEntry, "locked"> & { id: string; hidden?: boolean; locked?: boolean; noLock?: boolean; live?: boolean; status?: IndexStatus };
 
 /** The slot a held row is making: it is moving from place `from` to place `to`, and its own height is the room to make. */
 type Room = { from: number; to: number; height: number };
@@ -27,10 +29,17 @@ type RowProps = IndexEditEntry & {
   total: number;
   // From and to are places counted from 0. Called once per release or per key press, never for a move to the row's own place.
   onMove: (from: number, to: number) => void;
-  // Called once per press of the eye with the new value of `hidden`.
+  // Called once per press of the menu's eye line with the new value of `hidden`.
   onHide: (id: string, hidden: boolean) => void;
-  // Called once per press of the lock with the new value of `locked`. Left out, no row has a lock.
+  // Called once per press of the menu's lock line with the new value of `locked`. Left out, no menu has one.
   onLock?: (id: string, locked: boolean) => void;
+  // The menu's three that happen right away. Each line is there only when its callback is; Unpublish and Delete are
+  // called from their question's second button, never from the line.
+  onDuplicate?: (id: string) => void;
+  onUnpublish?: (id: string) => void;
+  onDelete?: (id: string) => void;
+  // What those two questions may truthfully say about GitHub, asked as one opens. Left out, the cautious words.
+  facts?: (id: string) => Promise<RowFacts>;
   // How far this row has slid to make room for a held row, in px.
   shift?: number;
   // Called with the slot as this row is held and moves, null when it lets go or is cancelled.
@@ -46,67 +55,15 @@ function landing(held: HTMLElement, y: number) {
   return rows.filter((row) => row !== held && top + row.offsetTop + row.offsetHeight / 2 < y).length;
 }
 
-type LockProps = { title: string; locked: boolean; onPress: (locked: boolean) => void };
-
 /**
- * A row's lock (Bernardo, Dec 24, 2026; on every row, hidden or listed, from the same day's second ruling: the eye
- * decides whether a study is listed, the lock decides whether it opens). Unlocked, its slot is empty: the pointer or the keyboard brings up a
- * ghost of the lock, and a press locks. Locked, the lock stays, opens under the pointer, and a press takes it away.
- * Touch has no hover, so a first tap shows what hover shows, the second does it, and a tap anywhere else puts it back.
+ * One study in edit mode: the public IndexRow (not edited) between a grip and the more button (Bernardo, Dec 24, 2026,
+ * in place of the eye and the lock that stood there). The grip drags the row, or with Up and Down moves it one place.
+ * The dots open the row's menu: hide or show, lock or unlock, duplicate, unpublish, delete. What a row says about
+ * itself stands in front of its arrow: its status, and a lock while it is locked. A hidden row says so with its dimmed
+ * title alone. The row holds no study data: the parent reorders `rows` and passes the new places back. A held row is
+ * carried: ground fill, the editor's one shadow, grabbing cursor, at once.
  */
-function RowLock({ title, locked, onPress }: LockProps) {
-  const button = useRef<HTMLButtonElement>(null);
-  const byTouch = useRef(false);
-  // Showing what a press would do: under a mouse, or after touch's first tap. A press ends it until the next one.
-  const [hint, setHint] = useState(false);
-
-  useEffect(() => {
-    if (!hint) return;
-    const away = (event: globalThis.PointerEvent) => {
-      if (!button.current?.contains(event.target as Node)) setHint(false);
-    };
-    document.addEventListener("pointerdown", away);
-    return () => document.removeEventListener("pointerdown", away);
-  }, [hint]);
-
-  return (
-    <button
-      ref={button}
-      type="button"
-      className="index-edit-btn index-edit-lock"
-      aria-pressed={locked}
-      aria-label={`${locked ? "Unlock" : "Lock"} ${title}`}
-      data-hint={hint || undefined}
-      onPointerEnter={(event) => event.pointerType !== "touch" && setHint(true)}
-      onPointerLeave={(event) => event.pointerType !== "touch" && setHint(false)}
-      onPointerDown={(event) => {
-        byTouch.current = event.pointerType === "touch";
-      }}
-      onClick={(event) => {
-        // A key or a screen reader (detail 0) hears the button's name, so it needs no first tap.
-        if (byTouch.current && event.detail > 0 && !hint) return setHint(true);
-        setHint(false);
-        onPress(!locked);
-      }}
-    >
-      <span className="index-lock-shut">
-        <LockGlyph />
-      </span>
-      <span className="index-lock-open">
-        <LockOpenGlyph />
-      </span>
-    </button>
-  );
-}
-
-/**
- * One study in edit mode: the public IndexRow (not edited) between a grip and an eye. The grip drags the row, or with
- * Up and Down moves it one place, and the eye hides or shows it. Every row but a sample's has a lock beside its eye, hidden
- * or not: the two don't wait on each other. A locked row keeps its arrow, since here it opens the editor; the lock in the
- * arrow's place is the public row's. The row holds no study data: the parent reorders `rows`
- * and passes the new places back. A held row is carried: ground fill, the editor's one shadow, grabbing cursor, at once.
- */
-export function IndexEditRow({ id, title, href, hidden = false, locked = false, noLock = false, status, index, total, onMove, onHide, onLock, shift = 0, onRoom }: RowProps) {
+export function IndexEditRow({ id, title, href, hidden = false, locked = false, noLock = false, live = false, status, index, total, onMove, onHide, onLock, onDuplicate, onUnpublish, onDelete, facts, shift = 0, onRoom }: RowProps) {
   const grip = useRef<HTMLButtonElement>(null);
   const item = useRef<HTMLLIElement>(null);
   const held = useRef(false);
@@ -139,6 +96,7 @@ export function IndexEditRow({ id, title, href, hidden = false, locked = false, 
 
   // Any study can be locked, listed or hidden. Only a sample has no lock.
   const lockable = onLock !== undefined && !noLock;
+  const waits = status && status !== "Published";
 
   const move = (to: number) => {
     refocus.current = true;
@@ -165,7 +123,6 @@ export function IndexEditRow({ id, title, href, hidden = false, locked = false, 
       className="index-edit-row"
       data-row
       data-hidden={hidden || undefined}
-      data-lockable={lockable || undefined}
       data-carried={offset !== null || undefined}
       style={offset ? { transform: `translateY(${offset}px)` } : shift ? { transform: `translateY(${shift}px)` } : undefined}
     >
@@ -212,19 +169,36 @@ export function IndexEditRow({ id, title, href, hidden = false, locked = false, 
         title={title}
         href={href}
         note={
-          status && status !== "Published" ? (
-            <span className="index-status">
-              <span className="editor-dot" data-shape="ready" aria-hidden="true" />
-              {status}
+          waits || locked ? (
+            <span className="index-notes">
+              {waits && (
+                <span className="index-status">
+                  <span className="editor-dot" data-shape="ready" aria-hidden="true" />
+                  <span className="index-status-words">{status}</span>
+                </span>
+              )}
+              {locked && (
+                <span className="index-mark">
+                  <span className="sr-only">Locked</span>
+                  <LockGlyph />
+                </span>
+              )}
             </span>
           ) : undefined
         }
       />
       {hidden && <span className="sr-only">Hidden</span>}
-      {lockable && <RowLock title={title} locked={locked} onPress={(next) => onLock(id, next)} />}
-      <button type="button" className="index-edit-btn index-edit-eye" aria-pressed={hidden} aria-label={`${hidden ? "Show" : "Hide"} ${title}`} onClick={() => onHide(id, !hidden)}>
-        {hidden ? <EyeOffGlyph /> : <EyeGlyph />}
-      </button>
+      <RowMenu
+        title={title}
+        hidden={hidden}
+        locked={locked}
+        onHide={(next) => onHide(id, next)}
+        onLock={lockable ? (next) => onLock(id, next) : undefined}
+        onDuplicate={onDuplicate && (() => onDuplicate(id))}
+        onUnpublish={onUnpublish && live && !noLock ? () => onUnpublish(id) : undefined}
+        onDelete={onDelete && !noLock ? () => onDelete(id) : undefined}
+        facts={facts && (() => facts(id))}
+      />
     </li>
   );
 }
@@ -324,13 +298,13 @@ function NewRow({ onCreate, pending, error }: NewRowProps) {
   );
 }
 
-type ListProps = { rows: IndexEditEntry[] } & Pick<RowProps, "onMove" | "onHide" | "onLock"> & Partial<Pick<NewRowProps, "pending" | "error">> & Pick<NewRowProps, "onCreate">;
+type ListProps = { rows: IndexEditEntry[] } & Pick<RowProps, "onMove" | "onHide" | "onLock" | "onDuplicate" | "onUnpublish" | "onDelete" | "facts"> & Partial<Pick<NewRowProps, "pending" | "error">> & Pick<NewRowProps, "onCreate">;
 
 /**
  * The index list in edit mode: the studies in the order `rows` holds them, numbered by place, then the new row, in one list.
  * Holds no study data and saves nothing. A status line, mounted empty, says each move: "Moved to 2 of 7".
  */
-export function IndexEditList({ rows, onMove, onHide, onLock, onCreate, pending = false, error }: ListProps) {
+export function IndexEditList({ rows, onMove, onHide, onLock, onDuplicate, onUnpublish, onDelete, facts, onCreate, pending = false, error }: ListProps) {
   useKeyboardLook();
   const [said, setSaid] = useState("");
   useEffect(() => {
@@ -385,6 +359,10 @@ export function IndexEditList({ rows, onMove, onHide, onLock, onCreate, pending 
             total={rows.length}
             onHide={onHide}
             onLock={onLock}
+            onDuplicate={onDuplicate}
+            onUnpublish={onUnpublish}
+            onDelete={onDelete}
+            facts={facts}
             shift={shiftOf(i)}
             onRoom={setRoom}
             onMove={(from, to) => {
