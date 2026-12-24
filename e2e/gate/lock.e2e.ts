@@ -473,6 +473,15 @@ test.describe("the lock on a phone", () => {
     await expect(page.locator(".index-edit-menu")).toHaveCount(0);
     await page.locator(".index-edit-more").last().tap();
     await expect(sheet).toBeVisible();
+    // Closed again, the dots are at rest: a phone keeps "hover" on the last thing tapped, and that must not leave the
+    // dots filled as if the menu were still up (Bernardo's iPhone, Dec 24, 2026).
+    await sheet.getByRole("button", { name: "Close menu" }).tap();
+    await expect(page.locator(".index-edit-menu")).toHaveCount(0);
+    // The hover is put there by hand: this browser lets go of it on its own, an iPhone does not.
+    await page.locator(".index-edit-more").last().hover();
+    expect(await page.locator(".index-edit-more").last().evaluate((el) => [el.matches(":hover"), getComputedStyle(el).backgroundColor])).toEqual([true, "rgba(0, 0, 0, 0)"]);
+    await page.locator(".index-edit-more").last().tap();
+    await expect(sheet).toBeVisible();
     await expect.poll(async () => Math.round((await sheet.boundingBox())!.y + (await sheet.boundingBox())!.height)).toBe(page.viewportSize()!.height);
     // Every part of the sheet, sampled on a grid: nothing of the page shows through or takes the tap.
     const over = await sheet.evaluate((el) => {
