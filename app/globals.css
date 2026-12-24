@@ -4116,6 +4116,11 @@ span.editor-more {
   height: 16px;
 }
 
+/* An open menu turns its button's caret over. The lock is not a caret: it stays upright. */
+.editor-surface .editor-btn[aria-expanded="true"] .editor-site-lock svg {
+  transform: none;
+}
+
 :is(.editor-bar, .editor-chip, .editor-dialog) .editor-label::after {
   content: "";
   position: absolute;
