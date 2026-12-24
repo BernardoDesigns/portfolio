@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SettingsPopover } from "../../components/editor/SettingsPopover";
 import type { BlockProps, CaseStudy } from "../content/schema";
 import { figmaCard, figmaLinkFrom, isFigmaLink, unframedFigmaProduct } from "../content/figma";
+import { isWidgetLink, widgetOf } from "../content/widgets";
 import { tagsFromText, tagsProblem, tagsToText } from "../content/tags";
 import { isSafeHref } from "../content/urls";
 import { BLOCK_NAMES } from "./frames";
@@ -133,18 +134,19 @@ function ImageLink({ value, onChange }: { value: string; onChange: (link: string
 }
 
 /**
- * An Embed block's Figma link, pasted from Figma's Share. Checked as it's typed, like an image's link: one that isn't
+ * An Embed block's link: a Figma link, pasted from Figma's Share, or a trusted widget's address. Checked as it's typed, like an image's link: one that isn't
  * a Figma link stays in the field with the reason, and the block keeps the link it had, so the draft still saves.
  */
 function FigmaLink({ value, onChange }: { value: string; onChange: (link: string) => void }) {
   const [typed, setTyped] = useState<string | null>(null);
   const shown = typed ?? value;
-  const bad = shown.trim() !== "" && !isFigmaLink(shown.trim());
+  const takes = (link: string) => isFigmaLink(link) || isWidgetLink(link);
+  const bad = shown.trim() !== "" && !takes(shown.trim());
   const unframed = bad ? unframedFigmaProduct(shown.trim()) : undefined;
   return (
     <>
       <label>
-        Figma link
+        Figma link or widget address
         <input
           data-field="url"
           type="text"
@@ -157,7 +159,7 @@ function FigmaLink({ value, onChange }: { value: string; onChange: (link: string
             // Embed code pasted from Figma's Share: only its frame's address is kept, and shown, as a link.
             const next = figmaLinkFrom(e.target.value);
             setTyped(next === e.target.value.trim() ? e.target.value : next);
-            if (next === "" || isFigmaLink(next)) onChange(next);
+            if (next === "" || takes(next)) onChange(next);
           }}
           onBlur={() => !bad && setTyped(null)}
         />
@@ -166,7 +168,7 @@ function FigmaLink({ value, onChange }: { value: string; onChange: (link: string
         <p id="figma-link-problem" role="alert">
           {unframed
             ? `Figma only shows a ${unframed} file inside another site once it's published. Publish it in Figma, then paste its figma.site link.`
-            : "Paste the link from Share in Figma: a prototype, design file, FigJam board, Slides deck or Make file, or a published figma.site link."}
+            : "Paste the link from Share in Figma: a prototype, design file, FigJam board, Slides deck or Make file, or a published figma.site link. Or paste the address of one of your own widgets."}
         </p>
       ) : null}
     </>
@@ -272,6 +274,7 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
   if (block.type === "Embed") {
     const embed = props as unknown as BlockProps<"Embed">;
     const make = figmaCard(embed.url);
+    const widget = widgetOf(embed.url);
     fields = (
       <>
         <FigmaLink key={embed.id} value={embed.url} onChange={(url) => set({ url })} />
@@ -286,9 +289,11 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
             <ImagePicker value={embed.poster} onChange={(poster) => set({ poster })} field={{ label: "Poster image" }} />
           </>
         ) : null}
+        {/* A widget has no shape to set: one line says why its corner points only change its width. */}
+        {widget ? <p data-field="widget-note">Runs {widget.name} on the page, with no box around it. It follows your theme and sets its own height, so the corner points change its width only.</p> : null}
         <label>
           Title
-          <input type="text" placeholder="Figma prototype" value={embed.title ?? ""} onChange={(e) => set({ title: e.target.value || undefined })} />
+          <input type="text" placeholder={widget?.name ?? "Figma prototype"} value={embed.title ?? ""} onChange={(e) => set({ title: e.target.value || undefined })} />
         </label>
         <label>
           Caption

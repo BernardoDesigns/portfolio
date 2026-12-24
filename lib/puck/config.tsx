@@ -8,6 +8,7 @@ import { SectionHeading } from "../../components/blocks/SectionHeading";
 import { Spacer } from "../../components/blocks/Spacer";
 import { Video } from "../../components/blocks/Video";
 import { figmaCard, figmaEmbedSrc } from "../content/figma";
+import { widgetOf } from "../content/widgets";
 import type { BlockProps, BlockType, CaseStudy } from "../content/schema";
 import type { ReactNode } from "react";
 import type { Config } from "./adapter";
@@ -128,7 +129,10 @@ export const puckConfig: Config<{
       fields: { url: { type: "text" }, title: { type: "text" }, aspect: { type: "number" }, poster: stub, caption: { type: "text" } },
       // The frame's address is made here from the stored link, so the page only ever frames Figma's own embed host.
       // A Make link is a poster card: nothing of it is framed until its button is pressed, and a Make file never is.
+      // A trusted widget's address (widgets.ts) is the one other thing framed: in its own, tighter frame, from the list's address.
       render: ({ url, title, aspect, caption, placement, poster }) => {
+        const widget = widgetOf(url);
+        if (widget) return <Embed src="" widget={widget} title={title ?? ""} aspect={aspect} caption={caption} placement={placement} />;
         const make = figmaCard(url);
         const still = make && poster?.src ? { src: poster.src, alt: poster.alt, width: poster.width, height: poster.height } : undefined;
         return <Embed src={make?.src ?? figmaEmbedSrc(url) ?? ""} card={make?.card} poster={still} title={title ?? ""} aspect={aspect} caption={caption} placement={placement} />;

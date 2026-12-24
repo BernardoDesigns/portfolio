@@ -10,6 +10,7 @@ import { DropStrip } from "../../components/editor/DropStrip";
 import { RESIZABLE, type Placement } from "../content/layout";
 import { aspectOf, DIVIDER_HEIGHT, EMBED_HEIGHT, MEDIA_HEIGHT, shapeOf, SPACER_HEIGHT, spaceOf, TEXT_HEIGHT, type Height } from "../../components/editor/heights";
 import type { BlockType, CaseStudy } from "../content/schema";
+import { isWidgetLink } from "../content/widgets";
 import { archivoItalic } from "../../app/fonts/italic";
 import { FitHeadline } from "../../components/FitHeadline";
 import { Grain } from "../../components/Grain";
@@ -319,6 +320,7 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
     const alt = (same[own]?.props as { image?: { alt?: string } } | undefined)?.image?.alt;
     return blockLabel(name, { alt, index: own + 1, total: same.length });
   });
+  const ownHeight = usePuck((s) => type === "Embed" && isWidgetLink(String((s.appState.data.content.find((block) => block.props.id === id)?.props as { url?: unknown } | undefined)?.url ?? "")));
   const dispatch = usePuck((s) => s.dispatch);
   const selectorOf = usePuck((s) => s.getSelectorForId);
   const layer = use(OpenLayer);
@@ -354,7 +356,8 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
   };
   // A height from a point, dragged or stepped by a key, recorded like the columns. The frame can ask for columns and a
   // height in one pointer move, so the block is read fresh here and neither write undoes the other.
-  const tall = TALL[type];
+  // An Embed that runs a widget has no height to set: the widget says how tall it is. Its points keep the columns.
+  const tall = ownHeight ? undefined : TALL[type];
   const resizeHeight = (height: number, width: number) => {
     const at = selectorOf(id);
     const block = at && getPuck().getItemBySelector(at);
