@@ -58,7 +58,7 @@ describe("slab", () => {
     expect(bar).toMatch(/<a[^>]*href="\/#story"[^>]*><span class="site-nav-logo" aria-hidden="true"><\/span><span>Bernardo<span class="site-nav-surname"> Garcia<\/span><\/span><\/a>/);
     expect(bar).toMatch(/<a[^>]*href="\/#work"[^>]*>Work<\/a>/);
     for (const { href } of siteConfig.social) expect(bar).toContain(`href="${href}"`);
-    expect(bar).toMatch(/<\/ul><button[^>]*role="switch"[^>]*aria-label="Dark theme"/);
+    expect(bar).toMatch(/<\/ul><div class="social-menu"><button[\s\S]*<\/ul><\/div><\/div><button[^>]*role="switch"[^>]*aria-label="Dark theme"/);
     expect(read("components/home/HomePage.tsx")).toContain('id="work"');
   });
 
@@ -249,7 +249,7 @@ describe("carry-overs", () => {
       return /\d+m?s\b|cubic-bezier|\bease\b|ease-|\blinear\b|\bsteps\(/.test(value);
     });
     expect(loose).toEqual([]);
-    expect(sources.filter((f) => /@keyframes(?! case-(?:hold|slide|fade)\b| editor-spin\b)|\b(?:duration|delay|ease)-\d|\bduration-\[|\bease-\[|animate-/.test(read(f)))).toEqual([]);
+    expect(sources.filter((f) => /@keyframes(?! case-(?:hold|slide|fade)\b| editor-spin\b| social-trade(?:-back)?\b)|\b(?:duration|delay|ease)-\d|\bduration-\[|\bease-\[|animate-/.test(read(f)))).toEqual([]);
   });
 });
 
