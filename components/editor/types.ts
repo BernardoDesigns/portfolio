@@ -30,4 +30,7 @@ export type ElementToolsProps = {
   // An element that keeps its place (the case study cover): image tools are Replace image, Edit and Alt text, with no
   // Caption and no up, down, Duplicate or Delete.
   fixed?: boolean;
+  // The image element has no picture yet (a new image block, a study with no cover): the first image tool reads "Upload
+  // image". With a picture it reads "Replace image" (Bernardo, Dec 24, 2026). Read in image mode.
+  noImage?: boolean;
 };

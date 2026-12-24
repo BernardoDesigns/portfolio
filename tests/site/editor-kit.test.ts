@@ -1193,7 +1193,7 @@ describe("settings popover in the pointer menu, in a DOM", () => {
 
 // A component that needs children, made the way JSX does: the children as arguments after the props.
 const withKids = (component: unknown, props: object, ...kids: unknown[]) => createElement(component as never, props, ...(kids as never[]));
-const TYPES = ["Section heading", "Text", "Image", "Video", "Before / after", "Figma embed", "Divider", "Spacer"];
+const TYPES = ["Section heading", "Text", "Image", "Video", "Before / after", "Embed", "Divider", "Spacer"];
 const frameCss = css.slice(css.indexOf("/* ==== Editor kit: block frame"));
 
 // Mounts a tree in the document and gives back the box, the way to find things, and a key and a pointer to send at the focused

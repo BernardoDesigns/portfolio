@@ -6,6 +6,7 @@ import type { BlockProps } from "../content/schema";
 import { uploadPresigned } from "@vercel/blob/client";
 import { MAX_ORIGINAL_BYTES, MAX_UPLOAD_BYTES, ORIGINAL_TYPES, tooBigMessage } from "../media/limits";
 import type { editorConfig } from "./config";
+import { MAKING, sendingWords, setUpload } from "./uploads";
 
 /**
  * Upload controls, in the settings popovers. Bare HTML: the site lane styles them. Only the editor's mount (editor.tsx,
@@ -16,6 +17,8 @@ const EMPTY: ImageRef = { src: "", alt: "", width: 1, height: 1 };
 
 /** The case study being edited: uploads are stored under its slug. */
 export const MediaSlug = createContext("");
+/** What an upload here belongs to: the block's id, or HEADER for the cover (lib/puck/uploads.ts). The settings set it. */
+export const UploadOwner = createContext("");
 const SIGNED_OUT = "You've been signed out. Sign in again in another tab, then try again here.";
 
 /** How this deployment takes uploads: "blob" on Vercel (straight to the private store), "direct" locally. Asked once. */
@@ -34,31 +37,65 @@ function uploadMode() {
   return mode;
 }
 
-async function upload(slug: string, file: File): Promise<{ src: string; width: number; height: number; original?: string } | string> {
+type Sent = { ok: boolean; status: number; answer: { src?: string; width?: number; height?: number; original?: string; error?: string } | null };
+
+/** A POST that reports how much of its body has left, then that all of it has (null: the rest can't be counted). fetch can't say. */
+function post(url: string, body: FormData, onSent: (sent: number | null) => void): Promise<Sent | null> {
+  return new Promise((resolve) => {
+    const request = new XMLHttpRequest();
+    request.open("POST", url);
+    request.responseType = "text";
+    request.upload.onprogress = (event) => event.lengthComputable && onSent(event.total ? event.loaded / event.total : 0);
+    request.upload.onload = () => onSent(null);
+    request.onerror = request.onabort = request.ontimeout = () => resolve(null);
+    request.onload = () => {
+      let answer: Sent["answer"] = null;
+      try {
+        answer = JSON.parse(request.responseText);
+      } catch {}
+      resolve({ ok: request.status >= 200 && request.status < 300, status: request.status, answer });
+    };
+    request.send(body);
+  });
+}
+
+/**
+ * `onSent` hears how far the file has come, 0 to 1, while it travels, and null once it has arrived and the server is
+ * making its web sizes.
+ */
+async function upload(slug: string, file: File, onSent: (sent: number | null) => void = () => {}): Promise<{ src: string; width: number; height: number; original?: string } | string> {
   const how = await uploadMode().catch(() => null);
   if (!how) return "The upload didn't go through. Check you're signed in, then try again.";
-  let response: Response | null;
+  let sent: Sent | null;
   if (how === "blob") {
     if (file.size > MAX_ORIGINAL_BYTES) return tooBigMessage(file.size, MAX_ORIGINAL_BYTES);
     const ext = ORIGINAL_TYPES[file.type];
     if (!ext) return "That isn't an image this site takes. Use a JPEG, PNG, WebP or AVIF.";
     // The original goes straight to the private store, past the 4.5 MB cap on a function's request body.
     const original = `originals/${slug}/${crypto.randomUUID()}.${ext}`;
-    const sent = await uploadPresigned(original, file, { access: "private", handleUploadUrl: "/api/edit/media/upload", clientPayload: slug, contentType: file.type })
+    const stored = await uploadPresigned(original, file, {
+      access: "private",
+      handleUploadUrl: "/api/edit/media/upload",
+      clientPayload: slug,
+      contentType: file.type,
+      onUploadProgress: ({ loaded, total }) => onSent(total ? loaded / total : 0),
+    })
       .then(() => true)
       .catch(() => false);
-    if (!sent) return "The upload didn't go through. Check your connection, then try again.";
-    response = await fetch("/api/edit/media", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug, original }) }).catch(() => null);
+    if (!stored) return "The upload didn't go through. Check your connection, then try again.";
+    onSent(null);
+    const response = await fetch("/api/edit/media", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug, original }) }).catch(() => null);
+    sent = response && { ok: response.ok, status: response.status, answer: await response.json().catch(() => null) };
   } else {
     if (file.size > MAX_UPLOAD_BYTES) return tooBigMessage(file.size);
     const body = new FormData();
     body.set("slug", slug);
     body.set("file", file);
-    response = await fetch("/api/edit/media", { method: "POST", body }).catch(() => null);
+    sent = await post("/api/edit/media", body, onSent);
   }
-  const answer = await response?.json().catch(() => null);
-  if (response?.ok && answer?.src) return answer;
-  if (response?.status === 401) return SIGNED_OUT;
+  const answer = sent?.answer;
+  if (sent?.ok && answer?.src) return answer as { src: string; width: number; height: number; original?: string };
+  if (sent?.status === 401) return SIGNED_OUT;
   if (answer?.error) return answer.error;
   return "The upload didn't go through. Check you're signed in, then try again.";
 }
@@ -71,14 +108,23 @@ export function ImagePicker({ value, onChange, field, picked }: PickerProps) {
   const label = field?.label ?? "Image";
   const slug = useContext(MediaSlug);
   const id = useId();
+  const owner = useContext(UploadOwner);
   const [note, setNote] = useState("");
+  // The upload under way: how much of the file has left (0 to 1), null while the server works, and undefined with none.
+  const [sent, setSent] = useState<number | null>();
   const image = value ?? EMPTY;
   // An upload takes seconds. Its result lands on the value as it is then (alt typed meanwhile stays), and only the
   // newest pick lands at all; none does once the picker is gone (its gallery image was removed).
   const latest = useRef({ image, onChange });
   const picks = useRef(0);
   useEffect(() => void (latest.current = { image, onChange }));
-  useEffect(() => () => void picks.current++, []);
+  useEffect(
+    () => () => {
+      picks.current++;
+      setUpload(owner, id);
+    },
+    [owner, id],
+  );
   // Uploaded as if picked here (after this render, so its note isn't set mid-effect). Only one chosen while this field
   // is up: a file from before it opened was already handled.
   const seen = useRef(picked?.n);
@@ -92,9 +138,19 @@ export function ImagePicker({ value, onChange, field, picked }: PickerProps) {
   async function pick(file: File | undefined) {
     if (!file) return;
     const mine = ++picks.current;
-    setNote("Uploading…");
-    const result = await upload(slug, file);
+    // The field's row and the block on the page both show how far it has come (lib/puck/uploads.ts).
+    const say = (now: number | null) => {
+      if (mine !== picks.current) return;
+      const words = now === null ? MAKING : sendingWords(now);
+      setSent(now);
+      setNote(now === null ? `${words}…` : words);
+      setUpload(owner, id, { value: now, words });
+    };
+    say(0);
+    const result = await upload(slug, file, say);
     if (mine !== picks.current) return;
+    setSent(undefined);
+    setUpload(owner, id);
     if (typeof result === "string") return setNote(`Couldn't upload: ${result}`);
     // A new file starts clean: no edit from the old one, and its own original (none when uploaded locally).
     latest.current.onChange({ ...latest.current.image, ...result, original: result.original, edit: undefined, name: file.name.replace(/[\r\n\v\f\x85\p{Zl}\p{Zp}]/gu, " ") });
@@ -111,6 +167,7 @@ export function ImagePicker({ value, onChange, field, picked }: PickerProps) {
         onPick={(file) => void pick(file)}
         status={note || (image.src ? `${image.width} × ${image.height}` : undefined)}
         statusIsError={note.startsWith("Couldn't upload")}
+        progress={sent}
         data-field="replace"
       />
       <div className="editor-field">

@@ -48,7 +48,7 @@ export function Embed({ src, title, aspect, caption, placement, card, poster, wi
   if (!src) {
     return (
       <figure className="embed" data-start={placement?.start} data-span={placement?.span}>
-        <EmptySlot kind="Figma embed" hint="Paste a Figma link in Settings" shape={aspect} resizes />
+        <EmptySlot kind="Embed" hint="Paste a link in Settings" shape={aspect} resizes />
         {caption ? <figcaption>{caption}</figcaption> : null}
       </figure>
     );

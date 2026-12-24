@@ -33,7 +33,7 @@ export const Tall: Story = { args: { aspect: 0.6, placement: { start: 5, span: 4
 export const Empty: Story = {
   args: { src: "", title: "", caption: undefined },
   play: async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByText("Paste a Figma link in Settings")).toBeVisible();
+    await expect(canvas.getByText("Paste a link in Settings")).toBeVisible();
     await expect(canvasElement.querySelector("iframe")).toBeNull();
   },
 };

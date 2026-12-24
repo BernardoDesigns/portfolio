@@ -30,7 +30,7 @@ test.use({ viewport: { width: 1280, height: 800 } });
 const bar = menu;
 const canvas = (page: Page) => page.frameLocator("iframe");
 const blocks = (page: Page) => canvas(page).locator("[data-puck-dropzone] .editor-block");
-const popover = (page: Page) => page.getByRole("dialog", { name: "Figma embed block · Settings" });
+const popover = (page: Page) => page.getByRole("dialog", { name: "Embed block · Settings" });
 const box = (page: Page) => canvas(page).locator(".embed .widget-box");
 const frame = (page: Page) => box(page).locator("iframe");
 const tall = async (page: Page) => Math.round((await box(page).boundingBox())!.height);
@@ -55,18 +55,44 @@ test("a widget in an Embed block: only its own address lands, locked to scripts,
   await expect(blocks(page)).toHaveCount(1, { timeout: 20_000 });
 
   await canvas(page).getByRole("button", { name: "Add block" }).last().click();
-  await canvas(page).getByRole("dialog", { name: "Add block" }).getByRole("option", { name: "Figma embed", exact: true }).click();
-  await expect(canvas(page).getByText("Figma embed selected")).toBeAttached();
+  await canvas(page).getByRole("dialog", { name: "Add block" }).getByRole("option", { name: "Embed", exact: true }).click();
+  await expect(canvas(page).getByText("Embed selected")).toBeAttached();
   await bar(page).getByRole("button", { name: "Settings" }).click();
-  const link = popover(page).getByLabel("Figma link or widget address");
+  const link = popover(page).getByLabel("Link to embed");
 
-  // The list is one address, whole: a look-alike host, another path and http stay in the field with the reason.
-  for (const not of ["https://ask-the-map-theta.vercel.app.evil.example/map/embed", "https://ask-the-map-theta.vercel.app/map", "http://ask-the-map-theta.vercel.app/map/embed", "https://example.com/widget"]) {
+  // What it can't frame stays in the field with the reason, which names what the block takes.
+  for (const not of ["https://ask-the-map-theta.vercel.app:8443/map/embed", "http://example.com/widget", "not a link"]) {
     await link.fill(not);
-    await expect(popover(page).getByRole("alert")).toContainText("Or paste the address of one of your own widgets");
+    await expect(popover(page).getByRole("alert")).toContainText("Paste an https link");
+    await expect(popover(page).getByRole("alert")).toContainText("one of your widgets (Ask the map)");
     await expect(canvas(page).locator(".embed iframe")).toHaveCount(0);
   }
   expect(asked).toEqual([]);
+
+  // Any other https page is framed as it is (Bernardo, Dec 24, 2026), in the block's box and the same locked frame as
+  // Figma, named by its site: never the widget's bare frame, even on a look-alike of the widget's host.
+  await page.route("https://ask-the-map-theta.vercel.app.evil.example/**", (route) => route.fulfill({ contentType: "text/html", body: "<p>Another page</p>" }));
+  await link.fill("https://ask-the-map-theta.vercel.app.evil.example/map/embed");
+  await expect(popover(page).getByRole("alert")).toHaveCount(0);
+  await expect(popover(page).getByText("Frames this page in the block's box.")).toBeVisible();
+  const plain = canvas(page).locator(".embed .embed-box iframe");
+  await expect(plain).toHaveAttribute("src", "https://ask-the-map-theta.vercel.app.evil.example/map/embed");
+  await expect(plain).toHaveAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox");
+  await expect(plain).toHaveAttribute("title", "ask-the-map-theta.vercel.app.evil.example");
+  await expect(canvas(page).locator(".embed .widget-box")).toHaveCount(0);
+  expect(asked).toEqual([]);
+  await link.fill("");
+  await expect(canvas(page).locator(".embed iframe")).toHaveCount(0);
+
+  // The link as the browser gives it (Bernardo, Dec 24, 2026: it "didn't take"): any page on the widget's site means
+  // the widget. The frame still loads the listed address, and the field shows that address once it is left.
+  await link.fill("ask-the-map-theta.vercel.app/map?from=home#top");
+  await expect(popover(page).getByRole("alert")).toHaveCount(0);
+  await expect(canvas(page).locator(".embed iframe")).toHaveAttribute("src", /^https:\/\/ask-the-map-theta\.vercel\.app\/map\/embed\?theme=(light|dark)$/);
+  await link.blur();
+  await expect(link).toHaveValue(ADDRESS);
+  await link.fill("");
+  await expect(canvas(page).locator(".embed iframe")).toHaveCount(0);
 
   await link.fill(ADDRESS);
   await expect(popover(page).getByRole("alert")).toHaveCount(0);

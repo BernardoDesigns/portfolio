@@ -31,7 +31,7 @@ describe("empty slot", () => {
     expect(image()).toContain(slot("Image", WIDE));
     expect(video()).toContain(slot("Video", WIDE, ' data-resize-height=""'));
     expect(compare()).toContain(slot("Before / after", WIDE, ' data-resize-height=""'));
-    expect(embed()).toContain(`${slot("Figma embed", WIDE, ' data-resize-height=""')}<span>Paste a Figma link in Settings</span></span></div>`);
+    expect(embed()).toContain(`${slot("Embed", WIDE, ' data-resize-height=""')}<span>Paste a link in Settings</span></span></div>`);
     for (const html of [image(), video(), compare(), embed()]) {
       expect(html.match(/class="empty-slot"/g)).toHaveLength(1);
       expect(html).not.toMatch(/<img|<picture|<iframe|<input|<button|<a /);

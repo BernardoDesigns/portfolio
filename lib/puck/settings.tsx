@@ -5,12 +5,14 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SettingsPopover } from "../../components/editor/SettingsPopover";
 import type { BlockProps, CaseStudy } from "../content/schema";
 import { figmaCard, figmaLinkFrom, isFigmaLink, unframedFigmaProduct } from "../content/figma";
-import { isWidgetLink, widgetOf } from "../content/widgets";
+import { isPageLink, pageLinkFrom } from "../content/pages";
+import { WIDGET_NAMES, widgetLinkFrom, widgetOf } from "../content/widgets";
 import { tagsFromText, tagsProblem, tagsToText } from "../content/tags";
 import { isSafeHref } from "../content/urls";
 import { BLOCK_NAMES } from "./frames";
 import { sameProportions } from "./proportions";
-import { fillVideo, ImagePicker, VideoLink, type Picked } from "./media-fields";
+import { fillVideo, ImagePicker, UploadOwner, VideoLink, type Picked } from "./media-fields";
+import { HEADER } from "./uploads";
 
 const usePuck = createUsePuck();
 type RootProps = CaseStudy["root"]["props"];
@@ -134,41 +136,45 @@ function ImageLink({ value, onChange }: { value: string; onChange: (link: string
 }
 
 /**
- * An Embed block's link: a Figma link, pasted from Figma's Share, or a trusted widget's address. Checked as it's typed, like an image's link: one that isn't
- * a Figma link stays in the field with the reason, and the block keeps the link it had, so the draft still saves.
+ * An Embed block's link: a Figma link, pasted from Figma's Share, a link to one of the trusted widgets, or any other
+ * https page (pages.ts). Checked as it's
+ * typed, like an image's link: one the block can't run stays in the field with the reason, and the block keeps the link
+ * it had, so the draft still saves. Any page on a widget's own site means that widget (widgetLinkFrom): the block saves
+ * the widget's listed address, and the field shows it once the field is left.
  */
-function FigmaLink({ value, onChange }: { value: string; onChange: (link: string) => void }) {
+function EmbedLink({ value, onChange }: { value: string; onChange: (link: string) => void }) {
   const [typed, setTyped] = useState<string | null>(null);
   const shown = typed ?? value;
-  const takes = (link: string) => isFigmaLink(link) || isWidgetLink(link);
-  const bad = shown.trim() !== "" && !takes(shown.trim());
+  const saved = (link: string) => (isFigmaLink(link) ? link : (widgetLinkFrom(link) ?? pageLinkFrom(link)));
+  const bad = shown.trim() !== "" && saved(shown.trim()) === undefined;
   const unframed = bad ? unframedFigmaProduct(shown.trim()) : undefined;
   return (
     <>
       <label>
-        Figma link or widget address
+        Link to embed
         <input
           data-field="url"
           type="text"
           inputMode="url"
-          placeholder="https://www.figma.com/…"
+          placeholder="https://…"
           value={shown}
           aria-invalid={bad || undefined}
-          aria-describedby={bad ? "figma-link-problem" : undefined}
+          aria-describedby={bad ? "embed-link-problem" : undefined}
           onChange={(e) => {
             // Embed code pasted from Figma's Share: only its frame's address is kept, and shown, as a link.
             const next = figmaLinkFrom(e.target.value);
             setTyped(next === e.target.value.trim() ? e.target.value : next);
-            if (next === "" || takes(next)) onChange(next);
+            const link = next === "" ? "" : saved(next);
+            if (link !== undefined) onChange(link);
           }}
           onBlur={() => !bad && setTyped(null)}
         />
       </label>
       {bad ? (
-        <p id="figma-link-problem" role="alert">
+        <p id="embed-link-problem" role="alert">
           {unframed
             ? `Figma only shows a ${unframed} file inside another site once it's published. Publish it in Figma, then paste its figma.site link.`
-            : "Paste the link from Share in Figma: a prototype, design file, FigJam board, Slides deck or Make file, or a published figma.site link. Or paste the address of one of your own widgets."}
+            : `This block can't frame that. Paste an https link: a page of yours, a link from Share in Figma (a prototype, design file, FigJam board, Slides deck or Make file, or a published figma.site link) or one of your widgets (${WIDGET_NAMES.join(", ")}).`}
         </p>
       ) : null}
     </>
@@ -199,6 +205,7 @@ export function CoverSettings({ asked, n, picked, onClose }: { asked: FieldAsked
     <div ref={box} style={{ display: "contents" }}>
       <Popover title="Cover" onClose={onClose}>
         {/* An upload lands on the study as it is then: what was typed meanwhile stays. */}
+        <UploadOwner value={HEADER}>
         <ImagePicker
           value={cover}
           onChange={(next) => {
@@ -207,6 +214,7 @@ export function CoverSettings({ asked, n, picked, onClose }: { asked: FieldAsked
           }}
           picked={picked}
         />
+        </UploadOwner>
       </Popover>
     </div>
   );
@@ -277,7 +285,7 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
     const widget = widgetOf(embed.url);
     fields = (
       <>
-        <FigmaLink key={embed.id} value={embed.url} onChange={(url) => set({ url })} />
+        <EmbedLink key={embed.id} value={embed.url} onChange={(url) => set({ url })} />
         {/* A Make link shows as a poster card. Only then is there a poster to pick, and a line on what its button does. */}
         {make ? (
           <>
@@ -290,6 +298,10 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
           </>
         ) : null}
         {/* A widget has no shape to set: one line says why its corner points only change its width. */}
+        {/* Any other page is framed as it is: one line says what to expect, since some sites refuse to be framed. */}
+        {!widget && !make && isPageLink(embed.url) ? (
+          <p data-field="page-note">{"Frames this page in the block's box. If it stays blank, that site doesn't allow other sites to frame it."}</p>
+        ) : null}
         {widget ? <p data-field="widget-note">Runs {widget.name} on the page, with no box around it. It follows your theme and sets its own height, so the corner points change its width only.</p> : null}
         <label>
           Title
@@ -336,7 +348,8 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
   return (
     <div ref={box} style={{ display: "contents" }}>
       <Popover title={`${BLOCK_NAMES[block.type]} block · Settings`} onClose={onClose}>
-        {fields}
+        {/* An upload from here shows on this block on the page too (lib/puck/uploads.ts). */}
+        <UploadOwner value={block.props.id}>{fields}</UploadOwner>
       </Popover>
     </div>
   );

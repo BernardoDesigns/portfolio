@@ -61,7 +61,7 @@ describe("checkForPublish", () => {
       "Video (block 2): no Vimeo link yet. Paste one in Settings.",
       "Before / after (block 3): the before picture is missing. Choose it in Settings.",
       "Before / after (block 3): the after picture is missing. Choose it in Settings.",
-      "Figma embed (block 4): no Figma link yet. Paste one in Settings.",
+      "Embed (block 4): no link yet. Paste one in Settings.",
     ]);
   });
 

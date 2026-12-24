@@ -104,13 +104,14 @@ test("study settings from Page > Settings and the fixed hero: saved, reloaded, e
   await expect(year).toHaveText("2019");
   await expect(menu(page)).toHaveCount(0);
 
-  // The cover is the one part that is selected: a click gives image tools with Replace image, Edit and Alt text, and nothing
+  // The cover is the one part that is selected: a click gives image tools with the file tool, Edit and Alt text, and nothing
   // that would move, size, caption or delete it.
   const cover = hero(page).locator("> img");
   await cover.click();
   await expect(bar(page)).toHaveAttribute("aria-label", "Image tools");
   await expect(cover).toHaveAttribute("data-edit-selected", "");
-  await expect(bar(page).getByRole("button")).toHaveText(["Replace image", "Edit", "Alt text"]);
+  // A new study has no cover yet, so the file tool says Upload image; with a cover it says Replace image (media.e2e.ts).
+  await expect(bar(page).getByRole("button")).toHaveText(["Upload image", "Edit", "Alt text"]);
   await expect(canvas(page).locator(".editor-frame, .editor-handle, .editor-point")).toHaveCount(0);
   // Alt text opens the cover's own popover at that field. Esc closes it and the cover stays selected; the next Esc
   // lets it go.

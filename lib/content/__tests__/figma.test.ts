@@ -96,8 +96,11 @@ describe("the Embed block", () => {
     expect(study({ url: "https://www.figma.com/proto/AbC123/Flow", title: "Checkout", caption: "Tap through", placement: { start: 2, span: 10 } }, "publish")).toBe("");
   });
 
-  it("refuses any other host, pasted HTML, and a shape out of range, in a draft too", () => {
-    expect(study({ url: "https://codepen.io/pen/1" }, "draft")).toMatch(/url must be a figma\.com link/);
+  it("refuses http, a Figma file Figma won't frame, pasted HTML, and a shape out of range, in a draft too", () => {
+    // Another site's https page is framed as it is since Dec 24, 2026 (pages.ts).
+    expect(study({ url: "https://codepen.io/pen/1" }, "draft")).toBe("");
+    expect(study({ url: "http://codepen.io/pen/1" }, "draft")).toMatch(/url must be a figma\.com link/);
+    expect(study({ url: "https://www.figma.com/site/AbC123/Home" }, "draft")).toMatch(/url must be a figma\.com link/);
     expect(study({ url: '<iframe src="https://www.figma.com/proto/AbC123/x">' }, "draft")).toMatch(/url must be a figma\.com link/);
     expect(study({ url: "", html: "<script>1</script>" }, "draft")).toMatch(/Unrecognized key.*html/);
     expect(study({ url: "", aspect: 11 }, "draft")).toMatch(/aspect/);

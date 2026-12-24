@@ -1,7 +1,7 @@
 /**
  * Trusted widgets, zod-free like figma.ts, so the editor can check a link as it's typed. A widget is a small app of
  * Bernardo's own, served from another site, that an Embed block runs on the page's own ground. The list is short and
- * lives here, in code: one address per widget, matched whole. No other host is framed, and no pasted HTML ever is.
+ * lives here, in code: one address per widget, matched whole. Any other page is framed in a box, as a page (pages.ts), and no pasted HTML ever is.
  *
  * A widget is locked tighter than Figma (sandbox "allow-scripts" and nothing else), so its frame has no origin of its
  * own: the page can't tell its messages by where they say they come from, only by the window that sent them.
@@ -35,6 +35,27 @@ export function widgetOf(link: string): Widget | undefined {
 }
 
 export const isWidgetLink = (link: string) => widgetOf(link) !== undefined;
+
+/** What the editor calls the widgets when it says what an Embed block runs. */
+export const WIDGET_NAMES: readonly string[] = WIDGETS.map((widget) => widget.name);
+
+/**
+ * The widget's address for what was typed in the editor, or undefined. Kinder than widgetOf, because a link copied from
+ * the browser is rarely the embed address itself (Bernardo, Dec 24, 2026: he pasted "the vercel link of the current
+ * widget and it didn't take"): any page on a widget's own host means that widget, with or without https:// in front,
+ * whatever its path, query or fragment. A look-alike host, another port and a sign-in still fail. Nothing typed is ever
+ * framed: what comes back is the listed address, and only that is saved, so the schema's whole match still holds.
+ */
+export function widgetLinkFrom(typed: string): string | undefined {
+  const text = typed.trim();
+  if (text === "" || /\s/.test(text)) return undefined;
+  const link = /^https?:\/\//i.test(text) ? text : `https://${text}`;
+  if (!URL.canParse(link)) return undefined;
+  const url = new URL(link);
+  if (url.username || url.password || url.port) return undefined;
+  const widget = WIDGETS.find((listed) => url.hostname === new URL(listed.origin).hostname);
+  return widget ? widgetHref(widget) : undefined;
+}
 
 /**
  * The address the frame loads, made from the list and never from what was typed. The page's theme rides in it, so the

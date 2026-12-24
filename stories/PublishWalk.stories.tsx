@@ -11,7 +11,7 @@ const five: WalkProblem[] = [
   { id: "b2", where: "Image, block 2", fix: "No picture yet. Click it and choose a file.", done: false },
   { id: "b3", where: "Video, block 3", fix: "No Vimeo link yet. Paste one in Settings.", done: false },
   { id: "b4", where: "Before / after, block 4", fix: "The before picture is missing. Choose it in Settings.", done: false },
-  { id: "b5", where: "Figma embed, block 5", fix: "No Figma link yet. Paste one in Settings.", done: false },
+  { id: "b5", where: "Embed, block 5", fix: "No link yet. Paste one in Settings.", done: false },
 ];
 const fixed = (count: number) => five.map((problem, index) => ({ ...problem, done: index < count }));
 const twelve: WalkProblem[] = Array.from({ length: 12 }, (_, index) => ({ ...five[1], id: `b${index + 2}`, where: `Image, block ${index + 2}` }));
@@ -98,7 +98,7 @@ export const ShowAll: Story = {
     await expect(rows.map((row) => row.textContent)).toEqual([
       "Video, block 3 · No Vimeo link yet. Paste one in Settings.",
       "Before / after, block 4 · The before picture is missing. Choose it in Settings.",
-      "Figma embed, block 5 · No Figma link yet. Paste one in Settings.",
+      "Embed, block 5 · No link yet. Paste one in Settings.",
     ]);
     await expect(rows.map((row) => row.getAttribute("aria-current"))).toEqual(["step", null, null]);
     await expect(getComputedStyle(rows[0]).fontWeight).toBe("700");
@@ -200,8 +200,8 @@ export const Walked: Story = {
     await expect(walk()).toHaveTextContent("3 of 5 · Video, block 3");
     await userEvent.click(canvas.getByRole("button", { name: "Show all" }));
     await expect(walk()).toHaveTextContent("5 things to fix · 1 done");
-    await userEvent.click(canvas.getByRole("button", { name: /Figma embed, block 5/ }));
-    await expect(walk()).toHaveTextContent("5 of 5 · Figma embed, block 5");
+    await userEvent.click(canvas.getByRole("button", { name: /Embed, block 5/ }));
+    await expect(walk()).toHaveTextContent("5 of 5 · Embed, block 5");
     // Esc ends it.
     canvas.getByRole("button", { name: "Show all" }).focus();
     await userEvent.keyboard("{Escape}");
