@@ -19,6 +19,7 @@ import { sizesFor, zoomOf } from "../../components/blocks/Picture";
 import { SectionHeading } from "../../components/blocks/SectionHeading";
 import { Spacer } from "../../components/blocks/Spacer";
 import { LoopFigure, Video } from "../../components/blocks/Video";
+import { WIDGET_HEIGHT, widgetOf } from "../../lib/content/widgets";
 import { findLiteralColors } from "./literal-colors";
 
 const root = path.resolve(__dirname, "../..");
@@ -318,6 +319,42 @@ describe("embed", () => {
     expect(render(createElement(Embed, site))).not.toMatch(/class="btn"|<img/);
     expect(render(createElement(Embed, { ...site, src: "", card: "run" as const }))).toContain("Paste a Figma link in Settings");
     expect(read("components/blocks/EmbedFrame.tsx")).not.toContain("top-navigation");
+  });
+});
+
+describe("embed, a trusted widget", () => {
+  const map = widgetOf("https://ask-the-map-theta.vercel.app/map/embed")!;
+  const widget = { ...embed, src: "", widget: map };
+  const placement = { start: 3, span: 6 };
+  const at = 'data-start="3" data-span="6"';
+
+  it("holds the widget's space on the server, with a plain link for a visitor without scripts and no frame yet", () => {
+    const out = render(createElement(Embed, { ...widget, placement }));
+    expect(out).toContain(`<figure class="embed" ${at}><div class="widget-box" data-widget="">`);
+    expect(out).toContain('<noscript><p class="embed-link"><a href="https://ask-the-map-theta.vercel.app/map/embed" target="_blank" rel="noreferrer">Open Ask the map in a new tab</a></p></noscript>');
+    expect(out).toContain("<figcaption>C</figcaption>");
+    // The frame is added in the browser, where the theme is known. No shape, no corner points, no card.
+    expect(out).not.toMatch(/<iframe|style=|data-resize-height|class="btn"|<img|Paste a Figma link/);
+  });
+
+  it("draws nothing around it: no shape, as tall as the widget says, and one link when it can't run", () => {
+    expect(rule(".widget-box")).toBe(`.widget-box { height: var(--widget-height, ${WIDGET_HEIGHT.hold}px); }`);
+    expect(rule('.widget-box[data-widget="link"]')).toMatch(/height: auto;/);
+    expect(rule(".widget-box iframe")).toMatch(/width: 100%; height: 100%; border: 0;/);
+    expect(rule(".embed-link a")).toMatch(/color: var\(--fg\); text-decoration: underline;/);
+    for (const selector of [".widget-box", '.widget-box[data-widget="link"]', ".widget-box iframe", ".embed-link a"]) expect(rule(selector)).not.toMatch(/background|outline|box-shadow|border: [^0]/);
+    // Not the Figma box: no shape is set on it, so nothing has to be taken back.
+    expect(render(createElement(Embed, widget))).not.toContain("embed-box");
+  });
+
+  it("locks a widget to scripts alone, and leaves Figma's frame as it was", () => {
+    const frame = read("components/blocks/WidgetFrame.tsx");
+    expect(frame).toContain('const SANDBOX = "allow-scripts";');
+    expect(frame).toContain('<iframe src={src} title={title} sandbox={SANDBOX} loading="lazy" ref={frame} />');
+    expect(frame).not.toMatch(/allow-same-origin|allow-forms|allow-popups|top-navigation|\ballow=|allowFullScreen/);
+    expect(read("components/blocks/EmbedFrame.tsx")).toContain('const SANDBOX = "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox";');
+    // A Figma link is framed as it always was, widget or no widget in the code.
+    expect(render(createElement(Embed, embed))).toMatch(/<div class="embed-box" data-resize-height="" style="--embed-aspect:1.5"><iframe src="https:\/\/embed\.figma\.com\/proto\/abc\?scaling=contain" title="Flow" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" loading="lazy" allow="fullscreen" allowFullScreen=""><\/iframe><\/div>/i);
   });
 });
 

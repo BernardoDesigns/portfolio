@@ -2816,6 +2816,36 @@ body:has(.case-study) {
   border: 0;
 }
 
+/* A widget's box (components/blocks/WidgetFrame.tsx) has no shape of its own and nothing drawn around it: the page's
+   ground shows through the frame. It is as tall as the widget says it is, and 700px until the widget has said
+   (lib/content/widgets.ts holds the same number), so the page doesn't jump. When the widget can't run the box is one
+   plain link, as tall as its words. */
+.widget-box {
+  height: var(--widget-height, 700px);
+}
+
+.widget-box[data-widget="link"] {
+  height: auto;
+}
+
+.widget-box iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.embed-link a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.embed-link a:hover {
+  text-decoration-thickness: 2px;
+}
+
 /* A Make project's card: the poster fills the box, cropped from the middle. Its control is the video's button (below), and
    the hit area is the whole box. With no poster the box is drawn as an outline. */
 .embed-box img {
