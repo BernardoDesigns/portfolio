@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SettingsPopover } from "../../components/editor/SettingsPopover";
 import type { BlockProps, CaseStudy } from "../content/schema";
 import { figmaCard, figmaLinkFrom, isFigmaLink, unframedFigmaProduct } from "../content/figma";
+import { isPageLink, pageLinkFrom } from "../content/pages";
 import { WIDGET_NAMES, widgetLinkFrom, widgetOf } from "../content/widgets";
 import { tagsFromText, tagsProblem, tagsToText } from "../content/tags";
 import { isSafeHref } from "../content/urls";
@@ -135,7 +136,8 @@ function ImageLink({ value, onChange }: { value: string; onChange: (link: string
 }
 
 /**
- * An Embed block's link: a Figma link, pasted from Figma's Share, or a link to one of the trusted widgets. Checked as it's
+ * An Embed block's link: a Figma link, pasted from Figma's Share, a link to one of the trusted widgets, or any other
+ * https page (pages.ts). Checked as it's
  * typed, like an image's link: one the block can't run stays in the field with the reason, and the block keeps the link
  * it had, so the draft still saves. Any page on a widget's own site means that widget (widgetLinkFrom): the block saves
  * the widget's listed address, and the field shows it once the field is left.
@@ -143,13 +145,13 @@ function ImageLink({ value, onChange }: { value: string; onChange: (link: string
 function EmbedLink({ value, onChange }: { value: string; onChange: (link: string) => void }) {
   const [typed, setTyped] = useState<string | null>(null);
   const shown = typed ?? value;
-  const saved = (link: string) => (isFigmaLink(link) ? link : widgetLinkFrom(link));
+  const saved = (link: string) => (isFigmaLink(link) ? link : (widgetLinkFrom(link) ?? pageLinkFrom(link)));
   const bad = shown.trim() !== "" && saved(shown.trim()) === undefined;
   const unframed = bad ? unframedFigmaProduct(shown.trim()) : undefined;
   return (
     <>
       <label>
-        Figma or widget link
+        Link to embed
         <input
           data-field="url"
           type="text"
@@ -172,7 +174,7 @@ function EmbedLink({ value, onChange }: { value: string; onChange: (link: string
         <p id="embed-link-problem" role="alert">
           {unframed
             ? `Figma only shows a ${unframed} file inside another site once it's published. Publish it in Figma, then paste its figma.site link.`
-            : `This block can't run that link. It runs a link from Share in Figma (a prototype, design file, FigJam board, Slides deck or Make file, or a published figma.site link) and your own widgets: ${WIDGET_NAMES.join(", ")}. Other sites aren't framed.`}
+            : `This block can't frame that. Paste an https link: a page of yours, a link from Share in Figma (a prototype, design file, FigJam board, Slides deck or Make file, or a published figma.site link) or one of your widgets (${WIDGET_NAMES.join(", ")}).`}
         </p>
       ) : null}
     </>
@@ -296,6 +298,10 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
           </>
         ) : null}
         {/* A widget has no shape to set: one line says why its corner points only change its width. */}
+        {/* Any other page is framed as it is: one line says what to expect, since some sites refuse to be framed. */}
+        {!widget && !make && isPageLink(embed.url) ? (
+          <p data-field="page-note">Frames this page in the block's box. If it stays blank, that site doesn't allow other sites to frame it.</p>
+        ) : null}
         {widget ? <p data-field="widget-note">Runs {widget.name} on the page, with no box around it. It follows your theme and sets its own height, so the corner points change its width only.</p> : null}
         <label>
           Title
