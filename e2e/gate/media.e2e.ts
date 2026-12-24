@@ -86,13 +86,15 @@ test("upload a cover and replace an image: re-encoded, saved, private until publ
   const src = (await cover.getAttribute("src"))!;
   expect(src).toMatch(/\.webp$/);
 
-  // An image block: image mode's Replace image goes straight to the file chooser.
+  // An image block: image mode's file tool goes straight to the file chooser.
   await canvas(page).getByRole("button", { name: "Add block" }).last().click();
   await canvas(page).getByRole("dialog", { name: "Add block" }).getByRole("option", { name: "Image", exact: true }).click();
   await expect(bar(page)).toHaveAttribute("aria-label", "Image tools");
   const small = await sharp({ create: { width: 1200, height: 800, channels: 3, background: "#c2b8a3" } }).png().toBuffer();
   const chooser = page.waitForEvent("filechooser");
-  await bar(page).getByRole("button", { name: "Replace image" }).click();
+  // A new block has no picture, so the tool reads Upload image. Once one lands it reads Replace image.
+  await expect(bar(page).getByRole("button", { name: "Replace image" })).toHaveCount(0);
+  await bar(page).getByRole("button", { name: "Upload image" }).click();
   await (await chooser).setFiles({ name: "sketch.png", mimeType: "image/png", buffer: small });
   await expect(imageBlock(page).getByText("Uploaded, 1200 × 800.")).toBeVisible({ timeout: 15_000 });
   await expect(canvas(page).locator(".editor-progress")).toHaveCount(0);

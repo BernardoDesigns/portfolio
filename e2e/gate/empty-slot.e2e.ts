@@ -44,7 +44,9 @@ test("an unfilled media block is a named slot that still selects, and Publish wa
   // A press on the image's slot selects the block as a press on a picture does: its tools, with the way to a file.
   await slots(page).first().click();
   await expect(menu(page)).toHaveAttribute("aria-label", "Image tools");
-  await expect(menu(page).getByRole("button", { name: "Replace image" })).toBeVisible();
+  // No picture yet, so the tool says Upload, not Replace (Bernardo, Dec 24, 2026).
+  await expect(menu(page).getByRole("button", { name: "Upload image" })).toBeVisible();
+  await expect(menu(page).getByRole("button", { name: "Replace image" })).toHaveCount(0);
   await fold(page);
 
   // Publish still refuses, and walks to each thing to fill, one at a time, by the block's name and place, never an id.
