@@ -349,10 +349,13 @@ test.describe("the lock in the editor", () => {
     await expect.poll(() => fs.existsSync(privateFile(copy)), { timeout: 20_000 }).toBe(true);
     expect(JSON.parse(fs.readFileSync(privateFile(copy), "utf8")).root.props).toMatchObject({ title, hidden: true });
     expect(fs.existsSync(privateMedia(copy))).toBe(true);
-    // Published, so its draft is gone: the row no longer says Draft.
-    await page.reload();
-    await expect(lock(page, copy)).toHaveAttribute("aria-pressed", "true");
-    await expect(row(page, copy)).not.toContainText(/Draft|Unpublished changes/);
+    // Published, so its draft is gone: the row no longer says Draft. The private copy is written first and the draft
+    // goes last, once the commit has landed, so the page is loaded again until the publish is through.
+    await expect(async () => {
+      await page.reload();
+      await expect(lock(page, copy)).toHaveAttribute("aria-pressed", "true", { timeout: 3_000 });
+      await expect(row(page, copy)).not.toContainText(/Draft|Unpublished changes/, { timeout: 1_000 });
+    }).toPass({ timeout: 20_000 });
 
     // The watch was listening all along: a file written now is heard, after everything before it.
     fs.writeFileSync(path.join(PUBLISH_ROOT, "watch-canary.tmp"), "");
