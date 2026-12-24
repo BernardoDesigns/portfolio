@@ -101,6 +101,10 @@ test("Lock whole site asks first, closes every public page at once with no publi
   await expect(page.locator(".home-index")).toBeVisible();
   await page.goto(`/edit/work/${THROWAWAY.hidden}`);
   await expect((await pageTools(page)).getByRole("button", { name: "Page, site locked" })).toBeVisible({ timeout: 15_000 });
+  // A study cannot unlock the site: its menu says so in one line, which goes to home's editor, where the switch is.
+  await (await pageTools(page)).getByRole("button", { name: "Page, site locked" }).click();
+  await menu(page).getByRole("menuitem", { name: "Site locked. Unlock from home" }).click();
+  await expect(page).toHaveURL("/edit");
 
   // Unlock is one press, and asks nothing.
   await page.goto("/edit");

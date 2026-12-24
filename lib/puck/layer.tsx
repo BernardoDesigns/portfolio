@@ -5,6 +5,7 @@ import { NO_ANSWER, type Status } from "../edit/autosave";
 import type { BuildLine } from "../edit/build-poll";
 import { onEscape } from "../../components/editor/keys";
 import { exitKeys } from "../shortcut/edit-shortcut";
+import { useSiteLocked } from "../edit/site-lock";
 import { PublishWalk } from "../../components/editor/PublishWalk";
 import type { GoTo } from "./chrome";
 import { isDone, nextOpen, type Walk } from "./walk";
@@ -223,6 +224,8 @@ function Menu({ title, drafted, live, facts, on }: Pick<LayerProps, "title" | "d
   // Focus leaving the menu closes it. Listened for on the document, not on a wrapper: the menu has to be the chip's own
   // child to stack above it.
   const close = on.closeMenu;
+  // While the whole site is locked, the menu says so and points home, where the switch is.
+  const siteLocked = useSiteLocked();
   useEffect(() => {
     const left = (event: FocusEvent) => {
       if (!(event.target as Element).closest?.(".editor-menu")) return;
@@ -233,7 +236,7 @@ function Menu({ title, drafted, live, facts, on }: Pick<LayerProps, "title" | "d
     document.addEventListener("focusout", left);
     return () => document.removeEventListener("focusout", left);
   }, [close]);
-  return <PageMenu title={title} onAction={on.item} onDelete={() => on.deleteStudy()} onDiscard={on.discard} canDiscard={drafted} onUnpublish={live ? on.unpublish : undefined} locked={facts?.locked} never={facts?.never} onClose={on.closeMenu} exitHint={exitKeys()} />;
+  return <PageMenu title={title} onAction={on.item} onDelete={() => on.deleteStudy()} onDiscard={on.discard} canDiscard={drafted} onUnpublish={live ? on.unpublish : undefined} locked={facts?.locked} never={facts?.never} onClose={on.closeMenu} exitHint={exitKeys()} siteLocked={siteLocked} />;
 }
 
 /** A link to paste or a picture chosen in the popover: the walk opens Settings on the way there. */

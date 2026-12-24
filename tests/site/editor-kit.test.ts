@@ -659,6 +659,25 @@ describe("page menu in a DOM", () => {
     expect(onSiteLock.mock.calls).toEqual([[true], [false]]);
   });
 
+  it("points home from a page that cannot unlock: one line while the site is locked, with a lock and an arrow, going where All case studies goes", () => {
+    const words = "Site locked. Unlock from home";
+    const onAction = vi.fn();
+    // Open site: no line. Home, which has the switch itself: no line either.
+    expect(mount({ onAction }).find(words)).toBeUndefined();
+    expect(mount({ onAction, onSiteLock: noop, onPassword: noop, siteLocked: true }).find(words)).toBeUndefined();
+    const { box, find } = mount({ onAction, siteLocked: true });
+    const line = find(words);
+    expect([...box.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent)).toEqual(["Preview", "Duplicate case study", "History", "Settings (slug, hidden, order)", words, "All case studies", "Exit edit mode · Esc", "Discard draft…", "Delete case study…"]);
+    expect(line.classList.contains("editor-site-home")).toBe(true);
+    expect(line.querySelectorAll("svg")).toHaveLength(2);
+    expect(line.firstElementChild?.tagName.toLowerCase()).toBe("svg");
+    expect(line.lastElementChild?.tagName.toLowerCase()).toBe("svg");
+    act(() => line.click());
+    expect(onAction.mock.calls).toEqual([["all"]]);
+    const flat = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(flat).toMatch(/\.editor-menu \.editor-site-home svg:last-child\s*{\s*margin-left:\s*auto;/);
+  });
+
   it("keeps Page's lock upright while its menu is open: only the caret turns over", () => {
     const flat = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
     const turn = flat.indexOf('.editor-surface .editor-btn[aria-expanded="true"] svg {');
