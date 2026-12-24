@@ -32,6 +32,12 @@ Exceptions from C2:
 
 Neither window edits the other's lane. If work needs the other lane, stop and say so.
 
+## Models
+
+Atelier picks the Builder's model for each build (`~/.claude/atelier/disciplines/models.md`). The custom CMS always gets the strongest one:
+
+Builder model: fable for lib/, app/api/, app/edit/, proxy.ts | the owner's pick for the CMS, 2026-12-24
+
 ## PR descriptions
 
 Every pull request's description carries a `Lane:` line, a `## Owed` section whose every line ends with `Owner: <who>` (or one line `- Nothing owed.`), and a `## Floor` section saying what was run. The `pr body` check (`lib/checks/check-pr-body.ts`) fails the PR until it does, whoever opens it and however small the change. Editing the description re-runs the check.
