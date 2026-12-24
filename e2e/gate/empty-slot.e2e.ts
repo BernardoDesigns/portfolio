@@ -26,7 +26,7 @@ test("an unfilled media block is a named slot that still selects, and Publish wa
 
   // One of each media block, picked by name: each lands as its slot, and no picture with no file behind it is drawn.
   let count = 1;
-  for (const [find, name] of [["image", "Image"], ["video", "Video"], ["before", "Before / after"], ["figma", "Figma embed"]]) {
+  for (const [find, name] of [["image", "Image"], ["video", "Video"], ["before", "Before / after"], ["figma", "Embed"]]) {
     await canvas(page).getByRole("button", { name: "Add block" }).last().click();
     await picker(page).getByRole("combobox", { name: "Filter block types" }).fill(find);
     await page.keyboard.press("Enter");
@@ -44,7 +44,9 @@ test("an unfilled media block is a named slot that still selects, and Publish wa
   // A press on the image's slot selects the block as a press on a picture does: its tools, with the way to a file.
   await slots(page).first().click();
   await expect(menu(page)).toHaveAttribute("aria-label", "Image tools");
-  await expect(menu(page).getByRole("button", { name: "Replace image" })).toBeVisible();
+  // No picture yet, so the tool says Upload, not Replace (Bernardo, Dec 24, 2026).
+  await expect(menu(page).getByRole("button", { name: "Upload image" })).toBeVisible();
+  await expect(menu(page).getByRole("button", { name: "Replace image" })).toHaveCount(0);
   await fold(page);
 
   // Publish still refuses, and walks to each thing to fill, one at a time, by the block's name and place, never an id.
@@ -65,9 +67,9 @@ test("an unfilled media block is a named slot that still selects, and Publish wa
   // Show all lists the open ones, each a jump. The Figma link is pasted where the walk opened Settings: ticked, then on.
   await walk.getByRole("button", { name: "Show all" }).click();
   await expect(walk.locator(".editor-walk-row")).toHaveCount(6);
-  await walk.getByRole("button", { name: /^Figma embed, block 5/ }).click();
-  await expect(walk).toContainText("6 of 6 · Figma embed, block 5");
-  const link = page.getByLabel("Figma link");
+  await walk.getByRole("button", { name: /^Embed, block 5/ }).click();
+  await expect(walk).toContainText("6 of 6 · Embed, block 5");
+  const link = page.getByLabel("Figma or widget link");
   await expect(link).toBeVisible();
   await link.fill("https://www.figma.com/design/abc123/Walk");
   await expect(walk).toContainText("Fixed.");

@@ -50,7 +50,7 @@ const make = (type: string): ReactNode =>
     Image: <ImageBlock {...sampleImage} image={{ ...sampleImage.image, alt: "" }} size="inline" />,
     Video: <Video {...sampleVideo} />,
     "Before / after": <BeforeAfter {...sampleBeforeAfter} />,
-    "Figma embed": <Embed src="" title="" aspect={16 / 9} />,
+    "Embed": <Embed src="" title="" aspect={16 / 9} />,
     Divider: <Divider {...sampleDivider} />,
     Spacer: <Spacer {...sampleSpacer} />,
   })[type];

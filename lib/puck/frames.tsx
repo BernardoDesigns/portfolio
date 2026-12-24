@@ -11,6 +11,7 @@ import { RESIZABLE, type Placement } from "../content/layout";
 import { aspectOf, DIVIDER_HEIGHT, EMBED_HEIGHT, MEDIA_HEIGHT, shapeOf, SPACER_HEIGHT, spaceOf, TEXT_HEIGHT, type Height } from "../../components/editor/heights";
 import type { BlockType, CaseStudy } from "../content/schema";
 import { isWidgetLink } from "../content/widgets";
+import { HEADER, useUpload } from "./uploads";
 import { archivoItalic } from "../../app/fonts/italic";
 import { FitHeadline } from "../../components/FitHeadline";
 import { Grain } from "../../components/Grain";
@@ -33,7 +34,7 @@ export const BLOCK_NAMES: Record<BlockType, string> = {
   Image: "Image",
   Video: "Video",
   BeforeAfter: "Before / after",
-  Embed: "Figma embed",
+  Embed: "Embed",
   Divider: "Divider",
   Spacer: "Spacer",
 };
@@ -248,6 +249,8 @@ const headerSlots = (year: number, numbers: number): HeaderSlots => ({
  */
 function HeaderFrame({ children }: { children: ReactNode }) {
   const { selected, select } = use(HeaderState);
+  // The cover on its way up, from the cover's settings: the line is drawn on the header's frame.
+  const coverUpload = useUpload(HEADER);
   const layer = use(OpenLayer);
   const wrap = useRef<HTMLDivElement>(null);
   // What the last click landed on: the kit's frame reports a click anywhere on the header, and only the cover counts.
@@ -291,6 +294,7 @@ function HeaderFrame({ children }: { children: ReactNode }) {
       <BlockFrame
         fixed
         label="Cover image"
+        progress={coverUpload}
         after={<AddLine owner="header" at={() => null} after={wrap} />}
         onSelect={() => {
           const on = clicked.current;
@@ -323,6 +327,8 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
   const ownHeight = usePuck((s) => type === "Embed" && isWidgetLink(String((s.appState.data.content.find((block) => block.props.id === id)?.props as { url?: unknown } | undefined)?.url ?? "")));
   const dispatch = usePuck((s) => s.dispatch);
   const selectorOf = usePuck((s) => s.getSelectorForId);
+  // An upload from this block's settings, while it runs: the frame draws the progress line on the block.
+  const uploading = useUpload(id);
   const layer = use(OpenLayer);
   const wrap = useRef<HTMLDivElement>(null);
   // How far the handle has carried the block, while held: drawn from state, dropped from the ref, which the last move
@@ -489,6 +495,7 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
       <BlockFrame
         selected={selected}
         label={label}
+        progress={uploading}
         start={placement?.start}
         span={placement?.span}
         resizable={resizable}

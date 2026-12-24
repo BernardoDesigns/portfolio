@@ -31,7 +31,7 @@ test("edit an image: crop it square and warm it, Cancel drops a save on its way,
   await expect(menu(page).getByRole("button", { name: "Edit", exact: true })).toBeDisabled();
   const file = await sharp({ create: { width: 1200, height: 800, channels: 3, background: "#8a8a8a" } }).png().toBuffer();
   const chooser = page.waitForEvent("filechooser");
-  await menu(page).getByRole("button", { name: "Replace image" }).click();
+  await menu(page).getByRole("button", { name: "Upload image" }).click();
   await (await chooser).setFiles({ name: "grey.png", mimeType: "image/png", buffer: file });
   await expect(imageBlock(page).getByText("Uploaded, 1200 × 800.")).toBeVisible({ timeout: 15_000 });
   await page.keyboard.press("Escape");

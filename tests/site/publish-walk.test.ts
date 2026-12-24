@@ -18,7 +18,7 @@ const five: WalkProblem[] = [
   { id: "b2", where: "Image, block 2", fix: "No picture yet. Click it and choose a file.", done: false },
   { id: "b3", where: "Video, block 3", fix: "No Vimeo link yet. Paste one in Settings.", done: false },
   { id: "b4", where: "Before / after, block 4", fix: "The before picture is missing. Choose it in Settings.", done: false },
-  { id: "b5", where: "Figma embed, block 5", fix: "No Figma link yet. Paste one in Settings.", done: false },
+  { id: "b5", where: "Embed, block 5", fix: "No link yet. Paste one in Settings.", done: false },
 ];
 const fixed = (count: number) => five.map((problem, index) => ({ ...problem, done: index < count }));
 
@@ -102,7 +102,7 @@ describe("publish walk, show all", () => {
     expect(rows.map((row) => row.textContent)).toEqual([
       "Video, block 3 · No Vimeo link yet. Paste one in Settings.",
       "Before / after, block 4 · The before picture is missing. Choose it in Settings.",
-      "Figma embed, block 5 · No Figma link yet. Paste one in Settings.",
+      "Embed, block 5 · No link yet. Paste one in Settings.",
     ]);
     expect(rows.map((row) => row.getAttribute("aria-current"))).toEqual(["step", null, null]);
     // A row answers with its place among all of them.

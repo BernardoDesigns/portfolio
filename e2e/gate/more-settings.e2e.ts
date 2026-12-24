@@ -4,7 +4,7 @@ import { TEST_PASSWORD } from "./playwright.config";
 import { fold, menu, pageTools, settle, status } from "./chrome";
 
 /**
- * A Divider and a Spacer sized by their corner points (no Settings of their own), a Figma embed and Before / after set
+ * A Divider and a Spacer sized by their corner points (no Settings of their own), an Embed and Before / after set
  * in Settings, on a throwaway made with the New button and deleted at the end.
  */
 const TITLE = `E2E more settings ${crypto.randomUUID().slice(0, 8)}`;
@@ -40,7 +40,7 @@ async function saved(page: Page) {
   await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
 }
 
-test("Divider and Spacer sized by their points, a Figma embed, Before / after images, labels and start: set, saved, reloaded", async ({ page }) => {
+test("Divider and Spacer sized by their points, an Embed, Before / after images, labels and start: set, saved, reloaded", async ({ page }) => {
   // Three reloads, an upload and three autosaves: about 20s locally, and CI runs up to three times slower.
   test.slow();
   await page.goto("/edit/sign-in");
@@ -74,26 +74,26 @@ test("Divider and Spacer sized by their points, a Figma embed, Before / after im
   await expect(canvas(page).locator(".spacer")).toHaveAttribute("style", /--spacer-height:\s*40px/);
   await fold(page);
 
-  // A Figma embed: only a Figma link lands, and it is framed from embed.figma.com.
-  await add(page, "Figma embed");
-  await expect(canvas(page).getByText("Paste a Figma link in Settings")).toBeVisible();
-  const embed = await settings(page, "Figma embed");
-  await embed.getByLabel("Figma link").fill("https://example.com/proto/abc/Demo");
-  await expect(embed.getByRole("alert")).toContainText("Paste the link from Share in Figma");
+  // An Embed: only a Figma or widget link lands, and it is framed from embed.figma.com.
+  await add(page, "Embed");
+  await expect(canvas(page).getByText("Paste a Figma or widget link in Settings")).toBeVisible();
+  const embed = await settings(page, "Embed");
+  await embed.getByLabel("Figma or widget link").fill("https://example.com/proto/abc/Demo");
+  await expect(embed.getByRole("alert")).toContainText("It runs a link from Share in Figma");
   // A Make link is a poster card: Settings offers a poster for it, and nothing of it is framed at rest.
-  await embed.getByLabel("Figma link").fill("https://www.figma.com/site/AbC123/Home");
+  await embed.getByLabel("Figma or widget link").fill("https://www.figma.com/site/AbC123/Home");
   await expect(embed.getByRole("alert")).toContainText("Publish it in Figma, then paste its figma.site link");
-  await embed.getByLabel("Figma link").fill("https://www.figma.com/make/AbC123/Demo?t=x");
+  await embed.getByLabel("Figma or widget link").fill("https://www.figma.com/make/AbC123/Demo?t=x");
   await expect(embed.getByRole("alert")).toHaveCount(0);
   await expect(embed.getByText("Open in Figma Make button")).toBeVisible();
   await expect(canvas(page).locator(".embed iframe")).toHaveCount(0);
   await expect(canvas(page).locator(".embed").getByText("Open in Figma Make")).toBeVisible();
-  await embed.getByLabel("Figma link").fill("https://quiet-river-1234.figma.site/?ref=x");
+  await embed.getByLabel("Figma or widget link").fill("https://quiet-river-1234.figma.site/?ref=x");
   await expect(embed.getByText("Run it here button")).toBeVisible();
   await expect(canvas(page).locator(".embed iframe")).toHaveCount(0);
   await expect(canvas(page).locator(".embed").getByText("Run it here")).toBeVisible();
   // A prototype link has no poster to pick, and is framed as ever.
-  await embed.getByLabel("Figma link").fill("https://www.figma.com/proto/AbC123/Demo?node-id=1-2&t=xyz");
+  await embed.getByLabel("Figma or widget link").fill("https://www.figma.com/proto/AbC123/Demo?node-id=1-2&t=xyz");
   await expect(embed.getByRole("alert")).toHaveCount(0);
   await expect(canvas(page).locator(".embed iframe")).toHaveAttribute("src", /^https:\/\/embed\.figma\.com\/proto\/AbC123\/Demo\?.*scaling=contain/);
   await page.keyboard.press("Escape");

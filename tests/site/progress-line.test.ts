@@ -74,9 +74,9 @@ describe("progress line on a block", () => {
 });
 
 describe("progress line, drawn", () => {
-  it("is 2px along the top edge, over the block, and takes no click", () => {
+  it("is slab weight (6px) along the top edge, over the block, and takes no click", () => {
     expect(rule(".editor-progress")).toMatch(/position: absolute;[^}]*top: 0;\s*left: 0;\s*width: 100%;\s*pointer-events: none;/);
-    expect(rule(".editor-progress-track")).toMatch(/height: var\(--rule-outline\);\s*overflow: hidden;/);
+    expect(rule(".editor-progress-track")).toMatch(/height: var\(--rule-slab\);\s*overflow: hidden;/);
   });
 
   it("fills from the left as far as it has come, over the pour's time", () => {

@@ -57,6 +57,8 @@ export type GoTo = (block: string, settings?: boolean) => void;
  */
 /** The image-mode control that asks for each field, by its text. */
 const OPENERS = { replace: "Replace image", alt: "Alt text", caption: "Caption" } as const;
+/** The file tool on an image with no picture yet (components/editor/tools.tsx). */
+const UPLOAD = "Upload image";
 
 const EDITABLE = '[contenteditable]:not([contenteditable="false"])';
 /** A field that takes text, and the canvas's own controls: over these the dot makes way for the cursor. */
@@ -198,7 +200,9 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
       // Unless a key or a press came before this frame: a person (or a test) has moved on, and focus stays theirs.
       if (inputs.current !== before) return;
       const controls = [...document.querySelectorAll<HTMLElement>(`:is(${CHROME}) button`)];
-      const back = name ? controls.find((control) => control.textContent === name) : document.querySelector<HTMLElement>(".editor-chip-wrap [aria-haspopup=menu]");
+      // The file tool is named by whether there is a picture, which an upload from the popover has just changed.
+      const names = name === OPENERS.replace ? [name, UPLOAD] : [name];
+      const back = name ? controls.find((control) => names.includes(control.textContent)) : document.querySelector<HTMLElement>(".editor-chip-wrap [aria-haspopup=menu]");
       back?.focus();
     });
   };
@@ -230,6 +234,9 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
   if (editing && mode !== "image") setEditing(null);
   const imageTarget: EditTarget | null = mode !== "image" ? null : chosen ? { block: chosen } : "cover";
   const canEdit = editStart(slug, useEditedImage(imageTarget)) !== null;
+  // No picture yet, on the selected image block or the cover: the file tool reads "Upload image" (Bernardo, Dec 24, 2026).
+  const pictured = chosen ? (selectedItem?.props as { image?: { src?: string } } | undefined)?.image?.src : (appState.data.root.props as { cover?: { src?: string } } | undefined)?.cover?.src;
+  const noImage = mode === "image" && !pictured;
   // Anton has one weight: where the caret's text is set in it, Bold stays in place and does nothing.
   const caretIn = typing && canvas ? canvas.getSelection()?.anchorNode : null;
   const caretElement = caretIn?.nodeType === 1 ? (caretIn as Element) : caretIn?.parentElement;
@@ -442,6 +449,7 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
           // The header's summary is typed like a block's text but is no block: nothing there to copy or delete.
           without={mode === "text" && !selector ? ["duplicate", "delete"] : bare ? ["settings"] : []}
           fixed={headerSelected && !selector}
+          noImage={noImage}
         >
           {link ? (
             <LinkLayer

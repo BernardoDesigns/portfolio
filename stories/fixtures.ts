@@ -130,7 +130,7 @@ export const headerMetrics = [
 ];
 
 /** The eight block types of the schema (lib/content/schema.ts), named as the picker lists them. */
-export const blockTypes = ["Section heading", "Text", "Image", "Video", "Before / after", "Figma embed", "Divider", "Spacer"];
+export const blockTypes = ["Section heading", "Text", "Image", "Video", "Before / after", "Embed", "Divider", "Spacer"];
 
 /** An empty rich text doc: renders nothing, so no gap. */
 export const emptyDoc: RichTextDoc = { type: "doc", content: [] };
