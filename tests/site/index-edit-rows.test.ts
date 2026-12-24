@@ -261,6 +261,20 @@ describe("the more menu", () => {
     expect(dots.getAttribute("aria-expanded")).toBe("false");
   });
 
+  it("on a phone the sheet comes up even when the press landed beside the dots and only the click reached them", () => {
+    const real = window.matchMedia;
+    window.matchMedia = ((query: string) => ({ matches: query === "(hover: none), (pointer: coarse)", media: query, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+    try {
+      mount({ rows, ...all });
+      const dots = button("More for Atlas");
+      // No pointerdown on the dots: iOS sends a near miss's click to the nearest button.
+      act(() => void dots.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 })));
+      expect(document.querySelector(".index-edit-menu")!.hasAttribute("data-touch")).toBe(true);
+    } finally {
+      window.matchMedia = real;
+    }
+  });
+
   it("puts a lock in front of a locked row's arrow, said as Locked, and keeps the arrow", () => {
     mount({ rows: rows.map((row) => ({ ...row, locked: row.id === "s2", status: row.id === "s2" ? ("Draft" as const) : undefined })), ...all });
     expect(host.querySelectorAll(".index-mark")).toHaveLength(1);

@@ -263,8 +263,12 @@ export function RowMenu({ title, hidden, locked, onHide, onLock, onDuplicate, on
         }}
         onClick={(event) => {
           if (open) return close();
-          // A key or a screen reader (detail 0) gets the hung menu: the sheet is for a finger.
-          setTouch(byTouch.current && event.detail > 0);
+          // The sheet is for a finger. A device whose own pointer is a finger (a phone, a tablet) always gets it: there
+          // a tap's pointerdown can land beside the dots and the browser still sends them the click, so the press alone
+          // can't be trusted to say "touch" (Bernardo's iPhone, Dec 24, 2026: the hung menu came up once). On any other
+          // device a finger's press gets the sheet, and a key or a screen reader (detail 0) the hung menu.
+          const fingerFirst = typeof window.matchMedia === "function" && window.matchMedia("(hover: none), (pointer: coarse)").matches;
+          setTouch(fingerFirst || (byTouch.current && event.detail > 0));
           setShown(true);
           setOpen(true);
         }}
