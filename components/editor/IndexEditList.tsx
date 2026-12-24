@@ -14,9 +14,9 @@ export type IndexStatus = "Draft" | "Unpublished changes" | "Published";
 /**
  * A study in the list. `id` names it to the parent in `onHide`. `status` is said in front of the arrow, behind the pink
  * dot Publish wears when there is something to publish; Published, or none, says nothing. `locked`: its link asks
- * visitors for the password.
+ * visitors for the password. `noLock`: a sample study, which can't be locked, so its row has no lock.
  */
-export type IndexEditEntry = IndexEntry & { id: string; hidden?: boolean; locked?: boolean; status?: IndexStatus };
+export type IndexEditEntry = Omit<IndexEntry, "locked"> & { id: string; hidden?: boolean; locked?: boolean; noLock?: boolean; status?: IndexStatus };
 
 /** The slot a held row is making: it is moving from place `from` to place `to`, and its own height is the room to make. */
 type Room = { from: number; to: number; height: number };
@@ -49,7 +49,8 @@ function landing(held: HTMLElement, y: number) {
 type LockProps = { title: string; locked: boolean; onPress: (locked: boolean) => void };
 
 /**
- * A hidden row's lock (Bernardo, Dec 24, 2026). Unlocked, its slot is empty: the pointer or the keyboard brings up a
+ * A row's lock (Bernardo, Dec 24, 2026; on every row, hidden or listed, from the same day's second ruling: the eye
+ * decides whether a study is listed, the lock decides whether it opens). Unlocked, its slot is empty: the pointer or the keyboard brings up a
  * ghost of the lock, and a press locks. Locked, the lock stays, opens under the pointer, and a press takes it away.
  * Touch has no hover, so a first tap shows what hover shows, the second does it, and a tap anywhere else puts it back.
  */
@@ -100,10 +101,12 @@ function RowLock({ title, locked, onPress }: LockProps) {
 
 /**
  * One study in edit mode: the public IndexRow (not edited) between a grip and an eye. The grip drags the row, or with
- * Up and Down moves it one place, and the eye hides or shows it. A hidden row has a lock beside its eye. The row holds no study data: the parent reorders `rows`
+ * Up and Down moves it one place, and the eye hides or shows it. Every row but a sample's has a lock beside its eye, hidden
+ * or not: the two don't wait on each other. A locked row keeps its arrow, since here it opens the editor; the lock in the
+ * arrow's place is the public row's. The row holds no study data: the parent reorders `rows`
  * and passes the new places back. A held row is carried: ground fill, the editor's one shadow, grabbing cursor, at once.
  */
-export function IndexEditRow({ id, title, href, hidden = false, locked = false, status, index, total, onMove, onHide, onLock, shift = 0, onRoom }: RowProps) {
+export function IndexEditRow({ id, title, href, hidden = false, locked = false, noLock = false, status, index, total, onMove, onHide, onLock, shift = 0, onRoom }: RowProps) {
   const grip = useRef<HTMLButtonElement>(null);
   const item = useRef<HTMLLIElement>(null);
   const held = useRef(false);
@@ -134,8 +137,8 @@ export function IndexEditRow({ id, title, href, hidden = false, locked = false, 
     el.style.transform = "";
   });
 
-  // Only a hidden study can be locked, and a locked one keeps its lock whatever its eye says.
-  const lockable = onLock !== undefined && (hidden || locked);
+  // Any study can be locked, listed or hidden. Only a sample has no lock.
+  const lockable = onLock !== undefined && !noLock;
 
   const move = (to: number) => {
     refocus.current = true;

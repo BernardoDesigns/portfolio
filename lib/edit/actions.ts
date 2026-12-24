@@ -12,6 +12,7 @@ import {
   getPublishedStore,
   getStores,
   isSlug,
+  IndexSyncError,
   MissingMediaError,
   PublishConflictError,
   type BuildState,
@@ -41,13 +42,13 @@ export async function saveDraft(slug: string, data: unknown, etag: string | null
   }
 }
 
-const LOCKED_STAYS_HIDDEN = "This case study is locked, so it stays hidden: in the index, its title would be in the public repo. Turn Hidden back on in Settings, or unlock it on the index first.";
 const LOCK_WAITING = "This case study's lock is waiting on the home page: until that is published, publishing here would put it in the public repo. Publish the home page first.";
 const UNREADABLE = "The stored draft can't be read, so there's nothing to publish. Edit to save over it (Keep mine), or discard it.";
 
 /**
- * sha: the published file's new sha, the next draft's baseSha. commit: what buildStatus follows; null for a locked
- * study, which is written to the private store and is live at once, with no build. draftLeft: the draft
+ * sha: the published file's new sha, the next draft's baseSha. commit: what buildStatus follows; for a locked study,
+ * which is written to the private store and is live at once, the commit that changed its card in the index, or null
+ * when the card needed nothing and there is no build. draftLeft: the draft
  * couldn't be deleted. changed: the published file moved since the draft began. steps: the problems one by one, for the
  * editor's walk, when they come from checking the study (not from the store).
  */
@@ -63,7 +64,9 @@ export type PublishResult =
  * One that can't be read is a problem, not a conflict: reloading would only open the published page again.
  * overwrite skips the baseSha check, after "The published version changed since you started".
  * A locked study is published to the private store, never to the repo (the store sees to that), under the same check.
- * One whose lock is pressed but not yet published is refused: here it would still go to the repo.
+ * When the index lists it, its card in site.json follows, the private copy first; if the card's commit fails the
+ * draft is kept and Publish again finishes. One whose lock is pressed but not yet published is refused: here it would
+ * still go to the repo.
  */
 export async function publishDraft(slug: string, etag: string | null, overwrite = false): Promise<PublishResult> {
   await requireEditor();
@@ -78,9 +81,7 @@ export async function publishDraft(slug: string, etag: string | null, overwrite 
   if (!draft || draft.etag !== etag) return { ok: false, conflict: true };
   const check = await checkForPublish(draft.doc);
   if (!check.ok) return check;
-  if (await locked.has(slug)) {
-    if (!check.doc.root.props.hidden) return { ok: false, problems: [LOCKED_STAYS_HIDDEN] };
-  } else {
+  if (!(await locked.has(slug))) {
     // The index shows it locked already, but until home is published this publish would go to the public repo.
     const pending = await home.load().catch((error: unknown) => {
       if (error instanceof ContentError || error instanceof SyntaxError) return null;
@@ -111,6 +112,8 @@ export async function publishDraft(slug: string, etag: string | null, overwrite 
   } catch (error) {
     if (error instanceof PublishConflictError) return { ok: false, changed: true };
     if (error instanceof MissingMediaError) return { ok: false, problems: [error.message] };
+    // The private copy is written and the draft is kept: the same Publish again finds the copy and only does the card.
+    if (error instanceof IndexSyncError) return { ok: false, problems: [`It's published behind the password, but its row in the index couldn't be brought up to date (${error.why}). Publish again to finish.`] };
     throw error;
   }
 }

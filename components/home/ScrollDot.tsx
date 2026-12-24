@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { KEYS_IDLE } from "@/lib/shortcut/keyboard-look";
 import { GLIDE, glide, stopGlide } from "./glide";
 import type { IndexPreview } from "./index-previews";
-import { DOT, holdIn, isApart, previewWindow, seatAt } from "./preview-window";
+import { buttonWidth, DOT, holdIn, isApart, previewWindow, seatAt, wayOf } from "./preview-window";
 import { PreviewSheet } from "./PreviewSheet";
 import { readReveal, subscribeReveal } from "./reveal-progress";
 
@@ -115,7 +115,9 @@ export function ScrollDot({ previews = [] }: { previews?: IndexPreview[] }) {
         : under?.closest?.(".home :is(a, button)")
           ? "control"
           : "";
-      target.x = row ? holdIn(mouse.x, root.clientWidth) : mouse.x;
+      // A locked study's row: the button says so, and is as wide as its words.
+      if (row) el.dataset.way = wayOf(row);
+      target.x = row ? holdIn(mouse.x, root.clientWidth, buttonWidth(row)) : mouse.x;
       preview.over(row);
       target.y = preview.hold(mouse.y);
       root.classList.toggle("dot-apart", isApart(target.y, mouse.y));
@@ -137,6 +139,7 @@ export function ScrollDot({ previews = [] }: { previews?: IndexPreview[] }) {
       el.style.opacity = "1";
       el.dataset.follow = "on";
       el.dataset.over = "row";
+      el.dataset.way = wayOf(row);
       seat(row);
       preview.over(row, true);
       seat(row);
@@ -271,6 +274,9 @@ export function ScrollDot({ previews = [] }: { previews?: IndexPreview[] }) {
         </svg>
         <span className="home-dot-hit" />
         <span className="home-dot-open">Click to open</span>
+        <span className="home-dot-open" data-way="password">
+          Click to enter password
+        </span>
         <span className="home-dot-label">Scroll</span>
       </div>
     </div>

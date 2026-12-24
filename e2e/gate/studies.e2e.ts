@@ -42,7 +42,8 @@ async function deleteStudy(page: Page, slug: string, title: string, typeFirst?: 
   if (typeFirst) await typeAndBack(page, typeFirst);
   await (await page_(page)).click();
   await menu(page).getByRole("menuitem", { name: "Delete case study…" }).click();
-  await expect(page.getByRole("alertdialog")).toHaveText(new RegExp(`Delete "${title}"\\? This cannot be undone.`));
+  // Both studies here are drafts that were never published, the one case where the question may say no copy is left.
+  await expect(page.getByRole("alertdialog")).toContainText(`Delete "${title}"? It was never on GitHub, so no copy is left. This cannot be undone.`);
   await page.getByRole("button", { name: "Delete case study" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
   await expect(row(page, slug)).toHaveCount(0);

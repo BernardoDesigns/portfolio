@@ -208,6 +208,7 @@ export const Active: Story = {
   },
 };
 
+// The words are the cautious ones, said whenever the menu is not told the study was never on GitHub.
 // The question has the menu items' side padding (0.75rem, 12px) and a clear gap, 1rem, above its two buttons, both
 // outlined pills 4px in from the layer's edge, ending at its right.
 export const DeleteConfirm: Story = {
@@ -215,7 +216,7 @@ export const DeleteConfirm: Story = {
   play: async (context) => {
     const { canvas } = context;
     await reachMenu(context);
-    const question = canvas.getByRole("alertdialog", { name: `Delete "${shortestTitle.title}"? This cannot be undone.` });
+    const question = canvas.getByRole("alertdialog", { name: `Delete "${shortestTitle.title}"? It leaves the site and the editor for good. Published versions stay in GitHub's public history.` });
     await expect(question).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Keep it" })).toHaveFocus();
     const words = getComputedStyle(question.querySelector("p")!);
@@ -265,16 +266,47 @@ export const ItemDisabled: Story = {
   },
 };
 
-// A study that is live and shown: Unpublish sits between Discard draft… and Delete, in their group, and fires its own call.
+// A study that is live and shown: Unpublish… sits between Discard draft… and Delete, in their group. It asks first, in
+// the menu's place like Delete, with Keep it focused, and says what stays behind: an open study's text and images stay
+// in the public repo. Only the second button fires its call.
 export const Unpublish: Story = {
   args: { onUnpublish: fn() },
   play: async ({ args, canvas, canvasElement, userEvent }) => {
-    await expect(canvas.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([...ITEM_LABELS.slice(0, 7), "Unpublish", ITEM_LABELS[7]]);
+    await expect(canvas.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([...ITEM_LABELS.slice(0, 7), "Unpublish…", ITEM_LABELS[7]]);
     await expect(canvasElement.querySelectorAll(".editor-menu hr")).toHaveLength(2);
-    await userEvent.click(canvas.getByRole("menuitem", { name: "Unpublish" }));
+    const item = () => canvas.getByRole("menuitem", { name: "Unpublish…" });
+    await userEvent.click(item());
+    await expect(args.onUnpublish).not.toHaveBeenCalled();
+    await expect(canvas.getByRole("alertdialog")).toHaveTextContent(
+      `Unpublish "${args.title}"? Its page goes offline and you keep it here. Its text and images stay in the public GitHub repo.`,
+    );
+    await expect(canvas.getByRole("button", { name: "Keep it" })).toHaveFocus();
+    await userEvent.click(canvas.getByRole("button", { name: "Keep it" }));
+    await expect(item()).toHaveFocus();
+    await userEvent.click(item());
+    await userEvent.click(canvas.getByRole("button", { name: "Unpublish" }));
     await expect(args.onUnpublish).toHaveBeenCalledTimes(1);
     await expect(args.onAction).not.toHaveBeenCalled();
-    await expect(canvas.queryByRole("alertdialog")).toBeNull();
+  },
+};
+
+// A locked study's question: its text and images were never in the public repo, so the words do not say they stay there.
+export const UnpublishLocked: Story = {
+  args: { onUnpublish: fn(), locked: true, startConfirming: "unpublish" },
+  play: async ({ args, canvas }) => {
+    const question = canvas.getByRole("alertdialog");
+    await expect(question).toHaveTextContent(`Unpublish "${args.title}"? Its page goes offline and you keep it here.`);
+    await expect(question).not.toHaveTextContent("GitHub");
+  },
+};
+
+// A study that was never on GitHub (a draft never published, or a locked study known never to have been in the repo):
+// the only question that says no copy is left.
+export const DeleteNeverPublished: Story = {
+  args: { never: true, startConfirming: true },
+  play: async ({ args, canvas }) => {
+    await expect(canvas.getByRole("alertdialog")).toHaveTextContent(`Delete "${args.title}"? It was never on GitHub, so no copy is left. This cannot be undone.`);
+    await expect(canvas.getByRole("button", { name: "Keep it" })).toHaveFocus();
   },
 };
 
@@ -284,7 +316,7 @@ export const LongestString: Story = {
   play: async (context) => {
     const { canvas, canvasElement } = context;
     await reachMenu(context);
-    await expect(canvas.getByRole("alertdialog")).toHaveTextContent(`Delete "${stress.title}"? This cannot be undone.`);
+    await expect(canvas.getByRole("alertdialog")).toHaveTextContent(`Delete "${stress.title}"? It leaves the site and the editor for good. Published versions stay in GitHub's public history.`);
     // The question wraps inside the viewport and never runs off its right edge.
     const box = canvasElement.querySelector(".editor-menu")!.getBoundingClientRect();
     await expect(box.left).toBeGreaterThanOrEqual(0);
@@ -418,7 +450,7 @@ export const DeleteFlow: Story = {
   play: async ({ canvas, userEvent, args }) => {
     const remove = () => canvas.getByRole("menuitem", { name: "Delete case study…" });
     await userEvent.click(remove());
-    await expect(canvas.getByRole("alertdialog")).toHaveTextContent(`Delete "${args.title}"? This cannot be undone.`);
+    await expect(canvas.getByRole("alertdialog")).toHaveTextContent(`Delete "${args.title}"? It leaves the site and the editor for good. Published versions stay in GitHub's public history.`);
     await expect(canvas.getByRole("button", { name: "Keep it" })).toHaveFocus();
     await userEvent.click(canvas.getByRole("button", { name: "Keep it" }));
     await expect(remove()).toHaveFocus();

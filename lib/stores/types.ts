@@ -1,5 +1,6 @@
 import type { Placement } from "../content/layout";
 import { createHash } from "node:crypto";
+import { cardsIn, parseCard, type LockedCard } from "../content/card";
 import { ContentError, parseCaseStudy, withVisibility, type CaseStudy, type DraftDoc } from "../content/schema";
 import { isMediaName } from "../media/names";
 
@@ -49,7 +50,8 @@ export interface PublishedStore {
   list(): Promise<string[]>;
   /**
    * Writes content/case-studies/<slug>.json and public/media/<slug>/* together. Returns the file's new sha and the
-   * commit's. commit null: a locked study, written to the private store, so there is no build to wait for.
+   * commit's. A locked study is written to the private store instead, and the commit is the one that brought its card
+   * in site.json up to date; null when the card needed nothing, so there is no build to wait for.
    */
   commit(commit: Commit): Promise<{ sha: string; commit: string | null }>;
   /** How the production build of a commit is going. */
@@ -74,19 +76,31 @@ export interface PublishedStore {
    * Publishes the home page's edits as one commit: site.json's sentence, lines and order, and each named study's file
    * with only `hidden` changed. A study that isn't published, or already has the flag, is left alone. shas: the new
    * sha of each study file written. commit null: nothing differed, so nothing was committed. moves: studies a lock
-   * takes out of the repo, or an unlock puts back, in that same commit.
+   * takes out of the repo, or an unlock puts back, and the locked studies' cards, in that same commit.
    */
   publishHome(change: HomeChange, moves?: Moves): Promise<{ commit: string | null; shas: Record<string, string> }>;
   /** What content/site.json keeps for the photography page. Nothing when none is kept. */
   photography(): Promise<PhotographyChange>;
 }
 
-/** Whole studies a home publish moves out of the repo or back into it, in its one commit (lib/edit/lock). */
+/**
+ * Whole studies a home publish moves out of the repo or back into it, and what site.json says of the locked ones, in
+ * its one commit (lib/edit/lock-publish).
+ */
 export interface Moves {
   /** Leaving: the JSON and all of public/media/<slug>/, only if the JSON is still at expect's sha. */
   remove?: { slug: string; expect: string }[];
   /** Coming back: each written as commit() writes it. One whose file and media are already there adds nothing. */
   add?: Commit[];
+  /**
+   * site.json's `locked` list, whole: the card of every locked study the index lists, in place of the list that is
+   * there. Left out, the list is not touched.
+   */
+  cards?: LockedCard[];
+  /** Slugs taken out of site.json's order, whatever list ends up there: locked studies that are hidden. */
+  unlist?: string[];
+  /** The commit's message, when the change is not a home publish (a delete, a card brought up to date). */
+  message?: string;
 }
 
 /** The one password that opens every locked study, as a scrypt hash, and its version: a new one with every change. */
@@ -112,8 +126,15 @@ export interface LockedStore {
    */
   commit(commit: Commit): Promise<{ sha: string }>;
   readMedia(slug: string, name: string): Promise<Buffer | null>;
-  /** Deletes the doc first, so the study is no longer locked, then its media. One that isn't there is fine. */
+  /** Deletes the doc first, so the study is no longer locked, then its media and its never-public mark. One that isn't there is fine. */
   remove(slug: string): Promise<void>;
+  /**
+   * Whether the study is marked as never having been in the public repo: locked straight from a draft, hidden, and
+   * neither unlocked nor listed since. Only a mark that is there says yes; anything else is a no.
+   */
+  neverPublic(slug: string): Promise<boolean>;
+  /** Sets or clears that mark. Clearing one that isn't there is fine. */
+  setNeverPublic(slug: string, never: boolean): Promise<void>;
   /** Null when no password was ever set, or the file can't be read: then nothing can be locked or opened. */
   settings(): Promise<LockSettings | null>;
   /** Keeps the hash under a new version, which signs every visitor out. */
@@ -135,6 +156,38 @@ export function checkReadBack(what: string, written: Buffer, stored: Buffer | nu
 export function orderIn(text: string | null): string[] {
   const order = text === null ? undefined : (JSON.parse(text) as { order?: unknown }).order;
   return Array.isArray(order) ? [...new Set(order.filter((slug): slug is string => typeof slug === "string" && isSlug(slug)))] : [];
+}
+
+/**
+ * site.json's text with the locked studies' cards set (when given) and the unlisted slugs out of its order, everything
+ * else as it was. The text itself comes back when nothing differs, null when there is no file and nothing to keep. Every
+ * card is checked on the way in, so nothing but its six fields can be written.
+ */
+export function withIndex(text: string | null, cards: readonly LockedCard[] | undefined, unlist: readonly string[] = []): string | null {
+  const next = cards?.map((card) => parseCard(card)).sort((a, b) => a.slug.localeCompare(b.slug));
+  const out = new Set(unlist.map(checkSlug));
+  if (text === null && !next?.length) return null;
+  const site: Record<string, unknown> = text === null ? { schemaVersion: 1, reel: [] } : JSON.parse(text);
+  let changed = false;
+  if (next && JSON.stringify(next) !== JSON.stringify(text === null ? [] : cardsNow(text))) {
+    changed = true;
+    if (next.length) site.locked = next;
+    else delete site.locked;
+  }
+  if (Array.isArray(site.order) && site.order.some((slug) => out.has(slug))) {
+    changed = true;
+    site.order = site.order.filter((slug) => !out.has(slug));
+  }
+  return changed ? `${JSON.stringify(site, null, 2)}\n` : text;
+}
+
+/** The cards the text holds, or a value that equals no list of cards when they can't be read, so they are written again. */
+function cardsNow(text: string): unknown {
+  try {
+    return cardsIn(text).sort((a, b) => a.slug.localeCompare(b.slug));
+  } catch {
+    return null;
+  }
 }
 
 /** site.json's text with the order list set and everything else as it was. No file yet: the smallest valid one. */
@@ -335,6 +388,18 @@ export class PublishConflictError extends Error {
   override name = "PublishConflictError";
   constructor(slug: string) {
     super(`${slug}: the published version changed since the draft began`);
+  }
+}
+
+/**
+ * A locked study's change is in the private store, but site.json (its card, the index's order) couldn't be brought up
+ * to date. Nothing is lost and nothing private is public: the same publish again finishes it.
+ */
+export class IndexSyncError extends Error {
+  override name = "IndexSyncError";
+  /** sha: the private copy's new sha, when this write made it. */
+  constructor(readonly slug: string, readonly why: string, readonly sha?: string) {
+    super(`${slug}: saved behind the password, but the index couldn't be brought up to date: ${why}`);
   }
 }
 

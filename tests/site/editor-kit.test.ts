@@ -11,7 +11,7 @@ import { aspectOf, DIVIDER_HEIGHT, EMBED_HEIGHT, MEDIA_HEIGHT, shapeOf, snapHeig
 import { BlockPicker } from "../../components/editor/BlockPicker";
 import { PointerMenu, StatusChip } from "../../components/editor/PointerMenu";
 import { SettingsPopover } from "../../components/editor/SettingsPopover";
-import { PageMenu } from "../../components/editor/PageMenu";
+import { askWords, PageMenu } from "../../components/editor/PageMenu";
 import { SignInDialog } from "../../components/editor/SignInDialog";
 import { onEscape, useKeyboardLook } from "../../components/editor/keys";
 // Tells React that act() wraps the renders in the DOM tests below.
@@ -458,11 +458,12 @@ describe("page menu", () => {
   it("lists Unpublish between Discard draft… and Delete only when onUnpublish is passed, and `only` still filters it", () => {
     expect(menu()).not.toContain("Unpublish");
     const out = menu({ onUnpublish: noop });
-    expect(buttons(out).map((b) => b.name).slice(-3)).toEqual(["Discard draft…", "Unpublish", "Delete case study…"]);
+    // It asks a question now, so it ends in the three dots the other two questions wear.
+    expect(buttons(out).map((b) => b.name).slice(-3)).toEqual(["Discard draft…", "Unpublish…", "Delete case study…"]);
     expect(out.match(/<hr/g)).toHaveLength(2);
-    expect(byName(out, "Unpublish")!.attrs).not.toContain("aria-disabled");
+    expect(byName(out, "Unpublish…")!.attrs).not.toContain("aria-disabled");
     expect(menu({ onUnpublish: noop, only: ["exit", "discard"] })).not.toContain("Unpublish");
-    expect(buttons(menu({ onUnpublish: noop, only: ["exit", "unpublish"] })).map((b) => b.name)).toEqual(["Exit edit mode · Esc", "Unpublish"]);
+    expect(buttons(menu({ onUnpublish: noop, only: ["exit", "unpublish"] })).map((b) => b.name)).toEqual(["Exit edit mode · Esc", "Unpublish…"]);
     expect(menu({ only: ["exit", "unpublish"] })).not.toContain("Unpublish");
   });
 
@@ -490,9 +491,41 @@ describe("page menu", () => {
 
   it("asks in words, with Keep it first and the delete on the second button only", () => {
     const out = menu({ title: "Atlas", startConfirming: true });
-    expect(out).toContain("Delete &quot;Atlas&quot;? This cannot be undone.");
+    expect(out).toContain("Delete &quot;Atlas&quot;? It leaves the site and the editor for good. Published versions stay in GitHub&#x27;s public history.");
     expect(buttons(out).map((b) => b.name)).toEqual(["Keep it", "Delete case study"]);
     expect(out).toMatch(/role="alertdialog"/);
+  });
+
+  // Bernardo, Dec 24, 2026: the repo is public and git keeps what was published, so the questions say what stays.
+  it("tells the truth about GitHub in the delete question: history stays, unless the study is known never to have been there", () => {
+    const cautious = `Delete "Atlas"? It leaves the site and the editor for good. Published versions stay in GitHub's public history.`;
+    const never = `Delete "Atlas"? It was never on GitHub, so no copy is left. This cannot be undone.`;
+    expect(askWords("delete", "Atlas")).toEqual([cautious, "Delete case study"]);
+    expect(askWords("delete", "Atlas", { never: false })).toEqual([cautious, "Delete case study"]);
+    // Locked alone says nothing about where it has been.
+    expect(askWords("delete", "Atlas", { locked: true })).toEqual([cautious, "Delete case study"]);
+    expect(askWords("delete", "Atlas", { never: true })).toEqual([never, "Delete case study"]);
+    expect(menu({ title: "Atlas", startConfirming: true, never: true })).toContain("It was never on GitHub, so no copy is left. This cannot be undone.");
+    expect(menu({ title: "Atlas", startConfirming: true, never: true })).not.toContain("public history");
+  });
+
+  it("asks before unpublishing, and says its text and images stay in the public repo unless the study is locked", () => {
+    const open = `Unpublish "Atlas"? Its page goes offline and you keep it here. Its text and images stay in the public GitHub repo.`;
+    const locked = `Unpublish "Atlas"? Its page goes offline and you keep it here.`;
+    expect(askWords("unpublish", "Atlas")).toEqual([open, "Unpublish"]);
+    expect(askWords("unpublish", "Atlas", { never: true })).toEqual([open, "Unpublish"]);
+    expect(askWords("unpublish", "Atlas", { locked: true })).toEqual([locked, "Unpublish"]);
+    const out = menu({ title: "Atlas", onUnpublish: noop, startConfirming: "unpublish" });
+    expect(out).toMatch(/role="alertdialog"/);
+    expect(out).toContain("Unpublish &quot;Atlas&quot;? Its page goes offline and you keep it here. Its text and images stay in the public GitHub repo.");
+    expect(buttons(out).map((b) => b.name)).toEqual(["Keep it", "Unpublish"]);
+    expect(menu({ title: "Atlas", onUnpublish: noop, startConfirming: "unpublish", locked: true })).not.toContain("GitHub");
+  });
+
+  it("uses no em dash and no curly quote in any question", () => {
+    for (const ask of ["delete", "unpublish", "discard"] as const) {
+      for (const facts of [{}, { locked: true }, { never: true }]) expect(askWords(ask, "Atlas", facts)[0]).not.toMatch(/[—“”‘’]/);
+    }
   });
 
   it("names the question by an id that resolves to the question itself", () => {
@@ -608,13 +641,41 @@ describe("page menu in a DOM", () => {
     expect(box.querySelector('[role="alertdialog"]')!.textContent).toContain('Discard the draft of "Home"? Your unpublished changes will be lost.');
   });
 
-  it("fires onUnpublish alone from Unpublish, with no question and no other callback", () => {
+  it("asks before unpublishing, in place like Delete: Keep it holds focus and goes back, and only the second button unpublishes", () => {
     const onUnpublish = vi.fn();
-    const { box, find, onAction, onDelete, onDiscard } = mount({ onUnpublish });
-    act(() => find("Unpublish").click());
+    const { box, press, find, onAction, onDelete, onDiscard, onClose } = mount({ onUnpublish });
+    act(() => find("Unpublish…").click());
+    expect(onUnpublish).not.toHaveBeenCalled();
+    const question = box.querySelector('[role="alertdialog"]')!;
+    expect(question.textContent).toContain('Unpublish "Atlas"? Its page goes offline and you keep it here. Its text and images stay in the public GitHub repo.');
+    expect(document.activeElement).toBe(find("Keep it"));
+    const yes = [...box.querySelectorAll("button")].find((b) => b.textContent === "Unpublish")!;
+    for (const [key, shift, at] of [["Tab", false, yes], ["Tab", false, find("Keep it")], ["Tab", true, yes]] as const) {
+      expect(press(key, shift)).toBe(false);
+      expect(document.activeElement).toBe(at);
+    }
+    // Keep it, and Esc, go back to the menu with focus on the item that asked, and nothing is unpublished.
+    act(() => find("Keep it").click());
+    expect(box.querySelector('[role="alertdialog"]')).toBeNull();
+    expect(document.activeElement).toBe(find("Unpublish…"));
+    act(() => find("Unpublish…").click());
+    press("Escape");
+    expect(document.activeElement).toBe(find("Unpublish…"));
+    expect(onUnpublish).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    act(() => find("Unpublish…").click());
+    act(() => [...box.querySelectorAll("button")].find((b) => b.textContent === "Unpublish")!.click());
     expect(onUnpublish).toHaveBeenCalledTimes(1);
     for (const other of [onAction, onDelete, onDiscard]) expect(other).not.toHaveBeenCalled();
-    expect(box.querySelector('[role="alertdialog"]')).toBeNull();
+  });
+
+  it("says a locked study's unpublish and a never-public study's delete in their own words", () => {
+    const locked = mount({ onUnpublish: vi.fn(), locked: true });
+    act(() => locked.find("Unpublish…").click());
+    expect(locked.box.querySelector('[role="alertdialog"]')!.textContent).toContain('Unpublish "Atlas"? Its page goes offline and you keep it here.Keep it');
+    const never = mount({ never: true });
+    act(() => never.find("Delete case study…").click());
+    expect(never.box.querySelector('[role="alertdialog"]')!.textContent).toContain('Delete "Atlas"? It was never on GitHub, so no copy is left. This cannot be undone.');
   });
 
   it("fires an item's callback when it is pressed", () => {
@@ -650,7 +711,7 @@ describe("page menu in a DOM", () => {
     act(() => find("Delete case study…").click());
     const keep = find("Keep it");
     const remove = find("Delete case study");
-    expect(box.querySelector('[role="alertdialog"]')!.textContent).toContain('Delete "Atlas"? This cannot be undone.');
+    expect(box.querySelector('[role="alertdialog"]')!.textContent).toContain(`Delete "Atlas"? It leaves the site and the editor for good. Published versions stay in GitHub's public history.`);
     expect(document.activeElement).toBe(keep);
     for (const [key, shift, at] of [["Tab", false, remove], ["Tab", false, keep], ["Tab", true, remove], ["Tab", true, keep]] as const) {
       expect(press(key, shift)).toBe(false);

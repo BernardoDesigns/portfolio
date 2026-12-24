@@ -1,9 +1,20 @@
 import Link from "next/link";
 import { ViewTransition, type ReactNode } from "react";
 import { CASE_OPEN, drainProps } from "./case-transition";
-import { ArrowGlyph } from "./icons";
+import { ArrowGlyph, LockGlyph } from "./icons";
 
-export type IndexEntry = { title: string; href: string };
+/** `locked`: the study is behind the password. Its row ends in a lock where the others have the arrow, and says so. */
+export type IndexEntry = { title: string; href: string; locked?: boolean };
+
+/** How a locked row ends (Bernardo, Dec 24, 2026): the lock in the arrow's place, and the words a screen reader needs. */
+export function LockedWay() {
+  return (
+    <>
+      <span className="sr-only">Password needed</span>
+      <LockGlyph />
+    </>
+  );
+}
 
 const twoDigits = (position: number) => String(position).padStart(2, "0");
 
@@ -13,15 +24,31 @@ const twoDigits = (position: number) => String(position).padStart(2, "0");
 // study's headline slides in. The row ends in an arrow, so it reads as a link; the study's year is in its preview
 // and on its page (Bernardo, Dec 23, 2026).
 // `note` is edit mode's: words in front of the arrow. The public index never passes it.
-export function IndexRow({ position, title, href, note }: IndexEntry & { position: number; note?: ReactNode }) {
-  return (
-    <Link href={href} className="slab index-row" transitionTypes={[CASE_OPEN]}>
+// A locked row is a plain link with a full load, not a client navigation: its address answers each visitor on their own
+// (the password page, or the study once they are let in), so nothing of it is prefetched or kept by the router.
+// Edit mode never passes `locked`: there the row keeps its arrow, and the lock is the button beside it.
+export function IndexRow({ position, title, href, locked = false, note }: IndexEntry & { position: number; note?: ReactNode }) {
+  const row = (
+    <>
       <span className="index-num" aria-hidden="true">{twoDigits(position)}</span>
       <span className="index-title">{title}</span>
       <span className="index-way">
         {note}
-        <ArrowGlyph />
+        {locked ? <LockedWay /> : <ArrowGlyph />}
       </span>
+    </>
+  );
+  if (locked) {
+    return (
+      // A full load on purpose, see above.
+      <a href={href} className="slab index-row" data-locked="">
+        {row}
+      </a>
+    );
+  }
+  return (
+    <Link href={href} className="slab index-row" transitionTypes={[CASE_OPEN]}>
+      {row}
     </Link>
   );
 }

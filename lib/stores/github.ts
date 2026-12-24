@@ -20,6 +20,7 @@ import {
   photographyIn,
   withHidden,
   withHome,
+  withIndex,
   type Commit,
   type PublishedStore,
 } from "./types";
@@ -146,13 +147,14 @@ export function githubPublishedStore(config: GitHubConfig, fetcher: typeof fetch
       // Every file is read at the head the commit lands on, so a push meanwhile is kept and a retry starts clean.
       const commit = await land(
         // The photography page's draft holds that page alone, and its commit says so.
-        Object.keys(change).join() === "photography" ? "photography: publish" : "home: publish",
+        moves.message ?? (Object.keys(change).join() === "photography" ? "photography: publish" : "home: publish"),
         async (gh, head) => {
           shas = {};
           const at = async (path: string) => textOf(await gh<FileEntry>(`contents/${path}?ref=${head}`));
           const tree: object[] = [];
           const before = await at(SITE);
-          const site = withHome(before, change);
+          // The locked studies' cards and the order without the hidden ones, laid over the file as this head has it.
+          const site = withIndex(withHome(before, change), moves.cards, moves.unlist);
           if (site !== null && site !== before) tree.push({ path: SITE, mode: "100644", type: "blob", content: site });
           for (const [slug, hidden] of Object.entries(change.hidden ?? {})) {
             if (moved.has(slug)) continue;

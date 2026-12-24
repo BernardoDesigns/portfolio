@@ -22,8 +22,8 @@ export type HomeSaveResult = { ok: true; change: HomeChange; savedAt: string } |
 
 /**
  * Saves the home page's edits as its draft: the whole change the page holds, in place of the draft that was there.
- * Nothing reaches the site until Publish. A lock or an eye the lock's rules don't allow is refused here, in plain
- * words, so the row goes back at once.
+ * Nothing reaches the site until Publish. A lock that can't be done (a study that is gone, a draft that isn't ready
+ * to publish) is refused here, in plain words, so the row goes back at once.
  */
 export async function saveHomeDraft(change: unknown, page: SitePage = "home"): Promise<HomeSaveResult> {
   await requireEditor();
@@ -47,7 +47,8 @@ export type HomePublishResult = { ok: true; commit: string | null } | { ok: fals
  * publish isn't told the page changed. A study that was never published only has its draft changed.
  * A lock press moves the study between the repo and the private store in that same commit (./lock-publish), and its
  * draft is rebased the same way. A locked study that was never published goes from its draft to the private store
- * and never to the repo. Locking with no password set is refused.
+ * and never to the repo. The eye of a locked study is written to its private copy, and the commit keeps its card: all
+ * the repo holds of a locked study that is listed. Locking with no password set is refused.
  */
 export async function publishHome(page: SitePage = "home"): Promise<HomePublishResult> {
   await requireEditor();

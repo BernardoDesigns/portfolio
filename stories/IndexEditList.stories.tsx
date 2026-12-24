@@ -108,9 +108,27 @@ export const HiddenRow: Story = {
   },
 };
 
-// Two hidden studies, the second locked. The first one's lock is a ghost: there under the pointer, gone at rest.
+// The eye decides whether a study is listed, the lock decides whether it opens, so every row has a lock. Here the second
+// is hidden, the third hidden and locked, the fourth listed and locked (its title whole, its arrow kept). An unlocked
+// row's lock is a ghost: there under the pointer, gone at rest.
 export const LockedRow: Story = {
-  args: { rows: seven.map((row, i) => (i === 1 ? { ...row, hidden: true } : i === 2 ? { ...row, hidden: true, locked: true } : row)) },
+  args: {
+    rows: seven.map((row, i) => (i === 1 ? { ...row, hidden: true } : i === 2 ? { ...row, hidden: true, locked: true } : i === 3 ? { ...row, locked: true } : row)),
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvasElement.querySelectorAll("li[data-row] .index-edit-lock")).toHaveLength(seven.length);
+    const listed = canvas.getByRole("button", { name: `Unlock ${seven[3].title}` }).closest("li")!;
+    await expect(listed).not.toHaveAttribute("data-hidden");
+    await expect(listed.querySelector(".index-way svg")).not.toBeNull();
+  },
+};
+
+// A sample study can't be locked: its row has no lock and no slot for one.
+export const NoLockRow: Story = {
+  args: { rows: seven.map((row, i) => (i === 0 ? { ...row, noLock: true } : row)) },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelectorAll("li[data-row] .index-edit-lock")).toHaveLength(seven.length - 1);
+  },
 };
 
 // Takes the grip of a row down and on to a height, as a drag by hand does, and does not let go. The height is read after

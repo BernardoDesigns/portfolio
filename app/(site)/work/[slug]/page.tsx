@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { PasswordPage } from "@/components/case/PasswordPage";
 import { editorSession } from "@/lib/auth/gate";
-import { getLinkableCaseStudy, listLinkableSlugs, offSite } from "@/lib/content/repo";
+import { getLinkableCaseStudy, listStaticSlugs, offSite } from "@/lib/content/repo";
 import { openLocked } from "@/lib/lock/actions";
 import { markedSlug } from "@/lib/lock/mark";
 import { mayOpenLocked } from "@/lib/lock/visitor";
@@ -17,8 +17,9 @@ import { getDraftStores, getLockedStore, isSlug } from "@/lib/stores";
  */
 export const instant = false;
 
+/** No locked study is ever prerendered: the build has no file for one, and a slug site.json lists as locked is left out whatever sits beside its card. */
 export function generateStaticParams() {
-  return listLinkableSlugs().map((slug) => ({ slug }));
+  return listStaticSlugs().map((slug) => ({ slug }));
 }
 
 /**

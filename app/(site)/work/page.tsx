@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
 import { IndexList } from "@/components/IndexRow";
-import { listPublicCaseStudies } from "@/lib/content/repo";
+import { listIndex } from "@/lib/content/repo";
+import { getSiteSettings } from "@/lib/content/site";
 
 export const metadata: Metadata = { title: "Work" };
 
-/** Every public case study in `order`, as index rows. Hidden ones never reach this list. */
+/** Every public case study in `order`, as index rows, and the locked ones the index lists, each ending in a lock. Hidden ones never reach this list. */
 export default function WorkIndex() {
-  const rows = listPublicCaseStudies().map(({ slug, root: { props } }) => ({
-    title: props.title,
-    year: props.year,
-    href: `/work/${slug}`,
-  }));
+  const rows = listIndex(getSiteSettings().locked ?? []).map(({ slug, title, year, locked }) => ({ title, year, href: `/work/${slug}`, locked }));
   return (
     <main>
       <h1>Work</h1>

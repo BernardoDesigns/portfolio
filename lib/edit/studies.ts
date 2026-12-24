@@ -5,7 +5,7 @@ import { CURRENT_SCHEMA_VERSION } from "../content/migrations";
 import { mediaIn } from "../content/publish-checks";
 import { readOrMake } from "../media/variants";
 import { ContentError, withVisibility, type DraftDoc } from "../content/schema";
-import { cleanLines, DraftConflictError, getStores, isSlug, PublishConflictError } from "../stores";
+import { cleanLines, DraftConflictError, getStores, IndexSyncError, isSlug, PublishConflictError, syncIndex } from "../stores";
 import { isProtected, slugify, uniqueSlug } from "./slugs";
 
 /** to: where the editor goes next, with a full load. error: words for the layer slot. */
@@ -74,16 +74,16 @@ export type HideResult = { ok: true; commit: string | null } | { ok: false; erro
  * one commit. A draft keeps in step: the same flag, and the new published sha as its base when it began from the old
  * one, so its next publish isn't told the page changed. A study that was never published only has its draft changed.
  * A hidden study leaves the index and keeps its link. offSite (Unpublish) takes the page down as well.
- * A locked study's flag is written to its private copy, with no commit, and it can't be shown while it is locked.
+ * A locked study's flag is written to its private copy first; then one commit adds or drops its card in site.json,
+ * which is all the repo holds of it. If that commit fails the page is already as asked (an unpublished one is off the
+ * site at once) and the same press again finishes the index.
  */
 export async function hideStudy(slug: string, hidden: boolean, offSite = false): Promise<HideResult> {
   await requireEditor();
   if (!isSlug(slug) || typeof hidden !== "boolean" || typeof offSite !== "boolean") return NOT_A_STUDY;
   if (isProtected(slug)) return { ok: false, error: "Sample case studies stay as they are: the tests read them." };
-  const { drafts, published, locked } = getStores();
+  const { drafts, published, repo, locked } = getStores();
   try {
-    // Shown, its title would be in the index, which is built from the public repo. Only the lock unlocks.
-    if (!hidden && (await locked.has(slug))) return { ok: false, error: "It's locked, so it stays hidden. Unlock it on the index first." };
     const [page, draft] = await Promise.all([
       published.read(slug),
       drafts.load(slug).catch((error: unknown) => {
@@ -93,10 +93,24 @@ export async function hideStudy(slug: string, hidden: boolean, offSite = false):
     ]);
     if (!page && !draft) return NOT_A_STUDY;
     let landed: { sha: string; commit: string | null } | null = null;
+    /** A locked study's copy took the flag, but its card's commit failed: the draft still keeps in step, then this is said. */
+    let index = null as IndexSyncError | null;
     const now = page?.doc.root.props;
     if (page && now && (now.hidden !== hidden || (hidden && Boolean(now.offSite) !== offSite))) {
       const doc = { ...page.doc, updatedAt: new Date().toISOString(), root: { props: withVisibility(now, hidden, offSite) } };
-      landed = await published.commit({ slug, doc, expect: page.sha, media: [], readMedia: async () => null });
+      try {
+        landed = await published.commit({ slug, doc, expect: page.sha, media: [], readMedia: async () => null });
+      } catch (error) {
+        if (!(error instanceof IndexSyncError) || !error.sha) throw error;
+        index = error;
+        landed = { sha: error.sha, commit: null };
+      }
+    } else if (page && (await locked.has(slug))) {
+      // Its copy says so already: a press that got this far before and lost its card's commit. Only the index is left.
+      const synced = await syncIndex(repo, locked).catch((error: unknown) => {
+        throw new IndexSyncError(slug, words(error));
+      });
+      landed = { sha: page.sha, commit: synced.commit };
     }
     if (draft) {
       const baseSha = landed && draft.doc.baseSha === page?.sha ? landed.sha : draft.doc.baseSha;
@@ -106,9 +120,14 @@ export async function hideStudy(slug: string, hidden: boolean, offSite = false):
         if (!(error instanceof DraftConflictError)) throw error;
       });
     }
+    if (index) throw index;
     return { ok: true, commit: landed?.commit ?? null };
   } catch (error) {
     if (error instanceof PublishConflictError) return { ok: false, error: "The published page changed just now. Try again." };
+    if (error instanceof IndexSyncError) {
+      const done = offSite ? "Its page is offline" : hidden ? "It's hidden" : "It's listed";
+      return { ok: false, error: `${done}, but its row in the index couldn't be brought up to date (${error.why}). ${offSite ? "Unpublish again" : "Try again"} to finish.` };
+    }
     return { ok: false, error: `Couldn't ${hidden ? "hide" : "show"} it: ${words(error)}` };
   }
 }
@@ -207,7 +226,8 @@ export async function duplicateStudy(slug: string): Promise<StudyResult> {
  * Deletes the study. Published: one commit removes its JSON and public/media/<slug>/, guarded like publish: baseSha is
  * the published sha this tab's draft began from, and a different one answers changed, unless anyway (the person saw
  * that and chose to delete what's there now). Then the draft, and its uploaded media. The commit goes first, so a
- * failure there leaves everything as it was.
+ * failure there leaves everything as it was. A locked study: the commit drops its card from site.json, then its
+ * private copy goes. Git keeps what was ever committed: the question that leads here says so (studyFacts).
  */
 export async function deleteStudy(slug: string, baseSha: string | null, anyway = false): Promise<DeleteResult> {
   await requireEditor();
@@ -237,4 +257,30 @@ export async function deleteStudy(slug: string, baseSha: string | null, anyway =
   // The study is gone either way; images left in private storage are only tidied up.
   await media.clear(slug).catch((error: unknown) => console.error(`delete ${slug}: media not cleared: ${words(error)}`));
   return { ok: true, to: "/edit" };
+}
+
+export type StudyFacts = { locked: boolean; never: boolean };
+
+/**
+ * What the Page menu's questions need to tell the truth (Bernardo, Dec 24, 2026). locked: the study is in the private
+ * store, so Unpublish leaves no text or images in the public repo. never: nothing of it was ever in the public repo,
+ * known for sure: a draft that began from nothing and was never published, or a locked study that went from such a
+ * draft straight to the private store, hidden, and was never unlocked or listed since (the store's mark). Any doubt,
+ * any failure, and a study that isn't there answer the cautious way: not locked, not never.
+ */
+export async function studyFacts(slug: string): Promise<StudyFacts> {
+  await requireEditor();
+  const doubt: StudyFacts = { locked: false, never: false };
+  if (!isSlug(slug)) return doubt;
+  const { drafts, repo, locked } = getStores();
+  try {
+    // A file in the repo, readable or not, settles it. So does a lock that stopped halfway and left one behind.
+    const inRepo = (await repo.list()).includes(slug);
+    if (await locked.has(slug)) return { locked: !inRepo, never: !inRepo && (await locked.neverPublic(slug)) };
+    if (inRepo) return doubt;
+    const draft = await drafts.load(slug);
+    return { locked: false, never: draft !== null && !draft.doc.baseSha };
+  } catch {
+    return doubt;
+  }
 }

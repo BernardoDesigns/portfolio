@@ -5,8 +5,9 @@ import { CaseShell } from "@/components/case/CaseShell";
 import { RowPreviews } from "@/components/case/RowPreviews";
 import { kindredOf, neighboursOf } from "@/components/case/neighbours";
 import { studyProps } from "@/components/case-transition";
-import { previewOf } from "@/components/home/index-previews";
-import { listPublicCaseStudies } from "@/lib/content/repo";
+import { previewOfItem } from "@/components/home/index-previews";
+import { listIndex } from "@/lib/content/repo";
+import { getSiteSettings } from "@/lib/content/site";
 import { markedSlug } from "@/lib/lock/mark";
 import { mayOpenLocked } from "@/lib/lock/visitor";
 import { archivoItalic } from "../../../fonts/italic";
@@ -18,17 +19,20 @@ import { archivoItalic } from "../../../fonts/italic";
  *  CaseShell draws the site bar above it and the home page's footer under it, each in the same frame, as it does in
  *  the editor's canvas. The study ends with the smart pair (More like this, Something different) picked from the public
  *  studies' tags, or Previous and Next when it has none, each with the home index's
- *  preview, then the back-to-top dot in its own band over the footer. */
+ *  preview, then the back-to-top dot in its own band over the footer. The rows come from the index as visitors see it,
+ *  so a locked study the index lists takes its place among them, by its card alone (it has no tags to pick by), and a
+ *  locked study opened with the password finds its own neighbours. */
 export default async function CaseStudyLayout({ children, params }: LayoutProps<"/work/[slug]">) {
   const { slug } = await params;
   // A locked study without the password is its password page alone: nothing of a case study stands around it.
-  if (markedSlug(slug) !== undefined && !(await mayOpenLocked())) return <>{children}</>;
-  const studies = listPublicCaseStudies();
-  const order = studies.map((study) => ({ slug: study.slug, title: study.root.props.title, tags: study.root.props.tags ?? [] }));
-  const kindred = kindredOf(order, slug);
-  const ends = kindred.different ? kindred : neighboursOf(order, slug);
+  const locked = markedSlug(slug);
+  if (locked !== undefined && !(await mayOpenLocked())) return <>{children}</>;
+  const own = locked ?? slug;
+  const order = listIndex(getSiteSettings().locked ?? []);
+  const kindred = kindredOf(order, own);
+  const ends = kindred.different ? kindred : neighboursOf(order, own);
   const linked = Object.values(ends).map((study) => study?.slug);
-  const previews = studies.filter((study) => linked.includes(study.slug)).map(previewOf);
+  const previews = order.filter((study) => linked.includes(study.slug)).map(previewOfItem);
   return (
     <CaseShell>
       <ViewTransition {...studyProps}>

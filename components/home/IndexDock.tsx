@@ -11,7 +11,8 @@ const AIR = 12;
 
 /**
  * The phone's preview (Bernardo, Dec 22, 2026). A finger cannot hover, so the first tap on a row opens this window,
- * docked to the bottom edge, and "Tap to open" goes to the study. The button sits in the window and
+ * docked to the bottom edge, and "Tap to open" goes to the study ("Tap to enter password" for a locked one, which
+ * opens its password page with a full load, as its row does). The button sits in the window and
  * fades in as it comes up. The rows above it stay live: another row swaps the words, and the same row, a swipe down on
  * the window, a tap on its handle or Esc closes it. The handle is there for the swipe to be seen, and it is a button so
  * that a screen reader or a key can close the window too. The page behind holds still until then (Bernardo, Dec 23, 2026). It goes by what touched the row, not by the screen's size, so a mouse or the keyboard always opens the
@@ -107,9 +108,16 @@ export function IndexDock({ previews, list = ".home-index" }: { previews: IndexP
             {shown.title}
           </p>
           <p className="home-preview-summary">{shown.summary}</p>
-          <Link ref={button} href={shown.href} className="index-dock-open" transitionTypes={[CASE_OPEN]}>
-            Tap to open
-          </Link>
+          {shown.locked ? (
+            // A full load on purpose, as in IndexRow.
+            <a ref={button} href={shown.href} className="index-dock-open">
+              Tap to enter password
+            </a>
+          ) : (
+            <Link ref={button} href={shown.href} className="index-dock-open" transitionTypes={[CASE_OPEN]}>
+              Tap to open
+            </Link>
+          )}
         </>
       )}
     </div>

@@ -1,22 +1,25 @@
 /** A study one step along the index, as the end of a case study links to it. `position` is its row number in the index. */
-export type Neighbour = { slug: string; title: string; position: number };
+export type Neighbour = { slug: string; title: string; position: number; locked?: boolean };
+
+/** A study as a row at the end of another: its slug, title and place, and whether it is behind the password. Nothing else rides along. */
+const rowOf = ({ slug, title, locked }: { slug: string; title: string; locked?: boolean }, position: number): Neighbour => ({ slug, title, position, ...(locked ? { locked: true } : {}) });
 
 /**
  * The studies before and after `slug` in `order` (the home index's order, Bernardo, Dec 18, 2026). The ends wrap, so the
  * last study's Next is the first and there is always somewhere to go. One study alone has no neighbours.
  */
-export function neighboursOf(order: readonly { slug: string; title: string }[], slug: string): { previous?: Neighbour; next?: Neighbour } {
+export function neighboursOf(order: readonly { slug: string; title: string; locked?: boolean }[], slug: string): { previous?: Neighbour; next?: Neighbour } {
   const at = order.findIndex((study) => study.slug === slug);
   if (at === -1 || order.length < 2) return {};
   const pick = (i: number): Neighbour => {
     const n = (i + order.length) % order.length;
-    return { ...order[n], position: n + 1 };
+    return rowOf(order[n], n + 1);
   };
   return { previous: pick(at - 1), next: pick(at + 1) };
 }
 
 /** A study in the index with its tags: the kind-of-project words set in its Settings, lead tag first. Never shown. */
-export type Tagged = { slug: string; title: string; tags?: readonly string[] };
+export type Tagged = { slug: string; title: string; tags?: readonly string[]; locked?: boolean };
 
 const sameTag = (a: string) => (b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
@@ -51,7 +54,7 @@ export function kindredOf(order: readonly Tagged[], slug: string): { like?: Neig
     if (shares((stranded - 1 + count) % count, stranded)) Object.assign(before, { top: stranded, kin: true });
     else before.different = stranded;
   }
-  const as = (to?: number): Neighbour | undefined => (to === undefined ? undefined : { slug: order[to].slug, title: order[to].title, position: to + 1 });
+  const as = (to?: number): Neighbour | undefined => (to === undefined ? undefined : rowOf(order[to], to + 1));
   const { top, kin, different } = pairs[at] as Pair;
   return { ...(kin ? { like: as(top) } : { next: as(top) }), different: as(different) };
 }
