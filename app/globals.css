@@ -2817,11 +2817,11 @@ body:has(.case-study) {
 }
 
 /* A widget's box (components/blocks/WidgetFrame.tsx) has no shape of its own and nothing drawn around it: the page's
-   ground shows through the frame. It is as tall as the widget says it is, and 560px until the widget has said
+   ground shows through the frame. It is as tall as the widget says it is, and 700px until the widget has said
    (lib/content/widgets.ts holds the same number), so the page doesn't jump. When the widget can't run the box is one
    plain link, as tall as its words. */
 .widget-box {
-  height: var(--widget-height, 560px);
+  height: var(--widget-height, 700px);
 }
 
 .widget-box[data-widget="link"] {
