@@ -40,16 +40,17 @@ describe("Marking pink", () => {
     expect(reading).toEqual([]);
   });
 
-  it("is read by a primary action's fill (at rest, under the pointer and held) and the dot that stands for it only", () => {
+  it("is read by a primary action's fill (at rest, under the pointer and held), the dot that stands for it and the ring of the hold that opens the editor only", () => {
     const users = [...rules.matchAll(/([^{}]+){([^}]*var\(--color-signal\)[^}]*)}/g)].map((m) => [m[1].trim(), m[2].trim()]);
     expect(users.map(([selector]) => selector)).toEqual([
+      ".home-dot-hit::after",
       ".editor-fill",
       ".editor-surface .editor-fill",
       '.editor-surface .editor-fill:hover:not([aria-disabled="true"])',
       '.editor-surface .editor-fill:active:not([aria-disabled="true"])',
       '.editor-dot[data-shape="ready"]',
     ]);
-    for (const [, body] of users) expect(body).toMatch(/background: var\(--color-signal\);/);
+    for (const [, body] of users.slice(1)) expect(body).toMatch(/background: var\(--color-signal\);/);
   });
 
   it("keeps Publish pink under the pointer, with an Ink label and the underscore", () => {
@@ -108,7 +109,7 @@ describe("Marking pink", () => {
   it("is placed in docs/direction.md as the Marking pink line, and the Never line has no green saved state", () => {
     const direction = read("docs/direction.md");
     expect(direction).toContain("- #FF2E88 Marking pink | only on: the fill of a primary action in the editor chrome (Publish, the sign-in button), the folded bar's dot while Publish is pink (the same pink in both themes)");
-    expect(direction).toMatch(/Never: a hue anywhere except Marking pink in the editor chrome, so the public site stays two-tone, with no GitHub green in the activity facade, no blue link and no red error\./);
+    expect(direction).toMatch(/Never: a hue anywhere except Marking pink in the editor chrome and in the ring of the hold that opens it, so the public site stays two-tone, with no GitHub green in the activity facade, no blue link and no red error\./);
     expect(direction).not.toMatch(/green saved state|Publish's full fill/);
     expect(direction).toMatch(/Marking pink does not trade/);
   });
