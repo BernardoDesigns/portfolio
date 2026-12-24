@@ -659,6 +659,8 @@ html {
    to 1 (at the right, clear of the lines) as the first lines rise; at rest (no script, reduced motion, edit mode) it
    sits at the right. */
 .home-stage {
+  /* The lower rule's own margin (.home-rule): the last of the room between the two rules lies outside the stage. */
+  --rule-air: clamp(14px, 1.8vw, 28px);
   position: relative;
   isolation: isolate;
   container-type: inline-size;
@@ -667,7 +669,8 @@ html {
 .home-mark {
   position: absolute;
   z-index: -1;
-  top: 0;
+  /* In the middle of the room between the two rules, as the lines are (Bernardo, Dec 24, 2026). */
+  top: calc(var(--rule-air) / 2);
   left: 0;
   height: 100%;
   aspect-ratio: 1357 / 1913;
@@ -695,7 +698,6 @@ html {
    (Bernardo, Dec 24, 2026): --story-air from each rule to the capitals. The lower rule brings part of it as its own
    margin, and 0.01em evens out the line boxes, which leave a little more under the last capitals than over the first. */
 .home-words {
-  --rule-air: clamp(14px, 1.8vw, 28px);
   --story-air: calc(clamp(14px, 2vw, 30px) + var(--rule-air) / 2);
   margin: calc(var(--story-air) + 0.01em) 0 0;
   padding: 0 0 calc(var(--story-air) - var(--rule-air) - 0.01em);
@@ -713,8 +715,11 @@ html {
     overflow-y: clip;
   }
 
-  .home-words {
+  .home-stage {
     --rule-air: 0px;
+  }
+
+  .home-words {
     --story-air: 21px;
   }
 

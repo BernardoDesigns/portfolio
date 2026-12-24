@@ -268,13 +268,15 @@ describe("the story's lines", () => {
     // The lower rule's own margin is part of the room under the lines, so it comes off their padding.
     const rule = css.match(/^\.home-rule \{[^}]*margin: (clamp\([^)]*\)) 0 0;/m)![1];
     const words = css.match(/^\.home-words \{[^}]*}/m)![0];
-    expect(words).toContain(`--rule-air: ${rule};`);
+    expect(css.match(/^\.home-stage \{[^}]*}/m)![0]).toContain(`--rule-air: ${rule};`);
+    // The fingerprint fills the stage, so half of that margin brings it to the middle too.
+    expect(css.match(/^\.home-mark \{[^}]*}/m)![0]).toContain("top: calc(var(--rule-air) / 2);");
     expect(words).toContain("margin: calc(var(--story-air) + 0.01em) 0 0;");
     expect(words).toContain("padding: 0 0 calc(var(--story-air) - var(--rule-air) - 0.01em);");
     // A short page is made long enough to scroll to the story's end, where the two rules are in place.
     expect(css).toContain("min-height: calc(100vh - var(--pin-height, 100vh));");
     // On phones that margin is gone.
-    expect(css).toMatch(/\.home-words \{\s*--rule-air: 0px;\s*--story-air: 21px;\s*\}\s*\.home-rest > \[data-wipe\]:first-child > \.home-rule \{\s*margin-top: 0;/);
+    expect(css).toMatch(/\.home-stage \{\s*--rule-air: 0px;\s*\}\s*\.home-words \{\s*--story-air: 21px;\s*\}\s*\.home-rest > \[data-wipe\]:first-child > \.home-rule \{\s*margin-top: 0;/);
   });
 });
 
