@@ -5,6 +5,8 @@ import { EmptySlot } from "./EmptySlot";
 import { MakeRun } from "./MakeRun";
 import { Picture, sizesFor, zoomOf } from "./Picture";
 import { OpenGlyph } from "../icons";
+import type { Widget } from "../../lib/content/widgets";
+import { WidgetFrame } from "./WidgetFrame";
 
 type Props = {
   src: string;
@@ -20,14 +22,28 @@ type Props = {
   card?: "run" | "open";
   /** The card's still, cropped to the box. */
   poster?: { src: string; alt: string; width: number; height: number };
+  /**
+   * A trusted widget (lib/content/widgets.ts) in place of Figma: framed with no box around it, as tall as it says it is.
+   * `src`, `aspect`, `card` and `poster` are not used for one.
+   */
+  widget?: Widget;
 };
 
 /**
  * A Figma prototype, playable on the page. `src` is the embed.figma.com address made from the pasted link, with
  * scaling=contain: Figma then fits the whole prototype inside the box at any size, so the box can take any shape and
- * nothing is cut off. A Make project (`card`) loads or opens only when a visitor asks. Empty, it is a slot that says what to do, which only the editor ever shows.
+ * nothing is cut off. A Make project (`card`) loads or opens only when a visitor asks. A widget is not Figma at all: one of
+ * Bernardo's own small apps, on the page's ground. Empty, it is a slot that says what to do, which only the editor ever shows.
  */
-export function Embed({ src, title, aspect, caption, placement, card, poster }: Props) {
+export function Embed({ src, title, aspect, caption, placement, card, poster, widget }: Props) {
+  if (widget) {
+    return (
+      <figure className="embed" data-start={placement?.start} data-span={placement?.span}>
+        <WidgetFrame widget={widget} title={title || widget.name} />
+        {caption ? <figcaption>{caption}</figcaption> : null}
+      </figure>
+    );
+  }
   const waits = Boolean(src && card);
   if (!src) {
     return (

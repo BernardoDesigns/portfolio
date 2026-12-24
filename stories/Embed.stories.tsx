@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 import { Embed } from "@/components/blocks/Embed";
+import { widgetOf } from "@/lib/content/widgets";
 import { sampleEmbed, sampleMake, stress } from "./fixtures";
 import { caseStudyFrame } from "./frame";
 import { expectCornerButton } from "./measure";
@@ -92,3 +93,18 @@ export const MakeOpen: Story = {
 const corner: Story["play"] = ({ canvasElement }) => expectCornerButton(canvasElement, ".embed-box");
 export const MakeRunNoPoster: Story = { args: { ...sampleMake, poster: undefined }, play: corner };
 export const MakeOpenNoPoster: Story = { args: { ...file, poster: undefined }, play: corner };
+
+// A trusted widget: no box, as tall as it says it is, locked to scripts alone. The widget itself is another site's, so
+// this checks the frame the page gives it and nothing the widget draws.
+export const Widget: Story = {
+  args: { src: "", title: "", caption: "Ask the map, live.", widget: widgetOf("https://ask-the-map-theta.vercel.app/map/embed") },
+  play: async ({ canvasElement }) => {
+    const frame = canvasElement.querySelector("iframe")!;
+    await expect(frame.getAttribute("sandbox")).toBe("allow-scripts");
+    await expect(frame.hasAttribute("allow")).toBe(false);
+    await expect(frame).toHaveAttribute("title", "Ask the map");
+    const box = canvasElement.querySelector<HTMLElement>(".widget-box")!;
+    await expect(getComputedStyle(box).backgroundImage).toBe("none");
+    await expect(getComputedStyle(frame).borderTopWidth).toBe("0px");
+  },
+};
