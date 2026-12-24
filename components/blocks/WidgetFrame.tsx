@@ -41,8 +41,9 @@ export function WidgetFrame({ widget, title }: { widget: Widget; title: string }
 }
 
 function LiveFrame({ widget, title }: { widget: Widget; title: string }) {
-  // The address is made once: a later theme change is a message, never a new address, which would load the widget again.
-  const [src] = useState(() => widgetSrc(widget, readTheme()));
+  // The address is made once: on the page a later theme change is a message, never a new address, which would load the
+  // widget again.
+  const [src, setSrc] = useState(() => widgetSrc(widget, readTheme()));
   const [failed, setFailed] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -51,8 +52,12 @@ function LiveFrame({ widget, title }: { widget: Widget; title: string }) {
     if (failed) return;
     let ready = false;
     let patience: ReturnType<typeof setTimeout> | undefined;
+    // The widget posts to the window its frame is in. On the editor's canvas that is the canvas's own window, not this one.
+    const view = frame.current?.ownerDocument.defaultView ?? window;
     // "*": a frame locked this tightly has no origin to name. The message holds the theme and nothing else.
-    const tell = () => frame.current?.contentWindow?.postMessage(themeMessage(widget, readTheme()), "*");
+    // A widget hears only its parent, and a message posted from here is this window's. On the editor's canvas this window
+    // is not the frame's parent, so there the theme goes in the address instead, and the widget loads again with it.
+    const tell = () => (view === window ? frame.current?.contentWindow?.postMessage(themeMessage(widget, readTheme()), "*") : setSrc(widgetSrc(widget, readTheme())));
     const hear = (event: MessageEvent) => {
       const said = widgetMessage(widget, event, frame.current?.contentWindow);
       if (!said) return;
@@ -62,7 +67,7 @@ function LiveFrame({ widget, title }: { widget: Widget; title: string }) {
         tell();
       } else box.current?.style.setProperty("--widget-height", `${said.height}px`);
     };
-    window.addEventListener("message", hear);
+    view.addEventListener("message", hear);
     const unsubscribe = subscribeTheme(() => ready && tell());
     // The frame loads late, as it nears the window, so the wait starts when its space is on screen.
     const seen = new IntersectionObserver((entries) => {
@@ -72,7 +77,7 @@ function LiveFrame({ widget, title }: { widget: Widget; title: string }) {
     });
     if (box.current) seen.observe(box.current);
     return () => {
-      window.removeEventListener("message", hear);
+      view.removeEventListener("message", hear);
       unsubscribe();
       seen.disconnect();
       clearTimeout(patience);
