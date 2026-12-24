@@ -129,6 +129,9 @@ describe("the social links on phones", () => {
     expect(menu.match(/<button[\s\S]*?<\/button>/)![0].match(/<path/g)).toHaveLength(1);
     expect(menu).toContain('stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M11.75 3.5v16.5M3.5 11.75h16.5">');
     expect(css).toMatch(/\.social-plus\[aria-expanded="true"\] svg \{\s*rotate: 45deg;\s*\}/);
+    // Its lines grow from 18 to 21px on the way, and stay 1.5px thick.
+    expect(css).toMatch(/\.social-plus path \{\s*--grow: 1;[^}]*scale: var\(--grow\);\s*stroke-width: calc\(1\.5px \/ var\(--grow\)\);/);
+    expect(css).toMatch(/\.social-plus\[aria-expanded="true"\] path \{\s*--grow: 1\.1818;\s*\}/);
     expect(css).toMatch(/\.social-plus svg \{\s*transform-origin: 11\.75px 11\.75px;/);
   });
 

@@ -1623,7 +1623,9 @@ html {
   }
 }
 
-/* One icon with two readings: the X is the plus turned about its own middle, so its lines keep their length and weight. */
+/* One icon with two readings: the X is the plus turned about its own middle. Turned, the same lines cover less width
+   (13.2px, not 18) and the X looked smaller, so they grow from 18 to 21px on the way (Bernardo, Dec 24, 2026). The
+   stroke gives back what the scale adds, so the line stays 1.5px thick. */
 .social-plus {
   position: relative;
   z-index: 8;
@@ -1644,6 +1646,19 @@ html {
 
 .social-plus[aria-expanded="true"] svg {
   rotate: 45deg;
+}
+
+/* 19.5 over 16.5: the lines' lengths without their round ends. */
+.social-plus path {
+  --grow: 1;
+  transform-origin: 11.75px 11.75px;
+  scale: var(--grow);
+  stroke-width: calc(1.5px / var(--grow));
+  transition: scale var(--duration-pour) var(--ease-pour), stroke-width var(--duration-pour) var(--ease-pour);
+}
+
+.social-plus[aria-expanded="true"] path {
+  --grow: 1.1818;
 }
 
 /* A finger's tap would leave the hover fill standing, so only a pointer that hovers gets it. */
@@ -1811,6 +1826,7 @@ html {
 
 @media (prefers-reduced-motion: reduce) {
   .social-plus svg,
+  .social-plus path,
   .social-boards,
   .social-boards > i,
   .social-boards > ul,
