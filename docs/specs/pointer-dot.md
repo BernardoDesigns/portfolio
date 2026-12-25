@@ -19,8 +19,9 @@ Promises:
 
 - It never takes a click or a selection.
 - Touch, pen and keyboard get no dot.
+- The dot is only on what a click would edit: a field, a block, and in a case study's header the title and the cover. Anything that can not be edited keeps the browser's own pointer: the page's ground, a rule, the GitHub graph, the bar, the footer, the gap between two blocks (Bernardo, Dec 25, 2026). One rule says where, `editedAt` in `lib/edit/pointer-yields.ts`, for home, photography and a case study's canvas, and the stylesheet hides the cursor by the same selector (`UNDER_DOT`).
 - Inside an open field, and over menus and layers, the normal cursor shows.
-- Over the page's own links and buttons the normal cursor shows too (Bernardo, Dec 16, 2026). A link inside a block or a field keeps the dot, because a click there edits it.
+- Over the page's own links and buttons the hand shows (Bernardo, Dec 16, 2026). A link inside a block or a field keeps the dot, because a click there edits it.
 - Over the hero numbers' own controls, "Add a highlight" and each number's ×, it shows as well, though they sit in the header (Bernardo, Dec 22, 2026).
 
 ## Acceptance criteria
@@ -30,7 +31,7 @@ Promises:
 - [ ] 3. It shows only for (hover: hover) and (pointer: fine). Touch, pen and keyboard get no dot.
 - [ ] 4. Reduced motion: the dot sits exactly on the pointer, no trailing.
 - [ ] 5. Hover outline: a dashed 1px Ink outline for `[data-edit-hover]` on the canvas, Poured grey on the Ink header wall.
-- [ ] 6. cursor: none over the canvas (whatever carries `data-edit-canvas`) outside open text fields, where an open field is a contenteditable, input or textarea that has focus. Inside an open field, and over menus and layers, the normal cursor shows. The block frame's handle and points and the add line's "+" keep their own cursors.
+- [ ] 6. cursor: none on the canvas (whatever carries `data-edit-canvas`) only over what a click would edit (Bernardo, Dec 25, 2026; at first it was the whole canvas), outside open text fields, where an open field is a contenteditable, input or textarea that has focus. Inside an open field, and over menus and layers, the normal cursor shows. The block frame's handle and points and the add line's "+" keep their own cursors.
 - [ ] 7. The kit exports `pointFromEvent(event, frame?)`: it returns null for a touch or pen pointer, and for a mouse the point in top-window coordinates, adding the iframe's offset when a frame is passed.
 
 ## States to cover

@@ -66,12 +66,22 @@ test("home in edit mode: edits save as a draft, Publish puts them on the site, D
   await expect(page.getByRole("textbox", { name: "Home sentence" })).toHaveText("I make hard things feel calm, then ship them.");
   await ready();
 
-  // The edit dot wears the pointer on home in edit mode, and makes way inside a field that has focus.
+  // The edit dot wears the pointer on home in edit mode only over what a click would edit, and makes way inside a field
+  // that has focus.
   const dot = page.locator(".pointer-dot");
-  await page.mouse.move(640, 300);
-  await page.mouse.move(660, 320);
+  await page.getByRole("textbox", { name: "Home sentence" }).hover();
   await expect(page.locator("html")).toHaveAttribute("data-edit-canvas", "");
   await expect(dot).toBeVisible();
+  // What can't be edited keeps the browser's own pointer (Bernardo, Dec 25, 2026): a day of the GitHub graph, its caption,
+  // the big name. No dot there, and never no pointer at all.
+  for (const fixed of [page.locator(".facade .facade-week[data-late] i").first(), page.locator(".facade-caption"), page.locator(".home-mast")]) {
+    await fixed.scrollIntoViewIfNeeded();
+    await page.mouse.move(...(await fixed.boundingBox().then((box) => [box!.x + box!.width / 2, box!.y + box!.height / 2] as const)));
+    await expect(dot).toBeHidden();
+    const cursor = await page.evaluate(() => [...document.querySelectorAll(":hover")].map((el) => getComputedStyle(el).cursor));
+    expect(cursor.length).toBeGreaterThan(2);
+    expect(cursor).not.toContain("none");
+  }
   // Over a link a click would follow, the dot makes way for the real pointer: the same rule on every edit page.
   const follows = page.locator('a[href]:not(.editor-block *, [contenteditable] *)').first();
   await follows.scrollIntoViewIfNeeded();

@@ -123,7 +123,7 @@ export const Hidden: Story = {
   },
 };
 
-// An open field keeps the normal cursor, with no dot; the rest of the canvas has none.
+// An open field keeps the normal cursor, with no dot; what else a click would edit has none, and the ground keeps its own.
 export const OpenField: Story = {
   args: { point: null },
   render: (args) => <Scene point={args.point} field />,
@@ -134,6 +134,7 @@ export const OpenField: Story = {
     await expect(getComputedStyle(field).cursor).toBe("auto");
     await expect(dot(canvasElement).hidden).toBe(true);
     await expect(getComputedStyle(canvasElement.querySelector("h1")!).cursor).toBe("none");
+    await expect(getComputedStyle(canvasElement.querySelector("#pointer-scene")!).cursor).toBe("auto");
   },
 };
 
@@ -171,14 +172,19 @@ export const NoHoverDevice: Story = {
   },
 };
 
-// The page's own links and buttons take the normal cursor. A link inside a block or a field is edited by a click, so the dot stays.
+// Only what a click would edit wears the dot (Bernardo, Dec 25, 2026): the page's own links and buttons keep their hand and
+// its ground the browser's pointer. A link inside a block or a field is edited by a click, so the dot stays.
 export const PageLinks: Story = {
   render: () => (
     <div data-edit-canvas="" style={{ display: "grid", gap: "var(--block-gap)", padding: "var(--col)" }}>
       <SiteNav />
       <IndexRow position={1} title="Casetext" href="/edit/work/casetext" />
-      <div className="editor-block"><a href="#block">A link in a block</a></div>
+      <div className="editor-block">
+        <button type="button" className="editor-pick" aria-label="Text" tabIndex={-1} />
+        <p><a href="#block">A link in a block</a></p>
+      </div>
       <p contentEditable suppressContentEditableWarning><a href="#field">A link in a field</a></p>
+      <p>Words that are no field</p>
     </div>
   ),
   play: async ({ canvas, canvasElement }) => {
@@ -188,6 +194,9 @@ export const PageLinks: Story = {
     await expect(own.length).toBeGreaterThan(4);
     for (const element of own) await expect(cursor(element)).toBe("pointer");
     for (const name of ["A link in a block", "A link in a field"]) await expect(cursor(canvas.getByText(name))).toBe("none");
-    await expect(cursor(canvasElement.querySelector(".site-nav")!)).toBe("none");
+    // Nothing to edit: the bar's ground, the canvas itself, the block's wrapper (the gap between two blocks) and plain words.
+    for (const ground of [canvasElement.querySelector(".site-nav")!, canvasElement.querySelector("[data-edit-canvas]")!, canvasElement.querySelector(".editor-block")!, canvas.getByText("Words that are no field")]) {
+      await expect(cursor(ground)).toBe("auto");
+    }
   },
 };

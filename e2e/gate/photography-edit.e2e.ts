@@ -38,11 +38,15 @@ test("photography in edit mode: the key opens it, heading, sentence and photo co
   // In edit mode a photo is no link.
   await expect(page.locator(".photos a")).toHaveCount(0);
 
-  // The edit dot wears the pointer here as on every edit page, and makes way over a link a click would follow.
+  // The edit dot wears the pointer here as on every edit page, only over what a click would edit (the heading, the
+  // sentence, the photo block), and makes way over a link a click would follow.
   const dot = page.locator(".pointer-dot");
-  await page.mouse.move(640, 300);
-  await page.mouse.move(660, 320);
-  await expect(dot).toBeVisible();
+  for (const edited of [heading, sentence, page.locator(".photo-block > .editor-block > .editor-pick + *")]) {
+    await edited.scrollIntoViewIfNeeded();
+    await edited.hover();
+    await expect(dot).toBeVisible();
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
   const follows = page.locator('a[href]:not(.editor-block *, [contenteditable] *)').first();
   await page.mouse.move(...(await follows.boundingBox().then((box) => [box!.x + box!.width / 2, box!.y + box!.height / 2] as const)));
   await expect(dot).toBeHidden();
