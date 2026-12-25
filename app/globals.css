@@ -2216,11 +2216,53 @@ html {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 20px;
+  gap: 8px 20px;
   min-height: 44px;
   margin-top: 12px;
   font-family: var(--font-mono);
   font-size: clamp(14px, 1.5vw, var(--type-mono-max));
+}
+
+/* Start over: the site's button, filled from the bottom under the pointer as an index row is (Bernardo, Dec 25, 2026). */
+.btn.build-again {
+  position: relative;
+  isolation: isolate;
+  background: none;
+  color: color-mix(in srgb, var(--ground) calc(var(--row-t) * 100%), var(--fg));
+  transition: --row-t var(--duration-pour) var(--ease-pour);
+}
+
+.build-again::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--fg);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform var(--duration-pour) var(--ease-pour);
+}
+
+/* Phones: small enough to stand beside its line, so the page doesn't grow and move when it comes up. */
+@media (width < 700px) {
+  .build-line {
+    column-gap: 12px;
+  }
+
+  .btn.build-again {
+    padding: 0 10px;
+    font-size: inherit;
+  }
+}
+
+@media (hover: hover) {
+  .build-again:hover {
+    --row-t: 1;
+  }
+
+  .build-again:hover::before {
+    transform: scaleY(1);
+  }
 }
 
 .build-print {
@@ -2349,7 +2391,9 @@ html {
 
 @media (prefers-reduced-motion: reduce) {
   .oops-room > h1,
-  .oops-press::after {
+  .oops-press::after,
+  .btn.build-again,
+  .build-again::before {
     transition: none;
   }
 }

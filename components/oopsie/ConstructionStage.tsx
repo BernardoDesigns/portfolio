@@ -118,7 +118,7 @@ export function ConstructionStage() {
           {/* Said once, at the end: a count read out at every stroke would never stop talking. */}
           <span>{done ? BUILT : part ? `${Math.min(99, Math.round(part * 100))}% built` : "Rub the print to build it"}</span>
           {done ? (
-            <button type="button" className="oops-press" onClick={again}>
+            <button type="button" className="btn build-again" onClick={again}>
               Start over
             </button>
           ) : null}
