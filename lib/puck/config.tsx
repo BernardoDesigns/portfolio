@@ -20,25 +20,26 @@ type RootProps = CaseStudy["root"]["props"];
 /**
  * What the editor adds to the header, none of it on the public page. `frame` wraps the header; `headline` draws a title
  * that isn't a string (the inline field), so FitHeadline loads only on the canvas; `year` stands in for the year so it can
- * be typed in place; `addMetric` and `removeMetric` are the hero numbers' controls.
+ * be typed in place; `labelSlot` stands in for the labels' line so they can be picked in place; `addMetric` and `removeMetric` are the hero numbers' controls.
  */
 export type HeaderSlots = {
   frame?: (header: ReactNode) => ReactNode;
   headline?: (title: ReactNode) => ReactNode;
   year?: ReactNode;
+  labelSlot?: ReactNode;
   addMetric?: ReactNode;
   removeMetric?: (index: number) => ReactNode;
 };
 
 /** The study's article: its header, then the blocks. */
 export const studyArticle = (
-  { children, title, client, role, year, summary, cover, metrics }: Pick<RootProps, "title" | "client" | "role" | "year" | "summary" | "cover" | "metrics"> & {
+  { children, title, client, role, year, summary, labels, cover, metrics }: Pick<RootProps, "title" | "client" | "role" | "year" | "summary" | "labels" | "cover" | "metrics"> & {
     children: ReactNode;
   },
   { frame = (header) => header, ...slots }: HeaderSlots = {},
 ) => (
   <article>
-    {frame(<CaseStudyHeader title={title} client={client} role={role} summary={renderRichText(summary)} cover={cover} metrics={metrics} {...slots} year={slots.year ?? year} />)}
+    {frame(<CaseStudyHeader title={title} client={client} role={role} summary={renderRichText(summary)} labels={labels} cover={cover} metrics={metrics} {...slots} year={slots.year ?? year} />)}
     {children}
   </article>
 );
@@ -155,6 +156,7 @@ export const puckConfig: Config<{
       summary: stub,
       cover: stub,
       tags: stub,
+      labels: stub,
       order: stub,
       hidden: stub,
       offSite: stub,

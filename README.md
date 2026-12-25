@@ -106,6 +106,7 @@ The two rows at the end of a case study open the same previews (`components/case
 
 `/work/[slug]` opens with a fixed header called Poster bleeds:
 
+- its labels, if it has any: up to 3 kind-of-work words on their own line, picked on the canvas
 - a mono eyebrow: client, role and year
 - the headline, set straight on the ground
 - the summary

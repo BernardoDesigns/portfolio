@@ -19,7 +19,7 @@ async function Loaded({ params, searchParams }: Pick<PageProps<"/edit/work/[slug
   const { doc, source, unreadableDraft, etag, baseSha } = await loadForEditing(slug);
   // The editor's index, hidden studies too: the case study end walks it, so every study has a way in while editing.
   const listed = await listForEditing();
-  const studies = listed.map(({ slug, title, tags }) => ({ slug, title, tags }));
+  const studies = listed.map(({ slug, title, tags, labels }) => ({ slug, title, tags, labels }));
   const mine = listed.find((study) => study.slug === slug);
   return (
     <>

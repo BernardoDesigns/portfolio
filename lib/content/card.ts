@@ -1,13 +1,16 @@
+import { labelsProblem } from "./labels";
 import { ContentError, type CaseStudy } from "./schema";
 
 /**
  * What the public repo holds of a locked study that is listed in the index (Bernardo, Dec 24, 2026): the six fields its
- * row and its preview show, and nothing else. The summary is its words alone. The body, the images, the cover, the tags
+ * row and its preview show, its labels when it has any, and nothing else. The summary is its words alone. The body, the images, the cover, the tags
  * and the SEO fields stay in the private store. Kept as the `locked` list in content/site.json.
  */
-export type LockedCard = { slug: string; title: string; client: string; role: string; year: number; summary: string };
+export type LockedCard = { slug: string; title: string; client: string; role: string; year: number; summary: string; labels?: string[] };
 
 const FIELDS = ["slug", "title", "client", "role", "year", "summary"] as const;
+/** A study's labels ride along when it has any (Dec 25, 2026): its preview shows them, as a public study's does. */
+const OPTIONAL = ["labels"] as const;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 type Node = { text?: string; type?: string; content?: Node[] };
@@ -24,22 +27,25 @@ export function plainText(doc: unknown): string {
  * whatever the doc holds.
  */
 export function cardOf({ slug, root: { props } }: CaseStudy): LockedCard {
-  return { slug, title: props.title, client: props.client, role: props.role, year: props.year, summary: plainText(props.summary) };
+  return { slug, title: props.title, client: props.client, role: props.role, year: props.year, summary: plainText(props.summary), ...(props.labels?.length ? { labels: [...props.labels] } : {}) };
 }
 
-/** A stored card, checked: exactly the six fields, each of its own kind. Anything more, or anything else, throws. */
+/** A stored card, checked: the six fields and at most its labels, each of its own kind. Anything more, or anything else, throws. */
 export function parseCard(raw: unknown, source = "site.json locked"): LockedCard {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new ContentError(`${source}: must be a card`);
   const card = raw as Record<string, unknown>;
-  const extra = Object.keys(card).find((key) => !(FIELDS as readonly string[]).includes(key));
+  const extra = Object.keys(card).find((key) => !([...FIELDS, ...OPTIONAL] as readonly string[]).includes(key));
   if (extra) throw new ContentError(`${source} ${extra}: a locked study's card holds only ${FIELDS.join(", ")}`);
-  const { slug, title, client, role, year, summary } = card;
+  const { slug, title, client, role, year, summary, labels } = card;
   if (typeof slug !== "string" || !SLUG.test(slug)) throw new ContentError(`${source} slug: must be a slug`);
   for (const [field, value] of [["title", title], ["client", client], ["role", role], ["summary", summary]] as const) {
     if (typeof value !== "string") throw new ContentError(`${source} ${slug} ${field}: must be text`);
   }
   if (!Number.isInteger(year)) throw new ContentError(`${source} ${slug} year: must be a whole number`);
-  return { slug, title: title as string, client: client as string, role: role as string, year: year as number, summary: summary as string };
+  if (labels !== undefined && !(Array.isArray(labels) && labels.length > 0 && labels.every((label) => typeof label === "string" && label !== "" && !/[\r\n]/.test(label)) && !labelsProblem(labels))) {
+    throw new ContentError(`${source} ${slug} labels: must be a short list of labels`);
+  }
+  return { slug, title: title as string, client: client as string, role: role as string, year: year as number, summary: summary as string, ...(labels ? { labels: labels as string[] } : {}) };
 }
 
 /** The cards in site.json's text, checked, one per slug. A missing file, or one with no list, has none. */

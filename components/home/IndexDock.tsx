@@ -103,6 +103,7 @@ export function IndexDock({ previews, list = ".home-index" }: { previews: IndexP
           <div className="index-dock-top">
             <button type="button" className="index-dock-grip" aria-label="Close preview" onClick={close} />
           </div>
+          {shown.labels && <p className="home-preview-labels">{shown.labels}</p>}
           <p className="home-preview-meta">{shown.meta}</p>
           <p id="index-dock-title" className="home-preview-title">
             {shown.title}

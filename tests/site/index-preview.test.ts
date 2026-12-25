@@ -14,7 +14,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push() {} }) }));
 
 const read = (file: string) => readFileSync(file, "utf8");
 const css = read("app/globals.css");
-const previews = [{ href: "/work/atlas", title: "Atlas", meta: "Acme · Lead · 2024", summary: "A map." }];
+const previews = [{ href: "/work/atlas", title: "Atlas", meta: "Acme · Lead", summary: "A map." }];
 
 /** The preview of a study on the home index (Bernardo's picks, Dec 22, 2026). */
 describe("the words", () => {
@@ -161,6 +161,21 @@ describe("the end of a case study", () => {
   it("keeps out of edit mode: only the public layout draws it", () => {
     expect(read("app/(site)/work/[slug]/layout.tsx")).toContain("<RowPreviews previews={previews} />");
     expect(read("lib/puck/frames.tsx") + read("components/case/CaseNeighbours.tsx")).not.toContain("RowPreviews");
+  });
+
+  it("leaves the year to the case study page, and sets a study's labels on a line of their own over the meta", () => {
+    const summary = { type: "doc", content: [] };
+    const study = { slug: "atlas", root: { props: { title: "Atlas", client: "Acme", role: "Lead", year: 2024, summary, labels: ["Built with AI", "Designed for AI"] } } };
+    const preview = previewOf(study as unknown as Parameters<typeof previewOf>[0]);
+    expect(preview.meta).toBe("Acme · Lead");
+    expect(preview.labels).toBe("Built with AI · Designed for AI");
+    expect(previewOf({ ...study, root: { props: { ...study.root.props, labels: [] } } } as unknown as Parameters<typeof previewOf>[0])).not.toHaveProperty("labels");
+    // The window's sheet keeps an empty line for them, which takes no room; the dock draws the line only when there is one.
+    expect(read("components/home/PreviewSheet.tsx")).toMatch(/<p className="home-preview-labels" \/>\s*<p className="home-preview-meta" \/>/);
+    expect(read("components/home/preview-window.ts")).toContain('labels.textContent = preview.labels ?? "";');
+    expect(read("components/home/IndexDock.tsx")).toContain('{shown.labels && <p className="home-preview-labels">{shown.labels}</p>}');
+    expect(css).toMatch(/\.home-preview-labels \{[^}]*font-weight: 700;/);
+    expect(css).toMatch(/\.home-preview-labels:empty \{\s*display: none;/);
   });
 
   it("gives a row the words of its study", () => {

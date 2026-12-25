@@ -1071,6 +1071,20 @@ html {
   line-height: 1.4;
 }
 
+/* A study's labels, on their own line over the client and the role (Bernardo, Dec 25, 2026). With none the line takes
+   no room. */
+.home-preview-labels {
+  margin-bottom: 2px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.home-preview-labels:empty {
+  display: none;
+}
+
 .home-preview-title {
   margin: 8px 0 12px;
   font-family: var(--font-display);
@@ -2799,6 +2813,18 @@ html {
 .case-eyebrow {
   font-family: var(--font-mono);
   font-size: var(--mono-size);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+}
+
+/* The study's labels (Bernardo, Dec 25, 2026): the eyebrow's type on a line of its own over it, set bold so the two lines
+   read as two things. A study with none draws no line, and the eyebrow is the header's first line as before. */
+.case-labels {
+  margin-bottom: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--mono-size);
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   overflow-wrap: break-word;
@@ -5307,6 +5333,54 @@ span.editor-more {
 /* The picker's field runs edge to edge, so its words keep the rows' padding. */
 .editor-picker input {
   padding-inline: 0.75rem;
+}
+
+/* On the canvas the line is a button that opens the label picker. It keeps the line's own look, and with no labels its
+   "Add a label" is faint, like an empty field's stand-in. The picker hangs under its left edge, in the editor's own type. */
+.editor-label-btn {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.editor-label-btn:not(:has(span)) {
+  opacity: 0.4;
+}
+
+.editor-label-btn:is(:hover, [aria-expanded="true"], :where(:root:not([data-keys-idle])) :focus-visible) {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  outline: none;
+}
+
+.editor-labels {
+  right: auto;
+  left: 0;
+  z-index: 4;
+  width: 280px;
+  max-width: calc(100vw - 2 * var(--frame-edge));
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.editor-labels-title {
+  text-transform: uppercase;
+}
+
+.editor-labels label[aria-disabled="true"] {
+  opacity: 0.5;
+}
+
+.editor-labels label:has(input[type="checkbox"]) {
+  gap: 0.75rem;
 }
 
 /* The popover hangs under the pointer menu, in its slot, with its title above its fields. */

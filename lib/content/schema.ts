@@ -3,6 +3,7 @@ import { CURRENT_SCHEMA_VERSION, migrate } from "./migrations";
 import { isFigmaLink } from "./figma";
 import { isPageLink } from "./pages";
 import { isWidgetLink } from "./widgets";
+import { MAX_LABELS, MAX_LABEL_LENGTH } from "./labels";
 import { MAX_TAGS, MAX_TAG_LENGTH, repeatedTag } from "./tags";
 import { isSafeHref, isSafeUrl, isSitePath, protocolOf } from "./urls";
 import { editSchema } from "../media/recipe";
@@ -68,6 +69,21 @@ const tags = z
   )
   .max(MAX_TAGS, { error: `must be ${MAX_TAGS} tags or fewer` })
   .refine((list) => repeatedTag(list) === undefined, { error: "must not repeat a tag" })
+  .optional();
+
+/**
+ * The kind-of-work words shown over the study's eyebrow and in its index preview. Optional: a study with none shows
+ * none. Each is one trimmed line, and no two are the same word in other letter case.
+ */
+const labels = z
+  .array(
+    oneLine
+      .min(1, { error: "is an empty label" })
+      .max(MAX_LABEL_LENGTH, { error: `must be ${MAX_LABEL_LENGTH} characters or fewer` })
+      .refine((label) => label === label.trim(), { error: "must not start or end with a space" }),
+  )
+  .max(MAX_LABELS, { error: `must be ${MAX_LABELS} labels or fewer` })
+  .refine((list) => repeatedTag(list) === undefined, { error: "must not repeat a label" })
   .optional();
 
 const pixels = z.number().int().positive();
@@ -239,6 +255,7 @@ const caseStudy = (mode: ValidationMode) => {
           summary: richTextDoc(mode),
           cover: imageRef(mode),
           tags,
+          labels,
           order: z.number().int(),
           /** Left out of the index. The page still answers at its address, so it can be linked or sent. */
           hidden: z.boolean(),

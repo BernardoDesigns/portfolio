@@ -1,4 +1,4 @@
-import { ViewTransition, type CSSProperties, type ReactNode } from "react";
+import { Fragment, ViewTransition, type CSSProperties, type ReactNode } from "react";
 import { pourProps } from "../case-transition";
 import { headlineFit } from "../headline-fit";
 import { MetricValue } from "./MetricValue";
@@ -17,6 +17,10 @@ type Props = {
   // A number on the public page; on /edit an in-place field.
   year: ReactNode;
   summary: ReactNode;
+  /** The kind-of-work words, on their own line over the eyebrow (Bernardo, Dec 25, 2026). None: the line is not drawn. */
+  labels?: readonly string[];
+  /** The editor's stand-in for that line: the labels as a button that opens their picker. The public page passes none. */
+  labelSlot?: ReactNode;
   cover: { src: string; alt: string; width: number; height: number };
   metrics?: { value: ReactNode; label: ReactNode }[];
   /**
@@ -36,13 +40,22 @@ const MAX_METRICS = 3;
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 
 /**
- * The case study's header: an eyebrow, the headline, the summary, the full-bleed cover and up to 3 metrics under one rule.
+ * The case study's header: its labels if it has any, an eyebrow, the headline, the summary, the full-bleed cover and up to 3 metrics under one rule.
  * React does not enter a ViewTransition that sits inside a host element which mounts with it, so the pour boundary wraps
  * the header itself. Inside it the headline slides in and the rest fades in after it (app/globals.css, case-open).
  */
 const plainHeadline = (title: ReactNode) => <h1>{title}</h1>;
 
-export function CaseStudyHeader({ title, headline = plainHeadline, client, role, year, summary, cover, metrics = [], addMetric, removeMetric }: Props) {
+/** The labels on one line, a dot between them, as the eyebrow sets its own. */
+export const labelWords = (labels: readonly string[]) =>
+  labels.map((label, at) => (
+    <Fragment key={label}>
+      {at > 0 && <span aria-hidden="true"> · </span>}
+      <span>{label}</span>
+    </Fragment>
+  ));
+
+export function CaseStudyHeader({ title, headline = plainHeadline, client, role, year, summary, labels = [], labelSlot, cover, metrics = [], addMetric, removeMetric }: Props) {
   const shown = metrics.slice(0, MAX_METRICS);
   const adding = addMetric !== undefined && shown.length < MAX_METRICS;
   // An empty cover's shape: its own when it has a real size, else 16 by 9.
@@ -50,6 +63,7 @@ export function CaseStudyHeader({ title, headline = plainHeadline, client, role,
   return (
     <ViewTransition {...pourProps}>
       <header className="case-header">
+        {labelSlot ?? (labels.length > 0 && <div className="case-labels">{labelWords(labels)}</div>)}
         <div className="case-eyebrow">
           <span>{client}</span> <span aria-hidden="true">·</span> <span>{role}</span> <span aria-hidden="true">·</span> <span>{year}</span>
         </div>
