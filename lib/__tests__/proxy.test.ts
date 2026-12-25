@@ -71,6 +71,13 @@ describe("proxy", () => {
     ["/fingerprint-mark.webp", false],
     ["/favicon.ico", false],
     ["/media/some-slug/cover.jpg", false],
+    // A page's own data, which holds all its words, is the page and never a file.
+    ["/work.rsc", true],
+    ["/work/x.rsc", true],
+    ["/index.segments/_full.segment.rsc", true],
+    ["/work/x.segments/_full.segment.rsc", true],
+    ["/edit.segments/_full.segment.rsc", true],
+    ["/work/x.anything", true],
     ["/edit", true],
     ["/edit/sign-in", true],
     ["/edit/some-slug", true],
@@ -129,6 +136,13 @@ describe("proxy: locked studies", () => {
   it("lets the lock win while an older build still has the study's own page", async () => {
     await lock(BUILT.hidden);
     expect(getRewrittenUrl(await run(`/work/${BUILT.hidden}`))).toBe(`http://localhost:3000/work/~${BUILT.hidden}`);
+  });
+
+  it("closes the page's own data with it, which an older build still answers with every word of the study", async () => {
+    await lock(BUILT.hidden);
+    for (const data of [".rsc", ".segments/_full.segment.rsc", ".segments/_tree.segment.rsc"]) {
+      expect(getRewrittenUrl(await run(`/work/${BUILT.hidden}${data}`)), data).toBe(`http://localhost:3000/work/~${BUILT.hidden}`);
+    }
   });
 
   it("asks the private store about a study in the build's public lists too, so one locked a minute ago is closed at once", async () => {
@@ -342,7 +356,7 @@ describe("proxy: the whole site", () => {
   it("locked: every address shows Under construction to a visitor, private links and locked studies too, as a 503 no cache keeps", async () => {
     await lock("proxy-test-site-locked");
     await close(true);
-    for (const path of [...PAGES, "/work/proxy-test-site-locked", "/work?x=1"]) {
+    for (const path of [...PAGES, "/work/proxy-test-site-locked", "/work?x=1", "/work.rsc", "/work/sample-field-notes.segments/_full.segment.rsc"]) {
       const response = await run(path, `locked_visitor=${issueVisitor("v1")}`);
       expect(getRewrittenUrl(response), path).toBe("http://localhost:3000/under-construction");
       expect(response.status, path).toBe(503);

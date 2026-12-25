@@ -30,8 +30,14 @@ const SITE_MEMO_MS = 15_000;
 /** The store's last answer about the whole site, and until when it is believed without asking again. */
 let site: { closed: boolean; until: number } | undefined;
 
+/**
+ * Next keeps a second copy of every built page, for its own links: /work.rsc and /work.segments/_full.segment.rsc hold
+ * all the words of /work. Asked for by name they are that page, so every rule here is the page's own.
+ */
+const PAGE_DATA = /(\.segments\/.+\.segment)?\.rsc$/;
+
 export async function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const pathname = request.nextUrl.pathname.replace(PAGE_DATA, "");
   if (pathname === "/edit" || pathname.startsWith("/edit/") || pathname.startsWith("/api/edit")) return gate(pathname, request);
   // Everything else is a public page. The editor, signed in, sees the site as it is, locked or not.
   const session = request.cookies.get(SESSION_COOKIE)?.value;
@@ -183,7 +189,10 @@ function gate(pathname: string, request: NextRequest) {
 }
 
 /**
- * Every page, and the editor's API. Left out: Next's own files, the other API routes, uploaded media, and any address
- * that ends in a file extension (the icons, the fonts, the fingerprint), which the Under construction page needs too.
+ * Every page, and the editor's API. Left out: Next's own files, the other API routes, uploaded media, and the kinds of
+ * file public/ and app/ hold (the icons, the fonts, the fingerprint), which the Under construction page needs too. The
+ * kinds are named one by one: "anything with an extension" also let through a page's own data (PAGE_DATA, above).
  */
-export const config = { matcher: ["/api/edit(.*)", "/((?!api/|_next/|media/|.*\\.[a-zA-Z0-9]+$).*)"] };
+export const config = {
+  matcher: ["/api/edit(.*)", "/((?!api/|_next/|media/|.*\\.(?:avif|gif|ico|jpe?g|mp4|png|svg|txt|webm|webmanifest|webp|woff2?|xml)$).*)"],
+};
