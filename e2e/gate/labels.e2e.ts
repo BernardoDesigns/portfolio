@@ -1,0 +1,96 @@
+import { expect, test, type Page } from "@playwright/test";
+import { TEST_PASSWORD } from "./playwright.config";
+import { pageTools, status } from "./chrome";
+
+/** A study's labels: picked on the canvas over the eyebrow, saved. On a throwaway, deleted at the end. */
+const TITLE = `E2E labels ${crypto.randomUUID().slice(0, 8)}`;
+const SLUG = `e2e-labels-${TITLE.split(" ").at(-1)}`;
+
+test.use({ viewport: { width: 1280, height: 800 } });
+
+const canvas = (page: Page) => page.frameLocator("iframe");
+const hero = (page: Page) => canvas(page).locator("header.case-header");
+const slot = (page: Page) => hero(page).locator(".editor-label-slot > button");
+const picker = (page: Page) => hero(page).getByRole("dialog", { name: "Labels" });
+const saved = async (page: Page) => {
+  await page.waitForTimeout(2_500);
+  await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
+};
+
+test("labels: typed and ticked in a picker over the eyebrow, saved, emptied", async ({ page }) => {
+  await page.goto("/edit/sign-in");
+  await page.getByLabel("Password").fill(TEST_PASSWORD);
+  await page.getByRole("button", { name: "Start editing" }).click();
+  await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await page.getByRole("button", { name: "+ New case study" }).click();
+  await page.getByLabel("Case study title").fill(TITLE);
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(`/edit/work/${SLUG}`, { timeout: 20_000 });
+  await expect(hero(page)).toBeVisible({ timeout: 20_000 });
+
+  // None yet: a faint "Add a label" holds the line, over the eyebrow, and the edit dot makes way for the hand on it.
+  await expect(slot(page)).toHaveText(/^Add a label$/i);
+  await expect(slot(page)).toHaveCSS("opacity", "0.4");
+  const top = async (selector: string) => (await hero(page).locator(selector).boundingBox())!.y;
+  expect(await top(".case-labels")).toBeLessThan(await top(".case-eyebrow"));
+  await hero(page).locator("h1").hover();
+  await expect(page.locator(".pointer-dot")).toBeVisible();
+  await slot(page).hover();
+  await expect(page.locator(".pointer-dot")).toBeHidden();
+
+  // A press opens the picker under it, with the caret in the field for a new one.
+  await slot(page).click();
+  await expect(picker(page)).toBeVisible();
+  const field = picker(page).getByLabel("New label");
+  await expect(field).toBeFocused();
+  await page.keyboard.type("  Built   with AI ");
+  await page.keyboard.press("Enter");
+  await expect(slot(page)).toHaveText(/^Built with AI$/i);
+  await expect(slot(page)).toHaveCSS("font-weight", "700");
+  await expect(picker(page).getByLabel("Built with AI")).toBeChecked();
+  await expect(field).toHaveValue("");
+
+  // A second one, and the same word again is not added twice.
+  await page.keyboard.type("Designed for AI");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("built with ai");
+  await page.keyboard.press("Enter");
+  await expect(hero(page).locator(".editor-label-slot > button > span:not([aria-hidden])")).toHaveText([/^Built with AI$/i, /^Designed for AI$/i]);
+
+  // No more than 3: the fourth is refused in words, and the study keeps the 3 it has.
+  await page.keyboard.type("Design leadership");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("One too many");
+  await page.keyboard.press("Enter");
+  await expect(picker(page).getByRole("alert")).toHaveText("Keep it to 3 labels.");
+  await expect(picker(page).getByRole("checkbox", { checked: true })).toHaveCount(3);
+
+  // Unticked, a label leaves the line and stays in the list to tick again.
+  await picker(page).getByLabel("Design leadership").uncheck();
+  await expect(slot(page)).not.toContainText(/Design leadership/i);
+  await expect(picker(page).getByLabel("Design leadership")).not.toBeChecked();
+
+  // Esc closes it and focus goes back to the line.
+  await page.keyboard.press("Escape");
+  await expect(picker(page)).toHaveCount(0);
+  await expect(slot(page)).toBeFocused();
+  await saved(page);
+
+  // Saved: a reload shows the same two.
+  await page.reload();
+  await expect(slot(page)).toHaveText(/^Built with AI\s*·\s*Designed for AI$/i, { timeout: 20_000 });
+
+  // A press outside closes the picker. Emptied, the line is "Add a label" again.
+  await slot(page).click();
+  await picker(page).getByLabel("Built with AI").uncheck();
+  await picker(page).getByLabel("Designed for AI").uncheck();
+  await expect(slot(page)).toHaveText(/^Add a label$/i);
+  await hero(page).locator("h1").click();
+  await expect(picker(page)).toHaveCount(0);
+  await saved(page);
+
+  await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
+  await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Delete case study…" }).click();
+  await page.getByRole("button", { name: "Delete case study" }).click();
+  await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+});

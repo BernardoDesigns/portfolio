@@ -6,6 +6,8 @@ import { createPortal } from "react-dom";
 import { AddBlockLine } from "../../components/editor/AddBlockLine";
 import { BlockFrame, blockLabel } from "../../components/editor/BlockFrame";
 import { BlockPicker } from "../../components/editor/BlockPicker";
+import { labelWords } from "../../components/blocks/CaseStudyHeader";
+import { labelsInUse } from "../content/labels";
 import { DropStrip } from "../../components/editor/DropStrip";
 import { RESIZABLE, type Placement } from "../content/layout";
 import { aspectOf, DIVIDER_HEIGHT, EMBED_HEIGHT, MEDIA_HEIGHT, shapeOf, SPACER_HEIGHT, spaceOf, TEXT_HEIGHT, type Height } from "../../components/editor/heights";
@@ -20,6 +22,7 @@ import { BackToTop } from "../../components/case/BackToTop";
 import { CaseNeighbours } from "../../components/case/CaseNeighbours";
 import { CaseShell } from "../../components/case/CaseShell";
 import { kindredOf, neighboursOf, type Tagged } from "../../components/case/neighbours";
+import { LabelPicker } from "./label-picker";
 import { EDITOR_MAIN, studyArticle, type editorConfig, type HeaderSlots } from "./config";
 import { NEW_BLOCKS } from "./new-blocks";
 import { dropPlace, type Drop, type Resting } from "./reorder";
@@ -232,8 +235,35 @@ function RemoveMetric({ index }: { index: number }) {
   );
 }
 
+/**
+ * The labels' line on the canvas (Bernardo, Dec 25, 2026): the labels as they show, or "Add a label" where the public
+ * page draws nothing. A press opens the picker under it: the labels other studies carry to tick, and a field for a new
+ * one. Emptied, the field is left out of the study.
+ */
+function LabelSlot({ labels }: { labels: readonly string[] }) {
+  const root = useRoot();
+  const { slug, studies } = use(EditorIndex);
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="case-labels editor-label-slot">
+      <button type="button" className="editor-label-btn" aria-haspopup="dialog" aria-expanded={open} aria-label={labels.length ? `Labels: ${labels.join(", ")}` : undefined} onClick={() => setOpen(!open)}>
+        {labels.length ? labelWords(labels) : "Add a label"}
+      </button>
+      {open && (
+        <LabelPicker
+          value={labels}
+          known={labelsInUse(studies.filter((study) => study.slug !== slug).map((study) => study.labels))}
+          onChange={(next) => root.set({ labels: next.length ? next : undefined })}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </div>
+  );
+}
+
 /** What the canvas adds to the header: see HeaderSlots. */
-const headerSlots = (year: number, numbers: number): HeaderSlots => ({
+const headerSlots = (year: number, numbers: number, labels: readonly string[]): HeaderSlots => ({
+  labelSlot: <LabelSlot labels={labels} />,
   frame: (header) => <HeaderFrame>{header}</HeaderFrame>,
   headline: (title) => <FitHeadline>{title}</FitHeadline>,
   year: <YearField key={year} year={year} />,
@@ -287,7 +317,7 @@ function HeaderFrame({ children }: { children: ReactNode }) {
       {/* Anton's tall glyphs reach above the headline's line box, over the eyebrow: lifted, the eyebrow's fields take their
           own clicks. An empty company or role shows a faint stand-in, so there is something to click and type into. */}
       <style>
-        {"[data-puck-dropzone][data-puck-dropzone] { min-height: 0; } .editor-block iframe { pointer-events: none; } .case-eyebrow { position: relative; z-index: 1; }" +
+        {"[data-puck-dropzone][data-puck-dropzone] { min-height: 0; } .editor-block iframe { pointer-events: none; } .case-eyebrow { position: relative; z-index: 1; } .editor-label-slot { position: relative; z-index: 2; }" +
           " .case-eyebrow [contenteditable] { display: inline-block; min-width: 2ch; } .case-eyebrow [contenteditable]:empty::before { opacity: 0.4; }" +
           ' .case-eyebrow > span:nth-child(1) [contenteditable]:empty::before { content: "Company"; } .case-eyebrow > span:nth-child(3) [contenteditable]:empty::before { content: "Role"; }'}
       </style>
@@ -540,8 +570,11 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
 
 type EditorConfig = typeof editorConfig;
 
+/** A study in the editor's index, with the labels it carries: the label picker offers them. */
+export type Indexed = Tagged & { labels?: readonly string[] };
+
 /** The study being edited and the editor's index in order, hidden studies too. */
-export const EditorIndex = createContext<{ slug: string; studies: readonly Tagged[] }>({ slug: "", studies: [] });
+export const EditorIndex = createContext<{ slug: string; studies: readonly Indexed[] }>({ slug: "", studies: [] });
 
 /**
  * The end of a case study in the canvas, as the public page's layout draws it: the smart pair, or Previous and Next for
@@ -587,7 +620,7 @@ export function withFrames(config: EditorConfig): EditorConfig {
             starts (docs/specs/edit-frame.md). They are not blocks: nothing selects, drags or edits them. */}
         <CaseShell editing>
           <main className={`${EDITOR_MAIN} ${archivoItalic.variable}`}>
-            {studyArticle(props, headerSlots(Number(props.year), (props.metrics ?? []).length))}
+            {studyArticle(props, headerSlots(Number(props.year), (props.metrics ?? []).length, props.labels ?? []))}
             <CaseEnd title={props.title ?? ""} tags={props.tags ?? []} />
           </main>
           <BackToTop />

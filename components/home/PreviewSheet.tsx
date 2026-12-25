@@ -6,6 +6,7 @@ export function PreviewSheet({ ref }: { ref: Ref<HTMLDivElement> }) {
     <div ref={ref} className="home-preview">
       <div className="home-preview-sheet">
         <div className="home-preview-copy">
+          <p className="home-preview-labels" />
           <p className="home-preview-meta" />
           <p className="home-preview-title" />
           <p className="home-preview-summary" />

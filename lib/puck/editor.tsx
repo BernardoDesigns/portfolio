@@ -16,7 +16,7 @@ import { stillNeeded } from "../content/publish-steps";
 import { isDone, nextOpen, recheck, startWalk, type Walk } from "./walk";
 import { editorConfig } from "./config";
 import type { Tagged } from "../../components/case/neighbours";
-import { EditorIndex, withFrames } from "./frames";
+import { EditorIndex, withFrames, type Indexed } from "./frames";
 import { EditorLayer, KEEP_MINE, type Discard, type PageNote, type Publish } from "./layer";
 import { MediaSlug, withMediaFields } from "./media-fields";
 
@@ -80,7 +80,7 @@ type Props = {
   unreadable: boolean;
   iframe: boolean;
   /** The editor's index in order, hidden studies too: the case study end picks its two rows from it. */
-  studies: readonly Tagged[];
+  studies: readonly Indexed[];
   /** Published with a page visitors can open, a hidden study's link included: Unpublish is offered. */
   live: boolean;
   /** This load follows an Unpublish from here: the word that it's done shows once. */

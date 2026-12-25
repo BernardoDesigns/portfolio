@@ -520,6 +520,14 @@ describe("reading text and headings", () => {
     expect(rule(".case-header > img,\n.case-header > picture > img,\n.case-header > .empty-slot")).toMatch(/width: 100vw; max-width: none; height: auto; margin-top: clamp\(2rem, 4\.4vw, 3\.5rem\); margin-inline: calc\(50% - 50vw\);/);
   });
 
+  it("sets a study's labels on their own bold line over the eyebrow, and draws no line for none", () => {
+    expect(rule(".case-labels")).toMatch(/margin-bottom: 2px; font-family: var\(--font-mono\); font-size: var\(--mono-size\); font-weight: 700; letter-spacing: 0\.06em; text-transform: uppercase;/);
+    const base = { title: "T", client: "C", role: "R", year: 2016, summary: null, cover: { src: "/c.png", alt: "", width: 1910, height: 1064 } };
+    const html = render(createElement(CaseStudyHeader, { ...base, labels: ["Built with AI", "Designed for AI"] }));
+    expect(html).toContain('<header class="case-header"><div class="case-labels"><span>Built with AI</span><span aria-hidden="true"> · </span><span>Designed for AI</span></div><div class="case-eyebrow">');
+    for (const labels of [undefined, []]) expect(render(createElement(CaseStudyHeader, { ...base, labels }))).toContain('<header class="case-header"><div class="case-eyebrow">');
+  });
+
   it("hangs the metrics under one 6px rule in --fg, 3 up from 700px, and gives no item a rule of its own", () => {
     expect(rule(".case-header > dl")).toMatch(/border-top: var\(--rule-slab\) solid var\(--fg\);/);
     expect(section).toMatch(/@media \(min-width: 700px\) {\s*\.case-header > dl {\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);

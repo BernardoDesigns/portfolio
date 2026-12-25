@@ -80,8 +80,9 @@ describe("a locked study's row at the end of another study", () => {
 
 describe("a locked study's preview", () => {
   it("shows the same meta, title and summary, and is marked", () => {
-    expect(previewOfItem({ ...item, locked: true })).toEqual({ href: "/work/big-client", title: "Big client", meta: "Acme · Lead · 2026", summary: "What it was.", locked: true });
-    expect(previewOfItem({ ...item, locked: false })).toEqual({ href: "/work/big-client", title: "Big client", meta: "Acme · Lead · 2026", summary: "What it was." });
+    expect(previewOfItem({ ...item, locked: true })).toEqual({ href: "/work/big-client", title: "Big client", meta: "Acme · Lead", summary: "What it was.", locked: true });
+    expect(previewOfItem({ ...item, labels: ["Design leadership"], locked: true }).labels).toBe("Design leadership");
+    expect(previewOfItem({ ...item, locked: false })).toEqual({ href: "/work/big-client", title: "Big client", meta: "Acme · Lead", summary: "What it was." });
   });
 
   it("says Click to enter password in the window's pill, beside Click to open, each over its own rows", () => {

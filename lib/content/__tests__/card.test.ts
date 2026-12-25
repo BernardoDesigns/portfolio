@@ -35,6 +35,20 @@ function study(slug = "big-client"): CaseStudy {
   return doc;
 }
 
+describe("a locked study's labels", () => {
+  it("ride on its card when it has any, and on its index row", () => {
+    const doc = study();
+    expect(cardOf(doc)).not.toHaveProperty("labels");
+    doc.root.props.labels = ["Designed for AI"];
+    expect(cardOf(doc)).toEqual({ ...CARD, labels: ["Designed for AI"] });
+    expect(parseCard({ ...CARD, labels: ["Designed for AI"] })).toEqual({ ...CARD, labels: ["Designed for AI"] });
+    expect(lockedItem({ ...CARD, labels: ["Designed for AI"] }).labels).toEqual(["Designed for AI"]);
+    for (const bad of [[], "Designed for AI", [1], [""], ["a", "A"], ["one", "two", "three", "four"], ["x".repeat(33)], ["two\nlines"]]) {
+      expect(() => parseCard({ ...CARD, labels: bad })).toThrow(/labels: must be a short list of labels/);
+    }
+  });
+});
+
 describe("a locked study's card", () => {
   it("holds the six fields its preview shows and nothing else of the study", () => {
     const card = cardOf(study());

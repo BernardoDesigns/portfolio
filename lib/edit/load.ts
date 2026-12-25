@@ -12,8 +12,8 @@ async function signedIn() {
   if (!(await editorSession())) redirect("/edit/sign-in");
 }
 
-/** offSite: unpublished, so even its link is a 404. locked: published to the private store, and its link asks for the password. tags: the kind-of-project words from Settings, as the editor would open the study. Never shown; the case study end picks by them. */
-export type Listed = { slug: string; title: string; year: number; hidden: boolean; offSite: boolean; locked: boolean; tags: string[]; status: "Draft" | "Unpublished changes" | "Published" };
+/** offSite: unpublished, so even its link is a 404. locked: published to the private store, and its link asks for the password. tags: the kind-of-project words from Settings, as the editor would open the study. Never shown; the case study end picks by them. labels: the kind-of-work words the study shows, which the label picker offers to the others. */
+export type Listed = { slug: string; title: string; year: number; hidden: boolean; offSite: boolean; locked: boolean; tags: string[]; labels: string[]; status: "Draft" | "Unpublished changes" | "Published" };
 
 /**
  * Every case study the editor can open, as the editor would open it: title and hidden from the draft if there is one.
@@ -36,7 +36,7 @@ export async function listForEditing(stores?: Stores): Promise<Listed[]> {
       const draft = drafted.has(slug) ? await drafts.load(slug).catch(() => null) : null;
       const doc = draft?.doc ?? (live.has(slug) ? (await published.read(slug).catch(() => null))?.doc : undefined);
       const status = !live.has(slug) ? "Draft" : drafted.has(slug) ? "Unpublished changes" : "Published";
-      return { slug, title: doc?.root.props.title || slug, year: doc?.root.props.year ?? new Date().getFullYear(), hidden: doc?.root.props.hidden ?? false, offSite: Boolean(doc?.root.props.hidden && doc.root.props.offSite), locked: lockedNow.has(slug), tags: doc?.root.props.tags ?? [], status } as const;
+      return { slug, title: doc?.root.props.title || slug, year: doc?.root.props.year ?? new Date().getFullYear(), hidden: doc?.root.props.hidden ?? false, offSite: Boolean(doc?.root.props.hidden && doc.root.props.offSite), locked: lockedNow.has(slug), tags: doc?.root.props.tags ?? [], labels: doc?.root.props.labels ?? [], status } as const;
     }),
   );
 }
