@@ -11,6 +11,7 @@ import { RESIZABLE, type Placement } from "../content/layout";
 import { aspectOf, DIVIDER_HEIGHT, EMBED_HEIGHT, MEDIA_HEIGHT, shapeOf, SPACER_HEIGHT, spaceOf, TEXT_HEIGHT, type Height } from "../../components/editor/heights";
 import type { BlockType, CaseStudy } from "../content/schema";
 import { isWidgetLink } from "../content/widgets";
+import { COVER } from "../edit/pointer-yields";
 import { HEADER, useUpload } from "./uploads";
 import { archivoItalic } from "../../app/fonts/italic";
 import { FitHeadline } from "../../components/FitHeadline";
@@ -136,8 +137,7 @@ function AddLine({ owner, at, after }: { owner: string; at: () => Place | null |
 /** Whether the study's cover is selected, and how to set it. The cover isn't a Puck item, so the chrome keeps this. */
 export const HeaderState = createContext<{ selected: boolean; select: (on: boolean) => void }>({ selected: false, select: () => {} });
 
-/** The cover on the canvas: the one part of the header that is selected, not typed in. */
-export const COVER = ".case-header > img";
+export { COVER };
 type RootProps = CaseStudy["root"]["props"];
 const YEARS = { min: 1990, max: 2100 };
 

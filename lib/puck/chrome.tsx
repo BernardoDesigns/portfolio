@@ -9,7 +9,7 @@ import { PointerDot, pointFromEvent, type Point } from "../../components/editor/
 import { PointerMenu, StatusChip, type Box, type ElementMode } from "../../components/editor/PointerMenu";
 import { isSafeHref } from "../content/urls";
 import { deviceOf, VIEWPORTS } from "../edit/bar-state";
-import { FOLLOWS, HERO_CONTROLS } from "../edit/pointer-yields";
+import { editedAt, FIELD } from "../edit/pointer-yields";
 import { COVER, HeaderState, OpenLayer } from "./frames";
 import { editStart, ImageEditLayer, useEditedImage, type EditTarget } from "./image-edit";
 import { BlockSettings, CoverSettings, StudySettings, type FieldAsked } from "./settings";
@@ -62,9 +62,6 @@ const OPENERS = { replace: "Replace image", alt: "Alt text", caption: "Caption" 
 const UPLOAD = "Upload image";
 
 const EDITABLE = '[contenteditable]:not([contenteditable="false"])';
-/** A field that takes text, and the canvas's own controls: over these the dot makes way for the cursor. */
-const OPEN = `input, textarea, ${EDITABLE}`;
-const YIELDS = `.editor-surface, .editor-frame, .editor-add, ${HERO_CONTROLS}, ${FOLLOWS}`;
 /** The menu's height with its gap and the room it keeps from the window's edge. */
 const MENU_ROOM = 64;
 const CHROME = ".editor-pointer, .editor-chip-wrap";
@@ -95,19 +92,14 @@ function Pointer({ canvas }: { canvas: Document | undefined }) {
       hovered = next;
     };
     const move = (event: PointerEvent) => {
-      const target = event.target as Element | null;
-      // The chrome, in this document only when walks turn the iframe off, keeps the real cursor.
-      if (target?.closest?.(CHROME)) return leave();
-      // The dot yields where the real cursor has work to do: a field that is being typed in, and the canvas's own
-      // controls (the frame's handle and points, the add line's "+", the picker). The kit's stylesheet gives the
-      // cursor back in the same places.
-      const open = canvas.activeElement?.matches(OPEN) ? canvas.activeElement : null;
-      if (open?.contains(target) || target?.closest?.(YIELDS)) return leave();
+      // The dot is only on what a click would edit; anywhere else the real cursor shows (Bernardo, Dec 25, 2026). The
+      // kit's stylesheet hides the cursor in the same places, by the same selector.
+      const on = editedAt(event.target as Element | null);
+      if (!on) return leave();
       setPoint(pointFromEvent(event, offsetOf(canvas).host));
-      // In the header only what can be edited is grabbed: a field, or the cover. The header itself never is.
-      const block = target?.closest?.(".editor-block");
-      const within = target?.closest?.(".case-header h1") ?? target?.closest?.(EDITABLE) ?? (target?.matches?.(COVER) ? target : null);
-      const grab = within ?? (block?.children[1]?.matches(".case-header") ? null : block) ?? null;
+      // The outline is on what is grabbed: the title on the header, a field or the cover as it is, or else the block,
+      // whose wrapper carries it. The header itself never is.
+      const grab = on.closest(".case-header h1") ?? (on.matches(`${FIELD}, ${COVER}`) ? on : on.parentElement);
       mark(grab === canvas.activeElement ? null : grab);
     };
     const leave = () => {

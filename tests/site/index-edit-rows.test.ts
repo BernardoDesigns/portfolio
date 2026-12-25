@@ -448,8 +448,11 @@ describe("the look", () => {
   });
 
   it("leaves the hand on the index's controls: the edit dot hides the cursor nowhere on the grip, the eye or the new row", () => {
-    const none = css.match(/\[data-edit-canvas\] :not\(([^{]*)\) {\s*cursor: none;/)![1];
-    for (const keeps of [".index-edit-btn, .index-edit-btn *", ".index-new, .index-new *"]) expect(none).toContain(keeps);
+    // The one rule that hides the cursor names what a click edits, and leaves out these controls and everything in them.
+    const kept = css.match(/\[data-edit-canvas\] :is\([^{]*\):not\(([^{]*)\) {\s*cursor: none;/)![1];
+    const [own, within] = kept.trim().split("\n").map((line) => line.trim());
+    for (const keeps of [".index-edit-btn", ".index-new"]) expect(own.split(", ")).toContain(keeps);
+    expect(within).toBe(`:is(${own.replace(/,$/, "")}) *,`);
     // Sign out left the page, and its class left the rule with it.
     expect(css).not.toContain(".edit-control");
     expect(rule(".index-edit-btn")).toContain("cursor: pointer");

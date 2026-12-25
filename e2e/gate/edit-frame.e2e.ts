@@ -4,7 +4,8 @@ import { TEST_PASSWORD, THROWAWAY } from "./playwright.config";
 
 /**
  * Edit mode keeps the site's frame (docs/specs/edit-frame.md): the bar and the footer stay on every edit page, their
- * links move between edit pages without leaving edit mode, and the edit dot gives the pointer back over each of them.
+ * links move between edit pages without leaving edit mode, and the edit dot gives the pointer back over each of them,
+ * as it does over everything else a click would not edit.
  * Read-only but for one typed word in a throwaway study.
  */
 const STUDY = "/edit/work/sample-clinic-scheduling";
@@ -27,8 +28,19 @@ const middle = async (target: Locator) => {
   return [box.x + box.width / 2, box.y + box.height / 2] as const;
 };
 
-/** The dot is on the pointer over the page, and off it over every pathway: there the hand a visitor gets comes back. */
-async function yieldsOverEach(page: Page, root: Page | FrameLocator, rest: readonly [number, number]) {
+/** The cursor the browser draws at a place: the one set on whatever lies under its top left corner, 4px in. */
+const cursorAt = (place: Locator) =>
+  place.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return getComputedStyle(el.ownerDocument.elementFromPoint(box.left + 4, box.top + 4) ?? el).cursor;
+  });
+
+/**
+ * The dot is on the pointer only over what a click would edit (Bernardo, Dec 25, 2026). Over every pathway the hand a
+ * visitor gets comes back, and over ground that can't be edited the browser's own pointer shows: never the dot, and
+ * never no pointer at all.
+ */
+async function yieldsOverEach(page: Page, root: Page | FrameLocator, ground: Locator, edited: Locator[]) {
   const dot = page.locator(".pointer-dot");
   const links = root.locator(PATHWAYS);
   const count = await links.count();
@@ -42,9 +54,16 @@ async function yieldsOverEach(page: Page, root: Page | FrameLocator, rest: reado
     await expect.poll(() => link.evaluate((el) => getComputedStyle(el).cursor), { message: `a hand over ${name}` }).toBe("pointer");
   }
   await root.locator("html").evaluate(() => window.scrollTo(0, 0));
-  await page.mouse.move(rest[0], rest[1]);
-  await page.mouse.move(rest[0] + 12, rest[1] + 12);
-  await expect(dot, "back on the page, the dot is back").toBeVisible();
+  for (const target of edited) {
+    await target.scrollIntoViewIfNeeded();
+    await target.hover();
+    await expect(dot, "over what a click would edit, the dot is on the pointer").toBeVisible();
+    expect(await target.evaluate((el) => getComputedStyle(el).cursor), "and the cursor under it is hidden").toBe("none");
+  }
+  await ground.scrollIntoViewIfNeeded();
+  await ground.hover({ position: { x: 4, y: 4 } });
+  await expect(dot, "on ground that can't be edited, the dot is gone").toBeHidden();
+  expect(await cursorAt(ground), "and the browser's own pointer shows").not.toBe("none");
 }
 
 test.describe("on a computer", () => {
@@ -72,15 +91,20 @@ test.describe("on a computer", () => {
   test("the edit dot gives the pointer back over every pathway: case study, home and photography", async ({ page }) => {
     await page.goto(STUDY);
     await expect(canvas(page).locator(".site-nav")).toBeVisible();
-    await yieldsOverEach(page, canvas(page), [720, 450]);
+    // A case study: the title and a block are edited by a click; the bar's ground and the header's own are not.
+    const study = canvas(page);
+    await yieldsOverEach(page, study, study.locator(".site-nav"), [study.locator(".case-header h1"), study.locator(".editor-block > .editor-pick + :not(.case-header)").first()]);
+    await study.locator(".case-header").hover({ position: { x: 4, y: 4 } });
+    await expect(page.locator(".pointer-dot"), "the header's own ground is not edited").toBeHidden();
+    expect(await cursorAt(study.locator(".case-header"))).not.toBe("none");
 
     await page.goto("/edit");
     await expect(page.locator(".home-top")).toBeVisible();
-    await yieldsOverEach(page, page, [720, 300]);
+    await yieldsOverEach(page, page, page.locator(".home-mast"), [page.getByRole("textbox", { name: "Home sentence" })]);
 
     await page.goto("/edit/photography");
     await expect(page.locator(".site-nav")).toBeVisible();
-    await yieldsOverEach(page, page, [720, 450]);
+    await yieldsOverEach(page, page, page.locator(".site-nav"), [page.getByRole("textbox", { name: "Photography heading" }), page.locator(".photo-block > .editor-block > .editor-pick + *")]);
   });
 
   test("the bar moves between edit pages without leaving edit mode", async ({ page }) => {

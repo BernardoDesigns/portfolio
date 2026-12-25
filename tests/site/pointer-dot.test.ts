@@ -6,6 +6,7 @@ import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { POUR, PointerDot, pointFromEvent, pour, type Point } from "../../components/editor/PointerDot";
+import { COVER, editedAt, EDITS, FIELD, HERO_CONTROLS, KEEPS, UNDER_DOT } from "../../lib/edit/pointer-yields";
 // Tells React that act() wraps the renders below.
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -18,6 +19,9 @@ const rule = (selector: string) => {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return plain.match(new RegExp(`(?:^|[}\\n])\\s*${escaped}\\s*{([^}]*)}`))?.[1] ?? "";
 };
+
+// The one selector that hides the cursor, as the stylesheet writes it, on one line.
+const none = plain.match(/([^{}]*){\s*cursor: none;\s*}/)![1].replace(/\s+/g, " ").replace(/\( /g, "(").replace(/ \)/g, ")").trim();
 
 describe("the pour", () => {
   it("runs on the stylesheet's curve and duration", () => {
@@ -241,38 +245,81 @@ describe("the stylesheet", () => {
     expect(own).toMatch(/outline-offset: var\(--hover-inset, 4px\);/);
   });
 
-  it("hides the cursor on the canvas for a hovering, fine pointer, outside open fields, menus, layers, the frame and the add line", () => {
+  it("hides the cursor only over what a click would edit, for a hovering, fine pointer, outside open fields, menus, layers, the frame and the add line", () => {
     const media = plain.match(/@media \(hover: hover\) and \(pointer: fine\)\s*{([\s\S]*)}\s*$/)![1];
-    const none = media.match(/([^{}]*){\s*cursor: none;\s*}/)![1];
-    for (const kept of [".editor-surface", ".editor-frame", ".editor-add"]) {
-      expect(none).toContain(`${kept},`);
-      expect(none).toContain(`${kept} *`);
-    }
-    expect(none).toContain('[contenteditable]:not([contenteditable="false"])):focus');
-    expect(none).toMatch(/:is\(input, textarea,/);
-    expect(none).toMatch(/^\s*\[data-edit-canvas\],\s*\[data-edit-canvas\] :not\(/);
-    // The exceptions take the normal cursor back from the canvas.
+    // One rule hides the cursor, and it is the script's own, word for word (Bernardo, Dec 25, 2026).
+    expect(media.match(/cursor: none;/g)).toHaveLength(1);
+    expect(none).toBe(UNDER_DOT);
+    // It names what is edited: the canvas itself, and so the page's ground, keeps the browser's pointer.
+    expect(none).toMatch(/^\[data-edit-canvas\] :is\(input, textarea, \[contenteditable\]:not\(\[contenteditable="false"\]\), \.editor-block > /);
+    expect(plain).not.toMatch(/\[data-edit-canvas\],?\s*{\s*cursor: none;/);
+    const kept = none.slice(none.indexOf("):not(") + 6);
+    for (const own of [".editor-surface", ".editor-frame", ".editor-add", ".index-edit-btn", ".index-new"]) expect(kept).toContain(`${own},`);
+    expect(kept).toMatch(/^([^:]*, :is\([^:]*\) > button), :is\(\1\) \*,/);
+    expect(kept).toContain(':is(input, textarea, [contenteditable]:not([contenteditable="false"])):focus,');
+    expect(kept).toContain(':is(input, textarea, [contenteditable]:not([contenteditable="false"])):focus *)');
+    // The exceptions take the normal cursor back from what they sit in.
     expect(media).toMatch(/\[data-edit-canvas\] :is\(\.editor-surface, \.editor-frame, \.editor-add\),\s*\[data-edit-canvas\] :is\(input, textarea, [^{]*:focus\s*{\s*cursor: auto;/);
+  });
+});
+
+// A stand-in for a DOM: each element answers closest() for the selectors it sits in, so the rule is checked without a browser.
+describe("the one rule for the dot", () => {
+  const at = (inside: string[], focused?: { matches: (s: string) => boolean; contains: (e: unknown) => boolean }) =>
+    ({ closest: (selector: string) => (inside.includes(selector) ? { on: selector } : null), ownerDocument: { activeElement: focused ?? null } }) as unknown as Element;
+
+  it("shows the dot only over what a click would edit", () => {
+    expect(editedAt(null)).toBeNull();
+    // The page's ground, a rule, the GitHub graph: nothing to edit, so the browser's pointer (Bernardo, Dec 25, 2026).
+    expect(editedAt(at([]))).toBeNull();
+    expect(editedAt(at([EDITS]))).toEqual({ on: EDITS });
+    // The editor's own controls keep their cursors, inside something edited or not.
+    expect(editedAt(at([EDITS, KEEPS]))).toBeNull();
+    expect(editedAt(at([KEEPS]))).toBeNull();
+  });
+
+  it("makes way inside the field that has focus, and nowhere else", () => {
+    const field = (holds: boolean) => ({ matches: (selector: string) => selector === FIELD, contains: () => holds });
+    expect(editedAt(at([EDITS], field(true)))).toBeNull();
+    expect(editedAt(at([EDITS], field(false)))).toEqual({ on: EDITS });
+    // Focus on something that takes no text (a block's Tab stop) opens nothing.
+    expect(editedAt(at([EDITS], { matches: () => false, contains: () => true }))).toEqual({ on: EDITS });
+  });
+
+  it("names a field, a block's own box and its Tab stop, and in the header only the title and the cover", () => {
+    expect(EDITS.split(", ")).toEqual([
+      "input", "textarea", '[contenteditable]:not([contenteditable="false"])',
+      ".editor-block > .editor-pick", ".editor-block > .editor-pick + :not(.case-header)", ".case-header h1", ".case-header > img",
+    ]);
+    expect(EDITS.startsWith(`${FIELD}, `)).toBe(true);
+    expect(EDITS.endsWith(COVER)).toBe(true);
+  });
+
+  it("is the one rule both pointers follow: home and photography, and a case study's canvas", () => {
+    for (const file of ["lib/edit/home-pointer.tsx", "lib/puck/chrome.tsx"]) {
+      const source = read(file);
+      expect(source).toMatch(/editedAt\(event\.target as Element \| null\)/);
+      expect(source).not.toMatch(/YIELDS|FOLLOWS/);
+    }
   });
 });
 
 describe("the page's own links", () => {
   const OWN = ':is(a[href], button, [role="switch"]):not(.editor-block *, [contenteditable] *)';
 
-  it("gives the cursor back over them and hides the dot there, by one selector", () => {
+  it("keep their hand: nothing a click would edit holds them, and the dot is hidden there", async () => {
     // What the selector picks is checked in a browser, by the PointerDot story PageLinks: jsdom can't read it.
-    const none = plain.match(/\[data-edit-canvas\] :not\(([^{]*)\) {\s*cursor: none;/)![1];
-    expect(none).toContain(`${OWN}, ${OWN} *,`);
+    expect((await import("../../lib/edit/pointer-yields")).FOLLOWS).toBe(OWN);
+    // A link or a button of the page's own is in no block and no field, so the rule that hides the cursor never reaches it.
+    expect(none).not.toMatch(/a\[href\]|\[role="switch"\]/);
     expect(rule(`[data-edit-canvas]:has(${OWN}:hover) .pointer-dot`)).toMatch(/opacity: 0;/);
   });
 });
 
 describe("the hero numbers' controls", () => {
-  it("gives the cursor back over add and remove, where the editor hides the dot too, by one selector", async () => {
-    const { HERO_CONTROLS } = await import("../../lib/edit/pointer-yields");
-    const none = plain.match(/\[data-edit-canvas\] :not\(([^{]*)\) {\s*cursor: none;/)![1];
+  it("gives the cursor back over add and remove, where the editor hides the dot too, by one selector", () => {
     expect(none).toContain(`${HERO_CONTROLS},`);
-    expect(read("lib/puck/chrome.tsx")).toMatch(/const YIELDS = `[^`]*\$\{HERO_CONTROLS\}/);
+    expect(KEEPS.endsWith(`, ${HERO_CONTROLS}`)).toBe(true);
   });
 });
 
