@@ -2254,6 +2254,34 @@ html {
   pointer-events: none;
 }
 
+/* The way into the editor: a finger held still on the print fills home's ring around itself (door.ts): 16px of Marking
+   pink, the part still to fill at 25 percent, starting 40px from the finger's middle so it shows around a thumb. The span
+   has no size, and sits where the finger landed. */
+.build-hold {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity calc(var(--duration-pour) / 2) var(--ease-pour);
+}
+
+.build-hold::after {
+  content: "";
+  position: absolute;
+  inset: -56px;
+  border-radius: 50%;
+  background: conic-gradient(var(--color-signal) calc(var(--held, 0) * 1turn), color-mix(in srgb, var(--color-signal) 25%, transparent) 0);
+  mask: radial-gradient(circle, transparent 39.5px, var(--fg) 40px);
+}
+
+.build-hold[data-held] {
+  opacity: 1;
+}
+
 @media (hover: hover) and (pointer: fine) {
   [data-ready] > .build-print:not([data-built]):hover {
     cursor: none;

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { subscribeTheme } from "../theme";
+import { createDoor, DOOR } from "./door";
 import type { Rubbing } from "./rubbing";
 import type { Shards } from "./shards";
 
@@ -13,11 +14,13 @@ const ROOM = 0.15;
 /**
  * The Under Construction page's words and its print. The print starts faint and is rubbed in by a pointer, a finger or
  * the Space key, the slab between the lines fills as it goes, and once it is built its pieces scatter from the pointer.
+ * The print is also the way into the editor: a finger held still on it opens sign-in (door.ts).
  */
 export function ConstructionStage() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const ring = useRef<HTMLSpanElement>(null);
+  const hold = useRef<HTMLSpanElement>(null);
   const rubbing = useRef<Rubbing>(undefined);
   const loose = useRef<Shards>(undefined);
   const [part, setPart] = useState(0);
@@ -75,6 +78,13 @@ export function ConstructionStage() {
       end();
     };
   }, [round]);
+
+  // The door needs none of the print's script files, so it is there even when they are not. Assign, as the edit
+  // shortcut does, so Back returns to this page.
+  useEffect(() => {
+    if (!button.current || !hold.current) return;
+    return createDoor(button.current, hold.current, () => location.assign(DOOR.to));
+  }, []);
 
   const over = (event: React.PointerEvent) => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -134,6 +144,7 @@ export function ConstructionStage() {
         <span className="oops-mark" aria-hidden="true" />
         <canvas key={round} ref={canvas} aria-hidden="true" />
         <span ref={ring} className="build-ring" aria-hidden="true" />
+        <span ref={hold} className="build-hold" aria-hidden="true" />
       </button>
     </main>
   );

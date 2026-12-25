@@ -91,6 +91,38 @@ test("Lock whole site asks first, closes every public page at once with no publi
     expect(body, at).not.toContain("home-index");
     expect(body, at).not.toContain("Selected work");
   }
+  // The way in from the locked page itself: a finger held still on the print fills the ring, then sign-in opens. A finger
+  // that moves is rubbing the print, and opens nothing.
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  try {
+    const locked = await phone.newPage();
+    await locked.goto("/work");
+    const print = locked.locator(".build-print");
+    await expect(locked.locator(".build-room[data-ready]")).toBeVisible({ timeout: 15_000 });
+    const finger = (type: string, dx = 0) =>
+      print.evaluate(
+        (el, [type, dx]) => {
+          const box = el.getBoundingClientRect();
+          el.dispatchEvent(new PointerEvent(type as string, { bubbles: true, pointerId: 7, pointerType: "touch", isPrimary: true, clientX: box.left + box.width / 2 + (dx as number), clientY: box.top + box.height / 2 }));
+        },
+        [type, dx] as const,
+      );
+    await finger("pointerdown");
+    for (let dx = 12; dx <= 240; dx += 12) {
+      await finger("pointermove", dx);
+      await locked.waitForTimeout(100);
+    }
+    await finger("pointerup", 240);
+    await expect(locked.locator(".build-hold")).not.toHaveAttribute("data-held", "on");
+    expect(new URL(locked.url()).pathname).toBe("/work");
+    await finger("pointerdown");
+    await expect(locked.locator(".build-hold")).toHaveAttribute("data-held", "on");
+    await expect(locked).toHaveURL(/\/edit\/sign-in/, { timeout: 10_000 });
+    await expect(locked.getByLabel("Password")).toBeVisible();
+  } finally {
+    await phone.close();
+  }
+
   // The way in stays open, and so do the files the page needs.
   const [signInPage, print] = await visitor(browser, ["/edit/sign-in", "/fingerprint-mark.webp"]);
   expect([signInPage.status, signInPage.closed]).toEqual([200, false]);

@@ -3,6 +3,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ConstructionPage } from "@/components/oopsie/ConstructionPage";
+import { HOLD } from "@/components/home/ScrollDot";
+import { DOOR } from "@/components/oopsie/door";
 import { COLS, hasInk, INK, INKED, ROWS } from "@/components/oopsie/ink";
 import { NotFoundPage } from "@/components/oopsie/NotFoundPage";
 import { built, ENOUGH } from "@/components/oopsie/rubbing";
@@ -36,6 +38,25 @@ describe("the Under Construction page", () => {
     expect(closed).not.toContain("site-nav");
     expect(closed).toContain("<h1>Site under construction</h1>");
     expect(closed).toContain("Be back soon");
+  });
+
+  it("lets a finger held still on the print into the editor, with home's own hold and ring (Bernardo, Dec 24, 2026)", () => {
+    // Home's numbers, so the two holds feel like one. The wait is the door's own: a rub never flashes pink.
+    expect({ ms: DOOR.ms, drain: DOOR.drain, slop: DOOR.slop, to: DOOR.to }).toEqual({ ms: HOLD.ms, drain: HOLD.drain, slop: HOLD.slop, to: HOLD.to });
+    expect(DOOR.wait).toBe(250);
+    expect(closed).toContain('<span class="build-hold" aria-hidden="true"></span>');
+    const ring = css.match(/\.build-hold::after \{([^}]*)\}/)![1];
+    expect(ring).toContain("inset: -56px;");
+    expect(ring).toContain("mask: radial-gradient(circle, transparent 39.5px, var(--fg) 40px);");
+    expect(ring).toContain("background: conic-gradient(var(--color-signal) calc(var(--held, 0) * 1turn), color-mix(in srgb, var(--color-signal) 25%, transparent) 0);");
+    expect(css.match(/\.build-hold \{([^}]*)\}/)![1]).toContain("pointer-events: none;");
+    const door = read("components/oopsie/door.ts");
+    // A mouse keeps the keyboard shortcut, as on home, and a long press brings up no menu.
+    expect(door).toContain('if (event.pointerType === "mouse" || !event.isPrimary) return release();');
+    expect(door).toContain('print.addEventListener("contextmenu", noMenu);');
+    // The page ships no part of home's dot for it.
+    expect(door).not.toMatch(/^import /m);
+    expect(css.match(/\.build-print \{([^}]*)\}/)![1]).toContain("-webkit-touch-callout: none;");
   });
 
   it("is kept out of search", () => {
