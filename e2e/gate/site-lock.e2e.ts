@@ -11,7 +11,7 @@ import { chip, homeTurn, pageTools } from "./chrome";
  * (playwright.config.ts), and always leaves the site open.
  */
 const MARK = path.join(LOCKED_DIR, "_site-closed");
-const PUBLIC = ["/", "/work", "/photography", "/work/sample-field-notes", "/work/sample-clinic-scheduling", "/work/no-such-case-study"];
+const PUBLIC = ["/", "/work", "/photography", "/work/sample-field-notes", "/work/sample-clinic-scheduling", "/work/sample-field-notes.rsc", "/work/no-such-case-study"];
 const menu = (page: Page) => page.getByRole("menu", { name: "Page menu" });
 
 let giveBack = () => {};
@@ -86,8 +86,9 @@ test("Lock whole site asks first, closes every public page at once with no publi
     expect([200, 503], at).toContain(status);
     expect(cache, at).toBe("private, no-store");
     expect(robots, at).toBe("noindex, nofollow");
-    // One page at every address, and nothing of the site in it.
-    expect(body.length, at).toBe(home.length);
+    // One page at every address (asked for as data, it is that page's data), and nothing of the site in it.
+    if (!at.endsWith(".rsc")) expect(body.length, at).toBe(home.length);
+    expect(body, at).not.toContain("field notes app");
     expect(body, at).not.toContain("home-index");
     expect(body, at).not.toContain("Selected work");
   }
