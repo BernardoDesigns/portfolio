@@ -4260,6 +4260,21 @@ span.editor-more {
   padding: 0 0.75rem;
 }
 
+/* The signpost on a page that cannot unlock the site: a lock, the words, and an arrow at the line's end. Both marks are
+   drawn at the menu marks' 16px. */
+.editor-menu .editor-site-home {
+  gap: 0.5rem;
+}
+
+.editor-menu .editor-site-home svg {
+  width: 16px;
+  height: 16px;
+}
+
+.editor-menu .editor-site-home svg:last-child {
+  margin-left: auto;
+}
+
 /* A question's answers end at the right, as the bar does. */
 .editor-menu .editor-group {
   justify-content: flex-end;
