@@ -84,6 +84,12 @@ describe("the print", () => {
 
   it("starts nothing by itself: no animation in the styles, and no travel under reduced motion", () => {
     expect(own).not.toMatch(/animation|@keyframes/);
-    expect(own).toMatch(/@media \(prefers-reduced-motion: reduce\) {\s*\.oops-room > h1,\s*\.oops-press::after {\s*transition: none;/);
+    expect(own).toMatch(/@media \(prefers-reduced-motion: reduce\) {\s*\.oops-room > h1,\s*\.oops-press::after,\s*\.btn\.build-again,\s*\.build-again::before {\s*transition: none;/);
+  });
+
+  it("Start over is the site's button and pours full under the pointer", () => {
+    expect(read("components/oopsie/ConstructionStage.tsx")).toContain('className="btn build-again"');
+    expect(own).toMatch(/\.build-again::before {[^}]*transform: scaleY\(0\);[^}]*transition: transform var\(--duration-pour\) var\(--ease-pour\);/);
+    expect(own).toMatch(/@media \(hover: hover\) {\s*\.build-again:hover {\s*--row-t: 1;\s*}\s*\.build-again:hover::before {\s*transform: scaleY\(1\);/);
   });
 });
