@@ -82,8 +82,8 @@ Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor 
 - [ ] **Photography, your own photos.** Open Photography in edit mode. Drag ten or so photos from "Flickr photos" on your Desktop onto the dashed strip. The line counts them through, and they land at the top in the order Finder had them. Drag one by its grip, remove one with its x, type a line under one. Publish. Then, signed out or in a private window, the live page shows your photos, twelve to a page, with the arrows under them, and nothing links to Flickr. (PR 299)
 - [ ] **Photography, the big drop.** Drop all 93 at once. It should work through them without stopping; say if it stalls or the browser complains. This was only tried with small made-up images. (PR 299)
 - [ ] **Photography pages on your phone.** On the live site after the Publish above: the arrows under the photos are easy to tap, and turning a page lands you at the top of the next one. (PR 299)
-- [ ] **An animated GIF.** In a throwaway study, add an Image block and upload a real GIF. It plays in the editor, the Edit tool is greyed out, and after Publish it plays on the page. Say if it looks soft, stutters, or took long to upload. Only a three-frame test GIF was tried. (PR GIFPR)
-- [ ] **A GIF with motion turned down.** On your iPhone or Mac, turn on Reduce Motion in Accessibility settings and open that page: the GIF shows its first frame and does not move. (PR GIFPR)
+- [ ] **An animated GIF.** In a throwaway study, add an Image block and upload a real GIF. It plays in the editor, the Edit tool is greyed out, and after Publish it plays on the page. Say if it looks soft, stutters, or took long to upload. Only a three-frame test GIF was tried. (PR 301)
+- [ ] **A GIF with motion turned down.** On your iPhone or Mac, turn on Reduce Motion in Accessibility settings and open that page: the GIF shows its first frame and does not move. (PR 301)
 
 ## In your local Storybook
 
