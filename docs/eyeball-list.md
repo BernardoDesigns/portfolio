@@ -78,9 +78,9 @@ Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor 
 - [ ] **Narrow divider beside another block.** Narrow a divider and drag a block beside it on the same row. (PR 182)
 - [ ] **Eyebrows in the editor.** In edit mode an eyebrow shows in Title Case while you type it in lowercase, same as the public page. (PR 213)
 - [ ] **Pointer over links.** In edit mode on a case study, home and photography, the edit dot gives way to the normal hand over every nav link: the bar, the footer, index rows. Tested by the gate on sample studies; try it on your real ones. (PRs 179, 208)
-- [ ] **Photography, your own photos.** Open Photography in edit mode. Drag ten or so photos from "Flickr photos" on your Desktop onto the dashed strip. The line counts them through, and they land at the top in the order Finder had them. Drag one by its grip, remove one with its x, type a line under one. Publish. The live page shows your photos, twelve to a page, with the arrows under them, and nothing links to Flickr. (PR 298)
-- [ ] **Photography, the big drop.** Drop all 93 at once. It should work through them without stopping; say if it stalls or the browser complains. This was only tried with small made-up images. (PR 298)
-- [ ] **Photography pages on your phone.** On the live site after the Publish above: the arrows under the photos are easy to tap, and turning a page lands you at the top of the next one. (PR 298)
+- [ ] **Photography, your own photos.** Open Photography in edit mode. Drag ten or so photos from "Flickr photos" on your Desktop onto the dashed strip. The line counts them through, and they land at the top in the order Finder had them. Drag one by its grip, remove one with its x, type a line under one. Publish. The live page shows your photos, twelve to a page, with the arrows under them, and nothing links to Flickr. (PR 299)
+- [ ] **Photography, the big drop.** Drop all 93 at once. It should work through them without stopping; say if it stalls or the browser complains. This was only tried with small made-up images. (PR 299)
+- [ ] **Photography pages on your phone.** On the live site after the Publish above: the arrows under the photos are easy to tap, and turning a page lands you at the top of the next one. (PR 299)
 
 ## In your local Storybook
 
