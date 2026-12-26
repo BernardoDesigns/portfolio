@@ -48,7 +48,7 @@ test("labels: typed and ticked in a picker over the eyebrow, saved, emptied", as
   await page.keyboard.press("Enter");
   await expect(slot(page)).toHaveText(/^Built with AI$/i);
   await expect(slot(page)).toHaveCSS("font-weight", "700");
-  await expect(picker(page).getByLabel("Built with AI")).toBeChecked();
+  await expect(picker(page).getByRole("checkbox", { name: "Built with AI" })).toBeChecked();
   await expect(field).toHaveValue("");
 
   // A second one, and the same word again is not added twice.
@@ -67,9 +67,33 @@ test("labels: typed and ticked in a picker over the eyebrow, saved, emptied", as
   await expect(picker(page).getByRole("checkbox", { checked: true })).toHaveCount(3);
 
   // Unticked, a label leaves the line and stays in the list to tick again.
-  await picker(page).getByLabel("Design leadership").uncheck();
+  await picker(page).getByRole("checkbox", { name: "Design leadership" }).uncheck();
   await expect(slot(page)).not.toContainText(/Design leadership/i);
-  await expect(picker(page).getByLabel("Design leadership")).not.toBeChecked();
+  await expect(picker(page).getByRole("checkbox", { name: "Design leadership" })).not.toBeChecked();
+
+  // The x after a label deletes it for good, after a question that says what it changes. Keep it: nothing happens.
+  const ask = hero(page).getByRole("alertdialog");
+  await picker(page).getByRole("button", { name: "Delete the label Design leadership" }).click();
+  await expect(ask).toContainText(`Delete the label "Design leadership"? No other study carries it. This can't be undone.`);
+  await expect(ask.getByRole("button", { name: "Keep it" })).toBeFocused();
+  await ask.getByRole("button", { name: "Keep it" }).click();
+  await expect(picker(page).getByRole("checkbox", { name: "Design leadership" })).not.toBeChecked();
+  await expect(picker(page).getByLabel("New label")).toBeFocused();
+  // Delete label: its row is gone, and the two the study carries stay.
+  await picker(page).getByRole("button", { name: "Delete the label Design leadership" }).click();
+  await ask.getByRole("button", { name: "Delete label" }).click();
+  await expect(picker(page)).toBeVisible();
+  await expect(picker(page).getByRole("checkbox", { name: "Design leadership" })).toHaveCount(0);
+  await expect(picker(page).getByRole("checkbox", { checked: true })).toHaveCount(2);
+  // A ticked one asks the same way, and says this study loses it with its Publish; deleted, it leaves the line too.
+  await picker(page).getByLabel("New label").fill("Typo lable");
+  await page.keyboard.press("Enter");
+  await expect(slot(page)).toContainText(/Typo lable/i);
+  await picker(page).getByRole("button", { name: "Delete the label Typo lable" }).click();
+  await expect(ask).toContainText("On this study it goes with your next Publish.");
+  await ask.getByRole("button", { name: "Delete label" }).click();
+  await expect(slot(page)).not.toContainText(/Typo lable/i);
+  await expect(picker(page).getByRole("checkbox", { name: "Typo lable" })).toHaveCount(0);
 
   // Esc closes it and focus goes back to the line.
   await page.keyboard.press("Escape");
@@ -83,8 +107,8 @@ test("labels: typed and ticked in a picker over the eyebrow, saved, emptied", as
 
   // A press outside closes the picker. Emptied, the line is "Add a label" again.
   await slot(page).click();
-  await picker(page).getByLabel("Built with AI").uncheck();
-  await picker(page).getByLabel("Designed for AI").uncheck();
+  await picker(page).getByRole("checkbox", { name: "Built with AI" }).uncheck();
+  await picker(page).getByRole("checkbox", { name: "Designed for AI" }).uncheck();
   await expect(slot(page)).toHaveText(/^Add a label$/i);
   await hero(page).locator("h1").click();
   await expect(picker(page)).toHaveCount(0);

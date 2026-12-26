@@ -7,7 +7,8 @@ import { AddBlockLine } from "../../components/editor/AddBlockLine";
 import { BlockFrame, blockLabel } from "../../components/editor/BlockFrame";
 import { BlockPicker } from "../../components/editor/BlockPicker";
 import { labelWords } from "../../components/blocks/CaseStudyHeader";
-import { labelsInUse } from "../content/labels";
+import { hasLabel, labelsInUse, withoutLabel } from "../content/labels";
+import { removeLabel } from "../edit/labels";
 import { DropStrip } from "../../components/editor/DropStrip";
 import { RESIZABLE, type Placement } from "../content/layout";
 import { aspectOf, DIVIDER_HEIGHT, EMBED_HEIGHT, MEDIA_HEIGHT, shapeOf, SPACER_HEIGHT, spaceOf, TEXT_HEIGHT, type Height } from "../../components/editor/heights";
@@ -213,6 +214,9 @@ function LabelSlot({ labels }: { labels: readonly string[] }) {
   const root = useRoot();
   const { slug, studies } = use(EditorIndex);
   const [open, setOpen] = useState(false);
+  // Labels deleted since the page loaded: the index still lists them on the other studies until the next load.
+  const [gone, setGone] = useState<readonly string[]>([]);
+  const others = studies.filter((study) => study.slug !== slug).map((study) => ({ ...study, labels: (study.labels ?? []).filter((label) => !hasLabel(gone, label)) }));
   return (
     <div className="case-labels editor-label-slot">
       <button type="button" className="editor-label-btn" aria-haspopup="dialog" aria-expanded={open} aria-label={labels.length ? `Labels: ${labels.join(", ")}` : undefined} onClick={() => setOpen(!open)}>
@@ -221,7 +225,13 @@ function LabelSlot({ labels }: { labels: readonly string[] }) {
       {open && (
         <LabelPicker
           value={labels}
-          known={labelsInUse(studies.filter((study) => study.slug !== slug).map((study) => study.labels))}
+          known={labelsInUse(others.map((study) => study.labels))}
+          carriers={(label) => others.filter((study) => hasLabel(study.labels, label)).map((study) => study.title)}
+          onDelete={async (label) => {
+            const result = await removeLabel(label, slug);
+            if (result.ok) setGone((all) => [...withoutLabel(all, label), label]);
+            return result.ok ? { ok: true } : result;
+          }}
           onChange={(next) => root.set({ labels: next.length ? next : undefined })}
           onClose={() => setOpen(false)}
         />
