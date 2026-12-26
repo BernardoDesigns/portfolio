@@ -1,9 +1,9 @@
 "use server";
 
 import { requireEditor } from "../auth/gate";
-import { cleanLabel, hasLabel, withoutLabel } from "../content/labels";
+import { cleanLabel, hasLabel, labelsProblem, withoutLabel } from "../content/labels";
 import { ContentError, type CaseStudy } from "../content/schema";
-import { DraftConflictError, getStores, PublishConflictError, type Commit } from "../stores";
+import { DraftConflictError, getStores, PublishConflictError, SHELF_MAX, type Commit } from "../stores";
 import { isProtected, offEditor } from "./slugs";
 
 /** changed: the studies the label came off, by slug. commit: the one that took it off the site; null when no published study carried it. */
@@ -15,19 +15,50 @@ const strip = <Doc extends CaseStudy>(doc: Doc, label: string): Doc => {
   return { ...doc, root: { ...doc.root, props: labels.length ? { ...props, labels } : props } };
 };
 
+export type ShelveResult = { ok: true; label: string } | { ok: false; error: string };
+
+/**
+ * Keeps a new label on the shelf (Bernardo, Dec 26, 2026: "when adding a tag it should not automatically be checked"):
+ * typed into a picker, it is offered there and in every other study's picker, ticked on none. Nothing is committed and
+ * nothing builds: the shelf is kept with the drafts. One already kept answers in the spelling it has there.
+ */
+export async function shelveLabel(typed: unknown): Promise<ShelveResult> {
+  await requireEditor();
+  const label = typeof typed === "string" ? cleanLabel(typed) : "";
+  if (!label) return { ok: false, error: "That isn't a label." };
+  const why = labelsProblem([label]);
+  if (why) return { ok: false, error: why };
+  try {
+    const { labels } = getStores();
+    const kept = await labels.load();
+    const there = kept.find((each) => each.toLowerCase() === label.toLowerCase());
+    if (there) return { ok: true, label: there };
+    if (kept.length >= SHELF_MAX) return { ok: false, error: `That is ${SHELF_MAX} labels. Delete one you don't use first.` };
+    await labels.save([...kept, label]);
+    return { ok: true, label };
+  } catch (error) {
+    console.error(`new label: ${(error as Error).message}`);
+    return { ok: false, error: "Couldn't keep the label: storage didn't answer. Try again." };
+  }
+}
+
 /**
  * Deletes a label (Bernardo, Dec 26, 2026: "Remove and publish now"). A label is kept nowhere but on the studies that
  * carry it, so deleting it takes it off each of them: off the published files in one commit, the only edit that
  * reaches the site without Publish, and off their drafts, so a later Publish does not bring it back. A locked study's
  * private copy and its card follow the same way. `except` is the study the editor has open: it takes the label off
- * itself on the page, and its own Publish carries that. The samples the tests read stay as they are.
+ * itself on the page, and its own Publish carries that. The samples the tests read stay as they are. It leaves the
+ * shelf too, so no picker offers it again.
  */
 export async function removeLabel(label: unknown, except?: string): Promise<RemoveLabelResult> {
   await requireEditor();
   if (typeof label !== "string" || !cleanLabel(label)) return { ok: false, error: "That isn't a label." };
   const carries = (doc: CaseStudy | undefined) => !!doc && hasLabel(doc.root.props.labels ?? [], label);
   try {
-    const { drafts, published, repo, locked } = getStores();
+    const { drafts, published, repo, locked, labels: shelf } = getStores();
+    // Off the shelf first: if the rest fails, the studies still carry it and every picker still lists it from them.
+    const kept = await shelf.load();
+    if (hasLabel(kept, label)) await shelf.save(withoutLabel(kept, label));
     const [live, withDraft, privately] = await Promise.all([published.list(), drafts.list(), locked.list()]);
     const drafted = new Set(withDraft.map((draft) => draft.slug));
     const slugs = [...new Set([...live, ...drafted])].filter((slug) => slug !== except && !isProtected(slug) && !offEditor(slug));

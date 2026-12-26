@@ -12,6 +12,8 @@ type Props = {
   known: readonly string[];
   onChange: (labels: string[]) => void;
   onClose: () => void;
+  /** Keeps a new label for every picker, ticked on no study. Answers with the label as it is kept. Left out, a new label is ticked on this study instead, since nothing else would keep it. */
+  onAdd?: (label: string) => Promise<{ ok: true; label: string } | { ok: false; error: string }>;
   /** The titles of the other studies that carry a label: what deleting it changes, said before it is done. */
   carriers?: (label: string) => string[];
   /** Deletes the label from every other study, on the site at once. Left out, no label has an x. */
@@ -46,9 +48,10 @@ const around = (doc: Document) => {
 
 /**
  * The label picker (Bernardo, Dec 25, 2026), hung under the study's labels on the canvas: a box to tick for every label
- * in use, and a field for a new one. A tick or an Enter lands on the study at once; the picker stays open for the next.
+ * there is, and a field for a new one. A tick lands on the study at once. A new label joins the list unticked (his
+ * call, Dec 26, 2026): typing one names it, ticking it puts it on this study. The picker stays open for the next.
  */
-export function LabelPicker({ value, known, onChange, onClose, carriers, onDelete }: Props) {
+export function LabelPicker({ value, known, onChange, onClose, carriers, onDelete, onAdd }: Props) {
   const heading = useId();
   // The label being deleted: asked about first, then under way.
   const [ask, setAsk] = useState<string | null>(null);
@@ -119,7 +122,7 @@ export function LabelPicker({ value, known, onChange, onClose, carriers, onDelet
         }}
       >
         <div id={heading}>{deleting ? `Deleting "${ask}"…` : deleteQuestion(ask, carriers?.(ask) ?? [], hasLabel(value, ask))}</div>
-        <div className="editor-group" style={{ gap: "0.5rem" }}>
+        <div className="editor-group">
           <button type="button" className="editor-btn" autoFocus aria-disabled={deleting || undefined} onClick={keepIt}>
             Keep it
           </button>
@@ -152,7 +155,7 @@ export function LabelPicker({ value, known, onChange, onClose, carriers, onDelet
       {options.map((label) => {
         const on = hasLabel(value, label);
         const row = (
-          <label key={label.toLowerCase()} aria-disabled={!on && full ? true : undefined} style={onDelete ? { flex: 1, minWidth: 0 } : undefined}>
+          <label key={label.toLowerCase()} aria-disabled={!on && full ? true : undefined}>
             <input
               type="checkbox"
               checked={on}
@@ -171,7 +174,7 @@ export function LabelPicker({ value, known, onChange, onClose, carriers, onDelet
         return (
           <div key={label.toLowerCase()} className="editor-group">
             {row}
-            <button type="button" className="editor-btn" style={{ borderColor: "transparent" }} aria-label={`Delete the label ${label}`} title="Delete this label" onClick={() => setAsk(label)}>
+            <button type="button" className="editor-btn" aria-label={`Delete the label ${label}`} title="Delete this label" onClick={() => setAsk(label)}>
               <CrossGlyph />
             </button>
           </div>
@@ -195,12 +198,27 @@ export function LabelPicker({ value, known, onChange, onClose, carriers, onDelet
             event.preventDefault();
             const label = cleanLabel(typed);
             if (!label) return;
-            // One already in the list is ticked, in the spelling it has there.
+            // One already in the list stays as it is there, ticked or not.
             const listed = options.find((each) => each.toLowerCase() === label.toLowerCase());
-            if (listed && hasLabel(value, listed)) return setTyped("");
-            if (!keep([...value, listed ?? label])) return;
-            if (!listed) setOptions((all) => [...all, label]);
+            if (listed) return setTyped("");
+            if (!onAdd) {
+              if (!keep([...value, label])) return;
+              setOptions((all) => [...all, label]);
+              return setTyped("");
+            }
+            const why = labelsProblem([label]);
+            if (why) return setProblem(why);
+            // In the list at once, unticked; if it can't be kept, it leaves again and the words stay in the field.
+            setOptions((all) => [...all, label]);
             setTyped("");
+            void onAdd(label)
+              .catch(() => ({ ok: false as const, error: "Couldn't keep the label: the editor didn't answer. Try again." }))
+              .then((result) => {
+                if (result.ok) return setOptions((all) => all.map((each) => (each === label ? result.label : each)));
+                setOptions((all) => all.filter((each) => each !== label));
+                setTyped((now) => now || label);
+                setProblem(result.error);
+              });
           }}
         />
       </label>

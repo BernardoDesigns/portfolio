@@ -1,10 +1,10 @@
 import path from "node:path";
-import { blobDraftStore, blobHomeDraftStore, blobLockedStore, blobMediaStore, PREVIEW_SPACE } from "./blob";
-import { fsDraftStore, fsHomeDraftStore, fsLockedStore, fsMediaStore, fsPublishedStore } from "./fs";
+import { blobDraftStore, blobHomeDraftStore, blobLabelShelf, blobLockedStore, blobMediaStore, PREVIEW_SPACE } from "./blob";
+import { fsDraftStore, fsHomeDraftStore, fsLabelShelf, fsLockedStore, fsMediaStore, fsPublishedStore } from "./fs";
 import { githubPublishedStore } from "./github";
 import { installationTokens, type TokenSource } from "./github-app";
 import { indexMoves, indexTruth, lockAware, syncIndex } from "./locked";
-import type { DraftStore, HomeDraftStore, LockedStore, MediaStore, PublishedStore } from "./types";
+import type { DraftStore, HomeDraftStore, LabelShelf, LockedStore, MediaStore, PublishedStore } from "./types";
 import { vercelStopper, type BuildStopper } from "./vercel";
 
 export * from "./types";
@@ -46,7 +46,7 @@ function assertEnv(missing: string[]) {
   throw new Error(`STORE=remote needs ${missing.join(", ")} (see .env.example).`);
 }
 
-type DraftStores = { drafts: DraftStore; media: MediaStore; home: HomeDraftStore; photography: HomeDraftStore };
+type DraftStores = { drafts: DraftStore; media: MediaStore; home: HomeDraftStore; photography: HomeDraftStore; labels: LabelShelf };
 /** published: what is published, a locked study's private copy included. repo: the public repo alone. */
 type Stores = DraftStores & { published: PublishedStore; repo: PublishedStore; locked: LockedStore };
 
@@ -59,6 +59,7 @@ export function getDraftStores(env: Env = process.env, root: string = process.cw
       // In the drafts' folder under a name that is no slug, so the folder's list of case studies skips it.
       home: fsHomeDraftStore(path.join(env.STORE_FS_DRAFTS_DIR || path.join(root, ".data/drafts"), "_home.json")),
       photography: fsHomeDraftStore(path.join(env.STORE_FS_DRAFTS_DIR || path.join(root, ".data/drafts"), "_photography.json")),
+      labels: fsLabelShelf(path.join(env.STORE_FS_DRAFTS_DIR || path.join(root, ".data/drafts"), "_labels.json")),
     };
   }
   assertEnv(missingDraftEnv(env));
@@ -68,6 +69,7 @@ export function getDraftStores(env: Env = process.env, root: string = process.cw
     media: blobMediaStore(space),
     home: blobHomeDraftStore(`${space}home/draft.json`),
     photography: blobHomeDraftStore(`${space}photography/draft.json`),
+    labels: blobLabelShelf(`${space}labels/shelf.json`),
   };
 }
 

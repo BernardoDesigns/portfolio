@@ -9,7 +9,7 @@ vi.mock("next/cache", () => ({ io: async () => {}, cacheLife: () => {} }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => (cookie.value ? { value: cookie.value } : undefined) }),
 }));
-const { removeLabel } = await import("../labels");
+const { removeLabel, shelveLabel } = await import("../labels");
 const { issueSession } = await import("../../auth/tokens");
 const { getStores, serialize } = await import("../../stores");
 
@@ -94,5 +94,33 @@ describe("removeLabel", () => {
     expect(labelled).not.toBe(sample);
     await removeLabel("Pre LLM", "open");
     expect(await fs.readFile(file("sample-field-notes"), "utf8")).toBe(labelled);
+  });
+
+  it("takes it off the shelf too, so no picker offers it again", async () => {
+    await shelveLabel("Pre LLM");
+    await shelveLabel("Post LLM");
+    await removeLabel("pre llm", "open");
+    expect(await getStores().labels.load()).toEqual(["Post LLM"]);
+  });
+});
+
+describe("shelveLabel", () => {
+  it("keeps a new label for every picker, ticked on no study, with no commit and no draft", async () => {
+    const before = await fs.readdir(dir);
+    expect(await getStores().labels.load()).toEqual([]);
+    expect(await shelveLabel("  Post   LLM ")).toEqual({ ok: true, label: "Post LLM" });
+    // One already kept answers in the spelling it has.
+    expect(await shelveLabel("post llm")).toEqual({ ok: true, label: "Post LLM" });
+    expect(await getStores().labels.load()).toEqual(["Post LLM"]);
+    expect(await fs.readdir(dir)).toEqual(before);
+    // The shelf's file is no case study: the drafts' list skips it.
+    expect(await getStores().drafts.list()).toEqual([]);
+  });
+
+  it("refuses an empty one, one too long, and needs a session", async () => {
+    expect(await shelveLabel(" ")).toEqual({ ok: false, error: "That isn't a label." });
+    expect(await shelveLabel("x".repeat(33))).toMatchObject({ ok: false, error: expect.stringContaining("32 characters at most") });
+    cookie.value = undefined;
+    await expect(shelveLabel("Post LLM")).rejects.toThrow("Unauthorized");
   });
 });

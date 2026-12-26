@@ -8,7 +8,7 @@ import { BlockFrame, blockLabel } from "../../components/editor/BlockFrame";
 import { BlockPicker } from "../../components/editor/BlockPicker";
 import { labelWords } from "../../components/blocks/CaseStudyHeader";
 import { hasLabel, labelsInUse, withoutLabel } from "../content/labels";
-import { removeLabel } from "../edit/labels";
+import { removeLabel, shelveLabel } from "../edit/labels";
 import { DropStrip } from "../../components/editor/DropStrip";
 import { RESIZABLE, type Placement } from "../content/layout";
 import { aspectOf, DIVIDER_HEIGHT, EMBED_HEIGHT, MEDIA_HEIGHT, shapeOf, SPACER_HEIGHT, spaceOf, TEXT_HEIGHT, type Height } from "../../components/editor/heights";
@@ -212,8 +212,10 @@ function RemoveMetric({ index }: { index: number }) {
  */
 function LabelSlot({ labels }: { labels: readonly string[] }) {
   const root = useRoot();
-  const { slug, studies } = use(EditorIndex);
+  const { slug, studies, shelf = [] } = use(EditorIndex);
   const [open, setOpen] = useState(false);
+  // Labels typed since the page loaded: on the shelf now, which this page read when it opened.
+  const [added, setAdded] = useState<readonly string[]>([]);
   // Labels deleted since the page loaded: the index still lists them on the other studies until the next load.
   const [gone, setGone] = useState<readonly string[]>([]);
   const others = studies.filter((study) => study.slug !== slug).map((study) => ({ ...study, labels: (study.labels ?? []).filter((label) => !hasLabel(gone, label)) }));
@@ -225,7 +227,15 @@ function LabelSlot({ labels }: { labels: readonly string[] }) {
       {open && (
         <LabelPicker
           value={labels}
-          known={labelsInUse(others.map((study) => study.labels))}
+          known={labelsInUse([...others.map((study) => study.labels), [...shelf, ...added].filter((label) => !hasLabel(gone, label))])}
+          onAdd={async (label) => {
+            const result = await shelveLabel(label);
+            if (result.ok) {
+              setAdded((all) => (hasLabel(all, result.label) ? all : [...all, result.label]));
+              setGone((all) => withoutLabel(all, result.label));
+            }
+            return result;
+          }}
           carriers={(label) => others.filter((study) => hasLabel(study.labels, label)).map((study) => study.title)}
           onDelete={async (label) => {
             const result = await removeLabel(label, slug);
@@ -524,7 +534,7 @@ type EditorConfig = typeof editorConfig;
 export type Indexed = Tagged & { labels?: readonly string[] };
 
 /** The study being edited and the editor's index in order, hidden studies too. */
-export const EditorIndex = createContext<{ slug: string; studies: readonly Indexed[] }>({ slug: "", studies: [] });
+export const EditorIndex = createContext<{ slug: string; studies: readonly Indexed[]; shelf?: readonly string[] }>({ slug: "", studies: [] });
 
 /**
  * The end of a case study in the canvas, as the public page's layout draws it: the smart pair, or Previous and Next for

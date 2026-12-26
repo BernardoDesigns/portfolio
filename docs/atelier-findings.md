@@ -22,6 +22,7 @@
 
 | When | What flipped | Caught at | Cost |
 |---|---|---|---|
+| 2026-12-26 | Labels: a typed label was ticked on the study at once (PR 268); the owner wants it added unticked, which needed a place to keep labels no study carries | production, by the owner | one PR, one small store |
 | 2026-12-26 | Under Construction page: built with "no link" by design (PR 259), the owner asked for the mail link to stay so visitors can still write | production, by the owner, with the site locked | one small PR (292) |
 | 2026-12-26 | Home's sentence: capped at 240 characters "so it reads at a glance", the owner typed a 279 character bio and asked for no limit | production, by the owner | one refused save, one small PR |
 | 2026-12-25 | Header anchor: the colonnade was built and merged (PR 270), then replaced by the fins (PR 272) | main, 26 minutes after the merge | one merged build thrown away. Written down a day late, by the Dec 26 audit, from the PRs alone |

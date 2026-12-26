@@ -25,6 +25,7 @@ import {
   withLines,
   withSentence,
   homeDraftOf,
+  parseShelf,
   parseHomeChange,
   parseHomeDraft,
   photographyIn,
@@ -34,6 +35,7 @@ import {
   type DraftStore,
   type Commit,
   type HomeDraftStore,
+  type LabelShelf,
   type LockedStore,
   type MediaStore,
   type PublishedStore,
@@ -116,6 +118,17 @@ export function fsHomeDraftStore(file: string): HomeDraftStore {
       return draft;
     },
     delete: () => fs.rm(file, { force: true }),
+  };
+}
+
+/** The label shelf as one file. */
+export function fsLabelShelf(file: string): LabelShelf {
+  return {
+    async load() {
+      const bytes = await readIfThere(file);
+      return bytes ? parseShelf(JSON.parse(bytes.toString("utf8"))) : [];
+    },
+    save: (labels) => writeAtomic(file, `${JSON.stringify(parseShelf(labels), null, 2)}\n`),
   };
 }
 

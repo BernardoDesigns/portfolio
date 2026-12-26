@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { SheetIn } from "@/lib/edit/sheet-in";
-import { getBuildStopper } from "@/lib/stores";
+import { getBuildStopper, getStores } from "@/lib/stores";
 import { getLinkableCaseStudy } from "@/lib/content/repo";
 import { listForEditing, loadForEditing } from "@/lib/edit/load";
 import { Editor } from "@/lib/puck/editor";
@@ -39,6 +39,7 @@ async function Loaded({ params, searchParams }: Pick<PageProps<"/edit/work/[slug
         hasDraft={source === "draft" || unreadableDraft}
         unreadable={unreadableDraft}
         studies={studies}
+        shelf={await getStores().labels.load().catch(() => [])}
         unpublished={unpublished}
         live={mine !== undefined && mine.status !== "Draft" && !mine.offSite}
         iframe={process.env.WALK !== "1"}
