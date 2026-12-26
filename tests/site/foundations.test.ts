@@ -161,7 +161,7 @@ describe("icon controls", () => {
     const icons = read("components/icons.tsx");
     expect(icons).toMatch(/viewBox="0 0 24 24"[\s\S]*fill="none"[\s\S]*stroke="currentColor"[\s\S]*strokeWidth="1\.5"[\s\S]*aria-hidden="true"/);
     expect(icons).not.toMatch(/\d\.\d*0\b/);
-    for (const name of ["LinkedInGlyph", "GitHubGlyph", "FlickrGlyph", "XGlyph", "EmailGlyph"]) expect(icons).toContain(`export const ${name}`);
+    for (const name of ["LinkedInGlyph", "GitHubGlyph", "CameraGlyph", "XGlyph", "EmailGlyph"]) expect(icons).toContain(`export const ${name}`);
   });
 });
 
