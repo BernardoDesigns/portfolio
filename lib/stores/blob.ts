@@ -17,9 +17,11 @@ import {
   serialize,
   slugsIn,
   homeDraftOf,
+  parseShelf,
   parseHomeDraft,
   type DraftStore,
   type HomeDraftStore,
+  type LabelShelf,
   type LockedStore,
   type MediaStore,
 } from "./types";
@@ -151,6 +153,23 @@ export function blobHomeDraftStore(key: string = HOME): HomeDraftStore {
     },
     async delete() {
       await del(key);
+    },
+  };
+}
+
+/** The label shelf in the same private store, as one small file. */
+export function blobLabelShelf(key: string): LabelShelf {
+  return {
+    async load() {
+      const found = await get(key, { access: "private", useCache: false }).catch((error: unknown) => {
+        if (error instanceof BlobNotFoundError) return null;
+        throw error;
+      });
+      if (!found || found.statusCode !== 200) return [];
+      return parseShelf(await new Response(found.stream).json());
+    },
+    async save(labels) {
+      await put(key, `${JSON.stringify(parseShelf(labels), null, 2)}\n`, { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true });
     },
   };
 }

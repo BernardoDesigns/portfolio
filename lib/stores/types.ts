@@ -356,6 +356,26 @@ export function parseHomeDraft(raw: unknown): HomeDraft {
   return { ...parseHomeChange(raw), updatedAt };
 }
 
+/**
+ * The label shelf (Bernardo, Dec 26, 2026: "when adding a tag it should not automatically be checked"): labels typed
+ * into a picker, kept so every picker offers them though no study carries them yet. Kept with the drafts, so a new
+ * label costs no commit and no build. The last save wins: there is one editor.
+ */
+export interface LabelShelf {
+  /** Empty when none is kept. */
+  load(): Promise<string[]>;
+  save(labels: readonly string[]): Promise<void>;
+}
+
+/** The most labels the shelf keeps: far more than a portfolio names, few enough that the picker stays a short list. */
+export const SHELF_MAX = 40;
+
+/** The shelf as it is stored: text only, each once. Anything else in the file is dropped. */
+export function parseShelf(raw: unknown): string[] {
+  const all = Array.isArray(raw) ? raw.filter((label): label is string => typeof label === "string" && label.trim() !== "") : [];
+  return all.filter((label, at) => all.findIndex((other) => other.toLowerCase() === label.toLowerCase()) === at).slice(0, SHELF_MAX);
+}
+
 /** One draft for the one home page. The last save wins: there is one editor. */
 export interface HomeDraftStore {
   load(): Promise<HomeDraft | null>;

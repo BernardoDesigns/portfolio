@@ -5809,6 +5809,21 @@ span.editor-more {
   gap: 0.75rem;
 }
 
+/* A label's row: its box and name take the room, and the x that deletes it sits at the end, bare, since on the canvas
+   a button would wear an outline. The question's two answers stand a little apart. */
+.editor-labels .editor-group > label {
+  flex: 1;
+  min-width: 0;
+}
+
+.editor-labels .editor-group > label + .editor-btn {
+  border-color: transparent;
+}
+
+.editor-labels[role="alertdialog"] .editor-group {
+  gap: 0.5rem;
+}
+
 /* The popover hangs under the pointer menu, in its slot, with its title above its fields. */
 .editor-popover {
   display: grid;

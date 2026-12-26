@@ -44,27 +44,41 @@ test("labels: typed and ticked in a picker over the eyebrow, saved, emptied", as
   await expect(picker(page)).toBeVisible();
   const field = picker(page).getByLabel("New label");
   await expect(field).toBeFocused();
+  // A new label joins the list unticked, and the line is still empty: typing one names it, a tick puts it on the study.
+  const box = (name: string) => picker(page).getByRole("checkbox", { name, exact: true });
   await page.keyboard.type("  Built   with AI ");
   await page.keyboard.press("Enter");
+  await expect(box("Built with AI")).not.toBeChecked();
+  await expect(field).toHaveValue("");
+  await expect(slot(page)).toHaveText(/^Add a label$/i);
+  await box("Built with AI").check();
   await expect(slot(page)).toHaveText(/^Built with AI$/i);
   await expect(slot(page)).toHaveCSS("font-weight", "700");
-  await expect(picker(page).getByRole("checkbox", { name: "Built with AI" })).toBeChecked();
-  await expect(field).toHaveValue("");
 
-  // A second one, and the same word again is not added twice.
-  await page.keyboard.type("Designed for AI");
-  await page.keyboard.press("Enter");
-  await page.keyboard.type("built with ai");
-  await page.keyboard.press("Enter");
+  // A second one, and the same word again adds no second row and ticks nothing.
+  await field.fill("Designed for AI");
+  await field.press("Enter");
+  await field.fill("built with ai");
+  await field.press("Enter");
+  await expect(picker(page).getByRole("checkbox", { name: /^built with ai$/i })).toHaveCount(1);
+  await expect(box("Designed for AI")).not.toBeChecked();
+  await box("Designed for AI").check();
   await expect(hero(page).locator(".editor-label-slot > button > span:not([aria-hidden])")).toHaveText([/^Built with AI$/i, /^Designed for AI$/i]);
 
-  // No more than 3: the fourth is refused in words, and the study keeps the 3 it has.
-  await page.keyboard.type("Design leadership");
-  await page.keyboard.press("Enter");
-  await page.keyboard.type("One too many");
-  await page.keyboard.press("Enter");
+  // No more than 3 on a study: a fourth can be named, but its tick is refused in words, and the study keeps its 3.
+  await field.fill("Design leadership");
+  await field.press("Enter");
+  await box("Design leadership").check();
+  await field.fill("One too many");
+  await field.press("Enter");
+  await expect(box("One too many")).not.toBeChecked();
+  // Full, the box reads as disabled, so the press is forced; a person can still press it, and is told why not.
+  await box("One too many").click({ force: true });
   await expect(picker(page).getByRole("alert")).toHaveText("Keep it to 3 labels.");
   await expect(picker(page).getByRole("checkbox", { checked: true })).toHaveCount(3);
+  await picker(page).getByRole("button", { name: "Delete the label One too many" }).click();
+  await hero(page).getByRole("alertdialog").getByRole("button", { name: "Delete label" }).click();
+  await expect(box("One too many")).toHaveCount(0);
 
   // Unticked, a label leaves the line and stays in the list to tick again.
   await picker(page).getByRole("checkbox", { name: "Design leadership" }).uncheck();
@@ -86,8 +100,9 @@ test("labels: typed and ticked in a picker over the eyebrow, saved, emptied", as
   await expect(picker(page).getByRole("checkbox", { name: "Design leadership" })).toHaveCount(0);
   await expect(picker(page).getByRole("checkbox", { checked: true })).toHaveCount(2);
   // A ticked one asks the same way, and says this study loses it with its Publish; deleted, it leaves the line too.
-  await picker(page).getByLabel("New label").fill("Typo lable");
-  await page.keyboard.press("Enter");
+  await field.fill("Typo lable");
+  await field.press("Enter");
+  await box("Typo lable").check();
   await expect(slot(page)).toContainText(/Typo lable/i);
   await picker(page).getByRole("button", { name: "Delete the label Typo lable" }).click();
   await expect(ask).toContainText("On this study it goes with your next Publish.");

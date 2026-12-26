@@ -83,6 +83,8 @@ type Props = {
   iframe: boolean;
   /** The editor's index in order, hidden studies too: the case study end picks its two rows from it. */
   studies: readonly Indexed[];
+  /** The label shelf: labels kept for the picker though no study carries them. */
+  shelf?: readonly string[];
   /** Published with a page visitors can open, a hidden study's link included: Unpublish is offered. */
   live: boolean;
   /** This load follows an Unpublish from here: the word that it's done shows once. */
@@ -95,8 +97,8 @@ type Props = {
 };
 
 /** The iframe is off for walks (WALK=1), since the walker can't reach into frames. */
-export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe, studies, live, unpublished = false, exitTo, canStop = false }: Props) {
-  const index = useMemo(() => ({ slug, studies }), [slug, studies]);
+export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe, studies, shelf, live, unpublished = false, exitTo, canStop = false }: Props) {
+  const index = useMemo(() => ({ slug, studies, shelf }), [slug, studies, shelf]);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [discard, setDiscard] = useState<Discard>("idle");
   const [publish, setPublish] = useState<Publish>(null);

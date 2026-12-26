@@ -23,7 +23,7 @@ Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor 
 - [ ] **Labels over the eyebrow.** Once a study has labels: they sit on their own line on the study and in the preview drawer on a real iPhone. (PR 268)
 - [ ] **Old Bellwether links.** Click an old link, such as bellwetherdesigns.io/projects/humblebundle: it lands on the matching study. From the cloud I could see only the first hop, to bernardodesigns.com with the path kept. (PR 267)
 
-# When you pass by (42 checks, not owed)
+# When you pass by (43 checks, not owed)
 
 ## On your iPhone
 
@@ -53,6 +53,7 @@ Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor 
 
 ## Signed in to the editor on the live site
 
+- [ ] **A new label is not ticked.** In a study's labels, type a new label and press Enter: it joins the list with an empty box and the study's line does not change. Close the picker, open another study: the label is offered there too, unticked. Tick it on one, then delete it with its x. (new label unticked PR)
 - [ ] **Delete a label.** On a throwaway study, open the labels over the eyebrow, type a new label, then press the small x after it: it asks first and names the other studies that lose it, Keep it changes nothing, Delete label takes its row away. Then give two throwaway published studies the same label, delete it from one, and see it gone from the other on the live site about a minute later. On the iPhone the x is easy to hit and not easy to hit by mistake. (delete label PR)
 - [ ] **The pointer turns into the edit dot.** Signed in, on a public page, rest the mouse and press Cmd+Shift+E: once the sheet is down your arrow shrinks and the pencil dot grows in its place, and the dot stays there, without moving the mouse, until the sheet clears to the editor. No second arrow shows on top of it. Try Chrome and Safari. (sheet pointer PR)
 - [ ] **A long bio on home.** In edit mode on home, type a bio longer than 240 characters: it saves (no "240 at most"), and the lines wrap under your name without touching the story lines, on the Mac and on the iPhone. (bio limit PR)
