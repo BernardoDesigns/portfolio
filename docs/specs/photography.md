@@ -9,6 +9,7 @@ Sketch sheet: `portfolio/photography/layout-sketches.png` in the project files, 
 - The camera in the site bar and the footer go to `/photography`, in the same tab. Its accessible name is "Photography".
 - Every icon link to another site (GitHub, LinkedIn) opens in a new tab with `rel="noreferrer"`. Email opens in place.
 - The page wears the case study's site bar and the shared footer.
+- It ends with the case study's back-to-top dot, unchanged: shown once the page's header has left the window, holding the bottom right corner, parked in its band over the footer (Bernardo, Dec 26, 2026).
 
 ## Feed (`lib/flickr/photos.ts`)
 

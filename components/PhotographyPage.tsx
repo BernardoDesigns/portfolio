@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { FlickrPhoto } from "@/lib/flickr/photos";
+import { BackToTop } from "./case/BackToTop";
 import { headlineFit } from "./headline-fit";
 import type { RollPhoto } from "@/lib/content/photo-roll";
 import { PhotoRoll, RollPages } from "./PhotoRoll";
@@ -12,7 +13,7 @@ export const PHOTOGRAPHY = { heading: "Photography", sentence: "I notice things.
 
 /**
  * The Photography page, shared by the public page and edit mode, so the editor looks like the site. Draw it inside the
- * site layout's `.site`, which frames its main. Imports nothing from the editor, so the public page stays editor-JS-free,
+ * site layout's `.site`, which frames its main. Imports nothing from the editor, so the public page stays editor-JS-free (the back-to-top dot is the case study's, a small client part),
  * and it reads the Flickr module, which is the server's: render it from a server component. With photos of its own
  * (`roll`) it draws those, a page at a time, and nothing of Flickr.
  */
@@ -88,6 +89,8 @@ export function PhotographyPage({
           </p>
         )}
       </main>
+      {/* The case study's back-to-top dot, in its band over the footer (Bernardo, Dec 26, 2026). */}
+      <BackToTop header=".photography > header" />
       <SiteFooter className="case-foot" />
     </>
   );

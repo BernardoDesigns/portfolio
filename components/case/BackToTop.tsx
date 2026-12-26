@@ -12,8 +12,10 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
  * takes most of a minute to climb.
  * It is drawn in the editor's canvas too, a frame of its own, so it reads and scrolls the window it is drawn in, not
  * the global one.
+ * The photography page wears it too, exactly as a study does (Bernardo, Dec 26, 2026): there the header that has to leave
+ * the window is the page's own, so the page names it.
  */
-export function BackToTop() {
+export function BackToTop({ header = ".case-header" }: { /** The header that leaves the window before the dot shows: a selector. */ header?: string }) {
   const band = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
   /** A press's ride to the top: the dot sits it out, so it never flashes on the way up (Bernardo, Dec 19, 2026). */
@@ -28,8 +30,8 @@ export function BackToTop() {
       frame = 0;
       // The ride ends at the top, or when the reader takes the page back.
       if (riding.current && view.scrollY <= 0) riding.current = false;
-      const header = doc.querySelector(".case-header");
-      const past = header !== null && header.getBoundingClientRect().bottom < 0;
+      const top = doc.querySelector(header);
+      const past = top !== null && top.getBoundingClientRect().bottom < 0;
       // A study too short to scroll its header away still ends with the dot.
       const foot = band.current?.nextElementSibling;
       const ended = !!foot && foot.getBoundingClientRect().top < view.innerHeight;
@@ -52,7 +54,7 @@ export function BackToTop() {
       for (const type of takers) view.removeEventListener(type, takeBack);
       view.cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [header]);
 
   const ride = (event: MouseEvent<HTMLButtonElement>) => {
     const view = event.currentTarget.ownerDocument.defaultView ?? window;
