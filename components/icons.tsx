@@ -38,12 +38,13 @@ export const GitHubGlyph = glyph(
   />,
 );
 
-// Photography: a camera, the body as wide as the envelope (18 on the grid), a hump for the viewfinder and a ring for
-// the lens (Bernardo, Dec 26, 2026, in place of Flickr's two rings: the photos are leaving Flickr).
+// Photography: a camera, a hump for the viewfinder and a ring for the lens (Bernardo, Dec 26, 2026, in place of Flickr's
+// two rings: the photos are leaving Flickr). It and the envelope stand as tall as LinkedIn's square, 18.5 with the stroke
+// (Bernardo, Dec 26, 2026: at 16 and 15.5 both "look a little smaller than all the others"), and 21.5 wide.
 export const CameraGlyph = glyph(
   <>
-    <path d="M3 9.5a2 2 0 0 1 2-2h2.75L9.5 5h5l1.75 2.5H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
-    <circle cx="12" cy="13.25" r="3.25" />
+    <path d="M2 8.5a2 2 0 0 1 2-2h3.25l2-3h5.5l2 3H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z" />
+    <circle cx="12" cy="13.5" r="3.75" />
   </>,
 );
 
@@ -189,9 +190,10 @@ export const ItalicGlyph = glyph(<path d="M9.5 6h6.5M8 18h6.5M13.5 6l-3 12" />);
 // A pencil with its line under the tip: the edit dot's mark.
 export const PencilGlyph = glyph(<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />);
 
+// As tall as the camera and LinkedIn's square: 18.5 with the stroke, and 21.5 wide.
 export const EmailGlyph = glyph(
   <>
-    <rect x="3" y="5" width="18" height="14" rx="2" />
-    <path d="M3.5 7l8.5 6 8.5-6" />
+    <rect x="2" y="3.5" width="20" height="17" rx="2" />
+    <path d="M2.5 5.75l9.5 7.25 9.5-7.25" />
   </>,
 );
