@@ -7,7 +7,7 @@ export const tooBigMessage = (bytes: number, cap = MAX_UPLOAD_BYTES) =>
   `That file is ${(bytes / 1e6).toFixed(1)} MB. Images can be up to ${cap / 1e6} MB.`;
 
 /** What an original may be, by its type, with the extension its path takes. The bytes are checked again on the server. */
-export const ORIGINAL_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" };
+export const ORIGINAL_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif", "image/gif": "gif" };
 
 /**
  * Where an original waits in the private store: originals/<slug>/<uuid>.<ext>. Kept after it's optimized, so a later
@@ -15,4 +15,4 @@ export const ORIGINAL_TYPES: Record<string, string> = { "image/jpeg": "jpg", "im
  */
 export const isOriginalPath = (slug: string, pathname: string) =>
   /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) &&
-  new RegExp(`^originals/${slug}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(jpg|png|webp|avif)$`).test(pathname);
+  new RegExp(`^originals/${slug}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(jpg|png|webp|avif|gif)$`).test(pathname);

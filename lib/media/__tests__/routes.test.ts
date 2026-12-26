@@ -55,10 +55,10 @@ describe("POST /api/edit/media", () => {
     expect(await stored()).toHaveLength(4);
   });
 
-  it("refuses a file that isn't a JPEG, PNG, WebP or AVIF, whatever its name or type claims", async () => {
+  it("refuses a file that isn't a JPEG, PNG, WebP, AVIF or GIF, whatever its name or type claims", async () => {
     const response = await upload(new File(["GIF89a not really"], "photo.jpg", { type: "image/jpeg" }));
     expect(response.status).toBe(415);
-    expect((await response.json()).error).toMatch(/JPEG, PNG, WebP or AVIF/);
+    expect((await response.json()).error).toMatch(/JPEG, PNG, WebP, AVIF or GIF/);
     expect(await stored()).toEqual([]);
   });
 
@@ -87,6 +87,22 @@ describe("POST /api/edit/media", () => {
     cookie.value = undefined;
     expect((await upload(new Blob([await jpeg()]))).status).toBe(401);
     expect(await stored()).toEqual([]);
+  });
+});
+
+describe("an animated GIF, from upload to the editor's page", () => {
+  it("is stored as an animated WebP with its smaller copies and its first frame, and no AVIF", async () => {
+    const frame = (background: string) => sharp({ create: { width: 900, height: 600, channels: 3, background } }).png().toBuffer();
+    const gif = await sharp(await Promise.all(["#f00", "#0f0"].map(frame)), { join: { animated: true } }).gif().toBuffer();
+    const answer = await (await upload(new Blob([new Uint8Array(gif)], { type: "image/gif" }))).json();
+    expect(answer).toEqual({ src: expect.stringMatching(/^\/media\/sample-field-notes\/[0-9a-f]{24}-anim\.webp$/), width: 900, height: 600 });
+    const hash = answer.src.split("/").pop().slice(0, 24);
+    expect((await stored()).sort()).toEqual([`${hash}-anim.webp`, `${hash}-anim-640.webp`, `${hash}-anim-still.webp`].map((name) => `sample-field-notes/${name}`).sort());
+    const small = await serve("sample-field-notes", `${hash}-anim-640.webp`);
+    expect(small.headers.get("content-type")).toBe("image/webp");
+    expect(await sharp(Buffer.from(await small.arrayBuffer())).metadata()).toMatchObject({ width: 640, pages: 2 });
+    const still = await serve("sample-field-notes", `${hash}-anim-still.webp`);
+    expect((await sharp(Buffer.from(await still.arrayBuffer())).metadata()).pages ?? 1).toBe(1);
   });
 });
 

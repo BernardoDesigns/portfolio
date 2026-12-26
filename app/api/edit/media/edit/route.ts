@@ -4,7 +4,7 @@ import sharp from "sharp";
 
 import { isOriginalPath } from "@/lib/media/limits";
 import { MediaError, processImage } from "@/lib/media/image";
-import { isBaseName } from "@/lib/media/names";
+import { isAnimatedName, isBaseName } from "@/lib/media/names";
 import { makeCopies } from "@/lib/media/variants";
 import { getDraftStores, getStores, isSlug } from "@/lib/stores";
 
@@ -37,6 +37,8 @@ async function edit(request: Request) {
     throw new MediaError("That isn't a case study.", 400);
   const recipe = recipeSchema.safeParse(body.recipe);
   if (!recipe.success) throw new MediaError("That edit couldn't be read.", 400);
+  // An edit bakes one still image, so it would stop an animation. The editor offers none; this is the same answer in words.
+  if (typeof source === "string" && isAnimatedName(source)) throw new MediaError("An animation can't be cropped or adjusted here. Change it before you upload it.", 415);
   const { media } = getDraftStores();
   const bytes = await read(slug, source);
   if (!bytes)

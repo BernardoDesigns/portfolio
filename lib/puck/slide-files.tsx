@@ -13,7 +13,7 @@ type Slides = BlockProps<"SlideShow">["slides"];
 type Pair = Pick<BlockProps<"BeforeAfter">, "before" | "after">;
 const SIDES = ["before", "after"] as const;
 
-export const IMAGE_TYPES = "image/jpeg,image/png,image/webp,image/avif";
+export const IMAGE_TYPES = "image/jpeg,image/png,image/webp,image/avif,image/gif";
 
 /** A before and after's two images as they are now, read fresh. */
 const pairOf = (puck: Puck, id: string): Pair | undefined => {

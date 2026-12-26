@@ -12,7 +12,7 @@ import { useHomeEdit } from "./home-editing";
 
 /** The roll's uploads report under this name (lib/puck/uploads). */
 const OWNER = "photography-roll";
-const IMAGE_TYPES = "image/jpeg,image/png,image/webp,image/avif";
+const IMAGE_TYPES = "image/jpeg,image/png,image/webp,image/avif,image/gif";
 const carriesFiles = (event: DragEvent) => [...event.dataTransfer.types].includes("Files");
 
 /**

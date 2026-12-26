@@ -10,8 +10,10 @@ C7 is split in two stacked PRs to stay under the size cap. This one is images (i
    - **The input:**
      - Refused over **8 MB**, with the size in words: "That file is 8.5 MB. Images can be up to 8 MB." MB is decimal (8,000,000 bytes), as Finder and Explorer show sizes. One rule in `lib/media/limits.ts`, shared by the editor and the route.
      - A body whose `Content-Length` is over the cap is refused before it's read. (A chunked body with no length is read, then checked. Browsers always send the length with a form.)
-     - Its type is read from the file's own bytes (sharp), not its name or the browser's claim. Only JPEG, PNG, WebP and AVIF pass. Anything else (GIF, SVG, not an image) gets "That isn't an image this site takes. Use a JPEG, PNG, WebP or AVIF."
-     - An animated WebP or PNG is refused (415): the site shows stills, and a silent first frame would surprise. sharp counts WebP frames; an APNG is known by its `acTL` chunk before `IDAT`.
+     - Its type is read from the file's own bytes (sharp), not its name or the browser's claim. Only JPEG, PNG, WebP, AVIF and GIF pass. Anything else (SVG, not an image) gets "That isn't an image this site takes. Use a JPEG, PNG, WebP, AVIF or GIF."
+     - An animated GIF or WebP keeps moving (Bernardo, Dec 26, 2026; before that every animation was refused, "the site shows stills"). Every frame, its timing and its loop count are re-encoded into one animated WebP, long edge at most 2560px, named `<hash>-anim.webp`. The name says it moves, so everything that follows from a name knows: its copies are `<hash>-anim-<w>.webp` (animated, smaller) and `<hash>-anim-still.webp` (the first frame). It has no AVIF: sharp writes no animated AVIF, and a still one would be picked first and stop the motion. `Picture` gives the still to a visitor whose device asks for less motion (`prefers-reduced-motion`), and the animation to everyone else. There is no pause control.
+     - An animation whose frames together pass **200 megapixels** (width × height × frames) is refused (413) with its size and frame count in words. A GIF of one frame is a still like any other. An animated PNG is still refused (415), with "Export it as a GIF": sharp reads only its first frame; it is known by its `acTL` chunk before `IDAT`.
+     - An animation has no Edit (crop, turn, light): an edit bakes one still image. The tool is disabled and the route answers 415 in words.
      - Over **100 megapixels** is refused (413) from the header, before decoding. A file whose header reads but whose pixels don't (an export cut short) gets 422, "That image couldn't be read all the way through. Try exporting it again."
    - **Re-encoding with sharp:**
      - turned upright from EXIF
@@ -54,7 +56,7 @@ Vercel refuses a function request body over **4.5 MB** before the route runs. So
   - WebP and AVIF accepted
   - same input, same name and bytes
   - EXIF dropped
-  - GIF, SVG and text refused in words
+  - SVG and text refused in words; an animated GIF kept as an animated WebP with its frames, timing and loop; too heavy an animation refused with its size
   - over 8 MB refused with the size
 - `lib/media/__tests__/routes.test.ts`:
   - upload stores under the hash and answers src/width/height

@@ -1,7 +1,7 @@
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import type { MediaStore } from "../../stores/types";
-import { isBaseName, isMediaName, mediaFamily, mediaType, srcSets } from "../names";
+import { baseNamesOf, isAnimatedName, isBaseName, isMediaName, mediaFamily, mediaType, parseMediaName, srcSets } from "../names";
 import { makeCopies, readMedia } from "../variants";
 
 const hash = "0123456789abcdef01234567";
@@ -12,6 +12,24 @@ describe("media names", () => {
     for (const name of [`${hash}-640.png`, `${hash}-800.webp`, `${hash}.jpg`, `../${hash}.webp`, `${hash.toUpperCase()}.webp`]) expect(isMediaName(name)).toBe(false);
     expect([`${hash}.webp`, `${hash}.png`, `${hash}.avif`, `${hash}-640.webp`].map(isBaseName)).toEqual([true, true, false, false]);
     expect(mediaType(`${hash}.avif`)).toBe("image/avif");
+  });
+
+  it("knows an animation by its name: an animated WebP, its smaller copies and its first frame, and never an AVIF", () => {
+    const anim = `${hash}-anim.webp`;
+    for (const name of [anim, `${hash}-anim-640.webp`, `${hash}-anim-1600.webp`, `${hash}-anim-still.webp`]) expect(isMediaName(name)).toBe(true);
+    for (const name of [`${hash}-anim.avif`, `${hash}-anim.png`, `${hash}-anim-640.avif`, `${hash}-still.webp`, `${hash}-anim-800.webp`, `${hash}-anim-still-640.webp`]) expect(isMediaName(name)).toBe(false);
+    expect([anim, `${hash}-anim-640.webp`, `${hash}-anim-still.webp`].map(isBaseName)).toEqual([true, false, false]);
+    expect([anim, `${hash}.webp`, "nope"].map(isAnimatedName)).toEqual([true, false, false]);
+    expect(parseMediaName(`${hash}-anim-still.webp`)).toEqual({ hash, width: null, ext: "webp", animated: true, still: true });
+    expect(mediaFamily(anim, 1200)).toEqual([anim, `${hash}-anim-still.webp`, `${hash}-anim-640.webp`, `${hash}-anim-1024.webp`]);
+    expect(mediaFamily(anim, 400)).toEqual([anim, `${hash}-anim-still.webp`]);
+    expect(baseNamesOf(`${hash}-anim-640.webp`)).toEqual([anim]);
+    expect(baseNamesOf(`${hash}-640.webp`)).toEqual([`${hash}.webp`, `${hash}.png`]);
+    expect(srcSets(`/media/notes/${anim}`, 1200)).toEqual({
+      avif: "",
+      webp: `/media/notes/${hash}-anim-640.webp 640w, /media/notes/${hash}-anim-1024.webp 1024w, /media/notes/${anim} 1200w`,
+      still: `/media/notes/${hash}-anim-still.webp`,
+    });
   });
 
   it("lists a base with its AVIF and the widths under its own", () => {

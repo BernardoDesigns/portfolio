@@ -7,7 +7,7 @@ export { inPlainWords } from "./publish-steps";
 
 /** The base names the doc references under /media/<slug>/ (its own uploads), sorted. */
 function basesIn(slug: string, doc: CaseStudy): string[] {
-  const src = new RegExp(`"/media/${slug}/([0-9a-f]{24}\\.(?:webp|png))"`, "g");
+  const src = new RegExp(`"/media/${slug}/([0-9a-f]{24}(?:-anim)?\\.(?:webp|png))"`, "g");
   return [...new Set([...JSON.stringify(doc).matchAll(src)].map((match) => match[1]))].sort();
 }
 

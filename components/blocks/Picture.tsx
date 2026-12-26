@@ -42,6 +42,9 @@ type Props = {
  * that read it, WebP for the rest, each at every width it has, and the browser picks one from `sizes`. Anything
  * else (a web address, a sample) stays the plain img. The picture adds no box (display: contents), so every rule
  * aimed at the img still lays it out.
+ *
+ * An animation (a GIF, kept as an animated WebP) plays as it loads and loops as its file says. It has no AVIF. A visitor
+ * whose device asks for less motion gets its first frame instead, as a still: the same box, nothing moving.
  */
 export function Picture({ src, alt, width, height, sizes, eager = false, shape, resizes }: Props) {
   const sets = srcSets(src, width);
@@ -52,6 +55,14 @@ export function Picture({ src, alt, width, height, sizes, eager = false, shape, 
   };
   // eslint-disable-next-line @next/next/no-img-element -- next/image adds a style attribute, and this page is bare HTML
   if (!sets) return <img src={src} alt={alt} width={width} height={height} {...load} />;
+  if (sets.still) {
+    return (
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcSet={sets.still} />
+        <img src={src} srcSet={sets.webp} sizes={sizes} alt={alt} width={width} height={height} {...load} />
+      </picture>
+    );
+  }
   return (
     <picture>
       <source type="image/avif" srcSet={sets.avif} sizes={sizes} />
