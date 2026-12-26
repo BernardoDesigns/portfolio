@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "casetext-ai-research",
-  "updatedAt": "2026-12-26T03:54:02.898Z",
+  "updatedAt": "2026-12-26T04:10:21.712Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
@@ -125,6 +125,25 @@
         "placement": {
           "start": 3,
           "span": 8
+        }
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "Image-e301556d-db2a-4f54-ad03-5654b52b6a40",
+        "image": {
+          "src": "/media/casetext-ai-research/0a34afb4d1cd9565cdd2b4ae.webp",
+          "alt": "",
+          "name": "Competitors.png",
+          "width": 2560,
+          "height": 1604,
+          "original": "originals/casetext-ai-research/313583d9-ef50-4ca7-a4b8-f58bfe9780d8.png"
+        },
+        "size": "inline",
+        "placement": {
+          "start": 2,
+          "span": 10
         }
       }
     },
