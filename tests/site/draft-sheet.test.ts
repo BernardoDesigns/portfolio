@@ -125,6 +125,20 @@ describe("the draft sheet", () => {
     expect(pointer.getAttribute("aria-hidden")).toBe("true");
   });
 
+  it("the next document draws the pointer where the last one left the mouse, so the dot stays through the way in", () => {
+    window.dispatchEvent(Object.assign(new Event("pointermove"), { pointerType: "mouse", clientX: 300, clientY: 200 }));
+    void draftSheet().lower(SHEET_WORDS.in);
+    window.dispatchEvent(new Event("pagehide"));
+    document.body.innerHTML = "";
+    at("/edit");
+    boot();
+    expect(sheet()!.dataset).toMatchObject({ way: "in", stage: "down" });
+    const pointer = sheet()!.querySelector<HTMLElement>(".draft-sheet-pointer")!;
+    expect(pointer.hidden).toBe(false);
+    expect(pointer.style.translate).toBe("300px 200px");
+    expect(sessionStorage.getItem("draft-sheet-at")).toBeNull();
+  });
+
   it("writes its words as text, never as markup", () => {
     void draftSheet().lower({ title: "<img src=x>", text: "<b>bold</b>" });
     expect(sheet()!.querySelector("img")).toBeNull();

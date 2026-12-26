@@ -62,7 +62,20 @@ export function installDraftSheet(P: typeof SHEET_POURS) {
     } catch {}
   };
   const sheet = () => document.querySelector<HTMLElement>(".draft-sheet");
+  // Where the mouse was when the last document went away. A new document hears nothing of the mouse until it moves
+  // again, and the sheet crosses documents: without this the drawn pointer was gone for the editor's half of the way in.
+  const AT = "draft-sheet-at";
   let last: SheetPoint | null = null;
+  try {
+    const at = JSON.parse(sessionStorage.getItem(AT) || "null");
+    if (at && typeof at.x === "number" && typeof at.y === "number") last = { x: at.x, y: at.y };
+    sessionStorage.removeItem(AT);
+  } catch {}
+  window.addEventListener("pagehide", () => {
+    try {
+      if (last) sessionStorage.setItem(AT, JSON.stringify(last));
+    } catch {}
+  });
   const place = (el: HTMLElement, point: SheetPoint | null) => {
     const pointer = el.querySelector<HTMLElement>(".draft-sheet-pointer");
     if (!pointer || !point) return;
