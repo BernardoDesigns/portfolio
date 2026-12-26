@@ -72,6 +72,10 @@ describe("proxy", () => {
     ["/fingerprint-mark.webp", false],
     ["/favicon.ico", false],
     ["/media/some-slug/cover.jpg", false],
+    // The photography page's photos are served to everyone, so the whole site's lock has to stand in front of them.
+    ["/media/photography/0123456789abcdef01234567.webp", true],
+    ["/media/photography/0123456789abcdef01234567-640.avif", true],
+    ["/media/photography-notes/0123456789abcdef01234567.webp", false],
     // A page's own data, which holds all its words, is the page and never a file.
     ["/work.rsc", true],
     ["/work/x.rsc", true],
@@ -365,6 +369,27 @@ describe("proxy: the whole site", () => {
       expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
       expect(response.headers.get("retry-after")).toBe("3600");
     }
+  });
+
+  it("a photo of the photography page: open to everyone on an open site, closed to a visitor on a locked one, with nothing to keep", async () => {
+    const photo = "/media/photography/0123456789abcdef01234567.webp";
+    expect((await run(photo)).headers.get("x-middleware-next")).toBe("1");
+    await close(true);
+    vi.setSystemTime((clock += 60_000));
+    for (const path of [photo, photo.replace(".webp", "-640.avif")]) {
+      const response = await run(path, `locked_visitor=${issueVisitor("v1")}`);
+      expect(response.status, path).toBe(503);
+      expect(response.headers.get("x-middleware-next")).toBeNull();
+      expect(isRewrite(response)).toBe(false);
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+      expect(response.headers.get("retry-after")).toBe("3600");
+      expect(await response.text()).toBe("");
+    }
+    // The editor, signed in, still sees the photos, in edit mode and on the page.
+    expect((await run(photo, `edit_session=${issueSession()}`)).headers.get("x-middleware-next")).toBe("1");
+    await close(false);
+    vi.setSystemTime((clock += 60_000));
+    expect((await run(photo)).headers.get("x-middleware-next")).toBe("1");
   });
 
   it("locked: the editor, signed in, sees the site as it is, and the way in stays open", async () => {

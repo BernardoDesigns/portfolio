@@ -60,3 +60,4 @@ Bernardo, Dec 26: "ditch flickr and go with my own storage", batch drag and drop
 - Editor: `lib/edit/photo-roll-editor.tsx`. Drop or choose many files; they upload one after another and land first, in the order chosen. Grip to move, x to remove (asks first), a line of alt text per photo. Saves ride the page's draft like its heading.
 - A removed photo's files stay in the store, private again once a build no longer shows them. Not built: captions, a larger view, a row of progress per file.
 - Tests: `lib/content/__tests__/photo-roll.test.ts`, `tests/site/photography.test.ts`, `lib/edit/__tests__/home.test.ts` (draft and publish with files), `e2e/gate/photography-edit.e2e.ts` (the whole path in a browser).
+- While the whole site is locked a photo's address answers 503 to a visitor, like every page (`proxy.ts`, which runs in front of the shared cache). The signed-in editor still gets it. A browser that already loaded a photo keeps its own copy.

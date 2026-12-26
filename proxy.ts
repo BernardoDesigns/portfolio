@@ -34,6 +34,9 @@ let site: { closed: boolean; until: number } | undefined;
  * Next keeps a second copy of every built page, for its own links: /work.rsc and /work.segments/_full.segment.rsc hold
  * all the words of /work. Asked for by name they are that page, so every rule here is the page's own.
  */
+/** Where the photography page's own photos are served from (lib/content/photo-roll: PHOTOS_SLUG). */
+const PHOTOS = "/media/photography/";
+
 const PAGE_DATA = /(\.segments\/.+\.segment)?\.rsc$/;
 
 export async function proxy(request: NextRequest) {
@@ -42,6 +45,13 @@ export async function proxy(request: NextRequest) {
   // Everything else is a public page. The editor, signed in, sees the site as it is, locked or not.
   const session = request.cookies.get(SESSION_COOKIE)?.value;
   const editor = session ? Boolean(sessionExpiry(session)) : false;
+  // A photo of the photography page is the one upload served to everyone (app/api/edit/media/[slug]/[name]), from a
+  // shared cache that keeps it for a year. While the whole site is locked its address is closed here, in front of that
+  // cache: come back later, with nothing to keep (Bernardo, Dec 26, 2026).
+  if (pathname.startsWith(PHOTOS)) {
+    if (!editor && (await siteClosed())) return new NextResponse(null, { status: 503, headers: { ...PRIVATE, "retry-after": "3600" } });
+    return NextResponse.next();
+  }
   if (!editor) {
     if (await siteClosed()) return construction(request);
     // The page has no place on an open site: a visitor who asks for it gets a real 404.
@@ -189,10 +199,11 @@ function gate(pathname: string, request: NextRequest) {
 }
 
 /**
- * Every page, and the editor's API. Left out: Next's own files, the other API routes, uploaded media, and the kinds of
+ * Every page, the editor's API, and the photography page's photos (PHOTOS, above). Left out: Next's own files, the
+ * other API routes, a case study's uploaded media, and the kinds of
  * file public/ and app/ hold (the icons, the fonts, the fingerprint), which the Under construction page needs too. The
  * kinds are named one by one: "anything with an extension" also let through a page's own data (PAGE_DATA, above).
  */
 export const config = {
-  matcher: ["/api/edit(.*)", "/((?!api/|_next/|media/|.*\\.(?:avif|gif|ico|jpe?g|mp4|png|svg|txt|webm|webmanifest|webp|woff2?|xml)$).*)"],
+  matcher: ["/api/edit(.*)", "/media/photography/(.*)", "/((?!api/|_next/|media/|.*\\.(?:avif|gif|ico|jpe?g|mp4|png|svg|txt|webm|webmanifest|webp|woff2?|xml)$).*)"],
 };
