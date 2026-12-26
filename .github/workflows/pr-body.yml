@@ -14,6 +14,7 @@ concurrency:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   pr-body:
@@ -30,3 +31,20 @@ jobs:
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON lib/checks/check-pr-body.ts
+
+  # One open pull request per shared file (AGENTS.md, Lanes). Here so that editing the description runs it again
+  # once the earlier pull request has merged.
+  shared-files:
+    name: shared files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      - name: No earlier open pull request changes the same file
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON lib/checks/check-shared-files.ts --pr "$PR_NUMBER"

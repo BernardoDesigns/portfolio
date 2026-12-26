@@ -18,19 +18,18 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Lanes
 
-Two Claude Code windows work this repo. Each stays in its own lane.
+Written for the setup of Dec 26, 2026: cloud threads, each building one whole feature from the stored field to the page. Review this section when that setup changes. (Before it: two Claude Code windows on one Mac, each kept to its own lane.)
 
-- **site** owns `components/`, styles, tokens, Storybook, `docs/direction.md`, `app/(site)` pages and editor chrome.
-- **cms** owns `lib/`, `app/api/`, `app/edit/` wiring, `content/`, `proxy.ts`, tests and e2e.
+**One open pull request per shared file.** A thread may build across both lanes. What it may not do is change a file another open pull request is changing.
 
-Exceptions from C2:
+- Before a build starts, name the files it will change: `node lib/checks/check-shared-files.ts <file or folder/> ...`. If an open pull request holds one, wait for it, build something else, or stop and say so.
+- The `shared files` check runs the same on every pull request, against the ones opened before it. The earlier one holds the file. After it merges or closes, edit the later one's description and the check runs again.
+- Ledgers every build adds a line to are free, and a pull request nobody has touched for three days holds nothing (both lists are in `lib/checks/check-shared-files.ts`).
 
-- **site** also owns `tests/site/`, which checks only site-lane files (tokens, styles, Storybook). Everything else under `tests/` and `e2e/` stays cms.
-- **cms** also owns `app/(site)/work/page.tsx`, `app/(site)/work/[slug]/page.tsx` (data loading, generateStaticParams, notFound) and `lib/puck/`.
-- **cms** owns `next.config.ts` (from C7). **site** asks for changes.
-- **cms** creates `components/blocks/` in C2 as bare semantic HTML with no styling. From S5 on, **site** owns and styles it.
+**The lanes are labels now.** The `Lane:` line of a pull request says what it touched: `site`, `cms`, or `site and cms`, then the kind of work (quick fix, logic, sketch first).
 
-Neither window edits the other's lane. If work needs the other lane, stop and say so.
+- **site** is `components/`, styles, tokens, Storybook, `docs/direction.md`, `app/(site)` pages, editor chrome and `tests/site/`.
+- **cms** is `lib/`, `app/api/`, `app/edit/` wiring, `content/`, `proxy.ts`, `next.config.ts`, tests and e2e, and the data loading in `app/(site)/work/page.tsx` and `app/(site)/work/[slug]/page.tsx`.
 
 ## Models
 
