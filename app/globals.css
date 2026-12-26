@@ -2676,6 +2676,8 @@ html {
   margin-inline: calc(50% - 50vw);
   overflow: clip;
   color: var(--fg);
+  /* A finger drawn sideways turns the fins over (components/case/AnchorBand.tsx); up and down still scrolls. */
+  touch-action: pan-y pinch-zoom;
 }
 
 /* On the way in from the index the header's parts fade in after the headline: the drawing waits for them. */

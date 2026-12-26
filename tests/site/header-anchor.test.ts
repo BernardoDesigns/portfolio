@@ -2,6 +2,7 @@ import fs from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { thickAt, turnAt, turning } from "@/components/case/louvre";
 import { anchorOf, HeaderAnchor, PER_COLUMN, PHASES, TURNS, WAYS } from "@/components/case/HeaderAnchor";
 
 const css = fs.readFileSync("app/globals.css", "utf8");
@@ -61,7 +62,7 @@ describe("the header anchor", () => {
     expect(out.replace(/ style="--at:-?\d+;--step:\d+"/g, "")).not.toMatch(/\sstyle=/);
   });
 
-  it("is decoration: hidden from a screen reader, with no words, no link and no script of its own", () => {
+  it("is decoration: hidden from a screen reader, with no words and no link, drawn with no script", () => {
     const out = html("humblebundle");
     expect(out).toMatch(/^<div class="case-anchor" data-way="(ltr|rtl|out|in)"[^>]* aria-hidden="true">/);
     expect(out.replace(/<[^>]+>/g, "")).toBe("");
@@ -86,6 +87,27 @@ describe("the header anchor", () => {
     expect(own).not.toMatch(/opacity/);
     expect(own).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|var\(--ground\)|var\(--color-/i);
     expect(own.match(/background: currentColor;/g)).toHaveLength(2);
+  });
+
+  it("turns the fins near the pointer over: thick goes thin, thin goes thick, all the way in the middle half of its reach", () => {
+    const room = 26, thickest = 1.5 + 0.78 * room;
+    expect(thickAt(thickest, room, 1)).toBeCloseTo(1.5);
+    expect(thickAt(1.5, room, 1)).toBeCloseTo(thickest);
+    for (const thick of [1.5, 9, thickest]) expect(thickAt(thick, room, 0)).toBe(thick);
+    expect([0, 50, -50, 100, 140].map((d) => turnAt(d, 100))).toEqual([1, 1, 1, 0, 0]);
+    expect(turnAt(75, 100)).toBeCloseTo(0.5);
+  });
+
+  it("turns to the pointer faster than it turns back, the same at any frame rate, and comes to rest", () => {
+    expect(turning(0, 1, 60)).toBeGreaterThan(1 - turning(1, 0, 60));
+    expect(turning(turning(1, 0, 8), 0, 8)).toBeCloseTo(turning(1, 0, 16));
+    let turn = 1;
+    for (let ms = 0; ms < 2000; ms += 16) turn = turning(turn, 0, 16);
+    expect(turn).toBe(0);
+  });
+
+  it("lets a finger scroll the page up and down from the band", () => {
+    expect(own).toMatch(/touch-action: pan-y pinch-zoom;/);
   });
 
   it("moves only on the pour's time and curve, and stands whole under reduced motion", () => {
