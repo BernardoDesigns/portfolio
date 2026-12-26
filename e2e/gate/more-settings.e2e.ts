@@ -112,7 +112,7 @@ test("Divider and Spacer sized by their points, an Embed, Before / after images,
   const pair = await settings(page, "Before / after");
   const png = await sharp({ create: { width: 1200, height: 800, channels: 3, background: "#c2b8a3" } }).png().toBuffer();
   await pair.locator('input[data-field="replace"]').first().setInputFiles({ name: "old.png", mimeType: "image/png", buffer: png });
-  await expect(pair.getByText("old.png")).toBeVisible({ timeout: 15_000 });
+  await expect(pair.getByText("old.png", { exact: true })).toBeVisible({ timeout: 15_000 });
   await pair.getByLabel("Before label").fill("Then");
   await pair.getByLabel("After label").fill("Now");
   await pair.getByLabel("Slider starts at (%)").fill("30");
@@ -130,7 +130,7 @@ test("Divider and Spacer sized by their points, an Embed, Before / after images,
   await expect(canvas(page).locator(".embed iframe")).toHaveAttribute("src", /^https:\/\/embed\.figma\.com\/proto\/AbC123\/Demo/);
   await select(page, "Before / after");
   const again = await settings(page, "Before / after");
-  await expect(again.getByText("old.png")).toBeVisible();
+  await expect(again.getByText("old.png", { exact: true })).toBeVisible();
   await expect(again.getByLabel("Before label")).toHaveValue("Then");
   await expect(again.getByLabel("After label")).toHaveValue("Now");
   await expect(again.getByLabel("Slider starts at (%)")).toHaveValue("30");

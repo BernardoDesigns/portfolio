@@ -99,6 +99,14 @@ describe("empty slot", () => {
     expect(css).not.toMatch(/\.case-header > (img|picture|\.empty-slot)/);
   });
 
+  it("says how to fill a before and after only in the editor: both images at once, then the one still missing", () => {
+    const one = { src: "/samples/a.png", alt: "", width: 1200, height: 800 };
+    expect(compare()).not.toContain("Drop");
+    expect(compare({ editing: true })).toContain("<span>Drop both images here, or click to choose files</span>");
+    expect(compare({ editing: true, before: one })).toContain("<span>Drop the other image here, or click to choose it</span>");
+    expect(compare({ editing: true, before: one, after: one })).not.toContain("Drop");
+  });
+
   it("has a story that shows all four", () => {
     const story = read("stories/EmptySlot.stories.tsx");
     for (const block of ["<ImageBlock ","<Video ", "<BeforeAfter ", "<Embed "]) expect(story).toContain(block);

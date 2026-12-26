@@ -5,13 +5,44 @@ import { useEffect, useRef, useState, type DragEvent, type MouseEvent, type Reac
 import { ErrorGlyph } from "../../components/icons";
 import type { BlockProps, BlockType } from "../content/schema";
 import { MAX_SLIDES } from "../content/slides";
-import { sendBatch } from "./batch";
+import { byName, sendBatch } from "./batch";
 
 const usePuck = createUsePuck();
 type Puck = ReturnType<ReturnType<typeof useGetPuck>>;
 type Slides = BlockProps<"SlideShow">["slides"];
+type Pair = Pick<BlockProps<"BeforeAfter">, "before" | "after">;
+const SIDES = ["before", "after"] as const;
 
 export const IMAGE_TYPES = "image/jpeg,image/png,image/webp,image/avif";
+
+/** A before and after's two images as they are now, read fresh. */
+const pairOf = (puck: Puck, id: string): Pair | undefined => {
+  const at = puck.getSelectorForId(id);
+  const block = at && puck.getItemBySelector(at);
+  return block?.type === "BeforeAfter" ? (block.props as unknown as Pair) : undefined;
+};
+
+/** The sides of a before and after that hold no image yet, before first. */
+const openSides = (pair: Pair | undefined) => (pair ? SIDES.filter((side) => !pair[side]?.src) : []);
+
+/**
+ * Files for a before and after, dropped on the block or chosen after a click on it (Bernardo, Dec 26, 2026: batch
+ * upload "where you have to upload more than one image (like the before and after)"). Two at once: the first by file
+ * name is Before, the second After. One fills the next open side. An image that is already there is never replaced
+ * this way: that is Settings' job. Answers with one line per file that didn't make it.
+ */
+export async function addPairFiles(getPuck: () => Puck, id: string, slug: string, files: readonly File[]): Promise<string[]> {
+  const room = openSides(pairOf(getPuck(), id)).length;
+  if (!room) return ["Both sides have an image already. Replace one in Settings."];
+  return sendBatch(id, slug, [...files].sort(byName), room, (image) => {
+    const puck = getPuck();
+    const at = puck.getSelectorForId(id);
+    const block = at && puck.getItemBySelector(at);
+    const side = openSides(pairOf(puck, id))[0];
+    if (!at || !block || !side) return;
+    puck.dispatch({ type: "replace", destinationIndex: at.index, destinationZone: at.zone, data: { ...block, props: { ...block.props, [side]: image } } });
+  });
+}
 
 /** The slide show's slides as they are now, read fresh: an upload lands seconds after it was asked for. */
 const slidesOf = (puck: Puck, id: string): Slides | undefined => {
@@ -63,9 +94,14 @@ export function BatchProblems({ lines, onClose }: { lines: readonly string[]; on
  * wrapper, `over` says files are held over it, and `extra` is the unseen file input and any problems, drawn under it.
  */
 export function useBlockFiles(id: string, type: BlockType, slug: string, selected: boolean): { handlers: object; over: boolean; onClick: (event: MouseEvent<HTMLElement>) => void; extra: ReactNode } {
-  const takes = type === "SlideShow";
+  const takes = type === "SlideShow" || type === "BeforeAfter";
   const getPuck = useGetPuck();
-  const empty = usePuck((s) => takes && ((s.appState.data.content.find((block) => block.props.id === id)?.props as { slides?: unknown[] } | undefined)?.slides ?? []).length === 0);
+  // Whether the block still shows its empty slot: no slide yet, or a side of the pair still open.
+  const empty = usePuck((s) => {
+    if (!takes) return false;
+    const props = s.appState.data.content.find((block) => block.props.id === id)?.props as ({ slides?: unknown[] } & Partial<Pair>) | undefined;
+    return type === "SlideShow" ? (props?.slides ?? []).length === 0 : !(props?.before?.src && props?.after?.src);
+  });
   const [over, setOver] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
   const input = useRef<HTMLInputElement>(null);
@@ -76,7 +112,7 @@ export function useBlockFiles(id: string, type: BlockType, slug: string, selecte
   const add = async (files: File[]) => {
     if (!files.length) return;
     setProblems([]);
-    const lines = await addSlideFiles(getPuck, id, slug, files);
+    const lines = await (type === "SlideShow" ? addSlideFiles : addPairFiles)(getPuck, id, slug, files);
     if (live.current) setProblems(lines);
   };
   const carriesFiles = (event: DragEvent) => [...event.dataTransfer.types].includes("Files");
@@ -112,7 +148,7 @@ export function useBlockFiles(id: string, type: BlockType, slug: string, selecte
           multiple
           hidden
           accept={IMAGE_TYPES}
-          aria-label="Choose images for this slide show"
+          aria-label={type === "SlideShow" ? "Choose images for this slide show" : "Choose the before and after images"}
           onChange={(event) => {
             const files = [...(event.currentTarget.files ?? [])];
             event.currentTarget.value = "";

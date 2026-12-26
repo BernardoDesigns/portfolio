@@ -188,6 +188,67 @@ function EmbedLink({ value, onChange }: { value: string; onChange: (link: string
 type Slides = BlockProps<"SlideShow">["slides"];
 
 /**
+ * Which image is Before and which is After, as two rows (Bernardo, Dec 26, 2026: "click and drag to swap the order"):
+ * a grip on each, dragged onto the other row, swaps the two images. With a grip in focus the arrow key toward the other
+ * row does the same. The two labels stay with their sides.
+ */
+function PairOrder({ pair, onSwap }: { pair: BlockProps<"BeforeAfter">; onSwap: () => void }) {
+  const list = useRef<HTMLOListElement>(null);
+  const [held, setHeld] = useState<number | null>(null);
+  const rows = [
+    { side: "Before", image: pair.before },
+    { side: "After", image: pair.after },
+  ];
+  const nameOf = (image: BlockProps<"BeforeAfter">["before"]) => (image.src ? image.name || image.src.split("/").pop() || "image" : "no image yet");
+  const swap = (from: number) => {
+    onSwap();
+    // The grip follows its image to the other row, so the arrow keys can bring it back.
+    requestAnimationFrame(() => list.current?.querySelectorAll<HTMLElement>(".editor-slide-grip")[1 - from]?.focus());
+  };
+  return (
+    <ol ref={list} className="editor-slides" aria-label="Before and after, in order">
+      {rows.map(({ side, image }, index) => (
+        <li
+          key={side}
+          data-held={held === index ? "" : undefined}
+          onDragOver={(event) => held !== null && event.preventDefault()}
+          onDrop={(event) => {
+            event.preventDefault();
+            if (held !== null && held !== index) onSwap();
+            setHeld(null);
+          }}
+        >
+          <div className="editor-slide-row">
+            <button
+              type="button"
+              className="editor-slide-grip"
+              draggable
+              aria-label={`${side} image, ${nameOf(image)}. Drag it onto the other, or press the ${index === 0 ? "Down" : "Up"} arrow key, to swap the two.`}
+              onDragStart={(event) => {
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData("text/plain", side);
+                setHeld(index);
+              }}
+              onDragEnd={() => setHeld(null)}
+              onKeyDown={(event) => {
+                if (event.key !== (index === 0 ? "ArrowDown" : "ArrowUp")) return;
+                event.preventDefault();
+                swap(index);
+              }}
+            >
+              <HandleGlyph />
+            </button>
+            <span className="editor-file-name">
+              {side} · {nameOf(image)}
+            </span>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/**
  * A slide show's images, in order (Bernardo, Dec 26, 2026): a row each, with a grip that carries it to another place (or
  * Up and Down with the grip in focus), an x that takes it out, and its alt text. Under them, the field that adds more,
  * several at once. The captions are typed on the page, under each image.
@@ -422,6 +483,7 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
     fields = (
       <>
         {/* An upload lands on the block as it is then, so one side's upload never undoes the other's. */}
+        {pair.before.src || pair.after.src ? <PairOrder pair={pair} onSwap={() => set({ before: pair.after, after: pair.before })} /> : null}
         <ImagePicker value={pair.before} onChange={(before) => set({ before })} field={{ label: "Before image" }} />
         <ImagePicker value={pair.after} onChange={(after) => set({ after })} field={{ label: "After image" }} />
         <label>
