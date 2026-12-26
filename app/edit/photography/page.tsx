@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { getBuildStopper } from "@/lib/stores";
 import { PHOTOGRAPHY, PhotographyPage } from "@/components/PhotographyPage";
 import { SiteFrame } from "@/components/SiteFrame";
 import { HomeEditing } from "@/lib/edit/home-editing";
@@ -24,7 +25,7 @@ async function Photography() {
   const [{ page, change, drafted }, photos] = await Promise.all([photographyForEditing(), getFlickrPhotos()]);
   const placement = page.placement ?? PHOTOGRAPHY.placement;
   return (
-    <HomeEditing initial={change} drafted={drafted} page="photography" back="/photography" title="Photography">
+    <HomeEditing canStop={getBuildStopper() !== null} initial={change} drafted={drafted} page="photography" back="/photography" title="Photography">
       <SiteFrame>
       <PhotographyPage
         editing

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { getBuildStopper } from "@/lib/stores";
 import { getLinkableCaseStudy } from "@/lib/content/repo";
 import { listForEditing, loadForEditing } from "@/lib/edit/load";
 import { Editor } from "@/lib/puck/editor";
@@ -26,6 +27,7 @@ async function Loaded({ params, searchParams }: Pick<PageProps<"/edit/work/[slug
       {/* Walks set WALK=1: the walker can't type into an iframe. */}
       <Editor
         slug={slug}
+        canStop={getBuildStopper() !== null}
         data={toEditorData(doc)}
         etag={etag}
         baseSha={baseSha}

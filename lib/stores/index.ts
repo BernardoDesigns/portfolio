@@ -5,6 +5,7 @@ import { githubPublishedStore } from "./github";
 import { installationTokens, type TokenSource } from "./github-app";
 import { indexMoves, indexTruth, lockAware, syncIndex } from "./locked";
 import type { DraftStore, HomeDraftStore, LockedStore, MediaStore, PublishedStore } from "./types";
+import { vercelStopper, type BuildStopper } from "./vercel";
 
 export * from "./types";
 export { indexMoves, indexTruth, lockAware, syncIndex };
@@ -79,6 +80,16 @@ export function getPublishedStore(env: Env = process.env, root: string = process
   if (!tokenSources.has(id)) tokenSources.set(id, [installationTokens(app), installationTokens(app, fetch, { statuses: "read" })]);
   const [token, statusToken] = tokenSources.get(id)!;
   return githubPublishedStore({ owner: env.GITHUB_REPO_OWNER!, repo: app.repo, branch: env.GITHUB_CONTENT_BRANCH || "main", token, statusToken });
+}
+
+/**
+ * What stops a publish's build, or null when nothing can: the editor then offers no Stop. On Vercel it needs
+ * BUILD_STOP_TOKEN (see .env.example). Locally nothing builds, so the fs double always says it stopped.
+ */
+export function getBuildStopper(env: Env = process.env): BuildStopper | null {
+  if (storeMode(env) === "fs") return async () => "stopped";
+  if (!env.BUILD_STOP_TOKEN) return null;
+  return vercelStopper({ token: env.BUILD_STOP_TOKEN, projectId: env.VERCEL_PROJECT_ID || undefined, teamId: env.BUILD_STOP_TEAM_ID || undefined });
 }
 
 const tokenSources = new Map<string, [TokenSource, TokenSource]>();

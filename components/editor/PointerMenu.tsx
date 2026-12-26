@@ -150,6 +150,9 @@ export type StatusChipProps = {
   failed?: Failed;
   onRetry?: (failed: Failed) => void;
   canPublish?: boolean;
+  // While a publish can still be stopped: the button says Stop, and a press on it calls this. `stopping`: it is on its way.
+  onStop?: () => void;
+  stopping?: boolean;
   canUndo?: boolean;
   canRedo?: boolean;
   device?: Device;
@@ -207,7 +210,7 @@ type ToolsProps = Omit<StatusChipProps, "statusText" | "toolsOpen" | "children" 
 };
 
 // The page tools, where the dot was. Mounted only while up, so focus goes back to the dot as they fold.
-function Tools({ chip, status, shown, onRetry, canPublish, asked, onAction, pageTools, ...page }: ToolsProps) {
+function Tools({ chip, status, shown, onRetry, canPublish, onStop, stopping, asked, onAction, pageTools, ...page }: ToolsProps) {
   useReturnFocus({ opener: () => chip.current });
   useLayoutEffect(() => {
     // The first control that is drawn: on a phone the previews are left out, and one with no box can't take focus.
@@ -227,6 +230,8 @@ function Tools({ chip, status, shown, onRetry, canPublish, asked, onAction, page
             failed={shown === "publish" || shown === "save" ? shown : undefined}
             onRetry={onRetry ?? ((failed) => onAction(failed === "publish" ? "publish" : "retry"))}
             canPublish={canPublish}
+            onStop={onStop}
+            stopping={stopping && shown === "publishing"}
             onAction={onAction}
           />
         }

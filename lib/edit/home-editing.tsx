@@ -10,6 +10,7 @@ import type { HomeChange } from "../stores/types";
 import { exitKeys, isEditKey, isMac } from "../shortcut/edit-shortcut";
 import { buildStatus } from "./actions";
 import { pollBuild, type BuildLine } from "./build-poll";
+import { STOP_WORDS, useStop } from "./use-stop";
 import { useEditLinks } from "./edit-links";
 import { discardHomeDraft, publishHome, saveHomeDraft, type SitePage } from "./home";
 import { setLockPassword, type LockPasswordResult } from "./lock";
@@ -87,10 +88,12 @@ type Props = {
   /** Each study's lock by slug as the page opens, and whether the password for locked studies is set. Home only. */
   locked?: Record<string, boolean>;
   passwordSet?: boolean;
+  /** This deployment can stop a build: while a publish builds, the bar offers Stop. */
+  canStop?: boolean;
   children: ReactNode;
 };
 
-export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/", title = "Home", locked: lockedAtLoad, passwordSet: passwordAtLoad = false, children }: Props) {
+export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/", title = "Home", locked: lockedAtLoad, passwordSet: passwordAtLoad = false, canStop = false, children }: Props) {
   // The draft as the page has it, and as the store last kept it.
   const change = useRef(initial);
   const kept = useRef(initial);
@@ -116,6 +119,8 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
   const waiting = useRef(0);
   const stopBuild = useRef(() => {});
   useEffect(() => () => stopBuild.current(), []);
+  // Stop, for the publish on its way: a stopped build is no longer followed.
+  const stop = useStop(() => stopBuild.current());
 
   /**
    * One save at a time, in the order the edits were made. Each sends the whole draft as it stands when its turn comes.
@@ -154,6 +159,7 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
       setUnsaved(null);
       // An edit after a publish starts a new draft: the last build's news no longer describes the page.
       stopBuild.current();
+      stop.reset();
       setBuild(null);
       setTrouble("");
       return send();
@@ -191,11 +197,13 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
     setPublishFailed(false);
     setTrouble("");
     stopBuild.current();
+    stop.reset();
     await queue.current;
     const result = await publishHome(page).catch((thrown: unknown) => ({ ok: false as const, error: said(thrown) }));
     setPublishing(false);
     publishingNow.current = false;
     if (!result.ok) {
+      stop.reset();
       setPublishFailed(true);
       return setTrouble(result.error);
     }
@@ -203,9 +211,10 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
     kept.current = {};
     setDrafted(false);
     const { commit } = result;
-    if (!commit) return setBuild("live");
+    if (!commit) return (stop.landed(null), setBuild("live"));
     setBuild("building");
     stopBuild.current = pollBuild(() => buildStatus(commit), setBuild);
+    stop.landed(commit);
   }
 
   async function discard() {
@@ -274,9 +283,11 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
     return () => window.removeEventListener("keydown", onKey);
   }, [exit]);
 
-  const waitingOnBuild = build === "building";
+  // A stopped build is over: the page then holds changes the site doesn't show, until the next publish.
+  const waitingOnBuild = build === "building" && stop.line !== "stopped";
+  const stopNews = stop.line && stop.line !== "stopping" ? STOP_WORDS[stop.line] : "";
   const status: SaveStatus = saving ? "saving" : unsaved ? "error" : drafted ? "saved" : build && build !== "live" ? "unpublished" : "live";
-  const news = trouble || (build && build !== "building" && build !== "live" ? BUILD[build] : "");
+  const news = trouble || stopNews || (build && build !== "building" && build !== "live" ? BUILD[build] : "");
 
   return (
     <HomeEdit value={edit}>
@@ -286,7 +297,10 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
       <StatusChip
         status={status}
         statusText={waitingOnBuild && status === "unpublished" ? "Publishing" : undefined}
-        publishing={publishing || (waitingOnBuild && !drafted && !saving)}
+        publishing={stop.line === "stopping" || publishing || (waitingOnBuild && !drafted && !saving)}
+        // Stop is offered once per publish, until it is pressed.
+        onStop={canStop && stop.line === null ? stop.press : undefined}
+        stopping={stop.line === "stopping"}
         failed={saving ? undefined : unsaved ? "save" : publishFailed && drafted ? "publish" : undefined}
         canPublish={drafted && !saving}
         toolsOpen={toolsOpen}

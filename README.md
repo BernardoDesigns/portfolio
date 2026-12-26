@@ -210,6 +210,7 @@ Publish is a git commit, made for you.
 2. A GitHub App, installed on this repo alone, creates **one commit** on `main` holding the case study's JSON and any new media. Its tokens are minted fresh for each publish and narrowed to the one permission needed.
 3. **Conflict guard.** The draft remembers the git sha of the published file it began from. If that file has changed since, publish stops and says so, with the choice to overwrite.
 4. The push triggers Vercel's production build. The editor asks GitHub for that commit's Vercel status every five seconds, and the chip moves from Publishing to Live when the build is done.
+   While it builds, the button says Stop first (the pointer is still on it), then Publishing once the pointer leaves or, on a touch screen, after 3 seconds or a tap outside. Stop cancels that Vercel build (`lib/stores/vercel.ts`, needs `BUILD_STOP_TOKEN`), so the publish never reaches visitors: the site keeps the version before, the commit stays in the repo, and the next publish's build has it. Without the token there is no Stop.
 5. The draft is deleted.
 
 A few actions skip the draft and commit straight away, because they are about the index and not a page: reordering studies, hiding or showing one, and changing the home sentence. Delete removes a study's JSON and its media in one commit, and asks in words first.
