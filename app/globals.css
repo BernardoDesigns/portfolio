@@ -354,7 +354,7 @@ html {
    few pixels; the ink never does.
 
    The air is geometry: (44 - the glyph's drawn width with its stroke) / 2, so 12.375 for GitHub (19.25 wide), 12.75
-   for LinkedIn (18.5), 11.75 for Flickr (20.5), 12.25 for the envelope (19.5) and 4.5 for the switch (35).
+   for LinkedIn (18.5), 12.25 for the camera and the envelope (19.5 each) and 4.5 for the switch (35).
    Browsers draw each target on a whole pixel, so two targets that start on different fractions round different ways
    and the gap drifts by up to a pixel. The airs below are therefore split left and right so that every target in a
    row starts on the same fraction as the switch's pill (each step from one target to the next is a whole number), and the
@@ -389,13 +389,14 @@ html {
   --air-right: 12.75px;
 }
 
+/* The photography link, a camera since Dec 26, 2026 (the network's key is still flickr). */
 .social-row > [data-glyph="flickr"] {
-  --air-left: 11.5px;
+  --air-left: 12.5px;
   --air-right: 12px;
 }
 
 .social-row > [data-glyph="flickr"] svg {
-  transform: translateX(-0.25px);
+  transform: translateX(0.25px);
 }
 
 /* The switch's pill sits 4.5px inside its target; a text link's last letter ends its 10px padding and the letter's own

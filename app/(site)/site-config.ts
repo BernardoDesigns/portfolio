@@ -4,7 +4,7 @@ export type SocialEntry = {
   href: string;
 };
 
-// The one place a URL or an address lives. X has a glyph but no entry here. Flickr's two dots go to the
+// The one place a URL or an address lives. X has a glyph but no entry here. The camera goes to the
 // photography page on this site, which draws the photostream (the stream's own address is in lib/flickr/photos.ts).
 export const siteConfig: { social: SocialEntry[] } = {
   social: [
