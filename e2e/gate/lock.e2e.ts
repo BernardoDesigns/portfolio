@@ -4,7 +4,7 @@ import { expect, test, type APIRequestContext, type Page } from "@playwright/tes
 import sharp from "sharp";
 import { hashPassword } from "../../lib/auth/password";
 import { fsLockedStore } from "../../lib/stores/fs";
-import { chip, drafted, rowPick, homeTurn, pageTools, status } from "./chrome";
+import { chip, drafted, rowPick, homeTurn, pageTools, status, pastSheet } from "./chrome";
 import { LOCKED_DIR, PUBLISH_ROOT, TEST_PASSWORD } from "./playwright.config";
 
 // Two throwaway locked studies, in the run's own private folder and nowhere else: not in the build, not in the
@@ -214,6 +214,7 @@ async function signIn(page: Page) {
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
 }
 
 async function publish(page: Page) {

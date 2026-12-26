@@ -1,0 +1,81 @@
+"use client";
+
+import { useEffect } from "react";
+import { draftSheet, SHEET_WORDS } from "@/components/sheet/draft-sheet";
+
+/**
+ * Set in localStorage once an edit page has opened in this browser. The edit shortcut reads it on public pages: only
+ * then does it lower the sheet before it goes, since the session cookie can't be read from script and a visitor who
+ * still has to sign in must not be told "You're on the draft". lib/shortcut/edit-shortcut.tsx spells it out again,
+ * because it imports nothing from here.
+ */
+export const EDIT_KNOWN = "edit-known";
+
+/** An edit page other than sign-in: the same test the sheet's own script makes. */
+export const isEditPath = (path: string) => /^\/edit(\/|$)/.test(path) && !/^\/edit\/sign-in/.test(path);
+
+const pathOf = (url: string, origin: string) => {
+  try {
+    const at = new URL(url, origin);
+    return at.origin === origin ? at.pathname : null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Whether this edit page opening is edit mode opening: the moment the sheet is for. Yes when the document began on a
+ * public page or on sign-in and got here without a page load (the sign-in redirect, a hold on home's dot), and when it
+ * was loaded from a public page of this site. No on a reload, on Back, from another edit page, or at an address
+ * opened cold: none of those is a way in.
+ */
+export function isEntering(at: { loaded: string; type: string; referrer: string; origin: string }): boolean {
+  const loaded = pathOf(at.loaded, at.origin);
+  if (loaded !== null && !isEditPath(loaded)) return true;
+  if (at.type !== "navigate") return false;
+  const from = at.referrer ? pathOf(at.referrer, at.origin) : null;
+  return from !== null && !isEditPath(from);
+}
+
+let entered = false;
+
+/**
+ * On every edit page, outside its Suspense, so it is there before the draft has loaded: where the screen used to be
+ * blank for a second. If the sheet isn't already down (the shortcut lowers it over the public page first) and this is
+ * a way in, it comes down here. The editor clears it once it is ready (useSheetClear).
+ */
+export function SheetIn() {
+  useEffect(() => {
+    try {
+      localStorage.setItem(EDIT_KNOWN, "1");
+    } catch {}
+    // Back to an editor the browser kept whole, frosted as Exit left it: the sheet goes.
+    const shown = (event: PageTransitionEvent) => void (event.persisted && draftSheet().lift());
+    window.addEventListener("pageshow", shown);
+    if (!entered && !document.querySelector(".draft-sheet")) {
+      const load = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+      if (isEntering({ loaded: load?.name ?? location.href, type: load?.type ?? "navigate", referrer: document.referrer, origin: location.origin })) {
+        void draftSheet().lower(SHEET_WORDS.in);
+      }
+    }
+    entered = true;
+    return () => window.removeEventListener("pageshow", shown);
+  }, []);
+  return null;
+}
+
+/** The editor is ready: the sheet stays the rest of its 3 seconds, then clears. With no sheet up, nothing happens. */
+export function useSheetClear(ready: boolean) {
+  useEffect(() => {
+    if (ready) void draftSheet().clear();
+  }, [ready]);
+}
+
+/**
+ * Exit edit mode, on the way to a public page: the sheet frosts over the editor and says where the work stands, and
+ * answers after its 3 seconds. The full page load that follows lifts it there. Between edit pages there is no sheet.
+ */
+export async function frostOut(to: string, drafted: boolean): Promise<void> {
+  if (isEditPath(pathOf(to, location.origin) ?? "/edit")) return;
+  await draftSheet().frost(drafted ? SHEET_WORDS.outDraft : SHEET_WORDS.outClean);
+}

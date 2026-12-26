@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
-import { fold, menu, pageTools, settle, status } from "./chrome";
+import { fold, menu, pageTools, settle, status, pastSheet } from "./chrome";
 
 /**
  * An Embed block running a trusted widget (lib/content/widgets.ts), on a throwaway made with the New button and deleted at
@@ -48,6 +48,7 @@ test("a widget in an Embed block: only its own address lands, locked to scripts,
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
   await page.getByRole("button", { name: "+ New case study" }).click();
   await page.getByLabel("Case study title").fill(TITLE);
   await page.keyboard.press("Enter");

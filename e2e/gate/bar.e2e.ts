@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
-import { LINE_END, LINE_START, TEXT_END, fold, menu, pageTools } from "./chrome";
+import { LINE_END, LINE_START, TEXT_END, fold, menu, pageTools, pastSheet } from "./chrome";
 
 // Not a slug the other files edit, and nothing here publishes: it only leaves a draft in the test drafts folder.
 const SLUG = "sample-field-notes";
@@ -16,6 +16,7 @@ test("pointer menu: folded → text tools with the field's marks → a press on 
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL(`/edit/work/${SLUG}`, { timeout: 10_000 });
+  await pastSheet(page);
   await expect(canvas(page).locator("body")).not.toBeEmpty({ timeout: 20_000 });
 
   // Nothing selected, and nothing of Puck's own chrome: no header, no sidebars, no per-block action bar.

@@ -3,7 +3,7 @@ import { TEST_PASSWORD, THROWAWAY } from "./playwright.config";
 import fs from "node:fs";
 import path from "node:path";
 import { PUBLISH_ROOT } from "./playwright.config";
-import { chip, pageTools, rowMenu, rowPick } from "./chrome";
+import { chip, pageTools, rowMenu, rowPick, pastSheet } from "./chrome";
 
 /** Unpublish in a study's Page menu: a live study goes off the site and stays whole. On throwaways, never a sample. */
 const FRESH = `E2E status ${crypto.randomUUID().slice(0, 8)}`;
@@ -15,6 +15,7 @@ async function signIn(page: Page) {
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
 }
 
 test("Unpublish takes a live study off the site, says so, and is offered only while it is live", async ({ page }) => {

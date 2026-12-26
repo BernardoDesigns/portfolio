@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { LOCKED_DIR, TEST_PASSWORD, THROWAWAY } from "./playwright.config";
-import { chip, homeTurn, pageTools } from "./chrome";
+import { chip, homeTurn, pageTools, pastSheet } from "./chrome";
 
 /**
  * The whole site's lock (Bernardo, Dec 24, 2026): "Lock whole site…" in home's Page menu asks first, then shows Under
@@ -30,6 +30,7 @@ async function signIn(page: Page) {
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
 }
 
 /** What a visitor, with no cookies at all, is answered at each address. */

@@ -1,6 +1,6 @@
 import { devices, expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
-import { chip, fold, menu, pageTools } from "./chrome";
+import { chip, fold, menu, pageTools, pastSheet } from "./chrome";
 
 /** A draft's unfilled media blocks on the real canvas, on a throwaway made with the New button and deleted at the end. */
 const TITLE = `E2E slots ${crypto.randomUUID().slice(0, 8)}`;
@@ -18,6 +18,7 @@ test("an unfilled media block is a named slot that still selects, and Publish wa
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
   await page.getByRole("button", { name: "+ New case study" }).click();
   await page.getByLabel("Case study title").fill(TITLE);
   await page.keyboard.press("Enter");
@@ -111,6 +112,7 @@ test.describe("on a phone", () => {
     await page.getByLabel("Password").fill(TEST_PASSWORD);
     await page.getByRole("button", { name: "Start editing" }).tap();
     await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+    await pastSheet(page);
     await page.getByRole("button", { name: "+ New case study" }).tap();
     await page.getByLabel("Case study title").fill(PHONE_TITLE);
     await page.keyboard.press("Enter");

@@ -11,6 +11,7 @@ import { exitKeys, isEditKey, isMac } from "../shortcut/edit-shortcut";
 import { buildStatus } from "./actions";
 import { pollBuild, type BuildLine } from "./build-poll";
 import { STOP_WORDS, useStop } from "./use-stop";
+import { frostOut, useSheetClear } from "./sheet-in";
 import { useEditLinks } from "./edit-links";
 import { discardHomeDraft, publishHome, saveHomeDraft, type SitePage } from "./home";
 import { setLockPassword, type LockPasswordResult } from "./lock";
@@ -258,6 +259,10 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
    * it, so focus goes first. Mid-publish the answer would be skipped, so it waits to be asked again.
    */
   const leaving = useRef(false);
+  const draftedNow = useRef(drafted);
+  useEffect(() => void (draftedNow.current = drafted));
+  // This page is ready as it mounts: the draft sheet, if one is down, clears.
+  useSheetClear(true);
   const exit = useCallback(async (to: string = back) => {
     if (publishingNow.current || leaving.current) return;
     leaving.current = true;
@@ -265,7 +270,11 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
     await new Promise((resolve) => setTimeout(resolve, 50));
     // A save that failed answers null and stays here: the bar says why. A full load on purpose: the public home is then
     // drawn without any of the editor.
-    if ((await queue.current) !== null && waiting.current === 0) return location.assign(to);
+    if ((await queue.current) !== null && waiting.current === 0) {
+      // To a public page the draft sheet frosts over first, and says whether a draft waits.
+      await frostOut(to, draftedNow.current);
+      return location.assign(to);
+    }
     leaving.current = false;
   }, [back]);
   // The site's own links (the bar, the footer, an index row) open the editor's side of where they lead, once the edit is kept.

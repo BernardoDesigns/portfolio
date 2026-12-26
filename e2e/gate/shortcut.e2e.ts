@@ -1,3 +1,4 @@
+import { pastSheet } from "./chrome";
 import { expect, test, type Page } from "@playwright/test";
 import { HIDDEN_TITLE, TEST_PASSWORD, THROWAWAY } from "./playwright.config";
 
@@ -36,6 +37,7 @@ test("⌘⇧E on a public study: the dialog over it, Esc back, sign in lands in 
   await dialog(page).getByLabel("Password").fill(TEST_PASSWORD);
   await dialog(page).getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL(`/edit/work/${PUBLIC}`, { timeout: 10_000 });
+  await pastSheet(page);
   await editorReady(page);
 
   // Inside the editor the same key leaves, to the public page.
@@ -94,6 +96,7 @@ test("a hidden study: signed out it shows nothing behind the dialog, signed in �
   await dialog(page).getByLabel("Password").fill(TEST_PASSWORD);
   await dialog(page).getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL(`/edit/work/${HIDDEN}`, { timeout: 10_000 });
+  await pastSheet(page);
   expect((await page.goto(`/work/${HIDDEN}`))?.status()).toBe(404);
   await shortcut(page);
   await expect(page).toHaveURL(`/edit/work/${HIDDEN}`);

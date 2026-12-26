@@ -1,4 +1,4 @@
-import { LINE_END, chip, fold, menu, pageTools, status } from "./chrome";
+import { LINE_END, chip, fold, menu, pageTools, status, pastSheet } from "./chrome";
 import { expect, test, type Page } from "@playwright/test";
 import { THROWAWAY, TEST_PASSWORD } from "./playwright.config";
 
@@ -10,6 +10,7 @@ async function signIn(page: Page) {
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
 }
 
 /** Replaces the text of the canvas heading that currently reads `from`. Puck makes it editable on hover/focus. */

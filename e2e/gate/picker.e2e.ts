@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
-import { fold, menu, pageTools, status } from "./chrome";
+import { fold, menu, pageTools, status, pastSheet } from "./chrome";
 
 /** Kit B's add line and picker on the real canvas, on a throwaway made with the New button and deleted at the end. */
 const TITLE = `E2E picker ${crypto.randomUUID().slice(0, 8)}`;
@@ -21,6 +21,7 @@ test("add line and picker: insert where asked, selected; Esc, Tab, one layer; Ba
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
   await page.getByRole("button", { name: "+ New case study" }).click();
   await page.getByLabel("Case study title").fill(TITLE);
   await page.keyboard.press("Enter");

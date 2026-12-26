@@ -1,5 +1,5 @@
 import { devices, expect, test, type Locator, type Page } from "@playwright/test";
-import { menu } from "./chrome";
+import { menu, pastSheet } from "./chrome";
 import { TEST_PASSWORD, THROWAWAY } from "./playwright.config";
 
 /**
@@ -20,6 +20,7 @@ async function signIn(page: Page) {
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
 }
 
 test("with the caret in a text block, its bar ends with Duplicate and Delete, and both act on that block", async ({ page }) => {

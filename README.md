@@ -140,7 +140,7 @@ Two words in "on-page headless CMS" deserve a line each:
 
 ### How editing feels
 
-**Getting in.** `Cmd+Shift+E` (`Ctrl+Shift+E` off a Mac) on any public page opens edit mode for that page. Signed out, a password dialog opens over the page first. There are no accounts: the site has one editor.
+**Getting in.** `Cmd+Shift+E` (`Ctrl+Shift+E` off a Mac) on any public page opens edit mode for that page. Signed out, a password dialog opens over the page first. There are no accounts: the site has one editor. On the way in the draft sheet comes down and says the rules (changes save as you type, nothing is public until Publish), and Exit edit mode frosts it back over the editor before the public page loads (`components/sheet/draft-sheet.ts`, wired in `lib/edit/sheet-in.tsx` and `lib/shortcut/edit-shortcut.tsx`).
 
 **Editing a case study** (`/edit/work/[slug]`):
 

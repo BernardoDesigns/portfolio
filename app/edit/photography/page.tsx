@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SheetIn } from "@/lib/edit/sheet-in";
 import { getBuildStopper } from "@/lib/stores";
 import { PHOTOGRAPHY, PhotographyPage } from "@/components/PhotographyPage";
 import { SiteFrame } from "@/components/SiteFrame";
@@ -15,9 +16,13 @@ import { getFlickrPhotos, PHOTOSTREAM } from "@/lib/flickr/photos";
  */
 export default function EditPhotography() {
   return (
-    <Suspense>
-      <Photography />
-    </Suspense>
+    <>
+      {/* Before the draft has loaded: the draft sheet comes down here on the way in. */}
+      <SheetIn />
+      <Suspense>
+        <Photography />
+      </Suspense>
+    </>
   );
 }
 
