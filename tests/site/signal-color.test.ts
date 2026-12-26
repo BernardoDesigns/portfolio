@@ -86,9 +86,9 @@ describe("Marking pink", () => {
     expect(rules.match(/\.editor-dot\[data-shape="ring"\],\s*\.editor-dot\[data-shape="dashed"\]\s*{([^}]*)}/)![1]).toMatch(/border: 2px solid currentColor;/);
     expect(rules.match(/}\s*\.editor-dot\[data-shape="dashed"\]\s*{([^}]*)}/)![1]).toMatch(/border-style: dashed;/);
     expect(rules.match(/\.editor-dot\[data-shape="ready"\]\s*{([^}]*)}/)![1]).toMatch(/border: var\(--rule-divider\) solid currentColor;/);
-    // Only the dashed ring in front of Publishing moves (Bernardo's ruling, Dec 14, 2026): it turns, and nothing else does.
+    // Only the dashed ring moves: it turns, in front of Publishing (Bernardo's ruling, Dec 14, 2026) and on the folded dot (Dec 26, 2026). Nothing else does.
     const moving = (rules.match(/[^{}]*\.editor-dot[^{]*{[^}]*}/g) ?? []).filter((r) => /animation|transition|transform|rotate/.test(r)).map((r) => r.split("{")[0].trim());
-    expect(moving).toEqual(['.editor-state .editor-dot[data-shape="dashed"]', '.editor-state .editor-dot[data-shape="dashed"]']);
+    expect(moving).toEqual(['.editor-dot[data-shape="dashed"]', '.editor-dot[data-shape="dashed"]']);
   });
 
   it("makes the dot pink only when Publish is, keeps the words and the accessible name, and puts the warning triangle on both retries", () => {

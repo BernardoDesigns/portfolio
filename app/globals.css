@@ -4741,12 +4741,13 @@ span.editor-more {
   }
 }
 
-.editor-state .editor-dot[data-shape="dashed"] {
+/* The dashed ring turns wherever it shows: in front of Publishing, and on the folded dot (Bernardo, Dec 26, 2026). */
+.editor-dot[data-shape="dashed"] {
   animation: editor-spin var(--duration-spin) var(--ease-spin) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .editor-state .editor-dot[data-shape="dashed"] {
+  .editor-dot[data-shape="dashed"] {
     animation: none;
   }
 }
