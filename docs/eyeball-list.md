@@ -23,7 +23,7 @@ Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor 
 - [ ] **Labels over the eyebrow.** Once a study has labels: they sit on their own line on the study and in the preview drawer on a real iPhone. (PR 268)
 - [ ] **Old Bellwether links.** Click an old link, such as bellwetherdesigns.io/projects/humblebundle: it lands on the matching study. From the cloud I could see only the first hop, to bernardodesigns.com with the path kept. (PR 267)
 
-# When you pass by (47 checks, not owed)
+# When you pass by (48 checks, not owed)
 
 ## On your iPhone
 
@@ -55,6 +55,7 @@ Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor 
 
 ## Signed in to the editor on the live site
 
+- [ ] **Before and after in one drop.** In a throwaway study, add a Before / after and drag two photos from Finder onto it at once: the first by file name is Before. Open Settings and drag the Before row's grip onto the After row: the two images trade places on the page. Tested with made-up files and made-up drag events only. (PR 297)
 - [ ] **Drop images on a slide show.** In a throwaway study, add a Slide show and drag three or four photos from Finder onto it at once: the block gets a dashed line while you hold them over it, they arrive one by one under "Image 2 of 4", and you can type a caption under each. Publish the throwaway and look at it signed out. Tested with made-up files and a local store only. (PR 296)
 - [ ] **Reorder slides with the mouse.** Select the slide show, open Settings, and drag an image's grip above another: the order changes on the page. Tested with the arrow keys only. (PR 296)
 - [ ] **A new label is not ticked.** In a study's labels, type a new label and press Enter: it joins the list with an empty box and the study's line does not change. Close the picker, open another study: the label is offered there too, unticked. Tick it on one, then delete it with its x. (new label unticked PR)

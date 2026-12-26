@@ -128,7 +128,7 @@ export const puckConfig: Config<{
     },
     BeforeAfter: {
       fields: { before: stub, after: stub, labels: stub, startPosition: { type: "number", min: 0, max: 100 } },
-      render: BeforeAfter,
+      render: ({ puck, ...props }) => <BeforeAfter {...props} editing={puck?.isEditing} />,
     },
     SlideShow: {
       // The images come by drop or the file chooser (lib/puck/batch.ts); each caption is typed under its image.

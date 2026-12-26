@@ -10,6 +10,9 @@ const FIELD = "batch";
 /** A file's name as the content keeps it: one line. */
 const oneLine = (name: string) => name.replace(/[\r\n\v\f\x85\p{Zl}\p{Zp}]/gu, " ");
 
+/** File names in the order a person reads them: "shot-2" before "shot-10". */
+export const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" });
+
 /** Only images are sent; the rest are named in what comes back. */
 const isImage = (file: File) => /^image\/(jpeg|png|webp|avif)$/.test(file.type);
 

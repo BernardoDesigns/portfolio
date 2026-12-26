@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const upload = vi.fn();
 vi.mock("../media-fields", () => ({ upload: (...args: unknown[]) => upload(...args) }));
 
-import { sendBatch } from "../batch";
+import { byName, sendBatch } from "../batch";
 import { uploadOf } from "../uploads";
 
 const file = (name: string, type = "image/png") => new File(["x"], name, { type });
@@ -66,5 +66,12 @@ describe("a batch of files for one block", () => {
     expect(problems).toEqual(["big.png: The file is over 20 MB."]);
     expect(landed.map(({ name }) => name)).toEqual(["ok.png"]);
     expect(uploadOf("b1")).toBeUndefined();
+  });
+});
+
+describe("files in the order a person reads their names", () => {
+  it("counts the numbers in a name, and ignores case", () => {
+    const names = ["home-10.png", "Home-3.png", "home-2.png", "about.png"].map((name) => ({ name }));
+    expect(names.sort(byName).map(({ name }) => name)).toEqual(["about.png", "home-2.png", "Home-3.png", "home-10.png"]);
   });
 });
