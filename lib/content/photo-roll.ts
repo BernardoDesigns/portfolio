@@ -26,5 +26,5 @@ export const pageOf = <T>(photos: readonly T[], page: number): T[] => photos.sli
 /** A page's address: the first is the page itself. */
 export const pageHref = (page: number) => (page <= 1 ? "/photography" : `/photography/${page}`);
 
-/** Every file publish copies for these photos: each upload with its AVIF and smaller copies. */
+/** Every file these photos are shown from: each upload with its AVIF and smaller copies. */
 export const photoMedia = (photos: readonly RollPhoto[]): string[] => [...new Set(photos.flatMap(({ src, width }) => mediaFamily(photoFile(src) ?? "", width)))];

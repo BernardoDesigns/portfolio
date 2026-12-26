@@ -112,7 +112,7 @@ test("photography in edit mode: the key opens it, heading, sentence and photo co
   await expect(page).toHaveURL("/photography", { timeout: 10_000 });
 });
 
-test("the roll: photos dropped on the strip land first, are moved, described and removed, and Publish lands them with their files", async ({ page }) => {
+test("the roll: photos dropped on the strip land first, are moved, described and removed, and Publish lands the roll", async ({ page }) => {
   // Three uploads, a reload and a publish.
   test.slow();
   const file = path.join(PUBLISH_ROOT, "site.json");
@@ -209,15 +209,8 @@ test("the roll: photos dropped on the strip land first, are moved, described and
     { name: "harbor.png", alt: "Boats at rest in the harbor", width: 1200, height: 800 },
     { name: "tower.png", alt: "", width: 800, height: 1200 },
   ]);
-  const landed = fs.readdirSync(path.join(PUBLISH_ROOT, "media", "photography"));
-  for (const { src } of kept) {
-    const base = src.split("/").pop()!;
-    expect(landed).toContain(base);
-    expect(landed).toContain(base.replace(/\.\w+$/, ".avif"));
-    expect(landed).toContain(base.replace(/\.\w+$/, "-640.webp"));
-  }
-  // The removed photo's file was never published.
-  expect(landed.filter((name) => /^[^-]+\.(webp|png)$/.test(name))).toHaveLength(2);
+  // The files stay in the media store: none is written beside the published content.
+  expect(fs.existsSync(path.join(PUBLISH_ROOT, "media", "photography"))).toBe(false);
   await expect(chip.locator(".editor-chip-words")).toHaveText("Live", { timeout: 10_000 });
 
   // Left as it began for the next run.

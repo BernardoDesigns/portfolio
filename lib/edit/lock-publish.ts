@@ -2,7 +2,7 @@ import { PHOTOS_SLUG, photoMedia } from "../content/photo-roll";
 import { checkForPublish, mediaIn } from "../content/publish-checks";
 import { ContentError, withVisibility, type CaseStudy } from "../content/schema";
 import { readMedia, readOrMake } from "../media/variants";
-import { DraftConflictError, indexMoves, type Commit, type DraftStore, type HomeChange, type LockedStore, type MediaStore, type Published, type PublishedStore } from "../stores";
+import { DraftConflictError, indexMoves, MissingMediaError, type Commit, type DraftStore, type HomeChange, type LockedStore, type MediaStore, type Published, type PublishedStore } from "../stores";
 
 /** Something about a lock that stops a save or a publish, in words the editor shows as they are. */
 export class LockTrouble extends Error {
@@ -190,8 +190,12 @@ export async function publishWithLocks(change: HomeChange, stores: Stores): Prom
     }
     // The photography page's own photos go to the repo with the page's words, from the uploads the draft store keeps.
     const photos = change.photography?.photos;
-    const roll = photos?.length ? [{ slug: PHOTOS_SLUG, names: photoMedia(photos), read: (name: string) => readMedia(media, PHOTOS_SLUG, name) }] : undefined;
-    landed = await repo.publishHome(change, { remove, add, ...(roll ? { media: roll } : {}), ...(await indexMoves(locked, after)) });
+    // The roll's files stay in the media store and are served from there (app/api/edit/media/[slug]/[name]): the
+    // repository is public and keeps every file it ever held, so a photo never goes into it. Each one has to be there.
+    for (const name of photos?.length ? photoMedia(photos) : []) {
+      if (!(await readMedia(media, PHOTOS_SLUG, name))) throw new MissingMediaError(PHOTOS_SLUG, name);
+    }
+    landed = await repo.publishHome(change, { remove, add, ...(await indexMoves(locked, after)) });
   } catch (error) {
     await undo();
     throw error;

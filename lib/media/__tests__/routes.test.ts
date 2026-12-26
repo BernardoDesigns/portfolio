@@ -9,6 +9,8 @@ vi.mock("next/cache", () => ({ io: async () => {} }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => (cookie.value ? { value: cookie.value } : undefined) }),
 }));
+const roll = vi.hoisted(() => ({ photos: undefined as { src: string; alt: string; width: number; height: number }[] | undefined }));
+vi.mock("@/lib/content/site", () => ({ getSiteSettings: () => ({ photography: roll.photos ? { photos: roll.photos } : undefined }) }));
 const { POST } = await import("@/app/api/edit/media/route");
 const { GET } = await import("@/app/api/edit/media/[slug]/[name]/route");
 const { issueSession } = await import("../../auth/tokens");
@@ -116,6 +118,29 @@ describe("GET /media/<slug>/<name> (a draft's image)", () => {
 
 const { GET: mode, POST: presign } = await import("@/app/api/edit/media/upload/route");
 const { isOriginalPath } = await import("../limits");
+
+describe("GET /media/photography/<name> (the photography page's own photos)", () => {
+  it("serves a published photo and its copies to anyone, for a shared cache to keep, and nothing else of the page's uploads", async () => {
+    roll.photos = undefined;
+    const { src, width, height } = await (await upload(new Blob([await jpeg()], { type: "image/jpeg" }), "photography")).json();
+    const other = await (await upload(new Blob([await sharp({ create: { width: 700, height: 500, channels: 3, background: "#123456" } }).jpeg().toBuffer()], { type: "image/jpeg" }), "photography")).json();
+    const name = src.split("/").pop() as string;
+    cookie.value = undefined;
+    // Uploaded, not published: a draft's image like any other.
+    expect((await serve("photography", name)).status).toBe(401);
+    roll.photos = [{ src, alt: "", width, height }];
+    for (const file of [name, name.replace(".webp", ".avif"), name.replace(".webp", "-640.webp")]) {
+      const response = await serve("photography", file);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("cache-control")).toBe("public, max-age=31536000, s-maxage=31536000, immutable");
+    }
+    expect((await serve("photography", name)).headers.get("content-type")).toBe("image/webp");
+    expect((await serve("photography", other.src.split("/").pop())).status).toBe(401);
+    // Another page's upload under the same file name stays private.
+    expect((await serve("sample-field-notes", name)).status).toBe(401);
+    roll.photos = undefined;
+  });
+});
 
 describe("originals sent straight to the store (Vercel)", () => {
   const ORIGINAL = "originals/sample-field-notes/0b0e8c1e-4a5b-4c6d-8e9f-0a1b2c3d4e5f.png";

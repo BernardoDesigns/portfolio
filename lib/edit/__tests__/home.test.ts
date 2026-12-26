@@ -208,7 +208,7 @@ describe("the photography page's draft", () => {
     expect((await photographyForEditing()).drafted).toBe(false);
     expect((await homeForEditing()).drafted).toBe(true);
   });
-  it("keeps the page's own photos in the draft, and Publish lands them with their files in one go", async () => {
+  it("keeps the page's own photos in the draft, and Publish lands the roll while the files stay out of the repository", async () => {
     const { mediaFamily } = await import("../../media/names");
     const file = `${"d".repeat(24)}.webp`;
     const photo = { src: `/media/photography/${file}`, alt: "A wall", width: 800, height: 600, name: "wall.jpg" };
@@ -219,7 +219,10 @@ describe("the photography page's draft", () => {
     expect(await getStores().published.photography()).toEqual({});
     expect(await publishHome("photography")).toEqual({ ok: true, commit: expect.any(String) });
     expect((await getStores().published.photography()).photos).toEqual([photo]);
-    for (const name of mediaFamily(file, 800)) expect(await getStores().published.readMedia("photography", name)).toEqual(Buffer.from(name));
+    for (const name of mediaFamily(file, 800)) {
+      expect(await getStores().published.readMedia("photography", name)).toBeNull();
+      expect(await media.get("photography", name)).toEqual(Buffer.from(name));
+    }
     // Taking the last photo away keeps the page the page's own: an empty roll, not Flickr again.
     await saveHomeDraft({ photography: { photos: [] } }, "photography");
     expect(await publishHome("photography")).toMatchObject({ ok: true });

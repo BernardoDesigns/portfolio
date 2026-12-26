@@ -100,11 +100,6 @@ export interface Moves {
   cards?: LockedCard[];
   /** Slugs taken out of site.json's order, whatever list ends up there: locked studies that are hidden. */
   unlist?: string[];
-  /**
-   * Images that go to public/media/<slug>/ in the same commit with no study file of their own: the photography page's
-   * photos. Ones already there are skipped, not read. One the reader lacks stops the publish (MissingMediaError).
-   */
-  media?: { slug: string; names: string[]; read: (name: string) => Promise<Buffer | null> }[];
   /** The commit's message, when the change is not a home publish (a delete, a card brought up to date). */
   message?: string;
 }
