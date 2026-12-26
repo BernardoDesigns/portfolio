@@ -55,7 +55,7 @@ The case study headline is fitted to its longest word. Anton's letter widths are
 - **The content frame.** Content is at most 1280px wide, with `clamp(20px, 6vw, 96px)` between it and each window edge.
 - **The window.** On home, Bernardo's GitHub contributions are drawn as a building facade: one column per week, one square window per day, lit in four strengths of Ink. The data is real. A daily read of GitHub's contribution calendar fills it, with a committed snapshot as the fallback.
 - **The grain.** One noise tile sits on a fixed layer over the ground, at 14 percent in light and 10 percent in dark.
-- **The cover.** A case study's cover image is the one thing allowed to leave the seams. It runs to both window edges, on purpose.
+- **The header anchor.** A colonnade drawn in each case study's header, from window edge to window edge. Each study draws its own way, seeded from its slug. It took the place of the cover image.
 
 ### Motion
 
@@ -80,7 +80,7 @@ From the direction file's Never list:
 - An index row, heading or footer without a slab rule above it.
 - An activity window that is not a real day from GitHub. No placeholder pattern and no sample data.
 - Motion that starts on its own.
-- An image whose edges do not sit on a seam (the cover excepted).
+- An image whose edges do not sit on a seam.
 
 ## Pages
 
@@ -110,7 +110,7 @@ The two rows at the end of a case study open the same previews (`components/case
 - a mono eyebrow: client, role and year
 - the headline, set straight on the ground
 - the summary
-- the cover, bleeding to both window edges
+- the header anchor, a colonnade from window edge to window edge
 - up to three metrics hanging under one shared slab rule
 
 Below the header the page is a stack of blocks. Reading text and section headings sit on columns 2 to 9, or 2 to 11 on a tablet held upright, where the page is centered. The header's eyebrow, headline and summary are centered at every width. Any block can be given a start column and a width, so two blocks can sit side by side from 768px up. On phones everything stacks.
