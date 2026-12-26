@@ -19,7 +19,7 @@ Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor 
 - [ ] **Mail icon on the locked page.** With the site locked, open it signed out on your iPhone and your Mac: an envelope sits left of the theme switch. Tap it: your mail app opens a new message to you. (PR 292)
 - [ ] **Locked page and the way in.** Signed out with the site locked: rub the print and it inks in. Hold it still for 1.5 seconds: a pink ring fills around your thumb, no iOS menu pops up, and sign-in opens. Same ring on home's scroll dot. (PRs 243, 259, 260, 263)
 - [ ] **Ask the map in a case study.** iPhone and iPad: it loads, takes the page's light or dark, has no scrollbar of its own, and its full map step works. (PRs 250 to 252, 255, 258)
-- [ ] **The lines in a case study's header.** iPhone, iPad and Safari: open a study and the flat lines draw once, edge to edge, as tall as the title's capitals, in a softer grey than the title. Draw a finger sideways across them and thick goes thin and thin goes thick there, then they settle back. A scroll up or down that starts on them still scrolls the page. (PRs 270, 272, 275, PRNUM)
+- [ ] **The lines in a case study's header.** iPhone, iPad and Safari: open a study and the flat lines draw once, edge to edge, as tall as the title's capitals, in a softer grey than the title. Draw a finger sideways across them and thick goes thin and thin goes thick there, then they settle back. A scroll up or down that starts on them still scrolls the page. (PRs 270, 272, 275, 294)
 - [ ] **Labels over the eyebrow.** Once a study has labels: they sit on their own line on the study and in the preview drawer on a real iPhone. (PR 268)
 - [ ] **Old Bellwether links.** Click an old link, such as bellwetherdesigns.io/projects/humblebundle: it lands on the matching study. From the cloud I could see only the first hop, to bernardodesigns.com with the path kept. (PR 267)
 
@@ -62,7 +62,7 @@ Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor 
 - [ ] **A preview's draft stays on previews.** On PR 281's preview link: open a case study that has an unpublished draft on the live site, type a word, wait for Saved. Then open the same study in the live editor: its draft is as you left it. (PR 281)
 - [ ] **Make the two new checks required.** In GitHub, Settings, Rules, "main checks": add `shared files` if two builds on one file should block a merge, next to `pr body`. Until then they show red and nothing stops a merge. (PRs 282, 283)
 - [ ] **After a stop.** Publish stays off until something is edited. Say if you want a "publish it anyway". (PR 276)
-- [ ] **The header lines on the editor canvas.** Same look and same turn under the pointer as on the page. (PRs 271, 275, PRNUM)
+- [ ] **The header lines on the editor canvas.** Same look and same turn under the pointer as on the page. (PRs 271, 275, 294)
 - [ ] **Top dot in the editor.** In a case study in edit mode, scroll past the header: the Top dot floats 12px above the editor dot, on its line, and a press rides the canvas up. (PRs 218, 219)
 - [ ] **Upload progress.** Put a large image in a case study on the live site: the number climbs, the line sweeps, the picture lands. Phone and Mac. (PRs 255, 256)
 - [ ] **Pencil dot only where you can edit.** It shows over words and blocks, and the normal pointer is back over buttons, links and empty page. (PRs 228, 239, 264)
