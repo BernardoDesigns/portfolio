@@ -1,0 +1,84 @@
+"use server";
+
+import { requireEditor } from "../auth/gate";
+import { cleanLabel, hasLabel, withoutLabel } from "../content/labels";
+import { ContentError, type CaseStudy } from "../content/schema";
+import { DraftConflictError, getStores, PublishConflictError, type Commit } from "../stores";
+import { isProtected, offEditor } from "./slugs";
+
+/** changed: the studies the label came off, by slug. commit: the one that took it off the site; null when no published study carried it. */
+export type RemoveLabelResult = { ok: true; changed: string[]; commit: string | null } | { ok: false; error: string };
+
+const strip = <Doc extends CaseStudy>(doc: Doc, label: string): Doc => {
+  const { labels: had, ...props } = doc.root.props;
+  const labels = withoutLabel(had ?? [], label);
+  return { ...doc, root: { ...doc.root, props: labels.length ? { ...props, labels } : props } };
+};
+
+/**
+ * Deletes a label (Bernardo, Dec 26, 2026: "Remove and publish now"). A label is kept nowhere but on the studies that
+ * carry it, so deleting it takes it off each of them: off the published files in one commit, the only edit that
+ * reaches the site without Publish, and off their drafts, so a later Publish does not bring it back. A locked study's
+ * private copy and its card follow the same way. `except` is the study the editor has open: it takes the label off
+ * itself on the page, and its own Publish carries that. The samples the tests read stay as they are.
+ */
+export async function removeLabel(label: unknown, except?: string): Promise<RemoveLabelResult> {
+  await requireEditor();
+  if (typeof label !== "string" || !cleanLabel(label)) return { ok: false, error: "That isn't a label." };
+  const carries = (doc: CaseStudy | undefined) => !!doc && hasLabel(doc.root.props.labels ?? [], label);
+  try {
+    const { drafts, published, repo, locked } = getStores();
+    const [live, withDraft, privately] = await Promise.all([published.list(), drafts.list(), locked.list()]);
+    const drafted = new Set(withDraft.map((draft) => draft.slug));
+    const slugs = [...new Set([...live, ...drafted])].filter((slug) => slug !== except && !isProtected(slug) && !offEditor(slug));
+    // A study that can't be read is left alone: it lists unlabelled, so no picker offers a label from it.
+    const read = await Promise.all(
+      slugs.map(async (slug) => ({
+        slug,
+        page: live.includes(slug) ? await published.read(slug).catch(() => null) : null,
+        draft: drafted.has(slug) ? await drafts.load(slug).catch(() => null) : null,
+      })),
+    );
+    const commitOf = ({ slug, page }: (typeof read)[number]): Commit => ({
+      slug,
+      doc: strip(page!.doc, label) as Commit["doc"],
+      expect: page!.sha,
+      // Its pictures are published already, and the label names none.
+      media: [],
+      readMedia: async () => null,
+    });
+    const onSite = read.filter(({ page }) => carries(page?.doc));
+    const open = onSite.filter(({ slug }) => !privately.includes(slug));
+    const shas: Record<string, string> = {};
+    let commit: string | null = null;
+    if (open.length) {
+      const made = await repo.publishHome({}, { add: open.map(commitOf), message: `labels: delete "${cleanLabel(label)}"` });
+      commit = made.commit;
+      Object.assign(shas, made.shas);
+    }
+    for (const each of onSite.filter(({ slug }) => privately.includes(slug))) {
+      const made = await published.commit(commitOf(each));
+      shas[each.slug] = made.sha;
+      commit ??= made.commit;
+    }
+    const changed = new Set(Object.keys(shas));
+    for (const { slug, page, draft } of read) {
+      if (!draft || !(carries(draft.doc) || slug in shas)) continue;
+      // A draft that began from the file as it was now begins from the file as it is, so its Publish finds no surprise.
+      const base = slug in shas && draft.doc.baseSha === page?.sha ? { baseSha: shas[slug] } : {};
+      try {
+        await drafts.save(slug, { ...strip(draft.doc, label), ...base }, { ifMatch: draft.etag });
+        changed.add(slug);
+      } catch (error) {
+        // Its draft moved on while this ran (another tab): nothing is overwritten there.
+        if (!(error instanceof DraftConflictError)) throw error;
+      }
+    }
+    return { ok: true, changed: [...changed], commit };
+  } catch (error) {
+    if (error instanceof PublishConflictError) return { ok: false, error: "A study changed on the site while this ran, so nothing was deleted. Try again." };
+    if (error instanceof ContentError) return { ok: false, error: error.message };
+    console.error(`delete label: ${(error as Error).message}`);
+    return { ok: false, error: "Couldn't delete the label: storage didn't answer. Try again." };
+  }
+}

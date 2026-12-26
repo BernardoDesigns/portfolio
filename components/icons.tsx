@@ -141,6 +141,9 @@ export const CheckGlyph = glyph(<path d="M5.5 12.5l4 4 9-9" />);
 // Stop, in front of the word while a publish can still be stopped: a square, as on any player.
 export const StopGlyph = glyph(<path d="M7 7h10v10H7z" />);
 
+// A small cross: take this one away.
+export const CrossGlyph = glyph(<path d="M7 7l10 10M17 7L7 17" />);
+
 export const CaretGlyph =glyph(<path d="M7 10l5 5 5-5" />);
 
 export const PlusGlyph = glyph(<path d="M12 5v14M5 12h14" />);

@@ -26,7 +26,10 @@ export function labelsProblem(labels: readonly string[]): string | undefined {
 
 /** The list with the label ticked or unticked. A ticked one goes to the end, so the order is the order of picking. */
 export const toggleLabel = (labels: readonly string[], label: string): string[] =>
-  hasLabel(labels, label) ? labels.filter((kept) => !same(label)(kept)) : [...labels, label];
+  hasLabel(labels, label) ? withoutLabel(labels, label) : [...labels, label];
+
+/** The list without the label, whatever its letter case. */
+export const withoutLabel = (labels: readonly string[], label: string): string[] => labels.filter((kept) => !same(label)(kept));
 
 /** Every label in use across the studies, each once in its first spelling, by the alphabet. */
 export function labelsInUse(lists: readonly (readonly string[] | undefined)[]): string[] {

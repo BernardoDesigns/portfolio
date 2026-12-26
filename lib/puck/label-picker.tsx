@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { MAX_LABELS, cleanLabel, hasLabel, labelsProblem, toggleLabel } from "../content/labels";
-import { onEscape, onTabOut, useReturnFocus } from "../../components/editor/keys";
+import { MAX_LABELS, cleanLabel, hasLabel, labelsProblem, toggleLabel, withoutLabel } from "../content/labels";
+import { CrossGlyph } from "../../components/icons";
+import { onEscape, onTabOut, trapTab, useReturnFocus } from "../../components/editor/keys";
 
 type Props = {
   /** The study's labels, in the order they show. */
@@ -11,7 +12,24 @@ type Props = {
   known: readonly string[];
   onChange: (labels: string[]) => void;
   onClose: () => void;
+  /** The titles of the other studies that carry a label: what deleting it changes, said before it is done. */
+  carriers?: (label: string) => string[];
+  /** Deletes the label from every other study, on the site at once. Left out, no label has an x. */
+  onDelete?: (label: string) => Promise<{ ok: true } | { ok: false; error: string }>;
 };
+
+/**
+ * What the picker asks before a label is deleted (Bernardo, Dec 26, 2026): which studies lose it on the live site at
+ * once, and that the one on screen loses it with its own Publish.
+ */
+export function deleteQuestion(label: string, others: readonly string[], here: boolean): string {
+  const names = others.length > 3 ? `${others.slice(0, 3).join(", ")} and ${others.length - 3} more` : others.join(", ");
+  const elsewhere = others.length
+    ? `It comes off ${others.length === 1 ? "1 other study" : `${others.length} other studies`} on the live site right away: ${names}.`
+    : "No other study carries it.";
+  const onThis = here ? " On this study it goes with your next Publish." : "";
+  return `Delete the label "${label}"? ${elsewhere}${onThis} This can't be undone.`;
+}
 
 // The slot the picker hangs under, and the button that opens it.
 const SLOT = ".editor-label-slot";
@@ -30,8 +48,11 @@ const around = (doc: Document) => {
  * The label picker (Bernardo, Dec 25, 2026), hung under the study's labels on the canvas: a box to tick for every label
  * in use, and a field for a new one. A tick or an Enter lands on the study at once; the picker stays open for the next.
  */
-export function LabelPicker({ value, known, onChange, onClose }: Props) {
+export function LabelPicker({ value, known, onChange, onClose, carriers, onDelete }: Props) {
   const heading = useId();
+  // The label being deleted: asked about first, then under way.
+  const [ask, setAsk] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const [typed, setTyped] = useState("");
   // The list as it opened, the study's own first, then what is typed here: a label stays in it for as long as the picker
@@ -56,6 +77,12 @@ export function LabelPicker({ value, known, onChange, onClose }: Props) {
     };
   }, []);
   useEffect(() => box.current!.querySelector<HTMLElement>("input")?.focus(), []);
+  // Back from the question, the caret is in the field again, as when the picker opened.
+  const asked = useRef(false);
+  useEffect(() => {
+    if (asked.current && ask === null) box.current?.querySelector<HTMLElement>('input[type="text"]')?.focus();
+    asked.current = ask !== null;
+  }, [ask]);
 
   const full = value.length >= MAX_LABELS;
 
@@ -66,9 +93,48 @@ export function LabelPicker({ value, known, onChange, onClose }: Props) {
     return !why;
   };
 
+  if (ask !== null) {
+    const keepIt = () => (deleting ? undefined : setAsk(null));
+    const remove = async () => {
+      if (deleting) return;
+      setDeleting(true);
+      const result = await onDelete!(ask).catch(() => ({ ok: false as const, error: "Couldn't delete the label: the editor didn't answer. Try again." }));
+      setDeleting(false);
+      setAsk(null);
+      if (!result.ok) return setProblem(result.error);
+      setProblem(undefined);
+      setOptions((all) => withoutLabel(all, ask));
+      if (hasLabel(value, ask)) onChange(withoutLabel(value, ask));
+    };
+    return (
+      <div
+        ref={box}
+        key="ask"
+        role="alertdialog"
+        aria-labelledby={heading}
+        className="editor-surface editor-layer editor-popover editor-labels"
+        onKeyDown={(event) => {
+          onEscape(keepIt)(event);
+          trapTab(event);
+        }}
+      >
+        <div id={heading}>{deleting ? `Deleting "${ask}"…` : deleteQuestion(ask, carriers?.(ask) ?? [], hasLabel(value, ask))}</div>
+        <div className="editor-group" style={{ gap: "0.5rem" }}>
+          <button type="button" className="editor-btn" autoFocus aria-disabled={deleting || undefined} onClick={keepIt}>
+            Keep it
+          </button>
+          <button type="button" className="editor-btn" aria-disabled={deleting || undefined} onClick={() => void remove()}>
+            Delete label
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       ref={box}
+      key="pick"
       role="dialog"
       aria-labelledby={heading}
       className="editor-surface editor-layer editor-popover editor-labels"
@@ -76,7 +142,7 @@ export function LabelPicker({ value, known, onChange, onClose }: Props) {
       onKeyDown={(event) => {
         onEscape(onClose)(event);
         // Tab walks the boxes and the field. Out of the last one, or back out of the first, it closes the picker.
-        const stops = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("input"));
+        const stops = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("input, button"));
         const at = stops.indexOf(event.target as HTMLElement);
         if (event.key === "Tab" && (event.shiftKey ? at <= 0 : at === stops.length - 1)) onTabOut(onClose)(event);
       }}
@@ -85,8 +151,8 @@ export function LabelPicker({ value, known, onChange, onClose }: Props) {
       <div id={heading} className="editor-labels-title">Labels</div>
       {options.map((label) => {
         const on = hasLabel(value, label);
-        return (
-          <label key={label.toLowerCase()} aria-disabled={!on && full ? true : undefined}>
+        const row = (
+          <label key={label.toLowerCase()} aria-disabled={!on && full ? true : undefined} style={onDelete ? { flex: 1, minWidth: 0 } : undefined}>
             <input
               type="checkbox"
               checked={on}
@@ -98,6 +164,17 @@ export function LabelPicker({ value, known, onChange, onClose }: Props) {
             />
             {label}
           </label>
+        );
+        if (!onDelete) return row;
+        // The x after a label deletes it for good, from every study, after a question. A small bare x: on the canvas a
+        // button would wear the study's outline.
+        return (
+          <div key={label.toLowerCase()} className="editor-group">
+            {row}
+            <button type="button" className="editor-btn" style={{ borderColor: "transparent" }} aria-label={`Delete the label ${label}`} title="Delete this label" onClick={() => setAsk(label)}>
+              <CrossGlyph />
+            </button>
+          </div>
         );
       })}
       <label>
