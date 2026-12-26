@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { AnchorBand } from "./AnchorBand";
 
 /**
  * The header anchor (Bernardo, Dec 25, 2026): sun fins drawn across the window where a case study's picture used to be.
@@ -7,8 +8,8 @@ import type { CSSProperties } from "react";
  *
  * Every study has its own: its address is the seed, so the same study always gets the same wave and the same way of
  * being drawn (16 ways: 4 directions, fins that drop or rise, all one way or every other one the other way), and a new
- * study gets one of its own with nothing to set. Nothing is random at view time and no script runs: the stylesheet
- * draws it (.case-anchor), wave included.
+ * study gets one of its own with nothing to set. Nothing is random at view time and the stylesheet draws it
+ * (.case-anchor), wave included. The one script turns the fins over around the pointer (AnchorBand).
  */
 
 /** How the drawing crosses the page. */
@@ -65,7 +66,7 @@ export function anchorOf(slug: string): Anchor {
 export function HeaderAnchor({ slug }: { slug: string }) {
   const { way, rise, weave, phase, turn, fins } = anchorOf(slug);
   return (
-    <div className="case-anchor" data-way={way} data-rise={rise ? "" : undefined} data-weave={weave ? "" : undefined} data-phase={phase} data-turn={turn} aria-hidden="true">
+    <AnchorBand className="case-anchor" data-way={way} data-rise={rise ? "" : undefined} data-weave={weave ? "" : undefined} data-phase={phase} data-turn={turn} aria-hidden="true">
       {/* The slab and the ground line. From both edges in, each is two halves that meet in the middle. */}
       <i className="case-anchor-slab" />
       {way === "in" && <i className="case-anchor-slab" />}
@@ -74,6 +75,6 @@ export function HeaderAnchor({ slug }: { slug: string }) {
       ))}
       <i className="case-anchor-foot" />
       {way === "in" && <i className="case-anchor-foot" />}
-    </div>
+    </AnchorBand>
   );
 }
