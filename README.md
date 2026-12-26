@@ -335,6 +335,6 @@ The site was built with [Atelier](https://github.com/BernardoDesigns/Atelier), B
 - **Direction before pixels.** `docs/direction.md` came first and names every place each color and typeface may appear. Tests in `tests/site/` scan the styles against it, so a stray hex value fails CI.
 - **A spec for each feature.** Each file in `docs/specs/` lists numbered acceptance criteria that were agreed before the build started.
 - **Small pull requests.** Work lands in slices of about 400 lines.
-- **Two lanes.** One Claude Code window owned the site (components, styles, Storybook), and another owned the CMS (content, storage, auth, tests). The boundary is written down in [`AGENTS.md`](AGENTS.md).
+- **Two lanes.** One Claude Code window owned the site (components, styles, Storybook), and another owned the CMS (content, storage, auth, tests). Since cloud threads build whole features, the lanes are labels and the rule is one open pull request per shared file, in [`AGENTS.md`](AGENTS.md).
 
 The research behind the CMS choices (why Puck, why JSON in git, why Blob for drafts) is in [`docs/cms/`](docs/cms).
