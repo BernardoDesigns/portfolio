@@ -67,6 +67,11 @@ describe("the home draft", () => {
     expect(home.studies[0].hidden).toBe(true);
   });
 
+  it("keeps a bio of any length, and still holds the photography sentence to 240", async () => {
+    expect(await saveHomeDraft({ sentence: "a".repeat(900) })).toMatchObject({ ok: true, change: { sentence: "a".repeat(900) } });
+    expect(await saveHomeDraft({ photography: { sentence: "a".repeat(241) } }, "photography")).toMatchObject({ ok: false, error: expect.stringContaining("240 at most") });
+  });
+
   it("says what is wrong with a bad edit, refuses an eye on a sample, and needs a session", async () => {
     expect(await saveHomeDraft({ lines: ["a".repeat(41)] })).toMatchObject({ ok: false, error: expect.stringContaining("40 at most") });
     expect(await saveHomeDraft({ hidden: { "sample-field-notes": true } })).toMatchObject({ ok: false, error: expect.stringContaining("Sample") });

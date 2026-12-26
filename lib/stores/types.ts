@@ -203,7 +203,7 @@ export function withOrder(text: string | null, slugs: string[]): string {
   return `${JSON.stringify({ ...site, order: [...new Set(slugs.map(checkSlug))] }, null, 2)}\n`;
 }
 
-/** The longest home sentence kept: two lines at most, so it reads at a glance. */
+/** The longest sentence kept on the photography page. Home's sentence, the bio, has no limit (the owner's call, 2026-12-26). */
 export const SENTENCE_MAX = 240;
 
 /** The sentence in site.json's text. A missing file, or one with none, has an empty one. */
@@ -212,10 +212,10 @@ export function sentenceIn(text: string | null): string {
   return typeof sentence === "string" ? sentence : "";
 }
 
-/** One line of plain words: no line breaks, runs of space made one, trimmed, and no longer than SENTENCE_MAX. */
-export function cleanSentence(sentence: string): string {
+/** One line of plain words: no line breaks, runs of space made one, trimmed. With `max`, no longer than that. */
+export function cleanSentence(sentence: string, max?: number): string {
   const clean = sentence.replace(/\s+/g, " ").trim();
-  if (clean.length > SENTENCE_MAX) throw new Error(`The sentence is ${clean.length} characters; ${SENTENCE_MAX} at most.`);
+  if (max !== undefined && clean.length > max) throw new Error(`The sentence is ${clean.length} characters; ${max} at most.`);
   return clean;
 }
 
@@ -273,7 +273,7 @@ export function cleanPhotography(raw: unknown): PhotographyChange {
   }
   if (sentence !== undefined) {
     if (typeof sentence !== "string") throw new ContentError("photography sentence: must be text");
-    change.sentence = cleanSentence(sentence);
+    change.sentence = cleanSentence(sentence, SENTENCE_MAX);
   }
   if (placement !== undefined) {
     const { start, span } = (placement ?? {}) as Record<string, unknown>;

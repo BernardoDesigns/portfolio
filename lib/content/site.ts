@@ -41,8 +41,8 @@ const siteSettings = (publicSlugs: readonly string[]) =>
         }),
       )
       .optional(),
-    /** The home page's sentence under the name: one line of plain words. Optional: may be missing or empty. */
-    sentence: z.string().max(240, { error: "must be 240 characters at most" }).optional(),
+    /** The home page's sentence under the name: one line of plain words, as long as he likes. Optional: may be missing or empty. */
+    sentence: z.string().optional(),
     /** The scrub story's lines on the home page, top to bottom. Optional: missing means the built-in four. */
     lines: z.array(z.string().trim().min(1, { error: "must not be empty" }).max(40, { error: "must be 40 characters at most" })).min(1).max(6).optional(),
     /**

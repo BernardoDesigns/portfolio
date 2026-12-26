@@ -142,7 +142,7 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
         // A later save still waiting carries the same edit, and fails the same way: it does the going back.
         if (waiting.current === 0) change.current = kept.current;
         setUnsaved(sent);
-        setTrouble(`Couldn't save: ${result.error}`);
+        setTrouble(result.error.startsWith("Couldn't save") ? result.error : `Couldn't save: ${result.error}`);
       }
       if (waiting.current === 0) setSaving(false);
       return result.ok ? result.change : null;

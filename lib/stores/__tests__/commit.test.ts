@@ -287,11 +287,10 @@ describe("GitHub order list", () => {
     expect(await store.sentence()).toBe("I make hard things feel calm.");
   });
 
-  it("refuses a sentence over 240 characters, and commits nothing", async () => {
-    const { repo, store } = made({ ...published(), [SITE]: site() });
-    const before = repo.head;
-    await expect(store.setSentence("a".repeat(241))).rejects.toThrow("240 at most");
-    expect(repo.head).toBe(before);
+  it("keeps a home sentence of any length: the bio has no limit", async () => {
+    const { store } = made({ ...published(), [SITE]: site() });
+    await store.setSentence("a".repeat(900));
+    expect(await store.sentence()).toBe("a".repeat(900));
   });
 
   it("writes the home story's lines as one commit, each one plain line, emptied ones dropped, the rest of site.json as it was", async () => {

@@ -31,7 +31,7 @@ export async function reorderStudies(slugs: string[]): Promise<OrderResult> {
 
 /**
  * Sets the home page's sentence, on the site straight away: one commit to content/site.json. One line of plain words,
- * 240 characters at most; empty is allowed and leaves the line out.
+ * of any length; empty is allowed and leaves the line out.
  */
 export async function saveSentence(sentence: string): Promise<OrderResult> {
   await requireEditor();

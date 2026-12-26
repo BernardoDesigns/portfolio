@@ -21,6 +21,7 @@
 
 | When | What flipped | Caught at | Cost |
 |---|---|---|---|
+| 2026-12-26 | Home's sentence: capped at 240 characters "so it reads at a glance", the owner typed a 279 character bio and asked for no limit | production, by the owner | one refused save, one small PR |
 | 2026-12-25 | Header anchor: the colonnade was built and merged (PR 270), then replaced by the fins (PR 272) | main, 26 minutes after the merge | one merged build thrown away. Written down a day late, by the Dec 26 audit, from the PRs alone |
 | 2026-12-18 15:43 | Capped text: fixed body text blocks (36cb30d), the owner meant the header's summary and picked fill columns 2 to 9 | branch, before any PR | 20 minutes, one revert, one wrong report to the owner |
 | 2026-12-18 14:23 | Text bar's block tools: built all four (move up, move down, Duplicate, Delete), the owner picked A, Duplicate and Delete only | branch, before any PR | 5 minutes, one trim commit |
