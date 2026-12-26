@@ -1,38 +1,39 @@
 "use client";
 
 import { useEffect, useRef, type ComponentProps } from "react";
-import { thickAt, turnAt, turning } from "./louvre";
+import { GAP, outline, turnAt, turning } from "./louvre";
 
-type Fin = { el: HTMLElement; x: number; thick: number; turn: number };
+type Line = { el: HTMLElement; left: number; top: number; width: number; thick: number };
 
-/** How far from the pointer the fins turn, in fins: 2.2 columns to each side, and 3 on a phone, which shows half of them. */
-const REACH = 8.8;
-const REACH_PHONE = 6;
-/** How far a finger goes sideways before the fins follow it, so a scroll that starts on the band leaves them alone. */
+/** How far from the pointer the lines turn, in columns to each side, and on a phone, whose columns are narrow. */
+const REACH = 2.2;
+const REACH_PHONE = 3;
+const COLUMNS = 12;
+/** How far a finger goes sideways before the lines follow it, so a scroll that starts on the band leaves them alone. */
 const SIDEWAYS = 6;
 
-/** Sets a fin's thickness, which its place follows (app/globals.css). Not a scale: the browser rounds a 1.5px fin to whole pixels, and scaling it up scales the rounding too. */
-function show(fin: Fin, room: number) {
-  if (fin.turn === 0) fin.el.style.removeProperty("--anchor-thick");
-  else fin.el.style.setProperty("--anchor-thick", `${thickAt(fin.thick, room, fin.turn).toFixed(2)}px`);
+/** Puts a line back as the stylesheet draws it. */
+function rest({ style }: HTMLElement) {
+  style.clipPath = style.top = style.height = "";
 }
 
-/** The fins that are drawn at this width, where each one stands, and the room between two, with none turned. Read once on the way in. */
-function measure(band: HTMLElement): { fins: Fin[]; room: number } {
-  const fins: Fin[] = [];
-  for (const el of band.querySelectorAll<HTMLElement>(":scope > span")) {
-    // A phone doesn't draw every fin.
-    const { display, left, width } = getComputedStyle(el);
-    const thick = parseFloat(width);
-    if (display !== "none") fins.push({ el, x: parseFloat(left) + thick / 2, thick, turn: 0 });
-  }
-  return { fins, room: fins.length > 1 ? fins[1].x - fins[0].x : 0 };
+/** The lines that are drawn at this width, at rest, the room from one to the next, and how far the pointer reaches. Read once on the way in. */
+function measure(band: HTMLElement) {
+  const all = [...band.querySelectorAll<HTMLElement>(":scope > span")];
+  all.forEach(rest);
+  // A phone doesn't draw every line. Offsets leave out the drawing's own transform.
+  const lines: Line[] = all.filter((el) => el.offsetHeight > 0).map((el) => ({ el, left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, thick: el.offsetHeight }));
+  // What the slab and the ground line leave, shared by the lines. A line drawn in two halves is one line.
+  const rules = [".case-anchor-slab", ".case-anchor-foot"].reduce((sum, rule) => sum + (band.querySelector<HTMLElement>(rule)?.offsetHeight ?? 0), 0);
+  const room = lines.length ? (band.offsetHeight - rules) / new Set(lines.map((line) => line.top)).size : 0;
+  const reach = ((band.parentElement?.clientWidth ?? 0) / COLUMNS) * (lines.length < all.length ? REACH_PHONE : REACH);
+  return { lines, reach, room, width: band.offsetWidth };
 }
 
 /**
- * The header anchor's band, which turns its fins over around the pointer (louvre.ts). It sets each near fin's
- * thickness, which leaves the drawing's own `transform` alone, and runs only while something is turning. A finger drawn sideways
- * does the same; a scroll up or down does nothing. Under reduced motion the band stands still.
+ * The header anchor's band, which turns its lines over around the pointer (louvre.ts). It cuts each line to its new
+ * outline, which leaves the drawing's own `transform` alone, and runs only while something is turning. A finger drawn
+ * sideways does the same; a scroll up or down does nothing. Under reduced motion the band stands still.
  */
 export function AnchorBand(props: ComponentProps<"div">) {
   const ref = useRef<HTMLDivElement>(null);
@@ -40,25 +41,35 @@ export function AnchorBand(props: ComponentProps<"div">) {
   useEffect(() => {
     const band = ref.current;
     if (!band) return;
-    let fins: Fin[] = [];
+    let lines: Line[] = [];
+    let reach = 0;
     let room = 0;
+    /** How far over the lines are turned, at every GAP px across the band. All the lines turn alike. */
+    let turns: number[] = [];
     let x: number | null = null;
     let finger: { x: number; y: number } | null = null;
     let frame = 0;
     let last = 0;
 
+    const show = () => {
+      const pad = Math.ceil(room / 2);
+      for (const line of lines) {
+        const cut = outline(line, turns, room, pad);
+        if (cut === null) rest(line.el);
+        else Object.assign(line.el.style, { top: `${line.top - pad}px`, height: `${line.thick + 2 * pad}px`, clipPath: cut });
+      }
+    };
     const step = (now: number) => {
       const ms = Math.min(50, now - last);
       last = now;
-      const reach = room * (fins.length < band.querySelectorAll(":scope > span").length ? REACH_PHONE : REACH);
       let busy = false;
-      for (const fin of fins) {
-        const goal = x === null ? 0 : turnAt(fin.x - x, reach);
-        if (fin.turn === goal) continue;
-        fin.turn = turning(fin.turn, goal, ms);
-        show(fin, room);
-        if (fin.turn !== goal) busy = true;
-      }
+      turns = turns.map((turn, n) => {
+        const goal = x === null ? 0 : turnAt(n * GAP - x, reach);
+        const next = turn === goal ? goal : turning(turn, goal, ms);
+        if (next !== goal) busy = true;
+        return next;
+      });
+      show();
       frame = busy ? requestAnimationFrame(step) : 0;
     };
     const wake = () => {
@@ -78,14 +89,11 @@ export function AnchorBand(props: ComponentProps<"div">) {
         if (across < SIDEWAYS || across < Math.abs(event.clientY - finger.y)) return;
       }
       if (x === null) {
-        // The window may have changed size since. A fin still turning back carries on from where it is.
-        const was = new Map(fins.map((fin) => [fin.el, fin.turn]));
-        for (const fin of fins) fin.el.style.removeProperty("--anchor-thick");
-        ({ fins, room } = measure(band));
-        for (const fin of fins) {
-          fin.turn = was.get(fin.el) ?? 0;
-          show(fin, room);
-        }
+        // The window may have changed size since. A line still turning back carries on from where it is.
+        const now = measure(band);
+        ({ lines, reach, room } = now);
+        turns = Array.from({ length: Math.ceil(now.width / GAP) + 1 }, (_, n) => turns[n] ?? 0);
+        show();
       }
       x = event.clientX - band.getBoundingClientRect().left;
       wake();
