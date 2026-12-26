@@ -165,6 +165,20 @@ export function githubPublishedStore(config: GitHubConfig, fetcher: typeof fetch
             shas[slug] = gitBlobSha(Buffer.from(body));
           }
           for (const { slug, expect } of moves.remove ?? []) tree.push(...(await removal(gh, head, slug, expect)));
+          for (const { slug, names, read } of moves.media ?? []) {
+            const there = new Set((await mediaAt(gh, slug, head)).map((f) => f.name));
+            for (const name of names) {
+              const path = `public/media/${mediaKey(slug, name)}`;
+              if (there.has(name)) continue;
+              if (!blobs.has(path)) {
+                const bytes = await read(name);
+                if (!bytes) throw new MissingMediaError(slug, name);
+                const blob = await gh<{ sha: string }>("git/blobs", { method: "POST", body: { content: bytes.toString("base64"), encoding: "base64" } });
+                blobs.set(path, blob!.sha);
+              }
+              tree.push({ path, mode: "100644", type: "blob", sha: blobs.get(path) });
+            }
+          }
           for (const { commit, body } of adds) {
             tree.push(...(await addition(gh, head, commit, body, blobs)));
             shas[commit.slug] = gitBlobSha(Buffer.from(body));

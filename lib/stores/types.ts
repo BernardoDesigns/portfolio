@@ -2,7 +2,8 @@ import type { Placement } from "../content/layout";
 import { createHash } from "node:crypto";
 import { cardsIn, parseCard, type LockedCard } from "../content/card";
 import { ContentError, parseCaseStudy, withVisibility, type CaseStudy, type DraftDoc } from "../content/schema";
-import { isMediaName } from "../media/names";
+import { isBaseName, isMediaName } from "../media/names";
+import { PHOTO_ALT_MAX, photoFile, PHOTOS_MAX, type RollPhoto } from "../content/photo-roll";
 
 export { isMediaName, mediaType } from "../media/names";
 
@@ -99,6 +100,11 @@ export interface Moves {
   cards?: LockedCard[];
   /** Slugs taken out of site.json's order, whatever list ends up there: locked studies that are hidden. */
   unlist?: string[];
+  /**
+   * Images that go to public/media/<slug>/ in the same commit with no study file of their own: the photography page's
+   * photos. Ones already there are skipped, not read. One the reader lacks stops the publish (MissingMediaError).
+   */
+  media?: { slug: string; names: string[]; read: (name: string) => Promise<Buffer | null> }[];
   /** The commit's message, when the change is not a home publish (a delete, a card brought up to date). */
   message?: string;
 }
@@ -254,18 +260,44 @@ export function withLines(text: string | null, lines: string[]): string {
 /** The photography page's heading: one word or a few, set as a slab. */
 export const HEADING_MAX = 40;
 
-/** The photography page's edits: its heading, its sentence, and the columns its photos sit on. A field left out is not changed. */
+/**
+ * The photography page's edits: its heading, its sentence, the columns its photos sit on, and the photos themselves,
+ * in order. A field left out is not changed. No `photos` at all means the page has never been given its own: it shows
+ * the Flickr feed until it is.
+ */
 export interface PhotographyChange {
   heading?: string;
   sentence?: string;
   placement?: Placement;
+  photos?: RollPhoto[];
 }
 
-/** A photography change as the stores keep it: only the three fields, each cleaned. Throws on a bad one. */
+/** The roll as the stores keep it: each photo one of the roll's own uploads, with a size, and no photo twice. Throws on a bad one. */
+export function cleanPhotos(raw: unknown): RollPhoto[] {
+  if (!Array.isArray(raw)) throw new ContentError("photography photos: must be a list");
+  if (raw.length > PHOTOS_MAX) throw new Error(`The roll holds ${PHOTOS_MAX} photos at most; this is ${raw.length}.`);
+  const seen = new Set<string>();
+  const whole = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 20000;
+  return raw.flatMap((each, at) => {
+    const { src, alt, width, height, name } = (each && typeof each === "object" ? each : {}) as Record<string, unknown>;
+    const file = typeof src === "string" ? photoFile(src) : null;
+    if (!file || !isBaseName(file)) throw new ContentError(`photography photo ${at + 1}: must be one of this page's uploads`);
+    if (!whole(width) || !whole(height)) throw new ContentError(`photography photo ${at + 1}: needs its width and height`);
+    if (alt !== undefined && typeof alt !== "string") throw new ContentError(`photography photo ${at + 1}: alt must be text`);
+    if (name !== undefined && typeof name !== "string") throw new ContentError(`photography photo ${at + 1}: name must be text`);
+    if (seen.has(file)) return [];
+    seen.add(file);
+    const kept = (name ?? "").replace(/\s+/g, " ").trim().slice(0, 200);
+    return [{ src: src as string, alt: (alt ?? "").replace(/\s+/g, " ").trim().slice(0, PHOTO_ALT_MAX), width, height, ...(kept ? { name: kept } : {}) }];
+  });
+}
+
+/** A photography change as the stores keep it: only its four fields, each cleaned. Throws on a bad one. */
 export function cleanPhotography(raw: unknown): PhotographyChange {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new ContentError("photography: must be an object");
-  const { heading, sentence, placement } = raw as Record<string, unknown>;
+  const { heading, sentence, placement, photos } = raw as Record<string, unknown>;
   const change: PhotographyChange = {};
+  if (photos !== undefined) change.photos = cleanPhotos(photos);
   if (heading !== undefined) {
     if (typeof heading !== "string") throw new ContentError("photography heading: must be text");
     change.heading = heading.replace(/\s+/g, " ").trim();

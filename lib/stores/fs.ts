@@ -249,6 +249,16 @@ export function fsPublishedStore(dir: string, mediaDir = path.join(dir, "../../p
           // The JSON last, after its images, so the file is never there without them.
           writes.push(...files);
         }
+        for (const { slug, names, read } of moves.media ?? []) {
+          for (const name of names) {
+            const file = path.join(mediaDir, mediaKey(slug, name));
+            if (await readIfThere(file)) continue;
+            const bytes = await read(name);
+            if (!bytes) throw new MissingMediaError(slug, name);
+            // Before site.json, so the page never names a photo that isn't there.
+            writes.unshift([file, bytes]);
+          }
+        }
         for (const [file, body] of writes) await writeAtomic(file, body);
         for (const { slug } of moves.remove ?? []) {
           await fs.rm(path.join(dir, `${slug}.json`));

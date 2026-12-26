@@ -1,3 +1,4 @@
+import { PHOTOS_SLUG, photoMedia } from "../content/photo-roll";
 import { checkForPublish, mediaIn } from "../content/publish-checks";
 import { ContentError, withVisibility, type CaseStudy } from "../content/schema";
 import { readMedia, readOrMake } from "../media/variants";
@@ -187,7 +188,10 @@ export async function publishWithLocks(change: HomeChange, stores: Stores): Prom
       // The private copy is the published one, so it is written over whatever the repo may hold.
       add.push({ slug, doc, expect: "any", media: mediaIn(slug, doc), readMedia: (name) => locked.readMedia(slug, name) });
     }
-    landed = await repo.publishHome(change, { remove, add, ...(await indexMoves(locked, after)) });
+    // The photography page's own photos go to the repo with the page's words, from the uploads the draft store keeps.
+    const photos = change.photography?.photos;
+    const roll = photos?.length ? [{ slug: PHOTOS_SLUG, names: photoMedia(photos), read: (name: string) => readMedia(media, PHOTOS_SLUG, name) }] : undefined;
+    landed = await repo.publishHome(change, { remove, add, ...(roll ? { media: roll } : {}), ...(await indexMoves(locked, after)) });
   } catch (error) {
     await undo();
     throw error;

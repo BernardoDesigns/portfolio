@@ -1,11 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
+import sharp from "sharp";
 import { drafted, pageTools, pastSheet } from "./chrome";
 import { PUBLISH_ROOT, TEST_PASSWORD } from "./playwright.config";
 
 /** /edit/photography is the photography page in edit mode (docs/specs/same-edit-mode.md): the same bar and Page menu as home and a case study. */
 test.use({ viewport: { width: 1280, height: 800 } });
+// Both tests write the photography page's one draft and its key in site.json: one after the other.
+test.describe.configure({ mode: "serial" });
 
 test("photography in edit mode: the key opens it, heading, sentence and photo columns save to its own draft, Publish lands them, and both ways out return to the page", async ({ page }) => {
   const file = path.join(PUBLISH_ROOT, "site.json");
@@ -107,4 +110,116 @@ test("photography in edit mode: the key opens it, heading, sentence and photo co
   await page.getByRole("textbox", { name: "Photography sentence" }).click();
   await page.keyboard.press("ControlOrMeta+Shift+E");
   await expect(page).toHaveURL("/photography", { timeout: 10_000 });
+});
+
+test("the roll: photos dropped on the strip land first, are moved, described and removed, and Publish lands them with their files", async ({ page }) => {
+  // Three uploads, a reload and a publish.
+  test.slow();
+  const file = path.join(PUBLISH_ROOT, "site.json");
+  const site = () => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : { schemaVersion: 1, reel: [] });
+  const unset = () => {
+    const now = site();
+    delete now.photography;
+    fs.writeFileSync(file, JSON.stringify(now, null, 2));
+  };
+  unset();
+  await page.goto("/edit/sign-in");
+  await page.getByLabel("Password").fill(TEST_PASSWORD);
+  await page.getByRole("button", { name: "Start editing" }).click();
+  await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
+  await page.goto("/edit/photography");
+
+  // No photos of its own yet: the strip says the page still shows Flickr, and the feed is under it.
+  const strip = page.locator(".editor-roll-strip");
+  const rows = page.locator(".editor-roll .photos > li");
+  await expect(strip).toContainText("Drop photos here, or choose files");
+  await expect(strip.getByRole("status")).toHaveText("The page shows your Flickr photos until you add one of your own.");
+  await expect(page.getByRole("link", { name: "More on Flickr" })).toBeVisible();
+  // Over the strip the pointer is the browser's own, and its button is a button.
+  await strip.hover({ position: { x: 8, y: 8 } });
+  await expect(page.locator(".pointer-dot")).toBeHidden();
+
+  // Three photos and a text file let go on the strip: the photos land in the order given, and the text file is named.
+  const png = (color: string, width = 1200, height = 800) => sharp({ create: { width, height, channels: 3, background: color } }).png().toBuffer();
+  const files = [
+    { name: "street.png", type: "image/png", data: (await png("#c2b8a3")).toString("base64") },
+    { name: "tower.png", type: "image/png", data: (await png("#6a7a8c", 800, 1200)).toString("base64") },
+    { name: "harbor.png", type: "image/png", data: (await png("#3b3b38")).toString("base64") },
+    { name: "notes.txt", type: "text/plain", data: Buffer.from("no").toString("base64") },
+  ];
+  const carried = await page.evaluateHandle((list) => {
+    const transfer = new DataTransfer();
+    for (const { name, type, data } of list) transfer.items.add(new File([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], name, { type }));
+    return transfer;
+  }, files);
+  await strip.dispatchEvent("dragover", { dataTransfer: carried });
+  await expect(strip).toHaveAttribute("data-over", "");
+  await strip.dispatchEvent("drop", { dataTransfer: carried });
+  await expect(rows).toHaveCount(3, { timeout: 30_000 });
+  await expect(strip.getByRole("status")).toHaveText("3 photos. New ones land first.", { timeout: 15_000 });
+  await expect(strip.getByRole("alert")).toContainText("notes.txt isn't an image this site takes");
+  await strip.getByRole("alert").getByRole("button", { name: "OK" }).click();
+  await expect(rows.locator('img[src^="/media/photography/"]')).toHaveCount(3);
+  const names = () => rows.getByRole("button", { name: /^Move photo/ }).evaluateAll((grips) => grips.map((grip) => /, (.*?)\. Up/.exec(grip.getAttribute("aria-label")!)![1]));
+  await expect.poll(names).toEqual(["street.png", "tower.png", "harbor.png"]);
+  // Flickr has left the page.
+  await expect(page.getByRole("link", { name: "More on Flickr" })).toBeHidden();
+  await drafted(page);
+
+  // The first photo's grip, Down: it is second, and focus went with it.
+  await page.getByRole("button", { name: /^Move photo 1 of 3, street\.png/ }).focus();
+  await page.keyboard.press("ArrowDown");
+  await expect.poll(names).toEqual(["tower.png", "street.png", "harbor.png"]);
+  await expect(page.getByRole("button", { name: /^Move photo 2 of 3, street\.png/ })).toBeFocused();
+  // The last one's grip dragged onto the first photo: it is first.
+  const held = await page.evaluateHandle(() => new DataTransfer());
+  await page.getByRole("button", { name: /^Move photo 3 of 3, harbor\.png/ }).dispatchEvent("dragstart", { dataTransfer: held });
+  await rows.first().dispatchEvent("dragover", { dataTransfer: held });
+  await rows.first().dispatchEvent("drop", { dataTransfer: held });
+  await expect.poll(names).toEqual(["harbor.png", "tower.png", "street.png"]);
+
+  // The x asks first. Keep it keeps it, Remove takes it off the roll.
+  await page.getByRole("button", { name: "Remove street.png" }).click();
+  await expect(rows.nth(2)).toContainText("Remove this photo?");
+  await rows.nth(2).getByRole("button", { name: "Keep it" }).click();
+  await expect(rows).toHaveCount(3);
+  await page.getByRole("button", { name: "Remove street.png" }).click();
+  await rows.nth(2).getByRole("button", { name: "Remove", exact: true }).click();
+  await expect(rows).toHaveCount(2);
+  // What a photo shows, in words, under it.
+  await page.getByLabel("What photo 1 shows (optional)").fill("Boats at rest in the harbor");
+  await page.keyboard.press("Enter");
+  await drafted(page);
+  expect(site().photography).toBeUndefined();
+
+  // A reload reads the draft.
+  await page.reload();
+  await expect(rows).toHaveCount(2, { timeout: 20_000 });
+  await expect(rows.first().locator("img")).toHaveAttribute("alt", "Boats at rest in the harbor");
+  await expect.poll(names).toEqual(["harbor.png", "tower.png"]);
+
+  // Publish lands the two photos under site.json's photography, in order, and their files with every copy in the public folder.
+  const chip = page.locator(".editor-chip-wrap");
+  await pageTools(page);
+  await chip.getByRole("button", { name: "Publish" }).click();
+  await expect.poll(() => site().photography?.photos?.length, { timeout: 15_000 }).toBe(2);
+  const kept = site().photography.photos as { src: string; alt: string; width: number; height: number; name: string }[];
+  expect(kept.map(({ name, alt, width, height }) => ({ name, alt, width, height }))).toEqual([
+    { name: "harbor.png", alt: "Boats at rest in the harbor", width: 1200, height: 800 },
+    { name: "tower.png", alt: "", width: 800, height: 1200 },
+  ]);
+  const landed = fs.readdirSync(path.join(PUBLISH_ROOT, "media", "photography"));
+  for (const { src } of kept) {
+    const base = src.split("/").pop()!;
+    expect(landed).toContain(base);
+    expect(landed).toContain(base.replace(/\.\w+$/, ".avif"));
+    expect(landed).toContain(base.replace(/\.\w+$/, "-640.webp"));
+  }
+  // The removed photo's file was never published.
+  expect(landed.filter((name) => /^[^-]+\.(webp|png)$/.test(name))).toHaveLength(2);
+  await expect(chip.locator(".editor-chip-words")).toHaveText("Live", { timeout: 10_000 });
+
+  // Left as it began for the next run.
+  unset();
 });

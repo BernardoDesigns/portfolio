@@ -2502,6 +2502,21 @@ html {
   font-size: var(--type-reading);
 }
 
+/* In edit mode, once the page has a photo of its own, the way to Flickr the page was loaded with goes. */
+.photography:has(.editor-roll[data-own]) > p.photos-more {
+  display: none;
+}
+
+/* The roll's pages: the slide show's arrows and count, as links. An end with no arrow keeps the arrow's room. */
+.roll-pages {
+  margin-top: 0;
+}
+
+.roll-end {
+  width: 44px;
+  height: 44px;
+}
+
 .photos-more {
   margin-block: clamp(40px, 6vw, 80px);
 }
@@ -6111,6 +6126,129 @@ span.editor-more {
   width: 100%;
 }
 
+/* The photography page's roll in edit mode (Bernardo, Dec 26, 2026). On top, the strip that takes photos: the drop
+   strip's dashed line and fill, with words and one button. It is the editor's own, so the pointer is the browser's on it. */
+.editor-roll-strip {
+  position: relative;
+  margin-bottom: 24px;
+  padding: 1.5rem 1rem;
+  border: var(--rule-divider) dashed var(--fg);
+  background: var(--color-seam);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  text-align: center;
+}
+
+.editor-roll-strip[data-over] {
+  border-style: solid;
+}
+
+.editor-roll-strip p {
+  margin: 0;
+}
+
+.editor-roll-strip > .editor-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.editor-roll-status {
+  min-height: 1lh;
+  margin-top: 0.5rem;
+}
+
+.editor-roll-problems {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: start;
+  margin-top: 0.75rem;
+  text-align: left;
+}
+
+.editor-roll-problems ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each photo wears its tools on its top edge: the grip, its place on the roll, and the x. */
+.editor-roll .photos li {
+  position: relative;
+}
+
+.editor-roll .photos li[data-held] {
+  opacity: 0.5;
+}
+
+/* The page gives a photo's box the seam's tint; the tools are the editor's own Ink surface over it. */
+.editor-roll .photos li > .editor-roll-tools {
+  display: flex;
+  position: absolute;
+  background: var(--fg);
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+.editor-roll-tools > span {
+  padding-inline: 0.75rem;
+}
+
+/* The question takes the room, and its two answers stand at the right. */
+.editor-roll-tools > span:first-child {
+  margin-right: auto;
+}
+
+.editor-roll-tools > .editor-roll-place {
+  margin-inline: auto;
+}
+
+.editor-roll-tools .editor-btn {
+  border-color: transparent;
+  background: none;
+  color: inherit;
+}
+
+.editor-roll-grip {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: grab;
+}
+
+/* What the photo shows, typed under it: a line, as every editor field is. */
+.editor-roll .photos li > .editor-roll-alt {
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0 solid currentColor;
+  border-bottom-width: var(--rule-divider);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+.editor-roll .photos li > .editor-roll-alt:focus {
+  border-bottom-width: var(--rule-outline);
+  outline: none;
+}
+
 /* Files held over a block that takes them: the drop strip's dashed line, inside the block's own edge. */
 .editor-block:is([data-files-over] > *) {
   outline: var(--rule-divider) dashed var(--fg);
@@ -6770,8 +6908,8 @@ span.editor-more {
     input, textarea, [contenteditable]:not([contenteditable="false"]), .editor-block > .editor-pick, .editor-block > .editor-pick + :not(.case-header), .case-header h1,
     :is(input, textarea, [contenteditable]:not([contenteditable="false"]), .editor-block > .editor-pick, .editor-block > .editor-pick + :not(.case-header), .case-header h1) *
   ):not(
-    .editor-surface, .editor-frame, .editor-add, .index-edit-btn, .index-new, .editor-chip-wrap, .editor-pointer, :is(.case-add-metric, .editor-metric-remove, .slide-nav) > button,
-    :is(.editor-surface, .editor-frame, .editor-add, .index-edit-btn, .index-new, .editor-chip-wrap, .editor-pointer, :is(.case-add-metric, .editor-metric-remove, .slide-nav) > button) *,
+    .editor-surface, .editor-frame, .editor-add, .index-edit-btn, .index-new, .editor-chip-wrap, .editor-pointer, .editor-roll-strip, :is(.case-add-metric, .editor-metric-remove, .slide-nav) > button,
+    :is(.editor-surface, .editor-frame, .editor-add, .index-edit-btn, .index-new, .editor-chip-wrap, .editor-pointer, .editor-roll-strip, :is(.case-add-metric, .editor-metric-remove, .slide-nav) > button) *,
     :is(input, textarea, [contenteditable]:not([contenteditable="false"])):focus,
     :is(input, textarea, [contenteditable]:not([contenteditable="false"])):focus *
   ) {

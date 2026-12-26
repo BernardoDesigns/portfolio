@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { PhotographyPage } from "@/components/PhotographyPage";
+import { PhotoRoll, RollPages, rollSizes } from "@/components/PhotoRoll";
 import { takenLabel } from "@/components/PhotoStream";
 
 const css = fs.readFileSync("app/globals.css", "utf8");
@@ -88,5 +89,46 @@ describe("photography page", () => {
     expect(own).toMatch(/\.photo-block > :is\(\[data-start\], \.editor-block\[data-span\]\)\s*{\s*width: calc\(100% \* var\(--frame-span\) \/ 12\);\s*margin-left: calc\(100% \* \(var\(--frame-start\) - 1\) \/ 12\);/);
     expect(own).not.toMatch(/data-shape|data-side|grid-column/);
     expect(render([photo("1", 135, 240), photo("2", 240, 180)])).not.toMatch(/data-shape|figcaption/);
+  });
+});
+
+describe("photography page, its own photos", () => {
+  const mine = (letter: string, more: object = {}) => ({ src: `/media/photography/${letter.repeat(24)}.webp`, alt: "", width: 2000, height: 1500, ...more });
+  const page = (roll: { photos: ReturnType<typeof mine>[]; page: number; pages: number }) => renderToStaticMarkup(createElement(PhotographyPage, { roll }));
+
+  it("shows a page of them, none a link, each holding its shape, and nothing leaves for Flickr", () => {
+    const html = page({ photos: [mine("a", { alt: "A wall" }), mine("b", { width: 900, height: 1200 })], page: 1, pages: 1 });
+    expect(html).toContain('<ol class="photos">');
+    expect(html).toContain('<li><div style="aspect-ratio:2000 / 1500"><picture>');
+    expect(html).toContain('<li><div style="aspect-ratio:900 / 1200"><picture>');
+    expect(html).toContain('alt="A wall"');
+    expect(html).toContain(`sizes="${rollSizes(8).replace(/"/g, "&quot;")}"`);
+    expect(html.match(/loading="lazy"/g)).toHaveLength(1);
+    const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+    expect(main).not.toMatch(/flickr/i);
+    expect(main).not.toContain("<a ");
+    expect(html).toContain('<div class="photos-more"></div>');
+  });
+
+  it("says so in words when the roll is empty", () => {
+    expect(renderToStaticMarkup(createElement(PhotoRoll, { photos: [], span: 8 }))).toBe('<p class="photos-none">No photos on the roll right now.</p>');
+  });
+
+  it("turns pages with the slide show's arrows as links, the count between them, and keeps an end's room", () => {
+    const nav = (at: number, pages: number) => renderToStaticMarkup(createElement(RollPages, { page: at, pages }));
+    expect(nav(1, 1)).toBe("");
+    const first = nav(1, 3);
+    expect(first).toMatch(/^<nav class="slide-nav roll-pages" aria-label="Pages of photos"><span class="roll-end"><\/span><span class="slide-count">/);
+    expect(first).toContain('<a class="icon-link slide-next" aria-label="Next page" rel="next" href="/photography/2">');
+    expect(first).not.toContain("Previous page");
+    expect(first.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()).toBe("Page 1 / of 3");
+    const middle = nav(2, 3);
+    expect(middle).toContain('aria-label="Previous page" rel="prev" href="/photography"');
+    expect(middle).toContain('aria-label="Next page" rel="next" href="/photography/3"');
+    const last = nav(3, 3);
+    expect(last).toContain('href="/photography/2"');
+    expect(last).toMatch(/<span class="roll-end"><\/span><\/nav>$/);
+    expect(page({ photos: [mine("a")], page: 2, pages: 3 })).toContain('<div class="photos-more"><nav class="slide-nav roll-pages"');
+    expect(own).toMatch(/\.roll-end\s*{[^}]*width: 44px;[^}]*height: 44px;/);
   });
 });

@@ -48,3 +48,14 @@ Sketch sheet: `portfolio/photography/layout-sketches.png` in the project files, 
 ## Out of scope
 
 A lightbox on the site. The Squarespace page's Erwitt quote. Refreshing the snapshot on a schedule. A "(opens in a new tab)" hint in the accessible names.
+
+## Own photos (Dec 26, 2026)
+
+Bernardo, Dec 26: "ditch flickr and go with my own storage", batch drag and drop upload, and the slide show's desktop arrows for pages. Sketch: sections 3 and 4 of the slide show sketch (project files, `ux-polish/slide-show/`).
+
+- The roll is `photography.photos` in `content/site.json`: `{ src, alt, width, height, name? }`, 300 at most (`lib/content/photo-roll.ts`, cleaned by `cleanPhotos` in `lib/stores/types.ts`). Until the key exists the page shows the Flickr feed as before, so the page is never blank between the merge and his first Publish. An empty list is still his own roll.
+- Storage is the site's own media path: an upload is cut once into AVIF and WebP widths and kept in the draft media store under the reserved name `photography`; Publish commits the files to `public/media/photography/` in the same commit as site.json (`Moves.media`). No Flickr request once the roll exists.
+- Pages: 12 photos each (`PER_PAGE`). `/photography` is page 1, `/photography/N` the rest (`app/(site)/photography/[page]/page.tsx`), built ahead; an N past the end or under 2 is the 404. `RollPages` in `components/PhotoRoll.tsx`.
+- Editor: `lib/edit/photo-roll-editor.tsx`. Drop or choose many files; they upload one after another and land first, in the order chosen. Grip to move, x to remove (asks first), a line of alt text per photo. Saves ride the page's draft like its heading.
+- A removed photo's files stay in the repository. Not built: captions, a larger view, a row of progress per file.
+- Tests: `lib/content/__tests__/photo-roll.test.ts`, `tests/site/photography.test.ts`, `lib/edit/__tests__/home.test.ts` (draft and publish with files), `e2e/gate/photography-edit.e2e.ts` (the whole path in a browser).
