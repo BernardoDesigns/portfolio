@@ -21,7 +21,7 @@ Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor 
 - [ ] **Labels over the eyebrow.** Once a study has labels: they sit on their own line on the study and in the preview drawer on a real iPhone. (PR 268)
 - [ ] **Old Bellwether links.** Click an old link, such as bellwetherdesigns.io/projects/humblebundle: it lands on the matching study. From the cloud I could see only the first hop, to bernardodesigns.com with the path kept. (PR 267)
 
-# When you pass by (40 checks, not owed)
+# When you pass by (41 checks, not owed)
 
 ## On your iPhone
 
@@ -51,6 +51,7 @@ Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor 
 
 ## Signed in to the editor on the live site
 
+- [ ] **The pointer turns into the edit dot.** Signed in, on a public page, rest the mouse and press Cmd+Shift+E: once the sheet is down your arrow shrinks and the pencil dot grows in its place, and the dot stays there, without moving the mouse, until the sheet clears to the editor. No second arrow shows on top of it. Try Chrome and Safari. (sheet pointer PR)
 - [ ] **A long bio on home.** In edit mode on home, type a bio longer than 240 characters: it saves (no "240 at most"), and the lines wrap under your name without touching the story lines, on the Mac and on the iPhone. (bio limit PR)
 - [ ] **Draft sheet, in and out.** On a public page press Cmd+Shift+E: the sheet comes down over the page, says "You’re on the draft.", and clears to the editor after about 3 seconds. Then Page, Exit edit mode: it frosts over the editor, says where the draft stands, and lifts off the public page. Try both once in Safari and once on the iPhone (hold the dot on home, sign in). (PR 285 and its wiring)
 - [ ] **Stop a real publish.** With BUILD_STOP_TOKEN set on Vercel: publish a throwaway study, press Stop, and the site keeps the version before. Only a fake Vercel has been stopped so far. Also on Safari and an iPhone: Stop shows first, gives way to Publishing after 3 seconds, and a tap brings it back. (PR 276)

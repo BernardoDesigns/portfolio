@@ -42,11 +42,18 @@ test("the edit key lowers the sheet over the public page once this browser has e
 
   // In, by the key: the sheet comes down here first, then the editor loads under it and clears it.
   await expect(page.locator("html")).toHaveAttribute("data-edit-key", "on");
+  await page.mouse.move(300, 300);
+  await page.mouse.move(420, 360, { steps: 4 });
   await page.keyboard.press("ControlOrMeta+Shift+E");
   await expect(sheet(page)).toHaveAttribute("data-way", "in");
   expect(new URL(page.url()).pathname).toBe("/");
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
   await expect(sheet(page)).toContainText("You’re on the draft.");
+  // The pointer that turned into the edit dot is still drawn where the mouse rests: the editor's document has heard
+  // nothing of the mouse yet, so the sheet brings the spot with it.
+  const pointer = sheet(page).locator(".draft-sheet-pointer");
+  await expect(pointer).toHaveCSS("translate", "420px 360px");
+  await expect(pointer.locator("b")).toBeVisible();
   await expect(sheet(page)).toHaveCount(0, { timeout: 10_000 });
 });
 
