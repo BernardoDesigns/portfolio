@@ -393,8 +393,9 @@ describe("status chip", () => {
   });
 
   it("turns the ring in front of Publishing, and holds it still under Reduce Motion", () => {
-    expect(rule('.editor-state .editor-dot[data-shape="dashed"]')).toMatch(/animation: editor-spin var\(--duration-spin\) var\(--ease-spin\) infinite;/);
-    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*\.editor-state \.editor-dot\[data-shape="dashed"\]\s*{\s*animation: none;/);
+    expect(css).toMatch(/[}\n]\s*\.editor-dot\[data-shape="dashed"\]\s*{\s*animation: editor-spin var\(--duration-spin\) var\(--ease-spin\) infinite;/);
+    expect(rule('.editor-state .editor-dot[data-shape="dashed"]')).not.toMatch(/animation: editor-spin var\(--duration-spin\) var\(--ease-spin\) infinite;/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*\.editor-dot\[data-shape="dashed"\]\s*{\s*animation: none;/);
   });
 
   it("joins trouble to the bar as its own line", () => {
