@@ -34,6 +34,14 @@ describe("photography page", () => {
     expect(css).toMatch(/\.photos li > \*\s*{[^}]*background: var\(--color-seam\);/);
   });
 
+  it("ends with the case study's back-to-top dot, in its band between the main and the footer (Bernardo, Dec 26, 2026)", () => {
+    const html = render([photo("1", 135, 240)]);
+    expect(html).toMatch(/<\/main><div class="back-to-top"><button type="button" class="home-dot back-to-top-dot"[^>]*>.*<\/button><\/div><footer class="site-foot case-foot">/);
+    // The dot shows once this page's own header has left the window.
+    expect(fs.readFileSync("components/PhotographyPage.tsx", "utf8")).toContain('<BackToTop header=".photography > header" />');
+    expect(fs.readFileSync("components/case/BackToTop.tsx", "utf8")).toContain("doc.querySelector(header)");
+  });
+
   it("says so in words when the stream is empty, and still links to Flickr", () => {
     const html = render([]);
     expect(html).toContain("No photos on the roll right now.");
