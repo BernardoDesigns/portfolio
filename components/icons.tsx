@@ -38,11 +38,12 @@ export const GitHubGlyph = glyph(
   />,
 );
 
-// Flickr's two dots, as two rings side by side.
-export const FlickrGlyph = glyph(
+// Photography: a camera, the body as wide as the envelope (18 on the grid), a hump for the viewfinder and a ring for
+// the lens (Bernardo, Dec 26, 2026, in place of Flickr's two rings: the photos are leaving Flickr).
+export const CameraGlyph = glyph(
   <>
-    <circle cx="6.75" cy="12" r="4.25" />
-    <circle cx="17.25" cy="12" r="4.25" />
+    <path d="M3 9.5a2 2 0 0 1 2-2h2.75L9.5 5h5l1.75 2.5H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+    <circle cx="12" cy="13.25" r="3.25" />
   </>,
 );
 

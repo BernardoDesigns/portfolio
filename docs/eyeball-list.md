@@ -12,6 +12,7 @@ Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor 
 
 ## On your iPhone
 
+- [ ] **Camera icon.** In the header and the footer, and in the plus list on your iPhone: the photography link is a camera, drawn in the same line as the envelope beside it. Light and dark. (PR 298)
 - [ ] **Edit dot after the iPhone keyboard.** On your iPhone, home in edit mode: tap the sentence. The page should not zoom in. Type, tap the check: the dot stays in the bottom right corner, also after scrolling down and back up. Pinch still zooms. Not testable off a real iPhone. (PRs 221, 222)
 - [ ] **Preview before a study opens.** On home and at the end of a case study, tap a row: a drawer comes up with the client, year and summary. Swipe it down to close, and the page behind stays still. Tap "Tap to open" and the title slides in. iPad too. (PRs 224, 225, 227, 229, 236, 241)
 - [ ] **Phone menu.** Tap the plus in the header: the links pour down and the plus turns into an X. Tap one: the row fills, then it opens. The logo and "Bernardo" sit well in the bar. (PRs 230, 231, 245, 246)
