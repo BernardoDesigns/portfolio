@@ -18,6 +18,7 @@ import { archivoItalic } from "../../app/fonts/italic";
 import { FitHeadline } from "../../components/FitHeadline";
 import { Grain } from "../../components/Grain";
 import { BackToTop } from "../../components/case/BackToTop";
+import { HeaderAnchor } from "../../components/case/HeaderAnchor";
 import { CaseNeighbours } from "../../components/case/CaseNeighbours";
 import { CaseShell } from "../../components/case/CaseShell";
 import { kindredOf, neighboursOf, type Tagged } from "../../components/case/neighbours";
@@ -256,9 +257,15 @@ function LabelSlot({ labels }: { labels: readonly string[] }) {
   );
 }
 
+/** The header anchor on the canvas, as the public page draws it: from the address of the study being edited. */
+function AnchorSlot() {
+  return <HeaderAnchor slug={use(EditorIndex).slug} />;
+}
+
 /** What the canvas adds to the header: see HeaderSlots. */
 const headerSlots = (year: number, numbers: number, labels: readonly string[]): HeaderSlots => ({
   labelSlot: <LabelSlot labels={labels} />,
+  anchor: <AnchorSlot />,
   frame: (header) => <HeaderFrame>{header}</HeaderFrame>,
   headline: (title) => <FitHeadline>{title}</FitHeadline>,
   year: <YearField key={year} year={year} />,

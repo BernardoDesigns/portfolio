@@ -133,11 +133,13 @@ describe("a rendered case study", () => {
 
   // Allowed: sizes handed to the stylesheet as custom properties, set on the server so the public page needs no
   // script. The headline's measured fit, and the room a divider, a spacer or an embed was given by its corner points.
-  it.each(["sample-clinic-scheduling", "sample-field-notes"])("puts no inline style attribute on %s but a size for the stylesheet", (slug) => {
+  it.each(["sample-clinic-scheduling", "sample-field-notes"])("puts no inline style attribute on %s but a size or a place for the stylesheet", (slug) => {
     const html = page(slug)
       .replace(/<h1 style="--headline-fit:[\d.]+">/, "<h1>")
       .replace(/ style="--(divider-space|spacer-height):\d+px"/g, "")
-      .replace(/ style="--embed-aspect:[\d.]+"/g, "");
+      .replace(/ style="--embed-aspect:[\d.]+"/g, "")
+      // The header anchor's columns: where each stands and when it is drawn.
+      .replace(/ style="--at:-?\d+;--step:\d+"/g, "");
     expect(html).not.toMatch(/\sstyle=/);
   });
 });

@@ -105,6 +105,12 @@ test("study settings from Page > Settings and the fixed hero: saved, reloaded, e
 
   // No cover image (Bernardo, Dec 25, 2026): the header holds no picture and no slot for one, and nothing in it is selected.
   await expect(hero(page).locator("img, picture, .empty-slot")).toHaveCount(0);
+  // The header anchor stands where the cover was, between the summary and the highlights, as wide as the window.
+  const anchor = hero(page).locator("> .case-anchor");
+  await expect(anchor).toHaveAttribute("aria-hidden", "true");
+  const band = (await anchor.boundingBox())!;
+  expect(band.height).toBeGreaterThan(40);
+  expect(Math.round(band.width)).toBeGreaterThanOrEqual(1260);
   await hero(page).locator(".case-eyebrow span[aria-hidden]").first().click();
   await expect(menu(page)).toHaveCount(0);
   await fold(page);

@@ -27,6 +27,8 @@ export type HeaderSlots = {
   headline?: (title: ReactNode) => ReactNode;
   year?: ReactNode;
   labelSlot?: ReactNode;
+  /** The header anchor, drawn from the study's slug, which the root's props don't hold: whoever renders the study passes it. */
+  anchor?: ReactNode;
   addMetric?: ReactNode;
   removeMetric?: (index: number) => ReactNode;
 };

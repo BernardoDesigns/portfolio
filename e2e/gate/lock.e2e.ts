@@ -26,7 +26,7 @@ test.beforeAll(async () => {
   for (const slug of [FIRST, SECOND]) {
     const doc = structuredClone({ ...sample, slug });
     Object.assign(doc.root.props, { title: TITLES[slug], hidden: true, seo: { ...doc.root.props.seo, title: "" } });
-    doc.root.props.cover = { ...doc.root.props.cover, src: `/media/${slug}/${IMAGE}`, width: 800, height: 500 };
+    doc.content.push({ type: "Image", props: { id: "own-picture", image: { src: `/media/${slug}/${IMAGE}`, alt: "", width: 800, height: 500 }, size: "inline" } });
     await locked.commit({ slug, doc, expect: null, media: [IMAGE], readMedia: async () => image });
   }
   await locked.setPassword(await hashPassword(PASSWORD));
@@ -120,6 +120,8 @@ test("wrong is refused, right shows it, and the second locked study then opens w
   expect(image.status()).toBe(200);
   expect(image.headers()["content-type"]).toBe("image/webp");
   expect(image.headers()["cache-control"]).toBe("private, no-store");
+  // A block's picture loads when it nears the window.
+  await page.locator(`img[src*="${IMAGE.slice(0, 24)}"], img[srcset*="${IMAGE.slice(0, 24)}"]`).first().scrollIntoViewIfNeeded();
   await expect.poll(() => page.locator(`img[src*="${IMAGE.slice(0, 24)}"], img[srcset*="${IMAGE.slice(0, 24)}"]`).first().evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 
   // The second locked study: no password asked.
@@ -185,13 +187,13 @@ const lockMark = (page: Page, slug: string) => row(page, slug).locator(".index-m
 const pressLock = (page: Page, slug: string) => rowPick(page, row(page, slug), /^(Lock behind|Remove) the password$/);
 const dialog = (page: Page) => page.getByRole("dialog", { name: "Password for locked studies" });
 
-/** A published study in the fake repo folder, with a cover image of its own, as a publish would have left it. */
+/** A published study in the fake repo folder, with a picture of its own, as a publish would have left it. */
 async function seed(slug: string, hidden: boolean) {
   if (fs.existsSync(repoFile(slug)) || fs.existsSync(privateFile(slug))) return;
   const doc = JSON.parse(fs.readFileSync(repoFile("sample-field-notes"), "utf8"));
   Object.assign(doc, { slug });
   Object.assign(doc.root.props, { title: UI_TITLES[slug], hidden, tags: [BODY_MARK], seo: { ...doc.root.props.seo, title: "", description: BODY_MARK } });
-  doc.root.props.cover = { ...doc.root.props.cover, src: `/media/${slug}/${IMAGE}`, width: 800, height: 500 };
+  doc.content.push({ type: "Image", props: { id: "own-picture", image: { src: `/media/${slug}/${IMAGE}`, alt: "", width: 800, height: 500 }, size: "inline" } });
   fs.mkdirSync(repoMedia(slug), { recursive: true });
   fs.writeFileSync(path.join(repoMedia(slug), IMAGE), await sharp({ create: { width: 800, height: 500, channels: 3, background: "#775533" } }).webp().toBuffer());
   fs.writeFileSync(repoFile(slug), `${JSON.stringify(doc, null, 2)}\n`);
@@ -325,6 +327,11 @@ test.describe("the lock in the editor", () => {
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/edit\/work\/e2e-lock-unready-/, { timeout: 10_000 });
     const unready = new URL(page.url()).pathname.split("/").at(-1)!;
+    // Not ready: an image block with no picture yet.
+    await page.frameLocator("iframe").getByRole("button", { name: "Add block" }).last().click();
+    await page.frameLocator("iframe").getByRole("dialog", { name: "Add block" }).getByRole("option", { name: "Image", exact: true }).click();
+    await page.waitForTimeout(2_500);
+    await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
     await page.goto("/edit");
     await pressLock(page, unready);
     await expect(chip(page).getByRole("alert")).toContainText(`"${unready}" isn't ready to publish yet: `, { timeout: 10_000 });

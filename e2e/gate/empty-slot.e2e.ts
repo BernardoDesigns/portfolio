@@ -118,8 +118,13 @@ test.describe("on a phone", () => {
     // Edit pages don't let iOS zoom in on a field: a zoom that outlives the keyboard leaves the bar under the screen.
     await expect(page.locator('meta[name="viewport"]')).toHaveAttribute("content", /maximum-scale=1/);
 
+    // Something for Publish to ask for: an image block with no picture yet.
+    await page.frameLocator("iframe").getByRole("button", { name: "Add block" }).last().tap();
+    await page.frameLocator("iframe").getByRole("dialog", { name: "Add block" }).getByRole("option", { name: "Image", exact: true }).tap();
+    await expect(page.frameLocator("iframe").locator(".empty-slot")).toHaveCount(1);
+
     const wrap = chip(page);
-    await wrap.locator(".editor-chip > button").tap();
+    if (!(await wrap.getByRole("group", { name: "Page tools" }).isVisible())) await wrap.locator(".editor-chip > button").tap();
     await tap(page, wrap.getByRole("group", { name: "Page tools" }).getByRole("button", { name: "Publish" }));
     const walk = wrap.locator(".editor-walk");
     await expect(walk).toContainText("1 of", { timeout: 15_000 });
@@ -129,7 +134,9 @@ test.describe("on a phone", () => {
     await expect(walk).toContainText("1 of");
 
     // The header's ground, beside the title: no element, so the walk ends.
+    // The walk scrolled to the image block, so the header comes back into view first.
     const header = page.frameLocator("iframe").locator(".case-header");
+    await header.locator(".case-eyebrow").scrollIntoViewIfNeeded();
     const box = (await header.boundingBox())!;
     await page.touchscreen.tap(box.x + box.width - 8, box.y + 8);
     await expect(walk).toHaveCount(0);
