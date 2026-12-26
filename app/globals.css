@@ -2174,13 +2174,15 @@ html {
 
 .build > header {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: var(--nav-gap);
   padding-top: clamp(6px, 1.4vw, 20px);
 }
 
-/* The pill, not its target, ends on the frame's edge, as in the bar. */
+/* The pill, not its target, ends on the frame's edge, as in the bar, and the envelope's ink ends one nav gap before it. */
 .build > header > .theme-switch {
-  margin-right: -4.5px;
+  margin-inline: -4.5px;
 }
 
 .build-room {

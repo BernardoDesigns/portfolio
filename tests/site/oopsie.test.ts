@@ -32,9 +32,16 @@ describe("the 404 page", () => {
 });
 
 describe("the Under Construction page", () => {
-  it("holds the theme switch and nothing that leads anywhere", () => {
+  it("holds the theme switch, the envelope so a visitor can still write (Bernardo, Dec 26, 2026), and nothing that leads anywhere on the site", () => {
     expect(closed).toContain("theme-switch");
-    expect(closed).not.toContain("<a ");
+    const links = closed.match(/<a [^>]*>/g)!;
+    expect(links).toHaveLength(1);
+    expect(links[0]).toMatch(/^<a href="mailto:[^"]+" aria-label="Contact" class="icon-link">$/);
+    // The envelope stands before the switch, one nav gap of ink apart, at every width: no plus here.
+    expect(closed).toMatch(/<header><ul class="social-row"><li data-glyph="email">[\s\S]*?<\/li><\/ul><button[^>]*class="theme-switch"/);
+    expect(closed).not.toContain("social-menu");
+    expect(css).toMatch(/\.build > header \{[^}]*align-items: center;[^}]*gap: var\(--nav-gap\);/);
+    expect(css).toMatch(/\.build > header > \.theme-switch \{\s*margin-inline: -4\.5px;\s*\}/);
     expect(closed).not.toContain("site-nav");
     expect(closed).toContain("<h1>Site under construction</h1>");
     expect(closed).toContain("Be back soon");
