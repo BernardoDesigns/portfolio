@@ -130,7 +130,7 @@ test("Divider and Spacer sized by their points, an Embed, Before / after images,
   await expect(canvas(page).locator(".embed iframe")).toHaveAttribute("src", /^https:\/\/embed\.figma\.com\/proto\/AbC123\/Demo/);
   await select(page, "Before / after");
   const again = await settings(page, "Before / after");
-  await expect(again.getByText("old.png")).toBeVisible();
+  await expect(again.getByText("old.png", { exact: true })).toBeVisible();
   await expect(again.getByLabel("Before label")).toHaveValue("Then");
   await expect(again.getByLabel("After label")).toHaveValue("Now");
   await expect(again.getByLabel("Slider starts at (%)")).toHaveValue("30");
