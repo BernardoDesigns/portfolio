@@ -192,6 +192,7 @@ The editing surface is [Puck](https://puckeditor.com), with [Tiptap](https://tip
 
 - A change saves two seconds after the last edit, or at once with `Cmd/Ctrl+S`. One save runs at a time.
 - Drafts live in a private Vercel Blob store. They never touch git, so there is no commit noise while writing.
+- A preview deployment keeps its own drafts, so trying a change on a preview never touches a draft on the live site.
 - **Conflict guard.** Every save carries the etag of the draft it started from. If another tab saved in between, the save is refused and the editor asks: reload, or keep mine. Nothing is overwritten silently.
 - **Preview.** The page menu's Preview turns on Next.js Draft Mode and opens the public URL showing the draft. The page checks both Draft Mode and a live editor session, so a copied preview cookie alone shows nothing.
 
@@ -302,7 +303,16 @@ Two workflows run on every pull request and on `main`:
 - **checks ok:** typecheck, lint, unit tests, build (with the public bundle check), the Storybook build, and a replay of a recorded walk through the public site.
 - **gate e2e:** Playwright drives the real editor: sign-in, typing, uploads, drag and resize, settings, creating and publishing a study.
 
+Two more run on every pull request and read its paperwork, not its code:
+
+- **pr body:** the description must carry a `Lane:` line, what is owed and to whom, what was run, and a `Findings:` and a `Reversals:` line. A hand check owed to Bernardo must also be on [`docs/eyeball-list.md`](docs/eyeball-list.md), the one list of things only real eyes, phones and accounts can check. A named finding or reversal must be written into [`docs/atelier-findings.md`](docs/atelier-findings.md). All in the same pull request.
+- **shared files:** one open pull request per file. If an earlier open pull request changes a file this one changes, this one waits. Run it before starting a build with `node lib/checks/check-shared-files.ts <files>`.
+
 Code reaches `main` by pull request, and only green ones merge. Publish is the one exception: it commits content to `main` directly.
+
+The whole set also runs in a cloud container, where the pinned browser can't be downloaded: `PLAYWRIGHT_BROWSERS_PATH="$(bash tools/cloud-browsers.sh)" npm run e2e:gate` borrows the browser the container has.
+
+The rules behind these checks are in [`AGENTS.md`](AGENTS.md).
 
 ## Repo map
 
@@ -325,6 +335,9 @@ proxy.ts           The edit gate, the whole site's lock, and real 404s for unpub
 stories/           Storybook stories
 tests/, e2e/       Site tests and end-to-end tests
 docs/direction.md  The design direction
+docs/eyeball-list.md  Checks that need real eyes, phones and accounts
+lib/checks/        What CI asks of a pull request's description and files
+tools/             Small scripts, such as borrowing a cloud container's browser
 docs/specs/        One spec per feature
 ```
 
@@ -335,6 +348,7 @@ The site was built with [Atelier](https://github.com/BernardoDesigns/Atelier), B
 - **Direction before pixels.** `docs/direction.md` came first and names every place each color and typeface may appear. Tests in `tests/site/` scan the styles against it, so a stray hex value fails CI.
 - **A spec for each feature.** Each file in `docs/specs/` lists numbered acceptance criteria that were agreed before the build started.
 - **Small pull requests.** Work lands in slices of about 400 lines.
+- **Rules a machine checks.** A habit kept in a chat lasted about a day. So each one that matters became a check on the pull request: its paperwork, its findings, the hand checks it owes, and the files it shares with other open work.
 - **Two lanes.** One Claude Code window owned the site (components, styles, Storybook), and another owned the CMS (content, storage, auth, tests). Since cloud threads build whole features, the lanes are labels and the rule is one open pull request per shared file, in [`AGENTS.md`](AGENTS.md).
 
 The research behind the CMS choices (why Puck, why JSON in git, why Blob for drafts) is in [`docs/cms/`](docs/cms).
