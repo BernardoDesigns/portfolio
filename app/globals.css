@@ -1843,6 +1843,20 @@ html {
 
 .social-way svg {
   flex: none;
+}
+
+/* The link's icon leads its name, and the name takes the room up to the arrow. */
+.social-way span {
+  flex: 1;
+  margin-left: 12px;
+}
+
+/* Both sit by their ink, not their 24px box: the icon's left edge on the name's old inset, the arrow's tip on its own. */
+.social-way svg:first-child {
+  margin-left: -2.5px;
+}
+
+.social-way svg:last-child {
   margin-right: -3.75px;
 }
 

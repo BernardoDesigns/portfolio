@@ -6,6 +6,7 @@ import { CaseShell } from "../../components/case/CaseShell";
 import { SiteFooter } from "../../components/SiteFooter";
 import { SiteNav } from "../../components/SiteNav";
 import { SocialMenu } from "../../components/SocialMenu";
+import { SocialRow } from "../../components/SocialRow";
 import { GLIDE } from "../../components/home/ScrollDot";
 import { siteConfig } from "../../app/(site)/site-config";
 import { WorkLink } from "../../components/home/WorkLink";
@@ -120,7 +121,15 @@ describe("the social links on phones", () => {
   it("are every link the site config has, each a named row, out of reach until the plus opens them", () => {
     expect(menu).toMatch(/aria-expanded="false" aria-controls="[^"]+" aria-label="Social links"/);
     expect(menu).toMatch(/class="social-boards" inert=""/);
-    for (const { href, label } of siteConfig.social) expect(menu).toMatch(new RegExp(`href="${href.replace(/[.?+]/g, "\\$&")}"[^>]*><span>${label}</span>`));
+    // Each row: its own icon, the drawing the wide header shows, then its name, then the arrow (Bernardo, Dec 26, 2026).
+    const row = renderToStaticMarkup(createElement(SocialRow));
+    for (const { href, label } of siteConfig.social) {
+      const at = href.replace(/[.?+]/g, "\\$&");
+      const icon = row.match(new RegExp(`href="${at}"[^>]*>(<svg[\\s\\S]*?</svg>)`))![1];
+      expect(menu).toContain(`${icon}<span>${label}</span><svg`);
+    }
+    expect(css).toMatch(/\.social-way span \{\s*flex: 1;\s*margin-left: 12px;\s*\}/);
+    expect(css).toMatch(/\.social-way svg:first-child \{\s*margin-left: -2\.5px;\s*\}/);
     expect(menu.match(/class="social-way"/g)).toHaveLength(siteConfig.social.length);
     expect(menu.match(/<i>/g)).toHaveLength(14);
   });
