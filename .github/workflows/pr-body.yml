@@ -27,10 +27,16 @@ jobs:
         with:
           node-version-file: .nvmrc
       # The description reaches the script as an environment variable, never as part of the command line.
-      - name: Lane, Owed and Floor
+      # The changed files say whether a named finding or a check owed to Bernardo was written down in this PR.
+      - name: Lane, Owed, Floor, Findings and Reversals
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
-        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON lib/checks/check-pr-body.ts
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          PR_FILES="$(for page in 1 2 3 4 5; do gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100&page=$page" --jq '.[].filename'; done)"
+          export PR_FILES
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON lib/checks/check-pr-body.ts
 
   # One open pull request per shared file (AGENTS.md, Lanes). Here so that editing the description runs it again
   # once the earlier pull request has merged.

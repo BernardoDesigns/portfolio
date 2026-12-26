@@ -2,7 +2,10 @@
  * Runs on every pull request (.github/workflows/pr-body.yml). A PR's description must carry its paperwork, whoever
  * opens it and however small the change (Bernardo, Dec 19, 2026): a `Lane:` line, a `## Owed` section whose every
  * line names an owner, and a `## Floor` section saying what was run. The format is the one PRs 208 to 212 use.
- * Reads the description from the PR_BODY environment variable. Run with plain Node: it type-strips, so keep to
+ * Since Dec 26, 2026 it also asks for what used to be habit and went quiet within a day (the owner's pick): a
+ * `Findings:` line and a `Reversals:` line, each "none" or backed by a line added to docs/atelier-findings.md in the
+ * same PR, and a line in docs/eyeball-list.md for every check owed to Bernardo.
+ * Reads the description from the PR_BODY environment variable, and the PR's changed files, one per line, from PR_FILES. Run with plain Node: it type-strips, so keep to
  * erasable syntax and builtin imports.
  */
 
@@ -11,6 +14,9 @@ const HOW = {
   lane: 'Start the description with a line like "Lane: quick fix" (or "Lane: logic", "Lane: sketch first").',
   owed: 'Add a "## Owed" section. Each line under it says what was not checked and ends with its owner, like "- Touch on a real phone. Owner: Bernardo, this lane." If nothing is owed, write "- Nothing owed."',
   floor: 'Add a "## Floor" section with at least one line saying what was run, like "- Unit: vitest 1184 of 1185."',
+  findings: 'Add a line "Findings: none", or "Findings: <what Atelier should learn>" with the finding added to docs/atelier-findings.md in this pull request.',
+  reversals: 'Add a line "Reversals: none", or "Reversals: <the earlier decision this undoes>" with a row added to the Reversals table in docs/atelier-findings.md in this pull request.',
+  eyeball: "Add the check to docs/eyeball-list.md in this pull request, worded so Bernardo can do it without reading the PR.",
 };
 
 /** HTML comments are a template's hints, not the author's words: a heading inside one doesn't count. */
@@ -30,8 +36,21 @@ export function section(body: string, name: string): string[] | undefined {
 const said = (line: string) => line.replace(/^([-*+]|\d+[.)])\s+/, "").trim();
 const nothingOwed = (line: string) => /^(nothing( is)? owed|none)\.?$/i.test(said(line));
 
-/** Every reason this description fails, one readable line each. Empty when it passes. */
-export function prBodyProblems(body: string | undefined | null): string[] {
+export const FINDINGS_FILE = "docs/atelier-findings.md";
+export const EYEBALL_FILE = "docs/eyeball-list.md";
+
+/** What a `Name:` line says, "" when it says nothing, undefined when there is no such line. */
+const lineOf = (text: string, name: RegExp) => {
+  const line = text.split(/\r?\n/).find((each) => name.test(each.trim()));
+  return line === undefined ? undefined : line.trim().replace(name, "").trim();
+};
+const none = (value: string) => /^(none|nothing|no)\.?$/i.test(value);
+
+/**
+ * Every reason this description fails, one readable line each. Empty when it passes. `files` is what the PR changes:
+ * without it (a draft checked before the PR exists) the lines are still asked for, and the files are not.
+ */
+export function prBodyProblems(body: string | undefined | null, files?: string[]): string[] {
   const text = withoutComments(body ?? "");
   const out: string[] = [];
 
@@ -53,6 +72,7 @@ export function prBodyProblems(body: string | undefined | null): string[] {
       if (nothingOwed(item)) continue;
       const owner = /Owner:\s*(\S.*)$/i.exec(item)?.[1].trim();
       if (!owner) out.push(`An owed line names no owner: "${said(item).slice(0, 80)}". End it with "Owner: <who>."`);
+      else if (/^Bernardo\b/i.test(owner) && files && !files.includes(EYEBALL_FILE)) out.push(`A check is owed to Bernardo and isn't on his list: "${said(item).slice(0, 80)}". ${HOW.eyeball}`);
     }
   }
 
@@ -60,16 +80,24 @@ export function prBodyProblems(body: string | undefined | null): string[] {
   if (!floor) out.push(`No "## Floor" section. ${HOW.floor}`);
   else if (floor.length === 0) out.push(`The "## Floor" section is empty. ${HOW.floor}`);
 
+  for (const [name, pattern, how] of [["Findings", /^Findings?:/i, HOW.findings], ["Reversals", /^Reversals?:/i, HOW.reversals]] as const) {
+    const value = lineOf(text, pattern);
+    if (value === undefined) out.push(`No "${name}:" line. ${how}`);
+    else if (value === "") out.push(`The "${name}:" line says nothing. ${how}`);
+    else if (!none(value) && files && !files.includes(FINDINGS_FILE)) out.push(`The "${name}:" line names one, and ${FINDINGS_FILE} isn't changed. ${how}`);
+  }
+
   return out;
 }
 
 function main() {
-  const found = prBodyProblems(process.env.PR_BODY);
+  const files = process.env.PR_FILES === undefined ? undefined : process.env.PR_FILES.split(/\r?\n/).filter(Boolean);
+  const found = prBodyProblems(process.env.PR_BODY, files);
   if (found.length) {
     console.error(`This pull request's description is missing its paperwork:\n\n${found.map((line) => `- ${line}`).join("\n")}\n\nEdit the description and this check runs again by itself.`);
     process.exit(1);
   }
-  console.log("The description has its Lane, Owed and Floor.");
+  console.log("The description has its Lane, Owed, Floor, Findings and Reversals.");
 }
 
 if (import.meta.main) main();

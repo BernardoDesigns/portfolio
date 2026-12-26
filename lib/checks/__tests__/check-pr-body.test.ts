@@ -3,7 +3,8 @@ import { prBodyProblems, section } from "../check-pr-body";
 
 const GOOD = `Lane: quick fix
 
-Finding: something was off. Instead: do the other thing.
+Findings: none
+Reversals: none
 
 ## What changed
 
@@ -29,13 +30,15 @@ describe("prBodyProblems", () => {
 
   it("passes the same with Windows line ends, and with Floor before Owed", () => {
     expect(prBodyProblems(GOOD.replace(/\n/g, "\r\n"))).toEqual([]);
-    expect(prBodyProblems("Lane: logic\n\n## Floor\n\n- build passed\n\n## Owed\n\n- Safari. Owner: Bernardo.\n")).toEqual([]);
+    expect(prBodyProblems("Lane: logic\nFindings: none\nReversals: none\n\n## Floor\n\n- build passed\n\n## Owed\n\n- Safari. Owner: Bernardo.\n")).toEqual([]);
   });
 
-  it("fails an empty or missing description on all three, each line saying how to fix it", () => {
+  it("fails an empty or missing description on every part, each line saying how to fix it", () => {
     for (const body of [undefined, null, "", "Fixes the thing.\n\n## What it does\n\nWords."]) {
       const found = prBodyProblems(body);
-      expect(found).toHaveLength(3);
+      expect(found).toHaveLength(5);
+      expect(found[3]).toMatch(/^No "Findings:" line\. Add a line "Findings: none"/);
+      expect(found[4]).toMatch(/^No "Reversals:" line\./);
       expect(found[0]).toMatch(/^No "Lane:" line\. Start the description/);
       expect(found[1]).toMatch(/^No "## Owed" section\./);
       expect(found[2]).toMatch(/^No "## Floor" section\./);
@@ -71,7 +74,28 @@ describe("prBodyProblems", () => {
   });
 
   it("does not count a template's commented-out headings", () => {
-    expect(prBodyProblems("<!--\nLane: quick fix\n## Owed\n- x. Owner: me\n## Floor\n- y\n-->\nJust words.")).toHaveLength(3);
+    expect(prBodyProblems("<!--\nLane: quick fix\n## Owed\n- x. Owner: me\n## Floor\n- y\nFindings: none\nReversals: none\n-->\nJust words.")).toHaveLength(5);
+  });
+
+  it("asks for a Findings and a Reversals line that say something", () => {
+    expect(prBodyProblems(GOOD.replace("Findings: none\n", ""))).toEqual([expect.stringMatching(/^No "Findings:" line/)]);
+    expect(prBodyProblems(GOOD.replace("Reversals: none", "Reversals:"))).toEqual([expect.stringMatching(/"Reversals:" line says nothing/)]);
+    expect(prBodyProblems(GOOD.replace("Findings: none", "Finding: None."))).toEqual([]);
+  });
+
+  it("wants a named finding or reversal written into the findings file in the same PR", () => {
+    const named = GOOD.replace("Findings: none", "Findings: a sweep that waits for the network grows with every story").replace("Reversals: none", "Reversals: the cover is gone again");
+    const eyeball = ["docs/eyeball-list.md"];
+    expect(prBodyProblems(named, [...eyeball, "lib/x.ts"])).toEqual([expect.stringMatching(/"Findings:" line names one, and docs\/atelier-findings\.md isn't changed/), expect.stringMatching(/"Reversals:" line names one/)]);
+    expect(prBodyProblems(named, [...eyeball, "docs/atelier-findings.md"])).toEqual([]);
+    // Before the PR exists there are no files to look at: the lines are enough.
+    expect(prBodyProblems(named)).toEqual([]);
+  });
+
+  it("wants a check owed to Bernardo on his list in the same PR, and no one else's", () => {
+    expect(prBodyProblems(GOOD, ["lib/x.ts"])).toEqual([expect.stringMatching(/owed to Bernardo and isn't on his list: "Touch on a real phone: tap Delete\. Owner: Bernardo, this lane\."/)]);
+    expect(prBodyProblems(GOOD, ["lib/x.ts", "docs/eyeball-list.md"])).toEqual([]);
+    expect(prBodyProblems(GOOD.replace("Owner: Bernardo, this lane.", "Owner: the cms lane, after Bernardo's pick."), ["lib/x.ts"])).toEqual([]);
   });
 });
 
