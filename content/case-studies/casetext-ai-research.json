@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "casetext-ai-research",
-  "updatedAt": "2026-12-18T19:48:26.737Z",
+  "updatedAt": "2026-12-26T03:54:02.898Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
@@ -26,6 +26,9 @@
         "AI product",
         "Legal",
         "First design hire"
+      ],
+      "labels": [
+        "Pre LLM"
       ],
       "order": 1,
       "hidden": false,
