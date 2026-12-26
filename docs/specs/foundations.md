@@ -57,7 +57,7 @@ Button, icon link and social row
 - [ ] 20. The social row renders one icon link per entry in the site config, in the config's order, for any number of entries.
 - [ ] 21. The site config is one file under `app/(site)/` holding GitHub `https://github.com/BernardoDesigns`, LinkedIn `https://www.linkedin.com/in/bernardodesigns/` and email `hello@bellwetherdesigns.io`. No component holds a URL or an address.
 - [ ] 22. The X glyph is drawn now and shown in the social row story through a fixture entry, and is not in the site config.
-- [ ] 23. Each social link's accessible name is the network's name ("GitHub", "LinkedIn", "Email"), the email entry is a `mailto:` link, and links open in the same tab.
+- [ ] 23. Each social link's accessible name is the network's name ("GitHub", "LinkedIn", "Contact"), the email entry is a `mailto:` link, and links open in the same tab.
 
 Theme switch
 

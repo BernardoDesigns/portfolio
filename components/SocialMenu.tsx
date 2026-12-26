@@ -5,6 +5,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { siteConfig, type SocialEntry } from "../app/(site)/site-config";
 import { ArrowGlyph } from "./icons";
+import { glyphs } from "./SocialRow";
 
 /** The panel is as wide as the window: the twelve columns and the two gutters beside them, one board each. */
 const BOARDS = 14;
@@ -135,8 +136,11 @@ export function SocialMenu({ entries = siteConfig.social }: { entries?: SocialEn
                 !event.currentTarget.contains(document.elementFromPoint(event.clientX, event.clientY)) && setHeld(undefined),
               onClick: (event: React.MouseEvent<HTMLAnchorElement>) => follow(event, network),
             };
+            const Glyph = glyphs[network];
+            // The link's own icon leads its name (Bernardo, Dec 26, 2026): the same drawing the wide header shows.
             const inside = (
               <>
+                <Glyph />
                 <span>{label}</span>
                 <ArrowGlyph />
               </>
