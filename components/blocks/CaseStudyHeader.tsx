@@ -12,8 +12,6 @@ type Props = {
   headline?: (title: ReactNode) => ReactNode;
   client: ReactNode;
   role: ReactNode;
-  // A number on the public page; on /edit an in-place field.
-  year: ReactNode;
   summary: ReactNode;
   /** The kind-of-work words, on their own line over the eyebrow (Bernardo, Dec 25, 2026). None: the line is not drawn. */
   labels?: readonly string[];
@@ -37,7 +35,7 @@ type Props = {
 const MAX_METRICS = 3;
 
 /**
- * The case study's header: its labels if it has any, an eyebrow, the headline, the summary, the header anchor once there is one and up to 3 metrics under one rule.
+ * The case study's header: its labels if it has any, an eyebrow of client and role (no year: Bernardo, Dec 25, 2026), the headline, the summary, the header anchor once there is one and up to 3 metrics under one rule.
  * React does not enter a ViewTransition that sits inside a host element which mounts with it, so the pour boundary wraps
  * the header itself. Inside it the headline slides in and the rest fades in after it (app/globals.css, case-open).
  */
@@ -52,7 +50,7 @@ export const labelWords = (labels: readonly string[]) =>
     </Fragment>
   ));
 
-export function CaseStudyHeader({ title, headline = plainHeadline, client, role, year, summary, labels = [], labelSlot, anchor, metrics = [], addMetric, removeMetric }: Props) {
+export function CaseStudyHeader({ title, headline = plainHeadline, client, role, summary, labels = [], labelSlot, anchor, metrics = [], addMetric, removeMetric }: Props) {
   const shown = metrics.slice(0, MAX_METRICS);
   const adding = addMetric !== undefined && shown.length < MAX_METRICS;
   return (
@@ -60,7 +58,7 @@ export function CaseStudyHeader({ title, headline = plainHeadline, client, role,
       <header className="case-header">
         {labelSlot ?? (labels.length > 0 && <div className="case-labels">{labelWords(labels)}</div>)}
         <div className="case-eyebrow">
-          <span>{client}</span> <span aria-hidden="true">·</span> <span>{role}</span> <span aria-hidden="true">·</span> <span>{year}</span>
+          <span>{client}</span> <span aria-hidden="true">·</span> <span>{role}</span>
         </div>
         {/* In the editor Puck may hand over an inline field instead of a string, which the server can't measure. */}
         {typeof title === "string" ? (

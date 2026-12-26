@@ -5,7 +5,7 @@ import type { RichTextDoc } from "@/lib/puck/rich-text";
 
 /**
  * What an index row shows of a study before it is opened, on home and at the end of a study: on a mouse in the window,
- * on a phone in the dock. `meta` is the client and the role: the year is the case study page's (Bernardo, Dec 25, 2026).
+ * on a phone in the dock. `meta` is the client and the role: the year is shown nowhere (Bernardo, Dec 25, 2026).
  * `labels`: the study's labels on one line of their own, over the meta; left out when it has none. `locked`: its link asks for the password, and the call to action says so.
  */
 export type IndexPreview = { href: string; title: string; meta: string; summary: string; labels?: string; locked?: boolean };

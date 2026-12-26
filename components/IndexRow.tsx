@@ -21,8 +21,8 @@ const twoDigits = (position: number) => String(position).padStart(2, "0");
 // One link that fills its row. The slab above it and the fill are in the token
 // stylesheet (.slab, .index-row). The number comes from the row's position. A
 // click on the row carries the type case-open: the list drains away and the
-// study's headline slides in. The row ends in an arrow, so it reads as a link; the study's year is in its preview
-// and on its page (Bernardo, Dec 23, 2026).
+// study's headline slides in. The row ends in an arrow, so it reads as a link; the study's year is shown
+// nowhere (Bernardo, Dec 25, 2026).
 // `note` is edit mode's: words in front of the arrow. The public index never passes it.
 // A locked row is a plain link with a full load, not a client navigation: its address answers each visitor on their own
 // (the password page, or the study once they are let in), so nothing of it is prefetched or kept by the router.

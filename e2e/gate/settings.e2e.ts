@@ -88,19 +88,9 @@ test("study settings from Page > Settings and the fixed hero: saved, reloaded, e
   await page.keyboard.type(" typed");
   await expect(hero(page).locator("h1")).toHaveText(new RegExp(`^${TITLE} typed$`, "i"));
   await expect(menu(page)).toHaveCount(0);
-  // The year is a field too: a whole year is kept, anything else gives the stored year back.
-  const year = hero(page).getByRole("textbox", { name: "Year" });
-  await year.click();
-  await page.keyboard.press("ControlOrMeta+A");
-  await page.keyboard.type("2019");
-  await page.keyboard.press("Enter");
-  await expect(year).toHaveText("2019");
-  await expect(year).not.toBeFocused();
-  await year.click();
-  await page.keyboard.press("ControlOrMeta+A");
-  await page.keyboard.type("soon");
-  await page.keyboard.press("Enter");
-  await expect(year).toHaveText("2019");
+  // The eyebrow is the client and the role, with no year (Bernardo, Dec 25, 2026).
+  await expect(hero(page).locator(".case-eyebrow [contenteditable]")).toHaveCount(2);
+  await expect(hero(page).locator(".case-eyebrow")).not.toContainText(/\d{4}/);
   await expect(menu(page)).toHaveCount(0);
 
   // No cover image (Bernardo, Dec 25, 2026): the header holds no picture and no slot for one, and nothing in it is selected.

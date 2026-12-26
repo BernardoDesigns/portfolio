@@ -200,7 +200,6 @@ function EditPage({ stressed = false, start = null, kit = true }: Props) {
       title={title}
       client={sampleHeader.client}
       role={sampleHeader.role}
-      year={sampleHeader.year}
       summary={renderRichText(sampleHeader.summary)}
     />
   );

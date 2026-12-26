@@ -48,7 +48,7 @@ describe("headline fit: the measure", () => {
 });
 
 describe("headline fit: the header", () => {
-  const base = { client: "C", role: "R", year: 2016, summary: null, cover: { src: "/c.png", alt: "", width: 1910, height: 1064 } };
+  const base = { client: "C", role: "R", summary: null, cover: { src: "/c.png", alt: "", width: 1910, height: 1064 } };
 
   it("sets --headline-fit on the h1 of a string title, server-rendered", () => {
     const html = renderToStaticMarkup(createElement(CaseStudyHeader, { ...base, title: "Field notes for researchers" }));

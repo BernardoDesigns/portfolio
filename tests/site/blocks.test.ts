@@ -51,7 +51,7 @@ const blocks: [string, ReturnType<typeof createElement>][] = [
   ["Image", createElement(Image, { id: "i", image: img, caption: "C", size: "wide" })],
   ["Divider", createElement(Divider, { space: 48 })],
   ["Spacer", createElement(Spacer, { height: 96 })],
-  ["Header", createElement(CaseStudyHeader, { title: "T", client: "C", role: "R", year: 2025, summary: "S" })],
+  ["Header", createElement(CaseStudyHeader, { title: "T", client: "C", role: "R", summary: "S" })],
   ["Video", createElement(Video, { videoId: "1", mode: "player", poster, caption: "C" })],
   ["Video loop", createElement(LoopFigure, { videoId: "1", mode: "loop", poster, reduced: false, started: true, state: { playing: true, pausedByPerson: false } })],
   ["BeforeAfter", createElement(BeforeAfter, beforeAfter)],
@@ -519,7 +519,7 @@ describe("reading text and headings", () => {
 
   it("sets a study's labels on their own bold line over the eyebrow, and draws no line for none", () => {
     expect(rule(".case-labels")).toMatch(/margin-bottom: 2px; font-family: var\(--font-mono\); font-size: var\(--mono-size\); font-weight: 700; letter-spacing: 0\.06em; text-transform: uppercase;/);
-    const base = { title: "T", client: "C", role: "R", year: 2016, summary: null };
+    const base = { title: "T", client: "C", role: "R", summary: null };
     const html = render(createElement(CaseStudyHeader, { ...base, labels: ["Built with AI", "Designed for AI"] }));
     expect(html).toContain('<header class="case-header"><div class="case-labels"><span>Built with AI</span><span aria-hidden="true"> · </span><span>Designed for AI</span></div><div class="case-eyebrow">');
     for (const labels of [undefined, []]) expect(render(createElement(CaseStudyHeader, { ...base, labels }))).toContain('<header class="case-header"><div class="case-eyebrow">');
@@ -535,7 +535,7 @@ describe("reading text and headings", () => {
   });
 
   it("draws the header in order, with no cover image, the anchor where the cover was, and up to 3 metrics or nothing for none", () => {
-    const base = { title: "T", client: "C", role: "R", year: 2016, summary: null };
+    const base = { title: "T", client: "C", role: "R", summary: null };
     const html = render(createElement(CaseStudyHeader, { ...base, metrics: [1, 2, 3, 4].map((n) => ({ value: `v${n}`, label: `l${n}` })) }));
     expect(html.indexOf("case-eyebrow")).toBeLessThan(html.indexOf("<h1"));
     // The cover image left the header (Bernardo, Dec 25, 2026): the header draws no picture and no slot for one.
