@@ -39,7 +39,14 @@ Builder model: fable for lib/, app/api/, app/edit/, proxy.ts | the owner's pick 
 
 ## PR descriptions
 
-Every pull request's description carries a `Lane:` line, a `## Owed` section whose every line ends with `Owner: <who>` (or one line `- Nothing owed.`), and a `## Floor` section saying what was run. The `pr body` check (`lib/checks/check-pr-body.ts`) fails the PR until it does, whoever opens it and however small the change. Editing the description re-runs the check.
+Every pull request's description carries, whoever opens it and however small the change:
+
+- a `Lane:` line;
+- a `## Owed` section whose every line ends with `Owner: <who>` (or one line `- Nothing owed.`). A check owed to Bernardo also gets its line in `docs/eyeball-list.md` in the same pull request, worded so he can do it without reading the PR;
+- a `## Floor` section saying what was run;
+- a `Findings:` line and a `Reversals:` line. Each says `none`, or names one and adds it to `docs/atelier-findings.md` in the same pull request. A finding is something Atelier should learn from this build. A reversal is an earlier decision this build undoes.
+
+The `pr body` check (`lib/checks/check-pr-body.ts`) fails the PR until it does. Editing the description re-runs the check. Check a draft before opening the PR: `PR_BODY="$(cat body.md)" node lib/checks/check-pr-body.ts`.
 
 ## The floor in a cloud container
 
