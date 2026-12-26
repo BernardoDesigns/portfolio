@@ -54,3 +54,10 @@ A cloud container runs the whole floor: unit tests, the gate browser tests and t
 
 - The container's Playwright browser is a different build from the pinned one and nothing can be downloaded. Borrow it: `PLAYWRIGHT_BROWSERS_PATH="$(bash tools/cloud-browsers.sh)" npm run e2e:gate`, and the same in front of `npx playwright test --config e2e/frozen/playwright.config.ts`. Say in the Floor that the run used the container's browser. CI stays the check that counts.
 - Tests run as root there, and root ignores a read-only folder. A test that needs a write or delete refused makes the call itself fail.
+
+## New and shaky browser tests
+
+Atelier's test checks (2.15.0) live in `.github/atelier/`, and `python3 ~/.claude/atelier/templates/ci/install.py . --tests-only` refreshes them. Don't edit them here.
+
+- A browser test a pull request adds or changes has to pass five times in a row before the merge. Try it first, with the work committed: `python3 -I -B .github/atelier/new-tests.py origin/main`.
+- Every night the whole browser suite runs again and again on main. A test that fails now and then gets a line under `## Known failures` in `docs/atelier-findings.md`, in a pull request of its own. The second date on a line means it is fixed before the next feature.

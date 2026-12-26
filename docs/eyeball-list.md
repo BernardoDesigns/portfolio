@@ -75,6 +75,7 @@ Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor 
 
 ## Needs a real outside account or link
 
+- [ ] **Let the nightly test run open pull requests.** On GitHub, in the portfolio repo: Settings, Actions, General, then at the bottom tick "Allow GitHub Actions to create and approve pull requests" and save. Without it the nightly run goes red when it finds a test that fails now and then.
 - [ ] **A live Figma prototype in the Figma block (only if a case study uses one).** Paste a real share link and see it run inside the frame, not clipped. (PR 182)
 - [ ] **A real published Make project (only if a case study uses one).** Paste a figma.site link, press "Run it here" on desktop, and it runs in the block. (PR 195)
 - [ ] **A non-prototype Figma link that fails.** You mentioned one. Send it to the CMS thread when you hit it. (PR 194)
