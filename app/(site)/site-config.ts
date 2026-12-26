@@ -11,6 +11,6 @@ export const siteConfig: { social: SocialEntry[] } = {
     { network: "github", label: "GitHub", href: "https://github.com/BernardoDesigns" },
     { network: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/bernardodesigns/" },
     { network: "flickr", label: "Photography", href: "/photography" },
-    { network: "email", label: "Email", href: "mailto:hello@bernardodesigns.com" },
+    { network: "email", label: "Contact", href: "mailto:hello@bernardodesigns.com" },
   ],
 };
