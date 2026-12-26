@@ -14,11 +14,8 @@ export function FitHeadline({ className, children }: { className?: string; child
     if (!h1) return;
     const fit = () => {
       const value = headlineFit(h1.textContent ?? "");
-      // On the case study header too: the header anchor stands as tall as the headline's capitals.
-      for (const { style } of [h1, h1.closest<HTMLElement>(".case-header")].filter((el) => el !== null)) {
-        if (value === undefined) style.removeProperty("--headline-fit");
-        else style.setProperty("--headline-fit", String(value));
-      }
+      if (value === undefined) h1.style.removeProperty("--headline-fit");
+      else h1.style.setProperty("--headline-fit", String(value));
     };
     fit();
     const observer = new MutationObserver(fit);

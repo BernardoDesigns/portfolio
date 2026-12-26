@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { GAP, outline, thickAt, turnAt, turning } from "@/components/case/louvre";
-import { anchorOf, HeaderAnchor, LINES, PHASES, PHONE_LINES, TURNS, WAYS } from "@/components/case/HeaderAnchor";
+import { anchorOf, HeaderAnchor, LINES, PHASES, TURNS, WAYS } from "@/components/case/HeaderAnchor";
 
 const css = fs.readFileSync("app/globals.css", "utf8");
 const own = css.slice(css.indexOf("==== Header anchor ===="), css.indexOf("==== Case study blocks ===="));
@@ -37,26 +37,25 @@ describe("the header anchor", () => {
     expect(own).toMatch(/--anchor-phase: 0;\s*--anchor-wave: 0\.45;/);
   });
 
-  it("keeps every line of every wave clear of the next, to the whole pixel, on a phone and wider", () => {
-    for (const [lines, room] of [[LINES, 17.3], [LINES, 9.57], [PHONE_LINES, 9.4]]) {
-      for (let phase = 0; phase < PHASES; phase++) for (let turn = 0; turn < TURNS; turn++) {
-        let end = 6;
-        for (let at = 0; at < lines; at++) {
-          const thick = Math.round(1.5 + (room - 3.5) * Math.sin(phase * 0.5236 + at * (0.45 + 0.03 * turn)) ** 2);
-          const top = Math.floor(6 + (at + 0.5) * room - thick / 2);
-          expect(top).toBeGreaterThan(end - (at ? 0 : 1));
-          end = top + thick;
-        }
-        expect(end).toBeLessThanOrEqual(6 + lines * room);
+  it("keeps every line of every wave clear of the next, to the whole pixel", () => {
+    const room = (55 - 6 - 2) / LINES;
+    for (let phase = 0; phase < PHASES; phase++) for (let turn = 0; turn < TURNS; turn++) {
+      let end = 6;
+      for (let at = 0; at < LINES; at++) {
+        const thick = Math.round(1.5 + (room - 3.5) * Math.sin(phase * 0.5236 + at * (0.45 + 0.03 * turn)) ** 2);
+        const top = Math.floor(6 + (at + 0.5) * room - thick / 2);
+        expect(top).toBeGreaterThan(end - (at ? 0 : 1));
+        end = top + thick;
       }
+      expect(end).toBeLessThanOrEqual(6 + LINES * room);
     }
   });
 
-  it("lays seven lines, five on a phone, drawn from the slab down or from the ground up", () => {
-    expect([LINES, PHONE_LINES]).toEqual([7, 5]);
+  it("lays five lines, drawn from the slab down or from the ground up", () => {
+    expect(LINES).toBe(5);
     const down = anchorOf(SLUGS.find((s) => !anchorOf(s).rise)!).lines, up = anchorOf(SLUGS.find((s) => anchorOf(s).rise)!).lines;
-    expect(down.map((line) => [line.at, line.step])).toEqual([0, 1, 2, 3, 4, 5, 6].map((n) => [n, n]));
-    expect(up.map((line) => [line.at, line.step])).toEqual([0, 1, 2, 3, 4, 5, 6].map((n) => [n, 6 - n]));
+    expect(down.map((line) => [line.at, line.step])).toEqual([0, 1, 2, 3, 4].map((n) => [n, n]));
+    expect(up.map((line) => [line.at, line.step])).toEqual([0, 1, 2, 3, 4].map((n) => [n, 4 - n]));
     const { way, lines } = anchorOf(SLUGS.find((s) => anchorOf(s).weave)!);
     expect(lines.filter((line) => line.at % 2 === 0).every((line) => line.way === way)).toBe(true);
     expect(lines.filter((line) => line.at % 2).every((line) => line.way !== way)).toBe(true);
@@ -87,17 +86,15 @@ describe("the header anchor", () => {
   it("the stylesheet: as wide as the window, in the type color alone, let through so the grain shows", () => {
     expect(own).toMatch(/\.case-header > \.case-anchor {[^}]*--anchor-room: calc\(\(var\(--anchor-tall\) - var\(--rule-slab\) - var\(--rule-outline\)\) \/ var\(--anchor-lines\)\);[^}]*width: 100vw;[^}]*height: var\(--anchor-tall\);[^}]*margin-inline: calc\(50% - 50vw\);/);
     expect(own).toMatch(/--anchor-thick: round\(1\.5px \+ \(var\(--anchor-room\) - 3\.5px\) \* var\(--anchor-swell\) \* var\(--anchor-swell\), 1px\);/);
-    expect(own).toMatch(/@media \(max-width: 699px\) {\s*\.case-header > \.case-anchor {\s*--anchor-lines: 5;[^@]*\.case-anchor > \[data-wide\] {\s*display: none;/);
     expect(own).not.toMatch(/opacity/);
     expect(own).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|var\(--ground\)|var\(--color-/i);
     expect(own.match(/background: currentColor;/g)).toHaveLength(1);
     expect(own).toMatch(/\scolor: color-mix\(in srgb, var\(--fg\) 74%, transparent\);/);
   });
 
-  it("stands as tall as the headline's capitals: the headline's own size, times Anton's capitals", () => {
-    const size = css.match(/\.case-header h1 {[^}]*font-size: min\(var\(--type-headline\), calc\((var\(--headline-room\) \/ var\(--headline-fit, 1\))\)\);/)![1];
-    expect(own).toContain(`--anchor-tall: round(0.8594 * min(var(--type-headline), ${size}), 1px);`);
-    expect(renderToStaticMarkup(createElement(HeaderAnchor, { slug: "humblebundle", fit: 3.2 }))).toMatch(/^<div class="case-anchor"[^>]* style="--headline-fit:3\.2" aria-hidden="true">/);
+  it("is 55px tall at every width", () => {
+    expect(own.match(/--anchor-tall: [^;]+;/g)).toEqual(["--anchor-tall: 55px;"]);
+    expect(own).not.toMatch(/@media \((?:min|max)-width/);
   });
 
   it("cuts a line only where it is turned, and leaves it alone once nothing is", () => {

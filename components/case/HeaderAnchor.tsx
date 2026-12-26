@@ -3,7 +3,7 @@ import { AnchorBand } from "./AnchorBand";
 
 /**
  * The header anchor (Bernardo, Dec 25, 2026): lines laid across the window where a case study's picture used to be. A
- * slab runs over a stack of straight lines, seven high (five on a phone), whose weight swells and thins down the stack
+ * slab runs over a stack of straight lines, five high, whose weight swells and thins down the stack
  * in a wave. They lie flat since Dec 26, 2026 (Bernardo: standing up, they looked like a piano). It is decoration, so it
  * says nothing to a screen reader, and it is on the case study page only.
  *
@@ -20,9 +20,8 @@ export type Way = (typeof WAYS)[number];
 export const PHASES = 12;
 /** How fast the wave turns from one line to the next: six speeds. */
 export const TURNS = 6;
-/** Lines in the stack. A phone shows the first five: the rest are marked for wider windows. */
-export const LINES = 7;
-export const PHONE_LINES = 5;
+/** Lines in the stack. */
+export const LINES = 5;
 
 /** Where a run starts. A run from both edges in is two halves that meet in the middle. */
 export type From = "left" | "right" | "middle" | "left-half" | "right-half";
@@ -58,14 +57,13 @@ export function anchorOf(slug: string): Anchor {
   return { way, rise, weave, phase, turn, lines };
 }
 
-/** `fit` is the title's headlineFit, so the band stands as tall as the headline's capitals. In the editor FitHeadline sets it on the header instead. */
-export function HeaderAnchor({ slug, fit }: { slug: string; fit?: number }) {
+export function HeaderAnchor({ slug }: { slug: string }) {
   const { way, rise, phase, turn, lines } = anchorOf(slug);
   return (
-    <AnchorBand className="case-anchor" data-rise={rise ? "" : undefined} data-phase={phase} data-turn={turn} style={fit === undefined ? undefined : ({ "--headline-fit": fit } as CSSProperties)} aria-hidden="true">
+    <AnchorBand className="case-anchor" data-rise={rise ? "" : undefined} data-phase={phase} data-turn={turn} aria-hidden="true">
       {FROM[way].map((from) => <i key={from} className="case-anchor-slab" data-from={from} />)}
       {lines.flatMap(({ at, step, way }) =>
-        FROM[way].map((from) => <span key={`${at} ${from}`} data-from={from} data-wide={at >= PHONE_LINES ? "" : undefined} style={{ "--at": at, "--step": step } as CSSProperties} />),
+        FROM[way].map((from) => <span key={`${at} ${from}`} data-from={from} style={{ "--at": at, "--step": step } as CSSProperties} />),
       )}
       {FROM[way].map((from) => <i key={from} className="case-anchor-foot" data-from={from} />)}
     </AnchorBand>

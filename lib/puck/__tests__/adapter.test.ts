@@ -139,9 +139,7 @@ describe("a rendered case study", () => {
       .replace(/ style="--(divider-space|spacer-height):\d+px"/g, "")
       .replace(/ style="--embed-aspect:[\d.]+"/g, "")
       // The header anchor's lines: where each lies and when it is drawn.
-      .replace(/ style="--at:-?\d+;--step:\d+"/g, "")
-      // And its height, from the same measure as the headline.
-      .replace(/ style="--headline-fit:[\d.]+" aria-hidden="true">/, " aria-hidden=\"true\">");
+      .replace(/ style="--at:-?\d+;--step:\d+"/g, "");
     expect(html).not.toMatch(/\sstyle=/);
   });
 });
