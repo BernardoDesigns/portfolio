@@ -1,5 +1,5 @@
 import path from "node:path";
-import { blobDraftStore, blobHomeDraftStore, blobLockedStore, blobMediaStore } from "./blob";
+import { blobDraftStore, blobHomeDraftStore, blobLockedStore, blobMediaStore, PREVIEW_SPACE } from "./blob";
 import { fsDraftStore, fsHomeDraftStore, fsLockedStore, fsMediaStore, fsPublishedStore } from "./fs";
 import { githubPublishedStore } from "./github";
 import { installationTokens, type TokenSource } from "./github-app";
@@ -23,6 +23,13 @@ export function storeMode(env: Env = process.env): StoreMode {
   if (value) throw new Error(`STORE must be "fs" or "remote" (got "${value}")`);
   return env.VERCEL_ENV === "preview" || env.VERCEL_ENV === "production" ? "remote" : "fs";
 }
+
+/**
+ * The folder of the private store this deployment's drafts live in: the store's root on the live site, a folder of
+ * their own on previews. Every preview shares that one folder. What is published is not a draft: a publish from a
+ * preview still commits to the content branch, and locked studies are read and written where the live site keeps them.
+ */
+export const draftSpace = (env: Env = process.env) => (env.VERCEL_ENV === "preview" ? PREVIEW_SPACE : "");
 
 /** What remote published reads lack, by name: GitHub only, so public pages need no Blob credentials. */
 export const missingPublishedEnv = (env: Env = process.env) =>
@@ -55,7 +62,13 @@ export function getDraftStores(env: Env = process.env, root: string = process.cw
     };
   }
   assertEnv(missingDraftEnv(env));
-  return { drafts: blobDraftStore(), media: blobMediaStore(), home: blobHomeDraftStore(), photography: blobHomeDraftStore("photography/draft.json") };
+  const space = draftSpace(env);
+  return {
+    drafts: blobDraftStore(space),
+    media: blobMediaStore(space),
+    home: blobHomeDraftStore(`${space}home/draft.json`),
+    photography: blobHomeDraftStore(`${space}photography/draft.json`),
+  };
 }
 
 /** Locked case studies and their password: the private Blob store, or a local folder (.data/locked, gitignored). */

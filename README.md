@@ -242,6 +242,8 @@ Storage sits behind three small interfaces in `lib/stores/`: drafts, media and p
 | `fs` | Local folders under `.data/` | `content/` and `public/media/` in the working tree | Local development, tests, CI |
 | `remote` | Private Vercel Blob | This repo, through the GitHub API | Vercel previews and production |
 
+A preview keeps its drafts and draft images in a folder of its own in that Blob store (`preview/`), so saving or discarding on a preview never touches a draft on the live site. All previews share that one folder. Publishing is not a draft: a publish from a preview goes to the same content branch, and locked studies and the site lock are shared.
+
 Both modes answer to one set of contract tests, and local work needs no network and no credentials.
 
 ## Stack

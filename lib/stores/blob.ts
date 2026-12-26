@@ -29,7 +29,13 @@ import {
  * BLOB_STORE_ID on Vercel, or BLOB_READ_WRITE_TOKEN), so nothing secret passes through here.
  */
 const PREFIX = "drafts/";
-const key = (slug: string) => `${PREFIX}${checkSlug(slug)}.json`;
+
+/**
+ * Where a preview deployment keeps its drafts: the same private store, one folder down. A `space` is "" for the live
+ * site or this for previews (see draftSpace in ./index), and goes in front of every draft and draft image path. So
+ * nothing saved, uploaded or thrown away on a preview can touch a draft the live site holds.
+ */
+export const PREVIEW_SPACE = "preview/";
 
 /**
  * Any failed precondition becomes DraftConflictError, as in the fs fake: a stale etag, an etag on a draft that's gone,
@@ -49,16 +55,20 @@ async function withPrecondition<T>(slug: string, conditional: boolean, write: ()
   }
 }
 
-/** Media in the same private store: media/<slug>/<name>. Never read by public pages; publish copies it out (C8). */
-export function blobMediaStore(): MediaStore {
+/**
+ * Media in the same private store: media/<slug>/<name>. Never read by public pages; publish copies it out (C8).
+ * Originals (originals/<slug>/<uuid>) are not under `space`: the browser names that path itself, a published image
+ * keeps it as its source, and a uuid never lands on another upload. A preview reads them but never deletes them.
+ */
+export function blobMediaStore(space: string = ""): MediaStore {
   return {
     async put(slug, name, bytes) {
       // The name is a hash of the bytes: overwriting one that's there writes the same image again, so it's safe.
       const options = { access: "private", contentType: mediaType(name), addRandomSuffix: false, allowOverwrite: true } as const;
-      await put(`media/${mediaKey(slug, name)}`, bytes, options);
+      await put(`${space}media/${mediaKey(slug, name)}`, bytes, options);
     },
     async get(slug, name) {
-      const found = await get(`media/${mediaKey(slug, name)}`, { access: "private" });
+      const found = await get(`${space}media/${mediaKey(slug, name)}`, { access: "private" });
       if (!found || found.statusCode !== 200) return null;
       return Buffer.from(await new Response(found.stream).arrayBuffer());
     },
@@ -71,7 +81,7 @@ export function blobMediaStore(): MediaStore {
       return Buffer.from(await new Response(found.stream).arrayBuffer());
     },
     async clear(slug) {
-      for (const prefix of [`media/${checkSlug(slug)}/`, `originals/${slug}/`]) {
+      for (const prefix of [`${space}media/${checkSlug(slug)}/`, ...(space ? [] : [`originals/${slug}/`])]) {
         let cursor: string | undefined;
         do {
           const page = await list({ prefix, cursor });
@@ -83,7 +93,9 @@ export function blobMediaStore(): MediaStore {
   };
 }
 
-export function blobDraftStore(): DraftStore {
+export function blobDraftStore(space: string = ""): DraftStore {
+  const prefix = `${space}${PREFIX}`;
+  const key = (slug: string) => `${prefix}${checkSlug(slug)}.json`;
   return {
     async load(slug) {
       // Straight from origin: a cached copy could be an older draft than the one just saved.
@@ -107,8 +119,8 @@ export function blobDraftStore(): DraftStore {
       const drafts: { slug: string; etag: string }[] = [];
       let cursor: string | undefined;
       do {
-        const page = await list({ prefix: PREFIX, cursor });
-        const etags = new Map(page.blobs.map((blob) => [blob.pathname.slice(PREFIX.length), blob.etag]));
+        const page = await list({ prefix, cursor });
+        const etags = new Map(page.blobs.map((blob) => [blob.pathname.slice(prefix.length), blob.etag]));
         for (const slug of slugsIn([...etags.keys()])) drafts.push({ slug, etag: etags.get(`${slug}.json`)! });
         cursor = page.hasMore ? page.cursor : undefined;
       } while (cursor);
