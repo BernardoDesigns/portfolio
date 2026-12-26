@@ -47,9 +47,10 @@ export async function proxy(request: NextRequest) {
   const editor = session ? Boolean(sessionExpiry(session)) : false;
   // A photo of the photography page is the one upload served to everyone (app/api/edit/media/[slug]/[name]), from a
   // shared cache that keeps it for a year. While the whole site is locked its address is closed here, in front of that
-  // cache: come back later, with nothing to keep (Bernardo, Dec 26, 2026).
+  // cache: it shows the site's own 404 page, the designed one, kept by no cache (Bernardo, Dec 26, 2026: "point it to
+  // my 404 page instead since that is designed").
   if (pathname.startsWith(PHOTOS)) {
-    if (!editor && (await siteClosed())) return new NextResponse(null, { status: 503, headers: { ...PRIVATE, "retry-after": "3600" } });
+    if (!editor && (await siteClosed())) return NextResponse.rewrite(new URL("/404", request.url), { status: 404, headers: PRIVATE });
     return NextResponse.next();
   }
   if (!editor) {

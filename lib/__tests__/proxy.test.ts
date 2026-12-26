@@ -371,19 +371,18 @@ describe("proxy: the whole site", () => {
     }
   });
 
-  it("a photo of the photography page: open to everyone on an open site, closed to a visitor on a locked one, with nothing to keep", async () => {
+  it("a photo of the photography page: open to everyone on an open site, the 404 page to a visitor on a locked one, kept by no cache", async () => {
     const photo = "/media/photography/0123456789abcdef01234567.webp";
     expect((await run(photo)).headers.get("x-middleware-next")).toBe("1");
     await close(true);
     vi.setSystemTime((clock += 60_000));
     for (const path of [photo, photo.replace(".webp", "-640.avif")]) {
       const response = await run(path, `locked_visitor=${issueVisitor("v1")}`);
-      expect(response.status, path).toBe(503);
-      expect(response.headers.get("x-middleware-next")).toBeNull();
-      expect(isRewrite(response)).toBe(false);
+      // The site's own 404 page, the designed one, and no cache keeps the answer.
+      expect(getRewrittenUrl(response), path).toBe("http://localhost:3000/404");
+      expect(response.status, path).toBe(404);
       expect(response.headers.get("cache-control")).toBe("private, no-store");
-      expect(response.headers.get("retry-after")).toBe("3600");
-      expect(await response.text()).toBe("");
+      expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
     }
     // The editor, signed in, still sees the photos, in edit mode and on the page.
     expect((await run(photo, `edit_session=${issueSession()}`)).headers.get("x-middleware-next")).toBe("1");
