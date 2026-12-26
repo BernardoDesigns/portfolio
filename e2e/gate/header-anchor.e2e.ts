@@ -18,7 +18,7 @@ test("the lines turn over near the pointer and not far from it, and turn back", 
   await expect(async () => {
     await page.mouse.move(box.x + 400, box.y + box.height / 2);
     await page.mouse.move(box.x + 420, box.y + box.height / 2);
-    expect(await turned(page)).toBeGreaterThanOrEqual(7);
+    expect(await turned(page)).toBeGreaterThanOrEqual(5);
   }).toPass({ timeout: 10_000 });
   // The right end of a line is well past the pointer's reach: its outline is as thick there as the line was at rest.
   const ends = await page.locator(".case-anchor").evaluate((anchor) => {

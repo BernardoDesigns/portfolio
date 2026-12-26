@@ -20,7 +20,7 @@ const meta = {
     const { offsetHeight: slab } = anchor.querySelector<HTMLElement>(".case-anchor-slab")!;
     const ground = anchor.querySelector<HTMLElement>(".case-anchor-foot")!.offsetTop;
     const places = new Map([...anchor.querySelectorAll<HTMLElement>("span")].filter((line) => line.offsetHeight > 0).map((line) => [line.offsetTop, line.offsetHeight]));
-    expect(places.size).toBe(window.innerWidth < 700 ? 5 : 7);
+    expect(places.size).toBe(5);
     let end = slab;
     for (const [top, height] of places) {
       expect(top).toBeGreaterThan(end);

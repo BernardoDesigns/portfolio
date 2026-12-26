@@ -2886,20 +2886,18 @@ html {
 }
 
 /* ==== Header anchor ====
-   The header anchor (Bernardo, Dec 25, 2026), where the cover was: straight lines across the whole window, exactly as
-   tall as the headline's capitals (his note, Dec 26). A 6px slab runs over a stack of seven lines (five on a phone), and a 2px line is the ground. A line's thickness
+   The header anchor (Bernardo, Dec 25, 2026), where the cover was: straight lines across the whole window, 55px
+   tall at every width (Bernardo, Dec 26, 2026). A 6px slab runs over a stack of five lines, and a 2px line is the ground. A line's thickness
    swells and thins down the stack in a wave: from 1.5px up to 2px short of its room, to the whole pixel, so every edge is sharp.
    All of it is concrete, not Ink: the type color let through, so the page's grain shows in it (his note, the same day).
    They stood up, as fins, until Dec 26, 2026 (Bernardo: "it looks like a piano").
    components/case/HeaderAnchor.tsx says where the wave starts, how fast it turns and how it is drawn, from the study's
    address. It is drawn once when the page opens, by the stylesheet alone. A line is --at lines down from the slab. */
 .case-header > .case-anchor {
-  --anchor-lines: 7;
-  /* The headline's own size (.case-header h1), times the height of Anton's capitals. --headline-fit comes from the title. */
-  --anchor-tall: round(0.8594 * min(var(--type-headline), var(--headline-room) / var(--headline-fit, 1)), 1px);
+  --anchor-lines: 5;
+  --anchor-tall: 55px;
   --anchor-room: calc((var(--anchor-tall) - var(--rule-slab) - var(--rule-outline)) / var(--anchor-lines));
   --anchor-step: calc(var(--duration-pour) * 0.3);
-  --anchor-first: 0;
   --anchor-phase: 0;
   --anchor-wave: 0.45;
   --anchor-wait: 0ms;
@@ -2944,7 +2942,7 @@ html {
   --anchor-thick: round(1.5px + (var(--anchor-room) - 3.5px) * var(--anchor-swell) * var(--anchor-swell), 1px);
   top: round(down, var(--rule-slab) + (var(--at) + 0.5) * var(--anchor-room) - var(--anchor-thick) / 2, 1px);
   height: var(--anchor-thick);
-  animation-delay: calc(var(--anchor-wait) + var(--duration-pour) * 0.5 + (var(--step) - var(--anchor-first)) * var(--anchor-step));
+  animation-delay: calc(var(--anchor-wait) + var(--duration-pour) * 0.5 + var(--step) * var(--anchor-step));
 }
 
 /* Where a run starts. From both edges in it is two halves, each from its own edge. */
@@ -2983,21 +2981,6 @@ html {
 .case-anchor[data-turn="3"] { --anchor-wave: 0.54; }
 .case-anchor[data-turn="4"] { --anchor-wave: 0.57; }
 .case-anchor[data-turn="5"] { --anchor-wave: 0.6; }
-
-/* A phone's band is lower: five lines. Where they climb from the ground, the two that are gone don't hold the others up. */
-@media (max-width: 699px) {
-  .case-header > .case-anchor {
-    --anchor-lines: 5;
-  }
-
-  .case-header > .case-anchor[data-rise] {
-    --anchor-first: 2;
-  }
-
-  .case-anchor > [data-wide] {
-    display: none;
-  }
-}
 
 @keyframes anchor-run {
   from {

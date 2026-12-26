@@ -9,6 +9,7 @@ type Line = { el: HTMLElement; left: number; top: number; width: number; thick: 
 const REACH = 2.2;
 const REACH_PHONE = 3;
 const COLUMNS = 12;
+const PHONE = 700;
 /** How far a finger goes sideways before the lines follow it, so a scroll that starts on the band leaves them alone. */
 const SIDEWAYS = 6;
 
@@ -17,16 +18,16 @@ function rest({ style }: HTMLElement) {
   style.clipPath = style.top = style.height = "";
 }
 
-/** The lines that are drawn at this width, at rest, the room from one to the next, and how far the pointer reaches. Read once on the way in. */
+/** The lines at rest, the room from one to the next, and how far the pointer reaches. Read once on the way in. */
 function measure(band: HTMLElement) {
   const all = [...band.querySelectorAll<HTMLElement>(":scope > span")];
   all.forEach(rest);
-  // A phone doesn't draw every line. Offsets leave out the drawing's own transform.
-  const lines: Line[] = all.filter((el) => el.offsetHeight > 0).map((el) => ({ el, left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, thick: el.offsetHeight }));
+  // Offsets leave out the drawing's own transform.
+  const lines: Line[] = all.map((el) => ({ el, left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, thick: el.offsetHeight }));
   // What the slab and the ground line leave, shared by the lines. A line drawn in two halves is one line.
   const rules = [".case-anchor-slab", ".case-anchor-foot"].reduce((sum, rule) => sum + (band.querySelector<HTMLElement>(rule)?.offsetHeight ?? 0), 0);
   const room = lines.length ? (band.offsetHeight - rules) / new Set(lines.map((line) => line.top)).size : 0;
-  const reach = ((band.parentElement?.clientWidth ?? 0) / COLUMNS) * (lines.length < all.length ? REACH_PHONE : REACH);
+  const reach = ((band.parentElement?.clientWidth ?? 0) / COLUMNS) * (band.offsetWidth < PHONE ? REACH_PHONE : REACH);
   return { lines, reach, room, width: band.offsetWidth };
 }
 
