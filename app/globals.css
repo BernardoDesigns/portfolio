@@ -3065,15 +3065,16 @@ body:has(.case-study) {
   overflow-x: clip;
 }
 
-/* The metrics hang under one 6px rule across the 12 columns: no rule or divider on an item. 3 up in thirds from 700px,
-   stacked with plain space between them under it. */
+/* The metrics stand on one 6px rule across the 12 columns, under them since the header anchor sits over them
+   (Bernardo, Dec 25, 2026): no rule or divider on an item. 3 up in thirds from 700px,
+   stacked with plain space between them over it. */
 .case-header > dl {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.375rem;
   margin-top: clamp(1.75rem, 3.1vw, 2.5rem);
-  padding-top: 1rem;
-  border-top: var(--rule-slab) solid var(--fg);
+  padding-bottom: 1rem;
+  border-bottom: var(--rule-slab) solid var(--fg);
 }
 
 .case-header > dl > div {

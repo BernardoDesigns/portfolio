@@ -525,8 +525,9 @@ describe("reading text and headings", () => {
     for (const labels of [undefined, []]) expect(render(createElement(CaseStudyHeader, { ...base, labels }))).toContain('<header class="case-header"><div class="case-eyebrow">');
   });
 
-  it("hangs the metrics under one 6px rule in --fg, 3 up from 700px, and gives no item a rule of its own", () => {
-    expect(rule(".case-header > dl")).toMatch(/border-top: var\(--rule-slab\) solid var\(--fg\);/);
+  it("stands the metrics on one 6px rule in --fg, 3 up from 700px, and gives no item a rule of its own", () => {
+    expect(rule(".case-header > dl")).toMatch(/border-bottom: var\(--rule-slab\) solid var\(--fg\);/);
+    expect(rule(".case-header > dl")).not.toMatch(/border-top/);
     expect(section).toMatch(/@media \(min-width: 700px\) {\s*\.case-header > dl {\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
     expect(rule(".case-header > dl > div")).not.toMatch(/border/);
     expect(rule(".case-header > dl dd")).toMatch(/order: -1; font-family: var\(--font-display\); font-size: var\(--type-index\); line-height: var\(--leading-row\); text-transform: uppercase;/);

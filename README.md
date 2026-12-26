@@ -111,7 +111,7 @@ The two rows at the end of a case study open the same previews (`components/case
 - the headline, set straight on the ground
 - the summary
 - the header anchor, sun fins from window edge to window edge
-- up to three metrics hanging under one shared slab rule
+- up to three metrics standing on one shared slab rule
 
 Below the header the page is a stack of blocks. Reading text and section headings sit on columns 2 to 9, or 2 to 11 on a tablet held upright, where the page is centered. The header's eyebrow, headline and summary are centered at every width. Any block can be given a start column and a width, so two blocks can sit side by side from 768px up. On phones everything stacks.
 
