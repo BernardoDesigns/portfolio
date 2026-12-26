@@ -8,13 +8,14 @@ import { ContentError, parseCaseStudy } from "./schema";
  */
 export type Step = { key: string; block: string | null; where: string; fix: string; local: boolean };
 
-const NAMES: Record<string, string> = { Image: "Image", Video: "Video", BeforeAfter: "Before / after", Embed: "Embed", SectionHeading: "Heading", RichText: "Text" };
+const NAMES: Record<string, string> = { Image: "Image", Video: "Video", BeforeAfter: "Before / after", SlideShow: "Slide show", Embed: "Embed", SectionHeading: "Heading", RichText: "Text" };
 /** What to do about a slot that is still empty, by the field the schema named. */
 const EMPTY: [RegExp, string][] = [
   [/^image\.src /, "no picture yet. Click it and choose a file."],
   [/^before\.src /, "the before picture is missing. Choose it in Settings."],
   [/^after\.src /, "the after picture is missing. Choose it in Settings."],
   [/^(vimeoUrl|videoId|poster\.src) /, "no Vimeo link yet. Paste one in Settings."],
+  [/^slides needs /, "needs at least 2 images. Drop them on the block, or click it to choose files."],
   [/^url /, "no link yet. Paste one in Settings."],
   [/^title /, "the heading has no words yet."],
 ];

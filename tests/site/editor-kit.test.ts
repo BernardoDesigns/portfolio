@@ -112,7 +112,7 @@ describe("kit rules", () => {
     expect(crop.map(({ body }) => body.match(/outline: ([^;]+);/)![1])).toEqual(["var(--rule-divider) solid var(--color-poured)", "var(--rule-outline) solid var(--color-poured)"]);
     for (const { selector, body } of outlines.filter((rule) => !crop.includes(rule))) {
       if (/outline: none;/.test(body)) continue;
-      if (/dashed/.test(body)) expect(selector).toMatch(/\[data-edit-(hover|selected)\]|^\.editor-pick:focus-visible$/);
+      if (/dashed/.test(body)) expect(selector).toMatch(/\[data-edit-(hover|selected)\]|\[data-files-over\]|^\.editor-pick:focus-visible$/);
       else if (/outline: var\(--rule-outline\) solid/.test(body)) expect(selector).toMatch(/^(\.editor-fill:focus-visible|\.editor-surface \.editor-btn:is\(\.editor-fill, \.editor-line\):focus-visible),/);
       else expect(body).toMatch(/outline: var\(--rule-divider\) solid var\(--ground\);/);
     }

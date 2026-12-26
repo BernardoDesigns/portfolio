@@ -1,0 +1,108 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { SlideShow } from "../../components/blocks/SlideShow";
+import { findLiteralColors } from "./literal-colors";
+
+const root = path.resolve(__dirname, "../..");
+const css = readFileSync(path.join(root, "app/globals.css"), "utf8");
+const own = css.slice(css.indexOf("/* ==== Slide show ===="), css.indexOf("/* ==== Editor kit: sign-in"));
+const plain = own.replace(/\/\*[\s\S]*?\*\//g, "");
+const squash = (value: string) => value.replace(/\s+/g, " ");
+
+const wide = { src: "/samples/a.png", alt: "A wide one", width: 1600, height: 900 };
+const tall = { src: "/samples/b.png", alt: "", width: 900, height: 1600 };
+const render = (props: Parameters<typeof SlideShow>[0]) => renderToStaticMarkup(createElement(SlideShow, props));
+const three = [{ image: wide, caption: "First" }, { image: tall }, { image: wide, caption: "Third" }];
+
+describe("the slide show block", () => {
+  it("is one figure: the images in one box, then arrows and count, pips, and the captions under them", () => {
+    const html = render({ slides: three });
+    expect(html).toMatch(/^<figure class="slide-show"><div class="slide-box"/);
+    expect(html.match(/class="slide" /g)).toHaveLength(3);
+    const order = ["slide-view", "slide-nav", "slide-pips", "slide-captions"].map((name) => html.indexOf(`class="${name}"`));
+    expect(order.every((at) => at > 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it("names itself, its two arrows and its place to a screen reader", () => {
+    const html = render({ slides: three });
+    expect(html).toContain('aria-roledescription="slide show" aria-label="Slide show, 3 images"');
+    expect(html).toContain('aria-label="Previous image"');
+    expect(html).toContain('aria-label="Next image"');
+    expect(html).toMatch(/<span class="slide-count" aria-live="polite" aria-atomic="true"><span class="sr-only">Image <\/span>1 <span aria-hidden="true">\/<\/span><span class="sr-only">of<\/span> 3<\/span>/);
+    // Only the image on show is read, and only its caption.
+    expect(html.match(/class="slide" role="group" aria-roledescription="slide" aria-label="\d of 3"( aria-hidden="true")?/g)?.map((cell) => cell.endsWith('aria-hidden="true"'))).toEqual([false, true, true]);
+    expect(html).toContain('<p data-on="">First</p><p aria-hidden="true"></p><p aria-hidden="true">Third</p>');
+  });
+
+  it("draws one pip per image and marks the first", () => {
+    const pips = /<div class="slide-pips" aria-hidden="true">(.*?)<\/div>/.exec(render({ slides: three }))![1];
+    expect(pips).toBe('<span data-on=""></span><span></span><span></span>');
+  });
+
+  it("leaves the captions out when no image has one, and keeps the place for them while editing", () => {
+    const bare = [{ image: wide }, { image: tall }];
+    expect(render({ slides: bare })).not.toContain("slide-captions");
+    expect(render({ slides: bare, editing: true })).toContain("slide-captions");
+  });
+
+  it("sets the box from the first image, never taller than 4 to 3, or from the shape it was given", () => {
+    expect(render({ slides: three })).toContain(`--shape:${1600 / 900}`);
+    expect(render({ slides: [{ image: tall }, { image: wide }] })).toContain(`--shape:${4 / 3}`);
+    expect(render({ slides: three, shape: 2 })).toContain("--shape:2");
+  });
+
+  it("carries its place on the grid", () => {
+    expect(render({ slides: three, placement: { start: 2, span: 10 } })).toMatch(/^<figure class="slide-show" data-start="2" data-span="10">/);
+  });
+
+  it("is an empty slot with its name while it holds no image, and says how to fill it only in the editor", () => {
+    const empty = render({ slides: [] });
+    expect(empty).toContain("Slide show");
+    expect(empty).not.toContain("slide-box");
+    expect(empty).not.toContain("Drop images here");
+    expect(render({ slides: [], editing: true })).toContain("Drop images here, or click to choose files");
+  });
+});
+
+describe("the slide show's rules", () => {
+  it("shows every image whole: contained, never cropped", () => {
+    expect(squash(plain)).toMatch(/\.slide img\s*{[^}]*object-fit: contain;/);
+    expect(plain).not.toMatch(/object-fit: cover/);
+  });
+
+  it("turns by the browser's own scroll snap, with no bar", () => {
+    expect(squash(plain)).toMatch(/\.slide-view\s*{[^}]*scroll-snap-type: x mandatory;/);
+    expect(squash(plain)).toMatch(/\.slide\s*{[^}]*scroll-snap-align: (start|center);/);
+    expect(plain).toMatch(/scrollbar-width: none;/);
+  });
+
+  it("shows arrows to a mouse and pips to a finger, by the screen first and then by what touched it", () => {
+    expect(squash(plain)).toMatch(/\.slide-pips\s*{\s*display: none;/);
+    const coarse = /@media \(hover: none\), \(pointer: coarse\)\s*{([\s\S]*?)\n}/.exec(plain)![1];
+    expect(squash(coarse)).toMatch(/\.slide-box:not\(\[data-input="mouse"\]\) \.slide-pips\s*{\s*display: flex;/);
+    expect(squash(coarse)).toMatch(/\.slide-box:not\(\[data-input="mouse"\]\) \.slide-nav\s*{\s*position: absolute; width: 1px; height: 1px;/);
+    expect(squash(plain)).toMatch(/\n?\.slide-box\[data-input="touch"\] \.slide-pips\s*{\s*display: flex;/);
+    // The arrows are put out of sight, never out of the page: a screen reader and a keyboard still have them.
+    expect(plain).not.toMatch(/\.slide-nav\s*{[^}]*display: none/);
+  });
+
+  it("moves nothing but the pips' fade, on the pour's time and curve, and not at all under reduced motion", () => {
+    expect(plain.match(/transition:[^;]+;/g)).toEqual(["transition: opacity var(--duration-pour) var(--ease-pour);", "transition: none;"]);
+    expect(plain).not.toMatch(/animation|@keyframes|(?<!over)scroll-behavior/);
+    const reduced = plain.slice(plain.indexOf("@media (prefers-reduced-motion: reduce)"));
+    expect(squash(reduced)).toMatch(/\.slide-pips span\s*{\s*transition: none;/);
+  });
+
+  it("holds the page still as the slides turn: every caption shares one cell", () => {
+    expect(squash(plain)).toMatch(/\.slide-captions p\s*{\s*grid-area: 1 \/ 1; margin: 0; visibility: hidden;/);
+    expect(squash(plain)).toMatch(/\.slide-captions p\[data-on\]\s*{\s*visibility: visible;/);
+  });
+
+  it("names no color of its own", () => {
+    expect(findLiteralColors(own, true)).toEqual([]);
+  });
+});

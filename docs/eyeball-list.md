@@ -23,7 +23,7 @@ Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor 
 - [ ] **Labels over the eyebrow.** Once a study has labels: they sit on their own line on the study and in the preview drawer on a real iPhone. (PR 268)
 - [ ] **Old Bellwether links.** Click an old link, such as bellwetherdesigns.io/projects/humblebundle: it lands on the matching study. From the cloud I could see only the first hop, to bernardodesigns.com with the path kept. (PR 267)
 
-# When you pass by (43 checks, not owed)
+# When you pass by (47 checks, not owed)
 
 ## On your iPhone
 
@@ -37,6 +37,7 @@ Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor 
 - [ ] **Case study end in edit mode.** On the phone, in a case study in edit mode, scroll to the end: tap a row (you land in that study, still editing), then tap Top (the page rides back up). Tested with simulated taps only. (PR 211)
 - [ ] **Row menu on the phone.** In edit mode on home, tap a row's three dots, also right on their edge: a drawer comes up, never the small desktop menu. The footer doesn't show through it, a swipe down closes it, and the dots go back to rest. (PRs 249, 253, 254, 257)
 - [ ] **Reduce Motion on.** With it on, home's four big lines fit the phone's width. (PR 235)
+- [ ] **Slide show on the phone.** Open a study with a slide show: swipe it. It stops on each image, pips show under it (no arrows), the caption changes with the image, and swiping past the last image comes round to the first. Tested with simulated touches only. (PR 296)
 - [ ] **iPad, if you have one handy.** In edit mode the bar has no preview icons, with or without a trackpad attached. (PR 199)
 
 - [ ] **Unpublish on the phone.** On a throwaway study that's live, open the bar, tap Page, tap Unpublish: it says it's off the site, and its index row goes dim. Tested with simulated taps only. (PR 215)
@@ -46,6 +47,7 @@ Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor 
 
 ## In Safari on the Mac
 
+- [ ] **Slide show in Safari.** On a study with a slide show, press the right arrow past the last image and the left arrow before the first: it comes round both ways with no jump back through the others, and a two-finger swipe on the trackpad moves it too. (PR 296)
 - [ ] **Start over on Under construction.** The button fills from the bottom under the pointer. (PR 269)
 - [ ] **Grey placeholders and index labels.** In edit mode, an empty block's grey box and the pink dot with "Draft" or "Unpublished changes" look as in Chrome. Firefox too, if it's open. (PR 215)
 - [ ] **Floating Top dot in Safari and Firefox.** On a case study, scroll past the header: the Top dot slides in from the left in the bottom right corner, fades out as the end rows arrive, and rests on the same line above the footer. (PRs 218, 219)
@@ -53,6 +55,8 @@ Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor 
 
 ## Signed in to the editor on the live site
 
+- [ ] **Drop images on a slide show.** In a throwaway study, add a Slide show and drag three or four photos from Finder onto it at once: the block gets a dashed line while you hold them over it, they arrive one by one under "Image 2 of 4", and you can type a caption under each. Publish the throwaway and look at it signed out. Tested with made-up files and a local store only. (PR 296)
+- [ ] **Reorder slides with the mouse.** Select the slide show, open Settings, and drag an image's grip above another: the order changes on the page. Tested with the arrow keys only. (PR 296)
 - [ ] **A new label is not ticked.** In a study's labels, type a new label and press Enter: it joins the list with an empty box and the study's line does not change. Close the picker, open another study: the label is offered there too, unticked. Tick it on one, then delete it with its x. (new label unticked PR)
 - [ ] **Delete a label.** On a throwaway study, open the labels over the eyebrow, type a new label, then press the small x after it: it asks first and names the other studies that lose it, Keep it changes nothing, Delete label takes its row away. Then give two throwaway published studies the same label, delete it from one, and see it gone from the other on the live site about a minute later. On the iPhone the x is easy to hit and not easy to hit by mistake. (delete label PR)
 - [ ] **The pointer turns into the edit dot.** Signed in, on a public page, rest the mouse and press Cmd+Shift+E: once the sheet is down your arrow shrinks and the pencil dot grows in its place, and the dot stays there, without moving the mouse, until the sheet clears to the editor. No second arrow shows on top of it. Try Chrome and Safari. (sheet pointer PR)

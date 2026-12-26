@@ -7,9 +7,10 @@ export const FOLLOWS = ':is(a[href], button, [role="switch"]):not(.editor-block 
 
 /**
  * The hero numbers' own controls, "Add a highlight" and each number's ×. The header is a block, so `FOLLOWS` leaves them
- * out, but a click presses them: the real pointer shows there too (Bernardo, Dec 22, 2026).
+ * out, but a click presses them: the real pointer shows there too (Bernardo, Dec 22, 2026). A slide show's two arrows
+ * are the same case, a control inside a block that a click presses, so they ride on the same selector.
  */
-export const HERO_CONTROLS = ":is(.case-add-metric, .editor-metric-remove) > button";
+export const HERO_CONTROLS = ":is(.case-add-metric, .editor-metric-remove, .slide-nav) > button";
 
 /** A field that takes text. With focus it is open, and the text cursor has work to do in it. */
 export const FIELD = 'input, textarea, [contenteditable]:not([contenteditable="false"])';
@@ -26,7 +27,7 @@ export const EDITS = `${FIELD}, .editor-block > .editor-pick, .editor-block > .e
 /**
  * The editor's own controls keep their own cursors wherever they sit, inside something edited or not: its menus and
  * layers, the frame's handle and points, the add line and its picker, the index's grip, eye and new row, the bar's
- * chip and the pointer menu, and the hero numbers' add and remove.
+ * chip and the pointer menu, the hero numbers' add and remove, and a slide show's arrows.
  */
 export const KEEPS = `.editor-surface, .editor-frame, .editor-add, .index-edit-btn, .index-new, .editor-chip-wrap, .editor-pointer, ${HERO_CONTROLS}`;
 

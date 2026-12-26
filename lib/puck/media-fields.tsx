@@ -63,7 +63,7 @@ function post(url: string, body: FormData, onSent: (sent: number | null) => void
  * `onSent` hears how far the file has come, 0 to 1, while it travels, and null once it has arrived and the server is
  * making its web sizes.
  */
-async function upload(slug: string, file: File, onSent: (sent: number | null) => void = () => {}): Promise<{ src: string; width: number; height: number; original?: string } | string> {
+export async function upload(slug: string, file: File, onSent: (sent: number | null) => void = () => {}): Promise<{ src: string; width: number; height: number; original?: string } | string> {
   const how = await uploadMode().catch(() => null);
   if (!how) return "The upload didn't go through. Check you're signed in, then try again.";
   let sent: Sent | null;

@@ -1,7 +1,7 @@
 "use client";
 
 import { createUsePuck, useGetPuck } from "@puckeditor/core";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { use, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { SettingsPopover } from "../../components/editor/SettingsPopover";
 import type { BlockProps, CaseStudy } from "../content/schema";
 import { figmaCard, figmaLinkFrom, isFigmaLink, unframedFigmaProduct } from "../content/figma";
@@ -11,7 +11,12 @@ import { tagsFromText, tagsProblem, tagsToText } from "../content/tags";
 import { isSafeHref } from "../content/urls";
 import { BLOCK_NAMES } from "./frames";
 import { sameProportions } from "./proportions";
-import { fillVideo, ImagePicker, UploadOwner, VideoLink, type Picked } from "./media-fields";
+import { fillVideo, ImagePicker, MediaSlug, UploadOwner, VideoLink, type Picked } from "./media-fields";
+import { MAX_SLIDES, MIN_SLIDES } from "../content/slides";
+import { addSlideFiles, IMAGE_TYPES } from "./slide-files";
+import { useUpload } from "./uploads";
+import { ProgressLine } from "../../components/editor/ProgressLine";
+import { CrossGlyph, ErrorGlyph, HandleGlyph } from "../../components/icons";
 
 const usePuck = createUsePuck();
 type RootProps = CaseStudy["root"]["props"];
@@ -180,6 +185,126 @@ function EmbedLink({ value, onChange }: { value: string; onChange: (link: string
   );
 }
 
+type Slides = BlockProps<"SlideShow">["slides"];
+
+/**
+ * A slide show's images, in order (Bernardo, Dec 26, 2026): a row each, with a grip that carries it to another place (or
+ * Up and Down with the grip in focus), an x that takes it out, and its alt text. Under them, the field that adds more,
+ * several at once. The captions are typed on the page, under each image.
+ */
+function SlideList({ id, slides, onChange }: { id: string; slides: Slides; onChange: (slides: Slides) => void }) {
+  const slug = use(MediaSlug);
+  const getPuck = useGetPuck();
+  const field = useId();
+  const list = useRef<HTMLOListElement>(null);
+  const [held, setHeld] = useState<number | null>(null);
+  const [problems, setProblems] = useState<string[]>([]);
+  const uploading = useUpload(id);
+  const full = slides.length >= MAX_SLIDES;
+  const nameOf = (slide: Slides[number], index: number) => slide.image.name || slide.image.src.split("/").pop() || `Image ${index + 1}`;
+  const move = (from: number, to: number) => {
+    if (to < 0 || to >= slides.length || to === from) return;
+    const next = [...slides];
+    next.splice(to, 0, ...next.splice(from, 1));
+    onChange(next);
+    // The grip follows its row, so Up and Down keep working.
+    requestAnimationFrame(() => list.current?.querySelectorAll<HTMLElement>(".editor-slide-grip")[to]?.focus());
+  };
+  return (
+    <>
+      {slides.length ? (
+        <ol ref={list} className="editor-slides" aria-label="Images, in order">
+          {slides.map((slide, index) => (
+            <li
+              key={`${slide.image.src}-${index}`}
+              data-held={held === index ? "" : undefined}
+              onDragOver={(event) => held !== null && event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault();
+                if (held !== null) move(held, index);
+                setHeld(null);
+              }}
+            >
+              <div className="editor-slide-row">
+                <button
+                  type="button"
+                  className="editor-slide-grip"
+                  draggable
+                  aria-label={`Move image ${index + 1} of ${slides.length}, ${nameOf(slide, index)}. Up and Down arrow keys move it.`}
+                  onDragStart={(event) => {
+                    event.dataTransfer.effectAllowed = "move";
+                    event.dataTransfer.setData("text/plain", String(index));
+                    setHeld(index);
+                  }}
+                  onDragEnd={() => setHeld(null)}
+                  onKeyDown={(event) => {
+                    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+                    event.preventDefault();
+                    move(index, index + (event.key === "ArrowUp" ? -1 : 1));
+                  }}
+                >
+                  <HandleGlyph />
+                </button>
+                <span className="editor-file-name">{nameOf(slide, index)}</span>
+                <button type="button" className="editor-btn" aria-label={`Remove ${nameOf(slide, index)}`} onClick={() => onChange(slides.filter((_, at) => at !== index))}>
+                  <CrossGlyph />
+                </button>
+              </div>
+              <input
+                type="text"
+                aria-label={`Alt text for image ${index + 1} (optional)`}
+                placeholder="Alt text (optional): what the image shows"
+                value={slide.image.alt}
+                onChange={(event) => onChange(slides.map((each, at) => (at === index ? { ...each, image: { ...each.image, alt: event.target.value } } : each)))}
+              />
+            </li>
+          ))}
+        </ol>
+      ) : null}
+      <div className="editor-field editor-file">
+        <span id={`${field}-label`}>Images</span>
+        <div className="editor-file-row" aria-disabled={full || undefined}>
+          <span id={`${field}-action`} className="editor-file-action">
+            {slides.length ? "Add images" : "Choose images"}
+          </span>
+          <span id={`${field}-name`} className="editor-file-name">
+            {slides.length} of {MAX_SLIDES}
+          </span>
+          <input
+            type="file"
+            multiple
+            disabled={full}
+            accept={IMAGE_TYPES}
+            data-field="slides"
+            aria-labelledby={`${field}-label ${field}-action`}
+            aria-describedby={`${field}-name`}
+            onChange={async (event) => {
+              const files = [...(event.currentTarget.files ?? [])];
+              event.currentTarget.value = "";
+              if (!files.length) return;
+              setProblems([]);
+              setProblems(await addSlideFiles(getPuck, id, slug, files));
+            }}
+          />
+          {uploading && <ProgressLine value={uploading.value} />}
+        </div>
+        <p role="status" data-error={problems.length ? "" : undefined}>
+          {problems.length ? <ErrorGlyph /> : null}
+          {problems.length
+            ? problems.join(" ")
+            : uploading
+              ? `${uploading.words}…`
+              : full
+                ? `A slide show holds ${MAX_SLIDES} images. Remove one to add another.`
+                : slides.length < MIN_SLIDES
+                  ? `Publish asks for at least ${MIN_SLIDES}. You can also drop images on the block.`
+                  : "Type each caption on the page, under its image."}
+        </p>
+      </div>
+    </>
+  );
+}
+
 type Block = { type: keyof typeof BLOCK_NAMES; props: Record<string, unknown> & { id: string } };
 /** Which field the bar asked for: image mode's Replace image, Alt text and Caption open this popover there. */
 export type FieldAsked = "replace" | "alt" | "caption" | undefined;
@@ -288,6 +413,10 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
       </>
     );
   }
+  if (block.type === "SlideShow") {
+    const show = props as unknown as BlockProps<"SlideShow">;
+    fields = <SlideList id={show.id} slides={show.slides ?? []} onChange={(slides) => set({ slides })} />;
+  }
   if (block.type === "BeforeAfter") {
     const pair = props as unknown as BlockProps<"BeforeAfter">;
     fields = (
@@ -320,7 +449,9 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
     );
   }
   return (
-    <div ref={box} style={{ display: "contents" }}>
+    // The wrapper has no box, so the stylesheet names it to reach the popover: without that the popover missed the rules
+    // that hang it on the side with room and let it scroll inside the window.
+    <div ref={box} className="editor-layer-wrap" style={{ display: "contents" }}>
       <Popover title={`${BLOCK_NAMES[block.type]} block · Settings`} onClose={onClose}>
         {/* An upload from here shows on this block on the page too (lib/puck/uploads.ts). */}
         <UploadOwner value={block.props.id}>{fields}</UploadOwner>

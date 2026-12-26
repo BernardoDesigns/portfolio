@@ -27,6 +27,8 @@ import { LabelPicker } from "./label-picker";
 import { EDITOR_MAIN, studyArticle, type editorConfig, type HeaderSlots } from "./config";
 import { NEW_BLOCKS } from "./new-blocks";
 import { dropPlace, type Drop, type Resting } from "./reorder";
+import { slideBoxShape } from "../content/slides";
+import { FileDropGuard, useBlockFiles } from "./slide-files";
 
 const usePuck = createUsePuck();
 // The page's one zone: the root's.
@@ -39,6 +41,7 @@ export const BLOCK_NAMES: Record<BlockType, string> = {
   Image: "Image",
   Video: "Video",
   BeforeAfter: "Before / after",
+  SlideShow: "Slide show",
   Embed: "Embed",
   Divider: "Divider",
   Spacer: "Spacer",
@@ -67,6 +70,8 @@ const TALL: Record<BlockType, { range: Height; keep: Keep }> = {
   Image: media("image"),
   Video: media("poster"),
   BeforeAfter: media("before"),
+  // A slide show's box: back at the shape its first image gives it, the block keeps none of its own.
+  SlideShow: { range: MEDIA_HEIGHT, keep: (height, width, props) => ({ shape: shapeOf(height, width, slideBoxShape((props.slides as { image?: { width?: number; height?: number } }[] | undefined) ?? [])) }) },
   RichText: text,
   SectionHeading: text,
 };
@@ -321,6 +326,8 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
   const uploading = useUpload(id);
   const layer = use(OpenLayer);
   const wrap = useRef<HTMLDivElement>(null);
+  // Files for the block: a slide show takes a batch, dropped on it or chosen (lib/puck/slide-files.tsx).
+  const files = useBlockFiles(id, type, use(EditorIndex).slug, selected);
   // How far the handle has carried the block, while held: drawn from state, dropped from the ref, which the last move
   // has always reached even when its render hasn't.
   const [lift, setLift] = useState<{ x: number; y: number } | null>(null);
@@ -469,7 +476,12 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
   return (
     <div
       ref={wrap}
-      onClick={(event) => event.stopPropagation()}
+      onClick={(event) => {
+        event.stopPropagation();
+        files.onClick(event);
+      }}
+      {...files.handlers}
+      data-files-over={files.over ? "" : undefined}
       // The drop zone's child: where the site's grid places the block on the canvas (docs/specs/resize.md).
       data-start={placement?.start}
       data-span={placement?.span}
@@ -513,6 +525,7 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
       >
         {children}
       </BlockFrame>
+      {files.extra}
       {/* The strip is the zone's child, placed from its top left. No box of its own: it adds no row to the grid. */}
       {strip &&
         createPortal(
@@ -576,6 +589,7 @@ export function withFrames(config: EditorConfig): EditorConfig {
       <>
         {/* The page's paper: the site layout lays it under every public page, and the canvas is that page. */}
         <Grain />
+        <FileDropGuard />
         {/* The site's bar and footer, as the public page's layout draws them: the page does not change when editing
             starts (docs/specs/edit-frame.md). They are not blocks: nothing selects, drags or edits them. */}
         <CaseShell editing>
