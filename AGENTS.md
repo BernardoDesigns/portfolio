@@ -41,3 +41,10 @@ Builder model: fable for lib/, app/api/, app/edit/, proxy.ts | the owner's pick 
 ## PR descriptions
 
 Every pull request's description carries a `Lane:` line, a `## Owed` section whose every line ends with `Owner: <who>` (or one line `- Nothing owed.`), and a `## Floor` section saying what was run. The `pr body` check (`lib/checks/check-pr-body.ts`) fails the PR until it does, whoever opens it and however small the change. Editing the description re-runs the check.
+
+## The floor in a cloud container
+
+A cloud container runs the whole floor: unit tests, the gate browser tests and the frozen ones. "It can't run here" is not a line for a PR's Floor. If a check fails only in the container, fix the check or say what is missing, once, in a PR of its own.
+
+- The container's Playwright browser is a different build from the pinned one and nothing can be downloaded. Borrow it: `PLAYWRIGHT_BROWSERS_PATH="$(bash tools/cloud-browsers.sh)" npm run e2e:gate`, and the same in front of `npx playwright test --config e2e/frozen/playwright.config.ts`. Say in the Floor that the run used the container's browser. CI stays the check that counts.
+- Tests run as root there, and root ignores a read-only folder. A test that needs a write or delete refused makes the call itself fail.

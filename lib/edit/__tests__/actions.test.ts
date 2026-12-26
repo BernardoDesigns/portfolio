@@ -137,11 +137,19 @@ describe("publishDraft (GitHub faked by the fs store)", () => {
     const saved = (await saveDraft(slug, titled("Published anyway"), null, false, await baseSha())) as { etag: string };
     const dir = process.env.STORE_FS_DRAFTS_DIR!;
     const logged = vi.spyOn(console, "error").mockImplementation(() => {});
-    await fs.chmod(dir, 0o555); // the delete fails; the commit doesn't touch this folder
+    // The delete of this one file is refused; the commit doesn't touch it. A read-only folder would do the same, but
+    // not for root, which is who a cloud container runs the tests as.
+    const draft = path.join(dir, `${slug}.json`);
+    const rm = fs.rm.bind(fs);
+    const refused = vi.spyOn(fs, "rm").mockImplementation(async (target, options) => {
+      if (target === draft) throw Object.assign(new Error(`EACCES: permission denied, unlink '${draft}'`), { code: "EACCES" });
+      return rm(target, options);
+    });
     try {
       expect(await publishDraft(slug, saved.etag)).toMatchObject({ ok: true, draftLeft: true });
+      expect(refused).toHaveBeenCalledWith(draft, { force: true });
     } finally {
-      await fs.chmod(dir, 0o755);
+      refused.mockRestore();
     }
     expect((await readPublished()).root.props.title).toBe("Published anyway");
     expect(logged).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(/^publish test-field-notes: the draft wasn't deleted: /));
