@@ -137,7 +137,7 @@ describe("icon controls", () => {
     const config = siteConfig.social;
     expect(config.map((e) => e.href)).toEqual([
       "https://github.com/BernardoDesigns",
-      "https://www.linkedin.com/in/bellwetherdesigns/",
+      "https://www.linkedin.com/in/bernardodesigns/",
       "/photography",
       "mailto:hello@bernardodesigns.com",
     ]);

@@ -55,7 +55,7 @@ Button, icon link and social row
 - [ ] 18. On keyboard focus, both show the 2px outline in the foreground color in light and in dark, and a test compares the outline color with the token in each theme.
 - [ ] 19. Four glyphs exist as inline SVG on a 24px grid: LinkedIn, GitHub, X and email, 1.5px stroke, no fill, colored by `currentColor`, hidden from screen readers.
 - [ ] 20. The social row renders one icon link per entry in the site config, in the config's order, for any number of entries.
-- [ ] 21. The site config is one file under `app/(site)/` holding GitHub `https://github.com/BernardoDesigns`, LinkedIn `https://www.linkedin.com/in/bellwetherdesigns/` and email `hello@bellwetherdesigns.io`. No component holds a URL or an address.
+- [ ] 21. The site config is one file under `app/(site)/` holding GitHub `https://github.com/BernardoDesigns`, LinkedIn `https://www.linkedin.com/in/bernardodesigns/` and email `hello@bellwetherdesigns.io`. No component holds a URL or an address.
 - [ ] 22. The X glyph is drawn now and shown in the social row story through a fixture entry, and is not in the site config.
 - [ ] 23. Each social link's accessible name is the network's name ("GitHub", "LinkedIn", "Email"), the email entry is a `mailto:` link, and links open in the same tab.
 
