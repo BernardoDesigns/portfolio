@@ -9,7 +9,7 @@ import { ElementTools } from "../../components/editor/tools";
 // The site half of docs/specs/hero-fixed.md: the header's add-a-number slot, its cell, and the cover's fixed image tools.
 const root = path.resolve(__dirname, "../..");
 const css = readFileSync(path.join(root, "app/globals.css"), "utf8").replace(/\s+/g, " ");
-const base = { title: "Atlas", client: "C", role: "R", year: 2016, summary: null, cover: { src: "/c.png", alt: "", width: 1910, height: 1064 } };
+const base = { title: "Atlas", client: "C", role: "R", summary: null, cover: { src: "/c.png", alt: "", width: 1910, height: 1064 } };
 const metric = (n: number) => ({ value: `${n}x`, label: `Label ${n}` });
 const add = createElement("button", { type: "button" }, "Add a highlight");
 const header = (props: object) => renderToStaticMarkup(createElement(CaseStudyHeader, { ...base, ...props }));
@@ -43,7 +43,7 @@ describe("hero fixed: the add-a-number slot", () => {
   });
 });
 
-describe("hero fixed: the remove control, the year and the canvas styles", () => {
+describe("hero fixed: the remove control, the eyebrow and the canvas styles", () => {
   const remove = (i: number) => createElement("button", { type: "button", "aria-label": `Remove highlight ${i + 1}` }, "×");
 
   it("sets each metric's remove control in its own cell, and none on the public page", () => {
@@ -53,9 +53,8 @@ describe("hero fixed: the remove control, the year and the canvas styles", () =>
     expect(header({ metrics: [metric(1)] })).not.toContain("editor-metric-remove");
   });
 
-  it("takes the year as a field as well as a number", () => {
-    expect(header({ year: 2016 })).toContain("<span>2016</span>");
-    expect(header({ year: createElement("span", { contentEditable: true }, "2016") })).toContain("<span><span contentEditable=\"true\">2016</span></span>");
+  it("sets the client and the role in the eyebrow, with one dot between them and no year", () => {
+    expect(header({})).toContain('<div class="case-eyebrow"><span>C</span> <span aria-hidden="true">·</span> <span>R</span></div>');
   });
 
   it("shows the remove control only on the cell's hover or keyboard focus, in the text colour", () => {

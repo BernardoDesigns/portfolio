@@ -19,13 +19,11 @@ type RootProps = CaseStudy["root"]["props"];
 
 /**
  * What the editor adds to the header, none of it on the public page. `frame` wraps the header; `headline` draws a title
- * that isn't a string (the inline field), so FitHeadline loads only on the canvas; `year` stands in for the year so it can
- * be typed in place; `labelSlot` stands in for the labels' line so they can be picked in place; `addMetric` and `removeMetric` are the hero numbers' controls.
+ * that isn't a string (the inline field), so FitHeadline loads only on the canvas; `labelSlot` stands in for the labels' line so they can be picked in place; `addMetric` and `removeMetric` are the hero numbers' controls.
  */
 export type HeaderSlots = {
   frame?: (header: ReactNode) => ReactNode;
   headline?: (title: ReactNode) => ReactNode;
-  year?: ReactNode;
   labelSlot?: ReactNode;
   /** The header anchor, drawn from the study's slug, which the root's props don't hold: whoever renders the study passes it. */
   anchor?: ReactNode;
@@ -35,13 +33,13 @@ export type HeaderSlots = {
 
 /** The study's article: its header, then the blocks. */
 export const studyArticle = (
-  { children, title, client, role, year, summary, labels, metrics }: Pick<RootProps, "title" | "client" | "role" | "year" | "summary" | "labels" | "metrics"> & {
+  { children, title, client, role, summary, labels, metrics }: Pick<RootProps, "title" | "client" | "role" | "summary" | "labels" | "metrics"> & {
     children: ReactNode;
   },
   { frame = (header) => header, ...slots }: HeaderSlots = {},
 ) => (
   <article>
-    {frame(<CaseStudyHeader title={title} client={client} role={role} summary={renderRichText(summary)} labels={labels} metrics={metrics} {...slots} year={slots.year ?? year} />)}
+    {frame(<CaseStudyHeader title={title} client={client} role={role} summary={renderRichText(summary)} labels={labels} metrics={metrics} {...slots} />)}
     {children}
   </article>
 );
@@ -154,6 +152,7 @@ export const puckConfig: Config<{
       title: inline,
       client: inline,
       role: inline,
+      // Stored but shown nowhere since the eyebrow lost it (Bernardo, Dec 25, 2026).
       year: { type: "number", min: 1990, max: 2100 },
       summary: stub,
       tags: stub,

@@ -24,7 +24,7 @@ import {
 } from "./fixtures";
 import { expectImagesOnSeams, expectReadingLines, expectSpansColumns, loadAllImages } from "./measure";
 
-const { title, client, role, year, summary } = sampleHeader;
+const { title, client, role, summary } = sampleHeader;
 
 // The same frame the layout draws, around the same article the cms renders: the header, then every block.
 function CaseStudy({ stressed }: { stressed: boolean }) {
@@ -37,7 +37,6 @@ function CaseStudy({ stressed }: { stressed: boolean }) {
           title={stressed ? stress.title : title}
           client={client}
           role={stressed ? stress.role : role}
-          year={year}
           summary={renderRichText(summary)}
         />
         <SectionHeading {...sampleSectionHeading} title={stressed ? stress.title : sampleSectionHeading.title} />

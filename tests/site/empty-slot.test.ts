@@ -94,7 +94,7 @@ describe("empty slot", () => {
   });
 
   it("holds no place for a cover: the header draws neither a slot nor an img for one (Bernardo, Dec 25, 2026)", () => {
-    const base = { title: "T", client: "C", role: "R", year: 2026, summary: null };
+    const base = { title: "T", client: "C", role: "R", summary: null };
     for (const removeMetric of [undefined, () => null]) expect(render(createElement(CaseStudyHeader, { ...base, removeMetric }))).not.toMatch(/empty-slot|<img|<picture/);
     expect(css).not.toMatch(/\.case-header > (img|picture|\.empty-slot)/);
   });

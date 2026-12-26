@@ -7,7 +7,7 @@ import { emptyDoc, fitTitles, headerMetrics, multiSummary, sampleHeader, stress 
 import { caseStudyFrame } from "./frame";
 import { expectWordsWhole, headlineSizes, loadAllImages } from "./measure";
 
-const { title, client, role, year, summary } = sampleHeader;
+const { title, client, role, summary } = sampleHeader;
 
 /** The header's plays: no fill behind the title, and one rule only when there are metrics. */
 async function expectHeader(canvasElement: HTMLElement, items: number) {
@@ -39,7 +39,7 @@ const meta = {
   component: CaseStudyHeader,
   decorators: [caseStudyFrame],
   parameters: { layout: "fullscreen" },
-  args: { title, client, role, year, summary: renderRichText(summary), metrics: headerMetrics },
+  args: { title, client, role, summary: renderRichText(summary), metrics: headerMetrics },
   play: async ({ canvasElement }) => expectHeader(canvasElement, 3),
 } satisfies Meta<typeof CaseStudyHeader>;
 
@@ -227,11 +227,11 @@ export const AddNumberFull: Story = {
   play: async ({ canvasElement }) => expectAddCell(canvasElement, 3),
 };
 
-// The three values are read in order, the middots not at all.
+// The two values are read in order, the middot not at all.
 export const EyebrowReading: Story = {
   play: async ({ canvasElement }) => {
     const eyebrow = canvasElement.querySelector(".case-eyebrow")!;
-    expect([...eyebrow.querySelectorAll(":scope > span:not([aria-hidden])")].map((el) => el.textContent)).toEqual([client, role, String(year)]);
-    expect(eyebrow.querySelectorAll('[aria-hidden="true"]')).toHaveLength(2);
+    expect([...eyebrow.querySelectorAll(":scope > span:not([aria-hidden])")].map((el) => el.textContent)).toEqual([client, role]);
+    expect(eyebrow.querySelectorAll('[aria-hidden="true"]')).toHaveLength(1);
   },
 };

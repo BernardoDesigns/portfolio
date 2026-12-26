@@ -42,7 +42,7 @@ function RowToHeadline({ rows }: { rows: IndexEntry[] }) {
     };
     return (
       <>
-        <CaseStudyHeader title={open.title} client={client} role={role} year={sampleHeader.year} summary={renderRichText(summary)} metrics={headerMetrics} />
+        <CaseStudyHeader title={open.title} client={client} role={role} summary={renderRichText(summary)} metrics={headerMetrics} />
         <button type="button" onClick={replay}>
           Replay
         </button>

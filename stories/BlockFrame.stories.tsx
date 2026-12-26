@@ -45,7 +45,6 @@ function Framed({ headline = false, title = sampleHeader.title, selected = false
           title={title}
           client={sampleHeader.client}
           role={sampleHeader.role}
-          year={sampleHeader.year}
           summary={renderRichText(sampleHeader.summary)}
         />
       ) : (

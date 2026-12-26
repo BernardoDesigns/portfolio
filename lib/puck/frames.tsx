@@ -138,7 +138,6 @@ function AddLine({ owner, at, after }: { owner: string; at: () => Place | null |
 }
 
 type RootProps = CaseStudy["root"]["props"];
-const YEARS = { min: 1990, max: 2100 };
 
 /** The study's root props as they are now, and a change to them: one step in history, like any edit. */
 function useRoot() {
@@ -146,32 +145,6 @@ function useRoot() {
   const dispatch = usePuck((s) => s.dispatch);
   const now = () => getPuck().appState.data.root.props as RootProps;
   return { now, set: (change: Partial<RootProps>) => dispatch({ type: "replaceRoot", root: { props: { ...now(), ...change } } }) };
-}
-
-/**
- * The year, typed in place. It is a number in the content, so Puck's inline text field can't hold it: this one keeps what
- * is typed until the field is left, then stores a whole year in range, or shows the stored year again.
- */
-function YearField({ year }: { year: number }) {
-  const root = useRoot();
-  return (
-    <span
-      contentEditable="plaintext-only"
-      suppressContentEditableWarning
-      role="textbox"
-      aria-label="Year"
-      inputMode="numeric"
-      onKeyDown={(event) => event.key === "Enter" && (event.preventDefault(), event.currentTarget.blur())}
-      onBlur={(event) => {
-        const typed = event.currentTarget.textContent?.trim() ?? "";
-        const next = Number(typed);
-        if (/^\d{4}$/.test(typed) && next >= YEARS.min && next <= YEARS.max && next !== year) root.set({ year: next });
-        else event.currentTarget.textContent = String(year);
-      }}
-    >
-      {year}
-    </span>
-  );
 }
 
 /** Says a change to the hero's numbers aloud, from the header's one status line, which outlives the cell that changed. */
@@ -263,12 +236,11 @@ function AnchorSlot() {
 }
 
 /** What the canvas adds to the header: see HeaderSlots. */
-const headerSlots = (year: number, numbers: number, labels: readonly string[]): HeaderSlots => ({
+const headerSlots = (numbers: number, labels: readonly string[]): HeaderSlots => ({
   labelSlot: <LabelSlot labels={labels} />,
   anchor: <AnchorSlot />,
   frame: (header) => <HeaderFrame>{header}</HeaderFrame>,
   headline: (title) => <FitHeadline>{title}</FitHeadline>,
-  year: <YearField key={year} year={year} />,
   addMetric: numbers < 3 ? <AddMetric /> : undefined,
   removeMetric: (index) => <RemoveMetric index={index} />,
 });
@@ -588,7 +560,7 @@ export function withFrames(config: EditorConfig): EditorConfig {
             starts (docs/specs/edit-frame.md). They are not blocks: nothing selects, drags or edits them. */}
         <CaseShell editing>
           <main className={`${EDITOR_MAIN} ${archivoItalic.variable}`}>
-            {studyArticle(props, headerSlots(Number(props.year), (props.metrics ?? []).length, props.labels ?? []))}
+            {studyArticle(props, headerSlots((props.metrics ?? []).length, props.labels ?? []))}
             <CaseEnd title={props.title ?? ""} tags={props.tags ?? []} />
           </main>
           <BackToTop />

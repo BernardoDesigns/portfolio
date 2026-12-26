@@ -61,12 +61,12 @@ describe("a rendered case study", () => {
   it("shows the header, then every block in JSON order (eyebrow and anchor present)", () => {
     const html = page("sample-clinic-scheduling");
     // The header's words come from the file, which a publish rewrites (the hand checks do), so they're read, not pinned.
-    const { title, client, role, year, summary } = getPublicCaseStudy("sample-clinic-scheduling")!.root.props;
+    const { title, client, role, summary } = getPublicCaseStudy("sample-clinic-scheduling")!.root.props;
 
     expect(html.match(/<h1[ >]/g)).toHaveLength(1);
     expect(html).toMatch(new RegExp(`<h1 style="--headline-fit:[\\d.]+">${title}</h1>`));
-    // The eyebrow: client, role and year, in that order.
-    expect(html).toContain(`<span>${client}</span> <span aria-hidden="true">·</span> <span>${role}</span> <span aria-hidden="true">·</span> <span>${year}</span>`);
+    // The eyebrow: client and role, in that order.
+    expect(html).toContain(`<span>${client}</span> <span aria-hidden="true">·</span> <span>${role}</span></div>`);
     expect(html).toContain(JSON.stringify(summary).match(/"text":"([^"]+)"/)![1]);
     // The stored cover is not drawn (Bernardo, Dec 25, 2026).
     expect(html).not.toContain("clinic-cover.png");
