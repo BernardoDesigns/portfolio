@@ -2516,6 +2516,221 @@ html {
   outline-offset: 4px;
 }
 
+/* ==== Draft sheet ====
+   The draft sheet (Bernardo, Dec 26, 2026): tracing paper between the public page and the editor, where the screen used
+   to go blank. Going in it comes down over the live page, says the rules and clears to the editor. Going out it frosts
+   over the editor, says where the work stands, and lifts off the public page. components/sheet/draft-sheet.ts puts it
+   on the page and moves it from stage to stage; its times there are these, in pours. It is the editor's, so its edge
+   and its tab are Marking pink. Each stage's own style is how it ends, and the keyframes say where it starts. */
+.draft-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: var(--gutter);
+  border-bottom: var(--rule-slab) solid var(--color-signal);
+  background: color-mix(in srgb, var(--ground) 88%, transparent);
+  backdrop-filter: blur(6px);
+  color: var(--fg);
+}
+
+.draft-sheet[data-stage="fall"] {
+  animation: sheet-fall calc(var(--duration-pour) * 3.25) var(--ease-pour) both;
+}
+
+.draft-sheet[data-stage="frost"] {
+  animation: sheet-frost calc(var(--duration-pour) * 2.625) var(--ease-pour) both;
+}
+
+/* Gone, and out of the way of the first click. */
+.draft-sheet[data-stage="clear"] {
+  opacity: 0;
+  pointer-events: none;
+  animation: sheet-clear calc(var(--duration-pour) * 2.625) var(--ease-pour) both;
+}
+
+.draft-sheet[data-stage="lift"] {
+  translate: 0 -112%;
+  pointer-events: none;
+  animation: sheet-lift calc(var(--duration-pour) * 3.25) var(--ease-pour) both;
+}
+
+.draft-sheet-words {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 34rem;
+  margin: 0;
+  font-family: var(--font-sans);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.draft-sheet-words strong {
+  font-size: clamp(1.5rem, 2.3vw, 2.125rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.draft-sheet-words span {
+  font-size: clamp(1rem, 1.25vw, 1.125rem);
+  line-height: 1.4;
+}
+
+.draft-sheet:is([data-stage="fall"], [data-stage="frost"]) .draft-sheet-words {
+  animation: sheet-words calc(var(--duration-pour) * 2.25) var(--ease-pour) calc(var(--duration-pour) * 2.375) both;
+}
+
+/* The tab hangs under the sheet's edge, so it is the last thing down and the last thing up. */
+.draft-sheet-tab {
+  position: absolute;
+  right: var(--gutter);
+  top: calc(100% + var(--rule-slab));
+  padding: 0.3rem 0.7rem;
+  background: var(--color-signal);
+  color: var(--color-ink);
+  font: 700 0.75rem var(--font-mono);
+  font-style: normal;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The pointer, drawn: an arrow and the edit dot on the same spot. The sheet hides the real one while it is up, so one
+   can turn into the other. Only where there is a mouse. */
+.draft-sheet-pointer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.draft-sheet-arrow {
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 16px;
+  height: 24px;
+  overflow: visible;
+  fill: var(--fg);
+  stroke: var(--ground);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  transform-origin: 1px 1px;
+}
+
+/* The edit dot, as .pointer-dot draws it. */
+.draft-sheet-pointer b {
+  position: absolute;
+  top: -16px;
+  left: -16px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  border: var(--rule-divider) solid var(--ground);
+  border-radius: 50%;
+  background: var(--fg);
+  color: var(--ground);
+}
+
+.draft-sheet-pointer b svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .draft-sheet:is([data-way="in"], [data-stage="frost"]) {
+    cursor: none;
+  }
+}
+
+@media not ((hover: hover) and (pointer: fine)) {
+  .draft-sheet-pointer {
+    display: none;
+  }
+}
+
+/* Going in the arrow ends as the dot. Going out the dot ends as the arrow, and once the sheet is on the public page
+   the real pointer is back, so none is drawn. */
+.draft-sheet[data-way="in"] .draft-sheet-arrow,
+.draft-sheet[data-way="out"] .draft-sheet-pointer b {
+  scale: 0;
+}
+
+.draft-sheet:is([data-stage="up"], [data-stage="lift"]) .draft-sheet-pointer {
+  display: none;
+}
+
+.draft-sheet[data-stage="fall"] .draft-sheet-arrow,
+.draft-sheet[data-stage="frost"] .draft-sheet-pointer b {
+  animation: sheet-shrink calc(var(--duration-pour) * 1.25) var(--ease-pour) calc(var(--duration-pour) * 4.75) both;
+}
+
+.draft-sheet[data-stage="fall"] .draft-sheet-pointer b,
+.draft-sheet[data-stage="frost"] .draft-sheet-arrow {
+  animation: sheet-grow calc(var(--duration-pour) * 1.5) var(--ease-pour) calc(var(--duration-pour) * 5.125) both;
+}
+
+@keyframes sheet-fall {
+  from {
+    translate: 0 -112%;
+  }
+}
+
+@keyframes sheet-lift {
+  from {
+    translate: 0 0;
+  }
+}
+
+@keyframes sheet-frost {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-clear {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-words {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+@keyframes sheet-shrink {
+  from {
+    scale: 1;
+  }
+}
+
+@keyframes sheet-grow {
+  from {
+    scale: 0;
+  }
+}
+
+/* Under reduced motion nothing slides, fades or morphs: each stage is simply there, then gone. */
+@media (prefers-reduced-motion: reduce) {
+  .draft-sheet,
+  .draft-sheet * {
+    animation: none !important;
+  }
+}
+
 /* ==== Progress line ====
    The one sign that something slow is under way (Bernardo, Dec 24, 2026: "sometimes it takes a while and the page feels
    broken"): a line of slab weight (6px, the thickest rule in the language; first 2px, which he found "a little thin") along the top edge of what is waiting, with its words small under it at the left. The editor's is

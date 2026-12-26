@@ -72,6 +72,9 @@ test("pointer menu: folded → text tools with the field's marks → a press on 
   await summary.click();
   await page.keyboard.press(LINE_START);
   await page.keyboard.press(`Shift+${LINE_END}`);
+  // The editor reads the selection a task after the keys: wait for it, then two frames, before focus leaves the field.
+  await expect.poll(() => summary.evaluate((el) => el.ownerDocument.getSelection()?.toString().length ?? 0)).toBeGreaterThan(0);
+  await summary.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(null)))));
   const italic = bar(page).getByRole("button", { name: "Italic" });
   await italic.focus();
   await expect(bar(page)).toHaveAttribute("aria-label", "Text tools");
