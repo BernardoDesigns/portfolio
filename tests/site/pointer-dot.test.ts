@@ -6,7 +6,7 @@ import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { POUR, PointerDot, pointFromEvent, pour, type Point } from "../../components/editor/PointerDot";
-import { COVER, editedAt, EDITS, FIELD, HERO_CONTROLS, KEEPS, UNDER_DOT } from "../../lib/edit/pointer-yields";
+import { editedAt, EDITS, FIELD, HERO_CONTROLS, KEEPS, UNDER_DOT } from "../../lib/edit/pointer-yields";
 // Tells React that act() wraps the renders below.
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -232,10 +232,9 @@ describe("the stylesheet", () => {
     expect(hover).toMatch(/outline-offset: var\(--hover-inset, 4px\);/);
     // There is no fill under the headline, so it draws the outline like any other element.
     expect(plain).not.toContain(".case-header h1[data-edit-hover]");
-    // Three outline shorthands: the rule above, the one that draws it on a block's own box (below), and the full-bleed
-    // cover's, drawn 1px inside its edge when hovered or selected; the kit test's allow-list holds all three.
-    expect(plain.match(/(?<![-\w])outline\s*:(?! none)/g)).toHaveLength(3);
-    expect(plain).toMatch(/\[data-edit-canvas\] \.case-header > img:is\(\[data-edit-hover\], \[data-edit-selected\]\) \{\s*outline: var\(--rule-divider\) dashed var\(--hover-edge, var\(--fg\)\);\s*outline-offset: calc\(-1 \* var\(--rule-divider\)\);/);
+    // Two outline shorthands: the rule above, and the one that draws it on a block's own box (below); the kit test's
+    // allow-list holds both.
+    expect(plain.match(/(?<![-\w])outline\s*:(?! none)/g)).toHaveLength(2);
   });
 
   it("draws the outline on a block's own box, the one the frame draws around, and never on its wrapper, which spans the grid", () => {
@@ -286,13 +285,13 @@ describe("the one rule for the dot", () => {
     expect(editedAt(at([EDITS], { matches: () => false, contains: () => true }))).toEqual({ on: EDITS });
   });
 
-  it("names a field, a block's own box and its Tab stop, and in the header only the title and the cover", () => {
+  it("names a field, a block's own box and its Tab stop, and in the header only the title", () => {
     expect(EDITS.split(", ")).toEqual([
       "input", "textarea", '[contenteditable]:not([contenteditable="false"])',
-      ".editor-block > .editor-pick", ".editor-block > .editor-pick + :not(.case-header)", ".case-header h1", ".case-header > img",
+      ".editor-block > .editor-pick", ".editor-block > .editor-pick + :not(.case-header)", ".case-header h1",
     ]);
     expect(EDITS.startsWith(`${FIELD}, `)).toBe(true);
-    expect(EDITS.endsWith(COVER)).toBe(true);
+    expect(EDITS.endsWith(".case-header h1")).toBe(true);
   });
 
   it("is the one rule both pointers follow: home and photography, and a case study's canvas", () => {

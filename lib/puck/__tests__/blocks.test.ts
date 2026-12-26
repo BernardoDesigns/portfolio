@@ -53,9 +53,6 @@ describe("media in a case study", () => {
       block(image, "Image").image.src = src;
       expect(parse(image)).toThrow("must be an https URL or a site path");
 
-      const cover = sample();
-      cover.root.props.cover.src = src;
-      expect(parse(cover)).toThrow("cover.src must be an https URL or a site path");
     },
   );
 

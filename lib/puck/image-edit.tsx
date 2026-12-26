@@ -6,14 +6,13 @@ import { ImageEditor } from "../../components/editor/ImageEditor";
 import type { CaseStudy } from "../content/schema";
 import { isEmptyRecipe, type Recipe } from "../media/recipe";
 import { isBaseName } from "../media/names";
-import { COVER } from "./frames";
 import { sameProportions } from "./proportions";
 
 const usePuck = createUsePuck();
 type RootProps = CaseStudy["root"]["props"];
-type ImageRef = NonNullable<RootProps["cover"]>;
-/** What Edit is about: an Image block, by its id, or the study's cover. */
-export type EditTarget = { block: string } | "cover";
+type ImageRef = Extract<CaseStudy["content"][number], { type: "Image" }>["props"]["image"];
+/** What Edit is about: an Image block, by its id. */
+export type EditTarget = { block: string };
 
 /**
  * Where an edit of this image starts: the unedited file the editor shows (`base`, public), the file the server bakes
@@ -36,7 +35,6 @@ export function editStart(slug: string, image: ImageRef | undefined) {
 export function useEditedImage(target: EditTarget | null) {
   return usePuck((s) => {
     if (!target) return undefined;
-    if (target === "cover") return (s.appState.data.root.props as RootProps).cover;
     const block = s.appState.data.content.find((item) => item.props.id === target.block);
     return block?.type === "Image" ? (block.props as { image?: ImageRef }).image : undefined;
   });
@@ -54,7 +52,7 @@ export function ImageEditLayer({ canvas, slug, target, onClose }: { canvas: Docu
   const getPuck = useGetPuck();
   const dispatch = usePuck((s) => s.dispatch);
   const image = useEditedImage(target);
-  const shaped = usePuck((s) => target !== "cover" && (s.appState.data.content.find((item) => item.props.id === target.block)?.props as { shape?: number } | undefined)?.shape !== undefined);
+  const shaped = usePuck((s) => (s.appState.data.content.find((item) => item.props.id === target.block)?.props as { shape?: number } | undefined)?.shape !== undefined);
   // Fixed when Edit opens: a save landing mid-edit doesn't move what the editor started from.
   const [start] = useState(() => editStart(slug, image));
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
@@ -79,7 +77,7 @@ export function ImageEditLayer({ canvas, slug, target, onClose }: { canvas: Docu
   useEffect(() => {
     let frame = 0;
     const measure = () => {
-      const element = target === "cover" ? canvas.querySelector(COVER) : canvas.querySelector(".editor-frame")?.parentElement?.querySelector("img");
+      const element = canvas.querySelector(".editor-frame")?.parentElement?.querySelector("img");
       const host = canvas.defaultView?.frameElement as HTMLElement | null | undefined;
       const at = host?.getBoundingClientRect();
       const [left, top] = at ? [at.left + host!.clientLeft, at.top + host!.clientTop] : [0, 0];
@@ -96,10 +94,6 @@ export function ImageEditLayer({ canvas, slug, target, onClose }: { canvas: Docu
 
   const write = (next: ImageRef) => {
     const { appState } = getPuck();
-    if (target === "cover") {
-      const props: RootProps = { ...(appState.data.root.props as RootProps), cover: next };
-      return dispatch({ type: "replaceRoot", root: { props } });
-    }
     const at = getPuck().getSelectorForId(target.block);
     const block = appState.data.content.find((item) => item.props.id === target.block);
     if (!at || !block) return;
@@ -152,7 +146,6 @@ export function ImageEditLayer({ canvas, slug, target, onClose }: { canvas: Docu
 /** The edited image read fresh from the editor, not from this render. */
 function imageNow(getPuck: ReturnType<typeof useGetPuck>, target: EditTarget): ImageRef | undefined {
   const { data } = getPuck().appState;
-  if (target === "cover") return (data.root.props as RootProps).cover;
   const block = data.content.find((item) => item.props.id === target.block);
   return (block?.props as { image?: ImageRef } | undefined)?.image;
 }

@@ -144,8 +144,10 @@ export function migrate(raw: unknown): RawDoc {
  * Root fields the editor offered once and no page ever read (Dec 19, 2026): the header's two-part promise and the
  * hover line. None was ever published; a draft that still holds one loses it on its next read instead of becoming
  * unreadable under the strict root.
+ * `cover` joined them on Dec 25, 2026 (Bernardo: "lets lose all the current cover / poster images"; the header anchor
+ * takes its place): a published study, a locked one or a draft that still holds a cover loses it on its next read.
  */
-const RETIRED = ["promise", "hoverLine"];
+const RETIRED = ["promise", "hoverLine", "cover"];
 function withoutRetired(doc: RawDoc): RawDoc {
   const root = doc.root;
   if (!isRecord(root) || !isRecord(root.props) || !RETIRED.some((key) => key in (root.props as object))) return doc;

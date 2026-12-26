@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getPublicCaseStudy } from "../../content/repo";
+import { withPicture } from "../../content/__tests__/picture";
 
 const cookie = vi.hoisted(() => ({ value: undefined as string | undefined }));
 vi.mock("next/cache", () => ({ io: async () => {}, cacheLife: () => {} }));
@@ -25,7 +26,7 @@ const { getStores, serialize } = await import("../../stores");
 const SLUG = "test-notes";
 const study = () => {
   const doc = structuredClone({ ...getPublicCaseStudy("sample-field-notes")!, slug: SLUG });
-  doc.root.props.cover = { ...doc.root.props.cover, src: `/media/${SLUG}/${"c".repeat(24)}.webp` };
+  withPicture(doc, { src: `/media/${SLUG}/${"c".repeat(24)}.webp` });
   doc.root.props.hidden = false;
   return doc;
 };

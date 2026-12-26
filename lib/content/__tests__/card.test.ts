@@ -23,7 +23,6 @@ function study(slug = "big-client"): CaseStudy {
     hidden: false,
     tags: [`tag ${BODY_ONLY}`],
     seo: { title: `seo ${BODY_ONLY}`, description: `seo ${BODY_ONLY}`, ogImage: null },
-    cover: { ...doc.root.props.cover, alt: `cover ${BODY_ONLY}` },
     summary: {
       type: "doc",
       content: [

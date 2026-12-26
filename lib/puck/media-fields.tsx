@@ -17,7 +17,7 @@ const EMPTY: ImageRef = { src: "", alt: "", width: 1, height: 1 };
 
 /** The case study being edited: uploads are stored under its slug. */
 export const MediaSlug = createContext("");
-/** What an upload here belongs to: the block's id, or HEADER for the cover (lib/puck/uploads.ts). The settings set it. */
+/** What an upload here belongs to: the block's id (lib/puck/uploads.ts). The settings set it. */
 export const UploadOwner = createContext("");
 const SIGNED_OUT = "You've been signed out. Sign in again in another tab, then try again here.";
 
@@ -287,7 +287,7 @@ export async function fillVideo(data: VideoData, { changed, trigger }: { changed
 const imageField = { type: "custom", render: ImagePicker } as const;
 const videoLinkField = { type: "custom", render: VideoLink } as const;
 
-/** The editor's config with upload controls on Image and the header cover, and Video filled from its link. */
+/** The editor's config with upload controls on Image, and Video filled from its link. */
 export function withMediaFields(config: typeof editorConfig): typeof editorConfig {
   const { Image, Video } = config.components;
   return {
@@ -297,6 +297,5 @@ export function withMediaFields(config: typeof editorConfig): typeof editorConfi
       Image: { ...Image, fields: { ...Image.fields!, image: imageField } },
       Video: { ...Video, fields: { ...Video.fields!, vimeoUrl: videoLinkField }, resolveData: fillVideo },
     },
-    root: { ...config.root, fields: { ...config.root!.fields!, cover: { ...imageField, label: "Cover" } } },
   };
 }

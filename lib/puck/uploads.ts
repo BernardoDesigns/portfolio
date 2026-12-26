@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import type { Progress } from "../../components/editor/ProgressLine";
 
 /**
- * Uploads under way, by what they belong to: a block's id, or HEADER for the case study's cover. The settings popover
+ * Uploads under way, by what they belong to: a block's id, or HEADER for the case study's header (it holds no upload since the cover image left, Dec 25, 2026). The settings popover
  * runs an upload and writes how far it has come here; the block's frame on the canvas, another tree, reads it and draws
  * the progress line on the block (Bernardo, Dec 24, 2026: a slow upload made the page feel broken). Nothing here is
  * saved or sent: it lasts as long as the upload.

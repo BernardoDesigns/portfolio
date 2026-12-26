@@ -47,7 +47,6 @@ describe("checkForPublish", () => {
   it("says an empty slot as what to fill, once per block, by the block's name and place", async () => {
     const doc = copy("sample-clinic-scheduling");
     const empty = { src: "", alt: "", width: 1, height: 1 };
-    doc.root.props.cover = empty;
     doc.content = [
       { type: "Image", props: { id: "i", image: empty, size: "inline" } },
       { type: "Video", props: { id: "v", vimeoUrl: "", videoId: "", mode: "player", poster: { src: "", width: 16, height: 9 }, aspect: 16 / 9 } },
@@ -56,7 +55,6 @@ describe("checkForPublish", () => {
     ];
     const result = await checkForPublish(doc);
     expect(result.ok ? [] : result.problems).toEqual([
-      "Cover: no picture yet. Click it and choose a file.",
       "Image (block 1): no picture yet. Click it and choose a file.",
       "Video (block 2): no Vimeo link yet. Paste one in Settings.",
       "Before / after (block 3): the before picture is missing. Choose it in Settings.",
@@ -85,12 +83,9 @@ describe("checkForPublish", () => {
   it("refuses a /media/ path that isn't one of this study's uploads, since publish wouldn't copy it", async () => {
     const doc = copy("sample-clinic-scheduling");
     const ours = `/media/${doc.slug}/${"a".repeat(24)}.webp`;
-    doc.root.props.cover.src = ours;
-    // Used twice: said once.
-    doc.root.props.seo.ogImage = { ...doc.root.props.cover, src: "/media/other-study/" + "b".repeat(24) + ".webp" };
-    doc.root.props.cover.src = doc.root.props.seo.ogImage.src;
-    doc.root.props.cover = { ...doc.root.props.cover };
-    doc.content.push({ type: "Image", props: { id: "ours", image: { ...doc.root.props.cover, src: ours }, size: "inline" } });
+    const picture = { src: ours, alt: "", width: 800, height: 400 };
+    doc.root.props.seo.ogImage = { ...picture, src: "/media/other-study/" + "b".repeat(24) + ".webp" };
+    doc.content.push({ type: "Image", props: { id: "ours", image: picture, size: "inline" } });
     const at = indexOf(doc, "Image");
     (doc.content[at] as Extract<CaseStudy["content"][number], { type: "Image" }>).props.image.src = `/media/${doc.slug}/photo.jpg`;
     const result = await checkForPublish(doc);

@@ -68,7 +68,8 @@ describe("a rendered case study", () => {
     // The eyebrow: client, role and year, in that order.
     expect(html).toContain(`<span>${client}</span> <span aria-hidden="true">·</span> <span>${role}</span> <span aria-hidden="true">·</span> <span>${year}</span>`);
     expect(html).toContain(JSON.stringify(summary).match(/"text":"([^"]+)"/)![1]);
-    expect(html).toContain('<img src="/samples/clinic-cover.png" alt="Soft blue gradient standing in for a cover image"');
+    // The stored cover is not drawn (Bernardo, Dec 25, 2026).
+    expect(html).not.toContain("clinic-cover.png");
     expect(html).toContain('<div id="problem" data-start="2" data-span="10"><p>The problem</p><h2>Front desks were booking by memory</h2></div>');
 
     const order = ["<h1", "The problem", "Sample copy.", "<h3>What we heard</h3>", "Placeholder pull quote"].map((s) => html.indexOf(s));
@@ -121,24 +122,24 @@ describe("a rendered case study", () => {
     }
   });
 
-  it("loads the cover eagerly and every block image lazily", () => {
+  it("loads every block image lazily", () => {
     const html = page("sample-clinic-scheduling");
     const imgs = html.match(/<img [^>]*>/g) ?? [];
-    expect(imgs).toHaveLength(5);
-    expect(imgs[0]).toContain("clinic-cover.png");
-    expect(imgs[0]).not.toContain("loading=");
-    for (const img of imgs.slice(1)) expect(img).toContain('loading="lazy"');
+    expect(imgs).toHaveLength(4);
+    for (const img of imgs) expect(img).toContain('loading="lazy"');
     // The content's own size, not a default: clinic-detail is the only 1600 x 900 image in the sample.
-    expect(imgs[1]).toContain('src="/samples/clinic-detail.png" alt="Warm beige gradient standing in for a booking screen" width="1600" height="900"');
+    expect(imgs[0]).toContain('src="/samples/clinic-detail.png" alt="Warm beige gradient standing in for a booking screen" width="1600" height="900"');
   });
 
   // Allowed: sizes handed to the stylesheet as custom properties, set on the server so the public page needs no
   // script. The headline's measured fit, and the room a divider, a spacer or an embed was given by its corner points.
-  it.each(["sample-clinic-scheduling", "sample-field-notes"])("puts no inline style attribute on %s but a size for the stylesheet", (slug) => {
+  it.each(["sample-clinic-scheduling", "sample-field-notes"])("puts no inline style attribute on %s but a size or a place for the stylesheet", (slug) => {
     const html = page(slug)
       .replace(/<h1 style="--headline-fit:[\d.]+">/, "<h1>")
       .replace(/ style="--(divider-space|spacer-height):\d+px"/g, "")
-      .replace(/ style="--embed-aspect:[\d.]+"/g, "");
+      .replace(/ style="--embed-aspect:[\d.]+"/g, "")
+      // The header anchor's columns: where each stands and when it is drawn.
+      .replace(/ style="--at:-?\d+;--step:\d+"/g, "");
     expect(html).not.toMatch(/\sstyle=/);
   });
 });

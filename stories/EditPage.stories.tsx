@@ -202,7 +202,6 @@ function EditPage({ stressed = false, start = null, kit = true }: Props) {
       role={sampleHeader.role}
       year={sampleHeader.year}
       summary={renderRichText(sampleHeader.summary)}
-      cover={sampleHeader.cover}
     />
   );
   // The add line under a block, and the picker it opens: only the line whose picker is the open layer shows it.

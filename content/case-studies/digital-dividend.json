@@ -22,22 +22,6 @@
           }
         ]
       },
-      "cover": {
-        "src": "/media/digital-dividend/daf11229bbfe41d66f974db8.webp",
-        "alt": "Digital Dividend model explorer on an iPad: Fast Mover and Slow Mover curves against the Bloomberg consensus baseline, with today's stock price of $100.98 next to a projected value of $122.64",
-        "width": 1728,
-        "height": 556,
-        "edit": {
-          "crop": {
-            "x": 0,
-            "y": 0.12289067316704616,
-            "w": 1,
-            "h": 0.22151005527460896
-          },
-          "source": "bd6b9c43f883b92db746be13.png",
-          "base": "bd6b9c43f883b92db746be13.png"
-        }
-      },
       "tags": [
         "Designed and built"
       ],

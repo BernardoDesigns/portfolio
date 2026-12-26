@@ -14,10 +14,10 @@ Pages at launch: home, `/work`, `/work/[slug]` and `/contact`. There's no about 
 | Page | Copy | Who writes it | Lives in |
 | --- | --- | --- | --- |
 | Home | Intro line and positioning | Bernardo | Page code |
-| Home | Featured work: titles, summaries, covers | Bernardo | Case study JSON (title, summary, cover) |
+| Home | Featured work: titles, summaries | Bernardo | Case study JSON (title, summary) |
 | Home | Page title and description for search and sharing | Bernardo | Page code |
 | `/work` | Heading and intro | Bernardo | Page code |
-| `/work` | One entry per case study, in `order`, hidden ones left out | Bernardo | Case study JSON (title, client, role, year, tags, cover) |
+| `/work` | One entry per case study, in `order`, hidden ones left out | Bernardo | Case study JSON (title, client, role, year, tags) |
 | `/work/[slug]` | Everything on the page: header fields and every block | Bernardo | Case study JSON |
 | `/work/[slug]` | Search and share title and description | Bernardo | Case study JSON `seo`, falling back to title and summary when empty |
 | `/contact` | Heading, short note, contact links | Bernardo | Page code |

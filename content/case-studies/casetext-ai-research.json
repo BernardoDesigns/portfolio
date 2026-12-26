@@ -22,22 +22,6 @@
           }
         ]
       },
-      "cover": {
-        "src": "/media/casetext-ai-research/ebb809fdcb4b7d2f6615d476.webp",
-        "alt": "",
-        "width": 1910,
-        "height": 780,
-        "edit": {
-          "crop": {
-            "x": 0,
-            "y": 0.1410953926773696,
-            "w": 1,
-            "h": 0.7331280376952469
-          },
-          "source": "ce9bfb718de79743485e754d.webp",
-          "base": "ce9bfb718de79743485e754d.webp"
-        }
-      },
       "tags": [
         "AI product",
         "Legal",

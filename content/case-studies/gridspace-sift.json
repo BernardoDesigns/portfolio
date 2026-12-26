@@ -22,12 +22,6 @@
           }
         ]
       },
-      "cover": {
-        "src": "/media/gridspace-sift/c448997af99fb4d444aa241c.png",
-        "alt": "Sift dashboard with a site score of 63, call resolution and handle time charts, live negative calls and trending topics",
-        "width": 2560,
-        "height": 1674
-      },
       "tags": [
         "AI product",
         "Live Dashboard"

@@ -50,34 +50,33 @@ test("an unfilled media block is a named slot that still selects, and Publish wa
   await fold(page);
 
   // Publish still refuses, and walks to each thing to fill, one at a time, by the block's name and place, never an id.
-  // Six: the cover, the image, the video's link, the before and the after picture, the Figma link.
+  // Five: the image, the video's link, the before and the after picture, the Figma link.
   await (await pageTools(page)).getByRole("button", { name: "Publish" }).click();
   const walk = chip(page).locator(".editor-walk");
-  await expect(walk).toContainText("1 of 6 · Cover", { timeout: 15_000 });
+  await expect(walk).toContainText("1 of 5 · Image, block 2", { timeout: 15_000 });
   await expect(walk).toContainText("No picture yet.");
   await expect(walk).not.toContainText("content[");
-  // The walk chooses the cover, as a click on it would, and focus stays in the walk.
+  // The walk chooses the image, as a click on it would, and focus stays in the walk.
   await expect(menu(page)).toHaveAttribute("aria-label", "Image tools");
   await walk.getByRole("button", { name: "Next" }).click();
-  await expect(walk).toContainText("2 of 6 · Image, block 2");
-  await expect(menu(page)).toHaveAttribute("aria-label", "Image tools");
+  await expect(walk).toContainText("2 of 5 · Video, block 3");
   await walk.getByRole("button", { name: "Back" }).click();
-  await expect(walk).toContainText("1 of 6 · Cover");
+  await expect(walk).toContainText("1 of 5 · Image, block 2");
 
   // Show all lists the open ones, each a jump. The Figma link is pasted where the walk opened Settings: ticked, then on.
   await walk.getByRole("button", { name: "Show all" }).click();
-  await expect(walk.locator(".editor-walk-row")).toHaveCount(6);
+  await expect(walk.locator(".editor-walk-row")).toHaveCount(5);
   await walk.getByRole("button", { name: /^Embed, block 5/ }).click();
-  await expect(walk).toContainText("6 of 6 · Embed, block 5");
+  await expect(walk).toContainText("5 of 5 · Embed, block 5");
   const link = page.getByLabel("Link to embed");
   await expect(link).toBeVisible();
   await link.fill("https://www.figma.com/design/abc123/Walk");
   await expect(walk).toContainText("Fixed.");
   // A beat later the walk goes round to the first one still open.
-  await expect(walk).toContainText("1 of 6 · Cover", { timeout: 5_000 });
+  await expect(walk).toContainText("1 of 5 · Image, block 2", { timeout: 5_000 });
   await walk.getByRole("button", { name: "Show all" }).click();
-  await expect(walk).toContainText("6 things to fix · 1 done");
-  await expect(walk.locator(".editor-walk-row")).toHaveCount(5);
+  await expect(walk).toContainText("5 things to fix · 1 done");
+  await expect(walk.locator(".editor-walk-row")).toHaveCount(4);
 
   // Esc ends the walk and stays in edit mode.
   await walk.getByRole("button", { name: "One at a time" }).click();
@@ -119,18 +118,25 @@ test.describe("on a phone", () => {
     // Edit pages don't let iOS zoom in on a field: a zoom that outlives the keyboard leaves the bar under the screen.
     await expect(page.locator('meta[name="viewport"]')).toHaveAttribute("content", /maximum-scale=1/);
 
+    // Something for Publish to ask for: an image block with no picture yet.
+    await page.frameLocator("iframe").getByRole("button", { name: "Add block" }).last().tap();
+    await page.frameLocator("iframe").getByRole("dialog", { name: "Add block" }).getByRole("option", { name: "Image", exact: true }).tap();
+    await expect(page.frameLocator("iframe").locator(".empty-slot")).toHaveCount(1);
+
     const wrap = chip(page);
-    await wrap.locator(".editor-chip > button").tap();
+    if (!(await wrap.getByRole("group", { name: "Page tools" }).isVisible())) await wrap.locator(".editor-chip > button").tap();
     await tap(page, wrap.getByRole("group", { name: "Page tools" }).getByRole("button", { name: "Publish" }));
     const walk = wrap.locator(".editor-walk");
     await expect(walk).toContainText("1 of", { timeout: 15_000 });
-    await expect(walk).toContainText("Cover");
+    await expect(walk).toContainText("Image");
     await tap(page, walk.getByRole("button", { name: "Show all" }));
     await tap(page, walk.locator(".editor-walk-row").first());
     await expect(walk).toContainText("1 of");
 
     // The header's ground, beside the title: no element, so the walk ends.
+    // The walk scrolled to the image block, so the header comes back into view first.
     const header = page.frameLocator("iframe").locator(".case-header");
+    await header.locator(".case-eyebrow").scrollIntoViewIfNeeded();
     const box = (await header.boundingBox())!;
     await page.touchscreen.tap(box.x + box.width - 8, box.y + 8);
     await expect(walk).toHaveCount(0);

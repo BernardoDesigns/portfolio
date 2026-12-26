@@ -5,6 +5,7 @@ import sharp from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getPublicCaseStudy } from "../../content/repo";
 import type { DraftStore, LockedStore, PublishedStore } from "../../stores";
+import { pictureOf, withPicture } from "../../content/__tests__/picture";
 
 const cookie = vi.hoisted(() => ({ value: undefined as string | undefined }));
 vi.mock("next/cache", () => ({ io: async () => {}, cacheLife: () => {} }));
@@ -59,7 +60,7 @@ const study = (hidden = true, slug = SLUG) => {
   doc.root.props.title = TITLE;
   // No video, so a publish asks Vimeo nothing: these tests stay off the network.
   doc.content = doc.content.filter((block) => block.type !== "Video");
-  doc.root.props.cover = { ...doc.root.props.cover, src: `/media/${slug}/${COVER}`, width: 700, height: 400 };
+  withPicture(doc, { src: `/media/${slug}/${COVER}`, width: 700, height: 400 });
   doc.root.props.hidden = hidden;
   return doc;
 };
@@ -737,7 +738,7 @@ describe("a locked study in the editor", () => {
     const image = await sharp({ create: { width: 500, height: 300, channels: 3, background: "#663399" } }).webp().toBuffer();
     await media.put(SLUG, fresh, image);
     const doc = edited("Edited in private", { baseSha: await privateSha() });
-    doc.root.props.cover = { ...doc.root.props.cover, src: `/media/${SLUG}/${fresh}`, width: 500, height: 300 };
+    withPicture(doc, { src: `/media/${SLUG}/${fresh}`, width: 500, height: 300 });
     const { etag } = await drafts.save(SLUG, doc);
     const before = await everythingInTheRepo();
     const result = await publishDraft(SLUG, etag);
@@ -765,7 +766,7 @@ describe("a locked study in the editor", () => {
   it("says a missing image as any publish does, and leaves the private copy as it was", async () => {
     const { drafts, locked } = getStores();
     const doc = edited("Needs an image", { baseSha: await privateSha() });
-    doc.root.props.cover = { ...doc.root.props.cover, src: `/media/${SLUG}/${"e".repeat(24)}.webp` };
+    withPicture(doc, { src: `/media/${SLUG}/${"e".repeat(24)}.webp` });
     expect(await publishDraft(SLUG, (await drafts.save(SLUG, doc)).etag)).toEqual({ ok: false, problems: [expect.stringContaining("is missing from storage")] });
     expect((await locked.read(SLUG))!.doc.root.props.title).toBe(TITLE);
     expect(await there(repoFile())).toBe(false);
@@ -800,7 +801,7 @@ describe("a locked study in the editor", () => {
     const { drafts, media, locked } = getStores();
     const copy = (await drafts.load(`${SLUG}-copy`))!.doc;
     expect(copy.root.props).toMatchObject({ title: `Copy of ${TITLE}`, hidden: true });
-    expect(copy.root.props.cover.src).toBe(`/media/${SLUG}-copy/${COVER}`);
+    expect(pictureOf(copy)!.src).toBe(`/media/${SLUG}-copy/${COVER}`);
     expect(copy.baseSha).toBeUndefined();
     expect(await media.get(`${SLUG}-copy`, COVER)).toEqual(bytesOf(COVER));
     expect(await locked.has(`${SLUG}-copy`)).toBe(false);

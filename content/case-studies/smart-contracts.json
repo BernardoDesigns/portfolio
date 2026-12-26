@@ -22,22 +22,6 @@
           }
         ]
       },
-      "cover": {
-        "src": "/media/smart-contracts/4e9acef5ed356ebc5cbbd39a.webp",
-        "alt": "Generated redlines in the Cicero panel, with an accepted change tracked in the Word document",
-        "width": 1910,
-        "height": 595,
-        "edit": {
-          "crop": {
-            "x": 0,
-            "y": 0.20368059088419455,
-            "w": 0.9999999999999997,
-            "h": 0.5588246206359221
-          },
-          "source": "8cfd7da7f1d651361cd93403.webp",
-          "base": "8cfd7da7f1d651361cd93403.webp"
-        }
-      },
       "tags": [
         "AI product",
         "Legal"

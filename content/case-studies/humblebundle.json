@@ -22,23 +22,6 @@
           }
         ]
       },
-      "cover": {
-        "src": "/media/humblebundle/0c5941368cee7ed1422f98cc.webp",
-        "alt": "Humble Home homepage showing a featured bundle, a grid of concurrent bundles, a sale banner, and store products",
-        "name": "0006_HumbleBundle.webp",
-        "width": 1910,
-        "height": 721,
-        "edit": {
-          "crop": {
-            "x": 0,
-            "y": 0.1329353122031439,
-            "w": 1,
-            "h": 0.6773322029397043
-          },
-          "source": "588d214ec1b06e414016bb50.webp",
-          "base": "588d214ec1b06e414016bb50.webp"
-        }
-      },
       "tags": [
         "First design hire",
         "Systems"

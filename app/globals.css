@@ -508,8 +508,7 @@ html {
     case-fade var(--duration-case-fade) var(--ease-case-fade) var(--case-wait) both;
 }
 
-:root:active-view-transition-type(case-open) .case-header > :not(h1),
-:root:active-view-transition-type(case-open) .case-header > picture > img {
+:root:active-view-transition-type(case-open) .case-header > :not(h1) {
   animation: case-fade var(--duration-case-rest) var(--ease-case-rest) calc(var(--case-wait) + var(--case-rest-lag)) both;
 }
 
@@ -530,8 +529,7 @@ html {
   ::view-transition-old(.case-drain),
   ::view-transition-new(.case-pour),
   :root:active-view-transition-type(case-open) .case-header > h1,
-  :root:active-view-transition-type(case-open) .case-header > :not(h1),
-  :root:active-view-transition-type(case-open) .case-header > picture > img {
+  :root:active-view-transition-type(case-open) .case-header > :not(h1) {
     animation: none;
   }
 }
@@ -3050,8 +3048,6 @@ html {
   hyphens: manual;
 }
 
-/* The cover is the one image that leaves the seams: it runs to both window edges. The header sits centered in the window, so
-   half its width less half the window is the room to each side. 100vw counts a scrollbar, so the page clips its overflow. */
 /* An upload's picture adds no box (components/blocks/Picture.tsx): its img is laid out as the parent's own child. */
 picture {
   display: contents;
@@ -3060,23 +3056,6 @@ picture {
 /* Its source lines are no boxes either. Left as they are, each would be an empty item in a parent that is a grid. */
 picture > source {
   display: none;
-}
-
-.case-header > img,
-.case-header > picture > img,
-.case-header > .empty-slot {
-  width: 100vw;
-  max-width: none;
-  height: auto;
-  margin-top: clamp(2rem, 4.4vw, 3.5rem);
-  margin-inline: calc(50% - 50vw);
-}
-
-/* No cover yet: the empty slot holds the cover's place, edge to edge. On the editor canvas the cover's own img stays, with
-   no file, laid exactly over the slot, so a press on the slot is still a press on the cover. */
-.case-header > .empty-slot + img[data-shape] {
-  aspect-ratio: var(--shape);
-  margin-top: calc(-100vw / var(--shape));
 }
 
 body:has(.case-study) {
@@ -6283,13 +6262,6 @@ span.editor-more {
   color: transparent;
 }
 
-/* The cover runs to both window edges, so an outline outside it would be clipped: hovered or selected, it is drawn 1px
-   inside its edge. */
-[data-edit-canvas] .case-header > img:is([data-edit-hover], [data-edit-selected]) {
-  outline: var(--rule-divider) dashed var(--hover-edge, var(--fg));
-  outline-offset: calc(-1 * var(--rule-divider));
-}
-
 /* While a block is carried the dashed Ink look means one thing, where it lands (the drop strip), so no other block wears it. */
 [data-edit-canvas]:has([data-carried]) [data-edit-hover]:not([data-carried]) {
   --hover-edge: transparent;
@@ -6335,8 +6307,8 @@ span.editor-more {
    lib/edit/pointer-yields.ts, which the script follows too: a test holds the two together. */
 @media (hover: hover) and (pointer: fine) {
   [data-edit-canvas] :is(
-    input, textarea, [contenteditable]:not([contenteditable="false"]), .editor-block > .editor-pick, .editor-block > .editor-pick + :not(.case-header), .case-header h1, .case-header > img,
-    :is(input, textarea, [contenteditable]:not([contenteditable="false"]), .editor-block > .editor-pick, .editor-block > .editor-pick + :not(.case-header), .case-header h1, .case-header > img) *
+    input, textarea, [contenteditable]:not([contenteditable="false"]), .editor-block > .editor-pick, .editor-block > .editor-pick + :not(.case-header), .case-header h1,
+    :is(input, textarea, [contenteditable]:not([contenteditable="false"]), .editor-block > .editor-pick, .editor-block > .editor-pick + :not(.case-header), .case-header h1) *
   ):not(
     .editor-surface, .editor-frame, .editor-add, .index-edit-btn, .index-new, .editor-chip-wrap, .editor-pointer, :is(.case-add-metric, .editor-metric-remove) > button,
     :is(.editor-surface, .editor-frame, .editor-add, .index-edit-btn, .index-new, .editor-chip-wrap, .editor-pointer, :is(.case-add-metric, .editor-metric-remove) > button) *,

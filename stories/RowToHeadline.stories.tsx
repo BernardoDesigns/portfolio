@@ -10,7 +10,7 @@ import { headerMetrics, manyRows, sampleHeader } from "./fixtures";
 import { caseStudyFrame } from "./frame";
 import { loadAllImages } from "./measure";
 
-const { client, role, summary, cover } = sampleHeader;
+const { client, role, summary } = sampleHeader;
 
 // The real list and the real header, one same-page transition apart: a click on a row starts a transition with the type
 // `case-open` and swaps the list for that study's header, as the navigation does on the site: the list drains, the headline
@@ -42,7 +42,7 @@ function RowToHeadline({ rows }: { rows: IndexEntry[] }) {
     };
     return (
       <>
-        <CaseStudyHeader title={open.title} client={client} role={role} year={sampleHeader.year} summary={renderRichText(summary)} cover={cover} metrics={headerMetrics} />
+        <CaseStudyHeader title={open.title} client={client} role={role} year={sampleHeader.year} summary={renderRichText(summary)} metrics={headerMetrics} />
         <button type="button" onClick={replay}>
           Replay
         </button>

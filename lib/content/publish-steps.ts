@@ -1,7 +1,7 @@
 import { ContentError, parseCaseStudy } from "./schema";
 
 /**
- * One thing Publish needs before it goes, as the walk shows it. block: the element to go to (a block's id, "cover" or
+ * One thing Publish needs before it goes, as the walk shows it. block: the element to go to (a block's id or
  * "title"), none for a line about the whole study. key: the same slot in another check, however its words changed, so a
  * step is done when a later check no longer has its key. local: the editor can check it as it's typed (the schema
  * bar); a Vimeo link that stopped resolving or a picture from another study only Publish can see mend.
@@ -19,7 +19,7 @@ const EMPTY: [RegExp, string][] = [
   [/^title /, "the heading has no words yet."],
 ];
 
-type Slots = { cover?: { src?: unknown }; image?: { src?: unknown }; before?: { src?: unknown }; after?: { src?: unknown }; vimeoUrl?: unknown; url?: unknown; title?: unknown };
+type Slots = { image?: { src?: unknown }; before?: { src?: unknown }; after?: { src?: unknown }; vimeoUrl?: unknown; url?: unknown; title?: unknown };
 
 /** Whether the field a problem names is simply not filled in yet, rather than filled in wrong. */
 function unfilled(field: string, props: Slots | undefined): boolean {
@@ -49,10 +49,9 @@ export function toSteps(problems: string[], doc: unknown, local: boolean): Step[
   const draft = (doc ?? {}) as { root?: { props?: Slots }; content?: { props?: Slots & { id?: string } }[] };
   const steps = problems.map((line, n): Step & { order: number } => {
     if (/^root\.props\.title /.test(line)) return { key: "title", block: "title", where: "Title", fix: "the study needs a title.", local, order: -2 };
-    if (/^root\.props\.cover\.src /.test(line) && !draft.root?.props?.cover?.src) return { key: "cover", block: "cover", where: "Cover", fix: "no picture yet. Click it and choose a file.", local, order: -1 };
     const root = /^root: (.*)$/.exec(line);
     // The header or the study's settings (a share picture): the walk goes to the header.
-    if (root) return { key: `cover|${slotOf(root[1])}`, block: "cover", where: "", fix: line, local, order: -1 };
+    if (root) return { key: `header|${slotOf(root[1])}`, block: "title", where: "", fix: line, local, order: -1 };
     const at = /^content\[(\d+)\] (\w+) (\S+): (.*)$/.exec(line);
     if (!at) return { key: line, block: null, where: "", fix: line, local, order: 1e6 + n };
     const [, index, type, id, field] = at;

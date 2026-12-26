@@ -253,7 +253,6 @@ const caseStudy = (mode: ValidationMode) => {
           role: z.string(),
           year: z.number().int().min(1990).max(2100),
           summary: richTextDoc(mode),
-          cover: imageRef(mode),
           tags,
           labels,
           order: z.number().int(),

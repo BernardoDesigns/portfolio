@@ -5,6 +5,7 @@ import sharp from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getPublicCaseStudy } from "../../content/repo";
 import { slugify, uniqueSlug } from "../slugs";
+import { pictureOf, withPicture } from "../../content/__tests__/picture";
 
 const cookie = vi.hoisted(() => ({ value: undefined as string | undefined }));
 vi.mock("next/cache", () => ({ io: async () => {}, cacheLife: () => {} }));
@@ -23,7 +24,7 @@ const DRAFT_IMAGE = await pixels("#d8d7d1");
 const PUBLISHED_IMAGE = await pixels("#111110");
 const study = () => {
   const doc = structuredClone({ ...getPublicCaseStudy("sample-field-notes")!, slug: SLUG });
-  doc.root.props.cover = { ...doc.root.props.cover, src: `/media/${SLUG}/${IMAGE}` };
+  withPicture(doc, { src: `/media/${SLUG}/${IMAGE}` });
   return doc;
 };
 let dirs: Record<"published" | "publicMedia", string>;
@@ -105,7 +106,7 @@ describe("duplicateStudy", () => {
     expect(await duplicateStudy(SLUG)).toEqual({ ok: true, to: `/edit/work/${SLUG}-copy` });
     const { doc } = (await drafts.load(`${SLUG}-copy`))!;
     expect(doc.root.props).toMatchObject({ title: `Copy of ${study().root.props.title}`, hidden: true });
-    expect(doc.root.props.cover.src).toBe(`/media/${SLUG}-copy/${IMAGE}`);
+    expect(pictureOf(doc)!.src).toBe(`/media/${SLUG}-copy/${IMAGE}`);
     expect(doc.baseSha).toBeUndefined();
     expect(await media.get(`${SLUG}-copy`, IMAGE)).toEqual(DRAFT_IMAGE);
     // The copies come too (the sample cover is 1600 wide), made from the base where they weren't stored yet.
