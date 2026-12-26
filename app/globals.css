@@ -4751,6 +4751,26 @@ span.editor-more {
   }
 }
 
+/* While a publish can be stopped, Stop and Publishing trade places in one box: both are laid in the same cell and only
+   one shows, so the button keeps the wider word's width and never slides out from under the pointer. */
+.editor-flip {
+  display: inline-grid;
+  gap: inherit;
+}
+
+.editor-flip > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  visibility: hidden;
+}
+
+.editor-flip > [data-shown] {
+  visibility: visible;
+}
+
 /* The stack never reaches past 8px under the window top: the layer above the chip (the page menu, the settings popover)
    takes what room is left and scrolls inside itself, so its last field can always be reached. */
 .editor-chip-wrap {

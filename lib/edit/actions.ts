@@ -8,6 +8,7 @@ import { ContentError } from "../content/schema";
 import { fromEditorData } from "../puck/editor-data";
 import {
   DraftConflictError,
+  getBuildStopper,
   getDraftStores,
   getPublishedStore,
   getStores,
@@ -18,6 +19,7 @@ import {
   type BuildState,
   type SaveOptions,
 } from "../stores";
+import { stopWithRetries, type StopAnswer } from "./build-stop";
 import { isProtected } from "./slugs";
 
 export type SaveResult = { ok: true; etag: string; savedAt: string } | { ok: false; conflict: true } | { ok: false; error: string };
@@ -122,6 +124,17 @@ export async function publishDraft(slug: string, etag: string | null, overwrite 
 export async function buildStatus(commit: string): Promise<BuildState> {
   await requireEditor();
   return getPublishedStore().build(commit);
+}
+
+/**
+ * Stops the production build of a publish commit, so what was published doesn't reach visitors: the site keeps showing
+ * the version before. The commit stays in the repo, and the next publish's build has it.
+ */
+export async function stopBuild(commit: string): Promise<StopAnswer> {
+  await requireEditor();
+  const stop = getBuildStopper();
+  if (!stop || typeof commit !== "string" || !/^[0-9a-f]{40}$/.test(commit)) return "error";
+  return stopWithRetries(stop, commit);
 }
 
 export type DiscardResult = { ok: true; to: string } | { ok: false; conflict: true };

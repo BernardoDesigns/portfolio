@@ -2,10 +2,10 @@
 
 // The pieces the pointer menu and the status chip share: the pill, its tools, and the words they say.
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from "react";
 import {
   CaretGlyph, CheckGlyph, LockGlyph, DesktopFilledGlyph, DesktopGlyph, DownGlyph, ItalicGlyph, PhoneFilledGlyph,
-  PhoneGlyph, RedoGlyph, TabletFilledGlyph, TabletGlyph, UndoGlyph, UpGlyph, WarningGlyph,
+  PhoneGlyph, RedoGlyph, StopGlyph, TabletFilledGlyph, TabletGlyph, UndoGlyph, UpGlyph, WarningGlyph,
 } from "../icons";
 
 import type { BarAction, BarMode, Device, ElementToolsProps, Failed, Mark, SaveStatus } from "./types";
@@ -39,7 +39,7 @@ const MARK_GROUPS: Mark[][] = [["h2", "h3"], ["bold", "italic", "link"], ["list"
 
 type ToolProps = {
   label: ReactNode;
-  onPress: () => void;
+  onPress: (event: MouseEvent<HTMLButtonElement>) => void;
   name?: string;
   pressed?: boolean;
   disabled?: boolean;
@@ -47,12 +47,14 @@ type ToolProps = {
   open?: boolean;
   // An action rather than a plain tool is an inner pill: "editor-fill" is the primary (pink), "editor-line" the secondary.
   className?: string;
+  button?: RefObject<HTMLButtonElement | null>;
 };
 
 // Disabled keeps focus and reads as 40 percent opacity, so it is aria-disabled and not the attribute.
-export function Tool({ label, onPress, name, pressed, disabled, open, className = "" }: ToolProps) {
+export function Tool({ label, onPress, name, pressed, disabled, open, className = "", button }: ToolProps) {
   return (
     <button
+      ref={button}
       type="button"
       className={className ? `editor-btn ${className}` : "editor-btn"}
       aria-label={name}
@@ -318,29 +320,111 @@ type PublishToolProps = {
   onRetry?: (failed: Failed) => void;
   // False gives Publish its disabled look, and pressing it fires nothing. Default true.
   canPublish?: boolean;
+  // Given while a publish can still be stopped: Publishing then trades places with Stop, and a press on Stop calls it.
+  onStop?: () => void;
+  // The stop is on its way: the button says Stopping.
+  stopping?: boolean;
   onAction: (action: BarAction) => void;
 };
 
+// A publish that can still be stopped shows Stop first, since the pointer is on the button that was just pressed
+// (Bernardo, Dec 25, 2026). Stop holds while the pointer or keyboard focus is on it. Anywhere else it gives way to
+// Publishing after this long, and on a touch screen at once on a tap outside; a tap on Publishing brings Stop back.
+export const STOP_HOLD = 3000;
+// How long after the press on Publish a click still counts as that press's double click.
+const DOUBLE_CLICK = 600;
+
+// Whether the button says Stop, and its press: the first on Publishing brings Stop, one on Stop stops.
+function useStopFlip(button: RefObject<HTMLButtonElement | null>, on: boolean, published: RefObject<number>, onStop?: () => void) {
+  const [armed, setArmed] = useState(true);
+  const [was, setWas] = useState(on);
+  if (on !== was) {
+    setWas(on);
+    if (on) setArmed(true);
+  }
+  useEffect(() => {
+    const el = button.current;
+    if (!on || !el) return;
+    // A touch screen leaves :hover on whatever was tapped last, so only a pointer that can hover holds Stop.
+    const hovered = () => window.matchMedia("(hover: hover)").matches && el.matches(":hover");
+    const held = () => hovered() || el.matches(":focus-visible");
+    const mouse = (then: () => void) => (event: PointerEvent) => event.pointerType === "mouse" && then();
+    const enter = mouse(() => setArmed(true));
+    const leave = mouse(() => !el.matches(":focus-visible") && setArmed(false));
+    const focus = () => el.matches(":focus-visible") && setArmed(true);
+    const blur = () => setArmed(false);
+    const outside = (event: PointerEvent) => !el.contains(event.target as Node) && !el.matches(":focus-visible") && setArmed(false);
+    const rest = armed ? window.setTimeout(() => !held() && setArmed(false), STOP_HOLD) : undefined;
+    el.addEventListener("pointerenter", enter);
+    el.addEventListener("pointerleave", leave);
+    el.addEventListener("focus", focus);
+    el.addEventListener("blur", blur);
+    document.addEventListener("pointerdown", outside);
+    return () => {
+      clearTimeout(rest);
+      el.removeEventListener("pointerenter", enter);
+      el.removeEventListener("pointerleave", leave);
+      el.removeEventListener("focus", focus);
+      el.removeEventListener("blur", blur);
+      document.removeEventListener("pointerdown", outside);
+    };
+  }, [button, on, armed]);
+  // The second click of a double click on Publish lands on Stop, and stops nothing. A quick second tap on Stop itself,
+  // after the first brought it back, still stops.
+  const press = (event: MouseEvent<HTMLButtonElement>) => {
+    if (event.detail > 1 && event.timeStamp - published.current < DOUBLE_CLICK) return;
+    if (!armed) return setArmed(true);
+    onStop?.();
+  };
+  return { armed, press };
+}
+
 // The bar's one action and the one place it says where the page stands. Primary, in pink, when a press publishes: Publish,
 // Retry publish. Secondary, an outline, for the rest: Saving behind a ring, Publishing behind a dashed ring that turns,
-// Published behind a check, Not saved · Retry behind a warning triangle. It stays one button throughout, so focus holds.
-export function PublishTool({ onAction, status = "saved", publishing = false, saving = false, done = false, failed, onRetry, canPublish = true }: PublishToolProps) {
-  const waiting: [string, ReactNode] | null = publishing
+// Published behind a check, Not saved · Retry behind a warning triangle. With `onStop`, Publishing can be stopped: the
+// button says Stop behind a square, and both words share one box, so it keeps its width as they trade places.
+// It stays one button throughout, so focus holds.
+export function PublishTool({ onAction, status = "saved", publishing = false, saving = false, done = false, failed, onRetry, canPublish = true, onStop, stopping = false }: PublishToolProps) {
+  const button = useRef<HTMLButtonElement>(null);
+  const stoppable = publishing && !stopping && !!onStop;
+  // When Publish was pressed, by the event's own clock.
+  const published = useRef(-Infinity);
+  const { armed, press } = useStopFlip(button, stoppable, published, onStop);
+  if (stoppable) {
+    return (
+      <Tool
+        button={button}
+        name={armed ? "Stop publishing" : "Publishing. Press for Stop"}
+        label={
+          <span className="editor-flip">
+            <span data-shown={armed || undefined}><StopGlyph />Stop</span>
+            <span data-shown={!armed || undefined}><span className="editor-dot" data-shape="dashed" aria-hidden="true" />Publishing</span>
+          </span>
+        }
+        onPress={press}
+        className="editor-line editor-state"
+      />
+    );
+  }
+  const waiting: [string, ReactNode] | null = stopping
+    ? ["Stopping", <span key="mark" className="editor-dot" data-shape="dashed" aria-hidden="true" />]
+    : publishing
     ? ["Publishing", <span key="mark" className="editor-dot" data-shape="dashed" aria-hidden="true" />]
     : saving
       ? ["Saving", <span key="mark" className="editor-dot" data-shape="ring" aria-hidden="true" />]
       : done
         ? ["Published", <CheckGlyph key="mark" />]
         : null;
-  if (waiting) return <Tool label={<>{waiting[1]}{waiting[0]}</>} disabled onPress={() => {}} className="editor-line editor-state" />;
+  if (waiting) return <Tool button={button} label={<>{waiting[1]}{waiting[0]}</>} disabled onPress={() => {}} className="editor-line editor-state" />;
   if (failed) {
     return (
       <Tool
         label={<><WarningGlyph />{failed === "publish" ? "Retry publish" : "Not saved · Retry"}</>}
+        button={button}
         onPress={() => onRetry?.(failed)}
         className={failed === "publish" ? "editor-fill" : "editor-line"}
       />
     );
   }
-  return <Tool label="Publish" disabled={status === "live" || !canPublish} onPress={() => onAction("publish")} className="editor-fill" />;
+  return <Tool button={button} label="Publish" disabled={status === "live" || !canPublish} onPress={(event) => (published.current = event.timeStamp, onAction("publish"))} className="editor-fill" />;
 }

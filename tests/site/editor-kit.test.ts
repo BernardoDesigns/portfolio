@@ -271,6 +271,21 @@ describe("shared tools", () => {
     expect(byName(pageTools({ status: "live" }), "Publish")!.attrs).toContain('aria-disabled="true"');
   });
 
+  it("offers Stop first while a publish can be stopped, in the same box as Publishing, and says Stopping once pressed", () => {
+    const out = pageTools({ publishing: true, onStop: noop });
+    const stop = byName(out, "Stop publishing")!;
+    expect(stop.attrs).not.toContain("aria-disabled");
+    expect(stop.attrs).toContain("editor-line editor-state");
+    // Both words are laid in one cell, and only Stop shows.
+    expect(out).toMatch(/<span class="editor-flip"><span data-shown="true"><svg[^>]*>.*?<\/svg>Stop<\/span><span><span class="editor-dot" data-shape="dashed" aria-hidden="true"><\/span>Publishing<\/span><\/span>/);
+    expect(out.match(/editor-fill/g)).toBeNull();
+    const stopping = pageTools({ publishing: true, onStop: noop, stopping: true });
+    expect(byName(stopping, "Stopping")!.attrs).toContain('aria-disabled="true"');
+    expect(stopping).not.toContain("editor-flip");
+    // Without a way to stop, Publishing is as it was.
+    expect(pageTools({ publishing: true })).not.toContain("editor-flip");
+  });
+
   it("disables undo, redo and the moves by prop, with aria-disabled and never the attribute", () => {
     const out = pageTools();
     expect(byName(out, "Undo")!.attrs).toContain('aria-disabled="true"');

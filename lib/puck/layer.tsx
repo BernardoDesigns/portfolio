@@ -3,6 +3,7 @@ import { PageMenu, type PageMenuItem } from "../../components/editor/PageMenu";
 import type { PublishResult } from "../edit/actions";
 import { NO_ANSWER, type Status } from "../edit/autosave";
 import type { BuildLine } from "../edit/build-poll";
+import { STOP_WORDS, type StopLine } from "../edit/use-stop";
 import { onEscape } from "../../components/editor/keys";
 import { exitKeys } from "../shortcut/edit-shortcut";
 import { useSiteLocked } from "../edit/site-lock";
@@ -19,6 +20,8 @@ export type LayerProps = {
   status: Status;
   publish: Publish;
   build: BuildLine;
+  /** The publish's stop, if one was asked. */
+  stop?: StopLine;
   discard: Discard;
   unreadable: boolean;
   /** The Page button's layer is open. */
@@ -42,6 +45,8 @@ export type LayerProps = {
     discard: () => void;
     cancelDiscard: () => void;
     dismiss: () => void;
+    /** A stop that didn't stop anything was read. */
+    closeStop?: () => void;
     closeMenu: () => void;
     item: (item: PageMenuItem) => void;
     deleteStudy: (anyway?: boolean) => void;
@@ -86,7 +91,7 @@ export const KEEP_MINE = "keep-mine";
  * (the discard flow, the Page menu), then what a publish said, then passive trouble the bar already flags. The wording
  * is the editor's from before the bar.
  */
-export function EditorLayer({ status, publish, build, discard, unreadable, menu, drafted, live, title, facts, note, walk, goTo, on }: LayerProps): ReactNode {
+export function EditorLayer({ status, publish, build, stop, discard, unreadable, menu, drafted, live, title, facts, note, walk, goTo, on }: LayerProps): ReactNode {
   if (status.kind === "conflict" || (status.kind === "error" && status.conflict)) {
     return (
       <Layer alert>
@@ -155,6 +160,15 @@ export function EditorLayer({ status, publish, build, discard, unreadable, menu,
       // A publish that went through is news, and a failed build stays until the next publish: a save error made since
       // says what to fix, so it comes first.
       if (saveError) return saveError;
+      // Stopped stays until the fix is typed: the site and this page differ meanwhile. The other two are read and closed.
+      if (stop === "stopped") return <Layer>{STOP_WORDS.stopped}</Layer>;
+      if (stop === "late" || stop === "error") {
+        return (
+          <Layer alert={stop === "error"} onEscape={on.closeStop}>
+            {STOP_WORDS[stop]} <Btn onClick={() => on.closeStop?.()}>Done</Btn>
+          </Layer>
+        );
+      }
       const left = publish.draftLeft ? "Published, but the draft couldn't be deleted, so it still counts as unpublished changes. " : "Published. ";
       // Building: the bar says Publishing until the poll answers.
       if (build === "building") return publish.draftLeft ? <Layer>{left}Building…</Layer> : null;

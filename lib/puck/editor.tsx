@@ -8,6 +8,7 @@ import { buildStatus, discardDraft, publishDraft, saveDraft } from "../edit/acti
 import { deleteStudy, duplicateStudy, hideStudy, studyFacts, type StudyFacts } from "../edit/studies";
 import { createAutosave, NO_ANSWER, type Status } from "../edit/autosave";
 import { pollBuild, type BuildLine } from "../edit/build-poll";
+import { useStop } from "../edit/use-stop";
 import { useEditLinks } from "../edit/edit-links";
 import { isEditKey, isMac } from "../shortcut/edit-shortcut";
 import { Chrome, type GoTo } from "./chrome";
@@ -88,10 +89,12 @@ type Props = {
   /** The public page on the production domain, linked once a publish is live. */
   /** Where Cmd/Ctrl+Shift+E and Exit go: the public page, or the home page if this study has no page. */
   exitTo: string;
+  /** This deployment can stop a build: while a publish builds, the bar offers Stop. */
+  canStop?: boolean;
 };
 
 /** The iframe is off for walks (WALK=1), since the walker can't reach into frames. */
-export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe, studies, live, unpublished = false, exitTo }: Props) {
+export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe, studies, live, unpublished = false, exitTo, canStop = false }: Props) {
   const index = useMemo(() => ({ slug, studies }), [slug, studies]);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [discard, setDiscard] = useState<Discard>("idle");
@@ -160,6 +163,8 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   const [build, setBuild] = useState<BuildLine>("building");
   const stopBuild = useRef(() => {});
   useEffect(() => () => stopBuild.current(), []);
+  // Stop, for the publish on its way: a stopped build is no longer followed.
+  const stop = useStop(() => stopBuild.current());
   const busy = useRef(false);
   useEffect(() => {
     busy.current = publish === "publishing" || discard === "deleting" || note === "duplicating" || note === "deleting";
@@ -174,6 +179,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
     setWalk(null);
     setPublish("publishing");
     stopBuild.current();
+    stop.reset();
     // Puck's rich text hands over its last keystrokes up to 200ms late, as with Cmd/Ctrl-S.
     await new Promise((resolve) => setTimeout(resolve, 250));
     await autosave.save();
@@ -192,8 +198,11 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
         const { commit } = result;
         setBuild(commit ? "building" : "live");
         if (commit) stopBuild.current = pollBuild(() => buildStatus(commit), setBuild);
+        stop.landed(commit);
         return setPublish(result);
       }
+      // Nothing was published, so there is nothing to stop.
+      stop.reset();
       // An edit made while publishing: the answer is about the draft before it, so say that instead.
       if (autosave.unsaved()) return setPublish({ ok: false, unsaved: true });
       // Problems in the study are walked, one at a time; the store's own (unreadable, a sample) stay a plain line.
@@ -209,7 +218,11 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
 
   /** An edit makes a finished check stale, so it goes. A publish stays: its build is still worth following. */
   function change(next: unknown) {
-    setPublish((shown) => (shown === "publishing" || shown?.ok ? shown : null));
+    // A stopped publish is over: the fix being typed is a new draft, and its Publish a new publish.
+    if (stop.line === "stopped") {
+      setPublish(null);
+      stop.reset();
+    } else setPublish((shown) => (shown === "publishing" || shown?.ok ? shown : null));
     setWalk((shown) => shown && recheck(shown, stillNeeded(fromEditorData(slug, next))));
     autosave.change(next);
   }
@@ -326,6 +339,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       status={status}
       publish={publish}
       build={build}
+      stop={stop.line}
       discard={discard}
       unreadable={unreadable}
       menu={menu}
@@ -351,6 +365,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
         },
         cancelDiscard: () => setDiscard("idle"),
         dismiss: () => setPublish(null),
+        closeStop: () => stop.reset(),
         walk: (next) => setWalk(next),
         closeMenu: () => setMenu(false),
         closeNote: () => setNote(null),
@@ -400,7 +415,10 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
             // Walks turn the iframe off: the canvas is then this page.
             canvas={iframe ? canvas : globalThis.document}
             status={saveStatus(status, drafted, phase, build)}
-            publishing={phase === "publishing" || (phase === "published" && build === "building")}
+            publishing={stop.line === "stopping" || (stop.line !== "stopped" && (phase === "publishing" || (phase === "published" && build === "building")))}
+            // Stop is offered once per publish, until it is pressed.
+            onStop={canStop && stop.line === null ? stop.press : undefined}
+            stopping={stop.line === "stopping"}
             // Only a publish that broke on the way (the server or the network) is worth a plain retry: problems need a fix
             // and a conflict a choice, which the layer asks for.
             failed={publish && publish !== "publishing" && !publish.ok && "error" in publish ? "publish" : undefined}

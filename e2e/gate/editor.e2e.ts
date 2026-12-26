@@ -174,7 +174,8 @@ test("the whole loop: type inline → saved → reload keeps it → publish → 
   await pageTools(page);
   await publishButton(page).click();
   await pageTools(page);
-  await expect(publishButton(page)).toHaveText("Publishing");
+  // The pointer is still on the button, so it offers Stop (publish-stop.e2e.ts); left alone, the build goes on.
+  await expect(chip(page).getByRole("button", { name: "Stop publishing" })).toBeVisible();
   // The fs fake has nothing to build, so the first ask, 5 s on, says Live.
   await expect(status(page)).toHaveText("Live", { timeout: 25_000 });
   // No note over the page: the button's Published is the news.

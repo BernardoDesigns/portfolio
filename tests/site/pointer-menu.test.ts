@@ -292,6 +292,53 @@ describe("status chip", () => {
       expect(rule(".editor-chip-wrap:not([data-open]) > .editor-menu")).toMatch(/display: none;/);
     }));
 
+  it("shows Stop right after Publish, gives way to Publishing after 3s, and stops on a press of Stop only", () =>
+    clocked(({ set: render, pass, button }) => {
+      let stops = 0;
+      const set = (props: Partial<StatusChipProps>) => render({ toolsOpen: true, onStop: () => void stops++, ...props });
+      const name = () => button()!.getAttribute("aria-label");
+      const shown = () => button()!.querySelector("[data-shown]")!.textContent;
+      set({ status: "unpublished" });
+      const first = button();
+      act(() => first!.click());
+      set({ status: "unpublished", publishing: true });
+      expect(button()).toBe(first);
+      expect([name(), shown()]).toEqual(["Stop publishing", "Stop"]);
+      // The second click of a double click on Publish does nothing.
+      act(() => void button()!.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 2 })));
+      expect(stops).toBe(0);
+      // No pointer on it and no keyboard focus: after 3s it says Publishing.
+      pass(2999);
+      expect(shown()).toBe("Stop");
+      pass(1);
+      expect([name(), shown()]).toEqual(["Publishing. Press for Stop", "Publishing"]);
+      // A press on Publishing brings Stop back, and only a press on Stop stops.
+      act(() => button()!.click());
+      expect(shown()).toBe("Stop");
+      expect(stops).toBe(0);
+      // A press outside puts Publishing back at once.
+      act(() => void document.body.dispatchEvent(new Event("pointerdown", { bubbles: true })));
+      expect(shown()).toBe("Publishing");
+      // Two quick taps, the second of them a double click by the browser's count: Stop comes back, then it stops.
+      act(() => button()!.click());
+      const second = new MouseEvent("click", { bubbles: true, detail: 2 });
+      // Long after the press on Publish, whichever clock the events keep here.
+      Object.defineProperty(second, "timeStamp", { value: Number.MAX_SAFE_INTEGER });
+      act(() => void button()!.dispatchEvent(second));
+      expect(stops).toBe(1);
+      // The stop is on its way: the same button, and nothing to press.
+      set({ status: "unpublished", publishing: true, stopping: true });
+      expect(button()).toBe(first);
+      expect(button()!.textContent).toBe("Stopping");
+      expect(button()!.getAttribute("aria-disabled")).toBe("true");
+    }));
+
+  it("keeps the button one width as Stop and Publishing trade places", () => {
+    expect(rule(".editor-flip")).toMatch(/display: inline-grid;/);
+    expect(rule(".editor-flip > span")).toMatch(/grid-area: 1 \/ 1;[\s\S]*visibility: hidden;/);
+    expect(rule(".editor-flip > [data-shown]")).toMatch(/visibility: visible;/);
+  });
+
   it("comes up for a failure, sees the retry through, and folds again by itself", () =>
     clocked(({ set, shown, pass, box }) => {
       set({ status: "unpublished" });

@@ -21,9 +21,9 @@ export const PUBLISH_ROOT = process.env.E2E_PUBLISH_ROOT;
  * temp published folder only. Not in the build, so they have no public page; the editor reads them from the store.
  * `hidden` is the hidden study the gate and shortcut tests open.
  */
-export const THROWAWAY = { loop: "e2e-throwaway-loop", media: "e2e-throwaway-media", edit: "e2e-throwaway-edit", hidden: "e2e-throwaway-hidden", tools: "e2e-throwaway-tools", unpublish: "e2e-throwaway-unpublish", unpublishPhone: "e2e-throwaway-unpublish-phone" } as const;
+export const THROWAWAY = { loop: "e2e-throwaway-loop", media: "e2e-throwaway-media", edit: "e2e-throwaway-edit", hidden: "e2e-throwaway-hidden", tools: "e2e-throwaway-tools", unpublish: "e2e-throwaway-unpublish", unpublishPhone: "e2e-throwaway-unpublish-phone", stop: "e2e-throwaway-stop" } as const;
 export const HIDDEN_TITLE = "E2E hidden study";
-const THROWAWAY_FROM = { [THROWAWAY.loop]: "sample-clinic-scheduling", [THROWAWAY.media]: "sample-field-notes", [THROWAWAY.edit]: "sample-field-notes", [THROWAWAY.hidden]: "sample-field-notes", [THROWAWAY.tools]: "sample-clinic-scheduling", [THROWAWAY.unpublish]: "sample-field-notes", [THROWAWAY.unpublishPhone]: "sample-field-notes" };
+const THROWAWAY_FROM = { [THROWAWAY.loop]: "sample-clinic-scheduling", [THROWAWAY.stop]: "sample-clinic-scheduling", [THROWAWAY.media]: "sample-field-notes", [THROWAWAY.edit]: "sample-field-notes", [THROWAWAY.hidden]: "sample-field-notes", [THROWAWAY.tools]: "sample-clinic-scheduling", [THROWAWAY.unpublish]: "sample-field-notes", [THROWAWAY.unpublishPhone]: "sample-field-notes" };
 /**
  * The tests' own content only: the sample-* studies and the throwaways. The real case studies stay out of the store,
  * so a real publish (a new block, a rename, a study hidden or deleted) can never turn the gate red.

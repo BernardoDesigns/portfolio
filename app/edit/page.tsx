@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { getBuildStopper } from "@/lib/stores";
 import { HomePage, LINES } from "@/components/home/HomePage";
 import { SiteFrame } from "@/components/SiteFrame";
 import { getGitHubActivity } from "@/lib/github/activity";
@@ -34,7 +35,7 @@ async function Home() {
   const [{ studies, sentence, lines, change, drafted, passwordSet }, activity] = await Promise.all([homeForEditing(), getGitHubActivity()]);
   return (
     // The lock's state for the rows: useStudyLocks (lib/edit/home-editing) hands it on, with the press and the password.
-    <HomeEditing initial={change} drafted={drafted} locked={Object.fromEntries(studies.map((study) => [study.slug, study.locked]))} passwordSet={passwordSet}>
+    <HomeEditing canStop={getBuildStopper() !== null} initial={change} drafted={drafted} locked={Object.fromEntries(studies.map((study) => [study.slug, study.locked]))} passwordSet={passwordSet}>
       <HomePage
         editing
         activity={activity}
