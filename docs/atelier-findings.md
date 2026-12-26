@@ -25,6 +25,7 @@
 |---|---|---|---|
 | 2026-12-26 | Header anchor: as tall as the title's capitals (PR 294), read off a phone where that is 55px; on a desktop it came to 129px and the owner wants 55px everywhere | production, by the owner, an hour after the merge | one small PR (295) |
 | 2026-12-26 | Header anchor: standing fins (PR 272) and their hover (PR 275), the owner found they looked like a piano and laid the lines flat | production, by the owner | the fins' drawing and hover script rewritten, one PR (294) |
+| 2026-12-26 | Uploads: every animation was refused ("pages show stills", C8); the owner asked for animated GIFs in image blocks | production, by the owner | one PR; the name of an upload now says whether it moves |
 | 2026-12-26 | Photography: built on Flickr's feed with each photo opening Flickr (Dec 16); the owner asked for pages on his own site, which the keyless feed cannot give, and chose his own storage | production, by the owner | one PR (299); the Flickr feed stays as the fallback until he publishes |
 | 2026-12-26 | Labels: a typed label was ticked on the study at once (PR 268); the owner wants it added unticked, which needed a place to keep labels no study carries | production, by the owner | one PR, one small store |
 | 2026-12-26 | Under Construction page: built with "no link" by design (PR 259), the owner asked for the mail link to stay so visitors can still write | production, by the owner, with the site locked | one small PR (292) |

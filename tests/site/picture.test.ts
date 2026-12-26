@@ -26,6 +26,16 @@ describe("sizesFor", () => {
 });
 
 describe("Picture", () => {
+  it("plays an animation from its WebP at every width it has, with no AVIF, and gives its first frame to a visitor who asked for less motion", () => {
+    const out = html(createElement(Picture, { ...upload, src: `/media/atlas/${HASH}-anim.webp`, width: 1200, height: 800, sizes: sizesFor(8) }));
+    expect(out).toBe(
+      `<picture><source media="(prefers-reduced-motion: reduce)" srcSet="/media/atlas/${HASH}-anim-still.webp"/>` +
+        `<img src="/media/atlas/${HASH}-anim.webp" srcSet="/media/atlas/${HASH}-anim-640.webp 640w, /media/atlas/${HASH}-anim-1024.webp 1024w, /media/atlas/${HASH}-anim.webp 1200w" ` +
+        `sizes="${sizesFor(8)}" alt="Alt" width="1200" height="800" loading="lazy" decoding="async"/></picture>`,
+    );
+    expect(out).not.toContain("avif");
+  });
+
   it("gives an upload AVIF first and WebP in the img, every width it has, and no box of its own", () => {
     const out = html(createElement(Picture, { ...upload, sizes: sizesFor(8) }));
     expect(out).toMatch(/^<picture><source type="image\/avif" srcSet="[^"]+" sizes="[^"]+"\/><img [^>]+\/><\/picture>$/);

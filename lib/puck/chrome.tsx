@@ -473,7 +473,7 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
           ref={chooser}
           type="file"
           hidden
-          accept="image/jpeg,image/png,image/webp,image/avif"
+          accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
           onChange={(event) => {
             const file = event.target.files?.[0];
             event.target.value = ""; // the same file again still counts

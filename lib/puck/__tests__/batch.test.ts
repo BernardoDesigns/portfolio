@@ -44,10 +44,11 @@ describe("a batch of files for one block", () => {
   it("names a file that is not an image this site takes, and sends the rest", async () => {
     upload.mockImplementation(async (_slug: string, sent: File) => stored(sent.name));
     const landed: unknown[] = [];
-    const problems = await sendBatch("b1", "study", [file("notes.txt", "text/plain"), file("one.png"), file("clip.gif", "image/gif")], 12, (image) => landed.push(image));
-    expect(problems).toEqual(["notes.txt isn't an image this site takes. Use a JPEG, PNG, WebP or AVIF.", "clip.gif isn't an image this site takes. Use a JPEG, PNG, WebP or AVIF."]);
-    expect(upload).toHaveBeenCalledTimes(1);
-    expect(landed).toHaveLength(1);
+    const problems = await sendBatch("b1", "study", [file("notes.txt", "text/plain"), file("one.png"), file("clip.gif", "image/gif"), file("clip.mov", "video/quicktime")], 12, (image) => landed.push(image));
+    expect(problems).toEqual(["notes.txt isn't an image this site takes. Use a JPEG, PNG, WebP, AVIF or GIF.", "clip.mov isn't an image this site takes. Use a JPEG, PNG, WebP, AVIF or GIF."]);
+    // A GIF is an image this site takes (Dec 26, 2026).
+    expect(upload).toHaveBeenCalledTimes(2);
+    expect(landed).toHaveLength(2);
   });
 
   it("takes only as many as the block has room for, the first ones, and says so", async () => {

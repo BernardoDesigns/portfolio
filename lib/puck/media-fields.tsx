@@ -70,7 +70,7 @@ export async function upload(slug: string, file: File, onSent: (sent: number | n
   if (how === "blob") {
     if (file.size > MAX_ORIGINAL_BYTES) return tooBigMessage(file.size, MAX_ORIGINAL_BYTES);
     const ext = ORIGINAL_TYPES[file.type];
-    if (!ext) return "That isn't an image this site takes. Use a JPEG, PNG, WebP or AVIF.";
+    if (!ext) return "That isn't an image this site takes. Use a JPEG, PNG, WebP, AVIF or GIF.";
     // The original goes straight to the private store, past the 4.5 MB cap on a function's request body.
     const original = `originals/${slug}/${crypto.randomUUID()}.${ext}`;
     const stored = await uploadPresigned(original, file, {
@@ -163,7 +163,7 @@ export function ImagePicker({ value, onChange, field, picked }: PickerProps) {
         label={label}
         hasFile={Boolean(image.src)}
         fileName={image.src ? image.name || image.src.split("/").pop() : undefined}
-        accept="image/jpeg,image/png,image/webp,image/avif"
+        accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
         onPick={(file) => void pick(file)}
         status={note || (image.src ? `${image.width} × ${image.height}` : undefined)}
         statusIsError={note.startsWith("Couldn't upload")}

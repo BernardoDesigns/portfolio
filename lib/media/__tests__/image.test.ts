@@ -67,12 +67,13 @@ describe("processImage", () => {
     expect([meta.width, meta.height, meta.orientation ?? 1]).toEqual([200, 300, 1]);
   });
 
-  it("refuses an animated image, and one over 100 megapixels, in words", async () => {
+  it("refuses an animated PNG, and a still over 100 megapixels, in words", async () => {
     // Two frames that differ (black, then white): identical ones get merged into a still.
     const frames = Buffer.concat([Buffer.alloc(8 * 8 * 4, 0), Buffer.alloc(8 * 8 * 4, 255)]);
     const animated = await sharp(frames, { raw: { width: 8, height: 16, channels: 4, pageHeight: 8 } }).webp({ loop: 0 }).toBuffer();
     expect((await sharp(animated).metadata()).pages).toBe(2);
-    expect(await processImage(animated).catch((e: unknown) => e)).toMatchObject({ status: 415, message: expect.stringMatching(/animated/) });
+    // An animated WebP is an animation like a GIF.
+    expect((await processImage(animated)).name).toMatch(/^[0-9a-f]{24}-anim\.webp$/);
     // An APNG: a PNG with an acTL chunk (2 frames) right after IHDR. sharp itself reads it as a plain PNG.
     const png = await noise(8, 8).png().toBuffer();
     const body = Buffer.from([...Buffer.from("acTL"), 0, 0, 0, 2, 0, 0, 0, 0]);
@@ -80,7 +81,7 @@ describe("processImage", () => {
     crc.writeUInt32BE(zlib.crc32(body));
     const apng = Buffer.concat([png.subarray(0, 33), Buffer.from([0, 0, 0, 8]), body, crc, png.subarray(33)]);
     expect((await sharp(apng).metadata()).format).toBe("png");
-    expect(await processImage(apng).catch((e: unknown) => e)).toMatchObject({ status: 415, message: expect.stringMatching(/animated/) });
+    expect(await processImage(apng).catch((e: unknown) => e)).toMatchObject({ status: 415, message: expect.stringMatching(/animated PNG.*Export it as a GIF/) });
     const huge = await sharp({ create: { width: 12_000, height: 9_000, channels: 3, background: "#000" } }).png().toBuffer();
     expect(await processImage(huge).catch((e: unknown) => e)).toMatchObject({
       status: 413,
@@ -94,12 +95,42 @@ describe("processImage", () => {
     expect(error).toMatchObject({ status: 422, message: expect.stringMatching(/couldn't be read all the way through/) });
   });
 
-  it("refuses a GIF, an SVG and a file that isn't an image, in words", async () => {
-    const inputs = [await noise(8, 8).gif().toBuffer(), Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'/>"), Buffer.from("hello")];
+  it("keeps an animated GIF moving: every frame, its timing and its loop, as one animated WebP", async () => {
+    const frame = (background: string) => sharp({ create: { width: 900, height: 600, channels: 3, background } }).png().toBuffer();
+    const gif = await sharp(await Promise.all(["#f00", "#0f0", "#00f"].map(frame)), { join: { animated: true } }).gif({ delay: [80, 120, 400], loop: 0 }).toBuffer();
+    const out = await processImage(gif);
+    expect(out).toMatchObject({ name: expect.stringMatching(/^[0-9a-f]{24}-anim\.webp$/), width: 900, height: 600 });
+    const meta = await sharp(out.bytes).metadata();
+    expect(meta).toMatchObject({ format: "webp", pages: 3, delay: [80, 120, 400], loop: 0 });
+    // The same file twice is one file.
+    expect((await processImage(gif)).name).toBe(out.name);
+  });
+
+  it("holds an animation's long edge to 2560px, and takes a GIF of one frame as a still", async () => {
+    const frame = (background: string) => sharp({ create: { width: 3000, height: 100, channels: 3, background } }).png().toBuffer();
+    const wide = await sharp(await Promise.all(["#000", "#fff"].map(frame)), { join: { animated: true } }).gif().toBuffer();
+    expect(await processImage(wide)).toMatchObject({ width: 2560, height: 85 });
+    const one = await processImage(await noise(8, 8).gif().toBuffer());
+    expect(one).toMatchObject({ name: expect.stringMatching(/^[0-9a-f]{24}\.webp$/), width: 8, height: 8 });
+  });
+
+  it("refuses an animation too heavy to play on a page, saying its size and frames", async () => {
+    // 4000 by 4000 and 13 frames is 208 megapixels in all. The frames are flat, so the file itself is small.
+    const frame = (background: string) => sharp({ create: { width: 4000, height: 4000, channels: 3, background } }).png().toBuffer();
+    const [black, white] = await Promise.all(["#000", "#fff"].map(frame));
+    const heavy = await sharp(Array.from({ length: 13 }, (_, i) => (i % 2 ? white : black)), { join: { animated: true }, limitInputPixels: false }).gif().toBuffer();
+    expect(await processImage(heavy).catch((e: unknown) => e)).toMatchObject({
+      status: 413,
+      message: "That animation is 4000 × 4000 pixels and 13 frames. That is too much to play on a page: make it shorter or smaller, or use a Video block.",
+    });
+  }, 60_000);
+
+  it("refuses an SVG and a file that isn't an image, in words", async () => {
+    const inputs = [Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'/>"), Buffer.from("hello")];
     for (const input of inputs) {
       const error = await processImage(input).catch((e: unknown) => e);
       expect(error).toBeInstanceOf(MediaError);
-      expect(error).toMatchObject({ status: 415, message: expect.stringContaining("JPEG, PNG, WebP or AVIF") });
+      expect(error).toMatchObject({ status: 415, message: expect.stringContaining("JPEG, PNG, WebP, AVIF or GIF") });
     }
   });
 

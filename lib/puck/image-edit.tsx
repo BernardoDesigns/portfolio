@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ImageEditor } from "../../components/editor/ImageEditor";
 import type { CaseStudy } from "../content/schema";
 import { isEmptyRecipe, type Recipe } from "../media/recipe";
-import { isBaseName } from "../media/names";
+import { isAnimatedName, isBaseName } from "../media/names";
 import { sameProportions } from "./proportions";
 
 const usePuck = createUsePuck();
@@ -17,14 +17,14 @@ export type EditTarget = { block: string };
 /**
  * Where an edit of this image starts: the unedited file the editor shows (`base`, public), the file the server bakes
  * from (`source`: the private original when there is one), and the recipe so far. Null when the image can't be edited:
- * none chosen yet, or not one of this study's own files.
+ * none chosen yet, not one of this study's own files, or an animation (an edit bakes one still image).
  */
 export function editStart(slug: string, image: ImageRef | undefined) {
   if (!image?.src) return null;
   const prefix = `/media/${slug}/`;
   const shown = image.src.startsWith(prefix) ? image.src.slice(prefix.length) : "";
   const base = image.edit?.base ?? (isBaseName(shown) ? shown : null);
-  if (!base) return null;
+  if (!base || isAnimatedName(base)) return null;
   const { crop, rotate, flip, adjust } = image.edit ?? {};
   // Only the steps taken: one left undefined would stand over the editor's own starting value.
   const recipe = Object.fromEntries(Object.entries({ crop, rotate, flip, adjust }).filter(([, value]) => value !== undefined)) as Recipe;

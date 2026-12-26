@@ -14,7 +14,7 @@ const oneLine = (name: string) => name.replace(/[\r\n\v\f\x85\p{Zl}\p{Zp}]/gu, "
 export const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" });
 
 /** Only images are sent; the rest are named in what comes back. */
-const isImage = (file: File) => /^image\/(jpeg|png|webp|avif)$/.test(file.type);
+const isImage = (file: File) => /^image\/(jpeg|png|webp|avif|gif)$/.test(file.type);
 
 /**
  * Several files for one block, dropped on it or picked at once (Bernardo, Dec 26, 2026): sent one after another, each
@@ -25,7 +25,7 @@ const isImage = (file: File) => /^image\/(jpeg|png|webp|avif)$/.test(file.type);
 export async function sendBatch(owner: string, slug: string, files: readonly File[], room: number, land: (image: ImageRef) => void): Promise<string[]> {
   const problems: string[] = [];
   const images = files.filter(isImage);
-  for (const file of files) if (!isImage(file)) problems.push(`${file.name} isn't an image this site takes. Use a JPEG, PNG, WebP or AVIF.`);
+  for (const file of files) if (!isImage(file)) problems.push(`${file.name} isn't an image this site takes. Use a JPEG, PNG, WebP, AVIF or GIF.`);
   const taken = images.slice(0, Math.max(0, room));
   if (images.length > taken.length) problems.push(`Only ${taken.length} of ${images.length} fit: this block is full after that.`);
   for (const [index, file] of taken.entries()) {
