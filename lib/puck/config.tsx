@@ -4,12 +4,14 @@ import { Divider } from "../../components/blocks/Divider";
 import { Embed } from "../../components/blocks/Embed";
 import { Image } from "../../components/blocks/Image";
 import { RichText } from "../../components/blocks/RichText";
+import { SlideShow } from "../../components/blocks/SlideShow";
 import { SectionHeading } from "../../components/blocks/SectionHeading";
 import { Spacer } from "../../components/blocks/Spacer";
 import { Video } from "../../components/blocks/Video";
 import { figmaCard, figmaEmbedSrc } from "../content/figma";
 import { pageName, pageSrc } from "../content/pages";
 import { widgetOf } from "../content/widgets";
+import { MAX_SLIDES } from "../content/slides";
 import type { BlockProps, BlockType, CaseStudy } from "../content/schema";
 import type { ReactNode } from "react";
 import type { Config } from "./adapter";
@@ -86,6 +88,7 @@ export const puckConfig: Config<{
     Image: Props<"Image">;
     Video: Props<"Video">;
     BeforeAfter: Props<"BeforeAfter">;
+    SlideShow: Props<"SlideShow">;
     Embed: Props<"Embed">;
     Divider: Props<"Divider">;
     Spacer: Props<"Spacer">;
@@ -126,6 +129,12 @@ export const puckConfig: Config<{
     BeforeAfter: {
       fields: { before: stub, after: stub, labels: stub, startPosition: { type: "number", min: 0, max: 100 } },
       render: BeforeAfter,
+    },
+    SlideShow: {
+      // The images come by drop or the file chooser (lib/puck/batch.ts); each caption is typed under its image.
+      fields: { slides: { type: "array", max: MAX_SLIDES, arrayFields: { image: stub, caption: { ...inline, placeholder: "Caption" } } } },
+      // The box is a client component: only the content props and whether this is the canvas cross to it.
+      render: ({ slides, placement, shape, puck }) => <SlideShow slides={slides} placement={placement} shape={shape} editing={puck?.isEditing} />,
     },
     Embed: {
       fields: { url: { type: "text" }, title: { type: "text" }, aspect: { type: "number" }, poster: stub, caption: { type: "text" } },

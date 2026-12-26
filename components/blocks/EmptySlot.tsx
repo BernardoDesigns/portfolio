@@ -1,7 +1,7 @@
 import { shapeProps } from "./Picture";
 
 /** The media blocks, named as the block picker names them, and the case study's cover. */
-export type SlotKind = "Image" | "Video" | "Before / after" | "Embed" | "Cover";
+export type SlotKind = "Image" | "Video" | "Before / after" | "Slide show" | "Embed" | "Cover";
 
 /** The shape a slot takes when its block has none of its own yet. */
 export const DEFAULT_SHAPE = 16 / 9;

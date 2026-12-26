@@ -1,0 +1,152 @@
+"use client";
+
+import { Children, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { shapeProps } from "./blocks/Picture";
+import { ArrowGlyph } from "./icons";
+
+const useLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/**
+ * The slide show's box and its controls (Bernardo, Dec 26, 2026). The slides sit side by side in a scroller the browser
+ * snaps, so a finger swipes it with no script. A mouse gets two arrows centered under the image with the count between
+ * them, a finger gets pips, and which one shows follows what last touched the block, never the screen's width. Both
+ * loop: a copy of the last slide stands before the first and a copy of the first after the last, and once the scroll
+ * rests on a copy it steps to the real one with no motion, so there is no rewind. The copies come after the first
+ * paint, so the server's page is the plain row of slides. Under prefers-reduced-motion a step has no slide.
+ */
+export function SlideShowBox({ shape, captions, editing = false, children }: { shape: number; captions: ReactNode[]; editing?: boolean; children: ReactNode }) {
+  const slides = Children.toArray(children);
+  const count = slides.length;
+  const turns = count > 1;
+  const view = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState(0);
+  const [copied, setCopied] = useState(false);
+  // The copies are there once the page is up, while there is more than one slide to turn to.
+  const looped = copied && turns;
+  const [input, setInput] = useState<"mouse" | "touch">();
+  // The slide on show never passes the end: one may have been removed from under it in the editor.
+  const here = Math.min(at, count - 1);
+  // Where the scroller stands, in slides, copies counted.
+  const lead = looped ? 1 : 0;
+
+  const place = (cell: number, smooth = false) => {
+    const el = view.current;
+    if (!el) return;
+    const still = el.ownerDocument.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollTo({ left: cell * el.clientWidth, behavior: smooth && !still ? "smooth" : "instant" });
+  };
+  const cellNow = () => {
+    const el = view.current;
+    return el && el.clientWidth ? Math.round(el.scrollLeft / el.clientWidth) : lead;
+  };
+
+  // After the first paint, a frame later: the server's page is the plain row, and the copies join it once it is up.
+  useEffect(() => {
+    if (!turns) return;
+    const later = requestAnimationFrame(() => setCopied(true));
+    return () => cancelAnimationFrame(later);
+  }, [turns]);
+  // The copies arrive, a slide is added or removed, or the box changes width: the slide on show stays on show.
+  useLayout(() => {
+    place(here + lead);
+    const el = view.current;
+    const Observer = el?.ownerDocument.defaultView?.ResizeObserver;
+    if (!el || !Observer) return;
+    const watch = new Observer(() => place(here + lead));
+    watch.observe(el);
+    return () => watch.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- placed again only when what is laid out changes
+  }, [looped, count, here]);
+
+  // Resting on a copy, the scroller steps to the slide it copies.
+  const rest = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const settle = () => {
+    const cell = cellNow();
+    if (!looped) return setAt(Math.min(count - 1, Math.max(0, cell)));
+    const slide = (cell - 1 + count) % count;
+    if (cell === 0 || cell === count + 1) place(slide + 1);
+    setAt(slide);
+  };
+  const onScroll = () => {
+    clearTimeout(rest.current);
+    rest.current = setTimeout(settle, 90);
+  };
+  useEffect(() => () => clearTimeout(rest.current), []);
+
+  const step = (by: number) => {
+    if (!turns) return;
+    let cell = cellNow();
+    // Asked again while it rests on a copy: from the slide it copies.
+    if (looped && cell === 0) place((cell = count));
+    if (looped && cell === count + 1) place((cell = 1));
+    const last = looped ? count + 1 : count - 1;
+    place(Math.min(last, Math.max(0, cell + by)), true);
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // A caption being typed in the editor keeps its arrow keys.
+    if (event.target !== event.currentTarget || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+    event.preventDefault();
+    step(event.key === "ArrowLeft" ? -1 : 1);
+  };
+  const touched = (event: PointerEvent<HTMLDivElement>) => setInput(event.pointerType === "mouse" ? "mouse" : "touch");
+
+  const cells = looped ? [slides[count - 1], ...slides, slides[0]] : slides;
+  const captioned = editing || captions.some((caption) => (typeof caption === "string" ? caption.trim() !== "" : caption != null && caption !== false));
+  return (
+    <div className="slide-box" data-input={input} onPointerDownCapture={touched}>
+      <div
+        ref={view}
+        className="slide-view"
+        role="group"
+        aria-roledescription="slide show"
+        aria-label={`Slide show, ${count} ${count === 1 ? "image" : "images"}`}
+        tabIndex={turns ? 0 : undefined}
+        data-resize-height=""
+        onScroll={onScroll}
+        onKeyDown={onKeyDown}
+        {...shapeProps(shape)}
+      >
+        {cells.map((slide, cell) => {
+          const copy = looped && (cell === 0 || cell === count + 1);
+          const index = looped ? (cell - 1 + count) % count : cell;
+          return (
+            <div key={copy ? `copy-${cell}` : `slide-${index}`} className="slide" role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${count}`} aria-hidden={copy || index !== here || undefined}>
+              {slide}
+            </div>
+          );
+        })}
+      </div>
+      {turns ? (
+        <>
+          <div className="slide-nav">
+            <button type="button" className="icon-link slide-prev" aria-label="Previous image" onClick={() => step(-1)}>
+              <ArrowGlyph />
+            </button>
+            <span className="slide-count" aria-live="polite" aria-atomic="true">
+              <span className="sr-only">Image </span>
+              {here + 1} <span aria-hidden="true">/</span>
+              <span className="sr-only">of</span> {count}
+            </span>
+            <button type="button" className="icon-link slide-next" aria-label="Next image" onClick={() => step(1)}>
+              <ArrowGlyph />
+            </button>
+          </div>
+          <div className="slide-pips" aria-hidden="true">
+            {slides.map((_, index) => (
+              <span key={index} data-on={index === here ? "" : undefined} />
+            ))}
+          </div>
+        </>
+      ) : null}
+      {captioned ? (
+        <div className="slide-captions">
+          {captions.map((caption, index) => (
+            <p key={index} data-on={index === here ? "" : undefined} aria-hidden={index !== here || undefined}>
+              {caption}
+            </p>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}

@@ -4,6 +4,7 @@ import { isFigmaLink } from "./figma";
 import { isPageLink } from "./pages";
 import { isWidgetLink } from "./widgets";
 import { MAX_LABELS, MAX_LABEL_LENGTH } from "./labels";
+import { MAX_SLIDES, MIN_SLIDES } from "./slides";
 import { MAX_TAGS, MAX_TAG_LENGTH, repeatedTag } from "./tags";
 import { isSafeHref, isSafeUrl, isSitePath, protocolOf } from "./urls";
 import { editSchema } from "../media/recipe";
@@ -219,6 +220,18 @@ const block = (mode: ValidationMode) => {
       after: image,
       labels: z.strictObject({ before: z.string(), after: z.string() }),
       startPosition: z.number().min(0).max(100),
+      placement,
+      shape,
+    }),
+    /**
+     * Images shown one at a time, each with its own caption (Bernardo, Dec 26, 2026). A draft holds any number up to the
+     * most; Publish asks for two, since one image is an Image block.
+     */
+    def("SlideShow", {
+      slides: z
+        .array(z.strictObject({ image, caption: z.string().optional() }))
+        .min(mode === "publish" ? MIN_SLIDES : 0, { error: `needs at least ${MIN_SLIDES} images` })
+        .max(MAX_SLIDES, { error: `must be ${MAX_SLIDES} images or fewer` }),
       placement,
       shape,
     }),

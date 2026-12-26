@@ -4073,6 +4073,153 @@ body:has(.case-study) {
 .ba-p99 { --ba-pos: 99; }
 .ba-p100 { --ba-pos: 100; }
 
+/* ==== Slide show ====
+   A case study block with rules of its own: the one block that crops nothing, moves, and fades its pips. */
+/* The slide show (Bernardo, Dec 26, 2026): images one at a time in one box, each whole and centered, so the page holds
+   still as they change. The box is a scroller the browser snaps, and a finger swipes it. A mouse gets two arrows
+   centered under the image with the count between them, a finger gets pips, and the caption sits under either. Which
+   shows follows the pointer the device has until something touches the block, then what touched it ([data-input]). */
+.slide-show {
+  margin: 0;
+}
+
+.slide-box {
+  position: relative;
+}
+
+.slide-view {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  aspect-ratio: var(--shape);
+}
+
+.slide-view::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  display: grid;
+  flex: 0 0 100%;
+  min-width: 0;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.slide-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--mono-size);
+}
+
+.slide-nav button {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.slide-prev svg {
+  transform: scaleX(-1);
+}
+
+.slide-count {
+  min-width: 5.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.slide-pips {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 28px;
+  margin-top: 8px;
+}
+
+.slide-pips span {
+  width: 8px;
+  height: 8px;
+  background: var(--fg);
+  opacity: 0.25;
+  transition: opacity var(--duration-pour) var(--ease-pour);
+}
+
+.slide-pips span[data-on] {
+  opacity: 1;
+}
+
+/* Every caption shares one cell and only the one on show is seen, so the cell is as tall as the longest and nothing
+   under the block moves as the slides turn. */
+.slide-captions {
+  display: grid;
+  margin-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--mono-size);
+}
+
+.slide-captions p {
+  grid-area: 1 / 1;
+  margin: 0;
+  visibility: hidden;
+}
+
+.slide-captions p[data-on] {
+  visibility: visible;
+}
+
+/* A finger: the pips show, and the arrows stay for a screen reader only. */
+@media (hover: none), (pointer: coarse) {
+  .slide-box:not([data-input="mouse"]) .slide-pips {
+    display: flex;
+  }
+
+  .slide-box:not([data-input="mouse"]) .slide-nav {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.slide-box[data-input="touch"] .slide-pips {
+  display: flex;
+}
+
+.slide-box[data-input="touch"] .slide-nav {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-pips span {
+    transition: none;
+  }
+}
+
 /* ==== Editor kit: sign-in ====
    Every color here is --fg or --ground. The bar and its layers take the one --editor-shadow; nothing else has a shadow,
    and nothing has a blur, glow or gradient. All type is mono. */
@@ -4755,6 +4902,7 @@ span.editor-more {
 }
 
 /* A layer starts at the menu's left edge, so its room is the window less that edge and 8px (--room, set by PointerMenu). */
+.editor-pointer > .editor-layer-wrap > .editor-layer,
 .editor-pointer > .editor-layer {
   top: calc(100% + 8px);
   right: auto;
@@ -4766,6 +4914,7 @@ span.editor-more {
   overscroll-behavior: contain;
 }
 
+.editor-pointer[data-layer="over"] > .editor-layer-wrap > .editor-layer,
 .editor-pointer[data-layer="over"] > .editor-layer {
   top: auto;
   bottom: calc(100% + 8px);
@@ -5916,6 +6065,84 @@ span.editor-more {
 
 /* The status line stays mounted so a screen reader hears it arrive. Empty, it leaves the grid flow (an absolute item makes no
    track, so no row gap is added under the row); with words it is a grid item again. */
+/* A slide show's images in its settings (lib/puck/settings.tsx): a row each, the grip that carries it, its name, the x
+   that takes it out, and its alt text under the row. A held row waits at half strength. */
+.editor-slides {
+  max-height: min(40vh, 320px);
+  margin: 0 0 0.75rem;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.editor-slides li {
+  padding-bottom: 0.5rem;
+  border-bottom: var(--rule-divider) solid currentColor;
+}
+
+.editor-slides li[data-held] {
+  opacity: 0.5;
+}
+
+.editor-slide-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 44px;
+}
+
+.editor-slide-grip {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: grab;
+}
+
+.editor-slide-row .editor-btn {
+  border-color: transparent;
+}
+
+.editor-slides input[type="text"] {
+  width: 100%;
+}
+
+/* Files held over a block that takes them: the drop strip's dashed line, inside the block's own edge. */
+.editor-block:is([data-files-over] > *) {
+  outline: var(--rule-divider) dashed var(--fg);
+  outline-offset: -1px;
+  background: var(--color-seam);
+}
+
+/* What a batch could not take, under its block, in words beside the error icon. It lies over the add line until OK puts it away. */
+.editor-batch-problems {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+  background: var(--ground);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.editor-batch-problems svg {
+  flex: none;
+}
+
+.editor-batch-problems ul {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .editor-file [role="status"]:empty {
   position: absolute;
 }
@@ -6543,8 +6770,8 @@ span.editor-more {
     input, textarea, [contenteditable]:not([contenteditable="false"]), .editor-block > .editor-pick, .editor-block > .editor-pick + :not(.case-header), .case-header h1,
     :is(input, textarea, [contenteditable]:not([contenteditable="false"]), .editor-block > .editor-pick, .editor-block > .editor-pick + :not(.case-header), .case-header h1) *
   ):not(
-    .editor-surface, .editor-frame, .editor-add, .index-edit-btn, .index-new, .editor-chip-wrap, .editor-pointer, :is(.case-add-metric, .editor-metric-remove) > button,
-    :is(.editor-surface, .editor-frame, .editor-add, .index-edit-btn, .index-new, .editor-chip-wrap, .editor-pointer, :is(.case-add-metric, .editor-metric-remove) > button) *,
+    .editor-surface, .editor-frame, .editor-add, .index-edit-btn, .index-new, .editor-chip-wrap, .editor-pointer, :is(.case-add-metric, .editor-metric-remove, .slide-nav) > button,
+    :is(.editor-surface, .editor-frame, .editor-add, .index-edit-btn, .index-new, .editor-chip-wrap, .editor-pointer, :is(.case-add-metric, .editor-metric-remove, .slide-nav) > button) *,
     :is(input, textarea, [contenteditable]:not([contenteditable="false"])):focus,
     :is(input, textarea, [contenteditable]:not([contenteditable="false"])):focus *
   ) {

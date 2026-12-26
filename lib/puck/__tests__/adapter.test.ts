@@ -46,7 +46,7 @@ describe("the Puck adapter", () => {
       .filter((file) => !/__tests__|\.test\./.test(file) && PUCK_IMPORT.test(fs.readFileSync(file, "utf8")))
       .map((file) => path.relative(ROOT, file))
       .sort();
-    expect(importers).toEqual(["lib/puck/adapter.ts", "lib/puck/chrome.tsx", "lib/puck/editor.tsx", "lib/puck/frames.tsx", "lib/puck/image-edit.tsx", "lib/puck/settings.tsx"]);
+    expect(importers).toEqual(["lib/puck/adapter.ts", "lib/puck/chrome.tsx", "lib/puck/editor.tsx", "lib/puck/frames.tsx", "lib/puck/image-edit.tsx", "lib/puck/settings.tsx", "lib/puck/slide-files.tsx"]);
   });
 
   it("has three client components in components/blocks: Video, which needs a click and the motion query, MakeRun, which needs a click, and WidgetFrame, which listens to its widget", () => {
