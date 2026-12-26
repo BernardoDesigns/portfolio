@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
-import { drafted, fold, homeTurn, pageTools, rowMenu, rowPick } from "./chrome";
+import { drafted, fold, homeTurn, pageTools, rowMenu, rowPick, pastSheet } from "./chrome";
 
 /**
  * Its own throwaway study, made with the New button and deleted at the end; it only edits that and its copy. Public
@@ -68,6 +68,7 @@ test("a study's whole life: new → the page menu → duplicate → move between
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
 
   // New: a title makes a hidden draft and opens it.
   await page.getByRole("button", { name: "+ New case study" }).click();

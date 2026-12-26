@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
-import { fold, menu, pageTools, status } from "./chrome";
+import { fold, menu, pageTools, status, pastSheet } from "./chrome";
 
 /** Resize (docs/specs/resize.md) on the real canvas, on a throwaway made with the New button and deleted at the end. */
 const TITLE = `E2E resize ${crypto.randomUUID().slice(0, 8)}`;
@@ -30,6 +30,7 @@ test("resize: a point's key and a point's drag write the columns, one undo step 
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
   await page.getByRole("button", { name: "+ New case study" }).click();
   await page.getByLabel("Case study title").fill(TITLE);
   await page.keyboard.press("Enter");
@@ -140,6 +141,7 @@ test("canvas grid: text and picture pulled onto one row sit side by side on the 
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
   await page.getByRole("button", { name: "+ New case study" }).click();
   await page.getByLabel("Case study title").fill(PAIR);
   await page.keyboard.press("Enter");

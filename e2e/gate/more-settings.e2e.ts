@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { TEST_PASSWORD } from "./playwright.config";
-import { fold, menu, pageTools, settle, status } from "./chrome";
+import { fold, menu, pageTools, settle, status, pastSheet } from "./chrome";
 
 /**
  * A Divider and a Spacer sized by their corner points (no Settings of their own), an Embed and Before / after set
@@ -47,6 +47,7 @@ test("Divider and Spacer sized by their points, an Embed, Before / after images,
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
   await page.getByRole("button", { name: "+ New case study" }).click();
   await page.getByLabel("Case study title").fill(TITLE);
   await page.keyboard.press("Enter");

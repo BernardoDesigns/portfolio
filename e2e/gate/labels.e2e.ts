@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
-import { pageTools, status } from "./chrome";
+import { pageTools, status, pastSheet } from "./chrome";
 
 /** A study's labels: picked on the canvas over the eyebrow, saved. On a throwaway, deleted at the end. */
 const TITLE = `E2E labels ${crypto.randomUUID().slice(0, 8)}`;
@@ -22,6 +22,7 @@ test("labels: typed and ticked in a picker over the eyebrow, saved, emptied", as
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
   await page.getByRole("button", { name: "+ New case study" }).click();
   await page.getByLabel("Case study title").fill(TITLE);
   await page.keyboard.press("Enter");

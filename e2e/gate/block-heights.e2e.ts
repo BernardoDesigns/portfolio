@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
-import { fold, menu, pageTools, status } from "./chrome";
+import { fold, menu, pageTools, status, pastSheet } from "./chrome";
 
 /**
  * Every block's corner points set a height as well as a width (Bernardo, Dec 17 2026). A picture keeps a shape and is
@@ -33,6 +33,7 @@ test("a video's box, text and a heading take a height from their points; it save
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
   await page.getByRole("button", { name: "+ New case study" }).click();
   await page.getByLabel("Case study title").fill(TITLE);
   await page.keyboard.press("Enter");

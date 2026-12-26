@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { drafted, homeTurn, pageTools } from "./chrome";
+import { drafted, homeTurn, pageTools, pastSheet } from "./chrome";
 import { PUBLISH_ROOT, TEST_PASSWORD } from "./playwright.config";
 
 /** /edit is the home page in edit mode: the same page at rest, the sentence typed in place, the index's rows to edit. Edits save into the home draft; Publish puts them on the site. */
@@ -25,6 +25,7 @@ test("home in edit mode: edits save as a draft, Publish puts them on the site, D
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
 
   // The real home, at rest: the name, the sentence, the index with its New case study row.
   await expect(page.locator(".home-mast")).toHaveText(/Bernardo\s+Garcia/i);

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { drafted, pageTools } from "./chrome";
+import { drafted, pageTools, pastSheet } from "./chrome";
 import { PUBLISH_ROOT, TEST_PASSWORD } from "./playwright.config";
 
 /** /edit/photography is the photography page in edit mode (docs/specs/same-edit-mode.md): the same bar and Page menu as home and a case study. */
@@ -21,6 +21,7 @@ test("photography in edit mode: the key opens it, heading, sentence and photo co
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
 
   // The edit key on the public page opens that page's own editor, not home's.
   await page.goto("/photography");

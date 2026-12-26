@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
-import { chip } from "./chrome";
+import { chip, pastSheet } from "./chrome";
 
 /**
  * A focus look is drawn only while the keyboard is in use (Bernardo, Dec 15 and 17): script may move focus into what
@@ -24,6 +24,7 @@ test("no focus look on load or after a press; the keyboard brings it back", asyn
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
 
   // Each edit page, fresh: the page is marked idle, so nothing draws where focus is.
   for (const path of ["/edit", "/edit/photography", "/edit/work/sample-clinic-scheduling"]) {

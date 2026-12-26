@@ -1,3 +1,4 @@
+import { pastSheet } from "./chrome";
 import { expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD, THROWAWAY } from "./playwright.config";
 
@@ -34,6 +35,7 @@ test("signed out → redirected, wrong → slowed, right → in, session gone �
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
   await expect(page.getByRole("heading", { name: "Edit" })).toBeVisible();
   const [session] = (await page.context().cookies()).filter((c) => c.name === "edit_session");
   expect(session).toMatchObject({ httpOnly: true, secure: true, sameSite: "Strict" });

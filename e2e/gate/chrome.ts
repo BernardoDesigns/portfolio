@@ -76,3 +76,15 @@ export async function rowPick(page: Page, row: Locator, name: string | RegExp) {
   await row.locator(".index-edit-more").click();
   await rowMenu(page).getByRole("menuitem", { name }).click();
 }
+
+/**
+ * After sign-in the draft sheet comes down over the editor and stays 3 seconds (draft-sheet.e2e.ts walks that). Every
+ * other test takes it away as soon as it shows, note and all, so the gate doesn't wait 3 seconds a sign-in.
+ */
+export async function pastSheet(page: Page) {
+  await page.locator(".draft-sheet").waitFor({ timeout: 10_000 });
+  await page.evaluate(() => {
+    sessionStorage.removeItem("draft-sheet");
+    document.querySelector(".draft-sheet")?.remove();
+  });
+}

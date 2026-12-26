@@ -1,3 +1,4 @@
+import { pastSheet } from "./chrome";
 import { expect, test, type Frame, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
 
@@ -84,6 +85,7 @@ test.beforeEach(async ({ page }) => {
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
 });
 
 for (const slug of SLUGS) {

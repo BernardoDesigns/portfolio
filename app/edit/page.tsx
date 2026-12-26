@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SheetIn } from "@/lib/edit/sheet-in";
 import { getBuildStopper } from "@/lib/stores";
 import { HomePage, LINES } from "@/components/home/HomePage";
 import { SiteFrame } from "@/components/SiteFrame";
@@ -23,6 +24,8 @@ export default function EditHome() {
     <SiteFrame>
       <main>
         <h1 className="sr-only">Edit</h1>
+        {/* Before the draft has loaded: the draft sheet comes down here on the way in. */}
+        <SheetIn />
         <Suspense>
           <Home />
         </Suspense>

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SheetIn } from "@/lib/edit/sheet-in";
 import { getBuildStopper } from "@/lib/stores";
 import { getLinkableCaseStudy } from "@/lib/content/repo";
 import { listForEditing, loadForEditing } from "@/lib/edit/load";
@@ -8,9 +9,13 @@ import { toEditorData } from "@/lib/puck/editor-data";
 /** Bare chrome until site styles it (S9/S10). Proxy gates this route; loadForEditing checks again. */
 export default function EditCaseStudy({ params, searchParams }: PageProps<"/edit/work/[slug]">) {
   return (
-    <Suspense>
-      <Loaded params={params} searchParams={searchParams} />
-    </Suspense>
+    <>
+      {/* Before the draft has loaded: the draft sheet comes down here on the way in. */}
+      <SheetIn />
+      <Suspense>
+        <Loaded params={params} searchParams={searchParams} />
+      </Suspense>
+    </>
   );
 }
 

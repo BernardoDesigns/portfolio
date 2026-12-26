@@ -1,3 +1,4 @@
+import { pastSheet } from "./chrome";
 import { devices, expect, test, type Locator, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
 
@@ -42,6 +43,7 @@ test.beforeEach(async ({ page }) => {
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await tapInPlace(page, page.getByRole("button", { name: "Start editing" }));
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
 });
 
 for (const { edit, back } of PAGES) {

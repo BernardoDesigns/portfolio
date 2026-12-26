@@ -1,4 +1,4 @@
-import { chip, fold, menu, pageTools, status } from "./chrome";
+import { chip, fold, menu, pageTools, status, pastSheet } from "./chrome";
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
@@ -20,6 +20,7 @@ test("edit an image: crop it square and warm it, Cancel drops a save on its way,
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
   await page.goto(`/edit/work/${SLUG}`);
   await expect(canvas(page).locator("header h1")).toBeVisible({ timeout: 20_000 });
 

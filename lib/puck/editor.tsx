@@ -9,6 +9,7 @@ import { deleteStudy, duplicateStudy, hideStudy, studyFacts, type StudyFacts } f
 import { createAutosave, NO_ANSWER, type Status } from "../edit/autosave";
 import { pollBuild, type BuildLine } from "../edit/build-poll";
 import { useStop } from "../edit/use-stop";
+import { frostOut, useSheetClear } from "../edit/sheet-in";
 import { useEditLinks } from "../edit/edit-links";
 import { isEditKey, isMac } from "../shortcut/edit-shortcut";
 import { Chrome, type GoTo } from "./chrome";
@@ -160,6 +161,10 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   // Published from this tab: the loaded draft is gone, and only a new save makes another.
   const [draftGone, setDraftGone] = useState(false);
   const drafted = (hasDraft && !draftGone) || autosave.etag() !== null;
+  const draftedNow = useRef(drafted);
+  useEffect(() => void (draftedNow.current = drafted));
+  // Ready once the canvas is there: the draft sheet, if one is down, clears.
+  useSheetClear(!iframe || canvas !== undefined);
   const [build, setBuild] = useState<BuildLine>("building");
   const stopBuild = useRef(() => {});
   useEffect(() => () => stopBuild.current(), []);
@@ -308,7 +313,11 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       await autosave.save();
       await autosave.save();
       // Again: a publish started while this waited.
-      if (!autosave.unsaved() && !busy.current) location.assign(to);
+      if (autosave.unsaved() || busy.current) return;
+      // To a public page the draft sheet frosts over first, and says whether a draft waits.
+      busy.current = true;
+      await frostOut(to, draftedNow.current);
+      location.assign(to);
     };
     leave.current = (to) => void exit(to);
     onKey = (e) => {
