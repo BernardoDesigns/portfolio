@@ -8,7 +8,7 @@ Everything below is on the live site. Started Dec 18 2026 from PRs 175 to 198.
 
 Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor sees, plus the few editor checks your case study writing depends on. **When you pass by** is not owed: tick a line if you happen to be there. New lines: a thread adding one puts it under Before launch only if a visitor would see the problem or it could block publishing; otherwise it goes under When you pass by. Bernardo can move any line either way by saying so.
 
-# Before launch (8 checks)
+# Before launch (12 checks)
 
 ## On your iPhone
 
