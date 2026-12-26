@@ -27,9 +27,9 @@ export const EDITS = `${FIELD}, .editor-block > .editor-pick, .editor-block > .e
 /**
  * The editor's own controls keep their own cursors wherever they sit, inside something edited or not: its menus and
  * layers, the frame's handle and points, the add line and its picker, the index's grip, eye and new row, the bar's
- * chip and the pointer menu, the hero numbers' add and remove, and a slide show's arrows.
+ * chip and the pointer menu, the photography roll's drop strip, the hero numbers' add and remove, and a slide show's arrows.
  */
-export const KEEPS = `.editor-surface, .editor-frame, .editor-add, .index-edit-btn, .index-new, .editor-chip-wrap, .editor-pointer, ${HERO_CONTROLS}`;
+export const KEEPS = `.editor-surface, .editor-frame, .editor-add, .index-edit-btn, .index-new, .editor-chip-wrap, .editor-pointer, .editor-roll-strip, ${HERO_CONTROLS}`;
 
 /**
  * Where the stylesheet hides the cursor, because the dot is on it: the same rule as `editedAt`, as one selector. A test

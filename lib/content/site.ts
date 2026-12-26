@@ -58,6 +58,19 @@ const siteSettings = (publicSlugs: readonly string[]) =>
           .strictObject({ start: z.int().min(1).max(12), span: z.int().min(1).max(12) })
           .refine(({ start, span }) => start + span <= 13, { error: "must end on the grid's 12 columns" })
           .optional(),
+        /** The page's own photos, in order (lib/content/photo-roll). Left out, the page shows the Flickr feed. */
+        photos: z
+          .array(
+            z.strictObject({
+              src: z.string().regex(/^\/media\/photography\/[^/]+\.(webp|png)$/, { error: "must be one of the photography page's uploads" }),
+              alt: z.string().max(300),
+              width: z.int().min(1),
+              height: z.int().min(1),
+              name: z.string().max(200).optional(),
+            }),
+          )
+          .max(300)
+          .optional(),
       })
       .optional(),
   });

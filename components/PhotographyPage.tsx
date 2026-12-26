@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { FlickrPhoto } from "@/lib/flickr/photos";
 import { headlineFit } from "./headline-fit";
+import type { RollPhoto } from "@/lib/content/photo-roll";
+import { PhotoRoll, RollPages } from "./PhotoRoll";
 import { PhotoStream } from "./PhotoStream";
 import { SiteFooter } from "./SiteFooter";
 import { SiteNav } from "./SiteNav";
@@ -11,13 +13,16 @@ export const PHOTOGRAPHY = { heading: "Photography", sentence: "I notice things.
 /**
  * The Photography page, shared by the public page and edit mode, so the editor looks like the site. Draw it inside the
  * site layout's `.site`, which frames its main. Imports nothing from the editor, so the public page stays editor-JS-free,
- * and it reads the Flickr module, which is the server's: render it from a server component.
+ * and it reads the Flickr module, which is the server's: render it from a server component. With photos of its own
+ * (`roll`) it draws those, a page at a time, and nothing of Flickr.
  */
 export function PhotographyPage({
   heading = PHOTOGRAPHY.heading,
   sentence = PHOTOGRAPHY.sentence,
   photos,
   more,
+  roll,
+  stream,
   placement = PHOTOGRAPHY.placement,
   editing = false,
   frame,
@@ -26,9 +31,14 @@ export function PhotographyPage({
   heading?: ReactNode;
   /** Words, or a field. Null or blank hides the line. */
   sentence?: ReactNode;
-  photos: FlickrPhoto[];
+  /** The Flickr feed, shown only until the page has photos of its own. */
+  photos?: FlickrPhoto[];
   /** The photostream's address, for More on Flickr. */
-  more: string;
+  more?: string;
+  /** The page's own photos (lib/content/photo-roll): this page of them, and where it stands among the pages. With it, nothing of Flickr is drawn. */
+  roll?: { photos: RollPhoto[]; page: number; pages: number };
+  /** Edit mode: the roll as the editor draws it, in place of the photos. One element. */
+  stream?: ReactNode;
   /** The photos' columns from 700px, counted in 12. Under that they are full width. */
   placement?: { start: number; span: number };
   /** The photos are no links, and the fields wear the edit line. */
@@ -36,7 +46,8 @@ export function PhotographyPage({
   /** Edit mode: wraps the photo block, one element, in its block frame, which then holds the columns. */
   frame?: (block: ReactNode) => ReactNode;
 }) {
-  const block = <PhotoStream photos={photos} span={placement.span} still={editing} />;
+  const own = roll !== undefined || (stream !== undefined && !more);
+  const block = stream ?? (roll ? <PhotoRoll photos={roll.photos} span={placement.span} /> : <PhotoStream photos={photos ?? []} span={placement.span} still={editing} />);
   const words = typeof heading === "string" ? heading.trim() || PHOTOGRAPHY.heading : null;
   const line = typeof sentence === "string" ? sentence.trim() && <p>{sentence}</p> : sentence;
   return (
@@ -66,11 +77,16 @@ export function PhotographyPage({
             </div>
           )}
         </div>
-        <p className="photos-more">
-          <a href={more} target="_blank" rel="noreferrer" className="btn">
-            More on Flickr
-          </a>
-        </p>
+        {own ? (
+          // Its own photos: the pages turn here, and nothing leaves for Flickr.
+          <div className="photos-more">{roll ? <RollPages page={roll.page} pages={roll.pages} /> : null}</div>
+        ) : (
+          <p className="photos-more">
+            <a href={more} target="_blank" rel="noreferrer" className="btn">
+              More on Flickr
+            </a>
+          </p>
+        )}
       </main>
       <SiteFooter className="case-foot" />
     </>
