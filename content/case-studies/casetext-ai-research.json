@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "casetext-ai-research",
-  "updatedAt": "2026-12-26T05:28:17.262Z",
+  "updatedAt": "2026-12-26T05:29:44.080Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
@@ -16,7 +16,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "How pairing AI with a platform experience built for attorneys made legal research 3x faster, and helped a startup outpace Westlaw and LexisNexis on the way to a $650M acquisition"
+                "text": "How pairing AI with a platform experience built for attorneys made legal research 3x faster, and helped a startup outpace Westlaw and LexisNexis on the way to a $650M acquisitio"
               }
             ]
           }
