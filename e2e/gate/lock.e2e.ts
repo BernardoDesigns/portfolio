@@ -266,7 +266,8 @@ test.describe("the lock in the editor", () => {
 
     await publish(page);
     await expect.poll(() => fs.existsSync(repoFile(UI)), { timeout: 20_000 }).toBe(false);
-    expect(fs.existsSync(repoMedia(UI))).toBe(false);
+    // The file goes first and its images a moment after: wait for them too, the publish runs in another process.
+    await expect.poll(() => fs.existsSync(repoMedia(UI)), { timeout: 20_000 }).toBe(false);
     expect(JSON.parse(fs.readFileSync(privateFile(UI), "utf8")).root.props).toMatchObject({ title: UI_TITLES[UI], hidden: true });
     expect(fs.existsSync(privateMedia(UI))).toBe(true);
     await asksForPassword(request, UI, UI_TITLES[UI]);
@@ -374,7 +375,8 @@ test.describe("the lock in the editor", () => {
     watch.close();
     expect(written.filter((name) => name.includes(copy))).toEqual([]);
     expect(fs.existsSync(repoFile(copy))).toBe(false);
-    expect(fs.existsSync(repoMedia(copy))).toBe(false);
+    // The file goes first and its images a moment after: wait for them too, the publish runs in another process.
+    await expect.poll(() => fs.existsSync(repoMedia(copy)), { timeout: 20_000 }).toBe(false);
 
     // Its link asks for the password, and the password set in the editor opens it.
     await asksForPassword(request, copy, title);
@@ -399,7 +401,8 @@ test.describe("the lock in the editor", () => {
     await expect(row(page, LISTED)).not.toHaveAttribute("data-hidden");
     await publish(page);
     await expect.poll(() => fs.existsSync(repoFile(LISTED)), { timeout: 20_000 }).toBe(false);
-    expect(fs.existsSync(repoMedia(LISTED))).toBe(false);
+    // The file goes first and its images a moment after: wait for them too, the publish runs in another process.
+    await expect.poll(() => fs.existsSync(repoMedia(LISTED)), { timeout: 20_000 }).toBe(false);
     const whole = JSON.parse(fs.readFileSync(privateFile(LISTED), "utf8"));
     expect(whole.root.props).toMatchObject({ title, hidden: false });
     expect(fs.existsSync(privateMedia(LISTED))).toBe(true);
@@ -553,7 +556,8 @@ test.describe("the lock on a phone", () => {
     await chip(page).locator(".editor-chip > button").tap();
     await chip(page).getByRole("button", { name: "Publish" }).tap();
     await expect.poll(() => fs.existsSync(repoFile(TOUCH)), { timeout: 20_000 }).toBe(false);
-    expect(fs.existsSync(repoMedia(TOUCH))).toBe(false);
+    // The file goes first and its images a moment after: wait for them too, the publish runs in another process.
+    await expect.poll(() => fs.existsSync(repoMedia(TOUCH)), { timeout: 20_000 }).toBe(false);
     expect(fs.existsSync(privateFile(TOUCH))).toBe(true);
     expect(fs.existsSync(privateMedia(TOUCH))).toBe(true);
     // Put back, so a re-run of this file against the same folder starts where it expects to.
