@@ -86,7 +86,7 @@ describe("the nav rhythm", () => {
 
   it("gives back each glyph's own air, split so every target starts on the switch's pixel fraction", () => {
     // (44 - drawn width) is the two airs together; each step to the next target is a whole number of pixels.
-    const air = { github: [12.25, 12.5, 19.25], linkedin: [12.75, 12.75, 18.5], flickr: [12.5, 12, 19.5], email: [12.25, 12.25, 19.5] };
+    const air = { github: [12.25, 12.5, 19.25], linkedin: [12.75, 12.75, 18.5], flickr: [11.5, 11, 21.5], email: [11.25, 11.25, 21.5] };
     for (const [left, right, drawn] of Object.values(air)) expect(left + right).toBe(44 - drawn);
     const row = [air.github, air.linkedin, air.flickr, air.email, [5, 5, 34]];
     for (let i = 0; i < row.length - 1; i += 1) expect(Number.isInteger(44 + 21.25 - row[i][1] - row[i + 1][0])).toBe(true);
@@ -94,7 +94,7 @@ describe("the nav rhythm", () => {
       if (name === "email") continue; // the default
       expect(css).toContain(`[data-glyph="${name}"] {\n  --air-left: ${left}px;\n  --air-right: ${right}px;\n}`);
     }
-    expect(css).toMatch(/\.social-row > li \{\s*margin-inline: calc\(-1 \* var\(--air-left, 12\.25px\)\) calc\(-1 \* var\(--air-right, 12\.25px\)\);/);
+    expect(css).toMatch(/\.social-row > li \{\s*margin-inline: calc\(-1 \* var\(--air-left, 11\.25px\)\) calc\(-1 \* var\(--air-right, 11\.25px\)\);/);
   });
 
   it("names each glyph on its item, and starts a row on a whole pixel", () => {
