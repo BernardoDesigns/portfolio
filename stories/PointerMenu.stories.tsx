@@ -133,7 +133,7 @@ function Demo({ layout = "page", start = null, layer: firstLayer = null, status:
       {layout === "page" ? (
         <>
           <div className="editor-block" {...pick("text")} style={{ fontWeight: bold ? 700 : undefined }}>
-            <CaseStudyHeader title={title} client={sampleHeader.client} role={sampleHeader.role} year={sampleHeader.year} summary={renderRichText(sampleHeader.summary)} cover={sampleHeader.cover} />
+            <CaseStudyHeader title={title} client={sampleHeader.client} role={sampleHeader.role} year={sampleHeader.year} summary={renderRichText(sampleHeader.summary)} />
           </div>
           <div className="editor-block" {...pick("image")}>
             <ImageBlock {...sampleImage} />

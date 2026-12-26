@@ -47,7 +47,6 @@ function Framed({ headline = false, title = sampleHeader.title, selected = false
           role={sampleHeader.role}
           year={sampleHeader.year}
           summary={renderRichText(sampleHeader.summary)}
-          cover={sampleHeader.cover}
         />
       ) : (
         <ImageBlock {...sampleImage} size="wide" />

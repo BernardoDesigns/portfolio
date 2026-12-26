@@ -10,7 +10,7 @@ import { SiteNav } from "@/components/SiteNav";
 import { caseStudyFrame } from "./frame";
 import { sampleHeader, sampleSectionHeading } from "./fixtures";
 
-const { title, client, role, year, summary, cover } = sampleHeader;
+const { title, client, role, year, summary } = sampleHeader;
 
 // The canvas the cms marks with data-edit-canvas: the header and a section heading, each in the editor's block wrapper. `over`
 // puts the edit outline on the heading or on the headline, with the dot on it; `follow` makes the dot ride the real pointer.
@@ -40,7 +40,7 @@ function Scene({ point, over, follow, field }: { point: Point | null; over?: "he
       onPointerLeave={follow ? () => setAt(null) : undefined}
     >
       <div className="editor-block">
-        <CaseStudyHeader title={title} client={client} role={role} year={year} summary={renderRichText(summary)} cover={cover} />
+        <CaseStudyHeader title={title} client={client} role={role} year={year} summary={renderRichText(summary)} />
       </div>
       <div className="editor-block" data-edit-hover={over === "heading" ? "" : undefined}>
         <button type="button" className="editor-pick" aria-label="Section heading" tabIndex={-1} />

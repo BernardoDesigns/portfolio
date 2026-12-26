@@ -7,9 +7,9 @@ import { emptyDoc, fitTitles, headerMetrics, multiSummary, sampleHeader, stress 
 import { caseStudyFrame } from "./frame";
 import { expectWordsWhole, headlineSizes, loadAllImages } from "./measure";
 
-const { title, client, role, year, summary, cover } = sampleHeader;
+const { title, client, role, year, summary } = sampleHeader;
 
-/** The header's plays: no fill behind the title, the cover spans the window, and one rule only when there are metrics. */
+/** The header's plays: no fill behind the title, and one rule only when there are metrics. */
 async function expectHeader(canvasElement: HTMLElement, items: number) {
   await loadAllImages(canvasElement);
   const header = canvasElement.querySelector(".case-header")!;
@@ -17,9 +17,8 @@ async function expectHeader(canvasElement: HTMLElement, items: number) {
   expect(getComputedStyle(header.querySelector("h1")!).backgroundColor).toBe(getComputedStyle(header.querySelector(".case-eyebrow")!).backgroundColor);
   expect(getComputedStyle(header.querySelector("h1")!).backgroundImage).toBe("none");
 
-  const image = header.querySelector("img")!.getBoundingClientRect();
-  expect(Math.abs(image.left)).toBeLessThanOrEqual(1);
-  expect(Math.abs(image.right - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  // No cover image (Bernardo, Dec 25, 2026).
+  expect(header.querySelector("img, picture, .empty-slot")).toBeNull();
 
   const rules = [...header.querySelectorAll("*")].filter((el) => parseFloat(getComputedStyle(el).borderTopWidth) > 0);
   const list = header.querySelector("dl");
@@ -40,7 +39,7 @@ const meta = {
   component: CaseStudyHeader,
   decorators: [caseStudyFrame],
   parameters: { layout: "fullscreen" },
-  args: { title, client, role, year, summary: renderRichText(summary), cover, metrics: headerMetrics },
+  args: { title, client, role, year, summary: renderRichText(summary), metrics: headerMetrics },
   play: async ({ canvasElement }) => expectHeader(canvasElement, 3),
 } satisfies Meta<typeof CaseStudyHeader>;
 
@@ -226,41 +225,6 @@ export const RemoveNumber: Story = {
 export const AddNumberFull: Story = {
   args: { addMetric: addButton },
   play: async ({ canvasElement }) => expectAddCell(canvasElement, 3),
-};
-
-// A new study, as createStudy makes it: no cover yet (an empty src, 1 by 1). The slot holds the cover's place, edge to edge.
-const noCover = { src: "", alt: "", width: 1, height: 1 };
-async function expectCoverSlot(canvasElement: HTMLElement) {
-  const slot = canvasElement.querySelector<HTMLElement>(".case-header > .empty-slot")!;
-  await expect(slot).toHaveTextContent("Cover");
-  const box = slot.getBoundingClientRect();
-  await expect(Math.abs(box.left)).toBeLessThanOrEqual(1);
-  await expect(Math.abs(box.right - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
-  await expect(Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.02);
-  return box;
-}
-
-export const NoCover: Story = {
-  args: { cover: noCover, metrics: [] },
-  play: async ({ canvasElement }) => {
-    await expectCoverSlot(canvasElement);
-    await expect(canvasElement.querySelector(".case-header img")).toBeNull();
-  },
-};
-
-// On the editor canvas the cover's own img stays, with no file, exactly over the slot: a press on the slot lands on the
-// cover, which is what the editor selects and replaces.
-export const NoCoverOnCanvas: Story = {
-  args: { cover: noCover, metrics: [], addMetric: addButton, removeMetric: () => null },
-  play: async ({ canvasElement }) => {
-    const slot = await expectCoverSlot(canvasElement);
-    const cover = canvasElement.querySelector<HTMLElement>(".case-header > img")!;
-    const over = cover.getBoundingClientRect();
-    for (const side of ["left", "top", "width", "height"] as const) await expect(Math.abs(over[side] - slot[side])).toBeLessThanOrEqual(1);
-    await expect(document.elementFromPoint(slot.left + slot.width / 2, slot.top + slot.height / 2)).toBe(cover);
-    // The highlights row starts under the slot, not over it.
-    await expect(canvasElement.querySelector(".case-header > dl")!.getBoundingClientRect().top).toBeGreaterThanOrEqual(slot.bottom);
-  },
 };
 
 // The three values are read in order, the middots not at all.

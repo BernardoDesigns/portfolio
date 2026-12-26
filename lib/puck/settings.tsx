@@ -12,7 +12,6 @@ import { isSafeHref } from "../content/urls";
 import { BLOCK_NAMES } from "./frames";
 import { sameProportions } from "./proportions";
 import { fillVideo, ImagePicker, UploadOwner, VideoLink, type Picked } from "./media-fields";
-import { HEADER } from "./uploads";
 
 const usePuck = createUsePuck();
 type RootProps = CaseStudy["root"]["props"];
@@ -193,31 +192,6 @@ function useAsked(asked: FieldAsked, n: number) {
     requestAnimationFrame(() => box.current?.querySelector<HTMLElement>(`[data-field=${asked}]`)?.focus());
   }, [asked, n]);
   return box;
-}
-
-/** The cover's file and alt text, from the cover's Replace image and Alt text. A root change, so it saves and undoes. */
-export function CoverSettings({ asked, n, picked, onClose }: { asked: FieldAsked; n: number; picked?: Picked; onClose: () => void }) {
-  const getPuck = useGetPuck();
-  const cover = usePuck((s) => (s.appState.data.root.props as RootProps).cover);
-  const dispatch = usePuck((s) => s.dispatch);
-  const box = useAsked(asked, n);
-  return (
-    <div ref={box} style={{ display: "contents" }}>
-      <Popover title="Cover" onClose={onClose}>
-        {/* An upload lands on the study as it is then: what was typed meanwhile stays. */}
-        <UploadOwner value={HEADER}>
-        <ImagePicker
-          value={cover}
-          onChange={(next) => {
-            const props: RootProps = { ...(getPuck().appState.data.root.props as RootProps), cover: next };
-            dispatch({ type: "replaceRoot", root: { props } });
-          }}
-          picked={picked}
-        />
-        </UploadOwner>
-      </Popover>
-    </div>
-  );
 }
 
 /**

@@ -69,12 +69,4 @@ describe("where it is used", () => {
     expect(out.match(/<picture>/g)).toHaveLength(2);
   });
 
-  it("gives the public cover the whole window and first place in line, and keeps the editor's cover a bare img", () => {
-    const base = { title: "T", client: "C", role: "R", year: 2016, summary: null, cover: upload };
-    const page = html(createElement(CaseStudyHeader, base));
-    expect(page).toMatch(/<picture><source type="image\/avif" srcSet="[^"]+" sizes="100vw"\/><img [^>]*fetchPriority="high"/);
-    const editor = html(createElement(CaseStudyHeader, { ...base, removeMetric: () => null }));
-    expect(editor).not.toContain("<picture");
-    expect(editor).toMatch(/<img src="[^"]+" alt="Alt" width="2560" height="1440"\/>/);
-  });
 });

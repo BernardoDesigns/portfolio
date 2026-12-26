@@ -22,24 +22,6 @@
           }
         ]
       },
-      "cover": {
-        "src": "/media/atelier/9d4accb73a8bc6b68c6f3e85.webp",
-        "alt": "Atelier case study cover, coming soon",
-        "name": "Screenshot 2026-11-15 at 10.23.03 AM.png",
-        "width": 2560,
-        "height": 628,
-        "original": "originals/atelier/21eb2804-947f-4b61-81e5-770403052f8f.png",
-        "edit": {
-          "crop": {
-            "x": 0.04139314177852334,
-            "y": 0.3393094580590958,
-            "w": 0.9212242966999385,
-            "h": 0.32657670093823443
-          },
-          "source": "originals/atelier/21eb2804-947f-4b61-81e5-770403052f8f.png",
-          "base": "cad3ff6ff38cebe49b079df2.webp"
-        }
-      },
       "tags": [],
       "order": 2,
       "hidden": true,

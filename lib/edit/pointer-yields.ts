@@ -14,17 +14,14 @@ export const HERO_CONTROLS = ":is(.case-add-metric, .editor-metric-remove) > but
 /** A field that takes text. With focus it is open, and the text cursor has work to do in it. */
 export const FIELD = 'input, textarea, [contenteditable]:not([contenteditable="false"])';
 
-/** The cover on a case study's canvas: the one part of the header that is selected, not typed in. */
-export const COVER = ".case-header > img";
-
 /**
  * What a click edits, and so the only places the mouse wears the edit dot: a field; a block, by its own box or the
- * band its Tab stop lends a thin one; and in a case study's header, which is a block too, only the title and the cover
+ * band its Tab stop lends a thin one; and in a case study's header, which is a block too, only the title
  * (its fields are fields). Anything that can't be edited keeps the browser's own pointer: the page's ground, a rule,
  * the GitHub graph, the bar, the footer, the gap between two blocks (Bernardo, Dec 25, 2026). A link inside a block or
  * a field is edited by a click, so the dot stays on it.
  */
-export const EDITS = `${FIELD}, .editor-block > .editor-pick, .editor-block > .editor-pick + :not(.case-header), .case-header h1, ${COVER}`;
+export const EDITS = `${FIELD}, .editor-block > .editor-pick, .editor-block > .editor-pick + :not(.case-header), .case-header h1`;
 
 /**
  * The editor's own controls keep their own cursors wherever they sit, inside something edited or not: its menus and

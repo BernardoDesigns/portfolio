@@ -63,7 +63,7 @@ describe("the stylesheet: Bernardo's values of Dec 13, 2026", () => {
   });
 
   it("fades the rest of the header in 120ms after the headline starts", () => {
-    expect(rule(":root:active-view-transition-type(case-open) .case-header > :not(h1), :root:active-view-transition-type(case-open) .case-header > picture > img")).toContain(
+    expect(rule(":root:active-view-transition-type(case-open) .case-header > :not(h1)")).toContain(
       "animation: case-fade var(--duration-case-rest) var(--ease-case-rest) calc(var(--case-wait) + var(--case-rest-lag)) both;",
     );
   });
@@ -76,7 +76,7 @@ describe("the stylesheet: Bernardo's values of Dec 13, 2026", () => {
 
   it("plays none of it under reduced motion", () => {
     expect(squashed).toMatch(
-      /@media \(prefers-reduced-motion: reduce\) \{ ::view-transition-group\(\.case-drain\), ::view-transition-old\(\.case-drain\), ::view-transition-new\(\.case-pour\), :root:active-view-transition-type\(case-open\) \.case-header > h1, :root:active-view-transition-type\(case-open\) \.case-header > :not\(h1\), :root:active-view-transition-type\(case-open\) \.case-header > picture > img \{ animation: none; \} \}/,
+      /@media \(prefers-reduced-motion: reduce\) \{ ::view-transition-group\(\.case-drain\), ::view-transition-old\(\.case-drain\), ::view-transition-new\(\.case-pour\), :root:active-view-transition-type\(case-open\) \.case-header > h1, :root:active-view-transition-type\(case-open\) \.case-header > :not\(h1\) \{ animation: none; \} \}/,
     );
   });
 

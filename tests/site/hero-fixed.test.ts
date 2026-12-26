@@ -63,8 +63,8 @@ describe("hero fixed: the remove control, the year and the canvas styles", () =>
     expect(css).toContain(".case-header > dl > div:is(:hover, :where(:root:not([data-keys-idle])) :focus-within) > .editor-metric-remove > button { opacity: 1; }");
   });
 
-  it("draws the cover's edit outline inside its edge, and faint stand-ins in empty number fields", () => {
-    expect(css).toMatch(/\[data-edit-canvas\] \.case-header > img:is\(\[data-edit-hover\], \[data-edit-selected\]\) \{ outline: var\(--rule-divider\) dashed [^;]*; outline-offset: calc\(-1 \* var\(--rule-divider\)\); \}/);
+  it("draws faint stand-ins in empty number fields, and no outline for a cover", () => {
+    expect(css).not.toContain("[data-edit-canvas] .case-header > img");
     expect(css).toContain('[data-edit-canvas] .case-header dd [contenteditable]:empty::before { content: "0"; }');
     expect(css).toContain('[data-edit-canvas] .case-header dt [contenteditable]:empty::before { content: "Label"; }');
   });

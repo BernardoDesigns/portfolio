@@ -79,10 +79,10 @@ describe("empty slot", () => {
 
   it("is one box rule: the seam's tint under mono type, centered, in the block's shape, the same in both themes", () => {
     const rules = (css.match(/^[^{}\n]*\.empty-slot[^{}]*{[^}]*}/gm) ?? []).map((found) => found.replace(/\s+/g, " "));
-    // The cover's two (below), then the box, and the room between the name and the hint under it.
-    expect(rules.map((found) => found.slice(0, found.indexOf(" {"))).slice(2)).toEqual([".empty-slot span span", ".empty-slot[data-shape]"]);
-    expect(rules[2]).toBe(".empty-slot span span { display: block; margin-top: 0.5rem; }");
-    const rule = rules[3];
+    // The box, and the room between the name and the hint under it.
+    expect(rules.map((found) => found.slice(0, found.indexOf(" {")))).toEqual([".empty-slot span span", ".empty-slot[data-shape]"]);
+    expect(rules[0]).toBe(".empty-slot span span { display: block; margin-top: 0.5rem; }");
+    const rule = rules[1];
     expect(rule).toContain("display: grid; place-items: center;");
     expect(rule).toContain("aspect-ratio: var(--shape);");
     expect(rule).toContain("background: var(--color-seam);");
@@ -93,26 +93,10 @@ describe("empty slot", () => {
     expect(read("docs/direction.md")).toContain("the fill of a media block with nothing in it yet");
   });
 
-  it("holds an empty cover's place edge to edge, with no img on the page and the cover's own img over it on the canvas", () => {
+  it("holds no place for a cover: the header draws neither a slot nor an img for one (Bernardo, Dec 25, 2026)", () => {
     const base = { title: "T", client: "C", role: "R", year: 2026, summary: null };
-    const empty = { src: "", alt: "", width: 1, height: 1 };
-    const page = render(createElement(CaseStudyHeader, { ...base, cover: empty }));
-    expect(page).toContain(`${slot("Cover", WIDE)}</span></div></header>`);
-    expect(page).not.toMatch(/<img|<picture/);
-    // The canvas is the caller that passes the metric controls: the editor finds the cover as `.case-header > img`.
-    const canvas = render(createElement(CaseStudyHeader, { ...base, cover: empty, removeMetric: () => null }));
-    expect(canvas).toContain(`${slot("Cover", WIDE)}</span></div><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" width="1" height="1" data-shape="" style="--shape:${WIDE}"/>`);
-    // A cover with a size but no file keeps that shape; a cover with a file has no slot and no shape on its img.
-    expect(render(createElement(CaseStudyHeader, { ...base, cover: { ...empty, width: 1910, height: 955 } }))).toContain('style="--shape:2"');
-    const filledCanvas = render(createElement(CaseStudyHeader, { ...base, cover: filled, removeMetric: () => null }));
-    expect(filledCanvas).not.toMatch(/empty-slot|data-shape/);
-    expect(render(createElement(CaseStudyHeader, { ...base, cover: filled }))).not.toContain("empty-slot");
-
-    const squashed = css.replace(/\s+/g, " ");
-    // The slot bleeds as the cover does, by the cover's own rule.
-    expect(squashed).toContain(".case-header > img, .case-header > picture > img, .case-header > .empty-slot { width: 100vw; max-width: none; height: auto;");
-    expect(squashed).toContain(".case-header > .empty-slot + img[data-shape] { aspect-ratio: var(--shape); margin-top: calc(-100vw / var(--shape)); }");
-    for (const story of ["NoCover", "NoCoverOnCanvas"]) expect(read("stories/CaseStudyHeader.stories.tsx")).toContain(`export const ${story}: Story`);
+    for (const removeMetric of [undefined, () => null]) expect(render(createElement(CaseStudyHeader, { ...base, removeMetric }))).not.toMatch(/empty-slot|<img|<picture/);
+    expect(css).not.toMatch(/\.case-header > (img|picture|\.empty-slot)/);
   });
 
   it("has a story that shows all four", () => {

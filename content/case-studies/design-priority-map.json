@@ -29,12 +29,6 @@
           }
         ]
       },
-      "cover": {
-        "src": "/media/design-priority-map/09c8f98f1714ea5f989ee8e8.png",
-        "alt": "First load of the Priority Map: the banner shows the recommended priority, Action Items That Actually Assign Owners, and the whole map is lit.",
-        "width": 2560,
-        "height": 1600
-      },
       "tags": [
         "AI",
         "Internal tools",

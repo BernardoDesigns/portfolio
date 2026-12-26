@@ -10,9 +10,9 @@ import { PointerMenu, StatusChip, type Box, type ElementMode } from "../../compo
 import { isSafeHref } from "../content/urls";
 import { deviceOf, VIEWPORTS } from "../edit/bar-state";
 import { editedAt, FIELD } from "../edit/pointer-yields";
-import { COVER, HeaderState, OpenLayer } from "./frames";
+import { OpenLayer } from "./frames";
 import { editStart, ImageEditLayer, useEditedImage, type EditTarget } from "./image-edit";
-import { BlockSettings, CoverSettings, StudySettings, type FieldAsked } from "./settings";
+import { BlockSettings, StudySettings, type FieldAsked } from "./settings";
 import { activeMarks, applyMark, RICH_MARKS, useCaretField, useFieldEditor } from "./text-mode";
 import { trueCase } from "./true-case";
 import { useSiteLocked } from "../edit/site-lock";
@@ -49,7 +49,7 @@ type Props = {
 
 const ROOT_ZONE = "root:default-zone";
 
-/** Shows an element as chosen and scrolls it to the middle: a block by id, the header's cover, or its title. */
+/** Shows an element as chosen and scrolls it to the middle: a block by id, or the header's title. */
 export type GoTo = (block: string, settings?: boolean) => void;
 
 /**
@@ -97,9 +97,9 @@ function Pointer({ canvas }: { canvas: Document | undefined }) {
       const on = editedAt(event.target as Element | null);
       if (!on) return leave();
       setPoint(pointFromEvent(event, offsetOf(canvas).host));
-      // The outline is on what is grabbed: the title on the header, a field or the cover as it is, or else the block,
-      // whose wrapper carries it. The header itself never is.
-      const grab = on.closest(".case-header h1") ?? (on.matches(`${FIELD}, ${COVER}`) ? on : on.parentElement);
+      // The outline is on what is grabbed: the title on the header, a field as it is, or else the block, whose wrapper
+      // carries it. The header itself never is.
+      const grab = on.closest(".case-header h1") ?? (on.matches(FIELD) ? on : on.parentElement);
       mark(grab === canvas.activeElement ? null : grab);
     };
     const leave = () => {
@@ -138,23 +138,9 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
   const bare = BARE.has(selectedItem?.type ?? "");
   const last = selector?.zone === ROOT_ZONE ? appState.data.content.length - 1 : Infinity;
 
-  // The header's cover, selected, is an image to the bar that keeps its place. A block selected lets it go.
-  const [headerSelected, setHeaderSelected] = useState(false);
-  if (headerSelected && selector) setHeaderSelected(false);
-  const header = useMemo(
-    () => ({
-      selected: headerSelected,
-      select: (on: boolean) => {
-        if (on) dispatch({ type: "setUi", ui: { itemSelector: null }, recordHistory: false });
-        setHeaderSelected(on);
-      },
-    }),
-    [headerSelected, dispatch],
-  );
-
-  // What the popover is about: a block's id, the cover, or the study (the page menu opens it so).
+  // What the popover is about: a block's id, or the study (the page menu opens it so).
   const chosen = selectedItem?.props.id as string | undefined;
-  const subject = chosen ?? (headerSelected ? "cover" : "study");
+  const subject = chosen ?? "study";
   const shown = settings === subject;
   // The field the bar asked for, with a count, so asking again (Alt text pressed twice) still moves focus there.
   const [asked, setAsked] = useState<{ field: FieldAsked; n: number }>({ field: undefined, n: 0 });
@@ -218,17 +204,17 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
   // in. One in the header (the headline, the eyebrow, a number) is typed in place with no tools at all.
   const editor = fieldEditor ?? link?.editor ?? null;
   const typing = editor !== null;
-  const mode: ElementMode | null = typing ? "text" : selector ? (selectedItem?.type === "Image" ? "image" : "block") : headerSelected ? "image" : field && !field.closest(".case-header") ? "block" : null;
+  const mode: ElementMode | null = typing ? "text" : selector ? (selectedItem?.type === "Image" ? "image" : "block") : field && !field.closest(".case-header") ? "block" : null;
   // The menu keeps its last tools while it folds.
   const [kept, setKept] = useState<ElementMode>("block");
   if (mode && mode !== kept) setKept(mode);
-  // Edit, open on the selected image or the cover. It closes with the image mode it was opened from.
+  // Edit, open on the selected image. It closes with the image mode it was opened from.
   const [editing, setEditing] = useState<EditTarget | null>(null);
   if (editing && mode !== "image") setEditing(null);
-  const imageTarget: EditTarget | null = mode !== "image" ? null : chosen ? { block: chosen } : "cover";
+  const imageTarget: EditTarget | null = mode === "image" && chosen ? { block: chosen } : null;
   const canEdit = editStart(slug, useEditedImage(imageTarget)) !== null;
-  // No picture yet, on the selected image block or the cover: the file tool reads "Upload image" (Bernardo, Dec 24, 2026).
-  const pictured = chosen ? (selectedItem?.props as { image?: { src?: string } } | undefined)?.image?.src : (appState.data.root.props as { cover?: { src?: string } } | undefined)?.cover?.src;
+  // No picture yet on the selected image block: the file tool reads "Upload image" (Bernardo, Dec 24, 2026).
+  const pictured = (selectedItem?.props as { image?: { src?: string } } | undefined)?.image?.src;
   const noImage = mode === "image" && !pictured;
   // Anton has one weight: where the caret's text is set in it, Bold stays in place and does nothing.
   const caretIn = typing && canvas ? canvas.getSelection()?.anchorNode : null;
@@ -243,7 +229,7 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
     if (!mode || !canvas) return;
     let frame = 0;
     const measure = () => {
-      const element = textField ?? (headerSelected && !chosen ? canvas.querySelector(COVER) : canvas.querySelector(".editor-frame"));
+      const element = textField ?? canvas.querySelector(".editor-frame");
       if (element) {
         const box = element.getBoundingClientRect();
         const { left, top } = offsetOf(canvas);
@@ -262,11 +248,10 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
     };
     frame = requestAnimationFrame(measure);
     return () => cancelAnimationFrame(frame);
-  }, [mode, canvas, textField, chosen, headerSelected]);
+  }, [mode, canvas, textField, chosen]);
 
   /** As Puck's own canvas does it: a deselect is not a step in history. */
   const deselect = () => {
-    setHeaderSelected(false);
     dispatch({ type: "setUi", ui: { itemSelector: null }, recordHistory: false });
   };
 
@@ -308,14 +293,12 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
   const goTo: GoTo = (block, settings = false) => {
     if (field || link) leaveText();
     const scroll = (el: Element | null | undefined) => el?.scrollIntoView({ block: "center", behavior: "smooth" });
-    if (block === "cover" || block === "title") {
-      header.select(block === "cover");
-      if (block === "title") deselect();
+    if (block === "title") {
+      deselect();
       return requestAnimationFrame(() => scroll(canvas?.querySelector(".case-header")));
     }
     const at = getSelectorForId(block);
     if (!at) return;
-    setHeaderSelected(false);
     dispatch({ type: "setUi", ui: { itemSelector: at }, recordHistory: false });
     if (settings) onSettings(block);
     // The frame is drawn on the next render: scroll to it once it's there.
@@ -337,8 +320,8 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
       const target = event.target as Element;
       if (!target.closest || target.closest(`${CHROME}, .editor-frame, .editor-surface, .editor-add-btn, .editor-layer`)) return;
       const block = target.closest(".editor-block");
-      // The header's own ground is ground: only its fields and its cover are elements.
-      if (target.closest(".case-header") && !target.closest(EDITABLE) && !target.matches(COVER)) return ground.current();
+      // The header's own ground is ground: only its fields are elements.
+      if (target.closest(".case-header") && !target.closest(EDITABLE)) return ground.current();
       const onElement = !!block && !target.closest(".editor-add") && (target.matches(".editor-pick") || !!block.children[1]?.contains(target));
       if (!onElement) ground.current();
     };
@@ -378,7 +361,7 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
       if (shown) putAway();
       return setEditing(imageTarget);
     }
-    // Image mode's Replace image, Alt text and Caption: the block's popover (or the cover's), at that field.
+    // Image mode's Replace image, Alt text and Caption: the block's popover, at that field.
     if (action === "replace") chooser.current?.click();
     if (action === "replace" || action === "alt" || action === "caption") return openSettings(action);
     if (editor && (RICH_MARKS as string[]).includes(action)) {
@@ -443,7 +426,6 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
           // A block with nothing to set shows no Settings at all.
           // The header's summary is typed like a block's text but is no block: nothing there to copy or delete.
           without={mode === "text" && !selector ? ["duplicate", "delete"] : bare ? ["settings"] : []}
-          fixed={headerSelected && !selector}
           noImage={noImage}
         >
           {link ? (
@@ -462,8 +444,6 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
             />
           ) : shown && chosen ? (
             <BlockSettings key={chosen} asked={asked.field} n={asked.n} picked={picked?.block === chosen ? picked : undefined} onClose={closeSettings} />
-          ) : shown && headerSelected ? (
-            <CoverSettings asked={asked.field} n={asked.n} picked={picked?.block === undefined ? picked : undefined} onClose={closeSettings} />
           ) : null}
         </PointerMenu>
         <StatusChip
@@ -501,9 +481,7 @@ export function Chrome({ canvas, status, publishing, failed, canPublish, onPubli
       {/* Puck's own canvas applies the viewport; composed, the preview takes the width from here. */}
       <div style={{ width, maxWidth: "100%", marginInline: "auto", height: "100dvh" }}>
         <OpenLayer value={open}>
-          <HeaderState value={header}>
-            <Puck.Preview />
-          </HeaderState>
+          <Puck.Preview />
         </OpenLayer>
       </div>
     </div>

@@ -53,7 +53,7 @@ describe.each(draftAdapters)("DraftStore contract: %s", (name, make) => {
     const loaded = await store.load(a);
     expect(loaded?.etag).toBe(etag);
     expect(loaded?.doc.slug).toBe(a);
-    expect(loaded?.doc.root.props.cover.alt).toBe("");
+    expect(loaded?.doc.root.props.title).toBe(draft(a).root.props.title);
   });
 
   it("saves with the current etag, and refuses a stale one", async () => {

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getPublicCaseStudy } from "../../content/repo";
 import type { CaseStudy } from "../../content/schema";
 import type { DraftStore, LockedStore, PublishedStore } from "../../stores";
+import { withPicture } from "../../content/__tests__/picture";
 
 /**
  * Locked studies the index lists (Bernardo, Dec 24, 2026): the eye decides whether a study is listed, the lock decides
@@ -74,10 +75,10 @@ const study = (hidden = false, slug = SLUG, title = TITLE): CaseStudy => {
     summary: text(SUMMARY) as CaseStudy["root"]["props"]["summary"],
     tags: [BODY],
     seo: { title: `seo ${BODY}`, description: `seo ${BODY}`, ogImage: null },
-    cover: { ...doc.root.props.cover, src: `/media/${slug}/${COVER}`, alt: `cover ${BODY}`, width: 700, height: 400 },
   };
   // No video, so a publish asks Vimeo nothing; and a body that says the marker.
   doc.content = [{ type: "RichText", props: { id: "text-1", doc: text(`The body. ${BODY}`) } }] as CaseStudy["content"];
+  withPicture(doc, { src: `/media/${slug}/${COVER}`, alt: `picture ${BODY}`, width: 700, height: 400 });
   return doc;
 };
 let tmp: string;

@@ -65,15 +65,6 @@ const FIELDS: { field: string; file: string; good: string; set: (doc: Doc, url: 
     },
     names: "test.json content[2] Image img-detail: image.src must be",
   },
-  {
-    field: "cover src",
-    file: "sample-field-notes",
-    good: "https://cdn.example.com/cover.png",
-    set: (doc, url) => {
-      doc.root.props.cover.src = url;
-    },
-    names: "test.json root.props.cover.src must be",
-  },
 ];
 
 const BAD = {

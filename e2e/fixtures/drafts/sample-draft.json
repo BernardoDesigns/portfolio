@@ -22,12 +22,6 @@
           }
         ]
       },
-      "cover": {
-        "src": "/samples/draft-cover.png",
-        "alt": "",
-        "width": 1600,
-        "height": 1000
-      },
       "tags": [],
       "order": 3,
       "hidden": false,

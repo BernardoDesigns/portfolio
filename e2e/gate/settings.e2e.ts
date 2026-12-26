@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
 import { TEXT_END, fold, menu, pageTools, status } from "./chrome";
 
-/** The study's settings and the fixed hero (typed in place, cover selected), on a throwaway made with the New button and deleted at the end. */
+/** The study's settings and the fixed hero (typed in place), on a throwaway made with the New button and deleted at the end. */
 const TITLE = `E2E settings ${crypto.randomUUID().slice(0, 8)}`;
 const SLUG = `e2e-settings-${TITLE.split(" ").at(-1)}`;
 
@@ -13,7 +13,6 @@ const canvas = (page: Page) => page.frameLocator("iframe");
 const blocks = (page: Page) => canvas(page).locator("[data-puck-dropzone] .editor-block");
 const popover = (page: Page) => page.getByRole("dialog", { name: "Case study · Settings" });
 const hero = (page: Page) => canvas(page).locator("header.case-header");
-const coverPopover = (page: Page) => page.getByRole("dialog", { name: "Cover" });
 const field = (page: Page, name: string) => popover(page).getByLabel(name, { exact: true });
 
 async function openFromMenu(page: Page) {
@@ -104,38 +103,10 @@ test("study settings from Page > Settings and the fixed hero: saved, reloaded, e
   await expect(year).toHaveText("2019");
   await expect(menu(page)).toHaveCount(0);
 
-  // The cover is the one part that is selected: a click gives image tools with the file tool, Edit and Alt text, and nothing
-  // that would move, size, caption or delete it.
-  const cover = hero(page).locator("> img");
-  await cover.click();
-  await expect(bar(page)).toHaveAttribute("aria-label", "Image tools");
-  await expect(cover).toHaveAttribute("data-edit-selected", "");
-  // A new study has no cover yet, so the file tool says Upload image; with a cover it says Replace image (media.e2e.ts).
-  await expect(bar(page).getByRole("button")).toHaveText(["Upload image", "Edit", "Alt text"]);
-  await expect(canvas(page).locator(".editor-frame, .editor-handle, .editor-point")).toHaveCount(0);
-  // Alt text opens the cover's own popover at that field. Esc closes it and the cover stays selected; the next Esc
-  // lets it go.
-  await bar(page).getByRole("button", { name: "Alt text" }).click();
-  await expect(coverPopover(page).getByLabel("Alt text")).toBeFocused();
-  await coverPopover(page).getByLabel("Alt text").fill("The cover, described");
-  await page.keyboard.press("Escape");
-  await expect(coverPopover(page)).toHaveCount(0);
-  await expect(bar(page)).toHaveAttribute("aria-label", "Image tools");
-  await expect(cover).toHaveAttribute("alt", "The cover, described");
-  await page.keyboard.press("Escape");
+  // No cover image (Bernardo, Dec 25, 2026): the header holds no picture and no slot for one, and nothing in it is selected.
+  await expect(hero(page).locator("img, picture, .empty-slot")).toHaveCount(0);
+  await hero(page).locator(".case-eyebrow span[aria-hidden]").first().click();
   await expect(menu(page)).toHaveCount(0);
-  await expect(cover).not.toHaveAttribute("data-edit-selected", "");
-  // By keyboard: the header's Tab stop is the cover's, and Enter selects it.
-  await canvas(page).getByRole("button", { name: "Cover image", exact: true }).focus();
-  await page.keyboard.press("Enter");
-  await expect(bar(page)).toHaveAttribute("aria-label", "Image tools");
-
-  // Selecting a block lets the cover go.
-  await canvas(page).getByRole("button", { name: "Text", exact: true }).focus();
-  await page.keyboard.press("Enter");
-  await expect(canvas(page).getByText("Text selected")).toBeAttached();
-  await expect(bar(page)).toHaveAttribute("aria-label", "Block tools");
-  await expect(cover).not.toHaveAttribute("data-edit-selected", "");
   await fold(page);
   await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
 

@@ -13,8 +13,7 @@ import { RESIZABLE, type Placement } from "../content/layout";
 import { aspectOf, DIVIDER_HEIGHT, EMBED_HEIGHT, MEDIA_HEIGHT, shapeOf, SPACER_HEIGHT, spaceOf, TEXT_HEIGHT, type Height } from "../../components/editor/heights";
 import type { BlockType, CaseStudy } from "../content/schema";
 import { isWidgetLink } from "../content/widgets";
-import { COVER } from "../edit/pointer-yields";
-import { HEADER, useUpload } from "./uploads";
+import { useUpload } from "./uploads";
 import { archivoItalic } from "../../app/fonts/italic";
 import { FitHeadline } from "../../components/FitHeadline";
 import { Grain } from "../../components/Grain";
@@ -137,10 +136,6 @@ function AddLine({ owner, at, after }: { owner: string; at: () => Place | null |
   );
 }
 
-/** Whether the study's cover is selected, and how to set it. The cover isn't a Puck item, so the chrome keeps this. */
-export const HeaderState = createContext<{ selected: boolean; select: (on: boolean) => void }>({ selected: false, select: () => {} });
-
-export { COVER };
 type RootProps = CaseStudy["root"]["props"];
 const YEARS = { min: 1990, max: 2100 };
 
@@ -273,43 +268,12 @@ const headerSlots = (year: number, numbers: number, labels: readonly string[]): 
 
 /**
  * The study's header on the canvas, with the add line under it that puts a block first (an empty page's one way in). Its
- * layout is fixed: the header itself is never selected and has no tools. Its words are typed where they sit, and its
- * cover is selected by a click (or from the frame's Tab stop) for Replace image and Alt text. A press anywhere but the
- * cover lets it go; selecting a block does too, in the chrome.
+ * layout is fixed: the header itself is never selected and has no tools. Its words are typed where they sit.
  */
 function HeaderFrame({ children }: { children: ReactNode }) {
-  const { selected, select } = use(HeaderState);
-  // The cover on its way up, from the cover's settings: the line is drawn on the header's frame.
-  const coverUpload = useUpload(HEADER);
-  const layer = use(OpenLayer);
   const wrap = useRef<HTMLDivElement>(null);
-  // What the last click landed on: the kit's frame reports a click anywhere on the header, and only the cover counts.
-  const clicked = useRef<Element | null>(null);
-  useEffect(() => {
-    const cover = wrap.current?.querySelector(COVER);
-    cover?.toggleAttribute("data-edit-selected", selected);
-    if (!selected) return;
-    const doc = wrap.current?.ownerDocument;
-    // With the iframe off (walks) the canvas is this page: the bar and its layers aren't "elsewhere".
-    const away = (event: PointerEvent) => {
-      const target = event.target as Element;
-      if (target !== cover && !target.closest?.(".editor-pointer, .editor-chip-wrap")) select(false);
-    };
-    // Esc closes the open layer first, then lets the cover go.
-    const esc = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      if (layer.open) layer.close();
-      else select(false);
-    };
-    doc?.addEventListener("pointerdown", away);
-    doc?.addEventListener("keydown", esc);
-    return () => {
-      doc?.removeEventListener("pointerdown", away);
-      doc?.removeEventListener("keydown", esc);
-    };
-  }, [selected, select, layer]);
   return (
-    <div ref={wrap} onClickCapture={(event) => void (clicked.current = event.target as Element)} onClick={(event) => event.stopPropagation()}>
+    <div ref={wrap} onClick={(event) => event.stopPropagation()}>
       {/* Puck keeps an empty zone open as a drop target. Nothing drops here (blocks move by their handles), so the
           blocks start right under the header's add line. */}
       {/* A running player is another window: a press on it would reach neither its block nor the editor, so the block
@@ -323,13 +287,10 @@ function HeaderFrame({ children }: { children: ReactNode }) {
       </style>
       <BlockFrame
         fixed
-        label="Cover image"
-        progress={coverUpload}
+        label="Case study header"
         after={<AddLine owner="header" at={() => null} after={wrap} />}
-        onSelect={() => {
-          const on = clicked.current;
-          if (on?.matches(`${COVER}, .editor-pick`)) select(true);
-        }}
+        // Nothing in the header is selected: its words are typed in place.
+        onSelect={() => {}}
       >
         {children}
       </BlockFrame>

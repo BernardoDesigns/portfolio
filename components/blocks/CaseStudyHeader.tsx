@@ -2,8 +2,6 @@ import { Fragment, ViewTransition, type CSSProperties, type ReactNode } from "re
 import { pourProps } from "../case-transition";
 import { headlineFit } from "../headline-fit";
 import { MetricValue } from "./MetricValue";
-import { DEFAULT_SHAPE, EmptySlot, shapeOf } from "./EmptySlot";
-import { Picture, shapeProps } from "./Picture";
 
 type Props = {
   title: string;
@@ -21,7 +19,11 @@ type Props = {
   labels?: readonly string[];
   /** The editor's stand-in for that line: the labels as a button that opens their picker. The public page passes none. */
   labelSlot?: ReactNode;
-  cover: { src: string; alt: string; width: number; height: number };
+  /**
+   * The header anchor (Bernardo, Dec 25, 2026), which took the cover image's place between the summary and the metrics.
+   * Its own component draws it; none is passed until it is built, and nothing is drawn there.
+   */
+  anchor?: ReactNode;
   metrics?: { value: ReactNode; label: ReactNode }[];
   /**
    * The editor's "Add a highlight" control, set as the metrics row's last cell while there are fewer than 3. With no
@@ -33,14 +35,9 @@ type Props = {
 };
 
 const MAX_METRICS = 3;
-/**
- * One clear pixel, for the canvas's cover img while there is no cover: an img with no file draws the browser's own edge
- * around itself, over the slot. Nothing is fetched.
- */
-const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 
 /**
- * The case study's header: its labels if it has any, an eyebrow, the headline, the summary, the full-bleed cover and up to 3 metrics under one rule.
+ * The case study's header: its labels if it has any, an eyebrow, the headline, the summary, the header anchor once there is one and up to 3 metrics under one rule.
  * React does not enter a ViewTransition that sits inside a host element which mounts with it, so the pour boundary wraps
  * the header itself. Inside it the headline slides in and the rest fades in after it (app/globals.css, case-open).
  */
@@ -55,11 +52,9 @@ export const labelWords = (labels: readonly string[]) =>
     </Fragment>
   ));
 
-export function CaseStudyHeader({ title, headline = plainHeadline, client, role, year, summary, labels = [], labelSlot, cover, metrics = [], addMetric, removeMetric }: Props) {
+export function CaseStudyHeader({ title, headline = plainHeadline, client, role, year, summary, labels = [], labelSlot, anchor, metrics = [], addMetric, removeMetric }: Props) {
   const shown = metrics.slice(0, MAX_METRICS);
   const adding = addMetric !== undefined && shown.length < MAX_METRICS;
-  // An empty cover's shape: its own when it has a real size, else 16 by 9.
-  const shape = shapeOf(cover) ?? DEFAULT_SHAPE;
   return (
     <ViewTransition {...pourProps}>
       <header className="case-header">
@@ -74,17 +69,7 @@ export function CaseStudyHeader({ title, headline = plainHeadline, client, role,
           headline(title)
         )}
         {summary}
-        {/* No cover yet (a new study's is empty): the slot holds its place. Only a draft has one. */}
-        {cover.src ? null : <EmptySlot kind="Cover" shape={shape} />}
-        {removeMetric ? (
-          // On the editor canvas (the one caller that passes the metric controls) the cover stays a bare img: the editor
-          // finds it as `.case-header > img` to select and replace it. With no file it lies over the slot, in its shape.
-          // eslint-disable-next-line @next/next/no-img-element -- the cover keeps its own width and height from the content
-          <img src={cover.src || BLANK} alt={cover.alt} width={cover.width} height={cover.height} {...(cover.src ? {} : shapeProps(shape))} />
-        ) : cover.src ? (
-          // It bleeds to both window edges and is the first thing seen, so it asks for the whole window and loads first.
-          <Picture {...cover} sizes="100vw" eager />
-        ) : null}
+        {anchor}
         {(shown.length > 0 || adding) && (
           <dl>
             {shown.map(({ value, label }, i) => (

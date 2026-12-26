@@ -33,13 +33,13 @@ export type HeaderSlots = {
 
 /** The study's article: its header, then the blocks. */
 export const studyArticle = (
-  { children, title, client, role, year, summary, labels, cover, metrics }: Pick<RootProps, "title" | "client" | "role" | "year" | "summary" | "labels" | "cover" | "metrics"> & {
+  { children, title, client, role, year, summary, labels, metrics }: Pick<RootProps, "title" | "client" | "role" | "year" | "summary" | "labels" | "metrics"> & {
     children: ReactNode;
   },
   { frame = (header) => header, ...slots }: HeaderSlots = {},
 ) => (
   <article>
-    {frame(<CaseStudyHeader title={title} client={client} role={role} summary={renderRichText(summary)} labels={labels} cover={cover} metrics={metrics} {...slots} year={slots.year ?? year} />)}
+    {frame(<CaseStudyHeader title={title} client={client} role={role} summary={renderRichText(summary)} labels={labels} metrics={metrics} {...slots} year={slots.year ?? year} />)}
     {children}
   </article>
 );
@@ -154,7 +154,6 @@ export const puckConfig: Config<{
       role: inline,
       year: { type: "number", min: 1990, max: 2100 },
       summary: stub,
-      cover: stub,
       tags: stub,
       labels: stub,
       order: stub,

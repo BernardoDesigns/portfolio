@@ -154,7 +154,6 @@ async function saveNew(base: string, make: (slug: string) => DraftDoc, before?: 
   throw new Error("No free slug after five tries.");
 }
 
-const EMPTY_IMAGE = { src: "", alt: "", width: 1, height: 1 };
 const EMPTY_DOC = { type: "doc" as const, content: [{ type: "paragraph" as const }] };
 
 /** A hidden draft with the header fields and one empty text block. Nothing reaches GitHub until Publish. */
@@ -173,7 +172,6 @@ export async function createStudy(title: string): Promise<StudyResult> {
         role: "",
         year: new Date().getFullYear(),
         summary: EMPTY_DOC,
-        cover: EMPTY_IMAGE,
         tags: [],
         order: 0,
         hidden: true,

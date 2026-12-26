@@ -5,6 +5,7 @@ import sharp from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getPublicCaseStudy } from "../../content/repo";
 import { toEditorData } from "../../puck/editor-data";
+import { withPicture } from "../../content/__tests__/picture";
 
 const cookie = vi.hoisted(() => ({ value: undefined as string | undefined }));
 vi.mock("next/cache", () => ({ io: async () => {}, cacheLife: () => {} }));
@@ -100,10 +101,10 @@ describe("saveDraft", () => {
 
 describe("publishDraft (GitHub faked by the fs store)", () => {
   const COVER = `${"c".repeat(24)}.webp`;
-  const titled = (title: string, src = data.root.props.cover.src) => ({
-    ...data,
-    root: { props: { ...data.root.props, title, cover: { ...data.root.props.cover, src } } },
-  });
+  const titled = (title: string, src?: string) => {
+    const doc = { ...data, content: [...data.content], root: { props: { ...data.root.props, title } } };
+    return src ? withPicture(doc, { src, width: 1600, height: 900 }) : doc;
+  };
   const publishedFile = () => path.join(process.env.STORE_FS_PUBLISHED_DIR!, `${slug}.json`);
   const readPublished = async () => JSON.parse(await fs.readFile(publishedFile(), "utf8"));
   const baseSha = async () => (await getStores().published.read(slug))!.sha;

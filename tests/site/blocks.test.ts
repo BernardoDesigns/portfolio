@@ -51,7 +51,7 @@ const blocks: [string, ReturnType<typeof createElement>][] = [
   ["Image", createElement(Image, { id: "i", image: img, caption: "C", size: "wide" })],
   ["Divider", createElement(Divider, { space: 48 })],
   ["Spacer", createElement(Spacer, { height: 96 })],
-  ["Header", createElement(CaseStudyHeader, { title: "T", client: "C", role: "R", year: 2025, summary: "S", cover: img })],
+  ["Header", createElement(CaseStudyHeader, { title: "T", client: "C", role: "R", year: 2025, summary: "S" })],
   ["Video", createElement(Video, { videoId: "1", mode: "player", poster, caption: "C" })],
   ["Video loop", createElement(LoopFigure, { videoId: "1", mode: "loop", poster, reduced: false, started: true, state: { playing: true, pausedByPerson: false } })],
   ["BeforeAfter", createElement(BeforeAfter, beforeAfter)],
@@ -104,11 +104,8 @@ describe("page frame", () => {
     expect(squash(section)).toContain(wide);
     // No block is moved off the first column anywhere else, so under 700px all of them span 1 to 12.
     const elsewhere = squash(section).replace(from700, "").replace(tablet, "").replace(wide, "").replace(/\.editor-[^{]*{[^}]*}/g, "");
-    // The other is the header cover's bleed to both window edges. List marks sit on the text seam, not in the gutter.
-    expect(elsewhere.match(/margin-(?:left|right|inline):[^;]*;/g)).toEqual([
-      "margin-inline: 0;",
-      "margin-inline: calc(50% - 50vw);",
-    ]);
+    // List marks sit on the text seam, not in the gutter.
+    expect(elsewhere.match(/margin-(?:left|right|inline):[^;]*;/g)).toEqual(["margin-inline: 0;"]);
   });
 
   it("places a block that carries data-start and data-span on its own columns from 768px, and fills them", () => {
@@ -515,14 +512,14 @@ describe("reading text and headings", () => {
     expect(rule(".case-header")).not.toMatch(/gap/);
   });
 
-  it("sets the eyebrow in mono at 0.06em, and the cover to the window edges with its own aspect ratio", () => {
+  it("sets the eyebrow in mono at 0.06em, and keeps no rule for a cover image", () => {
     expect(rule(".case-eyebrow")).toMatch(/font-family: var\(--font-mono\); font-size: var\(--mono-size\); letter-spacing: 0\.06em; text-transform: uppercase;/);
-    expect(rule(".case-header > img,\n.case-header > picture > img,\n.case-header > .empty-slot")).toMatch(/width: 100vw; max-width: none; height: auto; margin-top: clamp\(2rem, 4\.4vw, 3\.5rem\); margin-inline: calc\(50% - 50vw\);/);
+    expect(section).not.toMatch(/\.case-header > (img|picture|\.empty-slot)/);
   });
 
   it("sets a study's labels on their own bold line over the eyebrow, and draws no line for none", () => {
     expect(rule(".case-labels")).toMatch(/margin-bottom: 2px; font-family: var\(--font-mono\); font-size: var\(--mono-size\); font-weight: 700; letter-spacing: 0\.06em; text-transform: uppercase;/);
-    const base = { title: "T", client: "C", role: "R", year: 2016, summary: null, cover: { src: "/c.png", alt: "", width: 1910, height: 1064 } };
+    const base = { title: "T", client: "C", role: "R", year: 2016, summary: null };
     const html = render(createElement(CaseStudyHeader, { ...base, labels: ["Built with AI", "Designed for AI"] }));
     expect(html).toContain('<header class="case-header"><div class="case-labels"><span>Built with AI</span><span aria-hidden="true"> · </span><span>Designed for AI</span></div><div class="case-eyebrow">');
     for (const labels of [undefined, []]) expect(render(createElement(CaseStudyHeader, { ...base, labels }))).toContain('<header class="case-header"><div class="case-eyebrow">');
@@ -536,12 +533,15 @@ describe("reading text and headings", () => {
     expect(rule(".case-header > dl dt")).toMatch(/font-family: var\(--font-mono\); font-size: var\(--mono-size\); letter-spacing: 0\.04em; text-transform: uppercase;/);
   });
 
-  it("draws the header in order, with up to 3 metrics under the cover and nothing for none", () => {
-    const base = { title: "T", client: "C", role: "R", year: 2016, summary: null, cover: { src: "/c.png", alt: "", width: 1910, height: 1064 } };
+  it("draws the header in order, with no cover image, the anchor where the cover was, and up to 3 metrics or nothing for none", () => {
+    const base = { title: "T", client: "C", role: "R", year: 2016, summary: null };
     const html = render(createElement(CaseStudyHeader, { ...base, metrics: [1, 2, 3, 4].map((n) => ({ value: `v${n}`, label: `l${n}` })) }));
     expect(html.indexOf("case-eyebrow")).toBeLessThan(html.indexOf("<h1"));
-    expect(html.indexOf("<h1")).toBeLessThan(html.indexOf("<img"));
-    expect(html.indexOf("<img")).toBeLessThan(html.indexOf("<dl>"));
+    // The cover image left the header (Bernardo, Dec 25, 2026): the header draws no picture and no slot for one.
+    expect(html).not.toMatch(/<img|<picture|empty-slot/);
+    const anchored = render(createElement(CaseStudyHeader, { ...base, summary: createElement("p", null, "S"), anchor: createElement("div", { className: "case-anchor" }), metrics: [{ value: "v", label: "l" }] }));
+    expect(anchored).toContain('<p>S</p><div class="case-anchor"></div><dl>');
+    expect(html.indexOf("<h1")).toBeLessThan(html.indexOf("<dl>"));
     expect(html.match(/<dt>/g)).toHaveLength(3);
     expect(html).toContain("<dt>l1</dt><dd>v1</dd>");
     expect(html).toContain('<span aria-hidden="true">·</span>');
