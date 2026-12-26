@@ -55,7 +55,7 @@ The case study headline is fitted to its longest word. Anton's letter widths are
 - **The content frame.** Content is at most 1280px wide, with `clamp(20px, 6vw, 96px)` between it and each window edge.
 - **The window.** On home, Bernardo's GitHub contributions are drawn as a building facade: one column per week, one square window per day, lit in four strengths of Ink. The data is real. A daily read of GitHub's contribution calendar fills it, with a committed snapshot as the fallback.
 - **The grain.** One noise tile sits on a fixed layer over the ground, at 14 percent in light and 10 percent in dark.
-- **The header anchor.** Sun fins drawn across each case study's header, from window edge to window edge. Each study has its own wave and its own way of being drawn, seeded from its slug. It took the place of the cover image.
+- **The header anchor.** Straight lines laid across each case study's header, from window edge to window edge, heavier and lighter down the stack. Each study has its own wave and its own way of being drawn, seeded from its slug. It took the place of the cover image.
 
 ### Motion
 
@@ -110,7 +110,7 @@ The two rows at the end of a case study open the same previews (`components/case
 - a mono eyebrow: client and role
 - the headline, set straight on the ground
 - the summary
-- the header anchor, sun fins from window edge to window edge
+- the header anchor, straight lines from window edge to window edge
 - up to three metrics standing on one shared slab rule
 
 Below the header the page is a stack of blocks. Reading text and section headings sit on columns 2 to 9, or 2 to 11 on a tablet held upright, where the page is centered. The header's eyebrow, headline and summary are centered at every width. Any block can be given a start column and a width, so two blocks can sit side by side from 768px up. On phones everything stacks.

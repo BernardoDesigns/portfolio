@@ -2,14 +2,15 @@ import type { CSSProperties } from "react";
 import { AnchorBand } from "./AnchorBand";
 
 /**
- * The header anchor (Bernardo, Dec 25, 2026): sun fins drawn across the window where a case study's picture used to be.
- * A slab runs over a row of fins, four to a column, whose thickness swells and thins across the page in a wave. It is
- * decoration, so it says nothing to a screen reader, and it is on the case study page only.
+ * The header anchor (Bernardo, Dec 25, 2026): lines laid across the window where a case study's picture used to be. A
+ * slab runs over a stack of straight lines, seven high (five on a phone), whose weight swells and thins down the stack
+ * in a wave. They lie flat since Dec 26, 2026 (Bernardo: standing up, they looked like a piano). It is decoration, so it
+ * says nothing to a screen reader, and it is on the case study page only.
  *
  * Every study has its own: its address is the seed, so the same study always gets the same wave and the same way of
- * being drawn (16 ways: 4 directions, fins that drop or rise, all one way or every other one the other way), and a new
- * study gets one of its own with nothing to set. Nothing is random at view time and the stylesheet draws it
- * (.case-anchor), wave included. The one script turns the fins over around the pointer (AnchorBand).
+ * being drawn (16 ways: 4 directions, lines that follow the slab down or climb to it, all one way or every other one the
+ * other way), and a new study gets one of its own with nothing to set. Nothing is random at view time and the
+ * stylesheet draws it (.case-anchor), wave included. The one script turns the lines over around the pointer (AnchorBand).
  */
 
 /** How the drawing crosses the page. */
@@ -17,18 +18,21 @@ export const WAYS = ["ltr", "rtl", "out", "in"] as const;
 export type Way = (typeof WAYS)[number];
 /** Where the wave starts: twelfths of a full turn. */
 export const PHASES = 12;
-/** How fast the wave turns from one fin to the next: six speeds. */
+/** How fast the wave turns from one line to the next: six speeds. */
 export const TURNS = 6;
-/** Fins to a column. A phone shows every other one. */
-export const PER_COLUMN = 4;
-/** Columns of fins drawn to each side of the 12, for the widest windows: 8 columns is 853px of margin a side. */
-const REACH = 8;
-const COLUMNS = 12;
+/** Lines in the stack. A phone shows the first five: the rest are marked for wider windows. */
+export const LINES = 7;
+export const PHONE_LINES = 5;
 
-/** `at` and `step` count fins, four to a column: where the fin stands from the header's left edge, and how long it waits. */
-export type Fin = { at: number; step: number };
-/** `weave`: every other fin stands the other way. */
-export type Anchor = { way: Way; rise: boolean; weave: boolean; phase: number; turn: number; fins: Fin[] };
+/** Where a run starts. A run from both edges in is two halves that meet in the middle. */
+export type From = "left" | "right" | "middle" | "left-half" | "right-half";
+const FROM: Record<Way, From[]> = { ltr: ["left"], rtl: ["right"], out: ["middle"], in: ["left-half", "right-half"] };
+/** The other way, for every other line of a weave. */
+const BACK: Record<Way, Way> = { ltr: "rtl", rtl: "ltr", out: "in", in: "out" };
+
+/** `at` is the line's place, counted down from the slab; `step` is how many lines are drawn before it. */
+export type Line = { at: number; step: number; way: Way };
+export type Anchor = { way: Way; rise: boolean; weave: boolean; phase: number; turn: number; lines: Line[] };
 
 /** A stream of numbers from 0 to 1 that is the same every time for one text. */
 function seeded(text: string) {
@@ -42,14 +46,6 @@ function seeded(text: string) {
   };
 }
 
-/** How many fins a fin waits before it is drawn, counted the way the drawing travels. The margins go with the nearest edge. */
-function stepOf(way: Way, at: number) {
-  const across = COLUMNS * PER_COLUMN;
-  const inside = Math.min(across, Math.max(0, at));
-  const fromMiddle = Math.abs(inside - across / 2);
-  return { ltr: inside, rtl: across - inside, out: fromMiddle, in: across / 2 - fromMiddle }[way];
-}
-
 /** A study's anchor, from its address alone. */
 export function anchorOf(slug: string): Anchor {
   const next = seeded(slug);
@@ -58,23 +54,20 @@ export function anchorOf(slug: string): Anchor {
   const weave = next() < 0.5;
   const phase = Math.floor(next() * PHASES);
   const turn = Math.floor(next() * TURNS);
-  const fins: Fin[] = [];
-  for (let at = -REACH * PER_COLUMN; at <= (COLUMNS + REACH) * PER_COLUMN; at++) fins.push({ at, step: stepOf(way, at) });
-  return { way, rise, weave, phase, turn, fins };
+  const lines = Array.from({ length: LINES }, (_, at) => ({ at, step: rise ? LINES - 1 - at : at, way: weave && at % 2 ? BACK[way] : way }));
+  return { way, rise, weave, phase, turn, lines };
 }
 
-export function HeaderAnchor({ slug }: { slug: string }) {
-  const { way, rise, weave, phase, turn, fins } = anchorOf(slug);
+/** `fit` is the title's headlineFit, so the band stands as tall as the headline's capitals. In the editor FitHeadline sets it on the header instead. */
+export function HeaderAnchor({ slug, fit }: { slug: string; fit?: number }) {
+  const { way, rise, phase, turn, lines } = anchorOf(slug);
   return (
-    <AnchorBand className="case-anchor" data-way={way} data-rise={rise ? "" : undefined} data-weave={weave ? "" : undefined} data-phase={phase} data-turn={turn} aria-hidden="true">
-      {/* The slab and the ground line. From both edges in, each is two halves that meet in the middle. */}
-      <i className="case-anchor-slab" />
-      {way === "in" && <i className="case-anchor-slab" />}
-      {fins.map(({ at, step }) => (
-        <span key={at} style={{ "--at": at, "--step": step } as CSSProperties} />
-      ))}
-      <i className="case-anchor-foot" />
-      {way === "in" && <i className="case-anchor-foot" />}
+    <AnchorBand className="case-anchor" data-rise={rise ? "" : undefined} data-phase={phase} data-turn={turn} style={fit === undefined ? undefined : ({ "--headline-fit": fit } as CSSProperties)} aria-hidden="true">
+      {FROM[way].map((from) => <i key={from} className="case-anchor-slab" data-from={from} />)}
+      {lines.flatMap(({ at, step, way }) =>
+        FROM[way].map((from) => <span key={`${at} ${from}`} data-from={from} data-wide={at >= PHONE_LINES ? "" : undefined} style={{ "--at": at, "--step": step } as CSSProperties} />),
+      )}
+      {FROM[way].map((from) => <i key={from} className="case-anchor-foot" data-from={from} />)}
     </AnchorBand>
   );
 }

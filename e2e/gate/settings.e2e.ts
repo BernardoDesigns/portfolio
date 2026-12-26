@@ -100,6 +100,9 @@ test("study settings from Page > Settings and the fixed hero: saved, reloaded, e
   const anchor = hero(page).locator("> .case-anchor");
   await expect(anchor).toHaveAttribute("aria-hidden", "true");
   const band = (await anchor.boundingBox())!;
+  // As tall as the title's capitals, measured on the canvas, where the title's fit is set as it is typed.
+  const capitals = await hero(page).locator("h1").evaluate((h1) => parseFloat(getComputedStyle(h1).fontSize) * 0.8594);
+  expect(Math.abs(band.height - capitals)).toBeLessThanOrEqual(1);
   expect(band.height).toBeGreaterThan(40);
   expect(Math.round(band.width)).toBeGreaterThanOrEqual(1260);
   await hero(page).locator(".case-eyebrow span[aria-hidden]").first().click();

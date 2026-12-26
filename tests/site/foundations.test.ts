@@ -249,7 +249,7 @@ describe("carry-overs", () => {
       return /\d+m?s\b|cubic-bezier|\bease\b|ease-|\blinear\b|\bsteps\(/.test(value);
     });
     expect(loose).toEqual([]);
-    expect(sources.filter((f) => /@keyframes(?! case-(?:hold|slide|fade)\b| editor-spin\b| progress-sweep\b| social-trade(?:-back)?\b| anchor-(?:run|drop)\b| sheet-(?:fall|lift|frost|clear|words|shrink|grow)\b)|\b(?:duration|delay|ease)-\d|\bduration-\[|\bease-\[|animate-/.test(read(f)))).toEqual([]);
+    expect(sources.filter((f) => /@keyframes(?! case-(?:hold|slide|fade)\b| editor-spin\b| progress-sweep\b| social-trade(?:-back)?\b| anchor-run\b| sheet-(?:fall|lift|frost|clear|words|shrink|grow)\b)|\b(?:duration|delay|ease)-\d|\bduration-\[|\bease-\[|animate-/.test(read(f)))).toEqual([]);
   });
 });
 

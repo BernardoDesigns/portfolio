@@ -3,7 +3,7 @@ import { expect } from "storybook/test";
 import { HeaderAnchor } from "@/components/case/HeaderAnchor";
 import { caseStudyFrame } from "./frame";
 
-// The header anchor: the sun fins that stand where a case study's cover was. Each study's address draws its own wave.
+// The header anchor: the lines laid where a case study's cover was. Each study's address draws its own wave.
 const meta = {
   title: "Case/HeaderAnchor",
   component: HeaderAnchor,
@@ -16,15 +16,17 @@ const meta = {
     // Window edge to window edge.
     expect(Math.abs(box.left)).toBeLessThanOrEqual(1);
     expect(Math.abs(box.right - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
-    // Every fourth fin stands on a seam: its middle is a whole number of columns from the header's left edge.
-    const header = canvasElement.querySelector(".case-header")!.getBoundingClientRect();
-    const fins = [...anchor.querySelectorAll("span")];
-    expect(fins).toHaveLength(113);
-    for (const fin of fins.filter((_, n) => n % 4 === 0)) {
-      const at = fin.getBoundingClientRect();
-      const columns = (at.left + at.width / 2 - 0.5 - header.left) / (header.width / 12);
-      expect(Math.abs(columns - Math.round(columns))).toBeLessThan(0.01);
+    // The lines lie under the slab, one below the other, clear of each other and of the ground line.
+    const { offsetHeight: slab } = anchor.querySelector<HTMLElement>(".case-anchor-slab")!;
+    const ground = anchor.querySelector<HTMLElement>(".case-anchor-foot")!.offsetTop;
+    const places = new Map([...anchor.querySelectorAll<HTMLElement>("span")].filter((line) => line.offsetHeight > 0).map((line) => [line.offsetTop, line.offsetHeight]));
+    expect(places.size).toBe(window.innerWidth < 700 ? 5 : 7);
+    let end = slab;
+    for (const [top, height] of places) {
+      expect(top).toBeGreaterThan(end);
+      end = top + height;
     }
+    expect(end).toBeLessThan(ground);
   },
 } satisfies Meta<typeof HeaderAnchor>;
 
