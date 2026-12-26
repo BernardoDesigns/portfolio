@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { EditShortcut } from "@/lib/shortcut/edit-shortcut";
 import { fontVariables } from "./fonts";
 import { themeScript } from "./theme-script";
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <EditShortcut />
         {children}
+        <Analytics />
       </body>
     </html>
   );
