@@ -2656,6 +2656,151 @@ html {
   }
 }
 
+/* ==== Header anchor ====
+   The header anchor (Bernardo, Dec 25, 2026), where the cover was: a colonnade across the whole window, about 100px tall.
+   A 6px slab runs over columns that stand on the page's seams, panels hang in some bays, and a 2px line is the ground.
+   components/case/HeaderAnchor.tsx says which columns, which panels and how it is drawn, from the study's address, so
+   every study has its own. It is drawn once when the page opens, by the stylesheet alone.
+   It is as wide as the window and centered on the header, so half of it is the header's middle and one column is a
+   twelfth of the header's width (100cqw: the header is the size container). A seam is --at columns from the left edge. */
+.case-header > .case-anchor {
+  --anchor-col: calc(100cqw / var(--seam-columns));
+  --anchor-step: calc(var(--duration-pour) * 0.18);
+  --anchor-wait: 0ms;
+  position: relative;
+  width: 100vw;
+  height: clamp(72px, 7.8vw, 100px);
+  margin-top: clamp(2rem, 4.4vw, 3.5rem);
+  margin-inline: calc(50% - 50vw);
+  overflow: clip;
+  color: var(--fg);
+}
+
+/* On the way in from the index the header's parts fade in after the headline: the drawing waits for them. */
+:root:active-view-transition-type(case-open) .case-anchor {
+  --anchor-wait: calc(var(--case-wait) + var(--case-rest-lag));
+}
+
+.case-anchor > i {
+  position: absolute;
+  inset-inline: 0;
+  background: currentColor;
+  transform-origin: left;
+  animation: anchor-run calc(var(--duration-pour) * 2.5) var(--ease-pour) var(--anchor-wait) both;
+}
+
+.case-anchor-slab {
+  top: 0;
+  height: var(--rule-slab);
+}
+
+.case-anchor-foot {
+  bottom: 0;
+  height: var(--rule-outline);
+  animation-delay: calc(var(--anchor-wait) + var(--duration-pour) * 1.5);
+}
+
+[data-way="rtl"] > i {
+  transform-origin: right;
+}
+
+[data-way="out"] > i {
+  transform-origin: center;
+}
+
+/* From both edges in: two halves, each from its own edge. */
+.case-anchor[data-way="in"] > i:nth-of-type(odd) {
+  right: 50%;
+}
+
+.case-anchor[data-way="in"] > i:nth-of-type(even) {
+  left: 50%;
+  transform-origin: right;
+}
+
+/* A bay: from its seam to the next, under the slab. Its column stands on the seam, the seam's line through its middle. */
+.case-anchor > span {
+  --post: var(--rule-outline);
+  position: absolute;
+  top: var(--rule-slab);
+  bottom: 0;
+  left: calc(50% - 50cqw + var(--at) * var(--anchor-col));
+  width: var(--anchor-col);
+  --anchor-turn: calc(var(--anchor-wait) + var(--duration-pour) * 0.8 + var(--step) * var(--anchor-step));
+}
+
+.case-anchor > span[data-post="mid"] {
+  --post: var(--rule-slab);
+}
+
+.case-anchor > span[data-post="thick"] {
+  --post: max(8px, var(--anchor-col) / 6);
+}
+
+.case-anchor > span::before,
+.case-anchor b {
+  content: "";
+  position: absolute;
+  top: 0;
+  background: currentColor;
+  transform-origin: top;
+  animation: anchor-drop calc(var(--duration-pour) * 1.4) var(--ease-pour) var(--anchor-turn) both;
+}
+
+.case-anchor > span::before {
+  bottom: 0;
+  left: calc(0.5px - var(--post) / 2);
+  width: var(--post);
+}
+
+/* A panel hangs from the slab, after its column. */
+.case-anchor b {
+  inset-inline: 0;
+  height: 100%;
+  animation-delay: calc(var(--anchor-turn) + var(--duration-pour) * 0.8);
+}
+
+.case-anchor b[data-drop="30"] { height: 30%; }
+.case-anchor b[data-drop="45"] { height: 45%; }
+.case-anchor b[data-drop="60"] { height: 60%; }
+.case-anchor b[data-tone="22"] { opacity: 0.22; }
+.case-anchor b[data-tone="48"] { opacity: 0.48; }
+
+/* Half the studies' columns rise from the ground instead. A panel always hangs. */
+.case-anchor[data-rise] > span::before {
+  transform-origin: bottom;
+}
+
+/* And in half the panels hang first, then the columns. */
+.case-anchor[data-panels-first] b {
+  animation-delay: var(--anchor-turn);
+}
+
+.case-anchor[data-panels-first] > span::before {
+  animation-delay: calc(var(--anchor-turn) + var(--duration-pour) * 0.8);
+}
+
+@keyframes anchor-run {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes anchor-drop {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* Under reduced motion it stands whole from the start. */
+@media (prefers-reduced-motion: reduce) {
+  .case-anchor > i,
+  .case-anchor > span::before,
+  .case-anchor b {
+    animation: none;
+  }
+}
+
 /* ==== Case study blocks ====
    One frame, one stack. Every color here is --fg, --ground or the seam token.
    Nothing in this section moves. */
