@@ -40,12 +40,16 @@ describe("Marking pink", () => {
     expect(reading).toEqual([]);
   });
 
-  it("is read by a primary action's fill (at rest, under the pointer and held), the dot that stands for it, the ring of the hold that opens the editor and the editor's progress line only", () => {
+  it("is read by a primary action's fill (at rest, under the pointer and held), the dot that stands for it, the ring of the hold that opens the editor, the draft sheet and the editor's progress line only", () => {
     const users = [...rules.matchAll(/([^{}]+){([^}]*var\(--color-signal\)[^}]*)}/g)].map((m) => [m[1].trim(), m[2].trim()]);
     expect(users.map(([selector]) => selector)).toEqual([
       ".home-dot-hit::after",
       // The same hold on the Under Construction page's print (Bernardo, Dec 24, 2026).
       ".build-hold::after",
+      // The draft sheet (Bernardo, Dec 26, 2026): the sheet's lower edge and the tab that hangs from it. It is the
+      // editor's own door, so it is pink on the public page too, for as long as it takes to come down or go up.
+      ".draft-sheet",
+      ".draft-sheet-tab",
       // The editor's progress line (Bernardo, Dec 24, 2026): its track at a quarter strength and its fill.
       ".editor-progress-track",
       ".editor-progress-fill",
@@ -55,8 +59,9 @@ describe("Marking pink", () => {
       '.editor-surface .editor-fill:active:not([aria-disabled="true"])',
       '.editor-dot[data-shape="ready"]',
     ]);
-    expect(users[2][1]).toMatch(/background: color-mix\(in srgb, var\(--color-signal\) 25%, transparent\);/);
-    for (const [, body] of users.slice(3)) expect(body).toMatch(/background: var\(--color-signal\);/);
+    expect(users[2][1]).toMatch(/border-bottom: var\(--rule-slab\) solid var\(--color-signal\);/);
+    expect(users[4][1]).toMatch(/background: color-mix\(in srgb, var\(--color-signal\) 25%, transparent\);/);
+    for (const [, body] of [users[3], ...users.slice(5)]) expect(body).toMatch(/background: var\(--color-signal\);/);
   });
 
   it("keeps Publish pink under the pointer, with an Ink label and the underscore", () => {
@@ -115,7 +120,7 @@ describe("Marking pink", () => {
   it("is placed in docs/direction.md as the Marking pink line, and the Never line has no green saved state", () => {
     const direction = read("docs/direction.md");
     expect(direction).toContain("- #FF2E88 Marking pink | only on: the fill of a primary action in the editor chrome (Publish, the sign-in button), the folded bar's dot while Publish is pink (the same pink in both themes)");
-    expect(direction).toMatch(/Never: a hue anywhere except Marking pink in the editor chrome and in the ring of the hold that opens it, so the public site stays two-tone, with no GitHub green in the activity facade, no blue link and no red error\./);
+    expect(direction).toMatch(/Never: a hue anywhere except Marking pink in the editor chrome and in the two things that open it: the ring of the hold, and the draft sheet's edge and tab while it comes down or goes up, so the public site stays two-tone, with no GitHub green in the activity facade, no blue link and no red error\./);
     expect(direction).not.toMatch(/green saved state|Publish's full fill/);
     expect(direction).toMatch(/Marking pink does not trade/);
   });
