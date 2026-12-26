@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "smart-contracts",
-  "updatedAt": "2026-12-26T14:36:44.310Z",
+  "updatedAt": "2026-12-26T14:38:07.422Z",
   "root": {
     "props": {
       "title": "AI Assisted Contract Review",
@@ -25,6 +25,9 @@
       "tags": [
         "AI product",
         "Legal"
+      ],
+      "labels": [
+        "Designed for AI"
       ],
       "order": 4,
       "hidden": false,
