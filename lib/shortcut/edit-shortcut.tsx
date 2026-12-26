@@ -18,7 +18,7 @@ export function editPathFor(pathname: string): string | null {
   if (/^\/edit(\/|$)/.test(pathname)) return null;
   const slug = /^\/work\/([a-z0-9-]+)\/?$/.exec(pathname)?.[1];
   if (slug) return `/edit/work/${slug}`;
-  return /^\/photography\/?$/.test(pathname) ? "/edit/photography" : "/edit";
+  return /^\/photography(\/\d+)?\/?$/.test(pathname) ? "/edit/photography" : "/edit";
 }
 
 /** The edit shortcut: Shift+E with Cmd on a Mac, with Ctrl elsewhere, and no Alt. */

@@ -208,4 +208,31 @@ describe("the photography page's draft", () => {
     expect((await photographyForEditing()).drafted).toBe(false);
     expect((await homeForEditing()).drafted).toBe(true);
   });
+  it("keeps the page's own photos in the draft, and Publish lands the roll while the files stay out of the repository", async () => {
+    const { mediaFamily } = await import("../../media/names");
+    const file = `${"d".repeat(24)}.webp`;
+    const photo = { src: `/media/photography/${file}`, alt: "A wall", width: 800, height: 600, name: "wall.jpg" };
+    const { media } = getStores();
+    for (const name of mediaFamily(file, 800)) await media.put("photography", name, Buffer.from(name));
+    expect(await saveHomeDraft({ photography: { photos: [{ ...photo, src: `/media/${SLUG}/${file}` }] } }, "photography")).toMatchObject({ ok: false });
+    expect(await saveHomeDraft({ photography: { photos: [photo] } }, "photography")).toMatchObject({ ok: true, change: { photography: { photos: [photo] } } });
+    expect(await getStores().published.photography()).toEqual({});
+    expect(await publishHome("photography")).toEqual({ ok: true, commit: expect.any(String) });
+    expect((await getStores().published.photography()).photos).toEqual([photo]);
+    for (const name of mediaFamily(file, 800)) {
+      expect(await getStores().published.readMedia("photography", name)).toBeNull();
+      expect(await media.get("photography", name)).toEqual(Buffer.from(name));
+    }
+    // Taking the last photo away keeps the page the page's own: an empty roll, not Flickr again.
+    await saveHomeDraft({ photography: { photos: [] } }, "photography");
+    expect(await publishHome("photography")).toMatchObject({ ok: true });
+    expect((await getStores().published.photography()).photos).toEqual([]);
+  });
+
+  it("publishes nothing when a photo's file is not there", async () => {
+    const photo = { src: `/media/photography/${"e".repeat(24)}.webp`, alt: "", width: 800, height: 600 };
+    await saveHomeDraft({ photography: { photos: [photo] } }, "photography");
+    expect(await publishHome("photography")).toMatchObject({ ok: false });
+    expect(await getStores().published.photography()).toEqual({});
+  });
 });

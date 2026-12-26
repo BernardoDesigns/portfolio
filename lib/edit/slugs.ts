@@ -1,7 +1,7 @@
 import { isSlug } from "../stores/types";
 
 /** Paths a study's slug must never shadow, under /work/ or /edit/work/, now or later. */
-export const RESERVED = new Set(["new", "edit", "api", "media", "work", "sign-in", "preview", "settings", "history"]);
+export const RESERVED = new Set(["new", "edit", "api", "media", "work", "sign-in", "preview", "settings", "history", "photography"]);
 
 /**
  * The published samples the tests read: the editor never deletes or publishes over these files. Only these, so a

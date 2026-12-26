@@ -14,6 +14,8 @@ describe("editPathFor", () => {
     ["/work/a/b", "/edit"],
     ["/photography", "/edit/photography"],
     ["/photography/", "/edit/photography"],
+    ["/photography/2", "/edit/photography"],
+    ["/photography/14/", "/edit/photography"],
     ["/photography/more", "/edit"],
     ["/work/%2F%2Fevil", "/edit"],
   ])("%s goes to %s", (from, to) => {

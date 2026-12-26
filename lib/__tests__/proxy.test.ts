@@ -65,6 +65,7 @@ describe("proxy", () => {
     ["/work/x/y", true],
     ["/", true],
     ["/photography", true],
+    ["/photography/2", true],
     ["/under-construction", true],
     // Never a file: the Under construction page needs its styles, fonts, icons and the fingerprint.
     ["/_next/static/chunks/a.css", false],
