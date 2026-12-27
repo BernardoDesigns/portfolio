@@ -50,7 +50,7 @@ type Props = {
    * The one layer above the status chip, if any (the page menu, a message), given the title as it stands and a way to
    * put an element in front of the person (the publish walk).
    */
-  layer: (title: string, go: GoTo) => ReactNode;
+  layer: (title: string, go: GoTo, hidden?: boolean) => ReactNode;
 };
 
 const ROOT_ZONE = "root:default-zone";
@@ -513,7 +513,7 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
           onAction={(action) => (action === "tools" ? setToolsOpen((open) => !open) : onAction(action))}
         >
           {/* The study's settings, opened from the page menu with nothing selected, hang here too. */}
-          {shown && !mode ? <StudySettings slug={slug} onClose={closeSettings} /> : layer(String(appState.data.root.props?.title ?? ""), goTo)}
+          {shown && !mode ? <StudySettings slug={slug} onClose={closeSettings} /> : layer(String(appState.data.root.props?.title ?? ""), goTo, appState.data.root.props?.hidden === true)}
         </StatusChip>
         <input
           ref={chooser}

@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import { LockPasswordDialog } from "@/components/editor/LockPasswordDialog";
 import { StatusChip } from "@/components/editor/PointerMenu";
 import { PageMenu } from "@/components/editor/PageMenu";
+import { COPY_LINK, copyLink } from "./copy-link";
 import type { SaveStatus } from "@/components/editor/types";
 import type { HomeChange } from "../stores/types";
 import { exitKeys, isEditKey, isMac } from "../shortcut/edit-shortcut";
@@ -265,10 +266,10 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
   /** Puts the photography page behind the password, or takes it out, at once: no draft, no publish. */
   async function lockThePhotos(locked: boolean) {
     setSiteSaid("");
-    if (!(await run(locked ? "Locking the page…" : "Unlocking the page…", () => setPhotosLocked(locked)))) return;
+    if (!(await run(locked ? "Hiding the page…" : "Showing the page…", () => setPhotosLocked(locked)))) return;
     setDoing("");
     setPhotosLockedNow(locked);
-    setSiteSaid(locked ? "Photography locked. Visitors need the password." : "Photography unlocked. Anyone can see it.");
+    setSiteSaid(locked ? "Photography hidden. Visitors need the password." : "Photography is showing. Anyone can see it.");
   }
 
   /**
@@ -345,9 +346,11 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
         {/* The same Page menu as a case study's, with the two items every page has (docs/specs/same-edit-mode.md), and on home the password for locked studies and the whole site's lock. */}
         {pageOpen ? (
           <PageMenu
-            only={page === "home" ? ["password", "site", "exit", "discard"] : page === "photography" ? ["photos", "exit", "discard"] : ["exit", "discard"]}
+            only={page === "home" ? ["password", "site", "exit", "discard"] : page === "photography" ? ["photos", "copy", "exit", "discard"] : ["exit", "discard"]}
             onPhotosLock={page === "photography" ? (locked) => void lockThePhotos(locked) : undefined}
             photosLocked={photosLocked}
+            // A hidden page is sent by its link.
+            copyLink={page === "photography" && photosLocked}
             onSiteLock={page === "home" ? (locked) => void lockTheSite(locked) : undefined}
             siteLocked={siteLocked}
             title={title}
@@ -364,6 +367,7 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
             }
             onAction={(item) => {
               setPageOpen(false);
+              if (item === "copy") return void copyLink(back).then(({ ok, link }) => setSiteSaid(ok ? COPY_LINK.said : COPY_LINK.failed(link)));
               if (item === "exit") void exit();
             }}
             onDiscard={() => void discard()}

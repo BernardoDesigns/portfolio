@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { CopyGlyph, EyeGlyph, EyeOffGlyph, LockGlyph, LockOpenGlyph, MoreGlyph, TakeDownGlyph, TrashGlyph } from "../icons";
+import { CheckGlyph, CopyGlyph, EyeGlyph, EyeOffGlyph, LinkGlyph, LockGlyph, LockOpenGlyph, MoreGlyph, TakeDownGlyph, TrashGlyph } from "../icons";
 import { swipeDock } from "../home/dock-swipe";
 import { arrowFocus, onEscape, trapTab } from "./keys";
-import { askWords } from "./PageMenu";
+import { askWords, COPY_LINK } from "./PageMenu";
+
+// How long "Link copied" stands before the menu rolls back.
+const COPIED_MS = 1100;
 
 // The air between the dots and the menu that hangs from them, and between the menu and the window's edges.
 const GAP = 6;
@@ -28,6 +31,9 @@ export type RowMenuProps = {
   // The three that happen at once. Each line shows only when its prop is passed; Unpublish and Delete ask first, and
   // fire from the question's second button only.
   onDuplicate?: () => void;
+  // Copies the page's link, and answers whether it got to the clipboard. The line shows only when this is passed: a
+  // study on the site that is hidden from the index or behind the password. The line then says so and the menu closes.
+  onCopy?: () => Promise<boolean>;
   onUnpublish?: () => void;
   onDelete?: () => void;
   // Asked afresh each time a question opens. Until it answers, and if it never does, the questions say the cautious thing.
@@ -44,7 +50,7 @@ export type RowMenuProps = {
  * Enter or Space opens with focus on the first line, the arrows move, Esc closes and gives focus back to the dots, Tab
  * closes and moves on. Unpublish and Delete swap the menu in place for their question, with focus on Keep it.
  */
-export function RowMenu({ title, hidden, locked, onHide, onLock, onDuplicate, onUnpublish, onDelete, facts }: RowMenuProps) {
+export function RowMenu({ title, hidden, locked, onHide, onLock, onDuplicate, onCopy, onUnpublish, onDelete, facts }: RowMenuProps) {
   const dots = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
@@ -56,6 +62,9 @@ export function RowMenu({ title, hidden, locked, onHide, onLock, onDuplicate, on
   // The line that asked, to take focus when Keep it brings the menu back.
   const [back, setBack] = useState<Ask | null>(null);
   const [known, setKnown] = useState<RowFacts>();
+  const [copied, setCopied] = useState(false);
+  const copiedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(copiedTimer.current), []);
   const byTouch = useRef(false);
   const question = useId();
 
@@ -222,7 +231,28 @@ export function RowMenu({ title, hidden, locked, onHide, onLock, onDuplicate, on
       </div>
     );
   } else {
-    const now = [onDuplicate && line("duplicate", <CopyGlyph />, "Duplicate case study", onDuplicate), onUnpublish && line("unpublish", <TakeDownGlyph />, "Unpublish…", () => setAsk("unpublish"), true), onDelete && line("delete", <TrashGlyph />, "Delete case study…", () => setAsk("delete"), true)].filter(Boolean);
+    // Its own button, not `line`: it stays open to say the link was copied, then rolls back.
+    const copy = onCopy && (
+      <button
+        key="copy"
+        type="button"
+        role="menuitem"
+        tabIndex={-1}
+        className="editor-btn"
+        data-item="copy"
+        onClick={() =>
+          void onCopy().then((ok) => {
+            if (!ok) return close();
+            setCopied(true);
+            copiedTimer.current = setTimeout(() => close(), COPIED_MS);
+          })
+        }
+      >
+        {copied ? <CheckGlyph /> : <LinkGlyph />}
+        <span aria-live="polite">{copied ? COPY_LINK.done : COPY_LINK.label}</span>
+      </button>
+    );
+    const now = [copy, onDuplicate && line("duplicate", <CopyGlyph />, "Duplicate case study", onDuplicate), onUnpublish && line("unpublish", <TakeDownGlyph />, "Unpublish…", () => setAsk("unpublish"), true), onDelete && line("delete", <TrashGlyph />, "Delete case study…", () => setAsk("delete"), true)].filter(Boolean);
     body = (
       <div
         role="menu"
@@ -270,6 +300,9 @@ export function RowMenu({ title, hidden, locked, onHide, onLock, onDuplicate, on
           const fingerFirst = typeof window.matchMedia === "function" && window.matchMedia("(hover: none), (pointer: coarse)").matches;
           setTouch(fingerFirst || (byTouch.current && event.detail > 0));
           setShown(true);
+          // A fresh menu: nothing was copied yet.
+          clearTimeout(copiedTimer.current);
+          setCopied(false);
           setOpen(true);
         }}
       >

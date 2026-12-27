@@ -1,5 +1,6 @@
 "use client";
 
+import { copyLink } from "./copy-link";
 import { useRef, useState, type MouseEvent } from "react";
 import { IndexEditList, type IndexEditEntry } from "@/components/editor/IndexEditList";
 import { LockPasswordDialog } from "@/components/editor/LockPasswordDialog";
@@ -61,6 +62,7 @@ export function IndexEditor({ studies }: { studies: IndexEditEntry[] }) {
         onHide={(id, hidden) => {
           show(rows.map((row) => (row.id === id ? { ...row, hidden } : row)), { hidden: { [id]: hidden } });
         }}
+        onCopy={(id) => copyLink(`/work/${id}`).then((copied) => copied.ok)}
         onLock={(id, locked) => {
           if (locked && !locks.passwordSet) return setAsking(id);
           void locks.toggle(id, locked);

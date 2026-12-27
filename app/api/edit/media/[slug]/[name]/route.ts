@@ -3,7 +3,7 @@ import { PHOTOS_SLUG, photoMedia } from "@/lib/content/photo-roll";
 import { getSiteSettings } from "@/lib/content/site";
 import { mayOpenLocked } from "@/lib/lock/visitor";
 import { readMedia, readOrMake } from "@/lib/media/variants";
-import { getDraftStores, getLockedStore, isMediaName, isSlug, mediaType } from "@/lib/stores";
+import { getDraftStores, getLiveMedia, getLockedStore, isMediaName, isSlug, mediaType } from "@/lib/stores";
 
 /**
  * An image that isn't in public/: /media/<slug>/<name> lands here (next.config.ts) only while no published copy is.
@@ -20,7 +20,9 @@ const onTheRoll = (name: string) => photoMedia(getSiteSettings().photography?.ph
 export async function GET(_request: Request, { params }: RouteContext<"/api/edit/media/[slug]/[name]">) {
   const { slug, name } = await params;
   if (slug === PHOTOS_SLUG && isMediaName(name) && onTheRoll(name)) {
-    const photo = await readMedia(getDraftStores().media, slug, name);
+    // A preview has none of the live site's photos in its own folder: it reads them where they are, and writes nothing there.
+    const live = getLiveMedia();
+    const photo = (await readMedia(getDraftStores().media, slug, name)) ?? (live && ((await live.get(slug, name)) ?? (await readOrMake(async (file) => (file === name ? null : live.get(slug, file)), name))));
     if (photo) return new Response(new Uint8Array(photo), { headers: { "content-type": mediaType(name), "cache-control": "public, max-age=31536000, s-maxage=31536000, immutable" } });
   }
   const editor = Boolean(await editorSession());

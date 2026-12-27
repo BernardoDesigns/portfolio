@@ -69,10 +69,10 @@ export async function setPhotosLocked(locked: unknown): Promise<SiteLockResult> 
     const store = getLockedStore();
     if (locked && (await store.settings()) === null) return { ok: false, error: "Set the password first: home's Page menu, Password for locked studies." };
     await store.setPhotosClosed(locked);
-    if ((await store.photosClosed()) !== locked) return { ok: false, error: `Photography is still ${locked ? "open" : "locked"}: the change didn't keep. Try again.` };
+    if ((await store.photosClosed()) !== locked) return { ok: false, error: `Photography is still ${locked ? "showing" : "hidden"}: the change didn't keep. Try again.` };
     return { ok: true };
   } catch (error) {
-    return { ok: false, error: `Couldn't ${locked ? "lock" : "unlock"} photography: ${error instanceof Error ? error.message : String(error)}` };
+    return { ok: false, error: `Couldn't ${locked ? "hide" : "show"} photography: ${error instanceof Error ? error.message : String(error)}` };
   }
 }
 

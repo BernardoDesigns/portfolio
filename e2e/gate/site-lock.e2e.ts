@@ -107,6 +107,9 @@ test("Lock whole site asks first, closes every public page at once with no publi
     await locked.goto("/work");
     const print = locked.locator(".build-print");
     await expect(locked.locator(".build-room[data-ready]")).toBeVisible({ timeout: 15_000 });
+    // The one way on from here, on a phone too: the camera, to the photography page, which the password can open.
+    await expect(locked.locator(".build > header").getByRole("link", { name: "Photography" })).toHaveAttribute("href", "/photography");
+    await expect(locked.locator(".build > header").getByRole("link", { name: "Contact" })).toBeVisible();
     const finger = (type: string, dx = 0) =>
       print.evaluate(
         (el, [type, dx]) => {
@@ -161,29 +164,36 @@ test("Lock whole site asks first, closes every public page at once with no publi
   for (const { at, status, closed } of await visitor(browser, PUBLIC)) expect([at, status, closed]).toEqual([at, at.endsWith("no-such-case-study") ? 404 : 200, false]);
 });
 
-test("Lock this page puts photography behind the studies' password at once: the link asks for it, a right one lands on the page, and Unlock opens it again", async ({ page, browser }) => {
+test("Hide this page puts photography behind the studies' password at once: the link says it is hidden and leads to the password, a right one lands on the page, and Show this page opens it again", async ({ page, browser }) => {
   const PASSWORD = "e2e-photos-password";
   await fsLockedStore(LOCKED_DIR).setPassword(await hashPassword(PASSWORD));
   await signIn(page);
   await page.goto("/edit/photography");
   const tools = await pageTools(page);
   await tools.getByRole("button", { name: "Page" }).click();
-  await expect(menu(page).getByRole("menuitem")).toHaveText(["Lock this page…", /^Exit edit mode/, "Discard draft…"]);
+  await expect(menu(page).getByRole("menuitem")).toHaveText(["Hide this page…", /^Exit edit mode/, "Discard draft…"]);
   // It asks first, and says who else the password lets in.
-  await menu(page).getByRole("menuitem", { name: "Lock this page…" }).click();
+  await menu(page).getByRole("menuitem", { name: "Hide this page…" }).click();
   const question = chip(page).getByRole("alertdialog");
-  await expect(question).toContainText("Lock the photography page? Right away, visitors need the password for locked studies to see it or any photo on it.");
-  await question.getByRole("button", { name: "Keep it open" }).click();
+  await expect(question).toContainText("Hide the photography page? Right away, visitors need the password to see it or any photo on it. The same password opens your locked case studies.");
+  await question.getByRole("button", { name: "Keep it showing" }).click();
   expect(fs.existsSync(PHOTOS_MARK)).toBe(false);
-  await menu(page).getByRole("menuitem", { name: "Lock this page…" }).click();
-  await chip(page).getByRole("alertdialog").getByRole("button", { name: "Lock page" }).click();
-  await expect(chip(page).getByRole("status").filter({ hasText: "Photography locked" })).toHaveText("Photography locked. Visitors need the password.", { timeout: 10_000 });
+  await menu(page).getByRole("menuitem", { name: "Hide this page…" }).click();
+  await chip(page).getByRole("alertdialog").getByRole("button", { name: "Hide page" }).click();
+  await expect(chip(page).getByRole("status").filter({ hasText: "Photography hidden" })).toHaveText("Photography hidden. Visitors need the password.", { timeout: 10_000 });
   expect(fs.existsSync(PHOTOS_MARK)).toBe(true);
+  // A hidden page is sent by its link: the menu now has Copy link, and the bar says it copied.
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await tools.getByRole("button", { name: "Page" }).click();
+  await expect(menu(page).getByRole("menuitem")).toHaveText(["Show this page", "Copy link", /^Exit edit mode/, "Discard draft…"]);
+  await menu(page).getByRole("menuitem", { name: "Copy link" }).click();
+  await expect(chip(page).getByRole("status").filter({ hasText: "Link copied" })).toHaveText("Link copied.");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(new URL("/photography", page.url()).href);
 
   // A visitor, within the 15 seconds a server believes its last answer: the page and its later pages ask for the password.
   const gated = async (at: string) => {
     const [answer] = await visitor(browser, [at]);
-    return answer.body.includes("<title>Photography") && answer.body.includes('type="password"') && answer.cache === "private, no-store" && answer.robots === "noindex, nofollow";
+    return answer.body.includes("<title>Photography") && answer.body.includes("Page hidden") && answer.body.includes('href="?password=1"') && !answer.body.includes("photography-sentence") && answer.cache === "private, no-store" && answer.robots === "noindex, nofollow";
   };
   await expect.poll(() => gated("/photography"), { timeout: 25_000, intervals: [1000] }).toBe(true);
   expect(await gated("/photography/2")).toBe(true);
@@ -195,12 +205,16 @@ test("Lock this page puts photography behind the studies' password at once: the 
   try {
     const visit = await context.newPage();
     await visit.goto("/photography");
+    // First the 404's cousin, which says the page is hidden and leads to the password dialog at the same address.
+    await expect(visit.getByRole("heading", { level: 1 })).toHaveText("Oopsie Page hidden");
+    await visit.getByRole("link", { name: "Enter password" }).click();
+    await expect(visit).toHaveURL("/photography?password=1");
     await expect(visit.getByRole("heading", { level: 1, name: "Private photographs" })).toBeVisible();
     await expect(visit.locator("main.photography, nav, footer")).toHaveCount(0);
     await visit.getByLabel("Password").fill("not-the-password");
     await visit.getByRole("button", { name: "Open photographs" }).click();
     await expect(visit.locator("#study-password-error")).toHaveText("That password didn't work.", { timeout: 15_000 });
-    await expect(visit).toHaveURL("/photography?wrong");
+    await expect(visit).toHaveURL("/photography?wrong=1");
     await visit.getByLabel("Password").fill(PASSWORD);
     await visit.getByRole("button", { name: "Open photographs" }).click();
     // In: the page itself, at its own address, and the gate gone.
@@ -225,7 +239,7 @@ test("Lock this page puts photography behind the studies' password at once: the 
     await expect.poll(async () => (await visitor(browser, ["/"]))[0].closed, { timeout: 25_000, intervals: [1000] }).toBe(true);
     expect(await gated("/photography")).toBe(true);
     const [study, open, hidden] = await visitor(browser, [`/work/${STUDY}`, "/work/sample-field-notes", `/work/${THROWAWAY.hidden}`]);
-    expect([study.closed, study.body.includes("<title>Private case study"), study.body.includes('type="password"'), study.cache]).toEqual([false, true, true, "private, no-store"]);
+    expect([study.closed, study.body.includes("<title>Private case study"), study.body.includes("Page hidden"), study.cache]).toEqual([false, true, true, "private, no-store"]);
     expect(study.body).not.toContain("E2E locked under the site lock");
     expect([open.closed, hidden.closed]).toEqual([true, true]);
     // With the password: that page, and still nothing else.
@@ -233,6 +247,7 @@ test("Lock this page puts photography behind the studies' password at once: the 
     try {
       const visit = await through.newPage();
       await visit.goto(`/work/${STUDY}`);
+      await visit.getByRole("link", { name: "Enter password" }).click();
       await visit.getByLabel("Password").fill(PASSWORD);
       await visit.getByRole("button", { name: "Open case study" }).click();
       await expect(visit.getByRole("heading", { level: 1, name: "E2E locked under the site lock" })).toBeVisible({ timeout: 15_000 });
@@ -252,8 +267,8 @@ test("Lock this page puts photography behind the studies' password at once: the 
   // The editor sees the page as it is, and the menu remembers: Unlock is one press.
   await page.goto("/edit/photography");
   await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
-  await menu(page).getByRole("menuitem", { name: "Unlock this page" }).click();
-  await expect(chip(page).getByRole("status").filter({ hasText: "Photography unlocked" })).toHaveText("Photography unlocked. Anyone can see it.", { timeout: 10_000 });
+  await menu(page).getByRole("menuitem", { name: "Show this page" }).click();
+  await expect(chip(page).getByRole("status").filter({ hasText: "Photography is showing" })).toHaveText("Photography is showing. Anyone can see it.", { timeout: 10_000 });
   expect(fs.existsSync(PHOTOS_MARK)).toBe(false);
   await expect.poll(() => gated("/photography"), { timeout: 25_000, intervals: [1000] }).toBe(false);
 });

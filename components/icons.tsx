@@ -179,6 +179,9 @@ export const MoreGlyph = glyph(<path d="M12 6h.01M12 12h.01M12 18h.01" strokeWid
 // The row menu's own: two sheets for Duplicate, an arrow coming down to a line for Unpublish, a bin for Delete.
 export const CopyGlyph = glyph(<path d="M8.5 8.5h11v11h-11zM15.5 8.5v-4h-11v11h4" />);
 
+// Two links of a chain: Copy link.
+export const LinkGlyph = glyph(<path d="M10 13.5a4 4 0 0 0 5.7.4l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10.5a4 4 0 0 0-5.7-.4l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2" />);
+
 export const TakeDownGlyph = glyph(<path d="M12 4.5v10M7.5 10.5l4.5 4.5 4.5-4.5M4.5 19.5h15" />);
 
 export const TrashGlyph = glyph(<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9L17.5 7M10 10.5v6M14 10.5v6" />);

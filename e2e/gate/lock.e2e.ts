@@ -53,7 +53,13 @@ test("a locked study asks for the password, and its page gives nothing of it awa
   expect(response.headers()["cache-control"]).toBe("private, no-store");
   expect(response.headers()["x-robots-tag"]).toBe("noindex, nofollow");
   // View source: no title, no image name, in the HTML or the data sent along with it.
-  const source = await response.text();
+  // First the page that says it is hidden (Bernardo, Dec 27, 2026), then, by its link, the password dialog.
+  const hidden = await response.text();
+  expect(hidden).toContain("Page hidden");
+  expect(hidden).toContain('href="?password=1"');
+  expect(hidden).not.toContain('type="password"');
+  for (const secret of [...Object.values(TITLES), IMAGE]) expect(hidden).not.toContain(secret);
+  const source = await (await request.get(`/work/${FIRST}?password=1`)).text();
   expect(source).toContain('type="password"');
   expect(source).toContain("<title>Private case study");
   expect(source).toMatch(/<meta name="robots" content="noindex, nofollow"/);
@@ -64,6 +70,10 @@ test("a locked study asks for the password, and its page gives nothing of it awa
   for (const secret of [...Object.values(TITLES), IMAGE]) expect(await flight.text()).not.toContain(secret);
 
   await page.goto(`/work/${FIRST}`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Oopsie Page hidden");
+  await expect(page.getByText(TITLES[FIRST])).toHaveCount(0);
+  await page.getByRole("link", { name: "Enter password" }).click();
+  await expect(page).toHaveURL(`/work/${FIRST}?password=1`);
   await expect(page.getByRole("heading", { level: 1, name: "Private case study" })).toBeVisible();
   await expect(page.getByRole("link", { name: "See other work" })).toHaveAttribute("href", "/");
   await gateAlone(page);
@@ -81,10 +91,10 @@ test("a locked study asks for the password, and its page gives nothing of it awa
 });
 
 test("wrong is refused, right shows it, and the second locked study then opens without asking", async ({ page }) => {
-  await page.goto(`/work/${FIRST}`);
+  await page.goto(`/work/${FIRST}?password=1`);
   await form(page).getByLabel("Password").fill("not the password");
   await open(page).click();
-  await expect(page).toHaveURL(`/work/${FIRST}?wrong`, { timeout: 10_000 });
+  await expect(page).toHaveURL(`/work/${FIRST}?wrong=1`, { timeout: 10_000 });
   await expect(form(page).getByRole("alert")).toHaveText(WRONG);
   await gateAlone(page);
   await expect(page.getByText(TITLES[FIRST])).toHaveCount(0);
@@ -137,10 +147,12 @@ test("wrong is refused, right shows it, and the second locked study then opens w
 test("the password page works without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
+  // The page that says it is hidden leads to the dialog by a plain link: no script needed.
   await page.goto(`/work/${SECOND}`);
+  await page.getByRole("link", { name: "Enter password" }).click();
   await form(page).getByLabel("Password").fill("not the password");
   await open(page).click();
-  await expect(page).toHaveURL(`/work/${SECOND}?wrong`, { timeout: 10_000 });
+  await expect(page).toHaveURL(`/work/${SECOND}?wrong=1`, { timeout: 10_000 });
   await expect(page.getByText(WRONG)).toBeVisible();
   await gateAlone(page);
   await form(page).getByLabel("Password").fill(PASSWORD);
@@ -151,14 +163,14 @@ test("the password page works without JavaScript", async ({ browser }) => {
 });
 
 test("a new password signs every visitor out", async ({ page }) => {
-  await page.goto(`/work/${FIRST}`);
+  await page.goto(`/work/${FIRST}?password=1`);
   await form(page).getByLabel("Password").fill(PASSWORD);
   await open(page).click();
   await expect(page.getByRole("heading", { level: 1, name: TITLES[FIRST] })).toBeVisible({ timeout: 10_000 });
 
   await fsLockedStore(LOCKED_DIR).setPassword(await hashPassword("e2e-lock-password-changed"));
   await page.goto(`/work/${FIRST}`);
-  await expect(form(page).getByLabel("Password")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Enter password" })).toBeVisible();
   await expect(page.getByText(TITLES[FIRST])).toHaveCount(0);
   expect((await page.request.get(`/media/${FIRST}/${IMAGE}`)).status()).toBe(401);
   // Put back, so a re-run of this file against the same folder starts where it expects to.
@@ -225,12 +237,18 @@ async function publish(page: Page) {
 
 /** What someone signed out gets at the study's link: the password page, with nothing of the study in it. */
 async function asksForPassword(request: APIRequestContext, slug: string, title: string) {
-  const response = await request.get(`/work/${slug}`);
+  // The page that says it is hidden, and by its link the password dialog: neither has anything of the study.
+  const hidden = await request.get(`/work/${slug}`);
+  expect(hidden.status()).toBe(200);
+  expect(await hidden.text()).toContain('href="?password=1"');
+  const response = await request.get(`/work/${slug}?password=1`);
   expect(response.status()).toBe(200);
   const source = await response.text();
   expect(source).toContain('type="password"');
-  expect(source).not.toContain(title);
-  expect(source).not.toContain(IMAGE);
+  for (const sent of [await hidden.text(), source]) {
+    expect(sent).not.toContain(title);
+    expect(sent).not.toContain(IMAGE);
+  }
 }
 
 test.describe("the lock in the editor", () => {
@@ -384,7 +402,7 @@ test.describe("the lock in the editor", () => {
     await asksForPassword(request, copy, title);
     const visitor = await page.context().browser()!.newContext();
     const visit = await visitor.newPage();
-    await visit.goto(`/work/${copy}`);
+    await visit.goto(`/work/${copy}?password=1`);
     await form(visit).getByLabel("Password").fill(`${UI_PASSWORD}-2`);
     await open(visit).click();
     await expect(visit.getByRole("heading", { level: 1, name: title })).toBeVisible({ timeout: 10_000 });
@@ -421,7 +439,7 @@ test.describe("the lock in the editor", () => {
     expect((await request.get(`/media/${LISTED}/${IMAGE}`)).status()).toBe(401);
     const visitor = await page.context().browser()!.newContext();
     const visit = await visitor.newPage();
-    await visit.goto(`/work/${LISTED}`);
+    await visit.goto(`/work/${LISTED}?password=1`);
     await gateAlone(visit);
     await form(visit).getByLabel("Password").fill(UI_PASSWORD);
     await open(visit).click();
@@ -553,6 +571,14 @@ test.describe("the lock on a phone", () => {
     await sheet.getByRole("menuitem", { name: "Lock behind the password" }).tap();
     await expect(lockMark(page, TOUCH)).toHaveCount(1);
     expect(fs.existsSync(repoFile(TOUCH))).toBe(true);
+
+    // A study behind the password is sent by its link: the sheet now has Copy link, which says it copied and goes away.
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await dots.tap();
+    await sheet.getByRole("menuitem", { name: "Copy link" }).tap();
+    await expect(sheet.getByRole("menuitem", { name: "Link copied" })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(new URL(`/work/${TOUCH}`, page.url()).href);
+    await expect(page.locator(".index-edit-menu[data-open]")).toHaveCount(0);
 
     await drafted(page);
     await chip(page).locator(".editor-chip > button").tap();

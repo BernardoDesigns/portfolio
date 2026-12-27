@@ -156,7 +156,7 @@ describe("openLocked", () => {
 
   it("refuses a wrong, empty or missing password the same way, counting each try in its own cookie", async () => {
     for (const [tries, password] of [[1, "not the password"], [2, ""], [3, undefined]] as const) {
-      await expect(openLocked(form(password))).rejects.toThrow(`redirect:/work/${SLUG}?wrong`);
+      await expect(openLocked(form(password))).rejects.toThrow(`redirect:/work/${SLUG}?wrong=1`);
       expect(tokens.readThrottle(jar.values.get(VISITOR_THROTTLE_COOKIE), process.env, "visitor-throttle")).toBe(tries);
     }
     expect(jar.values.has(VISITOR_COOKIE)).toBe(false);
@@ -168,9 +168,9 @@ describe("openLocked", () => {
 
   it("waits longer after each wrong try, and the editor's own count doesn't slow a visitor", async () => {
     jar.values.set(tokens.THROTTLE_COOKIE, tokens.issueThrottle(8)!);
-    await expect(openLocked(form("wrong one"))).rejects.toThrow("?wrong");
+    await expect(openLocked(form("wrong one"))).rejects.toThrow("?wrong=1");
     expect(sleep).toHaveBeenLastCalledWith(tokens.delayFor(0));
-    await expect(openLocked(form("wrong two"))).rejects.toThrow("?wrong");
+    await expect(openLocked(form("wrong two"))).rejects.toThrow("?wrong=1");
     expect(sleep).toHaveBeenLastCalledWith(tokens.delayFor(1));
     jar.values.set(VISITOR_THROTTLE_COOKIE, tokens.issueThrottle(6, process.env, "visitor-throttle")!);
     await expect(openLocked(form(PASSWORD))).rejects.toThrow(`redirect:/work/${SLUG}`);
@@ -187,7 +187,7 @@ describe("openLocked", () => {
     };
     await expect(openLocked(photos(PASSWORD, "1"))).rejects.toThrow(/^redirect:\/photography$/);
     await expect(openLocked(photos(PASSWORD, "3"))).rejects.toThrow(/^redirect:\/photography\/3$/);
-    await expect(openLocked(photos("not the password", "1"))).rejects.toThrow(/^redirect:\/photography\?wrong$/);
+    await expect(openLocked(photos("not the password", "1"))).rejects.toThrow(/^redirect:\/photography\?wrong=1$/);
     for (const page of ["0", "2/../../edit", "//evil.example", "12345"]) await expect(openLocked(photos(PASSWORD, page))).rejects.toThrow(/^redirect:\/$/);
   });
 
@@ -200,8 +200,8 @@ describe("openLocked", () => {
 
   it("lets nobody in while no password is set, or when the store doesn't answer", async () => {
     await fs.rm(path.join(process.env.STORE_FS_LOCKED_DIR!, "_settings.json"));
-    await expect(openLocked(form(PASSWORD))).rejects.toThrow("?wrong");
-    await expect(openLocked(form(""))).rejects.toThrow("?wrong");
+    await expect(openLocked(form(PASSWORD))).rejects.toThrow("?wrong=1");
+    await expect(openLocked(form(""))).rejects.toThrow("?wrong=1");
     expect(jar.values.has(VISITOR_COOKIE)).toBe(false);
     vi.stubEnv("STORE", "nonsense");
     await expect(openLocked(form(PASSWORD))).rejects.toThrow();
@@ -210,7 +210,7 @@ describe("openLocked", () => {
 
   it("stops letting the old password in once it changes", async () => {
     await getLockedStore().setPassword(await hashPassword("another throwaway"));
-    await expect(openLocked(form(PASSWORD))).rejects.toThrow("?wrong");
+    await expect(openLocked(form(PASSWORD))).rejects.toThrow("?wrong=1");
     await expect(openLocked(form("another throwaway"))).rejects.toThrow(`redirect:/work/${SLUG}`);
   });
 });
@@ -225,10 +225,17 @@ describe("the password page", () => {
   });
 
   it("is all a browser without the password gets, and the study is never read for it", async () => {
-    const html = await page();
+    // First the page that says it is hidden, with the way to the password dialog at the same address.
+    const hidden = await page();
+    expect(hidden).toContain("Page hidden");
+    expect(hidden).toContain('href="?password=1"');
+    expect(hidden).not.toContain('type="password"');
+    const html = await page(SLUG, { password: "" });
     expect(html).toContain('type="password"');
-    expect(html).not.toContain(TITLE);
-    expect(html).not.toContain(IMAGE);
+    for (const sent of [hidden, html]) {
+      expect(sent).not.toContain(TITLE);
+      expect(sent).not.toContain(IMAGE);
+    }
     expect(studyReads()).toEqual([]);
     expect(await page(SLUG, { wrong: "" })).toContain('role="alert"');
     expect(studyReads()).toEqual([]);

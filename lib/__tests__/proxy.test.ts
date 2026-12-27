@@ -123,8 +123,8 @@ describe("proxy: locked studies", () => {
 
   it("sends a locked slug to the page under its marked name, private and unindexed, with its query", async () => {
     await lock("locked-only-here");
-    const response = await run("/work/locked-only-here?wrong");
-    expect(getRewrittenUrl(response)).toBe("http://localhost:3000/work/~locked-only-here?wrong");
+    const response = await run("/work/locked-only-here?wrong=1");
+    expect(getRewrittenUrl(response)).toBe("http://localhost:3000/work/~locked-only-here?wrong=1");
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
@@ -373,7 +373,7 @@ describe("proxy: the whole site", () => {
   it("locked: a study behind the password still asks for it at its own address, and nothing else opens with it", async () => {
     await lock("proxy-test-site-locked");
     await close(true);
-    for (const [path, to] of [["/work/proxy-test-site-locked", "~proxy-test-site-locked"], ["/work/proxy-test-site-locked?wrong", "~proxy-test-site-locked?wrong"], ["/work/proxy-test-site-locked.rsc", "~proxy-test-site-locked"]]) {
+    for (const [path, to] of [["/work/proxy-test-site-locked", "~proxy-test-site-locked"], ["/work/proxy-test-site-locked?wrong=1", "~proxy-test-site-locked?wrong=1"], ["/work/proxy-test-site-locked.rsc", "~proxy-test-site-locked"]]) {
       const response = await run(path);
       expect(getRewrittenUrl(response), path).toBe(`http://localhost:3000/work/${to}`);
       expect(response.status, path).toBe(200);
@@ -477,7 +477,7 @@ describe("proxy: the photography page behind the password", () => {
 
   it("locked: every page of the roll goes to the page that asks for the password, kept by no cache, its copies for links too", async () => {
     await store().setPhotosClosed(true);
-    for (const [path, to] of [["/photography", "~1"], ["/photography/2", "~2"], ["/photography?wrong", "~1?wrong"], ["/photography.rsc", "~1"]]) {
+    for (const [path, to] of [["/photography", "~1"], ["/photography/2", "~2"], ["/photography?wrong=1", "~1?wrong=1"], ["/photography.rsc", "~1"]]) {
       const response = await run(path);
       expect(getRewrittenUrl(response), path).toBe(`http://localhost:3000/photography/${to}`);
       expect(response.status, path).toBe(200);

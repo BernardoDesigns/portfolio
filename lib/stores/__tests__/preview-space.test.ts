@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { draftSpace, getDraftStores } from "../index";
+import { draftSpace, getDraftStores, getLiveMedia } from "../index";
 
 /**
  * The private store, in memory: pathname to bytes. Only what the draft and media stores call. The real store's
@@ -63,6 +63,17 @@ describe("a preview's drafts are its own", () => {
     await preview().drafts.delete("field-notes");
     expect(await preview().drafts.load("field-notes")).toBeNull();
     expect(store.get("drafts/field-notes.json")!.toString()).toBe(before);
+  });
+
+  it("lets a preview read the live site's media and write none of it; the live site has no second folder to read", async () => {
+    const bytes = Buffer.from("a photograph");
+    await live().media.put("photography", "0123456789abcdef01234567.webp", bytes);
+    expect(await preview().media.get("photography", "0123456789abcdef01234567.webp")).toBeNull();
+    const read = getLiveMedia({ VERCEL_ENV: "preview", BLOB_STORE_ID: "s" })!;
+    expect((await read.get("photography", "0123456789abcdef01234567.webp"))?.equals(bytes)).toBe(true);
+    expect(Object.keys(read)).toEqual(["get"]);
+    expect(getLiveMedia({ VERCEL_ENV: "production", BLOB_STORE_ID: "s" })).toBeNull();
+    expect(getLiveMedia({})).toBeNull();
   });
 
   it("keeps the home and photography drafts apart too", async () => {

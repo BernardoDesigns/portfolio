@@ -36,6 +36,9 @@ type RowProps = IndexEditEntry & {
   // The menu's three that happen right away. Each line is there only when its callback is; Unpublish and Delete are
   // called from their question's second button, never from the line.
   onDuplicate?: (id: string) => void;
+  // Copies the study's public link and answers whether it got to the clipboard. The line is there only for a study that
+  // is on the site and hidden: off the index, or behind the password.
+  onCopy?: (id: string) => Promise<boolean>;
   onUnpublish?: (id: string) => void;
   onDelete?: (id: string) => void;
   // What those two questions may truthfully say about GitHub, asked as one opens. Left out, the cautious words.
@@ -63,7 +66,7 @@ function landing(held: HTMLElement, y: number) {
  * title alone. The row holds no study data: the parent reorders `rows` and passes the new places back. A held row is
  * carried: ground fill, the editor's one shadow, grabbing cursor, at once.
  */
-export function IndexEditRow({ id, title, href, hidden = false, locked = false, noLock = false, live = false, status, index, total, onMove, onHide, onLock, onDuplicate, onUnpublish, onDelete, facts, shift = 0, onRoom }: RowProps) {
+export function IndexEditRow({ id, title, href, hidden = false, locked = false, noLock = false, live = false, status, index, total, onMove, onHide, onLock, onDuplicate, onCopy, onUnpublish, onDelete, facts, shift = 0, onRoom }: RowProps) {
   const grip = useRef<HTMLButtonElement>(null);
   const item = useRef<HTMLLIElement>(null);
   const held = useRef(false);
@@ -195,6 +198,8 @@ export function IndexEditRow({ id, title, href, hidden = false, locked = false, 
         onHide={(next) => onHide(id, next)}
         onLock={lockable ? (next) => onLock(id, next) : undefined}
         onDuplicate={onDuplicate && (() => onDuplicate(id))}
+        // A study visitors can open but not find: off the index, or behind the password.
+        onCopy={onCopy && live && (hidden || locked) ? () => onCopy(id) : undefined}
         onUnpublish={onUnpublish && live && !noLock ? () => onUnpublish(id) : undefined}
         onDelete={onDelete && !noLock ? () => onDelete(id) : undefined}
         facts={facts && (() => facts(id))}
@@ -298,13 +303,13 @@ function NewRow({ onCreate, pending, error }: NewRowProps) {
   );
 }
 
-type ListProps = { rows: IndexEditEntry[] } & Pick<RowProps, "onMove" | "onHide" | "onLock" | "onDuplicate" | "onUnpublish" | "onDelete" | "facts"> & Partial<Pick<NewRowProps, "pending" | "error">> & Pick<NewRowProps, "onCreate">;
+type ListProps = { rows: IndexEditEntry[] } & Pick<RowProps, "onMove" | "onHide" | "onLock" | "onDuplicate" | "onCopy" | "onUnpublish" | "onDelete" | "facts"> & Partial<Pick<NewRowProps, "pending" | "error">> & Pick<NewRowProps, "onCreate">;
 
 /**
  * The index list in edit mode: the studies in the order `rows` holds them, numbered by place, then the new row, in one list.
  * Holds no study data and saves nothing. A status line, mounted empty, says each move: "Moved to 2 of 7".
  */
-export function IndexEditList({ rows, onMove, onHide, onLock, onDuplicate, onUnpublish, onDelete, facts, onCreate, pending = false, error }: ListProps) {
+export function IndexEditList({ rows, onMove, onHide, onLock, onDuplicate, onCopy, onUnpublish, onDelete, facts, onCreate, pending = false, error }: ListProps) {
   useKeyboardLook();
   const [said, setSaid] = useState("");
   useEffect(() => {
@@ -359,6 +364,7 @@ export function IndexEditList({ rows, onMove, onHide, onLock, onDuplicate, onUnp
             total={rows.length}
             onHide={onHide}
             onLock={onLock}
+            onCopy={onCopy}
             onDuplicate={onDuplicate}
             onUnpublish={onUnpublish}
             onDelete={onDelete}
