@@ -4,6 +4,7 @@ import { useRef, useState, type MouseEvent } from "react";
 import { IndexEditList, type IndexEditEntry } from "@/components/editor/IndexEditList";
 import { LockPasswordDialog } from "@/components/editor/LockPasswordDialog";
 import type { HomeChange } from "../stores/types";
+import { openStudyFrom } from "./case-open";
 import { deleteFromHome, unpublishFromHome } from "./home";
 import { useHomeEdit, useHomeRun, useStudyLocks } from "./home-editing";
 import { createStudy, duplicateStudy, studyFacts } from "./studies";
@@ -40,7 +41,9 @@ export function IndexEditor({ studies }: { studies: IndexEditEntry[] }) {
     const link = (event.target as Element).closest<HTMLAnchorElement>("a[href^='/edit/work/']");
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
-    window.location.assign(link.href);
+    // As the public index does it: the list drains, and the study's header plays in once its editor is up.
+    const list = link.closest<HTMLElement>("ul, ol");
+    void openStudyFrom(link.href, list).then(() => window.location.assign(link.href));
   };
 
   return (

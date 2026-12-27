@@ -111,6 +111,10 @@ Build-session artefacts the PR gate checks:
 - A passing test run, recorded in `.atelier/tests.json`
 - A reviewed critique, `.atelier/critique.md`, ending in a `Verdict:` line
 
+## Pinned to the selected block (Dec 27, 2026)
+
+Bernardo reversed the earlier choice not to park the dot on what is selected. While a block is selected (its frame is drawn), the dot is on the middle of the frame's top edge and not on the mouse: clear of the four corner points and the handle at the left edge. The canvas's root carries `data-edit-pinned`, and the one rule that hides the cursor stands down, so the browser's own pointer shows everywhere. Letting the block go puts the dot back on the mouse where a click would edit. Code: `lib/edit/pin.ts`, used by the case study editor and by home and photography.
+
 ## Open questions
 
 - Whether the pour at the start of every move feels like his hand or like lag. Owner: Bernardo, on the Follow story.

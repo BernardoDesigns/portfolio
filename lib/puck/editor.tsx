@@ -2,13 +2,14 @@
 
 import { Puck, type Data } from "@puckeditor/core";
 import "@puckeditor/core/no-external.css";
-import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { saveStatus, VIEWPORTS, type PublishPhase } from "../edit/bar-state";
 import { buildStatus, discardDraft, publishDraft, saveDraft } from "../edit/actions";
 import { deleteStudy, duplicateStudy, hideStudy, studyFacts, type StudyFacts } from "../edit/studies";
 import { createAutosave, NO_ANSWER, type Status } from "../edit/autosave";
 import { pollBuild, type BuildLine } from "../edit/build-poll";
 import { useStop } from "../edit/use-stop";
+import { openStudyFrom, playCaseOpen } from "../edit/case-open";
 import { frostOut, useSheetClear } from "../edit/sheet-in";
 import { useEditLinks } from "../edit/edit-links";
 import { isEditKey, isMac } from "../shortcut/edit-shortcut";
@@ -37,6 +38,10 @@ const CanvasDocument = createContext<(doc: Document) => void>(() => {});
  */
 function Frame({ children, document: frame }: { children: ReactNode; document?: Document }) {
   const report = use(CanvasDocument);
+  // Before the canvas's first paint: opened from an index row, its header plays in as the public one does.
+  useLayoutEffect(() => {
+    if (frame) playCaseOpen(frame);
+  }, [frame]);
   useEffect(() => {
     if (!frame) return;
     frame.documentElement.classList.add(...document.documentElement.classList);
@@ -167,6 +172,12 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   useEffect(() => void (draftedNow.current = drafted));
   // Ready once the canvas is there: the draft sheet, if one is down, clears.
   useSheetClear(!iframe || canvas !== undefined);
+  const canvasNow = useRef(canvas);
+  useEffect(() => void (canvasNow.current = canvas));
+  // With the iframe off (walks) the canvas is this page: its header plays in from here. The iframe's does from Frame.
+  useLayoutEffect(() => {
+    if (!iframe) playCaseOpen(document);
+  }, [iframe]);
   const [build, setBuild] = useState<BuildLine>("building");
   const stopBuild = useRef(() => {});
   useEffect(() => () => stopBuild.current(), []);
@@ -319,6 +330,8 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       // To a public page the draft sheet frosts over first, and says whether a draft waits.
       busy.current = true;
       await frostOut(to, draftedNow.current);
+      // To another study, from this one's end rows: this one drains first, as the public page does.
+      await openStudyFrom(to, (iframe ? canvasNow.current : document)?.querySelector<HTMLElement>("main"));
       location.assign(to);
     };
     leave.current = (to) => void exit(to);

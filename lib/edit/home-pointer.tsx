@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { PointerDot, pointFromEvent, type Point } from "@/components/editor/PointerDot";
+import { usePin } from "./pin";
 import { editedAt } from "./pointer-yields";
 
 /**
@@ -12,6 +13,7 @@ import { editedAt } from "./pointer-yields";
  */
 export function HomePointer() {
   const [point, setPoint] = useState<Point | null>(null);
+  const pin = usePin(typeof document === "undefined" ? undefined : document);
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-edit-canvas", "");
@@ -28,5 +30,6 @@ export function HomePointer() {
       root.removeAttribute("data-edit-canvas");
     };
   }, []);
-  return <PointerDot point={point} />;
+  // A selected block (the photo block) holds the dot at its top center until it is let go.
+  return <PointerDot point={pin ?? point} />;
 }

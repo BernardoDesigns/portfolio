@@ -250,7 +250,8 @@ describe("the stylesheet", () => {
     expect(media.match(/cursor: none;/g)).toHaveLength(1);
     expect(none).toBe(UNDER_DOT);
     // It names what is edited: the canvas itself, and so the page's ground, keeps the browser's pointer.
-    expect(none).toMatch(/^\[data-edit-canvas\] :is\(input, textarea, \[contenteditable\]:not\(\[contenteditable="false"\]\), \.editor-block > /);
+    // Not while the dot is pinned to a selected block: it is off the mouse then (Bernardo, Dec 27, 2026).
+    expect(none).toMatch(/^\[data-edit-canvas\]:not\(\[data-edit-pinned\]\) :is\(input, textarea, \[contenteditable\]:not\(\[contenteditable="false"\]\), \.editor-block > /);
     expect(plain).not.toMatch(/\[data-edit-canvas\],?\s*{\s*cursor: none;/);
     const kept = none.slice(none.indexOf("):not(") + 6);
     for (const own of [".editor-surface", ".editor-frame", ".editor-add", ".index-edit-btn", ".index-new"]) expect(kept).toContain(`${own},`);
@@ -311,7 +312,7 @@ describe("the page's own links", () => {
     expect((await import("../../lib/edit/pointer-yields")).FOLLOWS).toBe(OWN);
     // A link or a button of the page's own is in no block and no field, so the rule that hides the cursor never reaches it.
     expect(none).not.toMatch(/a\[href\]|\[role="switch"\]/);
-    expect(rule(`[data-edit-canvas]:has(${OWN}:hover) .pointer-dot`)).toMatch(/opacity: 0;/);
+    expect(rule(`[data-edit-canvas]:not([data-edit-pinned]):has(${OWN}:hover) .pointer-dot`)).toMatch(/opacity: 0;/);
   });
 });
 

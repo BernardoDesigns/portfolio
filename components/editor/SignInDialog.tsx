@@ -11,6 +11,9 @@ type Props = {
   error?: string;
 };
 
+/** The name the one password is filed under in a password manager. The server never reads it. */
+export const SIGN_IN_NAME = "editor";
+
 // The sign-in dialog is open while it is mounted. Cancel, Esc and a press on the backdrop all call onClose,
 // and the typed password goes with the field, on purpose.
 export function SignInDialog({ onSubmit, onClose, waiting = false, error }: Props) {
@@ -68,6 +71,10 @@ export function SignInDialog({ onSubmit, onClose, waiting = false, error }: Prop
             <span>⌘ ⇧ E</span>
           </span>
         </header>
+        {/* A password manager files a password under a site and a name, and many offer nothing to a form with no name
+            field (Bernardo, Dec 27, 2026: his Mac's would not fill this one). So the form has one, always the same, that
+            nobody sees or tabs to. */}
+        <input type="text" name="username" autoComplete="username" value={SIGN_IN_NAME} readOnly hidden tabIndex={-1} aria-hidden="true" />
         {/* The placeholder is the only label on screen (Bernardo, Dec 16, 2026); aria-label keeps the name once something is typed. */}
         <input
           ref={field}

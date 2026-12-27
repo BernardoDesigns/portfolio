@@ -33,9 +33,10 @@ export const KEEPS = `.editor-surface, .editor-frame, .editor-add, .index-edit-b
 
 /**
  * Where the stylesheet hides the cursor, because the dot is on it: the same rule as `editedAt`, as one selector. A test
- * holds app/globals.css to it, so there is never no pointer and never two.
+ * holds app/globals.css to it, so there is never no pointer and never two. Not while the dot is pinned to a selected
+ * block (lib/edit/pin.ts): it is off the mouse then, and the browser's own pointer shows everywhere.
  */
-export const UNDER_DOT = `[data-edit-canvas] :is(${EDITS}, :is(${EDITS}) *):not(${KEEPS}, :is(${KEEPS}) *, :is(${FIELD}):focus, :is(${FIELD}):focus *)`;
+export const UNDER_DOT = `[data-edit-canvas]:not([data-edit-pinned]) :is(${EDITS}, :is(${EDITS}) *):not(${KEEPS}, :is(${KEEPS}) *, :is(${FIELD}):focus, :is(${FIELD}):focus *)`;
 
 /**
  * What a click on `target` would edit, or null where the real pointer shows: nothing there to edit, one of the editor's
