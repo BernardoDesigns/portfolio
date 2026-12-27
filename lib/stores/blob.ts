@@ -208,6 +208,8 @@ const LOCK_SETTINGS = "locked-settings.json";
 const LOCKED_NEVER = "locked-never-public/";
 /** The mark that closes the whole site to visitors (LockedStore.siteClosed). Its being there is all it says. */
 const SITE_CLOSED = "site-closed";
+/** The mark that puts the photography page behind the password (LockedStore.photosClosed). */
+const PHOTOS_CLOSED = "photos-closed";
 
 export function blobLockedStore(): LockedStore {
   const key = (slug: string) => `${LOCKED}${checkSlug(slug)}.json`;
@@ -296,6 +298,19 @@ export function blobLockedStore(): LockedStore {
     async setSiteClosed(closed) {
       if (closed) await put(SITE_CLOSED, "closed to visitors\n", { access: "private", contentType: "text/plain", addRandomSuffix: false, allowOverwrite: true });
       else await del(SITE_CLOSED);
+    },
+    async photosClosed() {
+      try {
+        await head(PHOTOS_CLOSED);
+        return true;
+      } catch (error) {
+        if (error instanceof BlobNotFoundError) return false;
+        throw error;
+      }
+    },
+    async setPhotosClosed(closed) {
+      if (closed) await put(PHOTOS_CLOSED, "behind the password\n", { access: "private", contentType: "text/plain", addRandomSuffix: false, allowOverwrite: true });
+      else await del(PHOTOS_CLOSED);
     },
   };
 }

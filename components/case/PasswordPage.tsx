@@ -13,6 +13,8 @@ export type PasswordPageProps = {
   wrong: boolean;
   /** The form's action: fields `slug` and `password`. It redirects, back here on a wrong try. */
   action: (form: FormData) => Promise<void>;
+  /** The photography page behind the password instead of a study: the roll's page asked for, sent back in place of a slug. */
+  photos?: number;
 };
 
 export const WRONG_PASSWORD = "That password didn't work.";
@@ -23,15 +25,15 @@ const PRINT = {
     "linear-gradient(color-mix(in srgb, var(--ground) 55%, transparent), color-mix(in srgb, var(--ground) 55%, transparent)), url(/fingerprint.webp) center / cover no-repeat",
 };
 
-export function PasswordPage({ slug, wrong, action }: PasswordPageProps) {
+export function PasswordPage({ slug, wrong, action, photos }: PasswordPageProps) {
   return (
     <main className="study-gate" style={PRINT}>
       <div className="editor-dialog">
         <form action={action}>
           <header>
-            <h1>Private case study</h1>
+            <h1>{photos ? "Private photographs" : "Private case study"}</h1>
           </header>
-          <input type="hidden" name="slug" value={slug} />
+          {photos ? <input type="hidden" name="photos" value={photos} /> : <input type="hidden" name="slug" value={slug} />}
           <input
             type="password"
             name="password"
@@ -50,10 +52,10 @@ export function PasswordPage({ slug, wrong, action }: PasswordPageProps) {
             </p>
           ) : null}
           <button type="submit" className="editor-btn study-gate-open">
-            <span className="editor-label">Open case study</span>
+            <span className="editor-label">{photos ? "Open photographs" : "Open case study"}</span>
           </button>
           <Link href="/" className="editor-btn editor-line">
-            <span className="editor-label">See other work</span>
+            <span className="editor-label">{photos ? "See my work" : "See other work"}</span>
           </Link>
         </form>
       </div>

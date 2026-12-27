@@ -14,7 +14,7 @@ import { STOP_WORDS, useStop } from "./use-stop";
 import { frostOut, useSheetClear } from "./sheet-in";
 import { useEditLinks } from "./edit-links";
 import { discardHomeDraft, publishHome, saveHomeDraft, type SitePage } from "./home";
-import { setLockPassword, type LockPasswordResult } from "./lock";
+import { photosLocked as askPhotosLocked, setLockPassword, setPhotosLocked, type LockPasswordResult } from "./lock";
 import { lockSite, useSiteLocked } from "./site-lock";
 
 /** Saves an edit into the home draft. Answers with the draft as kept (cleaned), or null when the save failed. */
@@ -116,6 +116,14 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
   // The whole site's lock: as the store has it, and what the bar says once a lock or an unlock went through.
   const siteLocked = useSiteLocked();
   const [siteSaid, setSiteSaid] = useState("");
+  // The photography page's own lock, asked once as its editor opens. False until the store says otherwise.
+  const [photosLocked, setPhotosLockedNow] = useState(false);
+  useEffect(() => {
+    if (page !== "photography") return;
+    let live = true;
+    void askPhotosLocked().then((locked) => live && locked !== null && setPhotosLockedNow(locked), () => {});
+    return () => void (live = false);
+  }, [page]);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const waiting = useRef(0);
   const stopBuild = useRef(() => {});
@@ -254,6 +262,15 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
     setSiteSaid(locked ? "Site locked. Visitors see Under construction." : "Site unlocked. Visitors are back in.");
   }
 
+  /** Puts the photography page behind the password, or takes it out, at once: no draft, no publish. */
+  async function lockThePhotos(locked: boolean) {
+    setSiteSaid("");
+    if (!(await run(locked ? "Locking the page…" : "Unlocking the page…", () => setPhotosLocked(locked)))) return;
+    setDoing("");
+    setPhotosLockedNow(locked);
+    setSiteSaid(locked ? "Photography locked. Visitors need the password." : "Photography unlocked. Anyone can see it.");
+  }
+
   /**
    * Leaves edit mode for the public home, still signed in, once what was typed is kept: a field saves when focus leaves
    * it, so focus goes first. Mid-publish the answer would be skipped, so it waits to be asked again.
@@ -328,7 +345,9 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
         {/* The same Page menu as a case study's, with the two items every page has (docs/specs/same-edit-mode.md), and on home the password for locked studies and the whole site's lock. */}
         {pageOpen ? (
           <PageMenu
-            only={page === "home" ? ["password", "site", "exit", "discard"] : ["exit", "discard"]}
+            only={page === "home" ? ["password", "site", "exit", "discard"] : page === "photography" ? ["photos", "exit", "discard"] : ["exit", "discard"]}
+            onPhotosLock={page === "photography" ? (locked) => void lockThePhotos(locked) : undefined}
+            photosLocked={photosLocked}
             onSiteLock={page === "home" ? (locked) => void lockTheSite(locked) : undefined}
             siteLocked={siteLocked}
             title={title}

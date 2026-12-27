@@ -4,7 +4,7 @@ import path from "node:path";
 import { NextRequest } from "next/server";
 import { getRewrittenUrl, isRewrite, unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { issueSession, issueThrottle, issueVisitor } from "../auth/tokens";
+import { VISITOR_COOKIE, issueSession, issueThrottle, issueVisitor } from "../auth/tokens";
 import type { CaseStudy } from "../content/schema";
 import type { LockedStore } from "../stores";
 
@@ -433,5 +433,80 @@ describe("proxy: the whole site", () => {
     const pending = run("/");
     await vi.advanceTimersByTimeAsync(1300);
     expect((await pending).status).toBe(200);
+  });
+});
+
+/**
+ * The photography page behind the password (Bernardo, Dec 27, 2026). The proxy believes the store for 15 seconds, so
+ * each test starts a minute after the one before.
+ */
+describe("proxy: the photography page behind the password", () => {
+  let clock = Date.now() + 3_600_000;
+  beforeEach(() => {
+    vi.stubEnv("EDIT_SESSION_SECRET", "p".repeat(32));
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime((clock += 60_000));
+  });
+  const store = () => fsLockedStore(lockedDir);
+  const photo = "/media/photography/0123456789abcdef01234567.webp";
+  const later = () => vi.setSystemTime((clock += 60_000));
+
+  it("open: the page, its later pages and its photos go through, and the locked page's own address is not found", async () => {
+    for (const path of ["/photography", "/photography/2", photo]) expect((await run(path)).headers.get("x-middleware-next"), path).toBe("1");
+    for (const cookie of [undefined, `edit_session=${issueSession()}`]) {
+      const response = await run("/photography/~1", cookie);
+      expect(getRewrittenUrl(response)).toBe("http://localhost:3000/404");
+      expect(response.status).toBe(404);
+    }
+  });
+
+  it("locked: every page of the roll goes to the page that asks for the password, kept by no cache, its copies for links too", async () => {
+    await store().setPhotosClosed(true);
+    for (const [path, to] of [["/photography", "~1"], ["/photography/2", "~2"], ["/photography?wrong", "~1?wrong"], ["/photography.rsc", "~1"]]) {
+      const response = await run(path);
+      expect(getRewrittenUrl(response), path).toBe(`http://localhost:3000/photography/${to}`);
+      expect(response.status, path).toBe(200);
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+      expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    }
+    // Nothing else is touched, and the editor sees the page as it is.
+    for (const path of ["/", "/work"]) expect((await run(path)).headers.get("x-middleware-next"), path).toBe("1");
+    expect((await run("/photography", `edit_session=${issueSession()}`)).headers.get("x-middleware-next")).toBe("1");
+    await store().setPhotosClosed(false);
+    later();
+    expect((await run("/photography")).headers.get("x-middleware-next")).toBe("1");
+  });
+
+  it("locked: a photo's own address is the 404 page without the password as it is now, and the photo with it", async () => {
+    const { version } = await store().setPassword("scrypt:1:1:1:c2FsdA:aGFzaGhhc2hoYXNoaGFzaA");
+    await store().setPhotosClosed(true);
+    for (const cookie of [undefined, `${VISITOR_COOKIE}=${issueVisitor("an-older-password")}`, `${VISITOR_COOKIE}=forged`]) {
+      const response = await run(photo, cookie);
+      expect(getRewrittenUrl(response)).toBe("http://localhost:3000/404");
+      expect(response.status).toBe(404);
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+    }
+    expect((await run(photo, `${VISITOR_COOKIE}=${issueVisitor(version)}`)).headers.get("x-middleware-next")).toBe("1");
+    expect((await run(photo, `edit_session=${issueSession()}`)).headers.get("x-middleware-next")).toBe("1");
+    // A changed password closes the photos to the old one's cookie once the store is asked again.
+    await store().setPassword("scrypt:1:1:1:c2FsdA:b3RoZXJvdGhlcm90aGVyb3Ro");
+    later();
+    expect((await run(photo, `${VISITOR_COOKIE}=${issueVisitor(version)}`)).status).toBe(404);
+    await store().setPhotosClosed(false);
+  });
+
+  it("the whole site's lock wins: Under construction on the page and no photo, the password or not", async () => {
+    const { version } = await store().setPassword("scrypt:1:1:1:c2FsdA:aGFzaGhhc2hoYXNoaGFzaA");
+    await store().setPhotosClosed(true);
+    await store().setSiteClosed(true);
+    const cookie = `${VISITOR_COOKIE}=${issueVisitor(version)}`;
+    for (const path of ["/photography", "/photography/2"]) {
+      const response = await run(path, cookie);
+      expect(getRewrittenUrl(response), path).toBe("http://localhost:3000/under-construction");
+      expect(response.status, path).toBe(503);
+    }
+    expect((await run(photo, cookie)).status).toBe(404);
+    await store().setSiteClosed(false);
+    await store().setPhotosClosed(false);
   });
 });

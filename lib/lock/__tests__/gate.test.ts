@@ -147,7 +147,7 @@ describe("openLocked", () => {
     jar.values.set(VISITOR_THROTTLE_COOKIE, tokens.issueThrottle(2, process.env, "visitor-throttle")!);
     await expect(openLocked(form(PASSWORD))).rejects.toThrow(`redirect:/work/${SLUG}`);
     expect(jar.set).toHaveBeenCalledWith(VISITOR_COOKIE, expect.any(String), { httpOnly: true, secure: false, sameSite: "lax", path: "/", maxAge: 12 * 60 * 60 });
-    expect(jar.delete).toHaveBeenCalledWith(expect.objectContaining({ name: VISITOR_THROTTLE_COOKIE, path: "/work" }));
+    expect(jar.delete).toHaveBeenCalledWith(expect.objectContaining({ name: VISITOR_THROTTLE_COOKIE, path: "/" }));
     // One cookie, not one per study: it opens every locked study, and it is no editor session.
     expect(await mayOpenLocked()).toBe(true);
     expect(tokens.sessionExpiry(jar.values.get(VISITOR_COOKIE))).toBeFalsy();
@@ -160,7 +160,7 @@ describe("openLocked", () => {
       expect(tokens.readThrottle(jar.values.get(VISITOR_THROTTLE_COOKIE), process.env, "visitor-throttle")).toBe(tries);
     }
     expect(jar.values.has(VISITOR_COOKIE)).toBe(false);
-    expect(jar.set).toHaveBeenLastCalledWith(VISITOR_THROTTLE_COOKIE, expect.any(String), expect.objectContaining({ httpOnly: true, sameSite: "lax", path: "/work" }));
+    expect(jar.set).toHaveBeenLastCalledWith(VISITOR_THROTTLE_COOKIE, expect.any(String), expect.objectContaining({ httpOnly: true, sameSite: "lax", path: "/" }));
     // Its own cookie and purpose: wrong tries here never slow the editor's sign-in.
     expect(jar.values.has(tokens.THROTTLE_COOKIE)).toBe(false);
     expect(tokens.readThrottle(jar.values.get(VISITOR_THROTTLE_COOKIE))).toBe(0);
@@ -176,6 +176,19 @@ describe("openLocked", () => {
     await expect(openLocked(form(PASSWORD))).rejects.toThrow(`redirect:/work/${SLUG}`);
     expect(sleep).toHaveBeenLastCalledWith(tokens.delayFor(6));
     expect(tokens.delayFor(6)).toBeGreaterThan(tokens.delayFor(1));
+  });
+
+  it("goes back to the photography page, or a later page of its roll, when the form names one by a checked number", async () => {
+    const photos = (password: string, page: string) => {
+      const data = form(password, "");
+      data.delete("slug");
+      data.set("photos", page);
+      return data;
+    };
+    await expect(openLocked(photos(PASSWORD, "1"))).rejects.toThrow(/^redirect:\/photography$/);
+    await expect(openLocked(photos(PASSWORD, "3"))).rejects.toThrow(/^redirect:\/photography\/3$/);
+    await expect(openLocked(photos("not the password", "1"))).rejects.toThrow(/^redirect:\/photography\?wrong$/);
+    for (const page of ["0", "2/../../edit", "//evil.example", "12345"]) await expect(openLocked(photos(PASSWORD, page))).rejects.toThrow(/^redirect:\/$/);
   });
 
   it("only ever goes back to a study's own address", async () => {

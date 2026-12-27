@@ -55,3 +55,29 @@ export async function siteLocked(): Promise<boolean | null> {
   await requireEditor();
   return getLockedStore().siteClosed().catch(() => null);
 }
+
+/**
+ * Puts the photography page behind the password for locked studies, or takes it out (Bernardo, Dec 27, 2026: "I want to
+ * send someone a link to the photography page and give them the password to see that"). At once, with no publish: the
+ * page, the roll's later pages and each photo's address then ask a visitor for the password (proxy.ts). It can't be
+ * locked before a password is set: nobody could open it.
+ */
+export async function setPhotosLocked(locked: unknown): Promise<SiteLockResult> {
+  await requireEditor();
+  if (typeof locked !== "boolean") return { ok: false, error: "Lock or unlock: nothing else can be asked." };
+  try {
+    const store = getLockedStore();
+    if (locked && (await store.settings()) === null) return { ok: false, error: "Set the password first: home's Page menu, Password for locked studies." };
+    await store.setPhotosClosed(locked);
+    if ((await store.photosClosed()) !== locked) return { ok: false, error: `Photography is still ${locked ? "open" : "locked"}: the change didn't keep. Try again.` };
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: `Couldn't ${locked ? "lock" : "unlock"} photography: ${error instanceof Error ? error.message : String(error)}` };
+  }
+}
+
+/** Whether the photography page is behind the password right now. Null when the store can't say. */
+export async function photosLocked(): Promise<boolean | null> {
+  await requireEditor();
+  return getLockedStore().photosClosed().catch(() => null);
+}

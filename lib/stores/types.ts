@@ -147,6 +147,13 @@ export interface LockedStore {
   siteClosed(): Promise<boolean>;
   /** Closes or opens the whole site, at once and without a publish. Opening a site that is open is fine. */
   setSiteClosed(closed: boolean): Promise<void>;
+  /**
+   * Whether the photography page is behind the password (the photography editor's "Lock this page"): the page, every
+   * later page of the roll, and each photo's own address. A mark, as the site's is: only one that is there says yes.
+   */
+  photosClosed(): Promise<boolean>;
+  /** Puts the photography page behind the password or takes it out, at once and without a publish. */
+  setPhotosClosed(closed: boolean): Promise<void>;
 }
 
 /** The settings file's contents, or null when they aren't a hash and a version. */
