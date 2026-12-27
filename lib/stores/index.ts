@@ -73,6 +73,18 @@ export function getDraftStores(env: Env = process.env, root: string = process.cw
   };
 }
 
+/**
+ * The live site's media folder, for a preview to read from and never write to: null on the live site and off Vercel,
+ * where the media store is that folder already. A preview keeps its own uploads in its own folder, so without this it
+ * draws the published photography page with no photo in it (Bernardo, Dec 27, 2026: "make the preview work as if it
+ * was real so i dont have to make sure again").
+ */
+export function getLiveMedia(env: Env = process.env): Pick<MediaStore, "get"> | null {
+  if (storeMode(env) === "fs" || draftSpace(env) === "") return null;
+  assertEnv(missingDraftEnv(env));
+  return { get: blobMediaStore("").get };
+}
+
 /** Locked case studies and their password: the private Blob store, or a local folder (.data/locked, gitignored). */
 export function getLockedStore(env: Env = process.env, root: string = process.cwd()): LockedStore {
   if (storeMode(env) === "fs") return fsLockedStore(env.STORE_FS_LOCKED_DIR || path.join(root, ".data/locked"));
