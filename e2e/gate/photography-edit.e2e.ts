@@ -199,6 +199,19 @@ test("the roll: photos dropped on the strip land first, are moved, described and
   await page.mouse.up();
   await expect.poll(names).toEqual(["harbor.png", "tower.png", "street.png"]);
 
+  // A file named like a photo on the roll, larger: it takes that photo's place and no other moves.
+  const before = await rows.nth(1).locator("img").getAttribute("src");
+  const again = await page.evaluateHandle(({ name, type, data }) => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], name, { type }));
+    return transfer;
+  }, { name: "tower.png", type: "image/png", data: (await png("#8c6a6a", 1600, 2400)).toString("base64") });
+  await strip.dispatchEvent("drop", { dataTransfer: again });
+  await expect.poll(() => rows.nth(1).locator("img").getAttribute("src"), { timeout: 30_000 }).not.toBe(before);
+  await expect(rows).toHaveCount(3);
+  await expect.poll(names).toEqual(["harbor.png", "tower.png", "street.png"]);
+  await expect(strip.getByRole("status")).toHaveText("3 photos. New ones land first.", { timeout: 15_000 });
+
   // Send to top, on every photo but the first: the last one becomes the first.
   await expect(rows.first().getByRole("button", { name: /to top$/ })).toHaveCount(0);
   const top = page.getByRole("button", { name: "Send street.png to top" });
@@ -241,7 +254,8 @@ test("the roll: photos dropped on the strip land first, are moved, described and
   const kept = site().photography.photos as { src: string; alt: string; width: number; height: number; name: string }[];
   expect(kept.map(({ name, alt, width, height }) => ({ name, alt, width, height }))).toEqual([
     { name: "harbor.png", alt: "Boats at rest in the harbor", width: 1200, height: 800 },
-    { name: "tower.png", alt: "", width: 800, height: 1200 },
+    // The larger tower that took the first one's place.
+    { name: "tower.png", alt: "", width: 1600, height: 2400 },
   ]);
   // The files stay in the media store: none is written beside the published content.
   expect(fs.existsSync(path.join(PUBLISH_ROOT, "media", "photography"))).toBe(false);
