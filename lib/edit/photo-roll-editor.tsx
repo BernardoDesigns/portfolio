@@ -80,6 +80,10 @@ export function PhotoRollEditor({ initial, span, children }: { initial: RollPhot
       const roll = now.current ?? [];
       // The same file twice is one photo.
       if (roll.some((photo) => photo.src === src)) return;
+      // A file named as a photo already on the roll is that photo again, done better (Bernardo, Dec 27, 2026: the small
+      // ones, upscaled): it takes the old one's place and keeps its words.
+      const old = name ? roll.findIndex((photo) => photo.name === name) : -1;
+      if (old !== -1) return void keep(roll.map((photo, index) => (index === old ? { src, alt: photo.alt || alt, width, height, name } : photo)));
       // First on the roll, the batch in the order it was given.
       void keep([...roll.slice(0, landed), { src, alt, width, height, ...(name ? { name } : {}) }, ...roll.slice(landed)]);
       landed += 1;
