@@ -65,3 +65,16 @@ Bernardo, Dec 26: "ditch flickr and go with my own storage", batch drag and drop
 ### Send to top leaves you where you are (Dec 27, 2026)
 
 Bernardo: "the user does not travel with the image so they can continue promoting images to the top". Send to top moves the photo, moves no focus to it, and holds the page: the photo after it stays where it stood in the window (for the last photo, the page keeps its scroll). The list opts out of the browser's scroll anchoring in the editor. Up and Down on a grip still take focus with the photo.
+
+### Behind the password (Dec 27, 2026)
+
+Bernardo: "I want to be able to lock the photography page behind the same password", "send someone a link to the photography page and give them the password to see that".
+
+- "Lock this page…" in the photography editor's Page menu asks first, then works at once with no publish; "Unlock this page" is one press. The mark is in the private store (`photosClosed`, `lib/edit/lock.ts`). It can't be locked before a password for locked studies is set.
+- While locked, `proxy.ts` sends `/photography` and `/photography/N` to `/photography/~N`. That page checks the visitor: the password screen ("Private photographs"), or the roll for a visitor with the password's cookie. Right password lands on the page asked for. Never cached, never indexed.
+- A photo's own address is the site's 404 page without the cookie. The proxy believes the lock and the password's version for 15 seconds.
+- One password and one cookie: whoever can open photography can open the locked studies, and the other way round. The lock question says so.
+- The whole site's lock wins (his pick on a card, Dec 27): while the site is locked the link shows Under construction, password or not.
+- The Photography link in the header and footer stays as it is, with no lock mark (his word).
+- The editor, signed in, always sees the page. The list of photo names and their descriptions in `content/site.json` stays in the repo; the photos themselves were never there.
+

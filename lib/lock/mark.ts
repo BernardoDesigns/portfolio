@@ -6,3 +6,9 @@ export const LOCKED_MARK = "~";
 
 /** The slug a marked param stands for, or undefined for a param that isn't marked. */
 export const markedSlug = (param: string) => (param.startsWith(LOCKED_MARK) ? param.slice(LOCKED_MARK.length) : undefined);
+
+/**
+ * The photography page behind the password: the proxy sends /photography to /photography/~1 and /photography/N to
+ * /photography/~N, names no built page has. The page there checks the visitor before it shows a photo.
+ */
+export const markedPage = (param: string) => (param.startsWith(LOCKED_MARK) ? param.slice(LOCKED_MARK.length) : undefined);

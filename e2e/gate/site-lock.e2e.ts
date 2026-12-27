@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { hashPassword } from "../../lib/auth/password";
+import { fsLockedStore } from "../../lib/stores/fs";
 import { LOCKED_DIR, TEST_PASSWORD, THROWAWAY } from "./playwright.config";
 import { chip, homeTurn, pageTools, pastSheet } from "./chrome";
 
@@ -11,6 +13,8 @@ import { chip, homeTurn, pageTools, pastSheet } from "./chrome";
  * (playwright.config.ts), and always leaves the site open.
  */
 const MARK = path.join(LOCKED_DIR, "_site-closed");
+// The photography page's own lock closes that page for every test, so it is tried here too, and always left open.
+const PHOTOS_MARK = path.join(LOCKED_DIR, "_photos-closed");
 const PUBLIC = ["/", "/work", "/photography", "/work/sample-field-notes", "/work/sample-clinic-scheduling", "/work/sample-field-notes.rsc", "/work/no-such-case-study"];
 const menu = (page: Page) => page.getByRole("menu", { name: "Page menu" });
 
@@ -19,9 +23,11 @@ test.beforeEach(async () => {
   test.setTimeout(180_000);
   giveBack = await homeTurn();
   fs.rmSync(MARK, { force: true });
+  fs.rmSync(PHOTOS_MARK, { force: true });
 });
 test.afterEach(() => {
   fs.rmSync(MARK, { force: true });
+  fs.rmSync(PHOTOS_MARK, { force: true });
   giveBack();
 });
 
@@ -153,4 +159,63 @@ test("Lock whole site asks first, closes every public page at once with no publi
   await expect(again.getByRole("button", { name: "Page", exact: true })).toBeVisible();
   await expect.poll(async () => (await visitor(browser, ["/"]))[0].closed, { timeout: 25_000, intervals: [1000] }).toBe(false);
   for (const { at, status, closed } of await visitor(browser, PUBLIC)) expect([at, status, closed]).toEqual([at, at.endsWith("no-such-case-study") ? 404 : 200, false]);
+});
+
+test("Lock this page puts photography behind the studies' password at once: the link asks for it, a right one lands on the page, and Unlock opens it again", async ({ page, browser }) => {
+  const PASSWORD = "e2e-photos-password";
+  await fsLockedStore(LOCKED_DIR).setPassword(await hashPassword(PASSWORD));
+  await signIn(page);
+  await page.goto("/edit/photography");
+  const tools = await pageTools(page);
+  await tools.getByRole("button", { name: "Page" }).click();
+  await expect(menu(page).getByRole("menuitem")).toHaveText(["Lock this page…", /^Exit edit mode/, "Discard draft…"]);
+  // It asks first, and says who else the password lets in.
+  await menu(page).getByRole("menuitem", { name: "Lock this page…" }).click();
+  const question = chip(page).getByRole("alertdialog");
+  await expect(question).toContainText("Lock the photography page? Right away, visitors need the password for locked studies to see it or any photo on it.");
+  await question.getByRole("button", { name: "Keep it open" }).click();
+  expect(fs.existsSync(PHOTOS_MARK)).toBe(false);
+  await menu(page).getByRole("menuitem", { name: "Lock this page…" }).click();
+  await chip(page).getByRole("alertdialog").getByRole("button", { name: "Lock page" }).click();
+  await expect(chip(page).getByRole("status").filter({ hasText: "Photography locked" })).toHaveText("Photography locked. Visitors need the password.", { timeout: 10_000 });
+  expect(fs.existsSync(PHOTOS_MARK)).toBe(true);
+
+  // A visitor, within the 15 seconds a server believes its last answer: the page and its later pages ask for the password.
+  const gated = async (at: string) => {
+    const [answer] = await visitor(browser, [at]);
+    return answer.body.includes("<title>Photography") && answer.body.includes('type="password"') && answer.cache === "private, no-store" && answer.robots === "noindex, nofollow";
+  };
+  await expect.poll(() => gated("/photography"), { timeout: 25_000, intervals: [1000] }).toBe(true);
+  expect(await gated("/photography/2")).toBe(true);
+  // The rest of the site is as it was, and the address the locked page is sent to is no address.
+  for (const { at, status, closed } of await visitor(browser, ["/", "/work"])) expect([at, status, closed]).toEqual([at, 200, false]);
+  expect((await visitor(browser, ["/photography/~1"]))[0].status).toBe(404);
+
+  const context = await browser.newContext();
+  try {
+    const visit = await context.newPage();
+    await visit.goto("/photography");
+    await expect(visit.getByRole("heading", { level: 1, name: "Private photographs" })).toBeVisible();
+    await expect(visit.locator("main.photography, nav, footer")).toHaveCount(0);
+    await visit.getByLabel("Password").fill("not-the-password");
+    await visit.getByRole("button", { name: "Open photographs" }).click();
+    await expect(visit.locator("#study-password-error")).toHaveText("That password didn't work.", { timeout: 15_000 });
+    await expect(visit).toHaveURL("/photography?wrong");
+    await visit.getByLabel("Password").fill(PASSWORD);
+    await visit.getByRole("button", { name: "Open photographs" }).click();
+    // In: the page itself, at its own address, and the gate gone.
+    await expect(visit.locator("main.photography")).toBeVisible({ timeout: 15_000 });
+    await expect(visit).toHaveURL("/photography");
+    await expect(visit.locator("main.study-gate")).toHaveCount(0);
+  } finally {
+    await context.close();
+  }
+
+  // The editor sees the page as it is, and the menu remembers: Unlock is one press.
+  await page.goto("/edit/photography");
+  await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
+  await menu(page).getByRole("menuitem", { name: "Unlock this page" }).click();
+  await expect(chip(page).getByRole("status").filter({ hasText: "Photography unlocked" })).toHaveText("Photography unlocked. Anyone can see it.", { timeout: 10_000 });
+  expect(fs.existsSync(PHOTOS_MARK)).toBe(false);
+  await expect.poll(() => gated("/photography"), { timeout: 25_000, intervals: [1000] }).toBe(false);
 });

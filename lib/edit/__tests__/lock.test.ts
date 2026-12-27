@@ -37,7 +37,7 @@ vi.mock("../../stores", async (original) => {
 });
 const { discardHomeDraft, publishHome, saveHomeDraft } = await import("../home");
 const { discardDraft, publishDraft } = await import("../actions");
-const { lockPasswordSet, setLockPassword, setSiteLocked, siteLocked } = await import("../lock");
+const { lockPasswordSet, photosLocked, setLockPassword, setPhotosLocked, setSiteLocked, siteLocked } = await import("../lock");
 const { createStudy, deleteStudy, duplicateStudy, hideStudy, reorderStudies } = await import("../studies");
 const { homeForEditing, listForEditing, loadForEditing } = await import("../load");
 const { issueSession } = await import("../../auth/tokens");
@@ -874,5 +874,28 @@ describe("the whole site's lock", () => {
     expect(await setSiteLocked(true)).toEqual({ ok: false, error: "Couldn't lock the site: store down" });
     broken.locked = { siteClosed: async () => Promise.reject(new Error("store down")) };
     expect(await siteLocked()).toBeNull();
+  });
+
+  it("puts photography behind the password only for the editor, only once a password is set, and never touches the site's lock", async () => {
+    cookie.value = issueSession();
+    if ((await getStores().locked.settings()) === null) {
+      expect(await setPhotosLocked(true)).toEqual({ ok: false, error: "Set the password first: home's Page menu, Password for locked studies." });
+      expect(await setLockPassword("a throwaway password")).toEqual({ ok: true });
+    }
+    expect(await photosLocked()).toBe(false);
+    expect(await setPhotosLocked("yes")).toEqual({ ok: false, error: "Lock or unlock: nothing else can be asked." });
+    expect(await setPhotosLocked(true)).toEqual({ ok: true });
+    expect(await photosLocked()).toBe(true);
+    expect(await getStores().locked.siteClosed()).toBe(false);
+    expect(await setPhotosLocked(false)).toEqual({ ok: true });
+    expect(await photosLocked()).toBe(false);
+    cookie.value = undefined;
+    await expect(setPhotosLocked(true)).rejects.toThrow("Unauthorized");
+    await expect(photosLocked()).rejects.toThrow("Unauthorized");
+    cookie.value = issueSession();
+    broken.locked = { setPhotosClosed: async () => {} };
+    expect(await setPhotosLocked(true)).toEqual({ ok: false, error: "Photography is still open: the change didn't keep. Try again." });
+    broken.locked = { photosClosed: async () => Promise.reject(new Error("store down")) };
+    expect(await photosLocked()).toBeNull();
   });
 });

@@ -91,7 +91,7 @@ test("wrong is refused, right shows it, and the second locked study then opens w
   expect((await page.context().cookies()).some((c) => c.name === "study_visitor")).toBe(false);
   // The wrong try is counted in the visitors' own cookie, not the editor's.
   const cookies = await page.context().cookies();
-  expect(cookies.find((c) => c.name === "study_throttle")).toMatchObject({ httpOnly: true, path: "/work" });
+  expect(cookies.find((c) => c.name === "study_throttle")).toMatchObject({ httpOnly: true, path: "/" });
   expect(cookies.some((c) => c.name === "edit_throttle")).toBe(false);
   expect((await page.request.get(`/media/${FIRST}/${IMAGE}`)).status()).toBe(401);
 
@@ -313,7 +313,8 @@ test.describe("the lock in the editor", () => {
     expect(JSON.parse(fs.readFileSync(repoFile(UI), "utf8")).root.props).toMatchObject({ title: UI_TITLES[UI], hidden: true });
     expect(fs.existsSync(path.join(repoMedia(UI), IMAGE))).toBe(true);
     await expect.poll(() => fs.existsSync(privateFile(UI)), { timeout: 10_000 }).toBe(false);
-    expect(fs.existsSync(privateMedia(UI))).toBe(false);
+    // The store removes the study's file first and its images next: the images are waited for, not looked for at once.
+    await expect.poll(() => fs.existsSync(privateMedia(UI)), { timeout: 10_000 }).toBe(false);
   });
 
   test("a draft that was never published is locked straight into the private store, and no file of it is ever in the repo", async ({ page, request }) => {

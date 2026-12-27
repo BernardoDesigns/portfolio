@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE, sessionExpiry } from "./lib/auth/tokens";
+import { SESSION_COOKIE, VISITOR_COOKIE, sessionExpiry, visitorVersion } from "./lib/auth/tokens";
 import { loadAllCaseStudies, lockedCardSlugs, offPublic, offSite } from "./lib/content/repo";
 import { LOCKED_MARK } from "./lib/lock/mark";
 import { CONSTRUCTION } from "./lib/lock/site";
@@ -30,6 +30,13 @@ const SITE_MEMO_MS = 15_000;
 /** The store's last answer about the whole site, and until when it is believed without asking again. */
 let site: { closed: boolean; until: number } | undefined;
 
+/** The photography page and the later pages of its roll: /photography, /photography/2. */
+const PHOTO_PAGE = /^\/photography(?:\/([1-9]\d{0,3}))?$/;
+/** How long the store's answers about the photography page's lock and the password's version are believed. */
+const PHOTOS_MEMO_MS = 15_000;
+let photos: { closed: boolean; until: number } | undefined;
+let password: { version: string | undefined; until: number } | undefined;
+
 /**
  * Next keeps a second copy of every built page, for its own links: /work.rsc and /work.segments/_full.segment.rsc hold
  * all the words of /work. Asked for by name they are that page, so every rule here is the page's own.
@@ -50,13 +57,28 @@ export async function proxy(request: NextRequest) {
   // cache: it shows the site's own 404 page, the designed one, kept by no cache (Bernardo, Dec 26, 2026: "point it to
   // my 404 page instead since that is designed").
   if (pathname.startsWith(PHOTOS)) {
-    if (!editor && (await siteClosed())) return NextResponse.rewrite(new URL("/404", request.url), { status: 404, headers: PRIVATE });
+    if (editor) return NextResponse.next();
+    const missing = () => NextResponse.rewrite(new URL("/404", request.url), { status: 404, headers: PRIVATE });
+    // The whole site's lock wins over the page's (Bernardo, Dec 27, 2026: "No, site lock wins"): the password opens
+    // nothing while the site is closed.
+    if (await siteClosed()) return missing();
+    // The page behind the password: its photos are for whoever gave it, and nobody else.
+    if ((await photosClosed()) && !(await visitorIn(request))) return missing();
     return NextResponse.next();
   }
+  // The address the locked photography page is sent to is no address of its own: asked for by name it is not found.
+  if (pathname.startsWith(`/photography/${LOCKED_MARK}`)) return NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
   if (!editor) {
     if (await siteClosed()) return construction(request);
     // The page has no place on an open site: a visitor who asks for it gets a real 404.
     if (pathname === CONSTRUCTION) return NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
+    const roll = PHOTO_PAGE.exec(pathname);
+    if (roll && (await photosClosed())) {
+      // The page there asks for the password, or shows the roll to a visitor who gave it.
+      const to = request.nextUrl.clone();
+      to.pathname = `/photography/${LOCKED_MARK}${roll[1] ?? "1"}`;
+      return NextResponse.rewrite(to, { headers: PRIVATE });
+    }
   }
   if (/^\/work\/[^/]+$/.test(pathname)) return work(pathname, request);
   return NextResponse.next();
@@ -86,6 +108,44 @@ async function siteClosed(): Promise<boolean> {
   } finally {
     clearTimeout(timer);
   }
+}
+
+/**
+ * The photography page behind the password (the photography editor's "Lock this page"), believed as the site's lock is:
+ * the store's last answer stands for PHOTOS_MEMO_MS, and a store that doesn't answer changes nothing.
+ */
+async function photosClosed(): Promise<boolean> {
+  if (photos && photos.until > Date.now()) return photos.closed;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const late = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`no answer in ${SITE_WAIT_MS} ms`)), SITE_WAIT_MS);
+    });
+    const closed = await Promise.race([getLockedStore().photosClosed(), late]);
+    photos = { closed, until: Date.now() + PHOTOS_MEMO_MS };
+    return closed;
+  } catch (error) {
+    console.error(`proxy: can't tell whether photography is locked: ${error instanceof Error ? error.message : String(error)}`);
+    return photos?.closed ?? false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Whether this visitor gave the password as it is now, for a photo's own address (the page checks for itself). The
+ * password's version is believed for PHOTOS_MEMO_MS, so a changed password closes the photos within that time. A store
+ * that doesn't answer opens nothing.
+ */
+async function visitorIn(request: NextRequest): Promise<boolean> {
+  const version = visitorVersion(request.cookies.get(VISITOR_COOKIE)?.value);
+  if (!version) return false;
+  if (!password || password.until <= Date.now()) {
+    const settings = await getLockedStore().settings().catch(() => undefined);
+    if (settings === undefined) return false;
+    password = { version: settings?.version, until: Date.now() + PHOTOS_MEMO_MS };
+  }
+  return password.version === version;
 }
 
 /** Under construction, at the address that was asked for: come back later (503), kept by no cache and no search engine. */
