@@ -5,6 +5,7 @@ import { NO_ANSWER, type Status } from "../edit/autosave";
 import type { BuildLine } from "../edit/build-poll";
 import { STOP_WORDS, type StopLine } from "../edit/use-stop";
 import { onEscape } from "../../components/editor/keys";
+import { COPY_LINK } from "../edit/copy-link";
 import { exitKeys } from "../shortcut/edit-shortcut";
 import { useSiteLocked } from "../edit/site-lock";
 import { PublishWalk } from "../../components/editor/PublishWalk";
@@ -13,7 +14,7 @@ import { isDone, nextOpen, type Walk } from "./walk";
 
 export type Discard = "idle" | "confirm" | "deleting" | "conflict" | "error";
 /** What a Page menu item left in the slot: a plain line, work under way, a delete's question, or words on a failure. */
-export type PageNote = null | "history" | "duplicating" | "deleting" | "unpublishing" | "unpublished" | "changed" | { error: string };
+export type PageNote = null | "history" | "copied" | "duplicating" | "deleting" | "unpublishing" | "unpublished" | "changed" | { error: string };
 export type Publish = PublishResult | { ok: false; unsaved: true } | { ok: false; error: true } | "publishing" | null;
 
 export type LayerProps = {
@@ -29,6 +30,8 @@ export type LayerProps = {
   drafted: boolean;
   /** The study is on the site for visitors now, so Unpublish has something to take down. */
   live: boolean;
+  /** The study is on the site but hidden (off the index or behind the password): the menu has Copy link. */
+  copyLink?: boolean;
   /** The study's title as it stands, for the delete question. */
   title: string;
   /** What the unpublish and delete questions may truthfully say (PageMenu's askWords), asked afresh as the menu opens. */
@@ -91,7 +94,7 @@ export const KEEP_MINE = "keep-mine";
  * (the discard flow, the Page menu), then what a publish said, then passive trouble the bar already flags. The wording
  * is the editor's from before the bar.
  */
-export function EditorLayer({ status, publish, build, stop, discard, unreadable, menu, drafted, live, title, facts, note, walk, goTo, on }: LayerProps): ReactNode {
+export function EditorLayer({ status, publish, build, stop, discard, unreadable, menu, drafted, live, copyLink, title, facts, note, walk, goTo, on }: LayerProps): ReactNode {
   if (status.kind === "conflict" || (status.kind === "error" && status.conflict)) {
     return (
       <Layer alert>
@@ -126,7 +129,7 @@ export function EditorLayer({ status, publish, build, stop, discard, unreadable,
     );
   }
 
-  if (menu) return <Menu title={title} drafted={drafted} live={live} facts={facts} on={on} />;
+  if (menu) return <Menu title={title} drafted={drafted} live={live} copyLink={copyLink} facts={facts} on={on} />;
   if (note === "duplicating") return <Layer>Copying the case study…</Layer>;
   if (note === "deleting") return <Layer>Deleting the case study…</Layer>;
   if (note === "unpublishing") return <Layer>Taking it off the site…</Layer>;
@@ -142,7 +145,9 @@ export function EditorLayer({ status, publish, build, stop, discard, unreadable,
     const line =
       note === "history"
         ? "Undo and redo cover this session. Past versions come after launch."
-        : note === "unpublished"
+        : note === "copied"
+          ? COPY_LINK.said
+          : note === "unpublished"
           ? "Unpublished. It's off the site and everything here is kept. The eye on its row in the index shows it again."
           : note.error;
     return (
@@ -234,7 +239,7 @@ export function EditorLayer({ status, publish, build, stop, discard, unreadable,
  * open behind the person. Checked once focus has settled, since the menu swapping in place for a question drops focus
  * for a moment.
  */
-function Menu({ title, drafted, live, facts, on }: Pick<LayerProps, "title" | "drafted" | "live" | "facts" | "on">) {
+function Menu({ title, drafted, live, copyLink, facts, on }: Pick<LayerProps, "title" | "drafted" | "live" | "copyLink" | "facts" | "on">) {
   // Focus leaving the menu closes it. Listened for on the document, not on a wrapper: the menu has to be the chip's own
   // child to stack above it.
   const close = on.closeMenu;
@@ -250,7 +255,7 @@ function Menu({ title, drafted, live, facts, on }: Pick<LayerProps, "title" | "d
     document.addEventListener("focusout", left);
     return () => document.removeEventListener("focusout", left);
   }, [close]);
-  return <PageMenu title={title} onAction={on.item} onDelete={() => on.deleteStudy()} onDiscard={on.discard} canDiscard={drafted} onUnpublish={live ? on.unpublish : undefined} locked={facts?.locked} never={facts?.never} onClose={on.closeMenu} exitHint={exitKeys()} siteLocked={siteLocked} />;
+  return <PageMenu copyLink={copyLink} title={title} onAction={on.item} onDelete={() => on.deleteStudy()} onDiscard={on.discard} canDiscard={drafted} onUnpublish={live ? on.unpublish : undefined} locked={facts?.locked} never={facts?.never} onClose={on.closeMenu} exitHint={exitKeys()} siteLocked={siteLocked} />;
 }
 
 /** A link to paste or a picture chosen in the popover: the walk opens Settings on the way there. */

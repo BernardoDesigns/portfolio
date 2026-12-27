@@ -26,7 +26,7 @@ Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor 
 - [ ] **Labels over the eyebrow.** Once a study has labels: they sit on their own line on the study and in the preview drawer on a real iPhone. (PR 268)
 - [ ] **Old Bellwether links.** Click an old link, such as bellwetherdesigns.io/projects/humblebundle: it lands on the matching study. From the cloud I could see only the first hop, to bernardodesigns.com with the path kept. (PR 267)
 
-# When you pass by (65 checks, not owed)
+# When you pass by (66 checks, not owed)
 
 ## On your iPhone
 
@@ -68,7 +68,8 @@ Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor 
 - [ ] **Menu and pin on a scroll.** In a case study's editor, click the summary under the title: a pencil dot sits on the middle of its dashed top line. Scroll with the trackpad: dot and menu stay stuck to the text with no flutter. Do the same with an image block selected. (PR 306)
 - [ ] **Photography behind the password.** In the photography editor, Page, "Hide this page…", then "Hide page". In a private window open /photography: it asks for the password, and the right one lands on the photos. Paste a photo's own address in another private window: it shows the 404 page. Then "Show this page". (PR 307)
 - [ ] **A password link with the whole site locked.** With the site locked and photography locked, open /photography in a private window: it asks for the password and the right one shows the photos. Do the same with a locked case study's link. Then open home in that window: Under construction. (PR 308)
-- [ ] **The hidden page.** Open a locked study's link or the hidden photography page in a private window: "Oopsie / Page hidden" over the print, as the 404 looks, with "Enter password". Press the print: the pieces gather into SHH. "Enter password" opens the password dialog. Look at it on the phone and in dark too. (PR 309)
+- [ ] **The hidden page.** Open a locked study's link or the hidden photography page in a private window: "Oopsie / Page hidden" over the print, as the 404 looks, with "Enter password". Press the print: the pieces gather into SHH. "Enter password" opens the password dialog. Look at it on the phone and in dark too. (PR 310)
+- [ ] **Copy link.** On home in edit mode, open the dots of a study that is hidden from the index or locked: "Copy link" is first under "Right away". Press it, then paste somewhere: it is the study's public address. The same in the Page menu of that study, and of photography while it is hidden. Try it on the phone too. (PR 310)
 
 - [ ] **Before and after in one drop.** In a throwaway study, add a Before / after and drag two photos from Finder onto it at once: the first by file name is Before. Open Settings and drag the Before row's grip onto the After row: the two images trade places on the page. Tested with made-up files and made-up drag events only. (PR 297)
 - [ ] **Drop images on a slide show.** In a throwaway study, add a Slide show and drag three or four photos from Finder onto it at once: the block gets a dashed line while you hold them over it, they arrive one by one under "Image 2 of 4", and you can type a caption under each. Publish the throwaway and look at it signed out. Tested with made-up files and a local store only. (PR 296)

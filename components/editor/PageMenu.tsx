@@ -4,7 +4,14 @@ import { useId, useRef, useState } from "react";
 import { ArrowGlyph, LockGlyph } from "../icons";
 import { arrowFocus, onEscape, onTabOut, pageButton, trapTab, useReturnFocus } from "./keys";
 
-export type PageMenuItem = "preview" | "duplicate" | "history" | "settings" | "all" | "exit";
+/**
+ * The link a hidden page is sent by (Bernardo, Dec 27, 2026: "a copy url option when a page is hidden... case studies,
+ * photography and any future hidden page"). A hidden page is one a visitor can't find by walking the site: off the
+ * index, or behind the password. Its menu then has Copy link, which puts the page's public address on the clipboard.
+ */
+export const COPY_LINK = { label: "Copy link", done: "Link copied", said: "Link copied.", failed: (link: string) => `Couldn't copy the link. It is ${link}` } as const;
+
+export type PageMenuItem = "preview" | "copy" | "duplicate" | "history" | "settings" | "all" | "exit";
 // The three items that swap the menu for a question.
 type Ask = "delete" | "discard" | "unpublish";
 
@@ -62,7 +69,7 @@ export function askWords(ask: Ask, title: string, { locked = false, never = fals
 // The items in three groups, a 1px divider between each.
 const GROUPS: [PageMenuItem | Own, string][][] = [
   [["preview", "Preview"], ["duplicate", "Duplicate case study"], ["history", "History"], ["settings", "Settings (slug, hidden, order)"]],
-  [["password", "Password for locked studies…"], ["site", SITE_LOCK.lock], ["photos", PHOTOS_LOCK.lock], ["home", SITE_LOCK.home]],
+  [["password", "Password for locked studies…"], ["site", SITE_LOCK.lock], ["photos", PHOTOS_LOCK.lock], ["copy", COPY_LINK.label], ["home", SITE_LOCK.home]],
   [["all", "All case studies"], ["exit", "Exit edit mode"]],
   [["discard", "Discard draft…"], ["unpublish", "Unpublish…"], ["delete", "Delete case study…"]],
 ];
@@ -94,6 +101,9 @@ type Props = {
   // Locks (true) or unlocks (false) this page behind the password. The item shows only when this is passed (Photography).
   onPhotosLock?: (locked: boolean) => void;
   photosLocked?: boolean;
+  // Whether the menu has Copy link, which fires `onAction("copy")`: a page on the site that is hidden (off the index or
+  // behind the password). Any page that can be hidden passes it.
+  copyLink?: boolean;
   // Items that are disabled: aria-disabled, still reached by the arrow keys, and pressing one fires nothing.
   disabledItems?: PageMenuItem[];
   // The items this page has, in the menu's own order: home and Photography have Exit and Discard alone. Left out, all of them.
@@ -108,7 +118,7 @@ type Props = {
 
 // The page menu, anchored under the bar. Delete, Unpublish and Discard draft swap it in place for a question in words.
 // "back" is the menu again after a question, with focus on the item that asked it.
-export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = onDiscard !== undefined, onUnpublish, locked, never, onPassword, onSiteLock, siteLocked = false, onPhotosLock, photosLocked = false, disabledItems = [], only, onClose, exitHint = "Esc", startConfirming = false }: Props) {
+export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = onDiscard !== undefined, onUnpublish, locked, never, onPassword, onSiteLock, siteLocked = false, onPhotosLock, photosLocked = false, copyLink = false, disabledItems = [], only, onClose, exitHint = "Esc", startConfirming = false }: Props) {
   const [ask, setAsk] = useState<Ask | "site" | "photos" | null>(startConfirming === true ? "delete" : startConfirming || null);
   const [back, setBack] = useState<Ask | "site" | "photos" | null>(null);
   const question = useId();
@@ -146,7 +156,7 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
     );
   }
 
-  const groups = GROUPS.map((group) => group.filter(([id]) => (id !== "unpublish" || onUnpublish) && (id !== "password" || onPassword) && (id !== "site" || onSiteLock) && (id !== "photos" || onPhotosLock) && (id !== "home" || (siteLocked && !onSiteLock)) && (!only || only.includes(id)))).filter((group) => group.length);
+  const groups = GROUPS.map((group) => group.filter(([id]) => (id !== "unpublish" || onUnpublish) && (id !== "password" || onPassword) && (id !== "site" || onSiteLock) && (id !== "photos" || onPhotosLock) && (id !== "copy" || copyLink) && (id !== "home" || (siteLocked && !onSiteLock)) && (!only || only.includes(id)))).filter((group) => group.length);
   const first = groups[0]?.[0][0];
 
   // Focus enters on the first item (or the one that asked, coming back) and the arrows move it. Tab leaves and closes the

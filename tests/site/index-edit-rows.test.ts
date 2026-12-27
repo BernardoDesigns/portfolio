@@ -163,6 +163,31 @@ describe("the more menu", () => {
     expect(lines().slice(0, 2)).toEqual(["Show in the index", "Remove the password"]);
   });
 
+  it("has Copy link for a study on the site that is hidden: off the index or behind the password, and for no other", async () => {
+    const onCopy = vi.fn(async () => true);
+    const withCopy = { ...all, onCopy };
+    // Hidden but not on the site: no link to send.
+    const { draw } = mount({ rows: hiddenRows, ...withCopy });
+    open("Field notes");
+    expect(lines()).not.toContain("Copy link");
+    key(document.activeElement!, "Escape");
+    // On the site and listed: anyone finds it.
+    draw({ rows: rows.map((row) => ({ ...row, live: true })) });
+    open("Atlas");
+    expect(lines()).not.toContain("Copy link");
+    key(document.activeElement!, "Escape");
+    draw({ rows: rows.map((row) => ({ ...row, live: true, hidden: row.id === "s0", locked: row.id === "s2" })) });
+    for (const [title, id] of [["Atlas", "s0"], ["Clinic", "s2"]]) {
+      open(title);
+      expect(lines().slice(2, 4)).toEqual(["Copy link", "Duplicate case study"]);
+      await act(async () => [...menu().querySelectorAll<HTMLElement>('[role="menuitem"]')].find((line) => line.textContent === "Copy link")!.click());
+      expect(onCopy).toHaveBeenLastCalledWith(id);
+      // The line says so, and the menu is still there to read it.
+      expect(lines()).toContain("Link copied");
+      key(document.activeElement!, "Escape");
+    }
+  });
+
   it("has Unpublish only for a study that is live, and no lock, unpublish or delete for a sample", () => {
     const { draw } = mount({ rows, ...all });
     open("Atlas");

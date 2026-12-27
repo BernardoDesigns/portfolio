@@ -6,6 +6,7 @@ import { createContext, use, useCallback, useEffect, useLayoutEffect, useMemo, u
 import { saveStatus, VIEWPORTS, type PublishPhase } from "../edit/bar-state";
 import { buildStatus, discardDraft, publishDraft, saveDraft } from "../edit/actions";
 import { deleteStudy, duplicateStudy, hideStudy, studyFacts, type StudyFacts } from "../edit/studies";
+import { COPY_LINK, copyLink } from "../edit/copy-link";
 import { createAutosave, NO_ANSWER, type Status } from "../edit/autosave";
 import { pollBuild, type BuildLine } from "../edit/build-poll";
 import { useStop } from "../edit/use-stop";
@@ -358,7 +359,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   const choosing = status.kind === "conflict" || (status.kind === "error" && status.conflict);
   // A failed "Keep mine" leaves the conflict open, so the choice stays under the bar. The Page menu shows in page mode
   // only, which the chrome knows: in a block or a field it isn't the page's, and its button is gone.
-  const layer = (title: string, goTo: GoTo) => (
+  const layer = (title: string, goTo: GoTo, hidden = false) => (
     <EditorLayer
       status={status}
       publish={publish}
@@ -369,6 +370,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       menu={menu}
       drafted={drafted}
       live={live}
+      copyLink={live && (hidden || facts?.locked === true)}
       title={title}
       facts={facts}
       note={note}
@@ -410,8 +412,9 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
           if (item === "settings") return onSettings("study");
           // The public page in Draft Mode, in its own tab: it shows the last save, and edit mode stays as it is.
           if (item === "preview") return void window.open(`/api/edit/preview?slug=${slug}`, "_blank", "noopener");
-          if (busy.current && item !== "history") return;
+          if (busy.current && item !== "history" && item !== "copy") return;
           if (item === "history") return setNote(item);
+          if (item === "copy") return void copyLink(`/work/${slug}`).then(({ ok, link }) => setNote(ok ? "copied" : { error: COPY_LINK.failed(link) }));
           if (item === "duplicate") return void runDuplicate();
           leave.current(item === "all" ? "/edit" : undefined);
         },

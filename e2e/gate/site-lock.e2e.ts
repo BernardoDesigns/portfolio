@@ -179,6 +179,13 @@ test("Hide this page puts photography behind the studies' password at once: the 
   await chip(page).getByRole("alertdialog").getByRole("button", { name: "Hide page" }).click();
   await expect(chip(page).getByRole("status").filter({ hasText: "Photography hidden" })).toHaveText("Photography hidden. Visitors need the password.", { timeout: 10_000 });
   expect(fs.existsSync(PHOTOS_MARK)).toBe(true);
+  // A hidden page is sent by its link: the menu now has Copy link, and the bar says it copied.
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await tools.getByRole("button", { name: "Page" }).click();
+  await expect(menu(page).getByRole("menuitem")).toHaveText(["Show this page", "Copy link", /^Exit edit mode/, "Discard draft…"]);
+  await menu(page).getByRole("menuitem", { name: "Copy link" }).click();
+  await expect(chip(page).getByRole("status").filter({ hasText: "Link copied" })).toHaveText("Link copied.");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(new URL("/photography", page.url()).href);
 
   // A visitor, within the 15 seconds a server believes its last answer: the page and its later pages ask for the password.
   const gated = async (at: string) => {

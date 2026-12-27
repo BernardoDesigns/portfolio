@@ -715,6 +715,17 @@ describe("page menu in a DOM", () => {
     expect(onPhotosLock.mock.calls).toEqual([[true], [false]]);
   });
 
+  it("has Copy link only on a page that says it is hidden, in the group the locks are in, and fires it as an action", () => {
+    const onAction = vi.fn();
+    expect(mount({ onAction }).find("Copy link")).toBeUndefined();
+    const study = mount({ onAction, copyLink: true });
+    expect([...study.box.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent).slice(3, 6)).toEqual(["Settings (slug, hidden, order)", "Copy link", "All case studies"]);
+    act(() => study.find("Copy link").click());
+    expect(onAction.mock.calls).toEqual([["copy"]]);
+    const photography = mount({ title: "Photography", only: ["photos", "copy", "exit", "discard"], onPhotosLock: noop, photosLocked: true, copyLink: true });
+    expect([...photography.box.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent)).toEqual(["Show this page", "Copy link", "Exit edit mode · Esc", "Discard draft…"]);
+  });
+
   it("points home from a page that cannot unlock: one line while the site is locked, with a lock and an arrow, going where All case studies goes", () => {
     const words = "Site locked. Unlock from home";
     const onAction = vi.fn();

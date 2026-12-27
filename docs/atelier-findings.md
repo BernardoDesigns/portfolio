@@ -30,6 +30,7 @@
 
 | When | What flipped | Caught at | Cost |
 |---|---|---|---|
+| 2026-12-27 | Photography's menu item (PR 307): "Lock this page…"; the owner calls pages behind the password hidden and keeps "lock" for the whole site's lock on home, so it is "Hide this page…" | the same day, by the owner, in the thread | a rename in PR 310 |
 | 2026-12-27 | Whole site lock: it closed every address, pages behind the password too (Dec 24, and again on a card on Dec 27); the owner wants locked studies and locked photography to open with the password while the rest is Under construction | production, by the owner, ten minutes after PR 307 merged | one PR (308) |
 | 2026-12-27 | Send to top (PR 305): focus followed the photo to the top and took the page with it; the owner wants to stay where he is and keep promoting | production, by the owner, twenty minutes after merge | one PR (306) |
 | 2026-12-27 | Pinned edit dot (PR 304): pinning took the dot off the mouse and drew the pin in the top window, moved by script; the owner wants the mouse's dot always, and the pin stuck to the block | production, by the owner, twenty minutes after the merge | the pin redrawn as part of the block's frame, one PR (305) |

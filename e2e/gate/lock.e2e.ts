@@ -572,6 +572,14 @@ test.describe("the lock on a phone", () => {
     await expect(lockMark(page, TOUCH)).toHaveCount(1);
     expect(fs.existsSync(repoFile(TOUCH))).toBe(true);
 
+    // A study behind the password is sent by its link: the sheet now has Copy link, which says it copied and goes away.
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await dots.tap();
+    await sheet.getByRole("menuitem", { name: "Copy link" }).tap();
+    await expect(sheet.getByRole("menuitem", { name: "Link copied" })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(new URL(`/work/${TOUCH}`, page.url()).href);
+    await expect(page.locator(".index-edit-menu[data-open]")).toHaveCount(0);
+
     await drafted(page);
     await chip(page).locator(".editor-chip > button").tap();
     await chip(page).getByRole("button", { name: "Publish" }).tap();
