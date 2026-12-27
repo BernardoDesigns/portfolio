@@ -35,6 +35,8 @@ export async function openLocked(form: FormData): Promise<void> {
   if (token && typeof password === "string" && password && (await verifyPassword(password, settings.hash))) {
     jar.set(VISITOR_COOKIE, token, { ...base, path: "/", maxAge: VISITOR_SECONDS });
     jar.delete({ ...base, name: VISITOR_THROTTLE_COOKIE, path: THROTTLE_PATH });
+    // The count kept under /work before the photography page had a lock (Dec 27, 2026) goes too.
+    jar.delete({ ...base, name: VISITOR_THROTTLE_COOKIE, path: "/work" });
     redirect(back);
   }
 

@@ -91,7 +91,7 @@ test("wrong is refused, right shows it, and the second locked study then opens w
   expect((await page.context().cookies()).some((c) => c.name === "study_visitor")).toBe(false);
   // The wrong try is counted in the visitors' own cookie, not the editor's.
   const cookies = await page.context().cookies();
-  expect(cookies.find((c) => c.name === "study_throttle")).toMatchObject({ httpOnly: true, path: "/work" });
+  expect(cookies.find((c) => c.name === "study_throttle")).toMatchObject({ httpOnly: true, path: "/" });
   expect(cookies.some((c) => c.name === "edit_throttle")).toBe(false);
   expect((await page.request.get(`/media/${FIRST}/${IMAGE}`)).status()).toBe(401);
 

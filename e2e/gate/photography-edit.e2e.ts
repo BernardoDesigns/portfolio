@@ -90,7 +90,7 @@ test("photography in edit mode: the key opens it, heading, sentence and photo co
   const tools = await pageTools(page);
   await expect(tools.getByRole("button")).toHaveText(["Page", "Publish"]);
   await chip.getByRole("button", { name: "Page" }).click();
-  await expect(chip.getByRole("menuitem")).toHaveText([/^Exit edit mode/, "Discard draft…"]);
+  await expect(chip.getByRole("menuitem")).toHaveText(["Lock this page…", /^Exit edit mode/, "Discard draft…"]);
   await page.keyboard.press("Escape");
 
   // Publish lands the three together under site.json's photography, the rest of the file kept.
