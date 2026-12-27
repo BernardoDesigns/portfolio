@@ -225,10 +225,17 @@ describe("the password page", () => {
   });
 
   it("is all a browser without the password gets, and the study is never read for it", async () => {
-    const html = await page();
+    // First the page that says it is hidden, with the way to the password dialog at the same address.
+    const hidden = await page();
+    expect(hidden).toContain("Page hidden");
+    expect(hidden).toContain('href="?password"');
+    expect(hidden).not.toContain('type="password"');
+    const html = await page(SLUG, { password: "" });
     expect(html).toContain('type="password"');
-    expect(html).not.toContain(TITLE);
-    expect(html).not.toContain(IMAGE);
+    for (const sent of [hidden, html]) {
+      expect(sent).not.toContain(TITLE);
+      expect(sent).not.toContain(IMAGE);
+    }
     expect(studyReads()).toEqual([]);
     expect(await page(SLUG, { wrong: "" })).toContain('role="alert"');
     expect(studyReads()).toEqual([]);

@@ -6,6 +6,7 @@ import { PasswordPage } from "@/components/case/PasswordPage";
 import { editorSession } from "@/lib/auth/gate";
 import { getLinkableCaseStudy, listStaticSlugs, offSite } from "@/lib/content/repo";
 import { openLocked } from "@/lib/lock/actions";
+import { ASK_PASSWORD, HiddenPage } from "@/components/oopsie/HiddenPage";
 import { markedSlug } from "@/lib/lock/mark";
 import { mayOpenLocked } from "@/lib/lock/visitor";
 import { renderCaseStudy } from "@/lib/puck/adapter";
@@ -91,7 +92,12 @@ function PreviewNote({ slug }: { slug: string }) {
 async function Locked({ slug, searchParams }: { slug: string } & Pick<PageProps<"/work/[slug]">, "searchParams">) {
   if (!isSlug(slug)) notFound();
   const draft = await preview(slug);
-  if (!draft && !(await mayOpenLocked())) return <PasswordPage slug={slug} wrong={"wrong" in (await searchParams)} action={openLocked} />;
+  if (!draft && !(await mayOpenLocked())) {
+    // First the page that says it is hidden; its link asks this same address for the password dialog.
+    const asked = await searchParams;
+    if (!(ASK_PASSWORD in asked) && !("wrong" in asked)) return <HiddenPage />;
+    return <PasswordPage slug={slug} wrong={"wrong" in asked} action={openLocked} />;
+  }
   const study = draft ?? (await lookupLocked(slug));
   // An unpublished study has no page, locked or not; only its draft preview shows.
   if (!study || (!draft && offSite(study))) notFound();

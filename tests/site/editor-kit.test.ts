@@ -693,24 +693,24 @@ describe("page menu in a DOM", () => {
     expect(onSiteLock.mock.calls).toEqual([[true], [false]]);
   });
 
-  it("has this page's lock only on photography: it asks before locking, says who else the password lets in, and unlocks at a press", () => {
+  it("hides this page only on photography, in his word for it: it asks first, says what else the password opens, and shows the page again at a press", () => {
     const onPhotosLock = vi.fn();
     const photography = { title: "Photography", only: ["photos", "exit", "discard"] as Parameters<typeof PageMenu>[0]["only"] };
     expect(mount(photography).box.querySelectorAll('[role="menuitem"]')).toHaveLength(2);
     const { box, find } = mount({ ...photography, onPhotosLock });
-    expect([...box.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent)).toEqual(["Lock this page…", "Exit edit mode · Esc", "Discard draft…"]);
-    act(() => find("Lock this page…").click());
+    expect([...box.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent)).toEqual(["Hide this page…", "Exit edit mode · Esc", "Discard draft…"]);
+    act(() => find("Hide this page…").click());
     expect(onPhotosLock).not.toHaveBeenCalled();
     const asked = box.querySelector('[role="alertdialog"]')!;
-    expect(asked.querySelector("p")!.textContent).toBe("Lock the photography page? Right away, visitors need the password for locked studies to see it or any photo on it. Anyone with that password can open your locked studies too.");
-    expect([...asked.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Keep it open", "Lock page"]);
-    act(() => find("Keep it open").click());
-    expect(document.activeElement).toBe(find("Lock this page…"));
-    act(() => find("Lock this page…").click());
-    act(() => find("Lock page").click());
+    expect(asked.querySelector("p")!.textContent).toBe("Hide the photography page? Right away, visitors need the password to see it or any photo on it. The same password opens your locked case studies.");
+    expect([...asked.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Keep it showing", "Hide page"]);
+    act(() => find("Keep it showing").click());
+    expect(document.activeElement).toBe(find("Hide this page…"));
+    act(() => find("Hide this page…").click());
+    act(() => find("Hide page").click());
     expect(onPhotosLock.mock.calls).toEqual([[true]]);
     const locked = mount({ ...photography, onPhotosLock, photosLocked: true });
-    act(() => locked.find("Unlock this page").click());
+    act(() => locked.find("Show this page").click());
     expect(locked.box.querySelector('[role="alertdialog"]')).toBeNull();
     expect(onPhotosLock.mock.calls).toEqual([[true], [false]]);
   });

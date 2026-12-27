@@ -894,7 +894,7 @@ describe("the whole site's lock", () => {
     await expect(photosLocked()).rejects.toThrow("Unauthorized");
     cookie.value = issueSession();
     broken.locked = { setPhotosClosed: async () => {} };
-    expect(await setPhotosLocked(true)).toEqual({ ok: false, error: "Photography is still open: the change didn't keep. Try again." });
+    expect(await setPhotosLocked(true)).toEqual({ ok: false, error: "Photography is still showing: the change didn't keep. Try again." });
     broken.locked = { photosClosed: async () => Promise.reject(new Error("store down")) };
     expect(await photosLocked()).toBeNull();
   });

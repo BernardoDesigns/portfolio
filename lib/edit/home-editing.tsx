@@ -265,10 +265,10 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
   /** Puts the photography page behind the password, or takes it out, at once: no draft, no publish. */
   async function lockThePhotos(locked: boolean) {
     setSiteSaid("");
-    if (!(await run(locked ? "Locking the page…" : "Unlocking the page…", () => setPhotosLocked(locked)))) return;
+    if (!(await run(locked ? "Hiding the page…" : "Showing the page…", () => setPhotosLocked(locked)))) return;
     setDoing("");
     setPhotosLockedNow(locked);
-    setSiteSaid(locked ? "Photography locked. Visitors need the password." : "Photography unlocked. Anyone can see it.");
+    setSiteSaid(locked ? "Photography hidden. Visitors need the password." : "Photography is showing. Anyone can see it.");
   }
 
   /**

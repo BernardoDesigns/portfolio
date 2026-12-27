@@ -28,15 +28,16 @@ export const SITE_LOCK = {
 } as const;
 
 /**
- * The photography page's lock (Bernardo, Dec 27, 2026): behind the same password as the locked studies. Asks first and
- * works right away, as the site's does; unlocking is one press.
+ * The photography page behind the password (Bernardo, Dec 27, 2026), in his word for it: hidden. "Lock" is kept for the
+ * whole site's lock on home ("lock this site is reserved from the homepage"). Asks first and works right away, as the
+ * site's does; showing it again is one press.
  */
 export const PHOTOS_LOCK = {
-  lock: "Lock this page…",
-  unlock: "Unlock this page",
-  question: "Lock the photography page? Right away, visitors need the password for locked studies to see it or any photo on it. Anyone with that password can open your locked studies too.",
-  keep: "Keep it open",
-  yes: "Lock page",
+  lock: "Hide this page…",
+  unlock: "Show this page",
+  question: "Hide the photography page? Right away, visitors need the password to see it or any photo on it. The same password opens your locked case studies.",
+  keep: "Keep it showing",
+  yes: "Hide page",
 } as const;
 
 /**

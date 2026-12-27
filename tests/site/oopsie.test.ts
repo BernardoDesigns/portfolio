@@ -6,6 +6,7 @@ import { ConstructionPage } from "@/components/oopsie/ConstructionPage";
 import { HOLD } from "@/components/home/ScrollDot";
 import { DOOR } from "@/components/oopsie/door";
 import { COLS, hasInk, INK, INKED, ROWS } from "@/components/oopsie/ink";
+import { HiddenPage } from "@/components/oopsie/HiddenPage";
 import { NotFoundPage } from "@/components/oopsie/NotFoundPage";
 import { built, ENOUGH } from "@/components/oopsie/rubbing";
 import { stepsFor } from "@/components/oopsie/shards";
@@ -28,6 +29,18 @@ describe("the 404 page", () => {
     const stage = read("components/oopsie/NotFoundStage.tsx");
     expect(stage).toContain('import("./shards")');
     expect(stage).not.toMatch(/^import (?!type).*"\.\/(shards|tint|ink|rubbing)"/m);
+  });
+});
+
+describe("the page a hidden page shows without the password", () => {
+  it("is the 404's cousin: the same room, its own words, and a way to the password dialog at the same address, loaded whole", () => {
+    const hidden = renderToStaticMarkup(createElement(HiddenPage));
+    expect(hidden).toContain("<h1><span>Oopsie</span> <span>Page hidden</span></h1>");
+    expect(hidden).toContain("site-nav");
+    expect(hidden).toContain('<p class="oops-line">This one is for invited eyes.</p>');
+    expect(hidden).toMatch(/<a href="\?password" class="btn">Enter password<\/a>/);
+    expect(hidden).toMatch(/<button type="button" class="oops-press" aria-pressed="false">Press the print<\/button>/);
+    expect(hidden).not.toContain("Back to home");
   });
 });
 

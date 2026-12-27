@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PasswordPage } from "@/components/case/PasswordPage";
+import { ASK_PASSWORD, HiddenPage } from "@/components/oopsie/HiddenPage";
 import { PhotographyPage } from "@/components/PhotographyPage";
 import { pageOf, pagesOf } from "@/lib/content/photo-roll";
 import { getSiteSettings } from "@/lib/content/site";
@@ -57,7 +58,12 @@ function Roll({ page }: { page: number }) {
  */
 async function Locked({ page, searchParams }: { page: number; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (!page) notFound();
-  if (!(await mayOpenLocked())) return <PasswordPage slug="" photos={page} wrong={"wrong" in (await searchParams)} action={openLocked} />;
+  if (!(await mayOpenLocked())) {
+    // First the page that says it is hidden; its link asks this same address for the password dialog.
+    const asked = await searchParams;
+    if (!(ASK_PASSWORD in asked) && !("wrong" in asked)) return <HiddenPage />;
+    return <PasswordPage slug="" photos={page} wrong={"wrong" in asked} action={openLocked} />;
+  }
   if (page > 1 || roll().length) return <Roll page={page} />;
   // No photos of its own yet: the first page still shows the Flickr photostream.
   const { photos: _, ...words } = getSiteSettings().photography ?? {};
