@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Picture } from "@/components/blocks/Picture";
 import { ProgressLine } from "@/components/editor/ProgressLine";
 import { CrossGlyph, ErrorGlyph, HandleGlyph, UpGlyph } from "@/components/icons";
@@ -87,15 +87,40 @@ export function PhotoRollEditor({ initial, span, children }: { initial: RollPhot
     if (live.current) setProblems(lines);
   };
 
-  const move = (from: number, to: number) => {
+  const move = (from: number, to: number, follow = true) => {
     const roll = now.current ?? [];
     if (to < 0 || to >= roll.length || to === from) return;
     const next = [...roll];
     next.splice(to, 0, ...next.splice(from, 1));
     void keep(next);
     // The grip follows its photo, so Up and Down keep working.
-    requestAnimationFrame(() => list.current?.querySelectorAll<HTMLElement>(".editor-roll-grip")[to]?.focus());
+    if (follow) requestAnimationFrame(() => list.current?.querySelectorAll<HTMLElement>(".editor-roll-grip")[to]?.focus());
   };
+
+  /**
+   * Send to top takes the photo and leaves the person where they are (Bernardo, Dec 27, 2026: "the user does not travel
+   * with the image so they can continue promoting images"). No focus follows the photo, and the page is held: the photo
+   * after it is kept where it stood in the window, or, for the last photo, the page keeps its scroll.
+   */
+  const stay = useRef<{ src: string | null; top: number } | null>(null);
+  const sendToTop = (src: string) => {
+    const roll = now.current ?? [];
+    const from = roll.findIndex((each) => each.src === src);
+    if (from < 1) return;
+    const after = roll[from + 1];
+    const row = after ? list.current?.children[from + 1] : null;
+    stay.current = row ? { src: after.src, top: row.getBoundingClientRect().top } : { src: null, top: window.scrollY };
+    move(from, 0, false);
+  };
+  useLayoutEffect(() => {
+    const held = stay.current;
+    stay.current = null;
+    if (!held) return;
+    const at = held.src === null ? -1 : (photos ?? []).findIndex((each) => each.src === held.src);
+    const row = at < 0 ? null : list.current?.children[at];
+    if (row) window.scrollBy({ top: row.getBoundingClientRect().top - held.top, behavior: "instant" });
+    else if (held.src === null) window.scrollTo({ top: held.top, behavior: "instant" });
+  }, [photos]);
 
   /** Where the carried photo would land: the photo under the pointer, unless that is itself. */
   const aim = () => {
@@ -266,10 +291,7 @@ export function PhotoRollEditor({ initial, span, children }: { initial: RollPhot
                         className="editor-btn editor-roll-top"
                         title="Send to top"
                         aria-label={`Send ${nameOf(photo, index)} to top`}
-                        onClick={() => {
-                          const from = (now.current ?? []).findIndex((each) => each.src === photo.src);
-                          if (from > 0) move(from, 0);
-                        }}
+                        onClick={() => sendToTop(photo.src)}
                       >
                         <UpGlyph />
                       </button>

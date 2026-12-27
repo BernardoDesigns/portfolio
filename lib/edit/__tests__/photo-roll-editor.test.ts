@@ -47,6 +47,9 @@ describe("carrying a photo on the roll", () => {
 
   it("every photo but the first has Send to top, named on hover and for a screen reader", () => {
     expect(source).toMatch(/\{index > 0 \? \(\s*<button[^>]*?className="editor-btn editor-roll-top"\s+title="Send to top"\s+aria-label=\{`Send \$\{nameOf\(photo, index\)\} to top`\}/);
-    expect(source).toContain("if (from > 0) move(from, 0);");
+    // The photo goes; the person stays: no focus follows it, and the photo beside it is held where it stood.
+    expect(source).toContain("onClick={() => sendToTop(photo.src)}");
+    expect(source).toContain("move(from, 0, false);");
+    expect(source).toContain('window.scrollBy({ top: row.getBoundingClientRect().top - held.top, behavior: "instant" })');
   });
 });

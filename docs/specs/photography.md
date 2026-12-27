@@ -61,3 +61,7 @@ Bernardo, Dec 26: "ditch flickr and go with my own storage", batch drag and drop
 - A removed photo's files stay in the store, private again once a build no longer shows them. Not built: captions, a larger view, a row of progress per file.
 - Tests: `lib/content/__tests__/photo-roll.test.ts`, `tests/site/photography.test.ts`, `lib/edit/__tests__/home.test.ts` (draft and publish with files), `e2e/gate/photography-edit.e2e.ts` (the whole path in a browser).
 - While the whole site is locked a photo's address shows a visitor the site's 404 page with a 404 (Bernardo's pick over a bare 503) (`proxy.ts`, which runs in front of the shared cache). The signed-in editor still gets it. A browser that already loaded a photo keeps its own copy.
+
+### Send to top leaves you where you are (Dec 27, 2026)
+
+Bernardo: "the user does not travel with the image so they can continue promoting images to the top". Send to top moves the photo, moves no focus to it, and holds the page: the photo after it stays where it stood in the window (for the last photo, the page keeps its scroll). The list opts out of the browser's scroll anchoring in the editor. Up and Down on a grip still take focus with the photo.

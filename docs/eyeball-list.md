@@ -26,7 +26,7 @@ Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor 
 - [ ] **Labels over the eyebrow.** Once a study has labels: they sit on their own line on the study and in the preview drawer on a real iPhone. (PR 268)
 - [ ] **Old Bellwether links.** Click an old link, such as bellwetherdesigns.io/projects/humblebundle: it lands on the matching study. From the cloud I could see only the first hop, to bernardodesigns.com with the path kept. (PR 267)
 
-# When you pass by (60 checks, not owed)
+# When you pass by (62 checks, not owed)
 
 ## On your iPhone
 
@@ -64,6 +64,8 @@ Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor 
 - [ ] **Pinned edit dot.** In a case study's editor, select a block. A pencil dot should sit on the middle of the block's top edge, clear of the corner points and the left handle, and your mouse should still wear its own dot. Scroll with the wheel and the trackpad: the pin and the menu under the block should stay on the block with no trailing. Click away and the pin goes. (PRs 304, 305)
 - [ ] **Move photos on the roll.** On the photography page in edit mode, drag a photo's grip onto another photo: the one under the pointer gets an outline and the photo lands there. Drag one from the very bottom toward the top of the window: the page should scroll under it. (PR 305)
 - [ ] **Send to top.** On any photo but the first, hover the up arrow (it says "Send to top") and click it. The photo is first, and after Publish it is the first on the public page. (PR 305)
+- [ ] **Send to top, staying put.** Scroll to the bottom of the photo roll and click the up arrow on a photo. The photo leaves, the page does not jump to the top, and the next photo's up arrow is right there to click. (PR 306)
+- [ ] **Menu and pin on a scroll.** In a case study's editor, click the summary under the title: a pencil dot sits on the middle of its dashed top line. Scroll with the trackpad: dot and menu stay stuck to the text with no flutter. Do the same with an image block selected. (PR 306)
 
 - [ ] **Before and after in one drop.** In a throwaway study, add a Before / after and drag two photos from Finder onto it at once: the first by file name is Before. Open Settings and drag the Before row's grip onto the After row: the two images trade places on the page. Tested with made-up files and made-up drag events only. (PR 297)
 - [ ] **Drop images on a slide show.** In a throwaway study, add a Slide show and drag three or four photos from Finder onto it at once: the block gets a dashed line while you hold them over it, they arrive one by one under "Image 2 of 4", and you can type a caption under each. Publish the throwaway and look at it signed out. Tested with made-up files and a local store only. (PR 296)

@@ -203,8 +203,14 @@ test("the roll: photos dropped on the strip land first, are moved, described and
   await expect(rows.first().getByRole("button", { name: /to top$/ })).toHaveCount(0);
   const top = page.getByRole("button", { name: "Send street.png to top" });
   await expect(top).toHaveAttribute("title", "Send to top");
+  // The photo goes to the top and the person stays where they are: the page keeps its place.
+  await top.scrollIntoViewIfNeeded();
+  const scrolled = await page.evaluate(() => window.scrollY);
   await top.click();
   await expect.poll(names).toEqual(["street.png", "harbor.png", "tower.png"]);
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+  // Focus did not travel to the top with it.
+  await expect(page.getByRole("button", { name: /^Move photo 1 of 3/ })).not.toBeFocused();
   await drafted(page);
 
   // The x asks first. Keep it keeps it, Remove takes it off the roll.
