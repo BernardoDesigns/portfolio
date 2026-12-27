@@ -3,12 +3,12 @@ import path from "node:path";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { hashPassword } from "../../lib/auth/password";
 import { fsLockedStore } from "../../lib/stores/fs";
-import { LOCKED_DIR, TEST_PASSWORD, THROWAWAY } from "./playwright.config";
+import { LOCKED_DIR, PUBLISH_ROOT, TEST_PASSWORD, THROWAWAY } from "./playwright.config";
 import { chip, homeTurn, pageTools, pastSheet } from "./chrome";
 
 /**
  * The whole site's lock (Bernardo, Dec 24, 2026): "Lock whole site…" in home's Page menu asks first, then shows Under
- * construction at every public address, private links too, with no publish, while the editor still sees everything.
+ * construction at every public address but the ones behind the password, with no publish, while the editor still sees everything.
  * It closes the site for every test at once, so this file runs in a project of its own, after all the others
  * (playwright.config.ts), and always leaves the site open.
  */
@@ -69,7 +69,7 @@ test("Lock whole site asks first, closes every public page at once with no publi
   await expect(menu(page).getByRole("menuitem")).toHaveText(["Password for locked studies…", "Lock whole site…", /^Exit edit mode/, "Discard draft…"]);
   await menu(page).getByRole("menuitem", { name: "Lock whole site…" }).click();
   const question = chip(page).getByRole("alertdialog");
-  await expect(question).toContainText('Lock the whole site? Right away, every page shows "Under construction" to visitors, private links too. You still see everything while you\'re signed in.');
+  await expect(question).toContainText('Lock the whole site? Right away, every page shows "Under construction" to visitors. Pages you locked with the password still open with it. You still see everything while you\'re signed in.');
   await expect(question.getByRole("button", { name: "Keep it open" })).toBeFocused();
   // Keep it open goes back to the line that asked, and nothing is locked.
   await question.getByRole("button", { name: "Keep it open" }).click();
@@ -210,6 +210,44 @@ test("Lock this page puts photography behind the studies' password at once: the 
   } finally {
     await context.close();
   }
+
+  // The whole site locked on top (Bernardo, Dec 27, 2026: "it lets the entire site be locked but I can still send
+  // hidden and un hidden urls with the password to view just that page"): the pages behind the password still ask for
+  // it, a locked study too, and everything else is Under construction.
+  const STUDY = "e2e-site-lock-locked";
+  const locked = fsLockedStore(LOCKED_DIR);
+  const sample = JSON.parse(fs.readFileSync(path.join(PUBLISH_ROOT, "content", "sample-field-notes.json"), "utf8"));
+  const doc = structuredClone({ ...sample, slug: STUDY });
+  Object.assign(doc.root.props, { title: "E2E locked under the site lock", hidden: true });
+  if (!(await locked.has(STUDY))) await locked.commit({ slug: STUDY, doc, expect: null, media: [], readMedia: async () => null });
+  try {
+    fs.writeFileSync(MARK, "closed to visitors\n");
+    await expect.poll(async () => (await visitor(browser, ["/"]))[0].closed, { timeout: 25_000, intervals: [1000] }).toBe(true);
+    expect(await gated("/photography")).toBe(true);
+    const [study, open, hidden] = await visitor(browser, [`/work/${STUDY}`, "/work/sample-field-notes", `/work/${THROWAWAY.hidden}`]);
+    expect([study.closed, study.body.includes("<title>Private case study"), study.body.includes('type="password"'), study.cache]).toEqual([false, true, true, "private, no-store"]);
+    expect(study.body).not.toContain("E2E locked under the site lock");
+    expect([open.closed, hidden.closed]).toEqual([true, true]);
+    // With the password: that page, and still nothing else.
+    const through = await browser.newContext();
+    try {
+      const visit = await through.newPage();
+      await visit.goto(`/work/${STUDY}`);
+      await visit.getByLabel("Password").fill(PASSWORD);
+      await visit.getByRole("button", { name: "Open case study" }).click();
+      await expect(visit.getByRole("heading", { level: 1, name: "E2E locked under the site lock" })).toBeVisible({ timeout: 15_000 });
+      await visit.goto("/photography");
+      await expect(visit.locator("main.photography")).toBeVisible({ timeout: 15_000 });
+      const home = await through.request.get("/", { maxRedirects: 0 });
+      expect(home.headers()["retry-after"]).toBe("3600");
+    } finally {
+      await through.close();
+    }
+  } finally {
+    fs.rmSync(MARK, { force: true });
+    await locked.remove(STUDY);
+  }
+  await expect.poll(async () => (await visitor(browser, ["/"]))[0].closed, { timeout: 25_000, intervals: [1000] }).toBe(false);
 
   // The editor sees the page as it is, and the menu remembers: Unlock is one press.
   await page.goto("/edit/photography");

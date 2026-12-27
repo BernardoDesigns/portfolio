@@ -675,7 +675,7 @@ describe("page menu in a DOM", () => {
     act(() => find("Lock whole site…").click());
     expect(onSiteLock).not.toHaveBeenCalled();
     const asked = box.querySelector('[role="alertdialog"]')!;
-    expect(asked.querySelector("p")!.textContent).toBe('Lock the whole site? Right away, every page shows "Under construction" to visitors, private links too. You still see everything while you\'re signed in.');
+    expect(asked.querySelector("p")!.textContent).toBe('Lock the whole site? Right away, every page shows "Under construction" to visitors. Pages you locked with the password still open with it. You still see everything while you\'re signed in.');
     expect([...asked.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Keep it open", "Lock site"]);
     // The safe answer has focus, and brings the menu back with focus on the line that asked.
     expect(document.activeElement).toBe(find("Keep it open"));

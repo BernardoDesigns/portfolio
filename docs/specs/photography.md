@@ -74,7 +74,7 @@ Bernardo: "I want to be able to lock the photography page behind the same passwo
 - While locked, `proxy.ts` sends `/photography` and `/photography/N` to `/photography/~N`. That page checks the visitor: the password screen ("Private photographs"), or the roll for a visitor with the password's cookie. Right password lands on the page asked for. Never cached, never indexed.
 - A photo's own address is the site's 404 page without the cookie. The proxy believes the lock and the password's version for 15 seconds.
 - One password and one cookie: whoever can open photography can open the locked studies, and the other way round. The lock question says so.
-- The whole site's lock wins (his pick on a card, Dec 27): while the site is locked the link shows Under construction, password or not.
+- The password opens the page through the whole site's lock (Bernardo, Dec 27, 13:34 ET: "it lets the entire site be locked but I can still send hidden and un hidden urls with the password to view just that page"). While the site is locked, the locked photography page and each locked case study still ask for the password and open with it; everything else is Under construction. Only pages he locked (his pick on a card). This replaces his earlier pick that day, "site lock wins".
 - The Photography link in the header and footer stays as it is, with no lock mark (his word).
 - The editor, signed in, always sees the page. The list of photo names and their descriptions in `content/site.json` stays in the repo; the photos themselves were never there.
 

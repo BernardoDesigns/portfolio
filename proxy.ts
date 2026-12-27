@@ -59,19 +59,18 @@ export async function proxy(request: NextRequest) {
   if (pathname.startsWith(PHOTOS)) {
     if (editor) return NextResponse.next();
     const missing = () => NextResponse.rewrite(new URL("/404", request.url), { status: 404, headers: PRIVATE });
-    // The whole site's lock wins over the page's (Bernardo, Dec 27, 2026: "No, site lock wins"): the password opens
-    // nothing while the site is closed.
+    // The page behind the password: its photos are for whoever gave it, and nobody else, whether the whole site is
+    // locked or open (below: the password opens its own pages through the site's lock).
+    if (await photosClosed()) return (await visitorIn(request)) ? NextResponse.next() : missing();
     if (await siteClosed()) return missing();
-    // The page behind the password: its photos are for whoever gave it, and nobody else.
-    if ((await photosClosed()) && !(await visitorIn(request))) return missing();
     return NextResponse.next();
   }
   // The address the locked photography page is sent to is no address of its own: asked for by name it is not found.
   if (pathname.startsWith(`/photography/${LOCKED_MARK}`)) return NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
   if (!editor) {
-    if (await siteClosed()) return construction(request);
-    // The page has no place on an open site: a visitor who asks for it gets a real 404.
-    if (pathname === CONSTRUCTION) return NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
+    // A page behind the password opens with it whether the whole site is locked or not (Bernardo, Dec 27, 2026: "it
+    // lets the entire site be locked but I can still send hidden and un hidden urls with the password to view just
+    // that page"). So the pages he locked are looked for first, and the site's lock closes everything else.
     const roll = PHOTO_PAGE.exec(pathname);
     if (roll && (await photosClosed())) {
       // The page there asks for the password, or shows the roll to a visitor who gave it.
@@ -79,14 +78,27 @@ export async function proxy(request: NextRequest) {
       to.pathname = `/photography/${LOCKED_MARK}${roll[1] ?? "1"}`;
       return NextResponse.rewrite(to, { headers: PRIVATE });
     }
+    if (await siteClosed()) {
+      // A locked study's own address still asks for the password. With no answer from the store it stays closed.
+      const slug = /^\/work\/([^/]+)$/.exec(pathname)?.[1];
+      if (slug && isSlug(slug) && (await lockedNow(slug, STORE_WAIT_MS))) {
+        const to = request.nextUrl.clone();
+        to.pathname = `/work/${LOCKED_MARK}${slug}`;
+        return NextResponse.rewrite(to, { headers: PRIVATE });
+      }
+      return construction(request);
+    }
+    // The page has no place on an open site: a visitor who asks for it gets a real 404.
+    if (pathname === CONSTRUCTION) return NextResponse.rewrite(new URL("/404", request.url), { status: 404 });
   }
   if (/^\/work\/[^/]+$/.test(pathname)) return work(pathname, request);
   return NextResponse.next();
 }
 
 /**
- * The whole site, locked from the Page menu: every public address, a private study link too, shows Under construction
- * until it is unlocked. The mark is in the private store, so locking needs no publish and no build, and every server
+ * The whole site, locked from the Page menu: every public address shows Under construction until it is unlocked, a
+ * hidden study's link too. Only a page behind the password (a locked study, the photography page once locked) still
+ * asks for it and opens with it. The mark is in the private store, so locking needs no publish and no build, and every server
  * believes the store's last answer for SITE_MEMO_MS: a lock or an unlock reaches every visitor within that time.
  *
  * A store that doesn't answer never takes the open site down, and never opens a locked one: the last answer stands. A
