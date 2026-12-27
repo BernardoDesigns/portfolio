@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { HandleGlyph } from "../icons";
+import { HandleGlyph, PencilGlyph } from "../icons";
 import { snapHeight, type Height } from "./heights";
 import { onEscape } from "./keys";
 import { ProgressLine, type Progress } from "./ProgressLine";
@@ -280,6 +280,12 @@ export function BlockFrame({ children, after, selected = false, fixed = false, m
           className="editor-frame"
           style={{ left: box.x, top: box.y, width: box.width, height: box.height, ...(height && { "--point-in": `${Math.min(POINT_IN_PX, box.height / 2)}px` }) } as React.CSSProperties}
         >
+          {/* The pin (Bernardo, Dec 27, 2026): a second edit dot parked on the middle of the frame's top edge while the
+              block is selected, clear of the corner points and the handle. It is part of the frame, so it scrolls with
+              the block and never trails it. It takes no press and says nothing; the mouse keeps its own dot. */}
+          <span className="editor-pin" data-flush={box.flush || undefined} aria-hidden="true">
+            <PencilGlyph />
+          </span>
           {!fixed && (
             <>
               {movable && !stacked && <button

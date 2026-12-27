@@ -113,7 +113,7 @@ Build-session artefacts the PR gate checks:
 
 ## Pinned to the selected block (Dec 27, 2026)
 
-Bernardo reversed the earlier choice not to park the dot on what is selected. While a block is selected (its frame is drawn), the dot is on the middle of the frame's top edge and not on the mouse: clear of the four corner points and the handle at the left edge. The canvas's root carries `data-edit-pinned`, and the one rule that hides the cursor stands down, so the browser's own pointer shows everywhere. Letting the block go puts the dot back on the mouse where a click would edit. Code: `lib/edit/pin.ts`, used by the case study editor and by home and photography.
+Bernardo reversed the earlier choice not to park the dot on what is selected. While a block is selected (its frame is drawn), a second dot, `.editor-pin`, sits on the middle of the frame's top edge: clear of the four corner points and the handle at the left edge. It is a child of the frame (`components/editor/BlockFrame.tsx`), so it moves with the block exactly, on a scroll too; a first version drawn in the top window and moved by script trailed the block, and took the dot off the mouse, and he asked for both back the same day. The mouse's own dot is unchanged: it wears the pointer over everything a click would edit, selected block included.
 
 ## Open questions
 

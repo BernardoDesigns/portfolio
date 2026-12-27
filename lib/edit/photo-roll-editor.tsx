@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type DragEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Picture } from "@/components/blocks/Picture";
 import { ProgressLine } from "@/components/editor/ProgressLine";
-import { CrossGlyph, ErrorGlyph, HandleGlyph } from "@/components/icons";
+import { CrossGlyph, ErrorGlyph, HandleGlyph, UpGlyph } from "@/components/icons";
 import { rollSizes } from "@/components/PhotoRoll";
 import { PHOTO_ALT_MAX, PHOTOS_MAX, PHOTOS_SLUG, type RollPhoto } from "../content/photo-roll";
 import { sendBatch } from "../puck/batch";
@@ -14,12 +14,33 @@ import { useHomeEdit } from "./home-editing";
 const OWNER = "photography-roll";
 const IMAGE_TYPES = "image/jpeg,image/png,image/webp,image/avif,image/gif";
 const carriesFiles = (event: DragEvent) => [...event.dataTransfer.types].includes("Files");
+/** While a photo is carried, the page scrolls when the pointer is this near the window's top or bottom, this fast at most (px a frame). */
+const EDGE = 96;
+const SPEED = 18;
+
+/** The photo under a point, by its place on the roll, or null off the roll. */
+export function photoAt(list: Element | null, x: number, y: number): number | null {
+  if (!list) return null;
+  const row = list.ownerDocument.elementFromPoint(x, y)?.closest("li");
+  const at = row && row.parentElement === list ? [...list.children].indexOf(row) : -1;
+  return at < 0 ? null : at;
+}
+
+/** How far to scroll this frame for a pointer at `y` in a window `tall`: faster the nearer the edge, nothing in between. */
+export function edgeScroll(y: number, tall: number): number {
+  if (y < EDGE) return -Math.ceil((SPEED * (EDGE - Math.max(0, y))) / EDGE);
+  if (y > tall - EDGE) return Math.ceil((SPEED * (Math.min(tall, y) - (tall - EDGE))) / EDGE);
+  return 0;
+}
 
 /**
  * The photography page's own photos in edit mode (Bernardo, Dec 26, 2026: "batch drag and drop upload"). A drop strip
  * sits on top of the roll: any number of photos let go on it, or chosen, upload one after another and land first on
  * the roll, in the order of their names as given. Each photo wears a grip that moves it (dragged onto another photo,
- * or with the Up and Down arrow keys) and an x that removes it, which asks first. Under each, what it shows, in words.
+ * or with the Up and Down arrow keys), an arrow that sends it to the top of the roll, and an x that removes it, which
+ * asks first. The grip follows the pointer itself (Bernardo, Dec 27, 2026: the browser's own drag and drop never
+ * moved a photo for him), and the page scrolls when a carried photo nears the window's top or bottom, so one can
+ * travel the whole roll. Under each, what it shows, in words.
  * Every change saves into the page's draft, and nothing reaches visitors until Publish. All the photos are here on one
  * page: the public page turns them twelve at a time.
  *
@@ -31,6 +52,8 @@ export function PhotoRollEditor({ initial, span, children }: { initial: RollPhot
   const now = useRef(initial);
   const [over, setOver] = useState(false);
   const [held, setHeld] = useState<number | null>(null);
+  const [onto, setOnto] = useState<number | null>(null);
+  const carry = useRef<{ from: number; onto: number | null; x: number; y: number; frame: number } | null>(null);
   const [asking, setAsking] = useState<string | null>(null);
   const [problems, setProblems] = useState<string[]>([]);
   const uploading = useUpload(OWNER);
@@ -73,6 +96,44 @@ export function PhotoRollEditor({ initial, span, children }: { initial: RollPhot
     // The grip follows its photo, so Up and Down keep working.
     requestAnimationFrame(() => list.current?.querySelectorAll<HTMLElement>(".editor-roll-grip")[to]?.focus());
   };
+
+  /** Where the carried photo would land: the photo under the pointer, unless that is itself. */
+  const aim = () => {
+    const c = carry.current;
+    if (!c) return;
+    const at = photoAt(list.current, c.x, c.y);
+    c.onto = at === c.from ? null : at;
+    setOnto(c.onto);
+  };
+  const drop = (land: boolean) => {
+    const c = carry.current;
+    if (!c) return;
+    cancelAnimationFrame(c.frame);
+    carry.current = null;
+    setHeld(null);
+    setOnto(null);
+    if (land && c.onto !== null) move(c.from, c.onto);
+  };
+  const lift = (event: ReactPointerEvent<HTMLButtonElement>, index: number) => {
+    if (event.button !== 0 || carry.current) return;
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {}
+    const c = { from: index, onto: null, x: event.clientX, y: event.clientY, frame: 0 };
+    carry.current = c;
+    setHeld(index);
+    // Near the window's top or bottom the page scrolls under the carried photo, and what it is over is read again.
+    const tick = () => {
+      const by = edgeScroll(c.y, window.innerHeight);
+      if (by) {
+        window.scrollBy(0, by);
+        aim();
+      }
+      c.frame = requestAnimationFrame(tick);
+    };
+    c.frame = requestAnimationFrame(tick);
+  };
+  useEffect(() => () => cancelAnimationFrame(carry.current?.frame ?? 0), []);
 
   const nameOf = (photo: RollPhoto, index: number) => photo.name || `photo ${index + 1}`;
   const full = (photos?.length ?? 0) >= PHOTOS_MAX;
@@ -150,13 +211,7 @@ export function PhotoRollEditor({ initial, span, children }: { initial: RollPhot
             <li
               key={photo.src}
               data-held={held === index ? "" : undefined}
-              onDragOver={(event) => held !== null && event.preventDefault()}
-              onDrop={(event) => {
-                if (held === null) return;
-                event.preventDefault();
-                move(held, index);
-                setHeld(null);
-              }}
+              data-onto={onto === index ? "" : undefined}
             >
               <div style={{ aspectRatio: `${photo.width} / ${photo.height}` }}>
                 <Picture src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes={rollSizes(span)} />
@@ -184,14 +239,16 @@ export function PhotoRollEditor({ initial, span, children }: { initial: RollPhot
                     <button
                       type="button"
                       className="editor-roll-grip"
-                      draggable
                       aria-label={`Move photo ${index + 1} of ${photos.length}, ${nameOf(photo, index)}. Up and Down arrow keys move it.`}
-                      onDragStart={(event) => {
-                        event.dataTransfer.effectAllowed = "move";
-                        event.dataTransfer.setData("text/plain", String(index));
-                        setHeld(index);
+                      onPointerDown={(event) => lift(event, index)}
+                      onPointerMove={(event) => {
+                        if (!carry.current) return;
+                        [carry.current.x, carry.current.y] = [event.clientX, event.clientY];
+                        aim();
                       }}
-                      onDragEnd={() => setHeld(null)}
+                      onPointerUp={() => drop(true)}
+                      onPointerCancel={() => drop(false)}
+                      onLostPointerCapture={() => drop(false)}
                       onKeyDown={(event) => {
                         if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
                         event.preventDefault();
@@ -203,6 +260,20 @@ export function PhotoRollEditor({ initial, span, children }: { initial: RollPhot
                     <span className="editor-roll-place">
                       {index + 1} / {photos.length}
                     </span>
+                    {index > 0 ? (
+                      <button
+                        type="button"
+                        className="editor-btn editor-roll-top"
+                        title="Send to top"
+                        aria-label={`Send ${nameOf(photo, index)} to top`}
+                        onClick={() => {
+                          const from = (now.current ?? []).findIndex((each) => each.src === photo.src);
+                          if (from > 0) move(from, 0);
+                        }}
+                      >
+                        <UpGlyph />
+                      </button>
+                    ) : null}
                     <button type="button" className="editor-btn" aria-label={`Remove ${nameOf(photo, index)}`} onClick={() => setAsking(photo.src)}>
                       <CrossGlyph />
                     </button>

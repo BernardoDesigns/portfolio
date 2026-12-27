@@ -26,7 +26,7 @@ Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor 
 - [ ] **Labels over the eyebrow.** Once a study has labels: they sit on their own line on the study and in the preview drawer on a real iPhone. (PR 268)
 - [ ] **Old Bellwether links.** Click an old link, such as bellwetherdesigns.io/projects/humblebundle: it lands on the matching study. From the cloud I could see only the first hop, to bernardodesigns.com with the path kept. (PR 267)
 
-# When you pass by (58 checks, not owed)
+# When you pass by (60 checks, not owed)
 
 ## On your iPhone
 
@@ -61,7 +61,9 @@ Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor 
 - [ ] **Password manager on sign-in.** Signed out, press Cmd+Shift+E on bernardodesigns.com. In the "Enter Content Manager" dialog your password manager should offer the saved password. If it offers nothing, save the password once for bernardodesigns.com under the name "editor" (the old one was saved for the vercel.app address), and in Chrome turn on the iCloud Passwords extension when it asks. (PR 304)
 - [ ] **One sheet on the way in.** Signed out, press Cmd+Shift+E on a public page, wait for the sheet, then type the password. The editor should open with no second sheet. (PR 304)
 - [ ] **Title animates in edit mode.** On the edit home, click a case study row. The list fades, then the study's title slides in from the left and the rest of the header fades in, as it does signed out. Do the same from a row at the end of a study. (PR 304)
-- [ ] **Pinned edit dot.** In a case study's editor, select a block. The pencil dot should move to the middle of the block's top edge and stay there while you move the mouse, clear of the corner points and the left handle. Click away and it follows the mouse again. Try a small block and a tall image. (PR 304)
+- [ ] **Pinned edit dot.** In a case study's editor, select a block. A pencil dot should sit on the middle of the block's top edge, clear of the corner points and the left handle, and your mouse should still wear its own dot. Scroll with the wheel and the trackpad: the pin and the menu under the block should stay on the block with no trailing. Click away and the pin goes. (PRs 304, 305)
+- [ ] **Move photos on the roll.** On the photography page in edit mode, drag a photo's grip onto another photo: the one under the pointer gets an outline and the photo lands there. Drag one from the very bottom toward the top of the window: the page should scroll under it. (PR 305)
+- [ ] **Send to top.** On any photo but the first, hover the up arrow (it says "Send to top") and click it. The photo is first, and after Publish it is the first on the public page. (PR 305)
 
 - [ ] **Before and after in one drop.** In a throwaway study, add a Before / after and drag two photos from Finder onto it at once: the first by file name is Before. Open Settings and drag the Before row's grip onto the After row: the two images trade places on the page. Tested with made-up files and made-up drag events only. (PR 297)
 - [ ] **Drop images on a slide show.** In a throwaway study, add a Slide show and drag three or four photos from Finder onto it at once: the block gets a dashed line while you hold them over it, they arrive one by one under "Image 2 of 4", and you can type a caption under each. Publish the throwaway and look at it signed out. Tested with made-up files and a local store only. (PR 296)

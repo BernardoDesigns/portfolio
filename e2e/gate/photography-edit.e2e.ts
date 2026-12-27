@@ -172,20 +172,48 @@ test("the roll: photos dropped on the strip land first, are moved, described and
   await page.keyboard.press("ArrowDown");
   await expect.poll(names).toEqual(["tower.png", "street.png", "harbor.png"]);
   await expect(page.getByRole("button", { name: /^Move photo 2 of 3, street\.png/ })).toBeFocused();
-  // The last one's grip dragged onto the first photo: it is first.
-  const held = await page.evaluateHandle(() => new DataTransfer());
-  await page.getByRole("button", { name: /^Move photo 3 of 3, harbor\.png/ }).dispatchEvent("dragstart", { dataTransfer: held });
-  await rows.first().dispatchEvent("dragover", { dataTransfer: held });
-  await rows.first().dispatchEvent("drop", { dataTransfer: held });
+  // The last one's grip carried onto the first photo with a real mouse: it is first. On the way the photo under the
+  // pointer is marked as where it would land, and the carried one dims.
+  const grip = page.getByRole("button", { name: /^Move photo 3 of 3, harbor\.png/ });
+  await grip.scrollIntoViewIfNeeded();
+  const from = (await grip.boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await expect(rows.nth(2)).toHaveAttribute("data-held", "");
+  // Up to the window's top edge: the page scrolls back under the carried photo until the first one is there.
+  await page.mouse.move(from.x + from.width / 2, 40, { steps: 6 });
+  await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 10_000 }).toBeLessThan(400);
+  await expect(async () => {
+    const first = (await rows.first().boundingBox())!;
+    await page.mouse.move(first.x + first.width / 2, Math.max(120, first.y + first.height / 2), { steps: 4 });
+    await expect(rows.first()).toHaveAttribute("data-onto", "", { timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
+  await page.mouse.up();
   await expect.poll(names).toEqual(["harbor.png", "tower.png", "street.png"]);
+  await expect(page.locator(".editor-roll [data-held], .editor-roll [data-onto]")).toHaveCount(0);
+  // Let go on itself, or off the roll, it stays where it is.
+  const same = (await page.getByRole("button", { name: /^Move photo 1 of 3, harbor\.png/ }).boundingBox())!;
+  await page.mouse.move(same.x + same.width / 2, same.y + same.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(same.x + same.width / 2 + 30, same.y + same.height / 2 + 30, { steps: 3 });
+  await page.mouse.up();
+  await expect.poll(names).toEqual(["harbor.png", "tower.png", "street.png"]);
+
+  // Send to top, on every photo but the first: the last one becomes the first.
+  await expect(rows.first().getByRole("button", { name: /to top$/ })).toHaveCount(0);
+  const top = page.getByRole("button", { name: "Send street.png to top" });
+  await expect(top).toHaveAttribute("title", "Send to top");
+  await top.click();
+  await expect.poll(names).toEqual(["street.png", "harbor.png", "tower.png"]);
+  await drafted(page);
 
   // The x asks first. Keep it keeps it, Remove takes it off the roll.
   await page.getByRole("button", { name: "Remove street.png" }).click();
-  await expect(rows.nth(2)).toContainText("Remove this photo?");
-  await rows.nth(2).getByRole("button", { name: "Keep it" }).click();
+  await expect(rows.nth(0)).toContainText("Remove this photo?");
+  await rows.nth(0).getByRole("button", { name: "Keep it" }).click();
   await expect(rows).toHaveCount(3);
   await page.getByRole("button", { name: "Remove street.png" }).click();
-  await rows.nth(2).getByRole("button", { name: "Remove", exact: true }).click();
+  await rows.nth(0).getByRole("button", { name: "Remove", exact: true }).click();
   await expect(rows).toHaveCount(2);
   // What a photo shows, in words, under it.
   await page.getByLabel("What photo 1 shows (optional)").fill("Boats at rest in the harbor");

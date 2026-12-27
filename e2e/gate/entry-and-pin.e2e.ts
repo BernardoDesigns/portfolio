@@ -5,7 +5,7 @@ import { chip, fold, menu, pastSheet } from "./chrome";
 /**
  * Four things Bernardo asked for on Dec 27, 2026: a password manager can fill the sign-in, the draft sheet seen before
  * the sign-in dialog does not come down again after the password, a study opened from a row in edit mode plays its
- * header in as the public page does, and the edit dot pins to the top center of a selected block. Nothing here saves.
+ * header in as the public page does, and a selected block wears a pinned edit dot at its top center. Nothing here saves.
  */
 const SLUG = THROWAWAY.hidden;
 const sheet = (page: Page) => page.locator(".draft-sheet");
@@ -88,55 +88,63 @@ test("a study opened from an index row in edit mode drains the list, then its he
   expect(await canvas(page).locator(".case-header > h1").evaluate((el) => el.getAnimations().length)).toBe(0);
 });
 
-test("the edit dot pins to the top center of the selected block and goes back to the mouse when it is let go", async ({ page }) => {
+test("a selected block wears a pinned edit dot at its top center, the mouse keeps its own dot, and pin and menu stay on the block through a scroll", async ({ page }) => {
   await signIn(page);
   await page.goto(`/edit/work/${SLUG}`);
   const block = canvas(page).locator("[data-puck-dropzone] .editor-block").first();
   await expect(block).toBeVisible({ timeout: 20_000 });
   await block.scrollIntoViewIfNeeded();
-  const box = (await block.boundingBox())!;
-  // Over the block the mouse wears the dot.
-  await page.mouse.move(box.x + 40, box.y + box.height / 2);
-  await page.mouse.move(box.x + 60, box.y + box.height / 2, { steps: 3 });
-  await expect(dot(page)).toBeVisible();
-  // Selected from its Tab stop, so no caret opens in its text: the dot leaves the mouse for the frame's top center.
+  // Selected from its Tab stop, so no caret opens in its text.
   await block.locator("> .editor-pick").focus();
   await page.keyboard.press("Enter");
   const frame = canvas(page).locator(".editor-frame");
-  await expect(frame).toHaveCount(1);
-  await expect(canvas(page).locator("html")).toHaveAttribute("data-edit-pinned", "");
-  const pinned = async () => {
-    const at = (await frame.boundingBox())!;
-    const on = (await dot(page).boundingBox())!;
-    return { dx: Math.abs(on.x + on.width / 2 - (at.x + at.width / 2)), dy: Math.abs(on.y + on.height / 2 - at.y) };
-  };
-  await expect.poll(pinned, { timeout: 5000 }).toEqual({ dx: expect.closeTo(0, 0), dy: expect.closeTo(0, 0) });
-  // The mouse moves on and the dot stays; the browser's own pointer is back, over the block too.
-  await page.mouse.move(box.x + 200, box.y + box.height / 2 + 10, { steps: 4 });
-  await expect.poll(pinned).toEqual({ dx: expect.closeTo(0, 0), dy: expect.closeTo(0, 0) });
-  expect(await block.locator("> .editor-pick + *").evaluate((el) => getComputedStyle(el).cursor)).not.toBe("none");
-  // Clear of the corner points and the handle at the left edge.
-  const clear = await canvas(page).locator(".editor-frame").evaluate((el) => {
-    const mid = el.getBoundingClientRect();
-    const [x, y] = [mid.left + mid.width / 2, mid.top];
-    return [...el.querySelectorAll<HTMLElement>(".editor-handle, .editor-point")].every((control) => {
-      const hit = control.getBoundingClientRect();
-      return x + 16 < hit.left || x - 16 > hit.right || y + 16 < hit.top || y - 16 > hit.bottom;
+  const pin = frame.locator("> .editor-pin");
+  await expect(pin).toBeVisible();
+  await expect(menu(page)).toBeVisible();
+  // The pin is the frame's own: its center is on the middle of the frame's top edge, clear of the points and the handle.
+  const seat = () =>
+    frame.evaluate((el) => {
+      const [at, on] = [el.getBoundingClientRect(), el.querySelector(".editor-pin")!.getBoundingClientRect()];
+      const [x, y] = [on.left + on.width / 2, on.top + on.height / 2];
+      const clear = [...el.querySelectorAll<HTMLElement>(".editor-handle, .editor-point")].every((control) => {
+        const hit = control.getBoundingClientRect();
+        return on.right < hit.left || on.left > hit.right || on.bottom < hit.top || on.top > hit.bottom;
+      });
+      // The frame's box starts at the outer edge of its 2px outline, and the pin's center is on the outline's middle.
+      return { dx: Math.round(x - (at.left + at.width / 2)) || 0, dy: Math.round(y - at.top) - 1, clear, size: Math.round(on.width) };
     });
-  });
-  expect(clear).toBe(true);
-  // It stays on the block as the page scrolls.
-  await canvas(page).locator("html").evaluate(() => window.scrollBy(0, 60));
-  await expect.poll(pinned, { timeout: 5000 }).toEqual({ dx: expect.closeTo(0, 0), dy: expect.closeTo(0, 0) });
-  // Let go: the pin is off, and the dot is the mouse's again over what a click would edit.
-  await fold(page);
-  await expect(menu(page)).toHaveCount(0);
-  await expect(canvas(page).locator("html")).not.toHaveAttribute("data-edit-pinned", "");
-  await page.mouse.move(box.x + 80, box.y + box.height / 2 - 50, { steps: 3 });
+  await expect.poll(seat, { timeout: 5000 }).toEqual({ dx: 0, dy: 0, clear: true, size: 32 });
+  // The mouse still wears the edit dot, over the selected block too (Bernardo, Dec 27, 2026: "always").
+  const box = (await block.boundingBox())!;
+  await page.mouse.move(box.x + 40, box.y + box.height / 2);
+  await page.mouse.move(box.x + 80, box.y + box.height / 2, { steps: 3 });
+  await expect(dot(page)).toBeVisible();
   const spot = async () => {
     const on = await dot(page).boundingBox();
     return on ? Math.round(on.x + on.width / 2) : null;
   };
-  await expect(dot(page)).toBeVisible();
   await expect.poll(spot, { timeout: 5000 }).toBe(Math.round(box.x + 80));
+  expect(await block.locator("> .editor-pick + *").evaluate((el) => getComputedStyle(el).cursor)).toBe("none");
+  // A scroll: the menu is placed again inside the scroll event itself, so it is never a frame behind its block.
+  const gap = async (scroll: number) => {
+    const inFrame = page.frames().find((each) => each !== page.mainFrame())!;
+    return inFrame.evaluate(
+      (by) =>
+        new Promise<number>((done) => {
+          const read = () => window.parent.document.querySelector(".editor-pointer")!.getBoundingClientRect().top - document.querySelector(".editor-frame")!.getBoundingClientRect().bottom;
+          if (!by) return done(read());
+          window.addEventListener("scroll", () => done(read()), { once: true });
+          window.scrollBy(0, by);
+        }),
+      scroll,
+    );
+  };
+  const before = await gap(0);
+  expect(await gap(48)).toBeCloseTo(before, 0);
+  expect(await gap(-31)).toBeCloseTo(before, 0);
+  expect(await seat()).toEqual({ dx: 0, dy: 0, clear: true, size: 32 });
+  // Let go: the pin goes with the frame.
+  await fold(page);
+  await expect(menu(page)).toHaveCount(0);
+  await expect(canvas(page).locator(".editor-pin")).toHaveCount(0);
 });

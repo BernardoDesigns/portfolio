@@ -5571,6 +5571,45 @@ span.editor-more {
   pointer-events: none;
 }
 
+/* The pin: the edit dot, parked. While a block is selected a second dot sits on the middle of the frame's top edge
+   (Bernardo, Dec 27, 2026: top center, so it is never on a corner's point or on the handle at the left), drawn as
+   .pointer-dot is. It is the frame's own child, so it moves with the block exactly, scrolling included. A block at the
+   very top of the page tucks it inside the edge, as it does its top points. Only for a hovering, fine pointer, as the
+   mouse's dot is. It is there with the frame and gone with it, with no fade and no travel, as the frame is. */
+.editor-pin {
+  position: absolute;
+  top: calc(var(--rule-outline) / -2);
+  left: 50%;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  border: var(--rule-divider) solid var(--ground);
+  border-radius: 50%;
+  background: var(--fg);
+  color: var(--ground);
+  box-shadow: var(--editor-shadow);
+  pointer-events: none;
+}
+
+.editor-pin[data-flush] {
+  top: 4px;
+  margin-top: 0;
+}
+
+.editor-pin svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media not all and (hover: hover) and (pointer: fine) {
+  .editor-pin {
+    display: none;
+  }
+}
+
 /* Each control keeps a 44 by 44px hit area. What shows is drawn beside the box, outside the block. */
 .editor-handle,
 .editor-point {
@@ -6151,6 +6190,8 @@ span.editor-more {
   background: none;
   color: inherit;
   cursor: grab;
+  /* A finger on the grip carries the photo; it does not scroll the page. */
+  touch-action: none;
 }
 
 .editor-slide-row .editor-btn {
@@ -6216,6 +6257,33 @@ span.editor-more {
 
 .editor-roll .photos li[data-held] {
   opacity: 0.5;
+}
+
+/* Where a carried photo would land: the photo under the pointer wears a 2px Ink line around it, 2px off its edge. */
+.editor-roll .photos li[data-onto]::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--rule-outline) * -2);
+  border: var(--rule-outline) solid var(--fg);
+  pointer-events: none;
+}
+
+/* While one is carried nothing on the roll is selected as text, and the grip keeps the closed hand. */
+.editor-roll:has(li[data-held]) {
+  user-select: none;
+}
+
+.editor-roll:has(li[data-held]) .editor-roll-grip {
+  cursor: grabbing;
+}
+
+/* Send to top stands just before the x, so the place stays in the middle of the room that is left. */
+.editor-roll-tools > .editor-roll-place:has(+ .editor-roll-top) {
+  margin-right: 0;
+}
+
+.editor-roll-tools > .editor-roll-top {
+  margin-left: auto;
 }
 
 /* The page gives a photo's box the seam's tint; the tools are the editor's own Ink surface over it. */
@@ -6937,11 +7005,9 @@ span.editor-more {
    and layers, the block frame's handle and points, the add line's "+", the index's own controls (the grip, the eye, the
    new row), the bar's chip and the pointer menu, and the hero numbers' (add, remove), which keep their own cursors. A
    link inside a block or a field is edited by a click, so it keeps the dot. The selector is UNDER_DOT in
-   lib/edit/pointer-yields.ts, which the script follows too: a test holds the two together.
-   While a block is selected the dot is pinned to the top center of its frame and off the mouse (Bernardo, Dec 27, 2026;
-   lib/edit/pin.ts marks the root data-edit-pinned), so none of this hides the cursor then. */
+   lib/edit/pointer-yields.ts, which the script follows too: a test holds the two together. */
 @media (hover: hover) and (pointer: fine) {
-  [data-edit-canvas]:not([data-edit-pinned]) :is(
+  [data-edit-canvas] :is(
     input, textarea, [contenteditable]:not([contenteditable="false"]), .editor-block > .editor-pick, .editor-block > .editor-pick + :not(.case-header), .case-header h1,
     :is(input, textarea, [contenteditable]:not([contenteditable="false"]), .editor-block > .editor-pick, .editor-block > .editor-pick + :not(.case-header), .case-header h1) *
   ):not(
@@ -6953,7 +7019,7 @@ span.editor-more {
     cursor: none;
   }
 
-  [data-edit-canvas]:not([data-edit-pinned]):has(:is(a[href], button, [role="switch"]):not(.editor-block *, [contenteditable] *):hover) .pointer-dot {
+  [data-edit-canvas]:has(:is(a[href], button, [role="switch"]):not(.editor-block *, [contenteditable] *):hover) .pointer-dot {
     opacity: 0;
   }
 
