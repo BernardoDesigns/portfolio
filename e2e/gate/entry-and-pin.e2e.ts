@@ -148,3 +148,42 @@ test("a selected block wears a pinned edit dot at its top center, the mouse keep
   await expect(menu(page)).toHaveCount(0);
   await expect(canvas(page).locator(".editor-pin")).toHaveCount(0);
 });
+
+test("a field that opens the menu with no frame wears the pin too, and a wheel scroll moves page, pin and menu as one", async ({ page }) => {
+  await signIn(page);
+  await page.goto(`/edit/work/${SLUG}`);
+  // The header's summary: rich text, so it opens the text tools, and the header draws no frame around it.
+  const summary = canvas(page).locator(".case-header .ProseMirror[contenteditable=true]").first();
+  await expect(summary).toBeVisible({ timeout: 20_000 });
+  await summary.click();
+  await expect(menu(page)).toHaveAttribute("aria-label", "Text tools");
+  await expect(canvas(page).locator(".editor-frame")).toHaveCount(0);
+  const pin = canvas(page).locator("body > .editor-pin[data-field]");
+  await expect(pin).toBeVisible();
+  const inFrame = () => page.frames().find((each) => each !== page.mainFrame())!;
+  // Its center is on the middle of the field's dashed top line, 4px above the field's edge.
+  const seat = () =>
+    inFrame().evaluate(() => {
+      const field = document.querySelector(".case-header .ProseMirror[contenteditable=true]")!.getBoundingClientRect();
+      const on = document.querySelector("body > .editor-pin[data-field]")!.getBoundingClientRect();
+      const bar = window.parent.document.querySelector(".editor-pointer")!.getBoundingClientRect();
+      return { dx: Math.round(on.left + on.width / 2 - (field.left + field.width / 2)) || 0, dy: Math.round(on.top + on.height / 2 - (field.top - 4)) || 0, gap: Math.round(bar.top - field.bottom) };
+    });
+  await expect.poll(seat).toMatchObject({ dx: 0, dy: 0 });
+  const { gap } = await seat();
+  // A wheel over the page: the scroll is made by the editor, in step with the menu, and the browser's own is called off.
+  await inFrame().evaluate(() => {
+    const kept = ((window as unknown as { __wheels: boolean[] }).__wheels = [] as boolean[]);
+    window.addEventListener("wheel", (event) => kept.push(event.defaultPrevented));
+  });
+  const box = (await summary.boundingBox())!;
+  await page.mouse.move(box.x + 30, box.y + 10);
+  const from = await inFrame().evaluate(() => window.scrollY);
+  await page.mouse.wheel(0, 90);
+  await expect.poll(() => inFrame().evaluate(() => window.scrollY)).toBe(from + 90);
+  expect(await inFrame().evaluate(() => (window as unknown as { __wheels: boolean[] }).__wheels)).toEqual([true]);
+  expect(await seat()).toEqual({ dx: 0, dy: 0, gap });
+  // Let go of the field: the pin goes with the menu.
+  await fold(page);
+  await expect(canvas(page).locator(".editor-pin")).toHaveCount(0);
+});

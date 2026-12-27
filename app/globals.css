@@ -2513,6 +2513,11 @@ html {
   list-style: none;
 }
 
+/* In the editor a photo sent to the top must not take the page with it: the browser picks no photo to hold in view. */
+.editor-roll .photos {
+  overflow-anchor: none;
+}
+
 /* The link (a plain box in edit mode) is the photo's box: it holds the photo's shape before the file arrives, in the seam's tint, so a slow
    image never moves the page. */
 .photos li > * {
@@ -5597,6 +5602,12 @@ span.editor-more {
 .editor-pin[data-flush] {
   top: 4px;
   margin-top: 0;
+}
+
+/* On a field that opens the menu with no frame around it (the header's summary): set on the page by script, at the
+   middle of the field's dashed top line, over everything the page draws. */
+.editor-pin[data-field] {
+  z-index: 40;
 }
 
 .editor-pin svg {

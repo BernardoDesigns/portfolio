@@ -23,11 +23,13 @@
 - 2026-12-27, logic: the sign-in form was a lone password field, and the owner's password manager offered nothing for it. A form a person signs in with needs a name field a manager can file under, shown or not, and a move to a new domain needs a line telling the owner his saved password does not follow.
 - 2026-12-27, logic: reordering photos on the roll never worked for the owner. It was built on the browser's own drag and drop and its browser test sent made-up dragstart and drop events, which pass whether or not a real mouse can start the drag. A test of a drag has to press, move and release a real pointer.
 - 2026-12-27, logic: anything drawn in the top window to follow a block inside the canvas trails it on a scroll, by a frame or by a whole eased move. What must look attached to a block belongs in the block's own frame; what can't live there has to be placed inside the scroll event, not a frame later.
+- 2026-12-27, logic: placing a top-window menu inside the scroll event (PR 305) still left it a frame behind its block, as the owner saw at once. A browser scrolls a page before its script hears of it, so no script can catch up; the scroll itself has to be made by the script that places the menu, or the menu has to live in the scrolling page. A headless browser test can not see this flutter: it was shipped on a guess and the owner was the test.
 
 ## Reversals
 
 | When | What flipped | Caught at | Cost |
 |---|---|---|---|
+| 2026-12-27 | Send to top (PR 305): focus followed the photo to the top and took the page with it; the owner wants to stay where he is and keep promoting | production, by the owner, twenty minutes after merge | one PR (306) |
 | 2026-12-27 | Pinned edit dot (PR 304): pinning took the dot off the mouse and drew the pin in the top window, moved by script; the owner wants the mouse's dot always, and the pin stuck to the block | production, by the owner, twenty minutes after the merge | the pin redrawn as part of the block's frame, one PR (305) |
 | 2026-12-27 | Edit dot: the owner had chosen, on a sketch outside this project, not to park the dot on the selected block; after using the editor he wants it pinned there, at the top center | production, by the owner, after days of use | one hook and a selector, part of one PR (304) |
 | 2026-12-26 | Header anchor: as tall as the title's capitals (PR 294), read off a phone where that is 55px; on a desktop it came to 129px and the owner wants 55px everywhere | production, by the owner, an hour after the merge | one small PR (295) |

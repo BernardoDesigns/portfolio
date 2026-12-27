@@ -3,9 +3,11 @@
 import { Puck, usePuck } from "@puckeditor/core";
 import type { Editor } from "@tiptap/core";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { flushSync } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import type { BarAction, Mark, SaveStatus } from "../../components/editor/types";
 import { onEscape } from "../../components/editor/keys";
+import { wheelScroll } from "./wheel-scroll";
+import { PencilGlyph } from "../../components/icons";
 import { PointerDot, pointFromEvent, type Point } from "../../components/editor/PointerDot";
 import { PointerMenu, StatusChip, type Box, type ElementMode } from "../../components/editor/PointerMenu";
 import { isSafeHref } from "../content/urls";
@@ -69,6 +71,9 @@ const EDITABLE = '[contenteditable]:not([contenteditable="false"])';
 /** The menu's height with its gap and the room it keeps from the window's edge. */
 const MENU_ROOM = 64;
 const CHROME = ".editor-pointer, .editor-chip-wrap";
+
+/** How far a field's dashed line stands outside its edge (--hover-inset): the pin's center is on that line. */
+const FIELD_LINE = 4;
 
 /** The canvas iframe's own offset in the window, or none when the canvas is this page (walks). */
 function offsetOf(canvas: Document) {
@@ -228,6 +233,9 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
   // The selected element's box in the window, read once a frame while it is selected: the field typed in, or else the
   // block's frame, which holds the whole block (caption and attribution too). A new box only when it moved.
   const [anchor, setAnchor] = useState<Box | null>(null);
+  // Where the pin goes for a field that opens the menu with no frame around it (the header's summary), in the canvas
+  // page's own coordinates, so it scrolls with the page.
+  const [fieldPin, setFieldPin] = useState<{ x: number; y: number } | null>(null);
   const textField = field ?? (typing ? (link?.editor.view.dom ?? null) : null);
   useEffect(() => {
     if (!mode || !canvas) return;
@@ -236,7 +244,14 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
     // window, not in the canvas, and a box handed over a frame late showed as the menu trailing its block on a scroll
     // (Bernardo, Dec 27, 2026).
     const read = () => {
-      const element = textField ?? canvas.querySelector(".editor-frame");
+      const framed = canvas.querySelector(".editor-frame");
+      const element = textField ?? framed;
+      // Whatever opens the menu wears the pin (Bernardo, Dec 27, 2026). A selected block's frame draws its own; a field
+      // with no frame gets one here, on the middle of its dashed top line.
+      const view = canvas.defaultView;
+      const lone = textField && !framed && view ? textField.getBoundingClientRect() : null;
+      const pin = lone ? { x: Math.round(lone.left + lone.width / 2 + view!.scrollX), y: Math.round(lone.top - FIELD_LINE + view!.scrollY) } : null;
+      setFieldPin((last) => (last?.x === pin?.x && last?.y === pin?.y ? last : pin));
       if (element) {
         const box = element.getBoundingClientRect();
         const { left, top } = offsetOf(canvas);
@@ -260,9 +275,27 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
     // A scroll, of the canvas or of this window, is answered in the scroll itself, ahead of the next frame.
     const views = [canvas.defaultView, window].filter((view, at, all): view is Window & typeof globalThis => !!view && all.indexOf(view) === at);
     for (const view of views) view.addEventListener("scroll", read, { capture: true, passive: true });
+    // The menu hangs in this window and the block scrolls in the canvas's. The browser scrolls a page ahead of its
+    // script, so however soon the menu was placed again it showed a frame behind its block: a flutter (Bernardo, Dec
+    // 27, 2026, twice). So while the menu is up, a wheel or trackpad scroll of the canvas is made here, by hand: the
+    // page moves and the menu is placed in the same step, and both are drawn together.
+    const page = canvas.defaultView;
+    const wheel = (event: WheelEvent) => {
+      const by = wheelScroll(event, canvas);
+      if (!by || !page) return;
+      const from = page.scrollY;
+      page.scrollBy({ top: by, behavior: "instant" });
+      // At the page's top or bottom nothing moved: the browser keeps the wheel, and its bounce.
+      if (page.scrollY === from) return;
+      event.preventDefault();
+      read();
+    };
+    page?.addEventListener("wheel", wheel, { passive: false });
     return () => {
       cancelAnimationFrame(frame);
       for (const view of views) view.removeEventListener("scroll", read, { capture: true });
+      page?.removeEventListener("wheel", wheel);
+      setFieldPin(null);
     };
   }, [mode, canvas, textField, chosen]);
 
@@ -495,6 +528,14 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
         />
       </div>
       {editing && canvas ? <ImageEditLayer key={JSON.stringify(editing)} canvas={canvas} slug={slug} target={editing} onClose={() => setEditing(null)} /> : null}
+      {fieldPin && canvas?.body
+        ? createPortal(
+            <span className="editor-pin" data-field="" aria-hidden="true" style={{ top: fieldPin.y, left: fieldPin.x }}>
+              <PencilGlyph />
+            </span>,
+            canvas.body,
+          )
+        : null}
       <Pointer canvas={canvas} />
       {/* Puck's own canvas applies the viewport; composed, the preview takes the width from here. */}
       <div style={{ width, maxWidth: "100%", marginInline: "auto", height: "100dvh" }}>

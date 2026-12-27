@@ -119,3 +119,9 @@ Bernardo reversed the earlier choice not to park the dot on what is selected. Wh
 
 - Whether the pour at the start of every move feels like his hand or like lag. Owner: Bernardo, on the Follow story.
 - The direction's motion-lab reference still says "not: the cursor follower section". Owner: Bernardo, once the bar rewrite in the other session has landed.
+
+### The pin on a field, and the menu on a scroll (Dec 27, 2026, 11:35 ET)
+
+Bernardo's rule: "any content block on the page that has a sub menu gets the pinned edit pointer treatment". A field that opens the menu with no frame around it (the header's summary) gets `.editor-pin[data-field]`, drawn in the canvas page's body by `lib/puck/chrome.tsx` at the middle of the field's dashed top line, in page coordinates, so it scrolls with the page. A framed block keeps the frame's own pin; there is never two.
+
+The menu still fluttered behind its block after PR 305. The browser scrolls the canvas ahead of its script, so a menu in the top window is always placed one frame late. While the menu is up, `chrome.tsx` takes the canvas's wheel events (`lib/puck/wheel-scroll.ts` says which), scrolls the page itself and places the menu in the same step. A pinch, a sideways swipe, a wheel over something that scrolls by itself, and a wheel at the page's end stay the browser's. Cost: a notched mouse wheel moves in steps, without the browser's glide, while a menu is up. Scrollbar drags and keys still scroll the browser's way.
