@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "humblebundle",
-  "updatedAt": "2026-12-17T17:22:04.296Z",
+  "updatedAt": "2026-12-27T14:41:23.979Z",
   "root": {
     "props": {
       "title": "Systems Approach, Four Wins",
@@ -25,6 +25,9 @@
       "tags": [
         "First design hire",
         "Systems"
+      ],
+      "labels": [
+        "Systems and Automation"
       ],
       "order": 3,
       "hidden": false,
