@@ -358,16 +358,31 @@ describe("proxy: the whole site", () => {
     expect((await run("/under-construction", `edit_session=${issueSession()}`)).headers.get("x-middleware-next")).toBe("1");
   });
 
-  it("locked: every address shows Under construction to a visitor, private links and locked studies too, as a 503 no cache keeps", async () => {
-    await lock("proxy-test-site-locked");
+  it("locked: every address shows Under construction to a visitor, a hidden study's link too, as a 503 no cache keeps", async () => {
     await close(true);
-    for (const path of [...PAGES, "/work/proxy-test-site-locked", "/work?x=1", "/work.rsc", "/work/sample-field-notes.segments/_full.segment.rsc"]) {
+    for (const path of [...PAGES, "/work?x=1", "/work.rsc", "/work/sample-field-notes.segments/_full.segment.rsc"]) {
       const response = await run(path, `locked_visitor=${issueVisitor("v1")}`);
       expect(getRewrittenUrl(response), path).toBe("http://localhost:3000/under-construction");
       expect(response.status, path).toBe(503);
       expect(response.headers.get("cache-control")).toBe("private, no-store");
       expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
       expect(response.headers.get("retry-after")).toBe("3600");
+    }
+  });
+
+  it("locked: a study behind the password still asks for it at its own address, and nothing else opens with it", async () => {
+    await lock("proxy-test-site-locked");
+    await close(true);
+    for (const [path, to] of [["/work/proxy-test-site-locked", "~proxy-test-site-locked"], ["/work/proxy-test-site-locked?wrong", "~proxy-test-site-locked?wrong"], ["/work/proxy-test-site-locked.rsc", "~proxy-test-site-locked"]]) {
+      const response = await run(path);
+      expect(getRewrittenUrl(response), path).toBe(`http://localhost:3000/work/${to}`);
+      expect(response.status, path).toBe(200);
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+      expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    }
+    // The password's cookie opens no page that isn't behind the password.
+    for (const path of ["/", "/work", "/work/sample-field-notes", `/work/${BUILT.hidden}`]) {
+      expect(getRewrittenUrl(await run(path, `${VISITOR_COOKIE}=${issueVisitor("v1")}`)), path).toBe("http://localhost:3000/under-construction");
     }
   });
 
@@ -495,18 +510,26 @@ describe("proxy: the photography page behind the password", () => {
     await store().setPhotosClosed(false);
   });
 
-  it("the whole site's lock wins: Under construction on the page and no photo, the password or not", async () => {
+  it("opens through the whole site's lock: the page still asks for the password and the photos open with it, while the rest is Under construction", async () => {
     const { version } = await store().setPassword("scrypt:1:1:1:c2FsdA:aGFzaGhhc2hoYXNoaGFzaA");
     await store().setPhotosClosed(true);
     await store().setSiteClosed(true);
     const cookie = `${VISITOR_COOKIE}=${issueVisitor(version)}`;
-    for (const path of ["/photography", "/photography/2"]) {
-      const response = await run(path, cookie);
-      expect(getRewrittenUrl(response), path).toBe("http://localhost:3000/under-construction");
-      expect(response.status, path).toBe(503);
+    for (const with_ of [undefined, cookie]) {
+      for (const [path, to] of [["/photography", "~1"], ["/photography/2", "~2"]]) {
+        const response = await run(path, with_);
+        expect(getRewrittenUrl(response), path).toBe(`http://localhost:3000/photography/${to}`);
+        expect(response.status, path).toBe(200);
+      }
+      expect(getRewrittenUrl(await run("/", with_))).toBe("http://localhost:3000/under-construction");
     }
+    expect((await run(photo)).status).toBe(404);
+    expect((await run(photo, cookie)).headers.get("x-middleware-next")).toBe("1");
+    // Photography unlocked while the site stays locked: Under construction again, and no photo.
+    await store().setPhotosClosed(false);
+    later();
+    expect(getRewrittenUrl(await run("/photography", cookie))).toBe("http://localhost:3000/under-construction");
     expect((await run(photo, cookie)).status).toBe(404);
     await store().setSiteClosed(false);
-    await store().setPhotosClosed(false);
   });
 });

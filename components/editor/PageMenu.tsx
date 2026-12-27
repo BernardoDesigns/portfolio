@@ -20,7 +20,7 @@ type Own = Ask | "password" | "site" | "home" | "photos";
 export const SITE_LOCK = {
   lock: "Lock whole site…",
   unlock: "Unlock site",
-  question: 'Lock the whole site? Right away, every page shows "Under construction" to visitors, private links too. You still see everything while you\'re signed in.',
+  question: 'Lock the whole site? Right away, every page shows "Under construction" to visitors. Pages you locked with the password still open with it. You still see everything while you\'re signed in.',
   keep: "Keep it open",
   yes: "Lock site",
   // On a page that cannot unlock (a case study): one line that says so and goes to home's editor, where the switch is.

@@ -142,7 +142,7 @@ export interface LockedStore {
   setPassword(hash: string): Promise<LockSettings>;
   /**
    * Whether the whole site is closed to visitors (the editor's "Lock whole site"): every public page then shows Under
-   * construction, private links too. Cheap: a mark is looked for and nothing is read. Only a mark that is there says yes.
+   * construction, but for the pages behind the password, which still open with it. Cheap: a mark is looked for and nothing is read. Only a mark that is there says yes.
    */
   siteClosed(): Promise<boolean>;
   /** Closes or opens the whole site, at once and without a publish. Opening a site that is open is fine. */
