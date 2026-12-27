@@ -27,7 +27,6 @@
     "make beautiful"
   ],
   "photography": {
-    "sentence": "I take long walks and notice things.",
     "photos": [
       {
         "src": "/media/photography/6f5b6cbcd22894bba0c5c020.webp",
@@ -100,13 +99,6 @@
         "name": "6889315265_0372357b78_o.jpg"
       },
       {
-        "src": "/media/photography/7a7b147f97684862fe3d571c.webp",
-        "alt": "",
-        "width": 667,
-        "height": 1000,
-        "name": "6889316173_2c573a32fb_o.jpg"
-      },
-      {
         "src": "/media/photography/4561201947ff8c8be0a36513.webp",
         "alt": "",
         "width": 1200,
@@ -140,41 +132,6 @@
         "width": 2500,
         "height": 1667,
         "name": "7506223208_f33016f6f5_o.jpg"
-      },
-      {
-        "src": "/media/photography/75b5a1e379b56de4fdcd705b.webp",
-        "alt": "",
-        "width": 556,
-        "height": 556,
-        "name": "7544733900_acf07ba6b1_o.jpg"
-      },
-      {
-        "src": "/media/photography/6b8b8186e26b02913e41cf6e.webp",
-        "alt": "",
-        "width": 612,
-        "height": 612,
-        "name": "7545406284_5fe5f636bf_o.jpg"
-      },
-      {
-        "src": "/media/photography/784e6fea8462764da06f14be.webp",
-        "alt": "",
-        "width": 560,
-        "height": 560,
-        "name": "7558738676_455d9e58e1_o.jpg"
-      },
-      {
-        "src": "/media/photography/3294602a0ecc5f0f7f8685fb.webp",
-        "alt": "",
-        "width": 558,
-        "height": 558,
-        "name": "7560446150_a27c88df36_o.jpg"
-      },
-      {
-        "src": "/media/photography/9fe0dd8b74f6032b34737b48.webp",
-        "alt": "",
-        "width": 612,
-        "height": 612,
-        "name": "7565501054_d90723cab9_o.jpg"
       },
       {
         "src": "/media/photography/802c88a436a23e550545de57.webp",
@@ -667,13 +624,6 @@
         "name": "img_3591-edit-2_53474988436_o.png"
       },
       {
-        "src": "/media/photography/62c99d99a4f35a5193181867.webp",
-        "alt": "",
-        "width": 1099,
-        "height": 1784,
-        "name": "IMG_4394.jpg"
-      },
-      {
         "src": "/media/photography/c70d4643279a9fe673a6d58b.webp",
         "alt": "",
         "width": 2560,
@@ -687,6 +637,7 @@
         "height": 1706,
         "name": "jt_photomerge_53475128123_o.jpg"
       }
-    ]
+    ],
+    "sentence": "I take long walks and notice things."
   }
 }
