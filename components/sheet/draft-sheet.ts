@@ -155,6 +155,14 @@ export function installDraftSheet(P: typeof SHEET_POURS) {
   // A new document: put the sheet back as the last one left it, before the first paint.
   const kept = note();
   const editing = /^\/edit(\/|$)/.test(location.pathname) && !/^\/edit\/sign-in/.test(location.pathname);
+  // The way in stopped at the sign-in dialog with the sheet already seen: the editor is told, so it does not come down a
+  // second time after the password (Bernardo, Dec 27, 2026). Any other page load forgets it.
+  const SEEN = "draft-sheet-seen";
+  const signing = /^\/edit\/sign-in/.test(location.pathname);
+  try {
+    if (signing && kept && kept.way === "in" && Date.now() - kept.until <= 20000) sessionStorage.setItem(SEEN, "1");
+    else if (!signing) sessionStorage.removeItem(SEEN);
+  } catch {}
   if (!kept || Date.now() - kept.until > 20000 || (kept.way === "in") !== editing) return keep(null);
   if (kept.way === "in") {
     build("in", "down", kept);

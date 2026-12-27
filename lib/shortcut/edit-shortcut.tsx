@@ -64,6 +64,10 @@ export function EditShortcut() {
     const shown = (event: PageTransitionEvent) => {
       if (!event.persisted) return;
       going = false;
+      // Back from the sign-in dialog without signing in: the sheet seen on the way there counts for nothing now.
+      try {
+        sessionStorage.removeItem("draft-sheet-seen");
+      } catch {}
       void draftSheet().lift();
     };
     window.addEventListener("pageshow", shown);

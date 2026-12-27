@@ -37,12 +37,27 @@ export function isEntering(at: { loaded: string; type: string; referrer: string;
   return from !== null && !isEditPath(from);
 }
 
+/**
+ * Set by the sheet's own script (components/sheet/draft-sheet.ts) when the way in stopped at the sign-in dialog with
+ * the sheet already seen. Read once: the editor that opens after the password comes up without a second sheet.
+ */
+export const SHEET_SEEN = "draft-sheet-seen";
+const takeSeen = () => {
+  try {
+    const seen = sessionStorage.getItem(SHEET_SEEN) === "1";
+    sessionStorage.removeItem(SHEET_SEEN);
+    return seen;
+  } catch {
+    return false;
+  }
+};
+
 let entered = false;
 
 /**
  * On every edit page, outside its Suspense, so it is there before the draft has loaded: where the screen used to be
- * blank for a second. If the sheet isn't already down (the shortcut lowers it over the public page first) and this is
- * a way in, it comes down here. The editor clears it once it is ready (useSheetClear).
+ * blank for a second. If the sheet isn't already down (the shortcut lowers it over the public page first), wasn't seen
+ * just before the sign-in dialog, and this is a way in, it comes down here. The editor clears it once it is ready (useSheetClear).
  */
 export function SheetIn() {
   useEffect(() => {
@@ -52,7 +67,8 @@ export function SheetIn() {
     // Back to an editor the browser kept whole, frosted as Exit left it: the sheet goes.
     const shown = (event: PageTransitionEvent) => void (event.persisted && draftSheet().lift());
     window.addEventListener("pageshow", shown);
-    if (!entered && !document.querySelector(".draft-sheet")) {
+    const seen = takeSeen();
+    if (!entered && !seen && !document.querySelector(".draft-sheet")) {
       const load = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
       if (isEntering({ loaded: load?.name ?? location.href, type: load?.type ?? "navigate", referrer: document.referrer, origin: location.origin })) {
         void draftSheet().lower(SHEET_WORDS.in);

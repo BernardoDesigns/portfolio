@@ -211,7 +211,16 @@ describe("sign-in dialog", () => {
 
   it("keeps the button live and the field editable until it is waiting", () => {
     const out = html();
-    expect(out).not.toMatch(/disabled|readOnly/);
+    expect(out).not.toMatch(/disabled/);
+    expect(out.match(/<input type="password"[^>]*>/)![0]).not.toMatch(/readOnly/);
+  });
+
+  it("gives a password manager a name to file the password under: a field nobody sees or tabs to, before the password", () => {
+    const out = html();
+    // Bernardo, Dec 27, 2026: his Mac's password manager would not fill a form that was a lone password.
+    expect(out).toMatch(/<input type="text" autoComplete="username" readOnly="" hidden="" tabindex="-1" aria-hidden="true" name="username" value="editor"\/><input type="password"/);
+    expect(out.match(/<input type="password"[^>]*>/)![0]).toContain('autoComplete="current-password"');
+    expect(out.match(/<input type="password"[^>]*>/)![0]).toContain('name="password"');
   });
 
   it("draws the two key marks as glyphs and keeps the shortcut as text for a screen reader", () => {
@@ -226,12 +235,12 @@ describe("sign-in dialog", () => {
     expect(out).not.toMatch(/aria-live/);
     expect(out).toContain('<p role="status" class="editor-status">Checking…</p>');
     expect(html()).toContain('<p role="status" class="editor-status"></p>');
-    expect(out).toMatch(/<input[^>]*readOnly=""/);
+    expect(out).toMatch(/<input type="password"[^>]*readOnly=""/);
   });
 
   it("ties the error line to the field and draws the icon beside it", () => {
     const out = html({ error: "That password is wrong." });
-    const field = out.match(/<input[^>]*>/)![0];
+    const field = out.match(/<input type="password"[^>]*>/)![0];
     const id = field.match(/aria-describedby="([^"]+)"/)![1];
     expect(field).toContain('aria-invalid="true"');
     expect(out).toMatch(new RegExp(`<p id="${id}" role="alert" class="editor-error"><svg[\\s\\S]*</svg>That password is wrong\\.</p>`));

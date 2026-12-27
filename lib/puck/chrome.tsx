@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { BarAction, Mark, SaveStatus } from "../../components/editor/types";
 import { onEscape } from "../../components/editor/keys";
 import { PointerDot, pointFromEvent, type Point } from "../../components/editor/PointerDot";
+import { usePin } from "../edit/pin";
 import { PointerMenu, StatusChip, type Box, type ElementMode } from "../../components/editor/PointerMenu";
 import { isSafeHref } from "../content/urls";
 import { deviceOf, VIEWPORTS } from "../edit/bar-state";
@@ -82,6 +83,7 @@ function offsetOf(canvas: Document) {
  */
 function Pointer({ canvas }: { canvas: Document | undefined }) {
   const [point, setPoint] = useState<Point | null>(null);
+  const pin = usePin(canvas);
   useEffect(() => {
     if (!canvas) return;
     const root = canvas.documentElement;
@@ -119,7 +121,9 @@ function Pointer({ canvas }: { canvas: Document | undefined }) {
       mark(null);
     };
   }, [canvas]);
-  return <PointerDot point={point} />;
+  // A selected block holds the dot at the top center of its frame until it is let go (Bernardo, Dec 27, 2026). The
+  // mouse is still followed underneath, so the dot goes back to it from the pin.
+  return <PointerDot point={pin ?? point} />;
 }
 
 const BARE = new Set(["SectionHeading", "RichText", "Divider", "Spacer"]);

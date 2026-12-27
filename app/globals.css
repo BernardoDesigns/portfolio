@@ -513,6 +513,28 @@ html {
   animation: case-fade var(--duration-case-rest) var(--ease-case-rest) calc(var(--case-wait) + var(--case-rest-lag)) both;
 }
 
+/* The same in edit mode (Bernardo, Dec 27, 2026), where a study's editor opens with a full page load: the row's page
+   drains what it shows before it goes, and the editor a row opened marks its canvas while the header plays in
+   (lib/edit/case-open.ts). The drain is already over when the editor is up, so the headline does not wait for it. */
+[data-case-open] {
+  --case-wait: 0ms;
+}
+
+[data-case-open] .case-header > h1 {
+  animation:
+    case-slide var(--duration-case-slide) var(--ease-case) var(--case-wait) both,
+    case-fade var(--duration-case-fade) var(--ease-case-fade) var(--case-wait) both;
+}
+
+[data-case-open] .case-header > :not(h1) {
+  animation: case-fade var(--duration-case-rest) var(--ease-case-rest) calc(var(--case-wait) + var(--case-rest-lag)) both;
+}
+
+[data-case-drain] {
+  opacity: 0;
+  transition: opacity var(--duration-pour) var(--ease-pour);
+}
+
 @keyframes case-slide {
   from {
     translate: calc(var(--case-slide) * -1) 0;
@@ -532,6 +554,18 @@ html {
   :root:active-view-transition-type(case-open) .case-header > h1,
   :root:active-view-transition-type(case-open) .case-header > :not(h1) {
     animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-case-open] .case-header > h1,
+  [data-case-open] .case-header > :not(h1) {
+    animation: none;
+  }
+
+  [data-case-drain] {
+    opacity: 1;
+    transition: none;
   }
 }
 
@@ -6903,9 +6937,11 @@ span.editor-more {
    and layers, the block frame's handle and points, the add line's "+", the index's own controls (the grip, the eye, the
    new row), the bar's chip and the pointer menu, and the hero numbers' (add, remove), which keep their own cursors. A
    link inside a block or a field is edited by a click, so it keeps the dot. The selector is UNDER_DOT in
-   lib/edit/pointer-yields.ts, which the script follows too: a test holds the two together. */
+   lib/edit/pointer-yields.ts, which the script follows too: a test holds the two together.
+   While a block is selected the dot is pinned to the top center of its frame and off the mouse (Bernardo, Dec 27, 2026;
+   lib/edit/pin.ts marks the root data-edit-pinned), so none of this hides the cursor then. */
 @media (hover: hover) and (pointer: fine) {
-  [data-edit-canvas] :is(
+  [data-edit-canvas]:not([data-edit-pinned]) :is(
     input, textarea, [contenteditable]:not([contenteditable="false"]), .editor-block > .editor-pick, .editor-block > .editor-pick + :not(.case-header), .case-header h1,
     :is(input, textarea, [contenteditable]:not([contenteditable="false"]), .editor-block > .editor-pick, .editor-block > .editor-pick + :not(.case-header), .case-header h1) *
   ):not(
@@ -6917,7 +6953,7 @@ span.editor-more {
     cursor: none;
   }
 
-  [data-edit-canvas]:has(:is(a[href], button, [role="switch"]):not(.editor-block *, [contenteditable] *):hover) .pointer-dot {
+  [data-edit-canvas]:not([data-edit-pinned]):has(:is(a[href], button, [role="switch"]):not(.editor-block *, [contenteditable] *):hover) .pointer-dot {
     opacity: 0;
   }
 

@@ -74,6 +74,24 @@ describe("the draft sheet", () => {
     expect(sheet()).toBeNull();
   });
 
+  it("stopped at the sign-in dialog with the sheet just seen, it leaves a note so the editor does not lower it again; any other page forgets", async () => {
+    void draftSheet().lower(SHEET_WORDS.in);
+    await vi.advanceTimersByTimeAsync(2200);
+    document.body.innerHTML = "";
+    at("/edit/sign-in");
+    boot();
+    expect(sheet()).toBeNull();
+    expect(sessionStorage.getItem("draft-sheet-seen")).toBe("1");
+    // Sign-in opened with no sheet before it leaves none, and a public page clears one left behind.
+    sessionStorage.clear();
+    boot();
+    expect(sessionStorage.getItem("draft-sheet-seen")).toBeNull();
+    sessionStorage.setItem("draft-sheet-seen", "1");
+    at("/work/a-study");
+    boot();
+    expect(sessionStorage.getItem("draft-sheet-seen")).toBeNull();
+  });
+
   it("with no sheet up, clear does nothing: the way in through the sign-in dialog", async () => {
     await draftSheet().clear();
     expect(sheet()).toBeNull();
