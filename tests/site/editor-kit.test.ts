@@ -65,10 +65,20 @@ describe("kit rules", () => {
     for (const value of colors) expect(value.replace(/color-mix\(in srgb, /, "(").replace(/var\(--(fg|ground|rule-\w+)\)/g, "")).not.toMatch(/#|rgb|hsl|[a-z]{4,}\(/);
     const rules = kitCss.replace(/^[\s\S]*?\*\//, "").replace(/\/\*[\s\S]*?\*\//g, "");
     expect(rules).not.toMatch(/blur|glow|gradient/i);
-    // The one shadow is the token, set on .editor-surface (the bar and the layers that hang from it), on a carried block and on a carried index row.
+    // The one shadow is the token, set on .editor-surface (the bar and the layers that hang from it), on the pin, on a carried block and on a carried index row.
     const shadows = [...rules.matchAll(/([^{}]*){[^}]*shadow[^}]*}/gi)];
-    expect(shadows.map((m) => m[1].trim())).toEqual([".editor-surface", ".editor-block[data-carried] > .editor-pick + *", ".index-edit-row[data-carried]", ".pointer-dot"]);
+    expect(shadows.map((m) => m[1].trim())).toEqual([".editor-surface", ".editor-block[data-carried] > .editor-pick + *", ".editor-pin", ".index-edit-row[data-carried]", ".pointer-dot"]);
     expect(rules).toMatch(/\.editor-surface\s*{[^}]*box-shadow: var\(--editor-shadow\);/);
+  });
+
+  it("parks a second edit dot on the middle of a selected block's top edge, as part of its frame", () => {
+    // Bernardo, Dec 27, 2026: pinned at the top center, clear of the corner points and the handle; and stuck to the
+    // block, which a dot drawn in the top window and moved by script was not.
+    const frame = read("components/editor/BlockFrame.tsx");
+    expect(frame).toMatch(/className="editor-frame"[\s\S]*?<span className="editor-pin" data-flush=\{box\.flush \|\| undefined\} aria-hidden="true">\s*<PencilGlyph \/>\s*<\/span>/);
+    const pin = kitCss.match(/\n\.editor-pin \{([^}]*)\}/)![1];
+    for (const line of ["position: absolute;", "top: calc(var(--rule-outline) / -2);", "left: 50%;", "width: 32px;", "height: 32px;", "margin: -16px 0 0 -16px;", "border-radius: 50%;", "background: var(--fg);", "color: var(--ground);", "pointer-events: none;"]) expect(pin).toContain(line);
+    expect(kitCss).toMatch(/@media not all and \(hover: hover\) and \(pointer: fine\) \{\s*\.editor-pin \{\s*display: none;/);
   });
 
   it("builds the shadow token from Ink alone, so it never glows in dark", () => {

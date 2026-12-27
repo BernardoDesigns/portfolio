@@ -3,10 +3,10 @@
 import { Puck, usePuck } from "@puckeditor/core";
 import type { Editor } from "@tiptap/core";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import type { BarAction, Mark, SaveStatus } from "../../components/editor/types";
 import { onEscape } from "../../components/editor/keys";
 import { PointerDot, pointFromEvent, type Point } from "../../components/editor/PointerDot";
-import { usePin } from "../edit/pin";
 import { PointerMenu, StatusChip, type Box, type ElementMode } from "../../components/editor/PointerMenu";
 import { isSafeHref } from "../content/urls";
 import { deviceOf, VIEWPORTS } from "../edit/bar-state";
@@ -83,7 +83,6 @@ function offsetOf(canvas: Document) {
  */
 function Pointer({ canvas }: { canvas: Document | undefined }) {
   const [point, setPoint] = useState<Point | null>(null);
-  const pin = usePin(canvas);
   useEffect(() => {
     if (!canvas) return;
     const root = canvas.documentElement;
@@ -121,9 +120,7 @@ function Pointer({ canvas }: { canvas: Document | undefined }) {
       mark(null);
     };
   }, [canvas]);
-  // A selected block holds the dot at the top center of its frame until it is let go (Bernardo, Dec 27, 2026). The
-  // mouse is still followed underneath, so the dot goes back to it from the pin.
-  return <PointerDot point={pin ?? point} />;
+  return <PointerDot point={point} />;
 }
 
 const BARE = new Set(["SectionHeading", "RichText", "Divider", "Spacer"]);
@@ -235,7 +232,10 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
   useEffect(() => {
     if (!mode || !canvas) return;
     let frame = 0;
-    const measure = () => {
+    // The box is read and the menu placed in one go, with nothing left for a later frame: the menu hangs in this
+    // window, not in the canvas, and a box handed over a frame late showed as the menu trailing its block on a scroll
+    // (Bernardo, Dec 27, 2026).
+    const read = () => {
       const element = textField ?? canvas.querySelector(".editor-frame");
       if (element) {
         const box = element.getBoundingClientRect();
@@ -249,12 +249,21 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
           from = Math.min(Math.max(from, roof), to);
         }
         const next = { top: from, left: box.left + left, width: box.width, height: to - from };
-        setAnchor((last) => (last && last.top === next.top && last.left === next.left && last.width === next.width && last.height === next.height ? last : next));
+        flushSync(() => setAnchor((last) => (last && last.top === next.top && last.left === next.left && last.width === next.width && last.height === next.height ? last : next)));
       }
+    };
+    const measure = () => {
+      read();
       frame = requestAnimationFrame(measure);
     };
     frame = requestAnimationFrame(measure);
-    return () => cancelAnimationFrame(frame);
+    // A scroll, of the canvas or of this window, is answered in the scroll itself, ahead of the next frame.
+    const views = [canvas.defaultView, window].filter((view, at, all): view is Window & typeof globalThis => !!view && all.indexOf(view) === at);
+    for (const view of views) view.addEventListener("scroll", read, { capture: true, passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      for (const view of views) view.removeEventListener("scroll", read, { capture: true });
+    };
   }, [mode, canvas, textField, chosen]);
 
   /** As Puck's own canvas does it: a deselect is not a step in history. */
