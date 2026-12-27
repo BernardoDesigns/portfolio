@@ -26,6 +26,8 @@
 - 2026-12-27, logic: placing a top-window menu inside the scroll event (PR 305) still left it a frame behind its block, as the owner saw at once. A browser scrolls a page before its script hears of it, so no script can catch up; the scroll itself has to be made by the script that places the menu, or the menu has to live in the scrolling page. A headless browser test can not see this flutter: it was shipped on a guess and the owner was the test.
 - 2026-12-27, logic: a decision card asked "should the password get through the whole site lock?" and the owner tapped No, then said an hour later that getting through was the whole point. The card asked about a mechanism; his goal ("send someone a link while the site is under construction") was never put on it. Ask the choice in the words of what he wants to do, with the mechanism as the consequence.
 
+- 2026-12-27, PR 310: a link with a query that has no value (`?password`, `?wrong`) reached the page under `next start` and in every test, and never on Vercel, where the query was dropped on the way through the proxy's rewrite. The owner found it on the preview. A query that a page reads carries a value (`?password=1`); what only Vercel does differently is checked on a preview before the owner is asked to look.
+
 ## Reversals
 
 | When | What flipped | Caught at | Cost |

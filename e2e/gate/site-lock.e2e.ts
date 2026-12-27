@@ -107,6 +107,9 @@ test("Lock whole site asks first, closes every public page at once with no publi
     await locked.goto("/work");
     const print = locked.locator(".build-print");
     await expect(locked.locator(".build-room[data-ready]")).toBeVisible({ timeout: 15_000 });
+    // The one way on from here, on a phone too: the camera, to the photography page, which the password can open.
+    await expect(locked.locator(".build > header").getByRole("link", { name: "Photography" })).toHaveAttribute("href", "/photography");
+    await expect(locked.locator(".build > header").getByRole("link", { name: "Contact" })).toBeVisible();
     const finger = (type: string, dx = 0) =>
       print.evaluate(
         (el, [type, dx]) => {
@@ -190,7 +193,7 @@ test("Hide this page puts photography behind the studies' password at once: the 
   // A visitor, within the 15 seconds a server believes its last answer: the page and its later pages ask for the password.
   const gated = async (at: string) => {
     const [answer] = await visitor(browser, [at]);
-    return answer.body.includes("<title>Photography") && answer.body.includes("Page hidden") && answer.body.includes('href="?password"') && !answer.body.includes("photography-sentence") && answer.cache === "private, no-store" && answer.robots === "noindex, nofollow";
+    return answer.body.includes("<title>Photography") && answer.body.includes("Page hidden") && answer.body.includes('href="?password=1"') && !answer.body.includes("photography-sentence") && answer.cache === "private, no-store" && answer.robots === "noindex, nofollow";
   };
   await expect.poll(() => gated("/photography"), { timeout: 25_000, intervals: [1000] }).toBe(true);
   expect(await gated("/photography/2")).toBe(true);
@@ -205,13 +208,13 @@ test("Hide this page puts photography behind the studies' password at once: the 
     // First the 404's cousin, which says the page is hidden and leads to the password dialog at the same address.
     await expect(visit.getByRole("heading", { level: 1 })).toHaveText("Oopsie Page hidden");
     await visit.getByRole("link", { name: "Enter password" }).click();
-    await expect(visit).toHaveURL("/photography?password");
+    await expect(visit).toHaveURL("/photography?password=1");
     await expect(visit.getByRole("heading", { level: 1, name: "Private photographs" })).toBeVisible();
     await expect(visit.locator("main.photography, nav, footer")).toHaveCount(0);
     await visit.getByLabel("Password").fill("not-the-password");
     await visit.getByRole("button", { name: "Open photographs" }).click();
     await expect(visit.locator("#study-password-error")).toHaveText("That password didn't work.", { timeout: 15_000 });
-    await expect(visit).toHaveURL("/photography?wrong");
+    await expect(visit).toHaveURL("/photography?wrong=1");
     await visit.getByLabel("Password").fill(PASSWORD);
     await visit.getByRole("button", { name: "Open photographs" }).click();
     // In: the page itself, at its own address, and the gate gone.

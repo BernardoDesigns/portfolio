@@ -38,20 +38,22 @@ describe("the page a hidden page shows without the password", () => {
     expect(hidden).toContain("<h1><span>Oopsie</span> <span>Page hidden</span></h1>");
     expect(hidden).toContain("site-nav");
     expect(hidden).toContain('<p class="oops-line">This one is for invited eyes.</p>');
-    expect(hidden).toMatch(/<a href="\?password" class="btn">Enter password<\/a>/);
+    expect(hidden).toMatch(/<a href="\?password=1" class="btn">Enter password<\/a>/);
     expect(hidden).toMatch(/<button type="button" class="oops-press" aria-pressed="false">Press the print<\/button>/);
     expect(hidden).not.toContain("Back to home");
   });
 });
 
 describe("the Under Construction page", () => {
-  it("holds the theme switch, the envelope so a visitor can still write (Bernardo, Dec 26, 2026), and nothing that leads anywhere on the site", () => {
+  it("holds the theme switch, the envelope so a visitor can still write (Bernardo, Dec 26, 2026), and the camera to photography (Dec 27, 2026) as the one way on", () => {
     expect(closed).toContain("theme-switch");
     const links = closed.match(/<a [^>]*>/g)!;
-    expect(links).toHaveLength(1);
-    expect(links[0]).toMatch(/^<a href="mailto:[^"]+" aria-label="Contact" class="icon-link">$/);
+    expect(links).toHaveLength(2);
+    expect(links[0]).toMatch(/^<a [^>]*href="\/photography"[^>]*>$/);
+    expect(links[0]).toContain('aria-label="Photography"');
+    expect(links[1]).toMatch(/^<a href="mailto:[^"]+" aria-label="Contact" class="icon-link">$/);
     // The envelope stands before the switch, one nav gap of ink apart, at every width: no plus here.
-    expect(closed).toMatch(/<header><ul class="social-row"><li data-glyph="email">[\s\S]*?<\/li><\/ul><button[^>]*class="theme-switch"/);
+    expect(closed).toMatch(/<header><ul class="social-row"><li data-glyph="flickr">[\s\S]*?<\/li><li data-glyph="email">[\s\S]*?<\/li><\/ul><button[^>]*class="theme-switch"/);
     expect(closed).not.toContain("social-menu");
     expect(css).toMatch(/\.build > header \{[^}]*align-items: center;[^}]*gap: var\(--nav-gap\);/);
     expect(css).toMatch(/\.build > header > \.theme-switch \{\s*margin-inline: -4\.5px;\s*\}/);

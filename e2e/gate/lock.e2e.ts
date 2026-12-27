@@ -56,10 +56,10 @@ test("a locked study asks for the password, and its page gives nothing of it awa
   // First the page that says it is hidden (Bernardo, Dec 27, 2026), then, by its link, the password dialog.
   const hidden = await response.text();
   expect(hidden).toContain("Page hidden");
-  expect(hidden).toContain('href="?password"');
+  expect(hidden).toContain('href="?password=1"');
   expect(hidden).not.toContain('type="password"');
   for (const secret of [...Object.values(TITLES), IMAGE]) expect(hidden).not.toContain(secret);
-  const source = await (await request.get(`/work/${FIRST}?password`)).text();
+  const source = await (await request.get(`/work/${FIRST}?password=1`)).text();
   expect(source).toContain('type="password"');
   expect(source).toContain("<title>Private case study");
   expect(source).toMatch(/<meta name="robots" content="noindex, nofollow"/);
@@ -73,7 +73,7 @@ test("a locked study asks for the password, and its page gives nothing of it awa
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Oopsie Page hidden");
   await expect(page.getByText(TITLES[FIRST])).toHaveCount(0);
   await page.getByRole("link", { name: "Enter password" }).click();
-  await expect(page).toHaveURL(`/work/${FIRST}?password`);
+  await expect(page).toHaveURL(`/work/${FIRST}?password=1`);
   await expect(page.getByRole("heading", { level: 1, name: "Private case study" })).toBeVisible();
   await expect(page.getByRole("link", { name: "See other work" })).toHaveAttribute("href", "/");
   await gateAlone(page);
@@ -91,10 +91,10 @@ test("a locked study asks for the password, and its page gives nothing of it awa
 });
 
 test("wrong is refused, right shows it, and the second locked study then opens without asking", async ({ page }) => {
-  await page.goto(`/work/${FIRST}?password`);
+  await page.goto(`/work/${FIRST}?password=1`);
   await form(page).getByLabel("Password").fill("not the password");
   await open(page).click();
-  await expect(page).toHaveURL(`/work/${FIRST}?wrong`, { timeout: 10_000 });
+  await expect(page).toHaveURL(`/work/${FIRST}?wrong=1`, { timeout: 10_000 });
   await expect(form(page).getByRole("alert")).toHaveText(WRONG);
   await gateAlone(page);
   await expect(page.getByText(TITLES[FIRST])).toHaveCount(0);
@@ -152,7 +152,7 @@ test("the password page works without JavaScript", async ({ browser }) => {
   await page.getByRole("link", { name: "Enter password" }).click();
   await form(page).getByLabel("Password").fill("not the password");
   await open(page).click();
-  await expect(page).toHaveURL(`/work/${SECOND}?wrong`, { timeout: 10_000 });
+  await expect(page).toHaveURL(`/work/${SECOND}?wrong=1`, { timeout: 10_000 });
   await expect(page.getByText(WRONG)).toBeVisible();
   await gateAlone(page);
   await form(page).getByLabel("Password").fill(PASSWORD);
@@ -163,7 +163,7 @@ test("the password page works without JavaScript", async ({ browser }) => {
 });
 
 test("a new password signs every visitor out", async ({ page }) => {
-  await page.goto(`/work/${FIRST}?password`);
+  await page.goto(`/work/${FIRST}?password=1`);
   await form(page).getByLabel("Password").fill(PASSWORD);
   await open(page).click();
   await expect(page.getByRole("heading", { level: 1, name: TITLES[FIRST] })).toBeVisible({ timeout: 10_000 });
@@ -240,8 +240,8 @@ async function asksForPassword(request: APIRequestContext, slug: string, title: 
   // The page that says it is hidden, and by its link the password dialog: neither has anything of the study.
   const hidden = await request.get(`/work/${slug}`);
   expect(hidden.status()).toBe(200);
-  expect(await hidden.text()).toContain('href="?password"');
-  const response = await request.get(`/work/${slug}?password`);
+  expect(await hidden.text()).toContain('href="?password=1"');
+  const response = await request.get(`/work/${slug}?password=1`);
   expect(response.status()).toBe(200);
   const source = await response.text();
   expect(source).toContain('type="password"');
@@ -402,7 +402,7 @@ test.describe("the lock in the editor", () => {
     await asksForPassword(request, copy, title);
     const visitor = await page.context().browser()!.newContext();
     const visit = await visitor.newPage();
-    await visit.goto(`/work/${copy}?password`);
+    await visit.goto(`/work/${copy}?password=1`);
     await form(visit).getByLabel("Password").fill(`${UI_PASSWORD}-2`);
     await open(visit).click();
     await expect(visit.getByRole("heading", { level: 1, name: title })).toBeVisible({ timeout: 10_000 });
@@ -439,7 +439,7 @@ test.describe("the lock in the editor", () => {
     expect((await request.get(`/media/${LISTED}/${IMAGE}`)).status()).toBe(401);
     const visitor = await page.context().browser()!.newContext();
     const visit = await visitor.newPage();
-    await visit.goto(`/work/${LISTED}?password`);
+    await visit.goto(`/work/${LISTED}?password=1`);
     await gateAlone(visit);
     await form(visit).getByLabel("Password").fill(UI_PASSWORD);
     await open(visit).click();

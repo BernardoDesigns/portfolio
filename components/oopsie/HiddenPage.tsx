@@ -2,6 +2,8 @@ import { SiteNav } from "../SiteNav";
 import { NotFoundStage } from "./NotFoundStage";
 
 /** The query that asks a hidden page's address for the password dialog. */
+// The link carries a value (`?password=1`): Vercel drops a query with none on the way through the proxy's rewrite, and
+// the page then never hears it was asked (found on PR 310's preview, Dec 27, 2026). The same holds for `?wrong=1`.
 export const ASK_PASSWORD = "password";
 
 /**
@@ -14,7 +16,7 @@ export function HiddenPage() {
   return (
     <div className="oops">
       <SiteNav />
-      <NotFoundStage second="Page hidden" line="This one is for invited eyes." word="SHH" way={{ href: `?${ASK_PASSWORD}`, label: "Enter password", plain: true }} />
+      <NotFoundStage second="Page hidden" line="This one is for invited eyes." word="SHH" way={{ href: `?${ASK_PASSWORD}=1`, label: "Enter password", plain: true }} />
     </div>
   );
 }

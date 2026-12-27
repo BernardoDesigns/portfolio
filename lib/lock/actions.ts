@@ -42,5 +42,5 @@ export async function openLocked(form: FormData): Promise<void> {
 
   const throttle = issueThrottle(failures + 1, process.env, "visitor-throttle");
   if (throttle) jar.set(VISITOR_THROTTLE_COOKIE, throttle, { ...base, path: THROTTLE_PATH, maxAge: 24 * 60 * 60 });
-  redirect(back === "/" ? back : `${back}?wrong`);
+  redirect(back === "/" ? back : `${back}?wrong=1`);
 }
