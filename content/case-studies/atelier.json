@@ -1,12 +1,12 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-28T11:35:01.386Z",
+  "updatedAt": "2026-12-28T12:06:23.073Z",
   "root": {
     "props": {
-      "title": "One Designer A Whole Team",
+      "title": "Agentic Design studio",
       "client": "personal R&D",
-      "role": "2027",
+      "role": "custom cms",
       "year": 2027,
       "summary": {
         "type": "doc",
