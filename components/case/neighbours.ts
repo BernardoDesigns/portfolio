@@ -18,32 +18,35 @@ export function neighboursOf(order: readonly { slug: string; title: string; lock
   return { previous: pick(at - 1), next: pick(at + 1) };
 }
 
-/** A study in the index with its tags: the kind-of-project words set in its Settings, lead tag first. Never shown. */
-export type Tagged = { slug: string; title: string; tags?: readonly string[]; locked?: boolean };
+/**
+ * A study in the index with its labels: the kind-of-work words typed in its eyebrow, the lead one first. They pick the
+ * rows that end a case study (Bernardo, Dec 28, 2026: "I want the eyebrow labels to act as tags").
+ */
+export type Labelled = { slug: string; title: string; labels?: readonly string[]; locked?: boolean };
 
-const sameTag = (a: string) => (b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const sameLabel = (a: string) => (b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 type Pair = { top: number; kin: boolean; different?: number };
 
 /**
  * The smart pair at the end of a study (Bernardo, Dec 18, 2026): `like` is more of the same kind of project, `different`
  * is a change of pace. Both read down the index from the study and wrap, so the two rows keep moving forward. `like` is
- * the next study carrying this study's lead tag, then its second tag, and so on; `different` is the next study sharing
- * no tag at all. A study with tags but no sibling yet keeps a plain `next` on top.
+ * the next study carrying this study's lead label, then its second label, and so on; `different` is the next study
+ * sharing no label at all. A study with labels but no sibling yet keeps a plain `next` on top.
  * No study is left without a way in: one that no row points at takes a row of the study before it in the index, the top
- * one when the two share a tag and the bottom one when they do not, so each label stays true.
- * A study with no tags answers `{}`: the page then falls back to Previous and Next.
+ * one when the two share a label and the bottom one when they do not, so each label stays true.
+ * A study with no labels answers `{}`: the page then falls back to Previous and Next.
  */
-export function kindredOf(order: readonly Tagged[], slug: string): { like?: Neighbour; next?: Neighbour; different?: Neighbour } {
+export function kindredOf(order: readonly Labelled[], slug: string): { like?: Neighbour; next?: Neighbour; different?: Neighbour } {
   const count = order.length;
-  const tagsOf = order.map((study) => (study.tags ?? []).filter((tag) => tag.trim() !== ""));
+  const labelsOf = order.map((study) => (study.labels ?? []).filter((label) => label.trim() !== ""));
   const at = order.findIndex((study) => study.slug === slug);
-  if (at === -1 || tagsOf[at].length === 0 || count < 3) return {};
-  const shares = (a: number, b: number) => tagsOf[a].some((tag) => tagsOf[b].some(sameTag(tag)));
+  if (at === -1 || labelsOf[at].length === 0 || count < 3) return {};
+  const shares = (a: number, b: number) => labelsOf[a].some((label) => labelsOf[b].some(sameLabel(label)));
   const pairs = order.map((_, from): Pair | undefined => {
-    if (tagsOf[from].length === 0) return undefined;
+    if (labelsOf[from].length === 0) return undefined;
     const ring = Array.from({ length: count - 1 }, (_, step) => (from + 1 + step) % count);
-    const like = tagsOf[from].map((tag) => ring.find((to) => tagsOf[to].some(sameTag(tag)))).find((to) => to !== undefined);
+    const like = labelsOf[from].map((label) => ring.find((to) => labelsOf[to].some(sameLabel(label)))).find((to) => to !== undefined);
     const top = like ?? ring[0];
     return { top, kin: like !== undefined, different: ring.find((to) => to !== top && !shares(from, to)) };
   });

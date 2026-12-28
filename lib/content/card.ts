@@ -58,10 +58,10 @@ export function cardsIn(text: string | null): LockedCard[] {
 }
 
 /** One row of the public index, whichever kind: a study in the repo, or a locked study's card. */
-export type IndexItem = LockedCard & { tags: string[]; locked: boolean };
+export type IndexItem = LockedCard & { locked: boolean };
 
-/** A public study as its index row needs it. Its tags pick the rows that end a case study, and are never shown. */
-export const itemOf = (study: CaseStudy): IndexItem => ({ ...cardOf(study), tags: study.root.props.tags ?? [], locked: false });
+/** A public study as its index row needs it. Its labels also pick the rows that end a case study. */
+export const itemOf = (study: CaseStudy): IndexItem => ({ ...cardOf(study), locked: false });
 
-/** A locked study's card as an index row. It has no tags: those stay private with the rest. */
-export const lockedItem = (card: LockedCard): IndexItem => ({ ...card, tags: [], locked: true });
+/** A locked study's card as an index row. */
+export const lockedItem = (card: LockedCard): IndexItem => ({ ...card, locked: true });

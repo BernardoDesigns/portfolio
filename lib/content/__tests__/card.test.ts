@@ -127,7 +127,7 @@ describe("the index as visitors see it", () => {
   it("lists public studies and locked cards in one order, the locked ones marked, hidden ones left out", () => {
     const rows = listIndex([CARD], folder(), ["beta", "big-client", "alpha"]);
     expect(rows.map(({ slug, locked }) => [slug, locked])).toEqual([["beta", false], ["big-client", true], ["alpha", false]]);
-    expect(rows[1]).toEqual({ ...CARD, tags: [], locked: true });
+    expect(rows[1]).toEqual({ ...CARD, locked: true });
   });
 
   it("puts a card the order doesn't name after the studies, and lists a slug with both a file and a card once, as locked", () => {
@@ -137,8 +137,8 @@ describe("the index as visitors see it", () => {
     expect(both[0].title).toBe(CARD.title);
   });
 
-  it("gives a public study's row its own six fields and its tags, and a card's row no tags at all", () => {
-    expect(itemOf(study())).toEqual({ ...CARD, tags: [`tag ${BODY_ONLY}`], locked: false });
-    expect(lockedItem(CARD)).toEqual({ ...CARD, tags: [], locked: true });
+  it("gives a public study's row its own six fields and never its tags (the old matching words; the eyebrow's labels match now)", () => {
+    expect(itemOf(study())).toEqual({ ...CARD, locked: false });
+    expect(lockedItem(CARD)).toEqual({ ...CARD, locked: true });
   });
 });

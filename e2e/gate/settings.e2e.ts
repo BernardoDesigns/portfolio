@@ -21,7 +21,7 @@ async function openFromMenu(page: Page) {
   await expect(popover(page)).toBeVisible();
 }
 
-test("study settings from Page > Settings and the fixed hero: saved, reloaded, empty optional fields save", async ({ page }) => {
+test("study settings from Page > Settings and the fixed hero: saved, reloaded, a half-typed order saves", async ({ page }) => {
   await page.goto("/edit/sign-in");
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
@@ -40,16 +40,13 @@ test("study settings from Page > Settings and the fixed hero: saved, reloaded, e
   await expect(field(page, "Slug")).toHaveAttribute("readonly", "");
   await expect(field(page, "Slug")).toBeFocused();
   await field(page, "Hidden from the work page").check();
-  await field(page, "Order on the work page").fill("3");
-  // The retired fields are gone: nothing on the site ever showed them.
-  await expect(popover(page).getByText(/Promise|Hover line/)).toHaveCount(0);
+  // The retired fields are gone: nothing on the site ever showed Promise or Hover line, and the eyebrow's labels do
+  // what Tags did (Bernardo, Dec 28, 2026).
+  await expect(popover(page).getByText(/Promise|Hover line|Tags/)).toHaveCount(0);
   // A press in a field takes focus there, as typing needs (the bar around it holds presses).
-  await field(page, "Tags").click();
-  await expect(field(page, "Tags")).toBeFocused();
-  // Tags: commas between them. A list past the rule says why and the study keeps the last good one.
-  await page.keyboard.type("First tag,  Second ,");
-  await field(page, "Tags").fill("First tag, Second, first tag");
-  await expect(popover(page).getByRole("alert")).toHaveText('"first tag" is there twice.');
+  await field(page, "Order on the work page").click();
+  await expect(field(page, "Order on the work page")).toBeFocused();
+  await field(page, "Order on the work page").fill("3");
   // Esc closes the popover alone: the bar stays in page mode, and focus goes to the Page button (the menu item that
   // opened it is gone).
   await page.keyboard.press("Escape");
@@ -76,11 +73,11 @@ test("study settings from Page > Settings and the fixed hero: saved, reloaded, e
   await openFromMenu(page);
   await expect(field(page, "Hidden from the work page")).toBeChecked();
   await expect(field(page, "Order on the work page")).toHaveValue("3");
-  await expect(field(page, "Tags")).toHaveValue("First tag, Second");
-  // Emptied optional fields never block a draft save. A half-typed order holds the last number.
-  await field(page, "Tags").fill("");
+  // A half-typed order holds the last number and never blocks a draft save: the next whole number saves.
   await field(page, "Order on the work page").fill("-");
   await field(page, "Order on the work page").fill("99999999999999999999");
+  await expect(popover(page).getByRole("alert")).toHaveCount(0);
+  await field(page, "Order on the work page").fill("4");
   await page.keyboard.press("Escape");
   await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
 
@@ -117,17 +114,17 @@ test("study settings from Page > Settings and the fixed hero: saved, reloaded, e
   // Least room: in a short window the study's popover takes the room it has and scrolls inside it, never past the
   // window, so its last field can still be reached.
   await openFromMenu(page);
-  await page.setViewportSize({ width: 1280, height: 420 });
+  await page.setViewportSize({ width: 1280, height: 300 });
   await expect
     .poll(async () => {
       const box = await popover(page).boundingBox();
-      return !!box && box.y >= 0 && box.y + box.height <= 420;
+      return !!box && box.y >= 0 && box.y + box.height <= 300;
     })
     .toBe(true);
   // It, or the layer it sits in, scrolls.
   expect(await popover(page).evaluate((el) => [el, el.parentElement!].some((at) => at.scrollHeight > at.clientHeight))).toBe(true);
-  await field(page, "Tags").scrollIntoViewIfNeeded();
-  await expect(field(page, "Tags")).toBeInViewport();
+  await field(page, "Order on the work page").scrollIntoViewIfNeeded();
+  await expect(field(page, "Order on the work page")).toBeInViewport();
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.keyboard.press("Escape");
   await expect(popover(page)).toHaveCount(0);

@@ -32,22 +32,22 @@ describe("the end of a case study", () => {
     expect(html).toContain('href="/edit/work/c"');
   });
 
-  /** His approved tags (Dec 18, 2026), in the live index's order, with the two hidden studies at the end. */
+  /** His kinds of project (Dec 18, 2026), as eyebrow labels (Dec 28, 2026), in the live index's order, with the two hidden studies at the end. */
   const tagged = [
-    { slug: "casetext", tags: ["AI product", "Legal", "First design hire"] },
-    { slug: "humble", tags: ["First design hire", "Systems"] },
-    { slug: "smart", tags: ["AI product", "Legal"] },
-    { slug: "priority", tags: ["Designed and built"] },
-    { slug: "gridspace", tags: ["AI product"] },
-    { slug: "atelier", tags: ["Designed and built"] },
-    { slug: "dividend", tags: ["Designed and built"] },
+    { slug: "casetext", labels: ["AI product", "Legal", "First design hire"] },
+    { slug: "humble", labels: ["First design hire", "Systems"] },
+    { slug: "smart", labels: ["AI product", "Legal"] },
+    { slug: "priority", labels: ["Designed and built"] },
+    { slug: "gridspace", labels: ["AI product"] },
+    { slug: "atelier", labels: ["Designed and built"] },
+    { slug: "dividend", labels: ["Designed and built"] },
   ].map((study) => ({ ...study, title: study.slug }));
   const pair = (list: typeof tagged, slug: string) => {
     const { like, next, different } = kindredOf(list, slug);
     return [like?.slug, next?.slug, different?.slug];
   };
 
-  it("picks more of the same by the lead tag and a change of pace by no shared tag, reading down the index", () => {
+  it("picks more of the same by the lead label and a change of pace by no shared label, reading down the index", () => {
     const live = tagged.slice(0, 5);
     expect(pair(live, "casetext")).toEqual(["smart", undefined, "priority"]);
     expect(pair(live, "humble")).toEqual(["casetext", undefined, "smart"]);
@@ -56,9 +56,11 @@ describe("the end of a case study", () => {
     expect(pair(live, "priority"), "no sibling yet: a plain Next on top, and the change of pace is another study").toEqual([undefined, "gridspace", "casetext"]);
     expect(pair(tagged, "priority")).toEqual(["atelier", undefined, "gridspace"]);
     expect(kindredOf(live, "casetext").like).toEqual({ slug: "smart", title: "smart", position: 3 });
+    const old = live.map(({ labels, ...study }) => ({ ...study, tags: labels }));
+    expect(kindredOf(old, "casetext"), "the old Settings tags pick nothing: a study with no labels keeps Previous and Next").toEqual({});
     expect(pair(live, "SMART"), "an unknown study").toEqual([undefined, undefined, undefined]);
-    expect(kindredOf([{ slug: "a", title: "A" }, ...live], "a"), "no tags: the page keeps Previous and Next").toEqual({});
-    expect(pair([{ slug: "x", title: "x", tags: [" legal "] }, ...live], "x")[0], "tags match whatever their case or spacing").toBe("casetext");
+    expect(kindredOf([{ slug: "a", title: "A" }, ...live], "a"), "no labels: the page keeps Previous and Next").toEqual({});
+    expect(pair([{ slug: "x", title: "x", labels: [" legal "] }, ...live], "x")[0], "labels match whatever their case or spacing").toBe("casetext");
   });
 
   it("never strands a study: the smart rows reach every study from every other", () => {
