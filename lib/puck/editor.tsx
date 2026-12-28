@@ -229,9 +229,9 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
         // Home's waiting changes went too: its commit is the later one, and its build carries both. The study's own
         // build is then spare, so it is stopped where a stop is set up: one build to wait for and to pay for.
         const along = result.home && "commit" in result.home ? result.home.commit : null;
-        if (along && result.commit && canStop) void stopSpare(result.commit).catch(() => {});
-        if (result.home) setHomeWaiting("error" in result.home);
-        const hidden = result.home && "commit" in result.home ? result.home.hidden : undefined;
+        const spare = along && result.commit && canStop ? stopSpare(result.commit).catch(() => "error" as const) : undefined;
+        setHomeWaiting(result.home !== undefined && "error" in result.home);
+        const hidden = result.hidden;
         if (hidden !== undefined && hidden !== shownHidden.current) {
           adopting.current = hidden;
           setEye({ hidden });
@@ -239,7 +239,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
         const commit = along ?? result.commit;
         setBuild(commit ? "building" : "live");
         if (commit) stopBuild.current = pollBuild(() => buildStatus(commit), setBuild);
-        stop.landed(commit);
+        stop.landed(commit, spare);
         return setPublish(result);
       }
       // Nothing was published, so there is nothing to stop.

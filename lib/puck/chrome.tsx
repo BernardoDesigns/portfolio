@@ -158,13 +158,21 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
   // landing in another field, or the field going away, closes it: marks follow the caret.
   const [link, setLink] = useState<{ editor: Editor; href: string } | null>(null);
   if (link && (link.editor.isDestroyed || (field && field !== link.editor.view.dom))) setLink(null);
-  // The eye a publish took from home's draft: the page's own copy follows (it is the site's, not an edit).
+  // The eye a publish took from home's draft: the page's own copy follows. It is the site's, not an edit, so every
+  // step Undo can go back to takes it too, or an Undo would bring the old eye back and the next Publish would send it.
   const hiddenNow = appState.data.root.props?.hidden === true;
   useEffect(() => {
     if (!eye || eye.hidden === hiddenNow) return;
-    const props = { ...appState.data.root.props, hidden: eye.hidden };
-    delete (props as { offSite?: boolean }).offSite;
-    dispatch({ type: "replaceRoot", root: { props: props as typeof appState.data.root.props }, recordHistory: false });
+    const withEye = <S extends { data: { root: { props?: object } } }>(state: S): S => {
+      const props: { hidden: boolean; offSite?: boolean } = { ...state.data.root.props, hidden: eye.hidden };
+      delete props.offSite;
+      return { ...state, data: { ...state.data, root: { ...state.data.root, props } } };
+    };
+    const at = history.index;
+    const steps = history.histories;
+    if (!steps.length) return dispatch({ type: "replaceRoot", root: withEye(appState).data.root as typeof appState.data.root, recordHistory: false });
+    history.setHistories(steps.map((step) => ({ ...step, state: withEye(step.state) })));
+    if (at !== steps.length - 1) history.setHistoryIndex(at);
     // Only when a publish hands a new eye over: an edit of the eye afterwards is the person's and stays.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [eye]);

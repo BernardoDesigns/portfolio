@@ -329,7 +329,7 @@ describe("a study's Publish takes home's waiting changes along (Bernardo, Dec 28
     await saveHomeDraft({ order: [SLUG, ...others], hidden: { [SLUG]: true }, sentence: "Along for the ride." });
     const saved = (await saveDraft(SLUG, await draftOf("Published with home"), null, false, base)) as { etag: string };
     const result = await publishDraft(SLUG, saved.etag);
-    expect(result).toEqual({ ok: true, sha: expect.any(String), commit: expect.stringMatching(/^[0-9a-f]{40}$/), home: { commit: expect.stringMatching(/^[0-9a-f]{40}$/), hidden: true } });
+    expect(result).toEqual({ ok: true, sha: expect.any(String), commit: expect.stringMatching(/^[0-9a-f]{40}$/), home: { commit: expect.stringMatching(/^[0-9a-f]{40}$/) }, hidden: true });
     const went = result as { sha: string; commit: string; home: { commit: string } };
     expect(went.home.commit).not.toBe(went.commit);
     // The study as typed, with the eye home's draft held; the index and the bio as home's draft had them.
@@ -363,7 +363,7 @@ describe("a study's Publish takes home's waiting changes along (Bernardo, Dec 28
     await fs.writeFile(file, "{ not json");
     const saved = (await saveDraft(SLUG, await draftOf("Without home"), null, false, base)) as { etag: string };
     const result = await publishDraft(SLUG, saved.etag);
-    expect(result).toMatchObject({ ok: true, home: { error: "Home's draft couldn't be read." } });
+    expect(result).toMatchObject({ ok: true, home: { error: "Home's draft couldn't be read." }, hidden: false });
     expect((await onSite()).root.props.title).toBe("Without home");
     expect(await fs.readFile(file, "utf8")).toBe("{ not json");
   });

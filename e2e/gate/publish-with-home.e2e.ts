@@ -59,6 +59,9 @@ test("an eye pressed on home goes to the site with the study's Publish, the butt
   await expect(page.locator(".editor-layer [role=alert]")).toHaveCount(0);
 
   // Home has nothing waiting now, so the button is plain again, and this tab's next Publish keeps the eye home set.
+  // Undo after it brings back the words, never the old eye.
+  await retype(page, "Typed, then undone");
+  await (await pageTools(page)).getByRole("button", { name: "Undo" }).click();
   await retype(page, "Published again");
   await pageTools(page);
   await expect(button(page, "Publish with home")).toHaveCount(0);

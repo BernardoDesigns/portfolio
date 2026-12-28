@@ -27,3 +27,9 @@ export async function stopWithRetries(
     return "error";
   }
 }
+
+/**
+ * A publish that made two commits (a study, then home) has two builds. Stopped means neither goes live, so the first
+ * build's trouble is the answer: it carries the study, which would then be on the site whatever the second did.
+ */
+export const stopOfBoth = (first: StopAnswer, last: StopAnswer): StopAnswer => (first === "stopped" ? last : first);
