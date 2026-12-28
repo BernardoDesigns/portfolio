@@ -2328,6 +2328,21 @@ html {
   font-size: clamp(14px, 1.5vw, var(--type-mono-max));
 }
 
+/* The line before the first stroke: a mouse is told to hover, a finger to swipe. */
+.build-how[data-for="finger"] {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .build-how[data-for="mouse"] {
+    display: none;
+  }
+
+  .build-how[data-for="finger"] {
+    display: inline;
+  }
+}
+
 /* Start over: the site's button, filled from the bottom under the pointer as an index row is (Bernardo, Dec 25, 2026). */
 .btn.build-again {
   position: relative;

@@ -118,6 +118,14 @@ describe("the print", () => {
     expect(own).toMatch(/@media \(prefers-reduced-motion: reduce\) {\s*\.oops-room > h1,\s*\.oops-press::after,\s*\.btn\.build-again,\s*\.build-again::before {\s*transition: none;/);
   });
 
+  it("tells a mouse to hover over the print and a finger to swipe over it, with a period", () => {
+    expect(closed).toContain('<span class="build-how" data-for="mouse">Hover over the print to build it.</span>');
+    expect(closed).toContain('<span class="build-how" data-for="finger">Swipe over the print to build it.</span>');
+    expect(closed).not.toMatch(/Rub the print/);
+    expect(own).toMatch(/\.build-how\[data-for="finger"\] {\s*display: none;\s*}/);
+    expect(own).toMatch(/@media \(hover: none\), \(pointer: coarse\) {\s*\.build-how\[data-for="mouse"\] {\s*display: none;\s*}\s*\.build-how\[data-for="finger"\] {\s*display: inline;/);
+  });
+
   it("Start over is the site's button and pours full under the pointer", () => {
     expect(read("components/oopsie/ConstructionStage.tsx")).toContain('className="btn build-again"');
     expect(own).toMatch(/\.build-again::before {[^}]*transform: scaleY\(0\);[^}]*transition: transform var\(--duration-pour\) var\(--ease-pour\);/);
