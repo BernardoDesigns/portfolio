@@ -23,7 +23,7 @@ async function signIn(page: Page) {
   await pastSheet(page);
 }
 
-test("with the caret in a text block, its bar ends with Duplicate and Delete, and both act on that block", async ({ page }) => {
+test("with the caret in a text block, its bar ends with Move up, Move down, Duplicate and Delete, and the last two act on that block", async ({ page }) => {
   await signIn(page);
   await page.goto(EDIT);
   await expect(blocks(page).first()).toBeVisible();
@@ -32,9 +32,8 @@ test("with the caret in a text block, its bar ends with Duplicate and Delete, an
   await firstText(page).click();
   await expect(menu(page)).toHaveAttribute("aria-label", "Text tools");
   const names = await menu(page).getByRole("button").evaluateAll((all) => all.map((b) => b.getAttribute("aria-label") ?? b.textContent));
-  expect(names.slice(-2)).toEqual(["Duplicate", "Delete"]);
-  // His pick: the two block actions only. Moving stays with the grip.
-  expect(names).not.toContain("Move up");
+  // His ask, Dec 28, 2026: every block's menu moves it, as a section heading's does.
+  expect(names.slice(-4)).toEqual(["Move up", "Move down", "Duplicate", "Delete"]);
 
   await menu(page).getByRole("button", { name: "Duplicate" }).click();
   await expect(blocks(page)).toHaveCount(before + 1);

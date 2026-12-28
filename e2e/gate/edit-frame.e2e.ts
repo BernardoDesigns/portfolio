@@ -37,9 +37,8 @@ const cursorAt = (place: Locator) =>
   });
 
 /**
- * The dot is on the pointer only over what a click would edit (Bernardo, Dec 25, 2026). Over every pathway the hand a
- * visitor gets comes back, and over ground that can't be edited the browser's own pointer shows: never the dot, and
- * never no pointer at all.
+ * The dot is the mouse all over the page (Bernardo, Dec 28, 2026), the ground included. Over every pathway the hand a
+ * visitor gets comes back: never no pointer at all, and never two.
  */
 async function yieldsOverEach(page: Page, root: Page | FrameLocator, ground: Locator, edited: Locator[]) {
   const dot = page.locator(".pointer-dot");
@@ -63,8 +62,8 @@ async function yieldsOverEach(page: Page, root: Page | FrameLocator, ground: Loc
   }
   await ground.scrollIntoViewIfNeeded();
   await ground.hover({ position: { x: 4, y: 4 } });
-  await expect(dot, "on ground that can't be edited, the dot is gone").toBeHidden();
-  expect(await cursorAt(ground), "and the browser's own pointer shows").not.toBe("none");
+  await expect(dot, "on ground that can't be edited, the dot is still the mouse").toBeVisible();
+  expect(await cursorAt(ground), "and the browser's own pointer is hidden under it").toBe("none");
 }
 
 test.describe("on a computer", () => {
@@ -89,15 +88,15 @@ test.describe("on a computer", () => {
     }
   });
 
-  test("the edit dot gives the pointer back over every pathway: case study, home and photography", async ({ page }) => {
+  test("the edit dot is the mouse all over the page and gives the hand back over every pathway: case study, home and photography", async ({ page }) => {
     await page.goto(STUDY);
     await expect(canvas(page).locator(".site-nav")).toBeVisible();
     // A case study: the title and a block are edited by a click; the bar's ground and the header's own are not.
     const study = canvas(page);
     await yieldsOverEach(page, study, study.locator(".site-nav"), [study.locator(".case-header h1"), study.locator(".editor-block > .editor-pick + :not(.case-header)").first()]);
     await study.locator(".case-header").hover({ position: { x: 4, y: 4 } });
-    await expect(page.locator(".pointer-dot"), "the header's own ground is not edited").toBeHidden();
-    expect(await cursorAt(study.locator(".case-header"))).not.toBe("none");
+    await expect(page.locator(".pointer-dot"), "the header's own ground wears it too").toBeVisible();
+    expect(await cursorAt(study.locator(".case-header"))).toBe("none");
 
     await page.goto("/edit");
     await expect(page.locator(".home-top")).toBeVisible();

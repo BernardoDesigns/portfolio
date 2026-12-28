@@ -6,7 +6,7 @@ import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { POUR, PointerDot, pointFromEvent, pour, type Point } from "../../components/editor/PointerDot";
-import { editedAt, EDITS, FIELD, HERO_CONTROLS, KEEPS, UNDER_DOT } from "../../lib/edit/pointer-yields";
+import { editedAt, EDITS, FIELD, FOLLOWS, HERO_CONTROLS, KEEPS, PARKED, UNDER_DOT, wearsDot } from "../../lib/edit/pointer-yields";
 // Tells React that act() wraps the renders below.
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -244,21 +244,26 @@ describe("the stylesheet", () => {
     expect(own).toMatch(/outline-offset: var\(--hover-inset, 4px\);/);
   });
 
-  it("hides the cursor only over what a click would edit, for a hovering, fine pointer, outside open fields, menus, layers, the frame and the add line", () => {
+  it("hides the cursor all over the edit page, for a hovering, fine pointer, outside the editor's own controls, the page's own links, open fields, and while the dot is parked", () => {
     const media = plain.match(/@media \(hover: hover\) and \(pointer: fine\)\s*{([\s\S]*)}\s*$/)![1];
-    // One rule hides the cursor, and it is the script's own, word for word (Bernardo, Dec 25, 2026).
+    // One rule hides the cursor, and it is the script's own, word for word.
     expect(media.match(/cursor: none;/g)).toHaveLength(1);
     expect(none).toBe(UNDER_DOT);
-    // It names what is edited: the canvas itself, and so the page's ground, keeps the browser's pointer.
-    expect(none).toMatch(/^\[data-edit-canvas\] :is\(input, textarea, \[contenteditable\]:not\(\[contenteditable="false"\]\), \.editor-block > /);
-    expect(plain).not.toMatch(/\[data-edit-canvas\],?\s*{\s*cursor: none;/);
+    // The whole page wears the dot, its ground too (Bernardo, Dec 28, 2026), but not while an element is open: then the
+    // dot is parked in that element's menu and the browser's pointer is back everywhere.
+    expect(none.startsWith(":is([data-edit-canvas]:not([data-edit-parked]), [data-edit-canvas]:not([data-edit-parked]) *):not(")).toBe(true);
+    expect(PARKED).toBe("data-edit-parked");
     const kept = none.slice(none.indexOf("):not(") + 6);
-    for (const own of [".editor-surface", ".editor-frame", ".editor-add", ".index-edit-btn", ".index-new"]) expect(kept).toContain(`${own},`);
+    for (const own of [".editor-surface", ".editor-frame", ".editor-add", ".index-edit-btn", ".index-new", ".editor-dialog", ".draft-sheet"]) expect(kept).toContain(`${own},`);
     expect(kept).toMatch(/^([^:]*, :is\([^:]*\) > button), :is\(\1\) \*,/);
+    // A link or a control of the page's own keeps its hand, with whatever is inside it.
+    expect(kept).toContain(`${FOLLOWS}, :is(${FOLLOWS}) *,`);
     expect(kept).toContain(':is(input, textarea, [contenteditable]:not([contenteditable="false"])):focus,');
     expect(kept).toContain(':is(input, textarea, [contenteditable]:not([contenteditable="false"])):focus *)');
-    // The exceptions take the normal cursor back from what they sit in.
+    // The exceptions take the normal cursor back from what they sit in: by name where they always did, and with no
+    // weight for every other control, so a rule that names a cursor (a grip's grab) still wins.
     expect(media).toMatch(/\[data-edit-canvas\] :is\(\.editor-surface, \.editor-frame, \.editor-add\),\s*\[data-edit-canvas\] :is\(input, textarea, [^{]*:focus\s*{\s*cursor: auto;/);
+    expect(media).toMatch(/:where\(\[data-edit-canvas\]\) :where\(button, \[role="switch"\], [^{]*\) {\s*cursor: auto;/);
   });
 });
 
@@ -267,22 +272,43 @@ describe("the one rule for the dot", () => {
   const at = (inside: string[], focused?: { matches: (s: string) => boolean; contains: (e: unknown) => boolean }) =>
     ({ closest: (selector: string) => (inside.includes(selector) ? { on: selector } : null), ownerDocument: { activeElement: focused ?? null } }) as unknown as Element;
 
-  it("shows the dot only over what a click would edit", () => {
-    expect(editedAt(null)).toBeNull();
-    // The page's ground, a rule, the GitHub graph: nothing to edit, so the browser's pointer (Bernardo, Dec 25, 2026).
-    expect(editedAt(at([]))).toBeNull();
-    expect(editedAt(at([EDITS]))).toEqual({ on: EDITS });
-    // The editor's own controls keep their cursors, inside something edited or not.
-    expect(editedAt(at([EDITS, KEEPS]))).toBeNull();
-    expect(editedAt(at([KEEPS]))).toBeNull();
+  const page = (parked = false) => ({ documentElement: { hasAttribute: (name: string) => parked && name === PARKED } });
+  const on = (inside: string[], focused?: { matches: (s: string) => boolean; contains: (e: unknown) => boolean }, parked = false) =>
+    ({ closest: (selector: string) => (inside.includes(selector) ? { on: selector } : null), ownerDocument: { activeElement: focused ?? null, ...page(parked) } }) as unknown as Element;
+
+  it("puts the dot on the mouse all over the page, and takes it off for the editor's controls and the page's own links", () => {
+    expect(wearsDot(null)).toBe(false);
+    // The page's ground, a rule, the gap between two blocks: the dot, as over anything a click edits (Bernardo, Dec 28, 2026).
+    expect(wearsDot(on([]))).toBe(true);
+    expect(wearsDot(on([EDITS]))).toBe(true);
+    expect(wearsDot(on([KEEPS]))).toBe(false);
+    expect(wearsDot(on([EDITS, KEEPS]))).toBe(false);
+    expect(wearsDot(on([FOLLOWS]))).toBe(false);
+  });
+
+  it("parks the dot while an element is open: the mouse wears none anywhere on the page", () => {
+    expect(wearsDot(on([], undefined, true))).toBe(false);
+    expect(wearsDot(on([EDITS], undefined, true))).toBe(false);
   });
 
   it("makes way inside the field that has focus, and nowhere else", () => {
     const field = (holds: boolean) => ({ matches: (selector: string) => selector === FIELD, contains: () => holds });
+    expect(wearsDot(on([EDITS], field(true)))).toBe(false);
+    expect(wearsDot(on([EDITS], field(false)))).toBe(true);
+    // Focus on something that takes no text (a block's Tab stop) opens nothing.
+    expect(wearsDot(on([EDITS], { matches: () => false, contains: () => true }))).toBe(true);
+  });
+
+  it("outlines only what a click would edit", () => {
+    expect(editedAt(null)).toBeNull();
+    expect(editedAt(at([]))).toBeNull();
+    expect(editedAt(at([EDITS]))).toEqual({ on: EDITS });
+    // The editor's own controls are never outlined, inside something edited or not.
+    expect(editedAt(at([EDITS, KEEPS]))).toBeNull();
+    expect(editedAt(at([KEEPS]))).toBeNull();
+    const field = (holds: boolean) => ({ matches: (selector: string) => selector === FIELD, contains: () => holds });
     expect(editedAt(at([EDITS], field(true)))).toBeNull();
     expect(editedAt(at([EDITS], field(false)))).toEqual({ on: EDITS });
-    // Focus on something that takes no text (a block's Tab stop) opens nothing.
-    expect(editedAt(at([EDITS], { matches: () => false, contains: () => true }))).toEqual({ on: EDITS });
   });
 
   it("names a field, a block's own box and its Tab stop, and in the header only the title", () => {
@@ -297,8 +323,8 @@ describe("the one rule for the dot", () => {
   it("is the one rule both pointers follow: home and photography, and a case study's canvas", () => {
     for (const file of ["lib/edit/home-pointer.tsx", "lib/puck/chrome.tsx"]) {
       const source = read(file);
-      expect(source).toMatch(/editedAt\(event\.target as Element \| null\)/);
-      expect(source).not.toMatch(/YIELDS|FOLLOWS/);
+      expect(source).toMatch(/wearsDot\(/);
+      expect(source).not.toMatch(/YIELDS|FOLLOWS|KEEPS/);
     }
   });
 });
@@ -309,8 +335,8 @@ describe("the page's own links", () => {
   it("keep their hand: nothing a click would edit holds them, and the dot is hidden there", async () => {
     // What the selector picks is checked in a browser, by the PointerDot story PageLinks: jsdom can't read it.
     expect((await import("../../lib/edit/pointer-yields")).FOLLOWS).toBe(OWN);
-    // A link or a button of the page's own is in no block and no field, so the rule that hides the cursor never reaches it.
-    expect(none).not.toMatch(/a\[href\]|\[role="switch"\]/);
+    // A link or a button of the page's own is left out of the rule that hides the cursor, by that same selector.
+    expect(none).toContain(`${OWN}, :is(${OWN}) *`);
     expect(rule(`[data-edit-canvas]:has(${OWN}:hover) .pointer-dot`)).toMatch(/opacity: 0;/);
   });
 });

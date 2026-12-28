@@ -525,6 +525,17 @@ describe("reading text and headings", () => {
     for (const labels of [undefined, []]) expect(render(createElement(CaseStudyHeader, { ...base, labels }))).toContain('<header class="case-header"><div class="case-eyebrow">');
   });
 
+  it("draws a third label after the role only when it has words, with its own dot", () => {
+    // Bernardo, Dec 28, 2026: the eyebrow's third label is back, and hides while it is empty.
+    const base = { title: "T", client: "C", role: "R", summary: null };
+    const eyebrow = (detail?: string) => render(createElement(CaseStudyHeader, { ...base, detail })).match(/<div class="case-eyebrow">(.*?)<\/div>/)![1];
+    const two = '<span>C</span> <span aria-hidden="true">·</span> <span>R</span>';
+    for (const none of [undefined, "", "   "]) expect(eyebrow(none)).toBe(two);
+    expect(eyebrow("2024 to 2026")).toBe(`${two} <span aria-hidden="true">·</span> <span>2024 to 2026</span>`);
+    // The editor's field is an element, not a string: its place is always drawn, to type into.
+    expect(render(createElement(CaseStudyHeader, { ...base, detail: createElement("i", null) }))).toContain(`${two} <span aria-hidden="true">·</span> <span><i></i></span>`);
+  });
+
   it("stands the metrics on one 6px rule in --fg, 3 up from 700px, and gives no item a rule of its own", () => {
     expect(rule(".case-header > dl")).toMatch(/border-bottom: var\(--rule-slab\) solid var\(--fg\);/);
     expect(rule(".case-header > dl")).not.toMatch(/border-top/);

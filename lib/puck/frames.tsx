@@ -283,11 +283,13 @@ function HeaderFrame({ children }: { children: ReactNode }) {
       {/* A running player is another window: a press on it would reach neither its block nor the editor, so the block
           couldn't be chosen there and a press on it wouldn't let go of another. On the canvas it takes none. */}
       {/* Anton's tall glyphs reach above the headline's line box, over the eyebrow: lifted, the eyebrow's fields take their
-          own clicks. An empty company or role shows a faint stand-in, so there is something to click and type into. */}
+          own clicks. An empty company, role or third label shows a faint stand-in, so there is something to click and type into. */}
       <style>
         {"[data-puck-dropzone][data-puck-dropzone] { min-height: 0; } .editor-block iframe { pointer-events: none; } .case-eyebrow { position: relative; z-index: 1; } .editor-label-slot { position: relative; z-index: 2; }" +
           " .case-eyebrow [contenteditable] { display: inline-block; min-width: 2ch; } .case-eyebrow [contenteditable]:empty::before { opacity: 0.4; }" +
-          ' .case-eyebrow > span:nth-child(1) [contenteditable]:empty::before { content: "Company"; } .case-eyebrow > span:nth-child(3) [contenteditable]:empty::before { content: "Role"; }'}
+          ' .case-eyebrow > span:nth-child(1) [contenteditable]:empty::before { content: "Company"; } .case-eyebrow > span:nth-child(3) [contenteditable]:empty::before { content: "Role"; }' +
+          // The third label: on the canvas its place is always there to type into. Empty, it and its dot are faint, and the page draws neither.
+          ' .case-eyebrow > span:nth-child(5) [contenteditable]:empty::before { content: "Label"; } .case-eyebrow > span:nth-child(4):has(+ span [contenteditable]:empty) { opacity: 0.4; }'}
       </style>
       <BlockFrame
         fixed

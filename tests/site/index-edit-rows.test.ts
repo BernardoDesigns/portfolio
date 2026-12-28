@@ -473,8 +473,8 @@ describe("the look", () => {
   });
 
   it("leaves the hand on the index's controls: the edit dot hides the cursor nowhere on the grip, the eye or the new row", () => {
-    // The one rule that hides the cursor names what a click edits, and leaves out these controls and everything in them.
-    const kept = css.match(/\[data-edit-canvas\] :is\([^{]*\):not\(([^{]*)\) {\s*cursor: none;/)![1];
+    // The one rule that hides the cursor covers the whole page, and leaves out these controls and everything in them.
+    const kept = css.match(/:is\(\[data-edit-canvas\]:not\(\[data-edit-parked\]\), [^{]*?\):not\(([^{]*)\) {\s*cursor: none;/)![1];
     const [own, within] = kept.trim().split("\n").map((line) => line.trim());
     for (const keeps of [".index-edit-btn", ".index-new"]) expect(own.split(", ")).toContain(keeps);
     expect(within).toBe(`:is(${own.replace(/,$/, "")}) *,`);
