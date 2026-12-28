@@ -1,0 +1,4 @@
+{
+  "published": ["content/", "public/media/"],
+  "except": ["content/case-studies/sample-*", "content/fixtures/"]
+}
