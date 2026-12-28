@@ -1,12 +1,12 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-19T22:50:01.338Z",
+  "updatedAt": "2026-12-28T11:35:01.386Z",
   "root": {
     "props": {
-      "title": "ATELIER IS",
-      "client": "BernardoDesigns",
-      "role": "Personal R&D",
+      "title": "One Designer A Whole Team",
+      "client": "personal R&D",
+      "role": "2027",
       "year": 2027,
       "summary": {
         "type": "doc",
@@ -16,19 +16,30 @@
             "content": [
               {
                 "type": "text",
-                "text": "this is a test and it should autosave"
+                "text": "I built a studio of AI agents that sketch, build and review with me. Then I used it to make this Portfolio, a Holiday Card and an Knowledge Base."
               }
             ]
           }
         ]
       },
       "tags": [],
+      "labels": [
+        "Made with Claude"
+      ],
       "order": 2,
       "hidden": true,
       "metrics": [
         {
-          "value": "Un Gato",
-          "label": "Y un viejo"
+          "value": "10 days",
+          "label": "from concept to launch"
+        },
+        {
+          "value": "6 agents",
+          "label": "with one job each"
+        },
+        {
+          "value": "10 of 12",
+          "label": "planted bugs caught in review"
         }
       ],
       "seo": {
@@ -40,18 +51,451 @@
   },
   "content": [
     {
-      "type": "Image",
+      "type": "SectionHeading",
       "props": {
-        "id": "Image-55904aa9-e929-4c55-a3ce-87da70ebcc04",
-        "image": {
-          "src": "/media/atelier/423731de7991a8d59d9f31d1.webp",
-          "alt": "",
-          "name": "IMG_1379.jpeg",
-          "width": 1440,
-          "height": 2560,
-          "original": "originals/atelier/7f879581-ccf1-43af-9572-1959aa558d46.jpg"
+        "id": "SectionHeading-f1edd82a-9ce7-4cc0-a5f0-e64b927b1253",
+        "eyebrow": "the problem",
+        "title": "Squarespace got enshittified",
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-152b9c6c-5f41-43fc-b16b-dc061ca23ea3",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "I was an early adopter of Squarespace. It was great for a while. Then the features kept growing, the product became a maze of deep menus, and it got expensive. So I decided to build my own portfolio, with its own editor."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "A design team has a person for every part of that job. On my own projects, all of those people are me. So I built the team."
+                }
+              ]
+            }
+          ]
         },
-        "size": "inline",
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "SectionHeading-10f87403-4744-4d66-a367-30d2f9fc01ba",
+        "eyebrow": "What I decided",
+        "title": "Six seats, one job each",
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-2f88484e-3a52-4759-a5f9-7744e8e7702c",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "AI will give you a good-looking prototype in minutes. Then you open it on a phone and it falls apart. Looking finished was never the hard part."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "So Atelier is six agents, each with one job. A Design Director sends each request to the right seat. Rand sets the look. Eames works out the flows. A Builder writes the code from a spec I've agreed to. A Walker tries the page the way a visitor would. A Critic reviews the build and can change nothing."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "I direct the work and make the final call. Small fixes get a quick check. Anything new and risky gets the full process."
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "SectionHeading-90e17a68-ac84-42d9-9a12-3c82200e5834",
+        "eyebrow": "The One I Rejected",
+        "title": "Well built, and wrong",
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-cdbb99b6-b418-465a-a39f-2948ddab3ab3",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The first version of this site's editor kept its tools in a floating bar. It took three rounds of building and review, and it passed."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Then I used it. The bar either covered the title I was editing or sat too far from it. It did everything the spec asked for. The spec was wrong, and I had approved it."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "So I went back to sketching. Now the cursor is a small dot. Click a title or an image and its tools open right beside it."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Image:"
+                },
+                {
+                  "type": "text",
+                  "text": " "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "code"
+                    }
+                  ],
+                  "text": "script-pictures/atelier/2-floating-bar-sketch.png"
+                },
+                {
+                  "type": "text",
+                  "text": ". The idea that passed every check and still lost. The GIF in part 5 shows what replaced it."
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "SectionHeading-af454cc9-c525-468e-bf51-64e83af1ff45",
+        "eyebrow": "What Happened",
+        "title": "The team raises the floor. I set the ceiling.",
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-1409081c-7ea0-4d05-9f72-d4ec7f9ad711",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The dot reached the real editor about three hours after the sketch. Along the way the Critic sent two pieces back, once because the menu covered the caption you were editing."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "That evening I found what the team had missed: the dot sat on top of the text cursor while I typed. I picked the fix myself, and two weeks later I changed it again."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "I also tested the Critic. I hid 12 bugs in test builds and it caught 10. In a later test, every automated check passed, and it still caught a \"Retired\" badge that was cut off on a phone and read \"Retire\"."
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "SectionHeading-0a7c666f-cc6f-405a-93f1-2b3c805fa495",
+        "eyebrow": "What It Made",
+        "title": "Three things, three speeds",
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-524be040-82c6-452c-8084-b6abc4095922",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "This portfolio."
+                },
+                {
+                  "type": "text",
+                  "text": " The site you're reading and the editor behind it. I write on the page, then publish."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Image:"
+                },
+                {
+                  "type": "text",
+                  "text": " "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "code"
+                    }
+                  ],
+                  "text": "script-pictures/atelier/4-cms-edit-to-publish.gif"
+                },
+                {
+                  "type": "text",
+                  "text": ". "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Not made yet."
+                },
+                {
+                  "type": "text",
+                  "text": " One GIF, from editing a page to publishing it. It should show the dot and its tools, since part 3 sets them up."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Image description"
+                },
+                {
+                  "type": "text",
+                  "text": " (adjust once the GIF exists)"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "> In the site's editor, a click on a title opens its tools, the text changes, and the page is published."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "> "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Canon."
+                },
+                {
+                  "type": "text",
+                  "text": " A tool that answers questions from a company's own documents and quotes the exact words. This was the full process: a written plan, small tickets and a Critic verdict."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Image:"
+                },
+                {
+                  "type": "text",
+                  "text": " "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "code"
+                    }
+                  ],
+                  "text": "script-pictures/atelier/5-canon-review.gif"
+                },
+                {
+                  "type": "text",
+                  "text": ". From Canon's own README. Two documents disagree and Canon shows both."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Image description"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "> Canon's Review page opens a refund question, with two quotes side by side and the two different values marked."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "> "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "A holiday card."
+                },
+                {
+                  "type": "text",
+                  "text": " One pen sketch and one message became a playable card in 8 minutes. That's the fast speed, for when I only need to see if an idea works."
+                }
+              ]
+            }
+          ]
+        },
         "placement": {
           "start": 3,
           "span": 8
