@@ -305,7 +305,7 @@ Two workflows run on every pull request and on `main`:
 
 Three more run on every pull request and read its paperwork, not its code:
 
-- **pr body:** the description must carry a `Lane:` line, what is owed and to whom, what was run, and a `Findings:` and a `Reversals:` line. A hand check owed to Bernardo must also be on [`docs/eyeball-list.md`](docs/eyeball-list.md), the one list of things only real eyes, phones and accounts can check. A named finding or reversal must be written into [`docs/atelier-findings.md`](docs/atelier-findings.md). All in the same pull request.
+- **pr body:** the description must carry a `Lane:` line, what is owed and to whom, what was run, and a `Findings:` and a `Reversals:` line. A hand check owed to Bernardo must also be on [`docs/eyeball-list.md`](docs/eyeball-list.md), the one list of things only real eyes, phones and accounts can check. A named finding or reversal must be written into a file of the pull request's own in [`docs/atelier-findings/`](docs/atelier-findings/), so two open ones never clash. All in the same pull request.
 - **shared files:** one open pull request per file. If an earlier open pull request changes a file this one changes, this one waits. Run it before starting a build with `node lib/checks/check-shared-files.ts <files>`.
 - **pr steps:** a build that isn't a quick fix says that its gap test and its Critic ran, and who read the last fix. It comes from Atelier; try a draft with `bash .github/atelier/pr-steps.sh body.md`.
 

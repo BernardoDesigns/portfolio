@@ -83,11 +83,13 @@ describe("prBodyProblems", () => {
     expect(prBodyProblems(GOOD.replace("Findings: none", "Finding: None."))).toEqual([]);
   });
 
-  it("wants a named finding or reversal written into the findings file in the same PR", () => {
+  it("wants a named finding or reversal written into the PR's own findings file", () => {
     const named = GOOD.replace("Findings: none", "Findings: a sweep that waits for the network grows with every story").replace("Reversals: none", "Reversals: the cover is gone again");
     const eyeball = ["docs/eyeball-list.md"];
-    expect(prBodyProblems(named, [...eyeball, "lib/x.ts"])).toEqual([expect.stringMatching(/"Findings:" line names one, and docs\/atelier-findings\.md isn't changed/), expect.stringMatching(/"Reversals:" line names one/)]);
-    expect(prBodyProblems(named, [...eyeball, "docs/atelier-findings.md"])).toEqual([]);
+    expect(prBodyProblems(named, [...eyeball, "lib/x.ts"])).toEqual([expect.stringMatching(/"Findings:" line names one, and no file in docs\/atelier-findings\/ is added or changed/), expect.stringMatching(/"Reversals:" line names one/)]);
+    expect(prBodyProblems(named, [...eyeball, "docs/atelier-findings/claude-a-build.md"])).toEqual([]);
+    // The shared file is where two open PRs clashed, so a line there no longer counts.
+    expect(prBodyProblems(named, [...eyeball, "docs/atelier-findings.md"])).toHaveLength(2);
     // Before the PR exists there are no files to look at: the lines are enough.
     expect(prBodyProblems(named)).toEqual([]);
   });
