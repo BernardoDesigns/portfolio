@@ -114,16 +114,17 @@ describe("processImage", () => {
     expect(one).toMatchObject({ name: expect.stringMatching(/^[0-9a-f]{24}\.webp$/), width: 8, height: 8 });
   });
 
-  it("refuses an animation too heavy to play on a page, saying its size and frames", async () => {
-    // 4000 by 4000 and 13 frames is 208 megapixels in all. The frames are flat, so the file itself is small.
-    const frame = (background: string) => sharp({ create: { width: 4000, height: 4000, channels: 3, background } }).png().toBuffer();
+  it("refuses an animation the site can't prepare, saying its size and frames", async () => {
+    // What is taken and what isn't is in in-memory.test.ts (animationFits). Here: one refused, with its words. Two flat
+    // frames a little over a still's 100 megapixels each, so the file is small and quick to make.
+    const frame = (background: string) => sharp({ create: { width: 10_001, height: 10_000, channels: 3, background } }).png().toBuffer();
     const [black, white] = await Promise.all(["#000", "#fff"].map(frame));
-    const heavy = await sharp(Array.from({ length: 13 }, (_, i) => (i % 2 ? white : black)), { join: { animated: true }, limitInputPixels: false }).gif().toBuffer();
+    const heavy = await sharp([black, white], { join: { animated: true }, limitInputPixels: false }).gif().toBuffer();
     expect(await processImage(heavy).catch((e: unknown) => e)).toMatchObject({
       status: 413,
-      message: "That animation is 4000 × 4000 pixels and 13 frames. That is too much to play on a page: make it shorter or smaller, or use a Video block.",
+      message: "That animation is 10001 × 10000 pixels and 2 frames, more than the site can prepare. Make it shorter or smaller, or use a Video block.",
     });
-  }, 60_000);
+  }, 120_000);
 
   it("refuses an SVG and a file that isn't an image, in words", async () => {
     // A whole SVG, with a size and something drawn: an empty one can't be read at all, and was refused for that alone.
