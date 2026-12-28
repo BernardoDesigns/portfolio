@@ -8,7 +8,7 @@ Everything below is on the live site. **Before launch** is what a visitor sees. 
 
 Sorted Dec 28 2026: 81 open lines became 28. 28 were run by Claude or already used by Bernardo, and are under Done with what was seen. The rest were folded together where one visit answers several.
 
-# Before launch (7 checks)
+# Before launch (8 checks)
 
 ## On your iPhone
 
@@ -16,6 +16,7 @@ Sorted Dec 28 2026: 81 open lines became 28. 28 were run by Claude or already us
 - [ ] **Top dot.** On a case study and on Photography, scroll past the top: the dot slides in at the bottom right, rests above the footer at the end, and a press takes you back up with no dot flashing on the way. (PRs 218, 219, 220, 302)
 - [ ] **Preview before a study opens.** On home and at the end of a case study, tap a row: a drawer comes up with the client, year, summary and any labels. Swipe it down to close, and the page behind stays still. Tap "Tap to open" and the title slides in. iPad too. (PRs 224, 225, 227, 229, 236, 241, 268)
 - [ ] **The locked site and the hidden page.** Signed out with the site locked: the camera stands left of the envelope, and the envelope opens a new mail to you. Rub the print and it inks in. Hold it still for 1.5 seconds: a pink ring fills around your thumb, no iOS menu pops up, and sign-in opens. Then open a hidden page's link: "Oopsie / Page hidden", press the print and the pieces gather into SHH, and "Enter password" opens the dialog. Dark too. (PRs 243, 259, 260, 263, 292, 310)
+- [ ] **Locked bar.** Signed out with the site locked: the Under construction page shows your logo and name, then the camera, the envelope and the switch. Open Photography with the password: the same bar, no Work, GitHub or LinkedIn, and the footer holds the same three. Unlock the site: the full bar is back. iPhone and Mac. (PR 318)
 - [ ] **Ask the map in a case study.** iPhone and iPad: it loads, takes the page's light or dark, has no scrollbar of its own, and its full map step works. (PRs 250 to 252, 255, 258)
 - [ ] **The lines in a case study's header.** iPhone, iPad and Safari: the flat lines draw once, edge to edge. Draw a finger sideways across them and thick goes thin there, then they settle back. A scroll that starts on them still scrolls the page. (PRs 270, 272, 275, 294, 295)
 - [ ] **Edit dot after the iPhone keyboard.** Home in edit mode: tap the sentence. The page should not zoom in. Type, tap the check: the dot stays in the bottom right corner, also after scrolling down and back up. Pinch still zooms. (PRs 221, 222)

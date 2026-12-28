@@ -26,6 +26,7 @@ export function PhotographyPage({
   stream,
   placement = PHOTOGRAPHY.placement,
   editing = false,
+  closed = false,
   frame,
 }: {
   /** Words, drawn as the h1 (blank: the default). In edit mode the whole h1: FitHeadline, class "slab slab-heading", around the field. */
@@ -44,6 +45,8 @@ export function PhotographyPage({
   placement?: { start: number; span: number };
   /** The photos are no links, and the fields wear the edit line. */
   editing?: boolean;
+  /** The whole site is locked and this visitor came in with the password: the bar and the footer keep only the camera, the envelope and the switch. */
+  closed?: boolean;
   /** Edit mode: wraps the photo block, one element, in its block frame, which then holds the columns. */
   frame?: (block: ReactNode) => ReactNode;
 }) {
@@ -53,7 +56,7 @@ export function PhotographyPage({
   const line = typeof sentence === "string" ? sentence.trim() && <p>{sentence}</p> : sentence;
   return (
     <>
-      <SiteNav editing={editing} />
+      <SiteNav editing={editing} closed={closed} />
       <main className="photography" data-editing={editing ? "" : undefined}>
         <header>
           {words === null ? (
@@ -91,7 +94,7 @@ export function PhotographyPage({
       </main>
       {/* The case study's back-to-top dot, in its band over the footer (Bernardo, Dec 26, 2026). */}
       <BackToTop header=".photography > header" />
-      <SiteFooter className="case-foot" />
+      <SiteFooter className="case-foot" closed={closed} />
     </>
   );
 }
