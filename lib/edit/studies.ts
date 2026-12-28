@@ -6,6 +6,7 @@ import { mediaIn } from "../content/publish-checks";
 import { readOrMake } from "../media/variants";
 import { ContentError, withVisibility, type DraftDoc } from "../content/schema";
 import { cleanLines, DraftConflictError, getStores, IndexSyncError, isSlug, PublishConflictError, syncIndex } from "../stores";
+import { onPreview, PREVIEW_CHANGE } from "./preview";
 import { isProtected, slugify, uniqueSlug } from "./slugs";
 
 /** to: where the editor goes next, with a full load. error: words for the layer slot. */
@@ -19,6 +20,7 @@ export type OrderResult = { ok: true; commit: string } | { ok: false; error: str
 /** Sets the order the index lists case studies in, on the site straight away: one commit to content/site.json. */
 export async function reorderStudies(slugs: string[]): Promise<OrderResult> {
   await requireEditor();
+  if (onPreview()) return { ok: false, error: PREVIEW_CHANGE };
   if (!Array.isArray(slugs) || !slugs.every((slug) => typeof slug === "string" && isSlug(slug)) || new Set(slugs).size !== slugs.length) {
     return { ok: false, error: "That isn't a list of case studies." };
   }
@@ -35,6 +37,7 @@ export async function reorderStudies(slugs: string[]): Promise<OrderResult> {
  */
 export async function saveSentence(sentence: string): Promise<OrderResult> {
   await requireEditor();
+  if (onPreview()) return { ok: false, error: PREVIEW_CHANGE };
   if (typeof sentence !== "string") return { ok: false, error: "That isn't a sentence." };
   try {
     return { ok: true, ...(await getStores().published.setSentence(sentence)) };
@@ -52,6 +55,7 @@ export type LinesResult = { ok: true; commit: string; lines: string[] } | { ok: 
  */
 export async function saveLines(lines: string[]): Promise<LinesResult> {
   await requireEditor();
+  if (onPreview()) return { ok: false, error: PREVIEW_CHANGE };
   if (!Array.isArray(lines) || !lines.every((line) => typeof line === "string")) return { ok: false, error: "Those aren't story lines." };
   try {
     const clean = cleanLines(lines);
@@ -80,6 +84,7 @@ export type HideResult = { ok: true; commit: string | null } | { ok: false; erro
  */
 export async function hideStudy(slug: string, hidden: boolean, offSite = false): Promise<HideResult> {
   await requireEditor();
+  if (onPreview()) return { ok: false, error: PREVIEW_CHANGE };
   if (!isSlug(slug) || typeof hidden !== "boolean" || typeof offSite !== "boolean") return NOT_A_STUDY;
   if (isProtected(slug)) return { ok: false, error: "Sample case studies stay as they are: the tests read them." };
   const { drafts, published, repo, locked } = getStores();
@@ -237,6 +242,7 @@ export async function deleteStudy(slug: string, baseSha: string | null, anyway =
       throw error;
     });
     if (page) {
+      if (onPreview()) return { ok: false, error: PREVIEW_CHANGE };
       if (isProtected(slug)) return { ok: false, error: "Sample case studies stay put: the tests read them." };
       if (!anyway && page.sha !== baseSha) return { ok: false, changed: true };
       await published.remove(slug, page.sha);

@@ -6,3 +6,6 @@
 export const onPreview = (env: Record<string, string | undefined> = process.env) => env.VERCEL_ENV === "preview";
 
 export const PREVIEW_PUBLISH = "This is a preview, so nothing is published from here: it would change the live site before this version of the editor is on it. Your draft is kept. Publish from the live site once this version has shipped.";
+
+/** The same refusal, for the actions that change the live site without a Publish: hide, delete, order, a label's removal. */
+export const PREVIEW_CHANGE = "This is a preview, so nothing on the live site is changed from here. Do this from the live site.";

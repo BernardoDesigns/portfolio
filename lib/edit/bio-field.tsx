@@ -41,6 +41,7 @@ export function BioField({ initial, sentence, placement }: { initial?: RichText;
   const [first] = useState(() => initial ?? asDoc(sentence));
   const kept = useRef("");
   const entered = useRef("");
+  const open = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const save = useCallback(
@@ -63,14 +64,26 @@ export function BioField({ initial, sentence, placement }: { initial?: RichText;
       content: first,
       editorProps: { attributes: { role: "textbox", "aria-multiline": "true", "aria-label": "Home sentence" } },
       onFocus: () => {
-        entered.current = kept.current;
+        // Only on the way in: the caret coming back from the link layer or another window is the same visit.
+        if (!open.current) entered.current = kept.current;
+        open.current = true;
         setSelected(true);
       },
       onUpdate: ({ editor: from }) => {
         clearTimeout(timer.current);
         timer.current = setTimeout(() => save(from), SAVE_AFTER_MS);
       },
-      onBlur: ({ editor: from }) => save(from),
+      onBlur: ({ editor: from, event }) => {
+        save(from);
+        // Tab to something off the bio lets it go, as a press outside does. (A press on nothing focusable has no
+        // next element: the press itself lets go, below.)
+        const next = event.relatedTarget as Element | null;
+        if (next?.closest && !wrap.current?.contains(next) && !next.closest(CHROME)) {
+          open.current = false;
+          setLink(null);
+          setSelected(false);
+        }
+      },
       onTransaction: redraw,
     });
     setEditor(made);
@@ -84,6 +97,7 @@ export function BioField({ initial, sentence, placement }: { initial?: RichText;
 
   // Let go: the words are saved, the caret leaves, the frame and the menu fold.
   const leave = useCallback(() => {
+    open.current = false;
     setLink(null);
     setSelected(false);
     if (!editor || editor.isDestroyed) return;

@@ -238,7 +238,7 @@ describe("the photography page's draft", () => {
 });
 
 describe("the bio as rich text (Bernardo, Dec 28, 2026)", () => {
-  const bold = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Calm," }, { type: "text", text: " shipped.", marks: [{ type: "bold" }] }] }, { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "Now" }] }] };
+  const bold = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Calm, ship" }, { type: "text", text: "ped", marks: [{ type: "bold" }] }, { type: "text", text: "." }] }, { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "Now" }] }] };
 
   it("is saved with its plain words as the sentence, opens from the draft, and publishes with its columns", async () => {
     const saved = await saveHomeDraft({ bio: bold, bioPlacement: { start: 1, span: 8 } });
@@ -293,7 +293,17 @@ describe("a preview publishes nothing (Dec 28, 2026: a preview's publish broke t
     vi.stubEnv("STORE", "fs");
     const result = await publishHome();
     expect(result).toEqual({ ok: false, error: expect.stringMatching(/^This is a preview, so nothing is published from here/) });
+    // Nor does anything else that changes the live site without a Publish.
+    const { hideStudy, deleteStudy, reorderStudies, saveSentence, saveLines } = await import("../studies");
+    const { removeLabel } = await import("../labels");
+    const { publishDraft } = await import("../actions");
+    const sha = (await getStores().published.read(SLUG))!.sha;
+    for (const refused of [await hideStudy(SLUG, true), await deleteStudy(SLUG, sha), await reorderStudies([SLUG]), await saveSentence("x"), await saveLines(["x"]), await removeLabel("AI")]) {
+      expect(refused).toEqual({ ok: false, error: expect.stringMatching(/^This is a preview/) });
+    }
+    expect(await publishDraft(SLUG, null)).toEqual({ ok: false, problems: [expect.stringMatching(/^This is a preview/)] });
     vi.stubEnv("VERCEL_ENV", "");
+    expect((await getStores().published.read(SLUG))!.sha).toBe(sha);
     expect((await homeForEditing()).drafted).toBe(true);
     expect(await getStores().published.sentence()).not.toBe("From a preview.");
   });

@@ -160,11 +160,18 @@ function richTextDoc(mode: ValidationMode) {
 export const richText = richTextDoc;
 export type RichText = z.infer<ReturnType<typeof richTextDoc>>;
 
-/** Rich text as one plain line: each block's words, a space between blocks. Empty for a doc with no words. */
+/** Rich text as one plain line: each block's words as typed, a space between blocks. Empty for a doc with no words. */
 export function plainOf(doc: RichText): string {
-  const words = (node: { text?: unknown; type?: string; content?: unknown[] }): string =>
-    typeof node.text === "string" ? node.text : node.type === "hardBreak" ? " " : ((node.content ?? []) as (typeof node)[]).map(words).join(node.type === "text" ? "" : " ");
-  return (doc.content as Parameters<typeof words>[0][]).map(words).join(" ").replace(/\s+/g, " ").trim();
+  type Node = { text?: unknown; type?: string; content?: unknown[] };
+  const words = (node: Node): string => {
+    if (typeof node.text === "string") return node.text;
+    if (node.type === "hardBreak") return " ";
+    const inside = (node.content ?? []) as Node[];
+    // A paragraph's runs (plain, bold, a link) are one stretch of words; blocks stand apart.
+    const runs = inside.some((child) => typeof child.text === "string" || child.type === "hardBreak");
+    return inside.map(words).join(runs ? "" : " ");
+  };
+  return (doc.content as Node[]).map(words).join(" ").replace(/\s+/g, " ").trim();
 }
 
 /** Room in pixels, set by the block's corner points in steps of 8 (components/editor/heights.ts holds the same bounds). */
