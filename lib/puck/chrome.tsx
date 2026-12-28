@@ -209,17 +209,12 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
   };
   // The selection moved off what the popover is about (another block, the header, Done, a delete): it goes, drawn
   // for nothing in between, and focus stays where the person put it (the kit's return would send it to the bar).
+  // What the popover was about at the last render's end: asked for the study while an element is open, the element is
+  // let go for it (further down, where letting go is defined) and the popover stays.
   const settingsWas = useRef(settings);
   useEffect(() => {
-    const was = settingsWas.current;
-    settingsWas.current = settings;
     if (settings === null || shown) return;
-    // The study's settings asked for from the page menu while a block or a field is open: the element is let go, so
-    // the popover has the page to itself. Before, it closed again at once and the press did nothing (Bernardo, Dec 28, 2026).
-    if (settings === "study" && was !== "study") {
-      if (field || link) leaveText();
-      return deselect();
-    }
+    if (settings === "study" && settingsWas.current !== "study") return;
     // A block chosen keeps focus on its frame. The popover's own return (to the canvas, in the host page) can drop the
     // canvas's focus to its body first, so the frame is found, not remembered.
     const held = canvas?.activeElement as HTMLElement | null | undefined;
@@ -326,6 +321,21 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
     if (focused && focused !== canvas?.body) focused.blur?.();
     canvas?.getSelection()?.removeAllRanges();
   };
+
+  // The study's settings asked for from the page menu while a block or a field is open: the element is let go, so the
+  // popover has the page to itself. Before, it closed again at once and the press did nothing (Bernardo, Dec 28, 2026).
+  useEffect(() => {
+    const was = settingsWas.current;
+    settingsWas.current = settings;
+    if (settings !== "study" || was === "study" || shown) return;
+    // Let go a frame on, as a press on the ground would: nothing is set in the effect itself.
+    const later = requestAnimationFrame(() => {
+      if (field || link) leaveText();
+      deselect();
+    });
+    return () => cancelAnimationFrame(later);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settings, shown]);
 
   // A press that is on no element, or Esc on the menu with no layer open: everything is let go and the menu folds. Edits
   // are kept. Focus that was on the menu goes back to the element, which the kit can't reach inside the canvas.
