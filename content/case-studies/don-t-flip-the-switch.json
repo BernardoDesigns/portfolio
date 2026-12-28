@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "don-t-flip-the-switch",
-  "updatedAt": "2026-12-28T21:13:40.000Z",
+  "updatedAt": "2026-12-28T21:21:42.021Z",
   "root": {
     "props": {
       "title": "Don't Flip The Switch",
@@ -38,6 +38,154 @@
     }
   },
   "content": [
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "SectionHeading-6b8e0581-af14-457d-b564-60d07e30e2df",
+        "eyebrow": "the problem",
+        "title": "Most AI agents sit behind a buried toggle",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-4b0733bf-3a50-420c-aeaa-e388bb688150",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Off, you do all the work. On, you hope. That's a big ask when the AI is replying to customers in your brand's name. This is where you build trust."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Setup is usually a form. In Murmur, it's practice. You see a customer comment and two AI drafts. Choose the one that sounds like the brand."
+                }
+              ]
+            },
+            {
+              "type": "bulletList",
+              "content": [
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ],
+                          "text": "Practice."
+                        },
+                        {
+                          "type": "text",
+                          "text": " Ten past comments. Nothing gets sent."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ],
+                          "text": "Live."
+                        },
+                        {
+                          "type": "text",
+                          "text": " Six new comments. The AI drafts then you decide."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ],
+                          "text": "On watch."
+                        },
+                        {
+                          "type": "text",
+                          "text": " The AI handles the routine replies and calls you when something needs a person."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "A Voice Confidence meter fills with every pick, so you can see how close the AI is to the next step."
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "Image-d07cd416-d619-44f2-9c46-a15ff35794a2",
+        "image": {
+          "src": "/media/don-t-flip-the-switch/5693ecbce5a9ebd3fbdf4674.webp",
+          "alt": "",
+          "name": "2-train-your-voice.png",
+          "width": 1290,
+          "height": 2280,
+          "original": "originals/don-t-flip-the-switch/56961f14-7a74-4d3d-9433-2159547ddf44.png"
+        },
+        "caption": "Train the model as you onboard your brand.",
+        "size": "inline",
+        "placement": {
+          "start": 4,
+          "span": 6
+        }
+      }
+    },
     {
       "type": "RichText",
       "props": {
