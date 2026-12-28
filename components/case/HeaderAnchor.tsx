@@ -5,8 +5,8 @@ import { AnchorBand } from "./AnchorBand";
  * The header anchor (Bernardo, Dec 25, 2026): lines laid across the window where a case study's picture used to be. A
  * slab runs over a stack of straight lines, five high, whose weight swells and thins down the stack
  * in a wave. They lie flat since Dec 26, 2026 (Bernardo: standing up, they looked like a piano), and since Dec 28, 2026
- * each line floats: it has a length of its own and a place of its own across the window, and only the slab and the
- * ground line run from edge to edge (Bernardo, from a frame he caught mid drawing). It is decoration, so it says nothing
+ * each line floats: it has a length of its own and a place of its own across the window, clear of both edges, and only
+ * the slab and the ground line run from edge to edge (Bernardo, from a frame he caught mid drawing). It is decoration, so it says nothing
  * to a screen reader, and it is on the case study page only.
  *
  * Every study has its own: its address is the seed, so the same study always gets the same wave, the same five lengths
@@ -25,8 +25,11 @@ export const LINES = 5;
 /** The shortest a line gets, as a share of the window's width (Bernardo's setting on the sketch, Dec 28, 2026). */
 export const SHORTEST = 0.3;
 
-/** An end this near the window's edge, in tenths of a percent, runs to the edge. */
-const EDGE = 25;
+/**
+ * How far every line's ends stay from the window's edges, as a share of its width: he disliked lines that ran from end
+ * to end of the window, so none touches an edge and the longest is 95 percent.
+ */
+export const CLEAR = 0.025;
 
 /**
  * `at` is the line's place, counted down from the slab; `step` is how many lines are drawn before it. `from` and `to`
@@ -57,23 +60,22 @@ export function anchorOf(slug: string): Anchor {
   next();
   const phase = Math.floor(next() * PHASES);
   const turn = Math.floor(next() * TURNS);
-  // The lengths: the room from the shortest to the whole window is cut into one band a line, and each line gets a band
-  // of its own, in an order the seed deals. So every stack has a short line and a long one and no two are near alike
-  // (Bernardo: "more variety in line length"). A line's place is anywhere its length leaves room for.
+  // The lengths: the room from the shortest to the longest is cut into one band a line, and each line gets a band of
+  // its own, in an order the seed deals. So every stack has a short line (30 to 43 percent) and a long one (82 to 95),
+  // with one in each band between (Bernardo: "more variety in line length"). A line's place is anywhere its length
+  // leaves room for, clear of both edges.
   const bands = Array.from({ length: LINES }, (_, n) => n);
   for (let n = LINES - 1; n > 0; n--) {
     const k = Math.floor(next() * (n + 1));
     [bands[n], bands[k]] = [bands[k], bands[n]];
   }
-  const band = (1 - SHORTEST) / LINES;
+  const room = 1 - 2 * CLEAR;
+  const band = (room - SHORTEST) / LINES;
   // In tenths of a percent, so a line's two ends are whole tenths and its length is theirs to the tenth.
   const lines = bands.map((place, at) => {
     const long = Math.round((SHORTEST + (place + next()) * band) * 1000);
-    const lead = Math.round(next() * (1000 - long));
-    // An end that stops just short of the window's edge reads as a mistake: within EDGE of it, it runs to the edge.
-    const from = lead < EDGE ? 0 : lead;
-    const to = 1000 - (lead + long) < EDGE ? 1000 : lead + long;
-    return { at, step: rise ? LINES - 1 - at : at, from: from / 10, to: to / 10 };
+    const from = Math.round(CLEAR * 1000 + next() * (room * 1000 - long));
+    return { at, step: rise ? LINES - 1 - at : at, from: from / 10, to: (from + long) / 10 };
   });
   return { rise, phase, turn, lines };
 }

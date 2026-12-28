@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 const PAGE = "/work/sample-field-notes";
 const turned = (page: Page) => page.locator(".case-anchor > span").evaluateAll((lines) => lines.filter((line) => (line as HTMLElement).style.clipPath !== "").length);
 
-/** The band's box, and the middle of its longest line: since Dec 28, 2026 a line has its own length and place, and the longest is over 86 percent of the window. */
+/** The band's box, and the middle of its longest line: since Dec 28, 2026 a line has its own length and place, and the longest is over 82 percent of the window. */
 async function band(page: Page) {
   await page.goto(PAGE);
   const anchor = page.locator(".case-anchor");
@@ -47,6 +47,22 @@ test("the lines under the pointer turn over, a line's far end does not, and they
   await expect.poll(() => turned(page), { timeout: 5_000 }).toBe(0);
 });
 
+test("every line floats: it starts and stops where the page says, clear of the window's edges, and the slab and ground line cross it", async ({ page }) => {
+  const box = await band(page);
+  const lines = await page.locator(".case-anchor > span").evaluateAll((all) =>
+    all.map((line) => ({ left: (line as HTMLElement).offsetLeft, width: (line as HTMLElement).offsetWidth, from: Number((line as HTMLElement).style.getPropertyValue("--from")), to: Number((line as HTMLElement).style.getPropertyValue("--to")) })),
+  );
+  expect(lines).toHaveLength(5);
+  for (const line of lines) {
+    expect(Math.abs(line.left - (line.from / 100) * box.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(line.left + line.width - (line.to / 100) * box.width)).toBeLessThanOrEqual(1);
+    expect(line.left).toBeGreaterThan(0);
+    expect(line.left + line.width).toBeLessThan(box.width);
+  }
+  expect(new Set(lines.map((line) => line.width)).size).toBe(5);
+  for (const rule of [".case-anchor-slab", ".case-anchor-foot"]) expect((await page.locator(rule).boundingBox())!.width).toBeCloseTo(box.width, 0);
+});
+
 test("under reduced motion the lines stand still", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const box = await band(page);
@@ -76,8 +92,10 @@ test.describe("on a phone", () => {
       await touch("touchEnd");
       return most;
     };
-    // The longest line is over 86 percent of the window, so it lies under a finger anywhere near the middle.
-    await expect(async () => expect(await draw(8, 0)).toBeGreaterThanOrEqual(1)).toPass({ timeout: 10_000 });
+    // Every line the finger ends on turns: the longest is over 82 percent of the window, so at least that one.
+    const here = await under(page, 150 + 12 * 8);
+    expect(here).toBeGreaterThanOrEqual(1);
+    await expect(async () => expect(await draw(8, 0)).toBeGreaterThanOrEqual(here)).toPass({ timeout: 10_000 });
     await expect.poll(() => turned(page), { timeout: 5_000 }).toBe(0);
     expect(await draw(0, -8)).toBe(0);
   });

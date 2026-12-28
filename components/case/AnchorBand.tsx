@@ -23,9 +23,9 @@ function measure(band: HTMLElement) {
   const all = [...band.querySelectorAll<HTMLElement>(":scope > span")];
   all.forEach(rest);
   const lines: Line[] = all.map((el) => ({ el, left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, thick: el.offsetHeight }));
-  // What the slab and the ground line leave, shared by the lines. A line drawn in two halves is one line.
+  // What the slab and the ground line leave, shared by the lines.
   const rules = [".case-anchor-slab", ".case-anchor-foot"].reduce((sum, rule) => sum + (band.querySelector<HTMLElement>(rule)?.offsetHeight ?? 0), 0);
-  const room = lines.length ? (band.offsetHeight - rules) / new Set(lines.map((line) => line.top)).size : 0;
+  const room = lines.length ? (band.offsetHeight - rules) / lines.length : 0;
   const reach = ((band.parentElement?.clientWidth ?? 0) / COLUMNS) * (band.offsetWidth < PHONE ? REACH_PHONE : REACH);
   return { lines, reach, room, width: band.offsetWidth };
 }
@@ -88,6 +88,9 @@ export function AnchorBand(props: ComponentProps<"div">) {
         const across = Math.abs(event.clientX - finger.x);
         if (across < SIDEWAYS || across < Math.abs(event.clientY - finger.y)) return;
       }
+      // While the stylesheet is still drawing the band its cut wins over this one, and a line made taller for a cut it
+      // does not get would stand as a block: the pointer waits for the drawing.
+      if (x === null && band.getAnimations({ subtree: true }).some((run) => run.playState === "running")) return;
       if (x === null) {
         // The window may have changed size since. A line still turning back carries on from where it is.
         const now = measure(band);

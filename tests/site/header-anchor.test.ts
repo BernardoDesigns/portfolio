@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { GAP, outline, thickAt, turnAt, turning } from "@/components/case/louvre";
-import { anchorOf, HeaderAnchor, LINES, PHASES, SHORTEST, TURNS } from "@/components/case/HeaderAnchor";
+import { anchorOf, CLEAR, HeaderAnchor, LINES, PHASES, SHORTEST, TURNS } from "@/components/case/HeaderAnchor";
 
 const css = fs.readFileSync("app/globals.css", "utf8");
 const own = css.slice(css.indexOf("==== Header anchor ===="), css.indexOf("==== Case study blocks ===="));
@@ -24,27 +24,27 @@ describe("the header anchor", () => {
     expect(html("casetext-ai-research")).toMatch(/^<div class="case-anchor" data-phase="10" data-turn="3"/);
   });
 
-  it("floats every line: a length of its own from 30 percent of the window up, one in each fifth of that room, lying anywhere inside the window", () => {
+  it("floats every line: a length of its own from 30 to 95 percent of the window, one in each fifth of that room, lying anywhere clear of both edges", () => {
     expect(SHORTEST).toBe(0.3);
-    const band = (100 - SHORTEST * 100) / LINES;
+    expect(CLEAR).toBe(0.025);
+    const band = (100 - 2 * CLEAR * 100 - SHORTEST * 100) / LINES;
     for (const { lines } of SLUGS.map(anchorOf)) {
       const longs = lines.map((line) => line.to - line.from);
       for (const line of lines) {
-        expect(line.from).toBeGreaterThanOrEqual(0);
-        expect(line.to).toBeLessThanOrEqual(100);
+        // No line touches the window's edge, so none runs from end to end of it.
+        expect(line.from).toBeGreaterThanOrEqual(CLEAR * 100);
+        expect(line.to).toBeLessThanOrEqual(100 - CLEAR * 100 + 1e-9);
         expect(Math.round(line.from * 10)).toBeCloseTo(line.from * 10, 6);
-        expect(line.from === 0 || line.from >= 2.5).toBe(true);
-        expect(line.to === 100 || line.to <= 97.5).toBe(true);
+        expect(Math.round(line.to * 10)).toBeCloseTo(line.to * 10, 6);
       }
-      // One line in every band: so the shortest is under 44 percent, the longest over 86, and no two share a band.
+      // One line in every band: so the shortest is under 43 percent and the longest over 82.
       [...longs].sort((a, b) => a - b).forEach((long, k) => {
-        expect(long).toBeGreaterThanOrEqual(SHORTEST * 100 + k * band - 0.11);
-        // An end within 2.5 percent of the window's edge runs to the edge, at one end or both.
-        expect(long).toBeLessThanOrEqual(SHORTEST * 100 + (k + 1) * band + 5.01);
+        expect(long).toBeGreaterThanOrEqual(SHORTEST * 100 + k * band - 0.051);
+        expect(long).toBeLessThanOrEqual(SHORTEST * 100 + (k + 1) * band + 0.051);
       });
     }
     // The long line is not always in the same place of the stack, and lines start at many places across.
-    expect(new Set(SLUGS.map(anchorOf).map(({ lines }) => lines.findIndex((line) => line.to - line.from > 86))).size).toBe(LINES);
+    expect(new Set(SLUGS.map(anchorOf).map(({ lines }) => lines.findIndex((line) => line.to - line.from > 82.05))).size).toBe(LINES);
     expect(new Set(SLUGS.flatMap((slug) => anchorOf(slug).lines.map((line) => Math.floor(line.from / 10)))).size).toBeGreaterThanOrEqual(6);
   });
 
@@ -132,8 +132,17 @@ describe("the header anchor", () => {
     expect(points[0][1]).toBe(7);
     expect(points[points.length - 1][1]).toBe(9);
     expect(points[7][1] - points[2][1]).toBeCloseTo(thickAt(2, 13, 1), 1);
-    // The right half of a line drawn from both edges starts at its own left edge.
-    expect(outline({ left: 40, width: 40, thick: 2 }, turns, 13, 7)).toMatch(/^polygon\(0\.0px /);
+    // A line that floats: its outline starts at its own left end and stops at its own right one, wherever it lies.
+    const floating = [...outline({ left: 27, width: 37, thick: 2 }, turns, 13, 7)!.matchAll(/([\d.]+)px ([\d.]+)px/g)].map(([, x]) => Number(x));
+    expect(floating[0]).toBe(0);
+    expect(Math.max(...floating)).toBe(37);
+    expect(floating.every((x) => x >= 0 && x <= 37)).toBe(true);
+    // A line that lies wholly clear of the turned part is left alone, though others are turned.
+    expect(outline({ left: 56, width: 24, thick: 2 }, turns, 13, 7)).toBeNull();
+  });
+
+  it("waits for the drawing before it turns a line: the stylesheet's cut would win and leave the taller box as a block", () => {
+    expect(fs.readFileSync("components/case/AnchorBand.tsx", "utf8")).toMatch(/if \(x === null && band\.getAnimations\(\{ subtree: true \}\)\.some\(\(run\) => run\.playState === "running"\)\) return;/);
   });
 
   it("turns the lines over near the pointer: thick goes thin, thin goes thick, all the way in the middle half of its reach", () => {
