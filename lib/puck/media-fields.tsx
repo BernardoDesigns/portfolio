@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useId, useRef, useState } from "r
 import { FileField } from "../../components/editor/FileField";
 import type { BlockProps } from "../content/schema";
 import { uploadPresigned } from "@vercel/blob/client";
+import { ownFile } from "./own-file";
 import { MAX_ORIGINAL_BYTES, MAX_UPLOAD_BYTES, ORIGINAL_TYPES, tooBigMessage } from "../media/limits";
 import type { editorConfig } from "./config";
 import { MAKING, sendingWords, setUpload } from "./uploads";
@@ -64,6 +65,8 @@ function post(url: string, body: FormData, onSent: (sent: number | null) => void
  * making its web sizes.
  */
 export async function upload(slug: string, file: File, onSent: (sent: number | null) => void = () => {}): Promise<{ src: string; width: number; height: number; original?: string } | string> {
+  // From the canvas's window it is not this window's File: see ./own-file.
+  file = ownFile(file);
   const how = await uploadMode().catch(() => null);
   if (!how) return "The upload didn't go through. Check you're signed in, then try again.";
   let sent: Sent | null;
