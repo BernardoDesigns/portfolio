@@ -60,6 +60,8 @@ function post(url: string, body: FormData, onSent: (sent: number | null) => void
   });
 }
 
+export const SERVER_FAILED = "The site couldn't prepare that image. Try again; if it fails again, the file is more than the site can handle.";
+
 /**
  * `onSent` hears how far the file has come, 0 to 1, while it travels, and null once it has arrived and the server is
  * making its web sizes.
@@ -100,6 +102,8 @@ export async function upload(slug: string, file: File, onSent: (sent: number | n
   if (sent?.ok && answer?.src) return answer as { src: string; width: number; height: number; original?: string };
   if (sent?.status === 401) return SIGNED_OUT;
   if (answer?.error) return answer.error;
+  // The file arrived and the server failed on it: nothing to do with being signed in.
+  if (sent && sent.status >= 500) return SERVER_FAILED;
   return "The upload didn't go through. Check you're signed in, then try again.";
 }
 
