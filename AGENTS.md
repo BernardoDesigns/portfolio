@@ -37,6 +37,13 @@ Atelier picks the Builder's model for each build (`~/.claude/atelier/disciplines
 
 Builder model: fable for lib/, app/api/, app/edit/, proxy.ts | the owner's pick for the CMS, 2026-12-24
 
+## Published content
+
+What Bernardo publishes from the CMS is his: the studies and `site.json` in `content/`, and `public/media/`. **A build never changes it** (Bernardo, Dec 28, 2026). The `published content` check (Atelier's) refuses a pull request that changes, adds or deletes one of those files, and shows the words before and after. The list is `.github/published-content.json`. The `sample-*` studies and `content/fixtures/` belong to the tests and are left out.
+
+- Before every push, with the work committed: `git fetch origin main`, then `python3 .github/atelier/published-content.py - origin/main`. If it names a file you didn't mean to change, put it back: `git checkout origin/main -- <file>`.
+- When a build has to move content, such as a new field in every study, ask Bernardo with the files named, and quote the question and the answer on a `Published files:` line. The check says the form.
+
 ## PR descriptions
 
 Every pull request's description carries, whoever opens it and however small the change:
@@ -61,7 +68,7 @@ A cloud container runs the whole floor: unit tests, the gate browser tests and t
 
 ## New and shaky browser tests
 
-Atelier's test checks (2.15.0) live in `.github/atelier/`, and `python3 ~/.claude/atelier/templates/ci/install.py . --tests-only` refreshes them. Don't edit them here.
+Atelier's test checks (2.17.0) live in `.github/atelier/`, and `python3 ~/.claude/atelier/templates/ci/install.py . --tests-only` refreshes them. Don't edit them here.
 
 - A browser test a pull request adds or changes has to pass five times in a row before the merge. Try it first, with the work committed: `python3 -I -B .github/atelier/new-tests.py origin/main`.
 - Every night the whole browser suite runs again and again on main. A test that fails now and then gets a line under `## Known failures` in `docs/atelier-findings.md`, in a pull request of its own. The second date on a line means it is fixed before the next feature.
