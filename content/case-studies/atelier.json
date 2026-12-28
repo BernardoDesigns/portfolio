@@ -1,13 +1,14 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-28T12:07:22.020Z",
+  "updatedAt": "2026-12-28T13:27:55.769Z",
   "root": {
     "props": {
       "title": "Agentic Design studio",
       "client": "Open source",
       "role": "custom cms",
       "year": 2027,
+      "detail": "2027",
       "summary": {
         "type": "doc",
         "content": [
