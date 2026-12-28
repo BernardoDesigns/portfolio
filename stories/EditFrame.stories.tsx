@@ -22,9 +22,13 @@ const home = (
     activity={FALLBACK}
     index={<IndexList rows={manyRows.slice(0, 3)} />}
     sentence={
-      <p role="textbox" aria-label="Home sentence" contentEditable="plaintext-only" suppressContentEditableWarning>
-        I design and build products people come back to.
-      </p>
+      <div className="editor-block">
+        <div className="rich-text home-bio">
+          <div className="ProseMirror" role="textbox" aria-multiline="true" aria-label="Home sentence" contentEditable suppressContentEditableWarning>
+            <p>I design and build products people come back to.</p>
+          </div>
+        </div>
+      </div>
     }
   />
 );

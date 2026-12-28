@@ -3,7 +3,7 @@ import path from "node:path";
 import { cache } from "react";
 import { z } from "zod";
 import { lockedCardSlugs, listPublicSlugs } from "./repo";
-import { ContentError, mediaSrc } from "./schema";
+import { ContentError, gridPlacement, mediaSrc, richText } from "./schema";
 
 /** One clip in the home hero's reel. `studySlug`, when set, is the case study the clip links to: a public one, or a locked one the index lists. */
 const clip = (publicSlugs: readonly string[]) =>
@@ -43,6 +43,13 @@ const siteSettings = (publicSlugs: readonly string[]) =>
       .optional(),
     /** The home page's sentence under the name: one line of plain words, as long as he likes. Optional: may be missing or empty. */
     sentence: z.string().optional(),
+    /**
+     * The same words as rich text, once they have been formatted on /edit (Bernardo, Dec 28, 2026: the bio is typed
+     * like a case study's text block). The page shows this when it is here, and `sentence` keeps its plain words.
+     */
+    bio: richText("publish").optional(),
+    /** The columns the bio sits on, set by its corner points. Left out, it keeps the page's own width. */
+    bioPlacement: gridPlacement,
     /** The scrub story's lines on the home page, top to bottom. Optional: missing means the built-in four. */
     lines: z.array(z.string().trim().min(1, { error: "must not be empty" }).max(40, { error: "must be 40 characters at most" })).min(1).max(6).optional(),
     /**

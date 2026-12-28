@@ -22,6 +22,7 @@ import {
   cleanSentence,
   linesIn,
   sentenceIn,
+  bioIn,
   withLines,
   withSentence,
   homeDraftOf,
@@ -188,6 +189,7 @@ export function fsPublishedStore(dir: string, mediaDir = path.join(dir, "../../p
   return {
     order: async () => orderIn(await siteText()),
     sentence: async () => sentenceIn(await siteText()),
+    bio: async () => bioIn(await siteText()),
     photography: async () => photographyIn(await siteText()),
     async setSentence(sentence) {
       const clean = cleanSentence(sentence);

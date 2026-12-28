@@ -7,6 +7,8 @@ import { IndexList } from "@/components/IndexRow";
 import { getGitHubActivity } from "@/lib/github/activity";
 import { listIndex } from "@/lib/content/repo";
 import { getSiteSettings } from "@/lib/content/site";
+import { renderRichText } from "@/lib/puck/rich-text";
+import type { CSSProperties } from "react";
 
 export const metadata: Metadata = { title: "Bernardo Garcia" };
 
@@ -17,7 +19,10 @@ export const metadata: Metadata = { title: "Bernardo Garcia" };
 export default async function Home() {
   const activity = await getGitHubActivity();
   // The sentence under the name and the story's lines are edited on /edit and lives in content/site.json.
-  const { sentence, lines, locked } = getSiteSettings();
+  const { sentence, bio, bioPlacement, lines, locked } = getSiteSettings();
+  // Formatted on /edit, or set to columns there, the bio is rich text in its own box; else it is the one plain paragraph.
+  const words = bio ? renderRichText(bio) : sentence ? <p>{sentence}</p> : null;
+  const placed = bioPlacement ? ({ "--frame-start": bioPlacement.start, "--frame-span": bioPlacement.span } as CSSProperties) : undefined;
   // The public studies, and the locked ones the index lists, by their cards: all the build has of them.
   const studies = listIndex(locked ?? []);
   const rows = studies.map(({ slug, title, locked }) => ({ title, href: `/work/${slug}`, locked }));
@@ -29,7 +34,7 @@ export default async function Home() {
       <main>
         <HomePage
           activity={activity}
-          sentence={sentence ? <p>{sentence}</p> : null}
+          sentence={words && (bio || bioPlacement) ? <div className="rich-text home-bio" data-span={bioPlacement?.span} style={placed}>{words}</div> : words}
           lines={lines}
           index={<IndexList rows={rows} />}
           previews={previews}

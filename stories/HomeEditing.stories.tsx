@@ -14,9 +14,13 @@ function HomeEditing({ sentence }: { sentence: string }) {
       activity={FALLBACK}
       index={<IndexList rows={manyRows.slice(0, 3)} />}
       sentence={
-        <p role="textbox" aria-label="Home sentence" contentEditable="plaintext-only" suppressContentEditableWarning>
-          {sentence}
-        </p>
+        <div className="editor-block">
+          <div className="rich-text home-bio">
+            <div className="ProseMirror" role="textbox" aria-multiline="true" aria-label="Home sentence" contentEditable suppressContentEditableWarning>
+              <p>{sentence || <br className="ProseMirror-trailingBreak" />}</p>
+            </div>
+          </div>
+        </div>
       }
     />
   );
@@ -39,7 +43,7 @@ export const EmptySentence: Story = {
   play: async ({ canvas }) => {
     const field = canvas.getByRole("textbox", { name: "Home sentence" });
     await waitFor(() => expect(rect(field).height).toBeGreaterThan(10));
-    const stand = getComputedStyle(field, "::before");
+    const stand = getComputedStyle(field.querySelector("p")!, "::before");
     await expect(stand.content).toBe('"One line about what you do"');
     await expect(stand.opacity).toBe("0.4");
     const box = rect(field);
@@ -50,15 +54,16 @@ export const EmptySentence: Story = {
   },
 };
 
-// Filled: the sentence reads as on the public page; under the pointer or focused it wears the dashed edit line.
+// Filled: the bio reads as on the public page, and is typed in place as a case study's text is.
 export const FilledSentence: Story = {
   args: { sentence: "I design and build products people come back to." },
   play: async ({ canvas, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: "Home sentence" });
-    await expect(getComputedStyle(field, "::before").content).toBe("none");
+    await expect(getComputedStyle(field.querySelector("p")!, "::before").content).toBe("none");
     await userEvent.click(field);
     await expect(field).toHaveFocus();
-    await expect(getComputedStyle(field).outlineStyle).toBe("dashed");
+    // Its own focus ring is off: the block's frame says it is open (lib/edit/bio-field.tsx).
+    await expect(getComputedStyle(field).outlineStyle).toBe("none");
     const box = rect(field);
     await expect(field.contains(document.elementFromPoint(box.left + 20, box.top + 1))).toBe(true);
   },

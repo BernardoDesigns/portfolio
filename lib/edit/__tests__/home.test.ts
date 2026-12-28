@@ -236,3 +236,65 @@ describe("the photography page's draft", () => {
     expect(await getStores().published.photography()).toEqual({});
   });
 });
+
+describe("the bio as rich text (Bernardo, Dec 28, 2026)", () => {
+  const bold = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Calm," }, { type: "text", text: " shipped.", marks: [{ type: "bold" }] }] }, { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "Now" }] }] };
+
+  it("is saved with its plain words as the sentence, opens from the draft, and publishes with its columns", async () => {
+    const saved = await saveHomeDraft({ bio: bold, bioPlacement: { start: 1, span: 8 } });
+    expect(saved).toMatchObject({ ok: true, change: { bio: bold, sentence: "Calm, shipped. Now", bioPlacement: { start: 1, span: 8 } } });
+    const home = await homeForEditing();
+    expect(home.bio).toEqual({ bio: bold, bioPlacement: { start: 1, span: 8 } });
+    expect(home.sentence).toBe("Calm, shipped. Now");
+    expect(await publishHome()).toMatchObject({ ok: true });
+    const site = JSON.parse(await fs.readFile(path.join(published, "..", "site.json"), "utf8"));
+    expect(site.bio).toEqual(bold);
+    expect(site.sentence).toBe("Calm, shipped. Now");
+    expect(site.bioPlacement).toEqual({ start: 1, span: 8 });
+    // With no draft, the editor opens with what the site keeps.
+    expect((await homeForEditing()).bio).toEqual({ bio: bold, bioPlacement: { start: 1, span: 8 } });
+  });
+
+  it("emptied, is kept as no bio and an empty sentence", async () => {
+    await saveHomeDraft({ bio: bold });
+    await publishHome();
+    await saveHomeDraft({ bio: { type: "doc", content: [{ type: "paragraph" }] } });
+    await publishHome();
+    const site = JSON.parse(await fs.readFile(path.join(published, "..", "site.json"), "utf8"));
+    expect(site.bio).toBeUndefined();
+    expect(site.sentence).toBe("");
+  });
+
+  it("refuses what the site's build would refuse: a node the schema lacks, a link that could run script, columns off the grid", async () => {
+    expect(await saveHomeDraft({ bio: { type: "doc", content: [{ type: "image" }] } })).toMatchObject({ ok: false });
+    const link = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "x", marks: [{ type: "link", attrs: { href: "javascript:alert(1)" } }] }] }] };
+    expect(await saveHomeDraft({ bio: link })).toMatchObject({ ok: false });
+    expect(await saveHomeDraft({ bioPlacement: { start: 8, span: 8 } })).toMatchObject({ ok: false });
+  });
+
+  it("a plain sentence in the draft, from before the bio took formatting, outranks the site's formatted copy", async () => {
+    await saveHomeDraft({ bio: bold });
+    await publishHome();
+    await saveHomeDraft({ sentence: "Plain again." });
+    const home = await homeForEditing();
+    expect(home.sentence).toBe("Plain again.");
+    expect(home.bio.bio).toBeUndefined();
+    await publishHome();
+    const site = JSON.parse(await fs.readFile(path.join(published, "..", "site.json"), "utf8"));
+    expect(site.sentence).toBe("Plain again.");
+    expect(site.bio).toBeUndefined();
+  });
+});
+
+describe("a preview publishes nothing (Dec 28, 2026: a preview's publish broke the live site's build)", () => {
+  it("refuses in words, keeps the draft, and leaves the site alone", async () => {
+    await saveHomeDraft({ sentence: "From a preview." });
+    vi.stubEnv("VERCEL_ENV", "preview");
+    vi.stubEnv("STORE", "fs");
+    const result = await publishHome();
+    expect(result).toEqual({ ok: false, error: expect.stringMatching(/^This is a preview, so nothing is published from here/) });
+    vi.stubEnv("VERCEL_ENV", "");
+    expect((await homeForEditing()).drafted).toBe(true);
+    expect(await getStores().published.sentence()).not.toBe("From a preview.");
+  });
+});

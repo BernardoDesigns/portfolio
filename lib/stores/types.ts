@@ -1,7 +1,7 @@
 import type { Placement } from "../content/layout";
 import { createHash } from "node:crypto";
 import { cardsIn, parseCard, type LockedCard } from "../content/card";
-import { ContentError, parseCaseStudy, withVisibility, type CaseStudy, type DraftDoc } from "../content/schema";
+import { ContentError, gridPlacement, parseCaseStudy, plainOf, richText, withVisibility, type CaseStudy, type DraftDoc, type RichText } from "../content/schema";
 import { isBaseName, isMediaName } from "../media/names";
 import { PHOTO_ALT_MAX, photoFile, PHOTOS_MAX, type RollPhoto } from "../content/photo-roll";
 
@@ -69,6 +69,8 @@ export interface PublishedStore {
   sentence(): Promise<string>;
   /** Writes the sentence as one commit, the rest of site.json untouched. The last write wins: there is one editor. */
   setSentence(sentence: string): Promise<{ commit: string }>;
+  /** The home page's bio as rich text and the columns it sits on, kept in content/site.json. Each missing when none is kept. */
+  bio(): Promise<Bio>;
   /** The home page's scrub story lines, kept in content/site.json. Empty when none are kept (the page has its own). */
   lines(): Promise<string[]>;
   /** Writes the lines as one commit, the rest of site.json untouched. The last write wins: there is one editor. */
@@ -227,10 +229,49 @@ export function cleanSentence(sentence: string, max?: number): string {
   return clean;
 }
 
-/** site.json's text with the sentence set and everything else as it was. No file yet: the smallest valid one. */
+/** site.json's text with the sentence set, its formatted copy gone, and everything else as it was. No file yet: the smallest valid one. */
 export function withSentence(text: string | null, sentence: string): string {
   const site: Record<string, unknown> = text === null ? { schemaVersion: 1, reel: [] } : JSON.parse(text);
+  // A plain sentence takes the place of a formatted bio: the formatted copy would no longer say the same words.
+  // (A change that carries formatted text sets it again, after: withBio.)
+  delete site.bio;
   return `${JSON.stringify({ ...site, sentence: cleanSentence(sentence) }, null, 2)}\n`;
+}
+
+/** The home page's bio beyond its plain words: the formatted text, and the columns its corner points set. */
+export interface Bio {
+  bio?: RichText;
+  bioPlacement?: Placement;
+}
+
+/** The bio in site.json's text. A missing file, or parts that don't read as they should, have none. */
+export function bioIn(text: string | null): Bio {
+  const site = text === null ? {} : (JSON.parse(text) as { bio?: unknown; bioPlacement?: unknown });
+  const [doc, placed] = [richText("draft").safeParse(site.bio), gridPlacement.safeParse(site.bioPlacement)];
+  return { ...(doc.success ? { bio: doc.data } : {}), ...(placed.success && placed.data ? { bioPlacement: placed.data } : {}) };
+}
+
+/** The bio as it is kept: checked as the site's build checks it, so a save can't keep what a publish would break on. */
+export function cleanBio(raw: unknown): RichText {
+  const doc = richText("publish").safeParse(raw);
+  if (!doc.success) throw new ContentError(`home bio: ${doc.error.issues[0]?.message ?? "must be rich text"}`);
+  return doc.data;
+}
+
+/**
+ * site.json's text with the bio set and everything else as it was: the formatted text, its plain words as the
+ * sentence, and its columns when given. A bio with no words is kept as none.
+ */
+export function withBio(text: string | null, { bio, bioPlacement }: Bio): string {
+  const site: Record<string, unknown> = text === null ? { schemaVersion: 1, reel: [] } : JSON.parse(text);
+  if (bio !== undefined) {
+    const words = plainOf(bio);
+    site.sentence = words;
+    if (words) site.bio = bio;
+    else delete site.bio;
+  }
+  if (bioPlacement !== undefined) site.bioPlacement = bioPlacement;
+  return `${JSON.stringify(site, null, 2)}\n`;
 }
 
 /** The scrub story: six lines at most, each short enough to set as a slab. */
@@ -340,6 +381,10 @@ export function withPhotography(text: string | null, change: PhotographyChange):
  */
 export interface HomeChange {
   sentence?: string;
+  /** The bio as rich text. Saved with it, `sentence` is its plain words. */
+  bio?: RichText;
+  /** The columns the bio sits on. */
+  bioPlacement?: Placement;
   lines?: string[];
   order?: string[];
   hidden?: Record<string, boolean>;
@@ -356,11 +401,20 @@ export interface HomeDraft extends HomeChange {
 /** A change as the stores keep it: only its own fields, each cleaned the way its own write cleans it. Throws on a bad one. */
 export function parseHomeChange(raw: unknown): HomeChange {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new ContentError("home: must be an object");
-  const { sentence, lines, order, hidden, locked, photography } = raw as Record<string, unknown>;
+  const { sentence, bio, bioPlacement, lines, order, hidden, locked, photography } = raw as Record<string, unknown>;
   const change: HomeChange = {};
   if (sentence !== undefined) {
     if (typeof sentence !== "string") throw new ContentError("home sentence: must be text");
     change.sentence = cleanSentence(sentence);
+  }
+  if (bio !== undefined) {
+    change.bio = cleanBio(bio);
+    change.sentence = plainOf(change.bio);
+  }
+  if (bioPlacement !== undefined) {
+    const placed = gridPlacement.safeParse(bioPlacement);
+    if (!placed.success || !placed.data) throw new ContentError("home bio columns: must start and end on the grid's 12 columns");
+    change.bioPlacement = placed.data;
   }
   if (lines !== undefined) {
     if (!Array.isArray(lines) || !lines.every((line) => typeof line === "string")) throw new ContentError("home lines: must be a list of text");
@@ -429,6 +483,7 @@ export const homeDraftOf = (change: unknown): HomeDraft => ({ ...parseHomeChange
 export function withHome(text: string | null, change: HomeChange): string | null {
   let next = text;
   if (change.sentence !== undefined) next = withSentence(next, change.sentence);
+  if (change.bio !== undefined || change.bioPlacement !== undefined) next = withBio(next, change);
   if (change.lines !== undefined) next = withLines(next, change.lines);
   if (change.order !== undefined) next = withOrder(next, change.order);
   if (change.photography !== undefined) next = withPhotography(next, change.photography);
