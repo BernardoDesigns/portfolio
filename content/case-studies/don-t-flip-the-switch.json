@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "don-t-flip-the-switch",
-  "updatedAt": "2026-12-28T21:21:42.021Z",
+  "updatedAt": "2026-12-28T21:29:10.453Z",
   "root": {
     "props": {
       "title": "Don't Flip The Switch",
@@ -180,6 +180,104 @@
         },
         "caption": "Train the model as you onboard your brand.",
         "size": "inline",
+        "placement": {
+          "start": 4,
+          "span": 6
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "SectionHeading-01153345-738e-4106-ba11-8db2b275659a",
+        "eyebrow": "The payoff after training",
+        "title": "knowing what needs you and when",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-81ea6e59-9e27-4dc3-8cd8-2e9a6bd64f2b",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Once Murmur knows your voice, 127 comments become 13 decisions. The AI covers the rest."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Trust still has a brake. Go through the drafts one at a time and each one sends as you approve it. Send all 13 at once and Murmur stops to ask, because it can't tell if you read them."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "This is a working prototype with sample data, not a shipped product."
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "Image-9f35f0aa-b8b0-47c6-9e27-3d8045eb0e2e",
+        "image": {
+          "src": "/media/don-t-flip-the-switch/990ba2f8950ce08672ff3a81.webp",
+          "alt": "",
+          "name": "3b-slider-after-hottest-first.png",
+          "width": 1290,
+          "height": 2250,
+          "original": "originals/don-t-flip-the-switch/839a545b-3738-4b4e-9673-348761446f1a.png"
+        },
+        "caption": "You get an alert to the biggest problem.",
+        "size": "inline",
+        "placement": {
+          "start": 4,
+          "span": 6
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "SectionHeading-593d0bd4-53c2-4fa5-9e6a-e1ee338fdc26",
+        "eyebrow": "The final prototype, built with Atelier",
+        "title": "experince it from start to finsih",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
+      "type": "Embed",
+      "props": {
+        "id": "Embed-fbd4ec52-72fb-476b-b53e-be9cc9c299a2",
+        "url": "https://murmur-onboarding.bernardodesigns.com/",
+        "aspect": 0.7477,
         "placement": {
           "start": 4,
           "span": 6
