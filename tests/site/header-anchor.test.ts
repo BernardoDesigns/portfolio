@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { GAP, outline, thickAt, turnAt, turning } from "@/components/case/louvre";
-import { anchorOf, HeaderAnchor, LINES, PHASES, TURNS, WAYS } from "@/components/case/HeaderAnchor";
+import { anchorOf, HeaderAnchor, LINES, PHASES, SHORTEST, TURNS } from "@/components/case/HeaderAnchor";
 
 const css = fs.readFileSync("app/globals.css", "utf8");
 const own = css.slice(css.indexOf("==== Header anchor ===="), css.indexOf("==== Case study blocks ===="));
@@ -11,21 +11,41 @@ const html = (slug: string) => renderToStaticMarkup(createElement(HeaderAnchor, 
 const SLUGS = Array.from({ length: 200 }, (_, n) => `study-${n}`);
 
 describe("the header anchor", () => {
-  it("is the same every time for one study, and one of 1,152 (16 draws, 72 waves)", () => {
+  it("is the same every time for one study, and its own for nearly every study", () => {
     expect(html("humblebundle")).toBe(html("humblebundle"));
     expect(anchorOf("humblebundle")).toEqual(anchorOf("humblebundle"));
-    expect(new Set(SLUGS.map(html)).size).toBeGreaterThan(SLUGS.length * 0.9);
+    expect(new Set(SLUGS.map(html)).size).toBe(SLUGS.length);
   });
 
-  it("draws every way there is across many studies: 4 directions, lines that follow the slab or climb to it, all one way or every other one the other way", () => {
-    const drawn = new Set(SLUGS.map(anchorOf).map(({ way, rise, weave }) => `${way} ${rise} ${weave}`));
-    expect(drawn.size).toBe(WAYS.length * 2 * 2);
-  });
-
-  it("gives the studies on the site today each a draw of their own", () => {
+  it("gives the studies on the site today each lines of their own, and keeps the wave each had", () => {
     const today = fs.readdirSync("content/case-studies").filter((file) => !file.startsWith("sample-")).map((file) => file.replace(/\.json$/, ""));
-    const drawn = today.map(anchorOf).map(({ way, rise, weave }) => `${way} ${rise} ${weave}`);
-    expect(new Set(drawn).size).toBe(today.length);
+    expect(new Set(today.map((slug) => JSON.stringify(anchorOf(slug).lines))).size).toBe(today.length);
+    // The wave's numbers are the fourth and fifth the seed gives, as before the lines floated (Dec 28, 2026).
+    expect(html("casetext-ai-research")).toMatch(/^<div class="case-anchor" data-phase="10" data-turn="3"/);
+  });
+
+  it("floats every line: a length of its own from 30 percent of the window up, one in each fifth of that room, lying anywhere inside the window", () => {
+    expect(SHORTEST).toBe(0.3);
+    const band = (100 - SHORTEST * 100) / LINES;
+    for (const { lines } of SLUGS.map(anchorOf)) {
+      const longs = lines.map((line) => line.to - line.from);
+      for (const line of lines) {
+        expect(line.from).toBeGreaterThanOrEqual(0);
+        expect(line.to).toBeLessThanOrEqual(100);
+        expect(Math.round(line.from * 10)).toBeCloseTo(line.from * 10, 6);
+        expect(line.from === 0 || line.from >= 2.5).toBe(true);
+        expect(line.to === 100 || line.to <= 97.5).toBe(true);
+      }
+      // One line in every band: so the shortest is under 44 percent, the longest over 86, and no two share a band.
+      [...longs].sort((a, b) => a - b).forEach((long, k) => {
+        expect(long).toBeGreaterThanOrEqual(SHORTEST * 100 + k * band - 0.11);
+        // An end within 2.5 percent of the window's edge runs to the edge, at one end or both.
+        expect(long).toBeLessThanOrEqual(SHORTEST * 100 + (k + 1) * band + 5.01);
+      });
+    }
+    // The long line is not always in the same place of the stack, and lines start at many places across.
+    expect(new Set(SLUGS.map(anchorOf).map(({ lines }) => lines.findIndex((line) => line.to - line.from > 86))).size).toBe(LINES);
+    expect(new Set(SLUGS.flatMap((slug) => anchorOf(slug).lines.map((line) => Math.floor(line.from / 10)))).size).toBeGreaterThanOrEqual(6);
   });
 
   it("gives each study a wave: one of 12 starts and 6 speeds, every one of them used and named in the stylesheet", () => {
@@ -56,15 +76,13 @@ describe("the header anchor", () => {
     const down = anchorOf(SLUGS.find((s) => !anchorOf(s).rise)!).lines, up = anchorOf(SLUGS.find((s) => anchorOf(s).rise)!).lines;
     expect(down.map((line) => [line.at, line.step])).toEqual([0, 1, 2, 3, 4].map((n) => [n, n]));
     expect(up.map((line) => [line.at, line.step])).toEqual([0, 1, 2, 3, 4].map((n) => [n, 4 - n]));
-    const { way, lines } = anchorOf(SLUGS.find((s) => anchorOf(s).weave)!);
-    expect(lines.filter((line) => line.at % 2 === 0).every((line) => line.way === way)).toBe(true);
-    expect(lines.filter((line) => line.at % 2).every((line) => line.way !== way)).toBe(true);
   });
 
-  it("carries only a line's place and its turn to be drawn on the line itself, as whole numbers", () => {
+  it("carries only a line's place, its turn to be drawn and where it starts and stops on the line itself, as numbers", () => {
     const out = html("humblebundle");
-    expect(new Set(out.match(/--at:\d+;--step:\d+/g))).toHaveProperty("size", LINES);
-    expect(out.replace(/ style="--at:\d+;--step:\d+"/g, "")).not.toMatch(/\sstyle=/);
+    const own = / style="--at:\d+;--step:\d+;--from:\d+(?:\.\d)?;--to:\d+(?:\.\d)?"/g;
+    expect(new Set(out.match(own))).toHaveProperty("size", LINES);
+    expect(out.replace(own, "")).not.toMatch(/\sstyle=/);
   });
 
   it("is decoration: hidden from a screen reader, with no words and no link, drawn with no script", () => {
@@ -75,12 +93,19 @@ describe("the header anchor", () => {
     expect(fs.readFileSync("components/case/HeaderAnchor.tsx", "utf8")).not.toMatch(/"use client"|useEffect|useState/);
   });
 
-  it("from both edges in, the slab and the ground line are two halves", () => {
-    const slug = SLUGS.find((s) => anchorOf(s).way === "in")!;
-    expect(html(slug).match(/case-anchor-slab/g)).toHaveLength(2);
-    expect(html(slug).match(/case-anchor-foot/g)).toHaveLength(2);
-    const other = SLUGS.find((s) => anchorOf(s).way === "ltr")!;
-    expect(html(other).match(/case-anchor-slab/g)).toHaveLength(1);
+  it("draws one slab and one ground line across the whole window, and every piece from both of its ends in", () => {
+    for (const slug of SLUGS.slice(0, 20)) {
+      expect(html(slug).match(/<i class="case-anchor-slab"><\/i>/g)).toHaveLength(1);
+      expect(html(slug).match(/<i class="case-anchor-foot"><\/i>/g)).toHaveLength(1);
+      expect(html(slug)).not.toMatch(/data-from|data-way/);
+    }
+    // Two runs, one from each end, that meet in the middle: nothing shows at first, and the whole piece at the end.
+    expect(own).toContain("from {\n    clip-path: polygon(0 0, 0 0, 0 100%, 0 100%, 0 0, 100% 0, 100% 100%, 100% 100%, 100% 0, 100% 0);");
+    expect(own).toContain("to {\n    clip-path: polygon(0 0, 50% 0, 50% 100%, 0 100%, 0 0, 100% 0, 100% 100%, 50% 100%, 50% 0, 100% 0);");
+    // The drawing lets go of the cut once it is done, so the script's own cut (Louvre) shows after it.
+    expect(own).toMatch(/animation: anchor-run calc\(var\(--duration-pour\) \* 2\.5\) var\(--ease-pour\) var\(--anchor-wait\) backwards;/);
+    expect(own).not.toMatch(/transform/);
+    expect(own).toMatch(/\.case-anchor > span {[^}]*left: round\(var\(--from\) \* 1%, 1px\);\s*right: round\(100% - var\(--to\) \* 1%, 1px\);/);
   });
 
   it("the stylesheet: as wide as the window, in the type color alone, let through so the grain shows", () => {

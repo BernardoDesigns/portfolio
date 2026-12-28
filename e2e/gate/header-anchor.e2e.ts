@@ -4,33 +4,46 @@ import { expect, test, type Page } from "@playwright/test";
 const PAGE = "/work/sample-field-notes";
 const turned = (page: Page) => page.locator(".case-anchor > span").evaluateAll((lines) => lines.filter((line) => (line as HTMLElement).style.clipPath !== "").length);
 
+/** The band's box, and the middle of its longest line: since Dec 28, 2026 a line has its own length and place, and the longest is over 86 percent of the window. */
 async function band(page: Page) {
   await page.goto(PAGE);
   const anchor = page.locator(".case-anchor");
   await anchor.scrollIntoViewIfNeeded();
-  return (await anchor.boundingBox())!;
+  const box = (await anchor.boundingBox())!;
+  const long = await anchor.evaluate((el) => {
+    const lines = [...el.querySelectorAll<HTMLElement>(":scope > span")];
+    const n = lines.reduce((best, line, k) => (line.offsetWidth > lines[best].offsetWidth ? k : best), 0);
+    return { n, mid: lines[n].offsetLeft + lines[n].offsetWidth / 2 };
+  });
+  return { ...box, long: long.n, mid: box.x + long.mid };
 }
 
-test("the lines turn over near the pointer and not far from it, and turn back", async ({ page }) => {
+/** How many lines lie under a point across the band, at rest. */
+const under = (page: Page, x: number) =>
+  page.locator(".case-anchor > span").evaluateAll((lines, x) => lines.filter((line) => { const box = line.getBoundingClientRect(); return box.left <= x && x <= box.right; }).length, x);
+
+test("the lines under the pointer turn over, a line's far end does not, and they turn back", async ({ page }) => {
   const box = await band(page);
   expect(await turned(page)).toBe(0);
+  const here = await under(page, box.mid);
+  expect(here).toBeGreaterThanOrEqual(1);
   // Hydration has no mark of its own on this page: move until the lines answer.
   await expect(async () => {
-    await page.mouse.move(box.x + 400, box.y + box.height / 2);
-    await page.mouse.move(box.x + 420, box.y + box.height / 2);
-    expect(await turned(page)).toBeGreaterThanOrEqual(5);
+    await page.mouse.move(box.mid - 20, box.y + box.height / 2);
+    await page.mouse.move(box.mid, box.y + box.height / 2);
+    expect(await turned(page)).toBeGreaterThanOrEqual(here);
   }).toPass({ timeout: 10_000 });
-  // The right end of a line is well past the pointer's reach: its outline is as thick there as the line was at rest.
-  const ends = await page.locator(".case-anchor").evaluate((anchor) => {
-    const line = anchor.querySelector<HTMLElement>(":scope > span:last-of-type")!;
+  // The right end of the longest line is well past the pointer's reach: its outline is as thick there as the line was at rest.
+  const ends = await page.locator(".case-anchor").evaluate((anchor, n) => {
+    const line = anchor.querySelectorAll<HTMLElement>(":scope > span")[n];
     const points = [...line.style.clipPath.matchAll(/([\d.]+)px ([\d.]+)px/g)].map(([, x, y]) => [Number(x), Number(y)]);
     const right = Math.max(...points.map(([x]) => x));
     const [top, foot] = points.filter(([x]) => x === right).map(([, y]) => y);
     line.style.height = "";
     return { cut: foot - top, rest: line.offsetHeight };
-  });
+  }, box.long);
   expect(ends.cut).toBeCloseTo(ends.rest, 1);
-  await page.mouse.move(box.x + 420, box.y - 60);
+  await page.mouse.move(box.mid, box.y - 60);
   await expect.poll(() => turned(page), { timeout: 5_000 }).toBe(0);
 });
 
@@ -38,8 +51,8 @@ test("under reduced motion the lines stand still", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const box = await band(page);
   await page.waitForTimeout(1_500);
-  await page.mouse.move(box.x + 400, box.y + box.height / 2);
-  await page.mouse.move(box.x + 420, box.y + box.height / 2);
+  await page.mouse.move(box.mid - 20, box.y + box.height / 2);
+  await page.mouse.move(box.mid, box.y + box.height / 2);
   await page.waitForTimeout(300);
   expect(await turned(page)).toBe(0);
 });
@@ -63,7 +76,8 @@ test.describe("on a phone", () => {
       await touch("touchEnd");
       return most;
     };
-    await expect(async () => expect(await draw(8, 0)).toBeGreaterThanOrEqual(5)).toPass({ timeout: 10_000 });
+    // The longest line is over 86 percent of the window, so it lies under a finger anywhere near the middle.
+    await expect(async () => expect(await draw(8, 0)).toBeGreaterThanOrEqual(1)).toPass({ timeout: 10_000 });
     await expect.poll(() => turned(page), { timeout: 5_000 }).toBe(0);
     expect(await draw(0, -8)).toBe(0);
   });

@@ -22,7 +22,6 @@ function rest({ style }: HTMLElement) {
 function measure(band: HTMLElement) {
   const all = [...band.querySelectorAll<HTMLElement>(":scope > span")];
   all.forEach(rest);
-  // Offsets leave out the drawing's own transform.
   const lines: Line[] = all.map((el) => ({ el, left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, thick: el.offsetHeight }));
   // What the slab and the ground line leave, shared by the lines. A line drawn in two halves is one line.
   const rules = [".case-anchor-slab", ".case-anchor-foot"].reduce((sum, rule) => sum + (band.querySelector<HTMLElement>(rule)?.offsetHeight ?? 0), 0);
@@ -33,7 +32,7 @@ function measure(band: HTMLElement) {
 
 /**
  * The header anchor's band, which turns its lines over around the pointer (louvre.ts). It cuts each line to its new
- * outline, which leaves the drawing's own `transform` alone, and runs only while something is turning. A finger drawn
+ * outline (the stylesheet's drawing holds its own cut only until it is done), and runs only while something is turning. A finger drawn
  * sideways does the same; a scroll up or down does nothing. Under reduced motion the band stands still.
  */
 export function AnchorBand(props: ComponentProps<"div">) {
