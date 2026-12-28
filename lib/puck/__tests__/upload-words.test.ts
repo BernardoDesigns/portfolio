@@ -27,8 +27,8 @@ describe("upload's words", () => {
   });
 
   it("keeps the server's own words when it gives any, and the signed out line for a 401", async () => {
-    answers(413, { error: "That animation is too much to play on a page." });
-    expect(await send()).toBe("That animation is too much to play on a page.");
+    answers(413, { error: "That animation is more than the site can prepare." });
+    expect(await send()).toBe("That animation is more than the site can prepare.");
     answers(401, {});
     expect(await send()).toMatch(/signed out/);
   });

@@ -114,14 +114,14 @@ describe("processImage", () => {
     expect(one).toMatchObject({ name: expect.stringMatching(/^[0-9a-f]{24}\.webp$/), width: 8, height: 8 });
   });
 
-  it("refuses an animation too heavy to play on a page, saying its size and frames", async () => {
-    // 4000 by 4000 and 13 frames is 208 megapixels in all. The frames are flat, so the file itself is small.
+  it("refuses an animation with more frames than the site can prepare, saying its size and frames", async () => {
+    // 4000 by 4000 and 38 frames is 608 megapixels in all, past the 600 the site reads. The frames are flat, so the file itself is small.
     const frame = (background: string) => sharp({ create: { width: 4000, height: 4000, channels: 3, background } }).png().toBuffer();
     const [black, white] = await Promise.all(["#000", "#fff"].map(frame));
-    const heavy = await sharp(Array.from({ length: 13 }, (_, i) => (i % 2 ? white : black)), { join: { animated: true }, limitInputPixels: false }).gif().toBuffer();
+    const heavy = await sharp(Array.from({ length: 38 }, (_, i) => (i % 2 ? white : black)), { join: { animated: true }, limitInputPixels: false }).gif().toBuffer();
     expect(await processImage(heavy).catch((e: unknown) => e)).toMatchObject({
       status: 413,
-      message: "That animation is 4000 × 4000 pixels and 13 frames. That is too much to play on a page: make it shorter or smaller, or use a Video block.",
+      message: "That animation is 4000 × 4000 pixels and 38 frames, more than the site can prepare. Make it shorter or smaller, or use a Video block.",
     });
   }, 60_000);
 

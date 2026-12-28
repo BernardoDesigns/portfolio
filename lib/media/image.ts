@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import "./in-memory";
 import sharp from "sharp";
 import { MAX_UPLOAD_BYTES, tooBigMessage } from "./limits";
-import { MAX_ANIMATION_PIXELS, MOVING } from "./variants";
+import { animationAt, animationFits } from "./animation";
 
 export { MAX_UPLOAD_BYTES };
 export const MAX_EDGE = 2560;
@@ -32,18 +32,14 @@ export const tooBig = (bytes: number, cap = MAX_UPLOAD_BYTES) => new MediaError(
  * A GIF of one frame is a still like any other.
  */
 async function processAnimation(input: Buffer, width: number, height: number, frames: number): Promise<Processed> {
-  if (width * height * frames > MAX_ANIMATION_PIXELS) {
-    throw new MediaError(`That animation is ${width} × ${height} pixels and ${frames} frames. That is too much to play on a page: make it shorter or smaller, or use a Video block.`, 413);
+  if (!animationFits(width, height, frames)) {
+    throw new MediaError(`That animation is ${width} × ${height} pixels and ${frames} frames, more than the site can prepare. Make it shorter or smaller, or use a Video block.`, 413);
   }
-  const out = await sharp(input, { animated: true, limitInputPixels: MAX_ANIMATION_PIXELS })
-    .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: "inside", withoutEnlargement: true })
-    .webp(MOVING)
-    .toBuffer({ resolveWithObject: true })
-    .catch(() => {
-      throw new MediaError("That animation couldn't be read all the way through. Try exporting it again.", 422);
-    });
+  const out = await animationAt(input, Math.round(width >= height ? MAX_EDGE : (MAX_EDGE * width) / height)).catch(() => {
+    throw new MediaError("That animation couldn't be read all the way through. Try exporting it again.", 422);
+  });
   const hash = createHash("sha256").update(out.data).digest("hex").slice(0, 24);
-  return { bytes: out.data, name: `${hash}-anim.webp`, width: out.info.width, height: out.info.pageHeight ?? Math.round(out.info.height / frames) };
+  return { bytes: out.data, name: `${hash}-anim.webp`, width: out.width, height: out.height };
 }
 
 /**
