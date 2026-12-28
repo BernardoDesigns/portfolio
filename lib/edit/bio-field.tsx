@@ -73,17 +73,7 @@ export function BioField({ initial, sentence, placement }: { initial?: RichText;
         clearTimeout(timer.current);
         timer.current = setTimeout(() => save(from), SAVE_AFTER_MS);
       },
-      onBlur: ({ editor: from, event }) => {
-        save(from);
-        // Tab to something off the bio lets it go, as a press outside does. (A press on nothing focusable has no
-        // next element: the press itself lets go, below.)
-        const next = event.relatedTarget as Element | null;
-        if (next?.closest && !wrap.current?.contains(next) && !next.closest(CHROME)) {
-          open.current = false;
-          setLink(null);
-          setSelected(false);
-        }
-      },
+      onBlur: ({ editor: from }) => save(from),
       onTransaction: redraw,
     });
     setEditor(made);
@@ -120,11 +110,20 @@ export function BioField({ initial, sentence, placement }: { initial?: RichText;
       editor.commands.setContent(JSON.parse(entered.current) as RichText, { emitUpdate: false });
       leave();
     };
+    // Tab to something off the bio and off the editor's own surfaces lets it go too, wherever the caret was last
+    // (in the words, or in the link layer).
+    const focus = (event: FocusEvent) => {
+      const on = event.target as Element | null;
+      if (!on?.closest || wrap.current?.contains(on) || on.closest(CHROME)) return;
+      leave();
+    };
     document.addEventListener("pointerdown", press, true);
     document.addEventListener("keydown", key);
+    document.addEventListener("focusin", focus);
     return () => {
       document.removeEventListener("pointerdown", press, true);
       document.removeEventListener("keydown", key);
+      document.removeEventListener("focusin", focus);
     };
   }, [selected, editor, leave]);
 

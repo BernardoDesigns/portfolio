@@ -75,6 +75,12 @@ test("home in edit mode: edits save as a draft, Publish puts them on the site, D
   await expect(page.locator(".home-sentence .editor-frame")).toHaveCount(0);
   await expect(page.locator("html")).not.toHaveAttribute("data-edit-parked");
   await expect(page.locator(".pointer-dot")).toBeVisible();
+  // So does the keyboard: opened again, the focus moved on to the page (as Tab does) lets it go.
+  await field.click();
+  await expect(page.locator(".home-sentence .editor-frame")).toHaveCount(1);
+  await page.getByRole("button", { name: "+ New case study" }).focus();
+  await expect(page.locator(".home-sentence .editor-frame")).toHaveCount(0);
+  await expect(page.locator("html")).not.toHaveAttribute("data-edit-parked");
   await ready();
   await expect(chip.locator(".editor-chip-words")).toHaveText("Saved · draft");
   expect(site().sentence).toBe("A first line.");
