@@ -2,118 +2,88 @@
 
 The checks that need Bernardo's real eyes, real phone or real accounts. Work ships on green ("merge then check", Dec 16), and the check half lives here.
 
-How it works: a pull request that owes Bernardo a check adds its line here, in the same pull request. The `pr body` check refuses the PR until it does (`lib/checks/check-pr-body.ts`). When Bernardo has tried something, he says so in any thread and the line moves to Done with the date. If a check finds a problem, it becomes a quick fix and the line stays until the fix is tried. This file moved into the repo on Dec 26 2026, so every thread in every project reads the same list.
+How it works: a pull request that owes Bernardo a check adds its line here, in the same pull request. The `pr body` check refuses the PR until it does (`lib/checks/check-pr-body.ts`). A line belongs here only if it needs his phone, his ears, real time, or his eyes or an account of his; anything else, Claude runs before the PR opens. When Bernardo says he used something, the thread he said it in moves its line to Done with the date. If a check finds a problem, it becomes a quick fix and the line stays until the fix is tried.
 
-Everything below is on the live site. Started Dec 18 2026 from PRs 175 to 198.
+Everything below is on the live site. **Before launch** is what a visitor sees. **When you pass by** is not owed: tick a line if you happen to be there. Bernardo can move any line either way by saying so.
 
-Sorted Dec 19 2026 (Bernardo's pick). **Before launch** is owed: what a visitor sees, plus the few editor checks your case study writing depends on. **When you pass by** is not owed: tick a line if you happen to be there. New lines: a thread adding one puts it under Before launch only if a visitor would see the problem or it could block publishing; otherwise it goes under When you pass by. Bernardo can move any line either way by saying so.
+Sorted Dec 28 2026: 81 open lines became 28. 28 were run by Claude or already used by Bernardo, and are under Done with what was seen. The rest were folded together where one visit answers several.
 
-# Before launch (13 checks)
+# Before launch (7 checks)
 
 ## On your iPhone
 
-- [ ] **Camera icon.** In the header and the footer, and in the plus list on your iPhone: the photography link is a camera, drawn in the same line as the envelope beside it. Light and dark. (PR 298)
-- [ ] **Camera and mail icon size.** In the header, the footer, the plus list on your iPhone and the locked page: the camera and the envelope stand as tall as the LinkedIn square beside them, and neither looks too big. Light and dark. (PR 300)
-- [ ] **Back to top on Photography.** Scroll down the photography page on your Mac and your iPhone: the Top dot comes in at the bottom right, stays there, parks over the footer, and a press takes you back up, as on a case study. (PR 302)
-- [ ] **Edit dot after the iPhone keyboard.** On your iPhone, home in edit mode: tap the sentence. The page should not zoom in. Type, tap the check: the dot stays in the bottom right corner, also after scrolling down and back up. Pinch still zooms. Not testable off a real iPhone. (PRs 221, 222)
-- [ ] **Preview before a study opens.** On home and at the end of a case study, tap a row: a drawer comes up with the client, year and summary. Swipe it down to close, and the page behind stays still. Tap "Tap to open" and the title slides in. iPad too. (PRs 224, 225, 227, 229, 236, 241)
-- [ ] **Phone menu.** Tap the plus in the header: the links pour down and the plus turns into an X. Tap one: the row fills, then it opens. The logo and "Bernardo" sit well in the bar. (PRs 230, 231, 245, 246)
-- [ ] **Icons in the phone menu.** On your iPhone, tap the plus in the header, in light and in dark: each row should read icon, name, arrow, with the four icons lined up under each other. (PR 290)
-- [ ] **Mail icon on the locked page.** With the site locked, open it signed out on your iPhone and your Mac: an envelope sits left of the theme switch. Tap it: your mail app opens a new message to you. (PR 292)
-- [ ] **Locked page and the way in.** Signed out with the site locked: rub the print and it inks in. Hold it still for 1.5 seconds: a pink ring fills around your thumb, no iOS menu pops up, and sign-in opens. Same ring on home's scroll dot. (PRs 243, 259, 260, 263)
+- [ ] **Header, menu and icons.** Tap the plus in the header, in light and in dark. The links pour down and the plus turns into an X. Each row reads icon, name, arrow, with the icons lined up under each other. The camera and the envelope stand as tall as the LinkedIn square and neither looks too big, in the header, the footer and this menu. Tap a row: it fills, then it opens. The logo and "Bernardo" sit well in the bar. (PRs 230, 231, 245, 246, 290, 298, 300)
+- [ ] **Top dot.** On a case study and on Photography, scroll past the top: the dot slides in at the bottom right, rests above the footer at the end, and a press takes you back up with no dot flashing on the way. (PRs 218, 219, 220, 302)
+- [ ] **Preview before a study opens.** On home and at the end of a case study, tap a row: a drawer comes up with the client, year, summary and any labels. Swipe it down to close, and the page behind stays still. Tap "Tap to open" and the title slides in. iPad too. (PRs 224, 225, 227, 229, 236, 241, 268)
+- [ ] **The locked site and the hidden page.** Signed out with the site locked: the camera stands left of the envelope, and the envelope opens a new mail to you. Rub the print and it inks in. Hold it still for 1.5 seconds: a pink ring fills around your thumb, no iOS menu pops up, and sign-in opens. Then open a hidden page's link: "Oopsie / Page hidden", press the print and the pieces gather into SHH, and "Enter password" opens the dialog. Dark too. (PRs 243, 259, 260, 263, 292, 310)
 - [ ] **Ask the map in a case study.** iPhone and iPad: it loads, takes the page's light or dark, has no scrollbar of its own, and its full map step works. (PRs 250 to 252, 255, 258)
-- [ ] **The lines in a case study's header.** iPhone, iPad and Safari: open a study and the flat lines draw once, edge to edge, 55px tall, in a softer grey than the title. Draw a finger sideways across them and thick goes thin and thin goes thick there, then they settle back. A scroll up or down that starts on them still scrolls the page. (PRs 270, 272, 275, 294, 295)
-- [ ] **Labels over the eyebrow.** Once a study has labels: they sit on their own line on the study and in the preview drawer on a real iPhone. (PR 268)
-- [ ] **Old Bellwether links.** Click an old link, such as bellwetherdesigns.io/projects/humblebundle: it lands on the matching study. From the cloud I could see only the first hop, to bernardodesigns.com with the path kept. (PR 267)
+- [ ] **The lines in a case study's header.** iPhone, iPad and Safari: the flat lines draw once, edge to edge. Draw a finger sideways across them and thick goes thin there, then they settle back. A scroll that starts on them still scrolls the page. (PRs 270, 272, 275, 294, 295)
+- [ ] **Edit dot after the iPhone keyboard.** Home in edit mode: tap the sentence. The page should not zoom in. Type, tap the check: the dot stays in the bottom right corner, also after scrolling down and back up. Pinch still zooms. (PRs 221, 222)
 
-# When you pass by (68 checks, not owed)
+# When you pass by (21 checks, not owed)
 
 ## On your iPhone
 
-- [ ] **Sign-in dialog.** Hold the scroll dot on home for 1.5 seconds. The dialog shows Cancel, no "Password" label and no keyboard hint, and Cancel takes you back. On an iPad with a trackpad the hint should stay hidden too. (PRs 176, 203)
-- [ ] **Hold the dot, Safari quirks.** While holding, Safari should not select text or pop its callout bubble. (PR 175)
+- [ ] **Hold the dot to sign in.** Hold the scroll dot on home for 1.5 seconds: Safari selects no text and pops no bubble. The dialog has Cancel, no "Password" label and no keyboard hint, and Cancel takes you back. (PRs 175, 176, 203)
 - [ ] **Home screen icon.** Share, then Add to Home Screen: the B icon looks crisp, not soft. Delete it after. (PR 198)
-- [ ] **Long bars on the phone.** Tap an image in a case study: the image tools show an arrow at the right, and one tap on it slides the bar to the hidden tools. (PR 199)
-- [ ] **No keyboard hint on Exit edit mode.** In edit mode on the phone (and an iPad if handy), open Page: the item reads just "Exit edit mode", with no ⌘⇧E beside it. Checked in simulated touch screens only. (PR 200)
-- [ ] **Work from a case study in edit mode.** On the phone, in a case study in edit mode, tap Work in the top bar: you land on the index, still editing. Tested with simulated taps only. (PR 208)
-- [ ] **Delete a text block.** On the phone, in a case study in edit mode, tap into a text block, tap the arrow until the strip reaches its end, tap Duplicate, then tap into the copy and tap Delete. Tested with simulated taps only. (PR 210)
-- [ ] **Case study end in edit mode.** On the phone, in a case study in edit mode, scroll to the end: tap a row (you land in that study, still editing), then tap Top (the page rides back up). Tested with simulated taps only. (PR 211)
-- [ ] **Row menu on the phone.** In edit mode on home, tap a row's three dots, also right on their edge: a drawer comes up, never the small desktop menu. The footer doesn't show through it, a swipe down closes it, and the dots go back to rest. (PRs 249, 253, 254, 257)
-- [ ] **Reduce Motion on.** With it on, home's four big lines fit the phone's width. (PR 235)
-- [ ] **Slide show on the phone.** Open a study with a slide show: swipe it. It stops on each image, pips show under it (no arrows), the caption changes with the image, and swiping past the last image comes round to the first. Tested with simulated touches only. (PR 296)
+- [ ] **Reduce Motion on.** Home's four big lines fit the phone's width, and a study's GIF shows its first frame and does not move. (PRs 235, 301)
+- [ ] **Slide show.** Open a study with one: swipe it. It stops on each image, pips show under it, the caption changes with the image, and swiping past the last comes round to the first. (PR 296)
+- [ ] **Photography pages.** The arrows under the photos are easy to tap, and turning a page lands you at the top of the next one. (PR 299)
+- [ ] **One round of editing a study.** In a throwaway study: tap an image, and the arrow at the right of its tools slides to the hidden ones. Tap into a text block and use Duplicate, then Delete. Add a label and delete it: its x is easy to hit, and not by mistake. With an empty block in it, tap Publish: "1 of N" picks that block, and a tap on empty ground ends the walk. At the end of the page a row opens that study, still editing. Open Page: "Exit edit mode" has no key hint. (PRs 199, 200, 210, 211, 216, delete label PR)
+- [ ] **One round of home in edit mode.** Tap Work in a study's bar: you land here, still editing. A row with edits waiting fits the pink dot, "Unpublished changes" and the year on one line. Tap a row's dots, also right on their edge: a drawer comes up, a swipe closes it. Unpublish a live throwaway from its Page menu: its row goes dim here. (PRs 208, 215, 249, 253, 254, 257)
 - [ ] **iPad, if you have one handy.** In edit mode the bar has no preview icons, with or without a trackpad attached. (PR 199)
 
-- [ ] **Unpublish on the phone.** On a throwaway study that's live, open the bar, tap Page, tap Unpublish: it says it's off the site, and its index row goes dim. Tested with simulated taps only. (PR 215)
-- [ ] **Index labels on the phone.** In edit mode on home, a row with edits waiting shows the pink dot, "Unpublished changes" and the year on one line. It fits with only a few pixels to spare. (PR 215)
-- [ ] **Publish walk on the phone.** In a throwaway study with an empty block, tap Publish: it says "1 of N" and picks that block; Show all opens a list that scrolls inside itself past six rows; a tap on the page's empty ground ends the walk. Tested with simulated taps only. (PR 216)
-- [ ] **Top dot on a real iPhone.** On a case study in Safari, scroll past the header: the Top dot slides in at the bottom right corner (no label), and in edit mode it sits just above the editor dot. At the end it rests on the right above the footer; press it and no floating dot flashes on the way up. (PRs 218, 219, 220)
+## On the Mac
 
-## In Safari on the Mac
+- [ ] **Public pages in Safari.** On a study with a slide show, the arrows come round both ways with no jump back, and a two-finger swipe moves it too. The Top dot slides in from the left, and fades as the end rows arrive (Firefox too). In dark, the moon's top tip doesn't look low. On Under construction, Start over fills from the bottom under the pointer. (PRs 185, 218, 219, 269, 296)
+- [ ] **The editor in Safari.** Press Cmd+Shift+E on a public page: the sheet comes down, your arrow shrinks into the pencil dot with no second arrow on top, and it clears to the editor after about 3 seconds. Exit edit mode frosts over and lifts off the page. An empty block's grey box and the pink dot's words look as in Chrome. Once on the iPhone too, by holding the dot. (PRs 215, 285, sheet pointer PR)
+- [ ] **Menu and pin on a trackpad scroll.** In a study's editor, select an image block, then the summary under the title. Scroll with the trackpad: the pencil dot on the top edge and the menu stay stuck to it with no flutter. Tested with a wheel only. (PRs 304, 305, 306)
+- [ ] **Raised unit on hero numbers.** The unit is small and raised until you click in. Known quirk: clicking right on it can drop the caret mid-word. Say if that bothers you. (PR 184)
 
-- [ ] **Slide show in Safari.** On a study with a slide show, press the right arrow past the last image and the left arrow before the first: it comes round both ways with no jump back through the others, and a two-finger swipe on the trackpad moves it too. (PR 296)
-- [ ] **Start over on Under construction.** The button fills from the bottom under the pointer. (PR 269)
-- [ ] **Grey placeholders and index labels.** In edit mode, an empty block's grey box and the pink dot with "Draft" or "Unpublished changes" look as in Chrome. Firefox too, if it's open. (PR 215)
-- [ ] **Floating Top dot in Safari and Firefox.** On a case study, scroll past the header: the Top dot slides in from the left in the bottom right corner, fades out as the end rows arrive, and rests on the same line above the footer. (PRs 218, 219)
-- [ ] **Dark moon.** In dark theme the moon's top tip no longer looks low. Worth one look on a non-Retina screen too if you have one, since half a pixel lands differently there. (PR 185)
+## Needs an account of yours, or a real link
 
-## Signed in to the editor on the live site
-
-- [ ] **Password manager on sign-in.** Signed out, press Cmd+Shift+E on bernardodesigns.com. In the "Enter Content Manager" dialog your password manager should offer the saved password. If it offers nothing, save the password once for bernardodesigns.com under the name "editor" (the old one was saved for the vercel.app address), and in Chrome turn on the iCloud Passwords extension when it asks. (PR 304)
-- [ ] **One sheet on the way in.** Signed out, press Cmd+Shift+E on a public page, wait for the sheet, then type the password. The editor should open with no second sheet. (PR 304)
-- [ ] **Title animates in edit mode.** On the edit home, click a case study row. The list fades, then the study's title slides in from the left and the rest of the header fades in, as it does signed out. Do the same from a row at the end of a study. (PR 304)
-- [ ] **Pinned edit dot.** In a case study's editor, select a block. A pencil dot should sit on the middle of the block's top edge, clear of the corner points and the left handle, and your mouse should still wear its own dot. Scroll with the wheel and the trackpad: the pin and the menu under the block should stay on the block with no trailing. Click away and the pin goes. (PRs 304, 305)
-- [ ] **Move photos on the roll.** On the photography page in edit mode, drag a photo's grip onto another photo: the one under the pointer gets an outline and the photo lands there. Drag one from the very bottom toward the top of the window: the page should scroll under it. (PR 305)
-- [ ] **Send to top.** On any photo but the first, hover the up arrow (it says "Send to top") and click it. The photo is first, and after Publish it is the first on the public page. (PR 305)
-- [ ] **Send to top, staying put.** Scroll to the bottom of the photo roll and click the up arrow on a photo. The photo leaves, the page does not jump to the top, and the next photo's up arrow is right there to click. (PR 306)
-- [ ] **Menu and pin on a scroll.** In a case study's editor, click the summary under the title: a pencil dot sits on the middle of its dashed top line. Scroll with the trackpad: dot and menu stay stuck to the text with no flutter. Do the same with an image block selected. (PR 306)
-- [ ] **Photography behind the password.** In the photography editor, Page, "Hide this page…", then "Hide page". In a private window open /photography: it asks for the password, and the right one lands on the photos. Paste a photo's own address in another private window: it shows the 404 page. Then "Show this page". (PR 307)
-- [ ] **A password link with the whole site locked.** With the site locked and photography locked, open /photography in a private window: it asks for the password and the right one shows the photos. Do the same with a locked case study's link. Then open home in that window: Under construction. (PR 308)
-- [ ] **The hidden page.** Open a locked study's link or the hidden photography page in a private window: "Oopsie / Page hidden" over the print, as the 404 looks, with "Enter password". Press the print: the pieces gather into SHH. "Enter password" opens the password dialog. Look at it on the phone and in dark too. (PR 310)
-- [ ] **Copy link.** On home in edit mode, open the dots of a study that is hidden from the index or locked: "Copy link" is first under "Right away". Press it, then paste somewhere: it is the study's public address. The same in the Page menu of that study, and of photography while it is hidden. Try it on the phone too. (PR 310)
-- [ ] **The camera on Under construction.** With the whole site locked, open home in a private window, on the computer and the phone: the camera stands left of the envelope. With photography hidden it leads to "Page hidden", and "Enter password" opens the password dialog. (PR 310)
-- [ ] **A better copy takes its photo's place.** In the photography editor, drop a file with the same name as a photo on the roll: that photo changes where it stands, the count stays, and nothing moves. Then Publish. (PR 311)
-
-- [ ] **Before and after in one drop.** In a throwaway study, add a Before / after and drag two photos from Finder onto it at once: the first by file name is Before. Open Settings and drag the Before row's grip onto the After row: the two images trade places on the page. Tested with made-up files and made-up drag events only. (PR 297)
-- [ ] **Drop images on a slide show.** In a throwaway study, add a Slide show and drag three or four photos from Finder onto it at once: the block gets a dashed line while you hold them over it, they arrive one by one under "Image 2 of 4", and you can type a caption under each. Publish the throwaway and look at it signed out. Tested with made-up files and a local store only. (PR 296)
-- [ ] **Reorder slides with the mouse.** Select the slide show, open Settings, and drag an image's grip above another: the order changes on the page. Tested with the arrow keys only. (PR 296)
-- [ ] **A new label is not ticked.** In a study's labels, type a new label and press Enter: it joins the list with an empty box and the study's line does not change. Close the picker, open another study: the label is offered there too, unticked. Tick it on one, then delete it with its x. (new label unticked PR)
-- [ ] **Delete a label.** On a throwaway study, open the labels over the eyebrow, type a new label, then press the small x after it: it asks first and names the other studies that lose it, Keep it changes nothing, Delete label takes its row away. Then give two throwaway published studies the same label, delete it from one, and see it gone from the other on the live site about a minute later. On the iPhone the x is easy to hit and not easy to hit by mistake. (delete label PR)
-- [ ] **The pointer turns into the edit dot.** Signed in, on a public page, rest the mouse and press Cmd+Shift+E: once the sheet is down your arrow shrinks and the pencil dot grows in its place, and the dot stays there, without moving the mouse, until the sheet clears to the editor. No second arrow shows on top of it. Try Chrome and Safari. (sheet pointer PR)
-- [ ] **A long bio on home.** In edit mode on home, type a bio longer than 240 characters: it saves (no "240 at most"), and the lines wrap under your name without touching the story lines, on the Mac and on the iPhone. (bio limit PR)
-- [ ] **Draft sheet, in and out.** On a public page press Cmd+Shift+E: the sheet comes down over the page, says "You’re on the draft.", and clears to the editor after about 3 seconds. Then Page, Exit edit mode: it frosts over the editor, says where the draft stands, and lifts off the public page. Try both once in Safari and once on the iPhone (hold the dot on home, sign in). (PR 285 and its wiring)
-- [ ] **Stop a real publish.** With BUILD_STOP_TOKEN set on Vercel: publish a throwaway study, press Stop, and the site keeps the version before. Only a fake Vercel has been stopped so far. Also on Safari and an iPhone: Stop shows first, gives way to Publishing after 3 seconds, and a tap brings it back. (PR 276)
-- [ ] **A preview's draft stays on previews.** On PR 281's preview link: open a case study that has an unpublished draft on the live site, type a word, wait for Saved. Then open the same study in the live editor: its draft is as you left it. (PR 281)
-- [ ] **Make the two new checks required.** In GitHub, Settings, Rules, "main checks": add `shared files` if two builds on one file should block a merge, next to `pr body`. Until then they show red and nothing stops a merge. (PRs 282, 283)
-- [ ] **After a stop.** Publish stays off until something is edited. Say if you want a "publish it anyway". (PR 276)
-- [ ] **The header lines on the editor canvas.** Same look and same turn under the pointer as on the page. (PRs 271, 275, 294)
-- [ ] **Top dot in the editor.** In a case study in edit mode, scroll past the header: the Top dot floats 12px above the editor dot, on its line, and a press rides the canvas up. (PRs 218, 219)
-- [ ] **Upload progress.** Put a large image in a case study on the live site: the number climbs, the line sweeps, the picture lands. Phone and Mac. (PRs 255, 256)
-- [ ] **Pencil dot only where you can edit.** It shows over words and blocks, and the normal pointer is back over buttons, links and empty page. (PRs 228, 239, 264)
-- [ ] **Raised unit on hero numbers.** The unit shows small and raised until you click in. Known quirk: clicking right on the small unit can drop the caret mid-word. Say if that bothers you. (PR 184)
-- [ ] **Focus look.** Open the bar from the dot with the mouse, then press Shift: nothing gets an underline. Press Tab: it does. (PRs 188, 190)
-- [ ] **Edit on a reshaped image.** Pull an image taller, then open Edit (crop) on it. The crop layer should size itself to the photo, with no dark bands. Use a throwaway study. (PR 191)
-- [ ] **Vimeo player in a reshaped box.** A video with player controls, pulled to a new shape, is fitted and not cropped. (PR 191)
-- [ ] **Narrow divider beside another block.** Narrow a divider and drag a block beside it on the same row. (PR 182)
-- [ ] **Eyebrows in the editor.** In edit mode an eyebrow shows in Title Case while you type it in lowercase, same as the public page. (PR 213)
-- [ ] **Pointer over links.** In edit mode on a case study, home and photography, the edit dot gives way to the normal hand over every nav link: the bar, the footer, index rows. Tested by the gate on sample studies; try it on your real ones. (PRs 179, 208)
-- [ ] **Photography, your own photos.** Open Photography in edit mode. Drag ten or so photos from "Flickr photos" on your Desktop onto the dashed strip. The line counts them through, and they land at the top in the order Finder had them. Drag one by its grip, remove one with its x, type a line under one. Publish. Then, signed out or in a private window, the live page shows your photos, twelve to a page, with the arrows under them, and nothing links to Flickr. (PR 299)
-- [ ] **Photography, the big drop.** Drop all 93 at once. It should work through them without stopping; say if it stalls or the browser complains. This was only tried with small made-up images. (PR 299)
-- [ ] **Photography pages on your phone.** On the live site after the Publish above: the arrows under the photos are easy to tap, and turning a page lands you at the top of the next one. (PR 299)
-- [ ] **An animated GIF.** In a throwaway study, add an Image block and upload a real GIF. It plays in the editor, the Edit tool is greyed out, and after Publish it plays on the page. Say if it looks soft, stutters, or took long to upload. Only a three-frame test GIF was tried. (PR 301)
-- [ ] **A GIF with motion turned down.** On your iPhone or Mac, turn on Reduce Motion in Accessibility settings and open that page: the GIF shows its first frame and does not move. (PR 301)
-
-## In your local Storybook
-
-- [ ] **Fingerprint mark story.** Pull main, open Home/FingerprintMark, flip the toolbar to dark: the mark stays faint and takes the light text color. Only light was shot. (PR 198)
-
-## Needs a real outside account or link
-
-- [ ] **Let the nightly test run open pull requests.** On GitHub, in the portfolio repo: Settings, Actions, General, then at the bottom tick "Allow GitHub Actions to create and approve pull requests" and save. Without it the nightly run goes red when it finds a test that fails now and then.
+- [ ] **Password manager on sign-in.** Signed out, press Cmd+Shift+E on bernardodesigns.com. Your password manager should offer the saved password. If it offers nothing, save it once for bernardodesigns.com under the name "editor", and in Chrome turn on the iCloud Passwords extension when it asks. (PR 304)
+- [ ] **A big image and a real GIF.** On the live site, put a large image in a throwaway study: the number climbs, the line sweeps, the picture lands. Then a real GIF: it plays in the editor and, after Publish, on the page. Say if it looks soft or stutters. (PRs 255, 256, 301)
+- [ ] **Stop a real publish.** With BUILD_STOP_TOKEN set on Vercel: publish a throwaway study, press Stop, and the site keeps the version before. Publish then stays off until something is edited: say if you want a "publish it anyway". Only a fake Vercel has been stopped so far. (PR 276)
+- [ ] **A preview's draft stays on previews.** On any pull request's preview link: open a case study that has an unpublished draft on the live site, type a word, wait for Saved. The live editor still has its draft as you left it. (PR 281)
+- [ ] **Make the pull request checks required.** In GitHub, Settings, Rules, "main checks": add `pr body`, `shared files` and `pr steps`. On Dec 28 only `checks ok` and `gate e2e` are required, so the other three can show red and stop nothing. (PRs 282, 283)
+- [ ] **Vimeo player in a reshaped box.** A video with player controls, pulled to a new shape, is fitted and not cropped. The cloud can't reach Vimeo. (PR 191)
 - [ ] **A live Figma prototype in the Figma block (only if a case study uses one).** Paste a real share link and see it run inside the frame, not clipped. (PR 182)
 - [ ] **A real published Make project (only if a case study uses one).** Paste a figma.site link, press "Run it here" on desktop, and it runs in the block. (PR 195)
 - [ ] **A non-prototype Figma link that fails.** You mentioned one. Send it to the CMS thread when you hit it. (PR 194)
 
 # Done
+
+Run by Claude on Dec 28 2026, in a cloud container's Chromium against a local store unless the line says otherwise.
+
+- [x] **Old Bellwether links.** All six old case study addresses, followed on the live site: each goes to bernardodesigns.com with its path, and from there to its study's page. (PR 267)
+- [x] **One sheet on the way in.** Signed out, Cmd+Shift+E, the sheet, the password: the editor opens and no second sheet comes down. Browser test. (PR 304)
+- [x] **Title animates in edit mode.** From an index row by browser test, and from a row at the end of a study by hand: the title slides and fades in both times. (PR 304)
+- [x] **Move photos on the roll.** A real mouse drags the last photo's grip to the top, the page scrolls under it, and it lands first. Browser test. (PR 305)
+- [x] **Send to top.** The last photo goes first, and Publish keeps the order. Browser test. (PR 305)
+- [x] **Send to top, staying put.** The page stays where it was, to the pixel. Browser test. (PR 306)
+- [x] **Photography behind the password.** Hide this page, the password, the photos, and Show this page. Browser test. (PR 307)
+- [x] **A password link with the whole site locked.** With the whole site locked, photography and a locked study both open with the password, and everything else is Under construction. Browser test. (PR 308)
+- [x] **Copy link.** It copies the public address, for a study and for photography, on a computer and by touch. Browser test. (PR 310)
+- [x] **A better copy takes its photo's place.** A file named like a photo on the roll takes its place, and the count and the order stay. Browser test. (PR 311)
+- [x] **Before and after in one drop.** Two real files dropped on the block the way a computer hands them over, then the rows swapped with a real mouse. (PR 297)
+- [x] **Drop images on a slide show.** Four real 3000 by 2000 photos dropped at once, all four arrived. Captions by browser test. Not published from this block; publishing images has a test of its own. (PR 296)
+- [x] **Reorder slides with the mouse.** The third image dragged to the front with a real mouse, and the order changed. (PR 296)
+- [x] **A new label is not ticked.** It joins with an empty box, and another study offers it, unticked. (new label unticked PR)
+- [x] **Delete a label.** It asks first, Keep it changes nothing, Delete takes the row away, by browser test. Taking it off other published studies is a unit test, not tried on the live site. How the x feels under a thumb is in the phone round above. (delete label PR)
+- [x] **A long bio on home.** 316 characters saved, and wrapped clear of the story lines at 390, 1280 and 1440 wide. (bio limit PR)
+- [x] **The header lines on the editor canvas.** The band is the same width, height and grey as on the page, its lines turn under the pointer and turn back. (PRs 271, 275, 294)
+- [x] **Top dot in the editor.** The Top dot sits right above the editor dot, on its line, and a press rides the canvas up. (PRs 218, 219)
+- [x] **Pencil dot only where you can edit.** It shows over words and blocks and gives way over links, buttons and empty page. Browser test. (PRs 228, 239, 264)
+- [x] **Focus look.** Nothing after Shift, an underline after Tab. Browser test. (PRs 188, 190)
+- [x] **Edit on a reshaped image.** A photo pulled to a new shape, then Edit: the crop layer is the whole photo, with no bands. (PR 191)
+- [x] **Narrow divider beside another block.** A divider narrowed to four columns and carried beside a text: they sit side by side. (PR 182)
+- [x] **Eyebrows in the editor.** Overtaken. Since PR 272 (Dec 25) the header's eyebrow is all capitals on the page, and the editor shows the same while you type. (PR 213)
+- [x] **Pointer over links.** The hand is back over the bar's links on a study, home and photography. Browser test. (PRs 179, 208)
+- [x] **Photography, your own photos.** Bernardo used it: 80 photos are on the live page, from five publishes between Dec 26, 2:00 PM and Dec 27, 4:33 PM ET. Read from the repo by Claude, not from Bernardo's words. (PR 299)
+- [x] **Photography, the big drop.** Overtaken by the same five publishes. Whether 93 at once stalls was never said, so say so if it ever does. (PR 299)
+- [x] **Fingerprint mark story.** Built Storybook and looked at it in dark: the mark is faint and lighter than the wall. (PR 198)
+- [x] **Let the nightly test run open pull requests.** Turned on Dec 26 about 9:06 AM ET in Bernardo's Chrome, and still on after a reload.
 
 - [x] **First real lock on the live site.** A throwaway study was published, locked while still listed, and deleted on Dec 24 between 10:56 and 11:03 AM ET. The commits show its text and images left the repo and only its card stayed. (PRs 247, 248) Read from the repo by Claude, Dec 25.
 - [x] **Locked pages answer 503 on Vercel.** Asked the live site while it was locked, Dec 25, 11 AM ET: every normal address did. One hidden kind of address didn't; PR 265 fixed it and was checked live the same day. (PR 260) Checked by Claude.
