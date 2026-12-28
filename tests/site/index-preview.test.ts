@@ -176,6 +176,14 @@ describe("the end of a case study", () => {
     expect(read("components/home/IndexDock.tsx")).toContain('{shown.labels && <p className="home-preview-labels">{shown.labels}</p>}');
     expect(css).toMatch(/\.home-preview-labels \{[^}]*font-weight: 700;/);
     expect(css).toMatch(/\.home-preview-labels:empty \{\s*display: none;/);
+    // Both lines wear the case study eyebrow's case and spacing (Bernardo, Dec 28, 2026), read from that rule so they can't drift.
+    const eyebrow = css.match(/\.case-eyebrow \{[^}]*\}/)![0];
+    for (const rule of [/\.home-preview-meta \{[^}]*\}/, /\.home-preview-labels \{[^}]*\}/]) {
+      for (const line of ["letter-spacing", "text-transform"]) {
+        const want = eyebrow.match(new RegExp(`${line}: [^;]+;`))![0];
+        expect(css.match(rule)![0]).toContain(want);
+      }
+    }
   });
 
   it("gives a row the words of its study", () => {

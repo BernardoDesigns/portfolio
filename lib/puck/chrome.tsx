@@ -32,6 +32,10 @@ type Props = {
   failed?: "publish";
   /** False with nothing drafted: Publish reads disabled. */
   canPublish: boolean;
+  /** The Publish button's words when home's waiting changes go along with this study's. */
+  publishLabel?: string;
+  /** The eye a publish took along from home's draft, for the page to take: a new object each time. */
+  eye?: { hidden: boolean };
   onPublish: () => void;
   onRetry: () => void;
   /** The Page button's layer. */
@@ -142,7 +146,7 @@ function Pointer({ canvas, parked }: { canvas: Document | undefined; parked: boo
 
 const BARE = new Set(["SectionHeading", "RichText", "Divider", "Spacer"]);
 
-export function Chrome({ canvas, status, publishing, onStop, stopping, failed, canPublish, onPublish, onRetry, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, onGround, layer }: Props) {
+export function Chrome({ canvas, status, publishing, onStop, stopping, failed, canPublish, publishLabel, eye, onPublish, onRetry, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, onGround, layer }: Props) {
   const { appState, dispatch, history, selectedItem, getSelectorForId } = usePuck();
   const caret = useCaretField(canvas);
   useMarkdownPaste(canvas);
@@ -154,6 +158,16 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
   // landing in another field, or the field going away, closes it: marks follow the caret.
   const [link, setLink] = useState<{ editor: Editor; href: string } | null>(null);
   if (link && (link.editor.isDestroyed || (field && field !== link.editor.view.dom))) setLink(null);
+  // The eye a publish took from home's draft: the page's own copy follows (it is the site's, not an edit).
+  const hiddenNow = appState.data.root.props?.hidden === true;
+  useEffect(() => {
+    if (!eye || eye.hidden === hiddenNow) return;
+    const props = { ...appState.data.root.props, hidden: eye.hidden };
+    delete (props as { offSite?: boolean }).offSite;
+    dispatch({ type: "replaceRoot", root: { props: props as typeof appState.data.root.props }, recordHistory: false });
+    // Only when a publish hands a new eye over: an edit of the eye afterwards is the person's and stays.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [eye]);
   const width = appState.ui.viewports.current.width;
   const selector = selectedItem ? getSelectorForId(selectedItem.props.id) : undefined;
   // A heading, text, a divider and a spacer have nothing to set: the bar carries no Settings for them.
@@ -526,6 +540,7 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
           stopping={stopping}
           failed={failed}
           canPublish={canPublish}
+          publishLabel={publishLabel}
           canUndo={history.hasPast}
           canRedo={history.hasFuture}
           device={deviceOf(width)}

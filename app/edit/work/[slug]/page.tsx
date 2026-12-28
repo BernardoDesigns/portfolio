@@ -33,6 +33,8 @@ async function Loaded({ params, searchParams }: Pick<PageProps<"/edit/work/[slug
       <Editor
         slug={slug}
         canStop={getBuildStopper() !== null}
+        // Home's draft, if one waits: this study's Publish takes it along (lib/edit/actions.ts, homeAlong).
+        homeWaiting={(await getStores().home.load().catch(() => null)) !== null}
         data={toEditorData(doc)}
         etag={etag}
         baseSha={baseSha}

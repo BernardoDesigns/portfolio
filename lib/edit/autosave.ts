@@ -97,6 +97,15 @@ export function createAutosave(initial: unknown, etag: string | null, send: Save
       }
       schedule();
     },
+    /**
+     * What's on screen moved because the site did (a publish that took home's eye for this study along), not because
+     * of an edit: nothing to save and nothing to say. Edits still unsaved are saved as any change is.
+     */
+    adopt(next: unknown) {
+      if (JSON.stringify(latest) !== saved) return this.change(next);
+      latest = next;
+      saved = JSON.stringify(next);
+    },
     save,
     /** The etag of the draft as this tab last saw it. */
     etag: () => etag,

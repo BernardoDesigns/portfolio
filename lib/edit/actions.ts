@@ -56,10 +56,40 @@ const UNREADABLE = "The stored draft can't be read, so there's nothing to publis
  * editor's walk, when they come from checking the study (not from the store).
  */
 export type PublishResult =
-  | { ok: true; sha: string; commit: string | null; draftLeft?: true }
+  | { ok: true; sha: string; commit: string | null; draftLeft?: true; home?: HomeAlong }
   | { ok: false; problems: string[]; steps?: Step[] }
   | { ok: false; conflict: true }
   | { ok: false; changed: true };
+
+/**
+ * Home's waiting changes, published with a study (Bernardo, Dec 28, 2026: "I expected the publish button on the case
+ * study to also update the homepage"). commit: home's own commit, the one whose build now carries both (null: home's
+ * draft matched the site already). hidden: the eye home's draft held for this study, now on the site, so the tab
+ * that published takes it too and its next Publish does not put the old one back. error: the study is published
+ * and home is not, in words.
+ */
+export type HomeAlong = { commit: string | null; hidden?: boolean } | { error: string };
+
+/**
+ * The index's order and eyes, the bio and the story lines wait in home's draft. A study's Publish takes them along, so
+ * one press puts the study on the site where and how the index shows it in the editor. Other studies' drafts stay
+ * drafts. Nothing waiting: nothing to do, and nothing said.
+ */
+async function homeAlong(slug: string): Promise<HomeAlong | undefined> {
+  let waiting;
+  try {
+    waiting = await getStores().home.load();
+  } catch {
+    // It can't be read, so it can't be published; home's own page says what to do with it.
+    return { error: "Home's draft couldn't be read." };
+  }
+  if (!waiting) return undefined;
+  const { publishHome } = await import("./home");
+  const went = await publishHome("home").catch((error: unknown) => ({ ok: false as const, error: `Couldn't publish: ${(error as Error).message}` }));
+  if (!went.ok) return { error: went.error };
+  const hidden = waiting.hidden?.[slug];
+  return { commit: went.commit, ...(hidden === undefined ? {} : { hidden }) };
+}
 
 /**
  * Publishes the stored draft this tab last saved (etag): checks it, commits it with its media, then deletes it.
@@ -112,7 +142,11 @@ export async function publishDraft(slug: string, etag: string | null, overwrite 
         return true;
       },
     );
-    return { ok: true, sha, commit, ...(left ? { draftLeft: true as const } : {}) };
+    // Home goes too. Its commit can write this study's file again (an eye pressed on its row), so the sha the tab keeps
+    // for its next publish is read after it.
+    const along = await homeAlong(slug);
+    const now = along && "commit" in along && along.commit ? ((await published.read(slug).catch(() => null))?.sha ?? sha) : sha;
+    return { ok: true, sha: now, commit, ...(left ? { draftLeft: true as const } : {}), ...(along ? { home: along } : {}) };
   } catch (error) {
     if (error instanceof PublishConflictError) return { ok: false, changed: true };
     if (error instanceof MissingMediaError) return { ok: false, problems: [error.message] };

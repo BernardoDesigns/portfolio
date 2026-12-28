@@ -4,7 +4,7 @@ import { Puck, type Data } from "@puckeditor/core";
 import "@puckeditor/core/no-external.css";
 import { createContext, use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { saveStatus, VIEWPORTS, type PublishPhase } from "../edit/bar-state";
-import { buildStatus, discardDraft, publishDraft, saveDraft } from "../edit/actions";
+import { buildStatus, discardDraft, publishDraft, saveDraft, stopBuild as stopSpare } from "../edit/actions";
 import { deleteStudy, duplicateStudy, hideStudy, studyFacts, type StudyFacts } from "../edit/studies";
 import { COPY_LINK, copyLink } from "../edit/copy-link";
 import { createAutosave, NO_ANSWER, type Status } from "../edit/autosave";
@@ -23,6 +23,9 @@ import type { Tagged } from "../../components/case/neighbours";
 import { EditorIndex, withFrames, type Indexed } from "./frames";
 import { EditorLayer, KEEP_MINE, type Discard, type PageNote, type Publish } from "./layer";
 import { MediaSlug, withMediaFields } from "./media-fields";
+
+/** The button's words while home's draft waits: the press sends both. */
+export const PUBLISH_WITH_HOME = "Publish with home";
 
 const config = withFrames(withMediaFields(editorConfig));
 
@@ -100,10 +103,12 @@ type Props = {
   exitTo: string;
   /** This deployment can stop a build: while a publish builds, the bar offers Stop. */
   canStop?: boolean;
+  /** Home has changes waiting in its draft: this study's Publish takes them along, and the button says so. */
+  homeWaiting?: boolean;
 };
 
 /** The iframe is off for walks (WALK=1), since the walker can't reach into frames. */
-export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe, studies, shelf, live, unpublished = false, exitTo, canStop = false }: Props) {
+export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe, studies, shelf, live, unpublished = false, exitTo, canStop = false, homeWaiting: homeWaits = false }: Props) {
   const index = useMemo(() => ({ slug, studies, shelf }), [slug, studies, shelf]);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [discard, setDiscard] = useState<Discard>("idle");
@@ -146,6 +151,13 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
     setSettings(about);
   }, []);
   const [note, setNote] = useState<PageNote>(unpublished ? "unpublished" : null);
+  // As the page loaded, then as each publish leaves it: gone along, or still waiting after a failure.
+  const [homeWaiting, setHomeWaiting] = useState(homeWaits);
+  // The eye home's draft held for this study, published along with it: the page takes it (Chrome sets it), and that
+  // one change is the site's, not an edit, so it starts no draft.
+  const [eye, setEye] = useState<{ hidden: boolean } | undefined>();
+  const adopting = useRef<boolean | undefined>(undefined);
+  const shownHidden = useRef((data as { root?: { props?: { hidden?: boolean } } }).root?.props?.hidden === true);
   // An unpublish loads the page again (the server saved the draft anew) with a mark in the address; the mark goes at once.
   useEffect(() => {
     if (unpublished) history.replaceState(null, "", location.pathname);
@@ -214,7 +226,17 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
         setDraftGone(!result.draftLeft);
         stopBuild.current();
         // A locked study has no commit: its private copy is what visitors with the password see, at once.
-        const { commit } = result;
+        // Home's waiting changes went too: its commit is the later one, and its build carries both. The study's own
+        // build is then spare, so it is stopped where a stop is set up: one build to wait for and to pay for.
+        const along = result.home && "commit" in result.home ? result.home.commit : null;
+        if (along && result.commit && canStop) void stopSpare(result.commit).catch(() => {});
+        if (result.home) setHomeWaiting("error" in result.home);
+        const hidden = result.home && "commit" in result.home ? result.home.hidden : undefined;
+        if (hidden !== undefined && hidden !== shownHidden.current) {
+          adopting.current = hidden;
+          setEye({ hidden });
+        }
+        const commit = along ?? result.commit;
         setBuild(commit ? "building" : "live");
         if (commit) stopBuild.current = pollBuild(() => buildStatus(commit), setBuild);
         stop.landed(commit);
@@ -243,6 +265,11 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       stop.reset();
     } else setPublish((shown) => (shown === "publishing" || shown?.ok ? shown : null));
     setWalk((shown) => shown && recheck(shown, stillNeeded(fromEditorData(slug, next))));
+    shownHidden.current = (next as { root?: { props?: { hidden?: boolean } } }).root?.props?.hidden === true;
+    if (adopting.current !== undefined && shownHidden.current === adopting.current) {
+      adopting.current = undefined;
+      return autosave.adopt(next);
+    }
     autosave.change(next);
   }
 
@@ -451,6 +478,8 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
             failed={publish && publish !== "publishing" && !publish.ok && "error" in publish ? "publish" : undefined}
             // Nothing drafted is nothing to publish.
             canPublish={drafted}
+            publishLabel={homeWaiting ? PUBLISH_WITH_HOME : undefined}
+      eye={eye}
             // A publish answers in the layer, so the menu makes way for it.
             onPublish={() => {
               if (!drafted) return;
