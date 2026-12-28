@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-28T15:23:45.742Z",
+  "updatedAt": "2026-12-28T15:38:36.706Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -28,7 +28,7 @@
         "Built with AI"
       ],
       "order": 2,
-      "hidden": true,
+      "hidden": false,
       "metrics": [
         {
           "value": "10 days",
