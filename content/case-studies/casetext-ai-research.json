@@ -1,13 +1,14 @@
 {
   "schemaVersion": 4,
   "slug": "casetext-ai-research",
-  "updatedAt": "2026-12-26T13:05:18.864Z",
+  "updatedAt": "2026-12-28T12:33:51.216Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
       "client": "Casetext",
       "role": "Founding Director of Design",
       "year": 2016,
+      "detail": "2018",
       "summary": {
         "type": "doc",
         "content": [
