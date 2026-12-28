@@ -56,6 +56,13 @@ test("study settings from Page > Settings and the fixed hero: saved, reloaded, e
   await expect(popover(page)).toHaveCount(0);
   await expect(menu(page)).toHaveCount(0);
   await expect((await pageTools(page)).getByRole("button", { name: "Page" })).toBeFocused();
+  // With a block's text open, Page > Settings still opens: the block is let go for it (it used to close again at once).
+  await blocks(page).first().locator("[contenteditable]").first().click();
+  await expect(bar(page)).toBeVisible();
+  await openFromMenu(page);
+  await expect(bar(page)).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(popover(page)).toHaveCount(0);
   // Esc from a bar control closes it too.
   await openFromMenu(page);
   await (await pageTools(page)).getByRole("button", { name: "Desktop preview" }).focus();

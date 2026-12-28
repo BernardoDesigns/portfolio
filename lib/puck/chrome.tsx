@@ -209,8 +209,17 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
   };
   // The selection moved off what the popover is about (another block, the header, Done, a delete): it goes, drawn
   // for nothing in between, and focus stays where the person put it (the kit's return would send it to the bar).
+  const settingsWas = useRef(settings);
   useEffect(() => {
+    const was = settingsWas.current;
+    settingsWas.current = settings;
     if (settings === null || shown) return;
+    // The study's settings asked for from the page menu while a block or a field is open: the element is let go, so
+    // the popover has the page to itself. Before, it closed again at once and the press did nothing (Bernardo, Dec 28, 2026).
+    if (settings === "study" && was !== "study") {
+      if (field || link) leaveText();
+      return deselect();
+    }
     // A block chosen keeps focus on its frame. The popover's own return (to the canvas, in the host page) can drop the
     // canvas's focus to its body first, so the frame is found, not remembered.
     const held = canvas?.activeElement as HTMLElement | null | undefined;
