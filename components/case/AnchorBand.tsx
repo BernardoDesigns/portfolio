@@ -89,8 +89,8 @@ export function AnchorBand(props: ComponentProps<"div">) {
         if (across < SIDEWAYS || across < Math.abs(event.clientY - finger.y)) return;
       }
       // While the stylesheet is still drawing the band its cut wins over this one, and a line made taller for a cut it
-      // does not get would stand as a block: the pointer waits for the drawing.
-      if (x === null && band.getAnimations({ subtree: true }).some((run) => run.playState === "running")) return;
+      // does not get would stand as a block: the pointer waits for the drawing. Once drawn, the band has no animation.
+      if (x === null && band.getAnimations({ subtree: true }).length) return;
       if (x === null) {
         // The window may have changed size since. A line still turning back carries on from where it is.
         const now = measure(band);
@@ -114,6 +114,9 @@ export function AnchorBand(props: ComponentProps<"div">) {
     band.addEventListener("pointercancel", leave);
     return () => {
       cancelAnimationFrame(frame);
+      // A page kept for the way Back is drawn again when it returns: no line may come back taller, cut for a pointer
+      // that has gone.
+      lines.forEach((line) => rest(line.el));
       band.removeEventListener("pointerdown", down);
       band.removeEventListener("pointermove", move);
       band.removeEventListener("pointerleave", leave);

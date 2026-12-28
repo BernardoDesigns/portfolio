@@ -63,6 +63,42 @@ test("every line floats: it starts and stops where the page says, clear of the w
   for (const rule of [".case-anchor-slab", ".case-anchor-foot"]) expect((await page.locator(rule).boundingBox())!.width).toBeCloseTo(box.width, 0);
 });
 
+test("while the band is still being drawn the pointer leaves the lines alone, and turns them once it is drawn", async ({ page }) => {
+  const box = await band(page);
+  const y = box.y + box.height / 2;
+  // Hydrated and drawn: the lines answer.
+  await expect(async () => {
+    await page.mouse.move(box.mid - 20, y);
+    await page.mouse.move(box.mid, y);
+    expect(await turned(page)).toBeGreaterThanOrEqual(1);
+  }).toPass({ timeout: 10_000 });
+  await page.mouse.move(box.mid, box.y - 60);
+  await expect.poll(() => turned(page), { timeout: 5_000 }).toBe(0);
+  // Draw it again and hold the drawing at its start: the stylesheet's cut is on every piece.
+  const anchor = page.locator(".case-anchor");
+  await anchor.evaluate((el) => {
+    for (const piece of el.children) {
+      (piece as HTMLElement).style.animationName = "none";
+      void (piece as HTMLElement).offsetWidth;
+      (piece as HTMLElement).style.animationName = "";
+    }
+    for (const run of el.getAnimations({ subtree: true })) run.pause();
+  });
+  expect(await anchor.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(7);
+  await page.mouse.move(box.mid - 20, y);
+  await page.mouse.move(box.mid, y);
+  await page.waitForTimeout(300);
+  // No line was made taller or cut by the script.
+  expect(await page.locator(".case-anchor > span").evaluateAll((lines) => lines.filter((line) => (line as HTMLElement).style.height !== "" || (line as HTMLElement).style.clipPath !== "").length)).toBe(0);
+  // Let the drawing end: the next move turns them.
+  await anchor.evaluate((el) => { for (const run of el.getAnimations({ subtree: true })) run.finish(); });
+  await expect(async () => {
+    await page.mouse.move(box.mid - 20, y);
+    await page.mouse.move(box.mid, y);
+    expect(await turned(page)).toBeGreaterThanOrEqual(1);
+  }).toPass({ timeout: 10_000 });
+});
+
 test("under reduced motion the lines stand still", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const box = await band(page);

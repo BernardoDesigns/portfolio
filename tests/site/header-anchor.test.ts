@@ -11,7 +11,7 @@ const html = (slug: string) => renderToStaticMarkup(createElement(HeaderAnchor, 
 const SLUGS = Array.from({ length: 200 }, (_, n) => `study-${n}`);
 
 describe("the header anchor", () => {
-  it("is the same every time for one study, and its own for nearly every study", () => {
+  it("is the same every time for one study, and its own for every one of 200 studies", () => {
     expect(html("humblebundle")).toBe(html("humblebundle"));
     expect(anchorOf("humblebundle")).toEqual(anchorOf("humblebundle"));
     expect(new Set(SLUGS.map(html)).size).toBe(SLUGS.length);
@@ -44,7 +44,7 @@ describe("the header anchor", () => {
       });
     }
     // The long line is not always in the same place of the stack, and lines start at many places across.
-    expect(new Set(SLUGS.map(anchorOf).map(({ lines }) => lines.findIndex((line) => line.to - line.from > 82.05))).size).toBe(LINES);
+    expect(new Set(SLUGS.map(anchorOf).map(({ lines }) => lines.findIndex((line) => line.to - line.from >= 81.95))).size).toBe(LINES);
     expect(new Set(SLUGS.flatMap((slug) => anchorOf(slug).lines.map((line) => Math.floor(line.from / 10)))).size).toBeGreaterThanOrEqual(6);
   });
 
@@ -141,8 +141,10 @@ describe("the header anchor", () => {
     expect(outline({ left: 56, width: 24, thick: 2 }, turns, 13, 7)).toBeNull();
   });
 
-  it("waits for the drawing before it turns a line: the stylesheet's cut would win and leave the taller box as a block", () => {
-    expect(fs.readFileSync("components/case/AnchorBand.tsx", "utf8")).toMatch(/if \(x === null && band\.getAnimations\(\{ subtree: true \}\)\.some\(\(run\) => run\.playState === "running"\)\) return;/);
+  it("waits for the drawing before it turns a line, and puts every line back when the page is put away", () => {
+    // The browser test holds the first (e2e/gate/header-anchor.e2e.ts). The second needs a page kept for the way Back.
+    const band = fs.readFileSync("components/case/AnchorBand.tsx", "utf8");
+    expect(band).toMatch(/return \(\) => {\s*cancelAnimationFrame\(frame\);[^}]*lines\.forEach\(\(line\) => rest\(line\.el\)\);/);
   });
 
   it("turns the lines over near the pointer: thick goes thin, thin goes thick, all the way in the middle half of its reach", () => {

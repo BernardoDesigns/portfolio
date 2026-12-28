@@ -22,7 +22,7 @@ const meta = {
     const ground = anchor.querySelector<HTMLElement>(".case-anchor-foot")!.offsetTop;
     const places = new Map([...anchor.querySelectorAll<HTMLElement>("span")].filter((line) => line.offsetHeight > 0).map((line) => [line.offsetTop, line.offsetHeight]));
     expect(places.size).toBe(5);
-    // Each line floats: it starts and stops clear of the window's edges, and no two are the same length.
+    // Each line floats: it starts and stops clear of the window's edges, and these studies' five are five lengths.
     const lines = [...anchor.querySelectorAll<HTMLElement>("span")];
     for (const line of lines) {
       expect(line.offsetLeft).toBeGreaterThan(0);
