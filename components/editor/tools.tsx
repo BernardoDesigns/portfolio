@@ -332,6 +332,9 @@ type PublishToolProps = {
   onRetry?: (failed: Failed) => void;
   // False gives Publish its disabled look, and pressing it fires nothing. Default true.
   canPublish?: boolean;
+  // What a press publishes besides this page, as the button's words: "Publish with home" where another page's
+  // waiting changes go along (Bernardo, Dec 28, 2026). Default: Publish.
+  publishLabel?: string;
   // Given while a publish can still be stopped: Publishing then trades places with Stop, and a press on Stop calls it.
   onStop?: () => void;
   // The stop is on its way: the button says Stopping.
@@ -396,7 +399,7 @@ function useStopFlip(button: RefObject<HTMLButtonElement | null>, on: boolean, p
 // Published behind a check, Not saved · Retry behind a warning triangle. With `onStop`, Publishing can be stopped: the
 // button says Stop behind a square, and both words share one box, so it keeps its width as they trade places.
 // It stays one button throughout, so focus holds.
-export function PublishTool({ onAction, status = "saved", publishing = false, saving = false, done = false, failed, onRetry, canPublish = true, onStop, stopping = false }: PublishToolProps) {
+export function PublishTool({ onAction, status = "saved", publishing = false, saving = false, done = false, failed, onRetry, canPublish = true, onStop, stopping = false, publishLabel = "Publish" }: PublishToolProps) {
   const button = useRef<HTMLButtonElement>(null);
   const stoppable = publishing && !stopping && !!onStop;
   // When Publish was pressed, by the event's own clock.
@@ -438,5 +441,5 @@ export function PublishTool({ onAction, status = "saved", publishing = false, sa
       />
     );
   }
-  return <Tool button={button} label="Publish" disabled={status === "live" || !canPublish} onPress={(event) => (published.current = event.timeStamp, onAction("publish"))} className="editor-fill" />;
+  return <Tool button={button} label={publishLabel} disabled={status === "live" || !canPublish} onPress={(event) => (published.current = event.timeStamp, onAction("publish"))} className="editor-fill" />;
 }

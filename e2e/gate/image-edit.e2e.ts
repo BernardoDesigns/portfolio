@@ -1,4 +1,4 @@
-import { chip, fold, menu, pageTools, status, pastSheet } from "./chrome";
+import { chip, fold, menu, pageTools, status, pastSheet, publishesStudies } from "./chrome";
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
@@ -13,6 +13,8 @@ test.use({ viewport: { width: 1280, height: 800 } });
 const canvas = (page: Page) => page.frameLocator("iframe");
 const imageBlock = (page: Page) => page.getByRole("dialog", { name: "Image block · Settings" });
 const editor = (page: Page) => page.getByRole("dialog", { name: "Edit image" });
+
+publishesStudies(test);
 
 test("edit an image: crop it square and warm it, Cancel drops a save on its way, publish carries the new file", async ({ page }) => {
   test.slow();

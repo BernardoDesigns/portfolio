@@ -174,6 +174,15 @@ export function EditorLayer({ status, publish, build, stop, discard, unreadable,
           </Layer>
         );
       }
+      // The study is published and home's waiting changes are not: said until read, since the index is not as the
+      // editor shows it.
+      if (publish.home && "error" in publish.home) {
+        return (
+          <Layer alert onEscape={on.dismiss}>
+            Published, but home&apos;s changes didn&apos;t go with it. {publish.home.error} Publish them from the home page. <Btn onClick={on.dismiss}>Done</Btn>
+          </Layer>
+        );
+      }
       const left = publish.draftLeft ? "Published, but the draft couldn't be deleted, so it still counts as unpublished changes. " : "Published. ";
       // Building: the bar says Publishing until the poll answers.
       if (build === "building") return publish.draftLeft ? <Layer>{left}Building…</Layer> : null;

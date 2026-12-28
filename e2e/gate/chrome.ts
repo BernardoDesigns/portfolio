@@ -19,6 +19,20 @@ export async function homeTurn(): Promise<() => void> {
   }
 }
 
+/**
+ * A study's Publish takes home's waiting changes along (Bernardo, Dec 28, 2026), so a file whose tests publish a study
+ * takes home's turn for each test: another file's home draft is never published from here, and this file's Publish
+ * button never reads "Publish with home" because of it.
+ */
+export function publishesStudies(test: { beforeEach: (run: () => Promise<void>) => void; afterEach: (run: () => void) => void; setTimeout: (ms: number) => void }) {
+  let giveBack = () => {};
+  test.beforeEach(async () => {
+    test.setTimeout(240_000);
+    giveBack = await homeTurn();
+  });
+  test.afterEach(() => giveBack());
+}
+
 /** The open pointer menu's pill. Its aria-label names its tools: "Text tools", "Image tools" or "Block tools". Folded, there is none. */
 export const menu = (page: Page) => page.locator(".editor-pointer:not([data-folded]) .editor-bar");
 /** The status chip at the bottom right, with whatever hangs above it: the page tools, the page menu, a message. */

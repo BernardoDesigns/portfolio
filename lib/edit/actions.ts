@@ -56,10 +56,36 @@ const UNREADABLE = "The stored draft can't be read, so there's nothing to publis
  * editor's walk, when they come from checking the study (not from the store).
  */
 export type PublishResult =
-  | { ok: true; sha: string; commit: string | null; draftLeft?: true }
+  | { ok: true; sha: string; commit: string | null; draftLeft?: true; home?: HomeAlong; /** With home: the study's eye as the site has it now, for the tab to take. */ hidden?: boolean }
   | { ok: false; problems: string[]; steps?: Step[] }
   | { ok: false; conflict: true }
   | { ok: false; changed: true };
+
+/**
+ * Home's waiting changes, published with a study (Bernardo, Dec 28, 2026: "I expected the publish button on the case
+ * study to also update the homepage"). commit: home's own commit, the one whose build now carries both (null: home's
+ * draft matched the site already). error: the study is published and home is not, or not all of it, in words.
+ */
+export type HomeAlong = { commit: string | null } | { error: string };
+
+/**
+ * The index's order and eyes, the bio and the story lines wait in home's draft. A study's Publish takes them along, so
+ * one press puts the study on the site where and how the index shows it in the editor. Other studies' drafts stay
+ * drafts. Nothing waiting: nothing to do, and nothing said.
+ */
+async function homeAlong(): Promise<HomeAlong | undefined> {
+  let waiting;
+  try {
+    waiting = await getStores().home.load();
+  } catch {
+    // It can't be read, so it can't be published; home's own page says what to do with it.
+    return { error: "Home's draft couldn't be read." };
+  }
+  if (!waiting) return undefined;
+  const { publishHome } = await import("./home");
+  const went = await publishHome("home").catch((error: unknown) => ({ ok: false as const, error: `Couldn't publish: ${(error as Error).message}` }));
+  return went.ok ? { commit: went.commit } : { error: went.error };
+}
 
 /**
  * Publishes the stored draft this tab last saved (etag): checks it, commits it with its media, then deletes it.
@@ -112,7 +138,12 @@ export async function publishDraft(slug: string, etag: string | null, overwrite 
         return true;
       },
     );
-    return { ok: true, sha, commit, ...(left ? { draftLeft: true as const } : {}) };
+    // Home goes too. It can write this study's file again (an eye pressed on its row), and can have done so even when
+    // it then says it failed, so the sha and the eye the tab keeps for its next publish are read after it, either way.
+    const along = await homeAlong();
+    const back = along ? await published.read(slug).catch(() => null) : null;
+    const eye = back ? { hidden: back.doc.root.props.hidden === true } : {};
+    return { ok: true, sha: back?.sha ?? sha, commit, ...(left ? { draftLeft: true as const } : {}), ...(along ? { home: along, ...eye } : {}) };
   } catch (error) {
     if (error instanceof PublishConflictError) return { ok: false, changed: true };
     if (error instanceof MissingMediaError) return { ok: false, problems: [error.message] };
