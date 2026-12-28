@@ -1,3 +1,4 @@
+import "./in-memory";
 import sharp from "sharp";
 import type { MediaStore } from "../stores/types";
 import { baseNamesOf, isBaseName, mediaFamily, parseMediaName } from "./names";
@@ -29,6 +30,12 @@ export async function makeCopy(base: Buffer, name: string): Promise<Buffer> {
 /** Every copy that goes with a base `width` pixels wide, made from its bytes. */
 export async function makeCopies(base: Buffer, name: string, width: number) {
   const names = mediaFamily(name, width).slice(1);
+  // An animation's copies each hold every frame at once (./in-memory): one at a time, so they never add up.
+  if (parseMediaName(name)?.animated) {
+    const copies: { name: string; bytes: Buffer }[] = [];
+    for (const copy of names) copies.push({ name: copy, bytes: await makeCopy(base, copy) });
+    return copies;
+  }
   return Promise.all(names.map(async (copy) => ({ name: copy, bytes: await makeCopy(base, copy) })));
 }
 

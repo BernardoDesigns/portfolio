@@ -1,3 +1,4 @@
+import "./in-memory";
 import sharp from "sharp";
 
 import { MAX_PIXELS } from "./image";

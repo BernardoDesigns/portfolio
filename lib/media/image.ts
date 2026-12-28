@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import "./in-memory";
 import sharp from "sharp";
 import { MAX_UPLOAD_BYTES, tooBigMessage } from "./limits";
 import { MAX_ANIMATION_PIXELS, MOVING } from "./variants";
