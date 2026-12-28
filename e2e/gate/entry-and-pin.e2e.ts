@@ -48,13 +48,22 @@ test("the sheet seen on the way to the sign-in dialog does not come down again a
   await expect(sheet(page)).toHaveAttribute("data-way", "in");
   await expect(page).toHaveURL(/\/edit\/sign-in/, { timeout: 10_000 });
   await expect(sheet(page)).toHaveCount(0);
+  // A second sheet would clear by itself after its 3 seconds, and a look at the end would miss it. So every sheet put on
+  // the page from here on is counted. The way in from the dialog loads no new document, so the count lasts.
+  await page.evaluate(() => {
+    const seen = window as unknown as { sheets?: number };
+    seen.sheets = 0;
+    new MutationObserver((changes) => {
+      for (const { addedNodes } of changes)
+        for (const node of addedNodes) if (node instanceof Element && node.matches(".draft-sheet")) seen.sheets! += 1;
+    }).observe(document.body, { childList: true });
+  });
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(page).toHaveURL("/edit", { timeout: 10_000 });
-  // The editor is up and takes a press, and no sheet came down over it.
+  // The editor is up and takes a press, and no sheet came down over it on the way.
   await expect(chip(page)).toBeVisible({ timeout: 10_000 });
-  await page.waitForTimeout(600);
-  await expect(sheet(page)).toHaveCount(0);
+  expect(await page.evaluate(() => (window as unknown as { sheets?: number }).sheets)).toBe(0);
   expect(await page.evaluate(() => sessionStorage.getItem("draft-sheet-seen"))).toBeNull();
 });
 

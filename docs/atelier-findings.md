@@ -27,6 +27,7 @@
 - 2026-12-27, logic: a decision card asked "should the password get through the whole site lock?" and the owner tapped No, then said an hour later that getting through was the whole point. The card asked about a mechanism; his goal ("send someone a link while the site is under construction") was never put on it. Ask the choice in the words of what he wants to do, with the mechanism as the consequence.
 
 - 2026-12-27, PR 310: a link with a query that has no value (`?password`, `?wrong`) reached the page under `next start` and in every test, and never on Vercel, where the query was dropped on the way through the proxy's rewrite. The owner found it on the preview. A query that a page reads carries a value (`?password=1`); what only Vercel does differently is checked on a preview before the owner is asked to look.
+- 2026-12-28, logic: three new tests in ten builds passed with the thing they guard broken. One refused a sample SVG that was unreadable for another reason, one looked for a sheet after it had already left, one only read the source for the names of handlers. A test of a refusal hands over a sample that is good in every other way; a test that something never shows watches the whole time, not at the end; a test of a gesture makes the gesture.
 
 ## Reversals
 
