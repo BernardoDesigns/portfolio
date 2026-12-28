@@ -49,7 +49,12 @@ test("an eye pressed on home goes to the site with the study's Publish, the butt
   // On the study, Publish says home goes too.
   await row(page).getByRole("link").click();
   await expect(page).toHaveURL(`/edit/work/${SLUG}`);
+  // Published from a step back in Undo, with a Redo still ahead: the eye is taken all the same, and taking it is no edit.
   await retype(page, "Published with home");
+  await retype(page, "Typed, then undone, before publishing");
+  await (await pageTools(page)).getByRole("button", { name: "Undo" }).click();
+  await expect(page.frameLocator("iframe").locator("h2").first()).toHaveText("Published with home");
+  await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
   await pageTools(page);
   await expect(button(page, "Publish")).toHaveCount(0);
   await button(page, "Publish with home").click();
@@ -57,6 +62,10 @@ test("an eye pressed on home goes to the site with the study's Publish, the butt
   await expect.poll(() => onSite().hidden, { timeout: 20_000 }).toBe(true);
   await expect(status(page)).toHaveText("Live", { timeout: 30_000 });
   await expect(page.locator(".editor-layer [role=alert]")).toHaveCount(0);
+  // Past autosave's wait: no draft was started by the eye arriving, and the page still shows what was published.
+  await page.waitForTimeout(3_000);
+  await expect(status(page)).toHaveText("Live");
+  await expect(page.frameLocator("iframe").locator("h2").first()).toHaveText("Published with home");
 
   // Home has nothing waiting now, so the button is plain again, and this tab's next Publish keeps the eye home set.
   // Undo after it brings back the words, never the old eye.

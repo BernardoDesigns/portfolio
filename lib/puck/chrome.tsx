@@ -35,7 +35,7 @@ type Props = {
   /** The Publish button's words when home's waiting changes go along with this study's. */
   publishLabel?: string;
   /** The eye a publish took along from home's draft, for the page to take: a new object each time. */
-  eye?: { hidden: boolean };
+  eye?: { hidden: boolean; begin: () => void; end: () => void };
   onPublish: () => void;
   onRetry: () => void;
   /** The Page button's layer. */
@@ -168,11 +168,13 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
       delete props.offSite;
       return { ...state, data: { ...state.data, root: { ...state.data.root, props } } };
     };
-    const at = history.index;
-    const steps = history.histories;
-    if (!steps.length) return dispatch({ type: "replaceRoot", root: withEye(appState).data.root as typeof appState.data.root, recordHistory: false });
-    history.setHistories(steps.map((step) => ({ ...step, state: withEye(step.state) })));
-    if (at !== steps.length - 1) history.setHistoryIndex(at);
+    // Rewriting the steps puts the newest one on the page for a moment, so the page as it is now (typing not yet a
+    // step, the selection, the preview's width) is put back last, with the eye, and recorded as the newest step. The
+    // editor takes the whole of it as one move that is nobody's edit.
+    eye.begin();
+    history.setHistories(history.histories.map((step) => ({ ...step, state: withEye(step.state) })));
+    dispatch({ type: "set", state: withEye(appState), recordHistory: true });
+    eye.end();
     // Only when a publish hands a new eye over: an edit of the eye afterwards is the person's and stays.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [eye]);

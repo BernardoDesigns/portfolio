@@ -35,7 +35,8 @@ export function useStop(onStopped: () => void) {
     const [last, first] = await Promise.all([stopBuild(sha).catch(() => "error" as const), spare.current ?? ("stopped" as const)]);
     const answer = stopOfBoth(first, last);
     if (mine !== run.current) return;
-    if (answer === "stopped") stopped.current();
+    // The build being followed is canceled whatever the first one did: nothing is left to follow.
+    if (last === "stopped") stopped.current();
     setLine(answer);
   }, []);
 

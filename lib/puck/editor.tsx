@@ -155,8 +155,9 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   const [homeWaiting, setHomeWaiting] = useState(homeWaits);
   // The eye home's draft held for this study, published along with it: the page takes it (Chrome sets it), and that
   // one change is the site's, not an edit, so it starts no draft.
-  const [eye, setEye] = useState<{ hidden: boolean } | undefined>();
-  const adopting = useRef<boolean | undefined>(undefined);
+  const [eye, setEye] = useState<{ hidden: boolean; begin: () => void; end: () => void } | undefined>();
+  // While Chrome moves the page to the new eye, what the page hands over is held, and the last of it adopted.
+  const adopting = useRef<{ held?: unknown } | null>(null);
   const shownHidden = useRef((data as { root?: { props?: { hidden?: boolean } } }).root?.props?.hidden === true);
   // An unpublish loads the page again (the server saved the draft anew) with a mark in the address; the mark goes at once.
   useEffect(() => {
@@ -233,8 +234,15 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
         setHomeWaiting(result.home !== undefined && "error" in result.home);
         const hidden = result.hidden;
         if (hidden !== undefined && hidden !== shownHidden.current) {
-          adopting.current = hidden;
-          setEye({ hidden });
+          setEye({
+            hidden,
+            begin: () => void (adopting.current = {}),
+            end: () => {
+              const held = adopting.current?.held;
+              adopting.current = null;
+              if (held !== undefined) autosave.adopt(held);
+            },
+          });
         }
         const commit = along ?? result.commit;
         setBuild(commit ? "building" : "live");
@@ -259,17 +267,14 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
 
   /** An edit makes a finished check stale, so it goes. A publish stays: its build is still worth following. */
   function change(next: unknown) {
+    shownHidden.current = (next as { root?: { props?: { hidden?: boolean } } }).root?.props?.hidden === true;
+    if (adopting.current) return void (adopting.current.held = next);
     // A stopped publish is over: the fix being typed is a new draft, and its Publish a new publish.
     if (stop.line === "stopped") {
       setPublish(null);
       stop.reset();
     } else setPublish((shown) => (shown === "publishing" || shown?.ok ? shown : null));
     setWalk((shown) => shown && recheck(shown, stillNeeded(fromEditorData(slug, next))));
-    shownHidden.current = (next as { root?: { props?: { hidden?: boolean } } }).root?.props?.hidden === true;
-    if (adopting.current !== undefined && shownHidden.current === adopting.current) {
-      adopting.current = undefined;
-      return autosave.adopt(next);
-    }
     autosave.change(next);
   }
 
