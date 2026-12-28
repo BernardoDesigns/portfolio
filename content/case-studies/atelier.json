@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-28T20:30:25.718Z",
+  "updatedAt": "2026-12-28T23:28:15.849Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -403,12 +403,34 @@
         "slides": [
           {
             "image": {
+              "src": "/media/atelier/2535c20d2577723e1c1d94b6-anim.webp",
+              "alt": "",
+              "name": "cms-1-getting-in-20261228T163448-8202.gif",
+              "width": 1440,
+              "height": 946,
+              "original": "originals/atelier/e043b8e3-3948-47f4-b360-0cb7e0a33ab4.gif"
+            },
+            "caption": ""
+          },
+          {
+            "image": {
               "src": "/media/atelier/31417ecf684ae326fad294b3-anim.webp",
               "alt": "",
               "name": "cms-2-headline-20261228T163508-af77.gif",
               "width": 1440,
               "height": 946,
               "original": "originals/atelier/e0c4a5c0-5d3d-426b-8143-3e81d7e82949.gif"
+            },
+            "caption": ""
+          },
+          {
+            "image": {
+              "src": "/media/atelier/43d95c79c3dd8bada3723253-anim.webp",
+              "alt": "",
+              "name": "cms-3-image-20261228T163505-df5f.gif",
+              "width": 1440,
+              "height": 946,
+              "original": "originals/atelier/9d6916d7-65eb-4f34-9fc4-5249b67c8cd1.gif"
             },
             "caption": ""
           },
