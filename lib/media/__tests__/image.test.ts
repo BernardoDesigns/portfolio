@@ -126,8 +126,10 @@ describe("processImage", () => {
   }, 60_000);
 
   it("refuses an SVG and a file that isn't an image, in words", async () => {
-    const inputs = [Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'/>"), Buffer.from("hello")];
-    for (const input of inputs) {
+    // A whole SVG, with a size and something drawn: an empty one can't be read at all, and was refused for that alone.
+    const svg = Buffer.from("<svg xmlns='http://www.w3.org/2000/svg' width='40' height='20'><rect width='40' height='20' fill='red'/></svg>");
+    expect(await sharp(svg).metadata()).toMatchObject({ format: "svg", width: 40, height: 20 });
+    for (const input of [svg, Buffer.from("hello")]) {
       const error = await processImage(input).catch((e: unknown) => e);
       expect(error).toBeInstanceOf(MediaError);
       expect(error).toMatchObject({ status: 415, message: expect.stringContaining("JPEG, PNG, WebP, AVIF or GIF") });
