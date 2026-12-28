@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-28T23:35:58.696Z",
+  "updatedAt": "2026-12-28T23:38:26.778Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -349,7 +349,7 @@
       "props": {
         "id": "SectionHeading-0a7c666f-cc6f-405a-93f1-2b3c805fa495",
         "eyebrow": "What the system Made",
-        "title": "A robust CMS editor that is production",
+        "title": "CMS that builds tested production code",
         "placement": {
           "start": 2,
           "span": 10
