@@ -61,3 +61,4 @@
 | 2026-12-25 | Header anchor: the colonnade was built and merged (PR 270), then replaced by the fins (PR 272) | main, 26 minutes after the merge | one merged build thrown away. Written down a day late, by the Dec 26 audit, from the PRs alone |
 | 2026-12-18 15:43 | Capped text: fixed body text blocks (36cb30d), the owner meant the header's summary and picked fill columns 2 to 9 | branch, before any PR | 20 minutes, one revert, one wrong report to the owner |
 | 2026-12-18 14:23 | Text bar's block tools: built all four (move up, move down, Duplicate, Delete), the owner picked A, Duplicate and Delete only | branch, before any PR | 5 minutes, one trim commit |
+| 2026-12-28 | Case study metrics: one 6px rule across the 12 columns under them, no rule on an item (Dec 25); the owner saw a sketch of a rule per metric and went back to it, each as wide as its column | production, by the owner, after a sketch drawn on his screenshot | one small PR (321) |
