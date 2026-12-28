@@ -138,8 +138,8 @@ describe("a rendered case study", () => {
       .replace(/<h1 style="--headline-fit:[\d.]+">/, "<h1>")
       .replace(/ style="--(divider-space|spacer-height):\d+px"/g, "")
       .replace(/ style="--embed-aspect:[\d.]+"/g, "")
-      // The header anchor's lines: where each lies and when it is drawn.
-      .replace(/ style="--at:-?\d+;--step:\d+"/g, "");
+      // The header anchor's lines: where each lies, when it is drawn, and where it starts and stops across the window.
+      .replace(/ style="--at:-?\d+;--step:\d+;--from:\d+(?:\.\d)?;--to:\d+(?:\.\d)?"/g, "");
     expect(html).not.toMatch(/\sstyle=/);
   });
 });

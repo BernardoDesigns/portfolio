@@ -22,18 +22,17 @@ function rest({ style }: HTMLElement) {
 function measure(band: HTMLElement) {
   const all = [...band.querySelectorAll<HTMLElement>(":scope > span")];
   all.forEach(rest);
-  // Offsets leave out the drawing's own transform.
   const lines: Line[] = all.map((el) => ({ el, left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, thick: el.offsetHeight }));
-  // What the slab and the ground line leave, shared by the lines. A line drawn in two halves is one line.
+  // What the slab and the ground line leave, shared by the lines.
   const rules = [".case-anchor-slab", ".case-anchor-foot"].reduce((sum, rule) => sum + (band.querySelector<HTMLElement>(rule)?.offsetHeight ?? 0), 0);
-  const room = lines.length ? (band.offsetHeight - rules) / new Set(lines.map((line) => line.top)).size : 0;
+  const room = lines.length ? (band.offsetHeight - rules) / lines.length : 0;
   const reach = ((band.parentElement?.clientWidth ?? 0) / COLUMNS) * (band.offsetWidth < PHONE ? REACH_PHONE : REACH);
   return { lines, reach, room, width: band.offsetWidth };
 }
 
 /**
  * The header anchor's band, which turns its lines over around the pointer (louvre.ts). It cuts each line to its new
- * outline, which leaves the drawing's own `transform` alone, and runs only while something is turning. A finger drawn
+ * outline (the stylesheet's drawing holds its own cut only until it is done), and runs only while something is turning. A finger drawn
  * sideways does the same; a scroll up or down does nothing. Under reduced motion the band stands still.
  */
 export function AnchorBand(props: ComponentProps<"div">) {
@@ -89,6 +88,9 @@ export function AnchorBand(props: ComponentProps<"div">) {
         const across = Math.abs(event.clientX - finger.x);
         if (across < SIDEWAYS || across < Math.abs(event.clientY - finger.y)) return;
       }
+      // While the stylesheet is still drawing the band its cut wins over this one, and a line made taller for a cut it
+      // does not get would stand as a block: the pointer waits for the drawing. Once drawn, the band has no animation.
+      if (x === null && band.getAnimations({ subtree: true }).length) return;
       if (x === null) {
         // The window may have changed size since. A line still turning back carries on from where it is.
         const now = measure(band);
@@ -112,6 +114,9 @@ export function AnchorBand(props: ComponentProps<"div">) {
     band.addEventListener("pointercancel", leave);
     return () => {
       cancelAnimationFrame(frame);
+      // A page kept for the way Back is drawn again when it returns: no line may come back taller, cut for a pointer
+      // that has gone.
+      lines.forEach((line) => rest(line.el));
       band.removeEventListener("pointerdown", down);
       band.removeEventListener("pointermove", move);
       band.removeEventListener("pointerleave", leave);
