@@ -31,6 +31,8 @@ Written for the setup of Dec 26, 2026: cloud threads, each building one whole fe
 - **site** is `components/`, styles, tokens, Storybook, `docs/direction.md`, `app/(site)` pages, editor chrome and `tests/site/`.
 - **cms** is `lib/`, `app/api/`, `app/edit/` wiring, `content/`, `proxy.ts`, `next.config.ts`, tests and e2e, and the data loading in `app/(site)/work/page.tsx` and `app/(site)/work/[slug]/page.tsx`.
 
+**A small merge waits for a long build.** Before asking Bernardo for a merge, and again right before merging, run `bash ~/.claude/atelier/guardrails/merge-order.sh <PR number>`. If it warns that a bigger pull request in its final checks would have to run them again, say so above the question and suggest that one goes first. It never blocks: he decides.
+
 ## Models
 
 Atelier picks the Builder's model for each build (`~/.claude/atelier/disciplines/models.md`). The custom CMS always gets the strongest one:
@@ -51,7 +53,7 @@ Every pull request's description carries, whoever opens it and however small the
 - a `Lane:` line;
 - a `## Owed` section whose every line ends with `Owner: <who>` (or one line `- Nothing owed.`). A check owed to Bernardo also gets its line in `docs/eyeball-list.md` in the same pull request, worded so he can do it without reading the PR;
 - a `## Floor` section saying what was run;
-- a `Findings:` line and a `Reversals:` line. Each says `none`, or names one and adds it to `docs/atelier-findings.md` in the same pull request. A finding is something Atelier should learn from this build. A reversal is an earlier decision this build undoes.
+- a `Findings:` line and a `Reversals:` line. Each says `none`, or names one and writes it in a file of this pull request's own, `docs/atelier-findings/<branch, dashes for slashes>.md`, so two open ones never clash there (a `## Findings` list, and a `## Reversals` table like the ones already there). `docs/atelier-findings.md` holds the older lines and the Known failures: read it and the folder, and add neither a finding nor a reversal to it. A finding is something Atelier should learn from this build. A reversal is an earlier decision this build undoes.
 
 The `pr body` check (`lib/checks/check-pr-body.ts`) fails the PR until it does. Editing the description re-runs the check. Check a draft before opening the PR: `PR_BODY="$(cat body.md)" node lib/checks/check-pr-body.ts`.
 

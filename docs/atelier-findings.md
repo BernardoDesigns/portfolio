@@ -1,5 +1,7 @@
 # Atelier findings
 
+New findings and reversals go in a file per pull request, in `docs/atelier-findings/` (AGENTS.md, PR descriptions). The lines below are the older ones. Only `## Known failures` still gets lines here.
+
 ## Findings
 
 - 2026-12-18, sketch first: edit mode drew its own stripped copy of each page, so the site bar, the footer and the page frame vanished the moment editing began. Instead: the editor and the public page render the same shell components (SiteFrame, CaseShell), so a part added to one shows in both.
