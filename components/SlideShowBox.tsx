@@ -1,7 +1,7 @@
 "use client";
 
 import { Children, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { shapeProps } from "./blocks/Picture";
+import { LESS_MOTION, shapeProps } from "./blocks/Picture";
 import { ArrowGlyph } from "./icons";
 
 const useLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -13,6 +13,12 @@ const useLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
  * loop: a copy of the last slide stands before the first and a copy of the first after the last, and once the scroll
  * rests on a copy it steps to the real one with no motion, so there is no rewind. The copies come after the first
  * paint, so the server's page is the plain row of slides. Under prefers-reduced-motion a step has no slide.
+ *
+ * An animation doesn't start until its slide is the one on show (Bernardo, Dec 28, 2026: "make every gif not start until
+ * the user clicks next to view it"). Every slide's animation comes from the server waiting on its first frame
+ * (./blocks/Picture `waits`). The slide on show is let go once the show has come into the window, so it starts at its
+ * first frame as the visitor arrives; the slide left goes back to waiting, and starts over when it is shown again. The
+ * next slide's file is fetched ahead, so it is ready to start. The copies never play. Less motion: first frames only.
  */
 export function SlideShowBox({ shape, captions, editing = false, children }: { shape: number; captions: ReactNode[]; editing?: boolean; children: ReactNode }) {
   const slides = Children.toArray(children);
@@ -73,6 +79,39 @@ export function SlideShowBox({ shape, captions, editing = false, children }: { s
   };
   useEffect(() => () => clearTimeout(rest.current), []);
 
+  // The show has come into the window, once: from then on the slide on show plays.
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = view.current;
+    const Observer = el?.ownerDocument.defaultView?.IntersectionObserver;
+    if (!el || !Observer || seen) return;
+    const watch = new Observer((entries) => entries.some((entry) => entry.isIntersecting) && setSeen(true), { threshold: 0.25 });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [seen]);
+  // After every render (a slide may have been added or changed in the editor): the slide on show is let go, the rest wait.
+  useEffect(() => {
+    const el = view.current;
+    if (!el) return;
+    for (const cell of el.querySelectorAll<HTMLElement>(".slide")) {
+      const index = Number(cell.dataset.slide);
+      const plays = seen && cell.dataset.copy === undefined && index === here;
+      for (const first of cell.querySelectorAll("source[data-waits]")) {
+        if (plays) first.setAttribute("media", LESS_MOTION);
+        else first.removeAttribute("media");
+        // The one after it: fetched now, into the browser's cache, so it starts the moment it is shown.
+        const moving = first.parentElement?.querySelector("img");
+        const View = el.ownerDocument.defaultView;
+        if (seen && moving && View && index === (here + 1) % count && cell.dataset.copy === undefined && cell.dataset.ahead === undefined && !View.matchMedia(LESS_MOTION).matches) {
+          cell.dataset.ahead = "";
+          const ahead = new View.Image();
+          ahead.sizes = moving.sizes;
+          ahead.srcset = moving.srcset;
+        }
+      }
+    }
+  });
+
   const step = (by: number) => {
     if (!turns) return;
     let cell = cellNow();
@@ -110,7 +149,7 @@ export function SlideShowBox({ shape, captions, editing = false, children }: { s
           const copy = looped && (cell === 0 || cell === count + 1);
           const index = looped ? (cell - 1 + count) % count : cell;
           return (
-            <div key={copy ? `copy-${cell}` : `slide-${index}`} className="slide" role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${count}`} aria-hidden={copy || index !== here || undefined}>
+            <div key={copy ? `copy-${cell}` : `slide-${index}`} className="slide" data-slide={index} data-copy={copy ? "" : undefined} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${count}`} aria-hidden={copy || index !== here || undefined}>
               {slide}
             </div>
           );

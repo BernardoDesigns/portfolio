@@ -12,7 +12,8 @@ type Slide = Omit<BlockProps<"SlideShow">["slides"][number], "caption"> & { capt
  * Images one at a time, each whole inside one box, with its caption under the controls (Bernardo, Dec 26, 2026). A
  * server component: only the box, which turns the slides, is a client one, and it lives in components/ as the before
  * and after box does. `shape` (width over height) sets the box; left out, the first image does. `editing`: the canvas,
- * where a caption is a field typed in place and an empty show says how to fill it.
+ * where a caption is a field typed in place and an empty show says how to fill it. An animation waits on its first frame
+ * until its slide is the one on show (Bernardo, Dec 28, 2026); the box lets it go.
  */
 export function SlideShow({ slides, placement, shape, editing }: { slides: Slide[]; placement?: Placement; shape?: number; editing?: boolean }) {
   const shown = slides.filter((slide) => slide.image.src);
@@ -25,7 +26,7 @@ export function SlideShow({ slides, placement, shape, editing }: { slides: Slide
         <SlideShowBox shape={box} captions={shown.map((slide) => slide.caption)} editing={editing}>
           {shown.map((slide, index) => (
             // By place: the same file can be in a show twice.
-            <BlockImg key={index} image={slide.image} span={placement?.span} boxed />
+            <BlockImg key={index} image={slide.image} span={placement?.span} boxed waits />
           ))}
         </SlideShowBox>
       )}

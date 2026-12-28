@@ -35,7 +35,12 @@ type Props = {
   shape?: number;
   /** The part of its block a corner point sets the height of (components/editor/BlockFrame.tsx). */
   resizes?: boolean;
+  /** An animation that waits on its first frame until something lets it go (a slide show: components/SlideShowBox.tsx). */
+  waits?: boolean;
 };
+
+/** The first frame's source of an animation matches a device that asks for less motion. One that waits matches every device until it is let go. */
+export const LESS_MOTION = "(prefers-reduced-motion: reduce)";
 
 /**
  * One image, in the smallest file that fills its box. An upload (/media/...) comes as a picture: AVIF for browsers
@@ -44,9 +49,10 @@ type Props = {
  * aimed at the img still lays it out.
  *
  * An animation (a GIF, kept as an animated WebP) plays as it loads and loops as its file says. It has no AVIF. A visitor
- * whose device asks for less motion gets its first frame instead, as a still: the same box, nothing moving.
+ * whose device asks for less motion gets its first frame instead, as a still: the same box, nothing moving. One that
+ * `waits` shows that first frame to everyone, and its moving file isn't fetched, until its source is given LESS_MOTION.
  */
-export function Picture({ src, alt, width, height, sizes, eager = false, shape, resizes }: Props) {
+export function Picture({ src, alt, width, height, sizes, eager = false, shape, resizes, waits }: Props) {
   const sets = srcSets(src, width);
   const load = {
     ...(eager ? ({ fetchPriority: "high" } as const) : ({ loading: "lazy", decoding: "async" } as const)),
@@ -58,7 +64,7 @@ export function Picture({ src, alt, width, height, sizes, eager = false, shape, 
   if (sets.still) {
     return (
       <picture>
-        <source media="(prefers-reduced-motion: reduce)" srcSet={sets.still} />
+        {waits ? <source data-waits="" srcSet={sets.still} /> : <source media={LESS_MOTION} srcSet={sets.still} />}
         <img src={src} srcSet={sets.webp} sizes={sizes} alt={alt} width={width} height={height} {...load} />
       </picture>
     );
