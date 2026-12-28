@@ -8,7 +8,7 @@ import { getSiteSettings } from "@/lib/content/site";
 import { getFlickrPhotos, PHOTOSTREAM } from "@/lib/flickr/photos";
 import { openLocked } from "@/lib/lock/actions";
 import { markedPage } from "@/lib/lock/mark";
-import { mayOpenLocked } from "@/lib/lock/visitor";
+import { mayOpenLocked, siteClosedNow } from "@/lib/lock/visitor";
 
 /**
  * The page behind the password reads the visitor's cookies with no boundary around it, so it is sent whole and the
@@ -43,11 +43,11 @@ export default async function PhotographyLater({ params, searchParams }: { param
 }
 
 /** One page of the roll, or nothing found past its end. */
-function Roll({ page }: { page: number }) {
+function Roll({ page, closed = false }: { page: number; closed?: boolean }) {
   const photos = roll();
   if (page > pagesOf(photos.length)) notFound();
   const { photos: _, ...words } = getSiteSettings().photography ?? {};
-  return <PhotographyPage {...words} roll={{ photos: pageOf(photos, page), page, pages: pagesOf(photos.length) }} />;
+  return <PhotographyPage {...words} closed={closed} roll={{ photos: pageOf(photos, page), page, pages: pagesOf(photos.length) }} />;
 }
 
 /**
@@ -58,14 +58,16 @@ function Roll({ page }: { page: number }) {
  */
 async function Locked({ page, searchParams }: { page: number; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (!page) notFound();
+  // Through the whole site's lock the page keeps only the camera, the envelope and the switch (Bernardo, Dec 28, 2026).
+  const closed = await siteClosedNow();
   if (!(await mayOpenLocked())) {
     // First the page that says it is hidden; its link asks this same address for the password dialog.
     const asked = await searchParams;
-    if (!(ASK_PASSWORD in asked) && !("wrong" in asked)) return <HiddenPage />;
+    if (!(ASK_PASSWORD in asked) && !("wrong" in asked)) return <HiddenPage closed={closed} />;
     return <PasswordPage slug="" photos={page} wrong={"wrong" in asked} action={openLocked} />;
   }
-  if (page > 1 || roll().length) return <Roll page={page} />;
+  if (page > 1 || roll().length) return <Roll page={page} closed={closed} />;
   // No photos of its own yet: the first page still shows the Flickr photostream.
   const { photos: _, ...words } = getSiteSettings().photography ?? {};
-  return <PhotographyPage {...words} photos={await getFlickrPhotos()} more={PHOTOSTREAM} />;
+  return <PhotographyPage {...words} closed={closed} photos={await getFlickrPhotos()} more={PHOTOSTREAM} />;
 }

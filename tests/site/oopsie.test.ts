@@ -41,6 +41,10 @@ describe("the page a hidden page shows without the password", () => {
     expect(hidden).toMatch(/<a href="\?password=1" class="btn">Enter password<\/a>/);
     expect(hidden).toMatch(/<button type="button" class="oops-press" aria-pressed="false">Press the print<\/button>/);
     expect(hidden).not.toContain("Back to home");
+    // Reached through the whole site's lock, its bar is the locked one.
+    const through = renderToStaticMarkup(createElement(HiddenPage, { closed: true }));
+    expect(through).toContain('<header class="site-nav" data-closed="">');
+    expect(through).not.toContain("linkedin");
   });
 });
 
@@ -52,12 +56,14 @@ describe("the Under Construction page", () => {
     expect(links[0]).toMatch(/^<a [^>]*href="\/photography"[^>]*>$/);
     expect(links[0]).toContain('aria-label="Photography"');
     expect(links[1]).toMatch(/^<a href="mailto:[^"]+" aria-label="Contact" class="icon-link">$/);
-    // The envelope stands before the switch, one nav gap of ink apart, at every width: no plus here.
-    expect(closed).toMatch(/<header><ul class="social-row"><li data-glyph="flickr">[\s\S]*?<\/li><li data-glyph="email">[\s\S]*?<\/li><\/ul><button[^>]*class="theme-switch"/);
+    // The site's bar in its locked form (Bernardo, Dec 28, 2026): his logo and name, no link, then the camera, the
+    // envelope and the switch at every width. No Work, no GitHub, no LinkedIn, no plus.
+    expect(closed).toMatch(/<header class="site-nav" data-closed=""><span class="site-nav-link"><span class="site-nav-logo" aria-hidden="true"><\/span><span>Bernardo<span class="site-nav-surname"> Garcia<\/span><\/span><\/span><nav aria-label="Site"><ul class="social-row"><li data-glyph="flickr">[\s\S]*?<\/li><li data-glyph="email">[\s\S]*?<\/li><\/ul><button[^>]*class="theme-switch"/);
     expect(closed).not.toContain("social-menu");
-    expect(css).toMatch(/\.build > header \{[^}]*align-items: center;[^}]*gap: var\(--nav-gap\);/);
-    expect(css).toMatch(/\.build > header > \.theme-switch \{\s*margin-inline: -4\.5px;\s*\}/);
-    expect(closed).not.toContain("site-nav");
+    expect(closed).not.toContain("Work");
+    expect(css).toMatch(/\.build > \.site-nav \{\s*padding-bottom: 0;\s*\}/);
+    expect(css).toMatch(/@media \(max-width: 699px\) \{\s*\.site-nav\[data-closed\] > nav > \.social-row \{\s*display: flex;\s*\}/);
+    expect(css).toMatch(/\.site-nav\[data-closed\] > \.site-nav-link \{\s*pointer-events: none;\s*\}/);
     expect(closed).toContain("<h1>Site under construction</h1>");
     expect(closed).toContain("Be back soon");
   });

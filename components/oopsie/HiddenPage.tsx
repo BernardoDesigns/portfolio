@@ -12,10 +12,10 @@ export const ASK_PASSWORD = "password";
  * way on leading to the password dialog at the same address. It names nothing of the page. Draw it inside the site
  * layout's frame.
  */
-export function HiddenPage() {
+export function HiddenPage({ closed = false }: { /** The whole site is locked: the bar keeps only the camera, the envelope and the switch. */ closed?: boolean }) {
   return (
     <div className="oops">
-      <SiteNav />
+      <SiteNav closed={closed} />
       <NotFoundStage second="Page hidden" line="This one is for invited eyes." word="SHH" way={{ href: `?${ASK_PASSWORD}=1`, label: "Enter password", plain: true }} />
     </div>
   );

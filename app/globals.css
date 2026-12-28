@@ -2249,17 +2249,25 @@ html {
   }
 }
 
-.build > header {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--nav-gap);
-  padding-top: clamp(6px, 1.4vw, 20px);
+/* The locked bar (SiteNav, closed; Bernardo, Dec 28, 2026): his logo and name, the camera, the envelope and the switch.
+   On this page it has no air under it, as on the 404. Wherever it stands the two icons show at every width, since there
+   is no plus to hold them, and the name is no link: it takes no pointer and no hover. */
+.build > .site-nav {
+  padding-bottom: 0;
 }
 
-/* The pill, not its target, ends on the frame's edge, as in the bar, and the envelope's ink ends one nav gap before it. */
-.build > header > .theme-switch {
-  margin-inline: -4.5px;
+.site-nav[data-closed] > .site-nav-link {
+  pointer-events: none;
+}
+
+@media (max-width: 699px) {
+  .site-nav[data-closed] > nav > .social-row {
+    display: flex;
+  }
+
+  .site-nav[data-closed] > nav > .social-row > li {
+    display: revert;
+  }
 }
 
 .build-room {
