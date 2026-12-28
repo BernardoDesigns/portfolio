@@ -48,6 +48,10 @@ Every pull request's description carries, whoever opens it and however small the
 
 The `pr body` check (`lib/checks/check-pr-body.ts`) fails the PR until it does. Editing the description re-runs the check. Check a draft before opening the PR: `PR_BODY="$(cat body.md)" node lib/checks/check-pr-body.ts`.
 
+Any build that isn't a quick fix also says which steps ran: `Steps run:`, `Steps not run:`, `Gap test:`, `Last fix:` and `Assumptions:`. The `pr steps` check (Atelier's, in `.github/atelier/`) fails the PR until it does, and says what it accepts. Check a draft first: `bash .github/atelier/pr-steps.sh body.md`. A quick fix is asked for nothing.
+
+A line goes on `docs/eyeball-list.md` only if it needs Bernardo's phone, his ears, real time, or his eyes or an account of his. Everything else, run it yourself before the PR opens. When he says he used something, tick its line in that thread's next PR.
+
 ## The floor in a cloud container
 
 A cloud container runs the whole floor: unit tests, the gate browser tests and the frozen ones. "It can't run here" is not a line for a PR's Floor. If a check fails only in the container, fix the check or say what is missing, once, in a PR of its own.
