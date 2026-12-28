@@ -321,3 +321,14 @@ describe("a locked study's images", () => {
     expect(Buffer.from(await (await media("test-draft-only")).arrayBuffer())).toEqual(Buffer.from("an upload"));
   });
 });
+
+describe("siteClosedNow", () => {
+  // The Blob store reads the clock. Asked before the page has asked for the request, Next takes the page for one
+  // being built ahead and fails it: /photography answered 500 in production on Dec 28, 2026. The file store never
+  // reads the clock, so only the order in the source can be held here.
+  it("asks for the request, then the clock, before it asks the store", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync("lib/lock/visitor.ts", "utf8");
+    expect(src).toMatch(/export async function siteClosedNow\(\): Promise<boolean> \{[^}]*await cookies\(\);\s*await io\(\);\s*return getLockedStore\(\)\s*\.siteClosed\(\)/);
+  });
+});

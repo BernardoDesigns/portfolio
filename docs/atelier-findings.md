@@ -35,6 +35,7 @@
 
 - 2026-12-28, logic: "the mouse always wears the edit dot" (the owner, Dec 27) was built as "always, wherever the Dec 25 rule already showed it", so it changed nothing he could see and he reported it as not fixed. What Atelier should learn: when a new instruction can be read as leaving an older rule standing or as replacing it, ask which, with both drawn out, before building. A card with the two readings took him one tap on Dec 28.
 - 2026-12-28, PR 317: the owner published a case study three times and it stayed hidden on the public index, because the index's order and eyes wait in home's own draft and only home's Publish sent them. Nothing on the study's page said a second Publish was owed. What Atelier should learn: when two pages each keep a draft and one's change shows on the other, the spec has to say what one press of Publish sends, and the button has to say it.
+- 2026-12-28, quick fix: PR 318 read the private store (is the site locked?) at the top of the photography page, before the page had asked for the request. The file store the tests use never reads the clock; the real Blob store does, Next took the page for one being built ahead, and the live photography page answered 500 for about half an hour after the merge. What Atelier should learn: a new store read in a page goes after the request has been asked for (`cookies()`, then `io()`), and a change to what a public page reads from the store is opened on the Vercel preview before the owner is asked to ship, since no local run uses the real store.
 
 ## Reversals
 
