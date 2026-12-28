@@ -7,6 +7,8 @@ import type { Rubbing } from "./rubbing";
 import type { Shards } from "./shards";
 
 export const BUILT = "100% built. You're hired.";
+/** The line before the first stroke, by what the visitor holds (Bernardo, Dec 28, 2026: "rub sounds eww"). */
+export const HOW = { mouse: "Hover over the print to build it.", finger: "Swipe over the print to build it." };
 
 /** How far the canvas reaches past the print on every side once it is built, as a part of the print's own size (.build-print[data-built] in the stylesheet). */
 const ROOM = 0.15;
@@ -116,7 +118,23 @@ export function ConstructionStage() {
         <p className="build-soon">Be back soon</p>
         <p className="build-line">
           {/* Said once, at the end: a count read out at every stroke would never stop talking. */}
-          <span>{done ? BUILT : part ? `${Math.min(99, Math.round(part * 100))}% built` : "Rub the print to build it"}</span>
+          <span>
+            {done ? (
+              BUILT
+            ) : part ? (
+              `${Math.min(99, Math.round(part * 100))}% built`
+            ) : (
+              <>
+                {/* A mouse hovers and a finger swipes: one of the two shows (.build-how in the stylesheet). */}
+                <span className="build-how" data-for="mouse">
+                  {HOW.mouse}
+                </span>
+                <span className="build-how" data-for="finger">
+                  {HOW.finger}
+                </span>
+              </>
+            )}
+          </span>
           {done ? (
             <button type="button" className="btn build-again" onClick={again}>
               Start over
