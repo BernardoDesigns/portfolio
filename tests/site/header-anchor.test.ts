@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { GAP, outline, thickAt, turnAt, turning } from "@/components/case/louvre";
-import { anchorOf, HeaderAnchor, LINES, PHASES, TURNS, WAYS } from "@/components/case/HeaderAnchor";
+import { anchorOf, CLEAR, HeaderAnchor, LINES, PHASES, SHORTEST, TURNS } from "@/components/case/HeaderAnchor";
 
 const css = fs.readFileSync("app/globals.css", "utf8");
 const own = css.slice(css.indexOf("==== Header anchor ===="), css.indexOf("==== Case study blocks ===="));
@@ -11,21 +11,41 @@ const html = (slug: string) => renderToStaticMarkup(createElement(HeaderAnchor, 
 const SLUGS = Array.from({ length: 200 }, (_, n) => `study-${n}`);
 
 describe("the header anchor", () => {
-  it("is the same every time for one study, and one of 1,152 (16 draws, 72 waves)", () => {
+  it("is the same every time for one study, and its own for every one of 200 studies", () => {
     expect(html("humblebundle")).toBe(html("humblebundle"));
     expect(anchorOf("humblebundle")).toEqual(anchorOf("humblebundle"));
-    expect(new Set(SLUGS.map(html)).size).toBeGreaterThan(SLUGS.length * 0.9);
+    expect(new Set(SLUGS.map(html)).size).toBe(SLUGS.length);
   });
 
-  it("draws every way there is across many studies: 4 directions, lines that follow the slab or climb to it, all one way or every other one the other way", () => {
-    const drawn = new Set(SLUGS.map(anchorOf).map(({ way, rise, weave }) => `${way} ${rise} ${weave}`));
-    expect(drawn.size).toBe(WAYS.length * 2 * 2);
-  });
-
-  it("gives the studies on the site today each a draw of their own", () => {
+  it("gives the studies on the site today each lines of their own, and keeps the wave each had", () => {
     const today = fs.readdirSync("content/case-studies").filter((file) => !file.startsWith("sample-")).map((file) => file.replace(/\.json$/, ""));
-    const drawn = today.map(anchorOf).map(({ way, rise, weave }) => `${way} ${rise} ${weave}`);
-    expect(new Set(drawn).size).toBe(today.length);
+    expect(new Set(today.map((slug) => JSON.stringify(anchorOf(slug).lines))).size).toBe(today.length);
+    // The wave's numbers are the fourth and fifth the seed gives, as before the lines floated (Dec 28, 2026).
+    expect(html("casetext-ai-research")).toMatch(/^<div class="case-anchor" data-phase="10" data-turn="3"/);
+  });
+
+  it("floats every line: a length of its own from 30 to 95 percent of the window, one in each fifth of that room, lying anywhere clear of both edges", () => {
+    expect(SHORTEST).toBe(0.3);
+    expect(CLEAR).toBe(0.025);
+    const band = (100 - 2 * CLEAR * 100 - SHORTEST * 100) / LINES;
+    for (const { lines } of SLUGS.map(anchorOf)) {
+      const longs = lines.map((line) => line.to - line.from);
+      for (const line of lines) {
+        // No line touches the window's edge, so none runs from end to end of it.
+        expect(line.from).toBeGreaterThanOrEqual(CLEAR * 100);
+        expect(line.to).toBeLessThanOrEqual(100 - CLEAR * 100 + 1e-9);
+        expect(Math.round(line.from * 10)).toBeCloseTo(line.from * 10, 6);
+        expect(Math.round(line.to * 10)).toBeCloseTo(line.to * 10, 6);
+      }
+      // One line in every band: so the shortest is under 43 percent and the longest over 82.
+      [...longs].sort((a, b) => a - b).forEach((long, k) => {
+        expect(long).toBeGreaterThanOrEqual(SHORTEST * 100 + k * band - 0.051);
+        expect(long).toBeLessThanOrEqual(SHORTEST * 100 + (k + 1) * band + 0.051);
+      });
+    }
+    // The long line is not always in the same place of the stack, and lines start at many places across.
+    expect(new Set(SLUGS.map(anchorOf).map(({ lines }) => lines.findIndex((line) => line.to - line.from >= 81.95))).size).toBe(LINES);
+    expect(new Set(SLUGS.flatMap((slug) => anchorOf(slug).lines.map((line) => Math.floor(line.from / 10)))).size).toBeGreaterThanOrEqual(6);
   });
 
   it("gives each study a wave: one of 12 starts and 6 speeds, every one of them used and named in the stylesheet", () => {
@@ -56,15 +76,13 @@ describe("the header anchor", () => {
     const down = anchorOf(SLUGS.find((s) => !anchorOf(s).rise)!).lines, up = anchorOf(SLUGS.find((s) => anchorOf(s).rise)!).lines;
     expect(down.map((line) => [line.at, line.step])).toEqual([0, 1, 2, 3, 4].map((n) => [n, n]));
     expect(up.map((line) => [line.at, line.step])).toEqual([0, 1, 2, 3, 4].map((n) => [n, 4 - n]));
-    const { way, lines } = anchorOf(SLUGS.find((s) => anchorOf(s).weave)!);
-    expect(lines.filter((line) => line.at % 2 === 0).every((line) => line.way === way)).toBe(true);
-    expect(lines.filter((line) => line.at % 2).every((line) => line.way !== way)).toBe(true);
   });
 
-  it("carries only a line's place and its turn to be drawn on the line itself, as whole numbers", () => {
+  it("carries only a line's place, its turn to be drawn and where it starts and stops on the line itself, as numbers", () => {
     const out = html("humblebundle");
-    expect(new Set(out.match(/--at:\d+;--step:\d+/g))).toHaveProperty("size", LINES);
-    expect(out.replace(/ style="--at:\d+;--step:\d+"/g, "")).not.toMatch(/\sstyle=/);
+    const own = / style="--at:\d+;--step:\d+;--from:\d+(?:\.\d)?;--to:\d+(?:\.\d)?"/g;
+    expect(new Set(out.match(own))).toHaveProperty("size", LINES);
+    expect(out.replace(own, "")).not.toMatch(/\sstyle=/);
   });
 
   it("is decoration: hidden from a screen reader, with no words and no link, drawn with no script", () => {
@@ -75,12 +93,19 @@ describe("the header anchor", () => {
     expect(fs.readFileSync("components/case/HeaderAnchor.tsx", "utf8")).not.toMatch(/"use client"|useEffect|useState/);
   });
 
-  it("from both edges in, the slab and the ground line are two halves", () => {
-    const slug = SLUGS.find((s) => anchorOf(s).way === "in")!;
-    expect(html(slug).match(/case-anchor-slab/g)).toHaveLength(2);
-    expect(html(slug).match(/case-anchor-foot/g)).toHaveLength(2);
-    const other = SLUGS.find((s) => anchorOf(s).way === "ltr")!;
-    expect(html(other).match(/case-anchor-slab/g)).toHaveLength(1);
+  it("draws one slab and one ground line across the whole window, and every piece from both of its ends in", () => {
+    for (const slug of SLUGS.slice(0, 20)) {
+      expect(html(slug).match(/<i class="case-anchor-slab"><\/i>/g)).toHaveLength(1);
+      expect(html(slug).match(/<i class="case-anchor-foot"><\/i>/g)).toHaveLength(1);
+      expect(html(slug)).not.toMatch(/data-from|data-way/);
+    }
+    // Two runs, one from each end, that meet in the middle: nothing shows at first, and the whole piece at the end.
+    expect(own).toContain("from {\n    clip-path: polygon(0 0, 0 0, 0 100%, 0 100%, 0 0, 100% 0, 100% 100%, 100% 100%, 100% 0, 100% 0);");
+    expect(own).toContain("to {\n    clip-path: polygon(0 0, 50% 0, 50% 100%, 0 100%, 0 0, 100% 0, 100% 100%, 50% 100%, 50% 0, 100% 0);");
+    // The drawing lets go of the cut once it is done, so the script's own cut (Louvre) shows after it.
+    expect(own).toMatch(/animation: anchor-run calc\(var\(--duration-pour\) \* 2\.5\) var\(--ease-pour\) var\(--anchor-wait\) backwards;/);
+    expect(own).not.toMatch(/transform/);
+    expect(own).toMatch(/\.case-anchor > span {[^}]*left: round\(var\(--from\) \* 1%, 1px\);\s*right: round\(100% - var\(--to\) \* 1%, 1px\);/);
   });
 
   it("the stylesheet: as wide as the window, in the type color alone, let through so the grain shows", () => {
@@ -107,8 +132,19 @@ describe("the header anchor", () => {
     expect(points[0][1]).toBe(7);
     expect(points[points.length - 1][1]).toBe(9);
     expect(points[7][1] - points[2][1]).toBeCloseTo(thickAt(2, 13, 1), 1);
-    // The right half of a line drawn from both edges starts at its own left edge.
-    expect(outline({ left: 40, width: 40, thick: 2 }, turns, 13, 7)).toMatch(/^polygon\(0\.0px /);
+    // A line that floats: its outline starts at its own left end and stops at its own right one, wherever it lies.
+    const floating = [...outline({ left: 27, width: 37, thick: 2 }, turns, 13, 7)!.matchAll(/([\d.]+)px ([\d.]+)px/g)].map(([, x]) => Number(x));
+    expect(floating[0]).toBe(0);
+    expect(Math.max(...floating)).toBe(37);
+    expect(floating.every((x) => x >= 0 && x <= 37)).toBe(true);
+    // A line that lies wholly clear of the turned part is left alone, though others are turned.
+    expect(outline({ left: 56, width: 24, thick: 2 }, turns, 13, 7)).toBeNull();
+  });
+
+  it("waits for the drawing before it turns a line, and puts every line back when the page is put away", () => {
+    // The browser test holds the first (e2e/gate/header-anchor.e2e.ts). The second needs a page kept for the way Back.
+    const band = fs.readFileSync("components/case/AnchorBand.tsx", "utf8");
+    expect(band).toMatch(/return \(\) => {\s*cancelAnimationFrame\(frame\);[^}]*lines\.forEach\(\(line\) => rest\(line\.el\)\);/);
   });
 
   it("turns the lines over near the pointer: thick goes thin, thin goes thick, all the way in the middle half of its reach", () => {

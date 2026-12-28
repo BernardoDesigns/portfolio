@@ -3,7 +3,8 @@ import { expect } from "storybook/test";
 import { HeaderAnchor } from "@/components/case/HeaderAnchor";
 import { caseStudyFrame } from "./frame";
 
-// The header anchor: the lines laid where a case study's cover was. Each study's address draws its own wave.
+// The header anchor: the lines laid where a case study's cover was. Each study's address draws its own wave and its
+// own five floating lines.
 const meta = {
   title: "Case/HeaderAnchor",
   component: HeaderAnchor,
@@ -21,6 +22,13 @@ const meta = {
     const ground = anchor.querySelector<HTMLElement>(".case-anchor-foot")!.offsetTop;
     const places = new Map([...anchor.querySelectorAll<HTMLElement>("span")].filter((line) => line.offsetHeight > 0).map((line) => [line.offsetTop, line.offsetHeight]));
     expect(places.size).toBe(5);
+    // Each line floats: it starts and stops clear of the window's edges, and these studies' five are five lengths.
+    const lines = [...anchor.querySelectorAll<HTMLElement>("span")];
+    for (const line of lines) {
+      expect(line.offsetLeft).toBeGreaterThan(0);
+      expect(line.offsetLeft + line.offsetWidth).toBeLessThan(anchor.clientWidth);
+    }
+    expect(new Set(lines.map((line) => line.offsetWidth)).size).toBe(5);
     let end = slab;
     for (const [top, height] of places) {
       expect(top).toBeGreaterThan(end);
@@ -35,4 +43,4 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 export const AnotherStudy: Story = { args: { slug: "casetext-ai-research" } };
-export const FromBothEdges: Story = { args: { slug: "gridspace-sift" } };
+export const AThirdStudy: Story = { args: { slug: "gridspace-sift" } };
