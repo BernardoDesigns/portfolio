@@ -536,11 +536,12 @@ describe("reading text and headings", () => {
     expect(render(createElement(CaseStudyHeader, { ...base, detail: createElement("i", null) }))).toContain(`${two} <span aria-hidden="true">·</span> <span><i></i></span>`);
   });
 
-  it("stands the metrics on one 6px rule in --fg, 3 up from 700px, and gives no item a rule of its own", () => {
-    expect(rule(".case-header > dl")).toMatch(/border-bottom: var\(--rule-slab\) solid var\(--fg\);/);
-    expect(rule(".case-header > dl")).not.toMatch(/border-top/);
+  it("stands each metric on its own 6px rule in --fg, as wide as its column, 3 up from 700px, and draws none across the row or under the editor's add cell", () => {
+    expect(rule(".case-header > dl")).not.toMatch(/border/);
+    expect(rule(".case-header > dl > div")).toMatch(/padding-bottom: 1rem; border-bottom: var\(--rule-slab\) solid var\(--fg\);/);
+    expect(rule(".case-header > dl > div")).not.toMatch(/border-top/);
+    expect(rule(".case-header > dl > .case-add-metric")).toMatch(/padding-bottom: calc\(1rem \+ var\(--rule-slab\)\); border-bottom: 0;/);
     expect(section).toMatch(/@media \(min-width: 700px\) {\s*\.case-header > dl {\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
-    expect(rule(".case-header > dl > div")).not.toMatch(/border/);
     expect(rule(".case-header > dl dd")).toMatch(/order: -1; font-family: var\(--font-display\); font-size: var\(--type-index\); line-height: var\(--leading-row\); text-transform: uppercase;/);
     expect(rule(".case-header > dl dt")).toMatch(/font-family: var\(--font-mono\); font-size: var\(--mono-size\); letter-spacing: 0\.04em; text-transform: uppercase;/);
   });
