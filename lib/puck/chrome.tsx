@@ -32,6 +32,10 @@ type Props = {
   failed?: "publish";
   /** False with nothing drafted: Publish reads disabled. */
   canPublish: boolean;
+  /** The Publish button's words when home's waiting changes go along with this study's. */
+  publishLabel?: string;
+  /** The eye a publish took along from home's draft, for the page to take: a new object each time. */
+  eye?: { hidden: boolean; begin: () => void; end: () => void };
   onPublish: () => void;
   onRetry: () => void;
   /** The Page button's layer. */
@@ -142,7 +146,7 @@ function Pointer({ canvas, parked }: { canvas: Document | undefined; parked: boo
 
 const BARE = new Set(["SectionHeading", "RichText", "Divider", "Spacer"]);
 
-export function Chrome({ canvas, status, publishing, onStop, stopping, failed, canPublish, onPublish, onRetry, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, onGround, layer }: Props) {
+export function Chrome({ canvas, status, publishing, onStop, stopping, failed, canPublish, publishLabel, eye, onPublish, onRetry, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, onGround, layer }: Props) {
   const { appState, dispatch, history, selectedItem, getSelectorForId } = usePuck();
   const caret = useCaretField(canvas);
   useMarkdownPaste(canvas);
@@ -154,6 +158,32 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
   // landing in another field, or the field going away, closes it: marks follow the caret.
   const [link, setLink] = useState<{ editor: Editor; href: string } | null>(null);
   if (link && (link.editor.isDestroyed || (field && field !== link.editor.view.dom))) setLink(null);
+  // The eye a publish took from home's draft: the page's own copy follows. It is the site's, not an edit, so every
+  // step Undo can go back to takes it too, or an Undo would bring the old eye back and the next Publish would send it.
+  const hiddenNow = appState.data.root.props?.hidden === true;
+  useEffect(() => {
+    if (!eye || eye.hidden === hiddenNow) return;
+    const withEye = <S extends { data: { root: { props?: object } } }>(state: S): S => {
+      const props: { hidden: boolean; offSite?: boolean } = { ...state.data.root.props, hidden: eye.hidden };
+      delete props.offSite;
+      return { ...state, data: { ...state.data, root: { ...state.data.root, props } } };
+    };
+    // Rewriting the steps puts the newest one on the page for a moment, so the page as it is now (typing not yet a
+    // step, the selection, the preview's width) is put back last, with the eye, and recorded as the newest step. The
+    // editor takes the whole of it as one move that is nobody's edit.
+    // The place in Undo is kept too, so Redo still has what was undone. Only typing that was not yet a step becomes a
+    // new one, as any edit does.
+    eye.begin();
+    const at = history.index;
+    const steps = history.histories.map((step) => ({ ...step, state: withEye(step.state) }));
+    const now = withEye(appState);
+    history.setHistories(steps);
+    if (at !== steps.length - 1) history.setHistoryIndex(at);
+    dispatch({ type: "set", state: now, recordHistory: JSON.stringify(now.data) !== JSON.stringify(steps[at]?.state.data) });
+    eye.end();
+    // Only when a publish hands a new eye over: an edit of the eye afterwards is the person's and stays.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [eye]);
   const width = appState.ui.viewports.current.width;
   const selector = selectedItem ? getSelectorForId(selectedItem.props.id) : undefined;
   // A heading, text, a divider and a spacer have nothing to set: the bar carries no Settings for them.
@@ -526,6 +556,7 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
           stopping={stopping}
           failed={failed}
           canPublish={canPublish}
+          publishLabel={publishLabel}
           canUndo={history.hasPast}
           canRedo={history.hasFuture}
           device={deviceOf(width)}

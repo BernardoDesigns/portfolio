@@ -1,4 +1,4 @@
-import { LINE_END, chip, fold, menu, pageTools, status, pastSheet } from "./chrome";
+import { LINE_END, chip, fold, menu, pageTools, status, pastSheet, publishesStudies } from "./chrome";
 import { expect, test, type Page } from "@playwright/test";
 import { THROWAWAY, TEST_PASSWORD } from "./playwright.config";
 
@@ -35,6 +35,8 @@ async function saved(page: Page) {
 const publishButton = (page: Page) => chip(page).getByRole("button", { name: /^Publish(ing)?$/ });
 /** The one layer under the bar. */
 const layer = (page: Page) => page.locator(".editor-layer");
+
+publishesStudies(test);
 
 test("type → autosave → reload → a second tab conflicts → preview shows the draft, signed out doesn't → discard",async ({ page, browser, context }) => {
   await signIn(page);

@@ -308,3 +308,74 @@ describe("a preview publishes nothing (Dec 28, 2026: a preview's publish broke t
     expect(await getStores().published.sentence()).not.toBe("From a preview.");
   });
 });
+
+describe("a study's Publish takes home's waiting changes along (Bernardo, Dec 28, 2026)", () => {
+  const draftOf = async (title: string) => {
+    const { toEditorData } = await import("../../puck/editor-data");
+    const doc = structuredClone({ ...getPublicCaseStudy("sample-field-notes")!, slug: SLUG });
+    doc.root.props.title = title;
+    doc.root.props.hidden = false;
+    return toEditorData(doc);
+  };
+  const site = async () => JSON.parse(await fs.readFile(path.join(published, "..", "site.json"), "utf8"));
+  const onSite = async () => JSON.parse(await fs.readFile(path.join(published, `${SLUG}.json`), "utf8"));
+  beforeEach(() => vi.stubEnv("VIMEO_OEMBED_FAKE", "1"));
+
+  it("puts the index's order, the study's eye and the bio on the site with the study, in the press that published it", async () => {
+    const { saveDraft, publishDraft } = await import("../actions");
+    const { published: store, home } = getStores();
+    const base = (await store.read(SLUG))!.sha;
+    const others = (await homeForEditing()).studies.map((s) => s.slug).filter((slug) => slug !== SLUG);
+    await saveHomeDraft({ order: [SLUG, ...others], hidden: { [SLUG]: true }, sentence: "Along for the ride." });
+    const saved = (await saveDraft(SLUG, await draftOf("Published with home"), null, false, base)) as { etag: string };
+    const result = await publishDraft(SLUG, saved.etag);
+    expect(result).toEqual({ ok: true, sha: expect.any(String), commit: expect.stringMatching(/^[0-9a-f]{40}$/), home: { commit: expect.stringMatching(/^[0-9a-f]{40}$/) }, hidden: true });
+    const went = result as { sha: string; commit: string; home: { commit: string } };
+    expect(went.home.commit).not.toBe(went.commit);
+    // The study as typed, with the eye home's draft held; the index and the bio as home's draft had them.
+    expect((await onSite()).root.props).toMatchObject({ title: "Published with home", hidden: true });
+    expect((await site()).order[0]).toBe(SLUG);
+    expect((await site()).sentence).toBe("Along for the ride.");
+    expect(await home.load()).toBeNull();
+    // The sha handed back is the file as home's commit left it, so the tab's next publish is not told the page changed.
+    expect(went.sha).toBe((await store.read(SLUG))!.sha);
+    const again = (await saveDraft(SLUG, await draftOf("Published again"), null, false, went.sha)) as { etag: string };
+    expect(await publishDraft(SLUG, again.etag)).toEqual({ ok: true, sha: expect.any(String), commit: expect.any(String) });
+    expect((await onSite()).root.props.title).toBe("Published again");
+  });
+
+  it("with nothing waiting on home, publishes the study alone and says nothing of home", async () => {
+    const { saveDraft, publishDraft } = await import("../actions");
+    const base = (await getStores().published.read(SLUG))!.sha;
+    const before = await site().catch(() => null);
+    const saved = (await saveDraft(SLUG, await draftOf("On its own"), null, false, base)) as { etag: string };
+    const result = await publishDraft(SLUG, saved.etag);
+    expect(result).toMatchObject({ ok: true });
+    expect(result).not.toHaveProperty("home");
+    expect(await site().catch(() => null)).toEqual(before);
+  });
+
+  it("when home's changes can't go, the study is still published and the answer says home is not, in words", async () => {
+    const { saveDraft, publishDraft } = await import("../actions");
+    const base = (await getStores().published.read(SLUG))!.sha;
+    await saveHomeDraft({ sentence: "Never read." });
+    const file = path.join(process.env.STORE_FS_DRAFTS_DIR!, "_home.json");
+    await fs.writeFile(file, "{ not json");
+    const saved = (await saveDraft(SLUG, await draftOf("Without home"), null, false, base)) as { etag: string };
+    const result = await publishDraft(SLUG, saved.etag);
+    expect(result).toMatchObject({ ok: true, home: { error: "Home's draft couldn't be read." }, hidden: false });
+    expect((await onSite()).root.props.title).toBe("Without home");
+    expect(await fs.readFile(file, "utf8")).toBe("{ not json");
+  });
+
+  it("a study that fails its own check publishes nothing, home's changes included", async () => {
+    const { saveDraft, publishDraft } = await import("../actions");
+    const base = (await getStores().published.read(SLUG))!.sha;
+    await saveHomeDraft({ sentence: "Still waiting." });
+    const saved = (await saveDraft(SLUG, await draftOf(""), null, false, base)) as { etag: string };
+    const result = await publishDraft(SLUG, saved.etag);
+    expect(result).toMatchObject({ ok: false });
+    expect(await getStores().home.load()).toMatchObject({ sentence: "Still waiting." });
+    expect(await getStores().published.sentence()).not.toBe("Still waiting.");
+  });
+});

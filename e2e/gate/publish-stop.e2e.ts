@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { chip, fold, pageTools, status, pastSheet } from "./chrome";
+import { chip, fold, pageTools, status, pastSheet, publishesStudies } from "./chrome";
 import { expect, test, type Page } from "@playwright/test";
 import { PUBLISH_ROOT, TEST_PASSWORD, THROWAWAY } from "./playwright.config";
 
@@ -30,6 +30,8 @@ async function retype(page: Page, to: string) {
   await fold(page);
   await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
 }
+
+publishesStudies(test);
 
 test("Stop shows right after Publish, follows the pointer, stops the build, and the fix publishes", async ({ page }) => {
   await signIn(page);

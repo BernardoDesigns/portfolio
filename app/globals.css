@@ -1140,10 +1140,14 @@ html {
   transition: none;
 }
 
+/* The preview's two lines are set as the case study page sets its eyebrow (Bernardo, Dec 28, 2026): capitals, spaced
+   the same, whatever case was typed. */
 .home-preview-meta {
   font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 /* A study's labels, on their own line over the client and the role (Bernardo, Dec 25, 2026). With none the line takes
@@ -1154,6 +1158,8 @@ html {
   font-size: 13px;
   font-weight: 700;
   line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .home-preview-labels:empty {

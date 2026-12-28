@@ -33,3 +33,14 @@ describe("stopWithRetries", () => {
     expect(log).toHaveBeenCalledWith(`stop build ${SHA}: Vercel cancel: 500`);
   });
 });
+
+describe("a publish with two builds (a study, then home)", () => {
+  it("is stopped only when both are: the first build's trouble is the answer", async () => {
+    const { stopOfBoth } = await import("../build-stop");
+    expect(stopOfBoth("stopped", "stopped")).toBe("stopped");
+    expect(stopOfBoth("late", "stopped")).toBe("late");
+    expect(stopOfBoth("error", "stopped")).toBe("error");
+    expect(stopOfBoth("stopped", "late")).toBe("late");
+    expect(stopOfBoth("stopped", "error")).toBe("error");
+  });
+});

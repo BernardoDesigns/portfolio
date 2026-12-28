@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { stopBuild } from "./actions";
-import type { StopAnswer } from "./build-stop";
+import { stopOfBoth, type StopAnswer } from "./build-stop";
 
 /** null: no stop asked. stopping: asked, no answer yet. Then how it went. */
 export type StopLine = null | "stopping" | StopAnswer;
@@ -24,14 +24,19 @@ export function useStop(onStopped: () => void) {
   const run = useRef(0);
   const commit = useRef<string | null | undefined>(undefined);
   const asked = useRef(false);
+  // A publish that made two commits (a study, then home): the first one's build, already asked to stop as spare.
+  const spare = useRef<Promise<StopAnswer> | undefined>(undefined);
   const stopped = useRef(onStopped);
   useEffect(() => void (stopped.current = onStopped));
 
   const send = useCallback(async (sha: string) => {
     const mine = run.current;
-    const answer = await stopBuild(sha).catch(() => "error" as const);
+    // Stopped means nothing of this publish goes live: both builds, when there are two. The first one's trouble is the answer.
+    const [last, first] = await Promise.all([stopBuild(sha).catch(() => "error" as const), spare.current ?? ("stopped" as const)]);
+    const answer = stopOfBoth(first, last);
     if (mine !== run.current) return;
-    if (answer === "stopped") stopped.current();
+    // The build being followed is canceled whatever the first one did: nothing is left to follow.
+    if (last === "stopped") stopped.current();
     setLine(answer);
   }, []);
 
@@ -39,13 +44,15 @@ export function useStop(onStopped: () => void) {
   const reset = useCallback(() => {
     run.current += 1;
     commit.current = undefined;
+    spare.current = undefined;
     asked.current = false;
     setLine(null);
   }, []);
   /** The publish went through. null: nothing builds (a locked study), so it is live already. */
   const landed = useCallback(
-    (sha: string | null) => {
+    (sha: string | null, also?: Promise<StopAnswer>) => {
       commit.current = sha;
+      spare.current = also;
       if (!asked.current) return;
       if (sha) void send(sha);
       else setLine("late");

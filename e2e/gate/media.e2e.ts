@@ -1,4 +1,4 @@
-import { chip, fold, menu, pageTools, status, pastSheet } from "./chrome";
+import { chip, fold, menu, pageTools, status, pastSheet, publishesStudies } from "./chrome";
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
@@ -25,6 +25,8 @@ async function saved(page: Page) {
   await page.waitForTimeout(2_500);
   await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
 }
+
+publishesStudies(test);
 
 test("upload an image: re-encoded, saved, private until published, then published along", async ({ page, browser }) => {
   test.slow();

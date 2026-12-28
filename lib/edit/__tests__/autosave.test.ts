@@ -203,3 +203,26 @@ describe("autosave", () => {
     expect(send).toHaveBeenCalledExactlyOnceWith({ v: 1 }, "e0", false);
   });
 });
+
+describe("adopt: the page moved because the site did, not by an edit", () => {
+  it("saves nothing and says nothing, and a later edit saves the page with what was adopted", async () => {
+    const a = make();
+    a.adopt({ v: 0, hidden: true });
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(send).not.toHaveBeenCalled();
+    expect(statuses).toEqual([]);
+    expect(a.unsaved()).toBe(false);
+    a.change({ v: 1, hidden: true });
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(send).toHaveBeenCalledExactlyOnceWith({ v: 1, hidden: true }, null, false);
+  });
+
+  it("with an edit still unsaved, is saved as any change is", async () => {
+    const a = make();
+    a.change({ v: 1 });
+    a.adopt({ v: 1, hidden: true });
+    expect(a.unsaved()).toBe(true);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(send).toHaveBeenCalledExactlyOnceWith({ v: 1, hidden: true }, null, false);
+  });
+});
