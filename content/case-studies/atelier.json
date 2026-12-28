@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-28T23:28:15.849Z",
+  "updatedAt": "2026-12-28T23:35:58.696Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -228,7 +228,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "In the editor, the cursor is a small dot. Click a title and its tools open beside it. Then I used it, and the dot sat right on top of the text cursor while I typed."
+                  "text": "In the editor, the cursor is a small dot. Click a title and its tools open beside it. Then I used it for a few days, and the dot sat right on top of the text cursor while I typed and it got annoying."
                 }
               ]
             },
@@ -237,7 +237,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Eames came back with four ways to fix it on one sheet, and recommended the first: park the dot inside the menu. I chose a quieter one, where the dot gets out of the way whenever the real cursor has work to do. Two weeks of real use later I changed my mind again, and pinned it to the block."
+                  "text": "Eames came back with four ways to fix it on one sheet, and recommended the first: park the dot inside the menu. I chose a quieter one, where the dot gets out of the way whenever the real cursor has work to do. A few days of real use later I changed my mind again, and pinned it to the block."
                 }
               ]
             },
@@ -246,7 +246,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "A sheet like this takes minutes. It's cheap to be wrong on paper."
+                  "text": "This is agent <> human collaboration."
                 }
               ]
             }
@@ -348,8 +348,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "SectionHeading-0a7c666f-cc6f-405a-93f1-2b3c805fa495",
-        "eyebrow": "What It Made",
-        "title": "A self hosted functioning CMS System",
+        "eyebrow": "What the system Made",
+        "title": "A robust CMS editor that is production",
         "placement": {
           "start": 2,
           "span": 10
