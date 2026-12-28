@@ -44,6 +44,9 @@ describe("the page a hidden page shows without the password", () => {
     // Reached through the whole site's lock, its bar is the locked one.
     const through = renderToStaticMarkup(createElement(HiddenPage, { closed: true }));
     expect(through).toContain('<header class="site-nav" data-closed="">');
+    // His logo and name lead home from the hidden page, locked or not (Bernardo, Dec 28, 2026). Home is then the Under
+    // Construction page, where they are no link.
+    expect(through).toContain('<header class="site-nav" data-closed=""><a class="site-nav-link" href="/"><span class="site-nav-logo" aria-hidden="true"></span><span>Bernardo<span class="site-nav-surname"> Garcia</span></span></a><nav');
     expect(through).not.toContain("linkedin");
   });
 });
@@ -63,7 +66,7 @@ describe("the Under Construction page", () => {
     expect(closed).not.toContain("Work");
     expect(css).toMatch(/\.build > \.site-nav \{\s*padding-bottom: 0;\s*\}/);
     expect(css).toMatch(/@media \(max-width: 699px\) \{\s*\.site-nav\[data-closed\] > nav > \.social-row \{\s*display: flex;\s*\}/);
-    expect(css).toMatch(/\.site-nav\[data-closed\] > \.site-nav-link \{\s*pointer-events: none;\s*\}/);
+    expect(css).toMatch(/\.site-nav\[data-closed\] > span\.site-nav-link \{\s*pointer-events: none;\s*\}/);
     expect(closed).toContain("<h1>Site under construction</h1>");
     expect(closed).toContain("Be back soon");
   });

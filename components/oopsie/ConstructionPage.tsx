@@ -12,7 +12,7 @@ import { ConstructionStage } from "./ConstructionStage";
 export function ConstructionPage() {
   return (
     <div className="build">
-      <SiteNav closed />
+      <SiteNav closed here />
       <ConstructionStage />
     </div>
   );

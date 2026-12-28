@@ -22,10 +22,12 @@ import { STORY_TOLD } from "./home/story-told";
 /**
  * While the whole site is locked (`closed`; Bernardo, Dec 28, 2026) the bar is his logo and name, the camera, the
  * envelope and the theme switch, at every width: no Work, no GitHub, no LinkedIn, no plus. The Under Construction page
- * wears it, and so does the photography page a visitor opens with the password through the lock. The name is no link
- * then: home is closed.
+ * wears it, and so does the photography page a visitor opens with the password through the lock. There the logo and
+ * name still lead home, which shows the Under Construction page while the lock is on (Bernardo, Dec 28, 2026: "make it
+ * so that the home button works and takes you back to the home page ... Even if it's still locked"). On the Under
+ * Construction page itself (`here`) they are no link: it is where they would lead.
  */
-export function SiteNav({ editing = false, closed = false }: { editing?: boolean; closed?: boolean }) {
+export function SiteNav({ editing = false, closed = false, here = false }: { editing?: boolean; closed?: boolean; here?: boolean }) {
   const [home, work] = editing ? ["/edit", "/edit#work"] : [`/#${STORY_TOLD}`, "/#work"];
   const Go = editing ? "a" : Link;
   const top = editing ? { target: "_top" } : {};
@@ -40,7 +42,13 @@ export function SiteNav({ editing = false, closed = false }: { editing?: boolean
   if (closed)
     return (
       <header className="site-nav" data-closed="">
-        <span className="site-nav-link">{name}</span>
+        {here ? (
+          <span className="site-nav-link">{name}</span>
+        ) : (
+          <Link href="/" className="site-nav-link">
+            {name}
+          </Link>
+        )}
         <nav aria-label="Site">
           <SocialRow entries={closedSocial(siteConfig.social)} />
           <ThemeSwitch />
