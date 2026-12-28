@@ -20,7 +20,7 @@ Sorted Dec 28 2026: 81 open lines became 28. 28 were run by Claude or already us
 - [ ] **The lines in a case study's header.** iPhone, iPad and Safari: the flat lines draw once, edge to edge. Draw a finger sideways across them and thick goes thin there, then they settle back. A scroll that starts on them still scrolls the page. (PRs 270, 272, 275, 294, 295)
 - [ ] **Edit dot after the iPhone keyboard.** Home in edit mode: tap the sentence. The page should not zoom in. Type, tap the check: the dot stays in the bottom right corner, also after scrolling down and back up. Pinch still zooms. (PRs 221, 222)
 
-# When you pass by (21 checks, not owed)
+# When you pass by (22 checks, not owed)
 
 ## On your iPhone
 
@@ -37,7 +37,8 @@ Sorted Dec 28 2026: 81 open lines became 28. 28 were run by Claude or already us
 
 - [ ] **Public pages in Safari.** On a study with a slide show, the arrows come round both ways with no jump back, and a two-finger swipe moves it too. The Top dot slides in from the left, and fades as the end rows arrive (Firefox too). In dark, the moon's top tip doesn't look low. On Under construction, Start over fills from the bottom under the pointer. (PRs 185, 218, 219, 269, 296)
 - [ ] **The editor in Safari.** Press Cmd+Shift+E on a public page: the sheet comes down, your arrow shrinks into the pencil dot with no second arrow on top, and it clears to the editor after about 3 seconds. Exit edit mode frosts over and lifts off the page. An empty block's grey box and the pink dot's words look as in Chrome. Once on the iPhone too, by holding the dot. (PRs 215, 285, sheet pointer PR)
-- [ ] **Menu and pin on a trackpad scroll.** In a study's editor, select an image block, then the summary under the title. Scroll with the trackpad: the pencil dot on the top edge and the menu stay stuck to it with no flutter. Tested with a wheel only. (PRs 304, 305, 306)
+- [ ] **The edit dot, and the menu on a trackpad scroll.** In a study's editor the dot is the mouse all over the page, the empty ground too, and a link or button still shows the hand. Click a block or into text: the dot sits at the left of that block's menu and you have the normal pointer. Click outside: the dot is back on the mouse at once. With a menu up, scroll with the trackpad: the menu stays stuck to its block with no flutter. Try it in Safari too. Tested with a wheel and in Chromium only. (PRs 304, 305, 306, 314)
+- [ ] **Paste from your real scripts.** Copy a part of a case study script, from the app you write them in, into a text block: it lands formatted with no marks to delete. Paste a "## Heading" line into a section title: only the words go in. Say what comes out wrong, with the app's name. (PR 314)
 - [ ] **Raised unit on hero numbers.** The unit is small and raised until you click in. Known quirk: clicking right on it can drop the caret mid-word. Say if that bothers you. (PR 184)
 
 ## Needs an account of yours, or a real link

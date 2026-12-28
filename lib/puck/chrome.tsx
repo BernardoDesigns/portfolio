@@ -3,19 +3,19 @@
 import { Puck, usePuck } from "@puckeditor/core";
 import type { Editor } from "@tiptap/core";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { createPortal, flushSync } from "react-dom";
+import { flushSync } from "react-dom";
 import type { BarAction, Mark, SaveStatus } from "../../components/editor/types";
 import { onEscape } from "../../components/editor/keys";
 import { wheelScroll } from "./wheel-scroll";
-import { PencilGlyph } from "../../components/icons";
 import { PointerDot, pointFromEvent, type Point } from "../../components/editor/PointerDot";
 import { PointerMenu, StatusChip, type Box, type ElementMode } from "../../components/editor/PointerMenu";
 import { isSafeHref } from "../content/urls";
 import { deviceOf, VIEWPORTS } from "../edit/bar-state";
-import { editedAt, FIELD } from "../edit/pointer-yields";
+import { editedAt, FIELD, PARKED, wearsDot } from "../edit/pointer-yields";
 import { OpenLayer } from "./frames";
 import { editStart, ImageEditLayer, useEditedImage, type EditTarget } from "./image-edit";
 import { BlockSettings, StudySettings, type FieldAsked } from "./settings";
+import { useMarkdownPaste } from "./markdown-paste";
 import { activeMarks, applyMark, RICH_MARKS, useCaretField, useFieldEditor } from "./text-mode";
 import { trueCase } from "./true-case";
 import { useSiteLocked } from "../edit/site-lock";
@@ -72,9 +72,6 @@ const EDITABLE = '[contenteditable]:not([contenteditable="false"])';
 const MENU_ROOM = 64;
 const CHROME = ".editor-pointer, .editor-chip-wrap";
 
-/** How far a field's dashed line stands outside its edge (--hover-inset): the pin's center is on that line. */
-const FIELD_LINE = 4;
-
 /** The canvas iframe's own offset in the window, or none when the canvas is this page (walks). */
 function offsetOf(canvas: Document) {
   const host = canvas.defaultView?.frameElement as HTMLElement | null | undefined;
@@ -84,10 +81,15 @@ function offsetOf(canvas: Document) {
 
 /**
  * The edit dot on the mouse, and the dashed outline on what a click would grab: the title on the header wall, a field
- * that takes text, or else the block. Its own component, so a pointer move redraws the dot and nothing else.
+ * that takes text, or else the block. The dot is the mouse all over the page (Bernardo, Dec 28, 2026), until an element
+ * is open: then it is parked in that element's menu, the page is marked, and the browser's pointer shows instead. Let
+ * go, it is back on the mouse where the mouse is, with no wait for a move. Its own component, so a pointer move redraws
+ * the dot and nothing else.
  */
-function Pointer({ canvas }: { canvas: Document | undefined }) {
+function Pointer({ canvas, parked }: { canvas: Document | undefined; parked: boolean }) {
   const [point, setPoint] = useState<Point | null>(null);
+  // Where the mouse last was and what it was over, for the moment the dot is let go.
+  const last = useRef<{ point: Point | null; on: Element } | null>(null);
   useEffect(() => {
     if (!canvas) return;
     const root = canvas.documentElement;
@@ -101,17 +103,19 @@ function Pointer({ canvas }: { canvas: Document | undefined }) {
       hovered = next;
     };
     const move = (event: PointerEvent) => {
-      // The dot is only on what a click would edit; anywhere else the real cursor shows (Bernardo, Dec 25, 2026). The
-      // kit's stylesheet hides the cursor in the same places, by the same selector.
-      const on = editedAt(event.target as Element | null);
-      if (!on) return leave();
-      setPoint(pointFromEvent(event, offsetOf(canvas).host));
+      const target = event.target as Element | null;
+      const at = pointFromEvent(event, offsetOf(canvas).host);
+      last.current = target && at ? { point: at, on: target } : null;
+      // The kit's stylesheet hides the cursor in the same places, by the same rule.
+      setPoint(wearsDot(target) ? at : null);
       // The outline is on what is grabbed: the title on the header, a field as it is, or else the block, whose wrapper
       // carries it. The header itself never is.
-      const grab = on.closest(".case-header h1") ?? (on.matches(FIELD) ? on : on.parentElement);
+      const on = editedAt(target);
+      const grab = on && (on.closest(".case-header h1") ?? (on.matches(FIELD) ? on : on.parentElement));
       mark(grab === canvas.activeElement ? null : grab);
     };
     const leave = () => {
+      last.current = null;
       setPoint(null);
       mark(null);
     };
@@ -125,6 +129,14 @@ function Pointer({ canvas }: { canvas: Document | undefined }) {
       mark(null);
     };
   }, [canvas]);
+  useEffect(() => {
+    const root = canvas?.documentElement;
+    if (!root) return;
+    root.toggleAttribute(PARKED, parked);
+    const at = last.current;
+    setPoint(!parked && at?.on.isConnected && wearsDot(at.on) ? at.point : null);
+    return () => root.removeAttribute(PARKED);
+  }, [canvas, parked]);
   return <PointerDot point={point} />;
 }
 
@@ -133,6 +145,7 @@ const BARE = new Set(["SectionHeading", "RichText", "Divider", "Spacer"]);
 export function Chrome({ canvas, status, publishing, onStop, stopping, failed, canPublish, onPublish, onRetry, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, onGround, layer }: Props) {
   const { appState, dispatch, history, selectedItem, getSelectorForId } = usePuck();
   const caret = useCaretField(canvas);
+  useMarkdownPaste(canvas);
   // Focus in the bar (Tab from a field, or the link layer) keeps the field it came from: the marks stay reachable.
   const [barFocused, setBarFocused] = useState(false);
   const field = caret.field ?? (barFocused ? caret.held : null);
@@ -233,9 +246,6 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
   // The selected element's box in the window, read once a frame while it is selected: the field typed in, or else the
   // block's frame, which holds the whole block (caption and attribution too). A new box only when it moved.
   const [anchor, setAnchor] = useState<Box | null>(null);
-  // Where the pin goes for a field that opens the menu with no frame around it (the header's summary), in the canvas
-  // page's own coordinates, so it scrolls with the page.
-  const [fieldPin, setFieldPin] = useState<{ x: number; y: number } | null>(null);
   const textField = field ?? (typing ? (link?.editor.view.dom ?? null) : null);
   useEffect(() => {
     if (!mode || !canvas) return;
@@ -246,12 +256,6 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
     const read = () => {
       const framed = canvas.querySelector(".editor-frame");
       const element = textField ?? framed;
-      // Whatever opens the menu wears the pin (Bernardo, Dec 27, 2026). A selected block's frame draws its own; a field
-      // with no frame gets one here, on the middle of its dashed top line.
-      const view = canvas.defaultView;
-      const lone = textField && !framed && view ? textField.getBoundingClientRect() : null;
-      const pin = lone ? { x: Math.round(lone.left + lone.width / 2 + view!.scrollX), y: Math.round(lone.top - FIELD_LINE + view!.scrollY) } : null;
-      setFieldPin((last) => (last?.x === pin?.x && last?.y === pin?.y ? last : pin));
       if (element) {
         const box = element.getBoundingClientRect();
         const { left, top } = offsetOf(canvas);
@@ -295,7 +299,6 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
       cancelAnimationFrame(frame);
       for (const view of views) view.removeEventListener("scroll", read, { capture: true });
       page?.removeEventListener("wheel", wheel);
-      setFieldPin(null);
     };
   }, [mode, canvas, textField, chosen]);
 
@@ -528,15 +531,7 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
         />
       </div>
       {editing && canvas ? <ImageEditLayer key={JSON.stringify(editing)} canvas={canvas} slug={slug} target={editing} onClose={() => setEditing(null)} /> : null}
-      {fieldPin && canvas?.body
-        ? createPortal(
-            <span className="editor-pin" data-field="" aria-hidden="true" style={{ top: fieldPin.y, left: fieldPin.x }}>
-              <PencilGlyph />
-            </span>,
-            canvas.body,
-          )
-        : null}
-      <Pointer canvas={canvas} />
+      <Pointer canvas={canvas} parked={chose} />
       {/* Puck's own canvas applies the viewport; composed, the preview takes the width from here. */}
       <div style={{ width, maxWidth: "100%", marginInline: "auto", height: "100dvh" }}>
         <OpenLayer value={open}>

@@ -35,13 +35,13 @@ export type HeaderSlots = {
 
 /** The study's article: its header, then the blocks. */
 export const studyArticle = (
-  { children, title, client, role, summary, labels, metrics }: Pick<RootProps, "title" | "client" | "role" | "summary" | "labels" | "metrics"> & {
+  { children, title, client, role, detail, summary, labels, metrics }: Pick<RootProps, "title" | "client" | "role" | "detail" | "summary" | "labels" | "metrics"> & {
     children: ReactNode;
   },
   { frame = (header) => header, ...slots }: HeaderSlots = {},
 ) => (
   <article>
-    {frame(<CaseStudyHeader title={title} client={client} role={role} summary={renderRichText(summary)} labels={labels} metrics={metrics} {...slots} />)}
+    {frame(<CaseStudyHeader title={title} client={client} role={role} detail={detail} summary={renderRichText(summary)} labels={labels} metrics={metrics} {...slots} />)}
     {children}
   </article>
 );
@@ -161,6 +161,8 @@ export const puckConfig: Config<{
       title: inline,
       client: inline,
       role: inline,
+      // The eyebrow's third label (Bernardo, Dec 28, 2026): typed in place, and not drawn on the page while it is empty.
+      detail: inline,
       // Stored but shown nowhere since the eyebrow lost it (Bernardo, Dec 25, 2026).
       year: { type: "number", min: 1990, max: 2100 },
       summary: stub,

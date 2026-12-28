@@ -4790,6 +4790,46 @@ span.editor-more {
   border-end-start-radius: min(var(--editor-radius-bar), 22px);
 }
 
+/* The head of the pointer menu's pill: the edit dot, parked (Bernardo, Dec 28, 2026). While an element is open the dot
+   sits here and not on the mouse or the element. It is the dot's own drawing with the two colors traded, so it reads
+   on the pill's fill: 32px, the page's ground, a pencil in the type color. It is beside the strip and never scrolls
+   with it. Only for a hovering, fine pointer, as the mouse's dot is; without one there is no head at all. */
+.editor-lead {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding-inline: 6px 2px;
+}
+
+.editor-parked {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ground);
+  color: var(--fg);
+}
+
+.editor-parked svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Behind the head, the strip's first control is not at the pill's end, and keeps the 2px corner of an inner control. */
+@media (hover: hover) and (pointer: fine) {
+  .editor-bar:has(> .editor-lead) .editor-track > :first-child > :first-child {
+    border-start-start-radius: var(--editor-radius);
+    border-end-start-radius: var(--editor-radius);
+  }
+}
+
+@media not all and (hover: hover) and (pointer: fine) {
+  .editor-lead {
+    display: none;
+  }
+}
+
 /* A pill with no pinned end (the pointer menu) ends on its last control when nothing is left to scroll to. */
 .editor-bar[data-more="none"]:not(:has(.editor-pinned)) .editor-track > :last-child > :last-child {
   border-start-end-radius: min(var(--editor-radius-bar), 22px);
@@ -5574,51 +5614,6 @@ span.editor-more {
   border: var(--rule-outline) solid var(--fg);
   outline: var(--rule-divider) solid var(--ground);
   pointer-events: none;
-}
-
-/* The pin: the edit dot, parked. While a block is selected a second dot sits on the middle of the frame's top edge
-   (Bernardo, Dec 27, 2026: top center, so it is never on a corner's point or on the handle at the left), drawn as
-   .pointer-dot is. It is the frame's own child, so it moves with the block exactly, scrolling included. A block at the
-   very top of the page tucks it inside the edge, as it does its top points. Only for a hovering, fine pointer, as the
-   mouse's dot is. It is there with the frame and gone with it, with no fade and no travel, as the frame is. */
-.editor-pin {
-  position: absolute;
-  top: calc(var(--rule-outline) / -2);
-  left: 50%;
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: 32px;
-  height: 32px;
-  margin: -16px 0 0 -16px;
-  border: var(--rule-divider) solid var(--ground);
-  border-radius: 50%;
-  background: var(--fg);
-  color: var(--ground);
-  box-shadow: var(--editor-shadow);
-  pointer-events: none;
-}
-
-.editor-pin[data-flush] {
-  top: 4px;
-  margin-top: 0;
-}
-
-/* On a field that opens the menu with no frame around it (the header's summary): set on the page by script, at the
-   middle of the field's dashed top line, over everything the page draws. */
-.editor-pin[data-field] {
-  z-index: 40;
-}
-
-.editor-pin svg {
-  width: 16px;
-  height: 16px;
-}
-
-@media not all and (hover: hover) and (pointer: fine) {
-  .editor-pin {
-    display: none;
-  }
 }
 
 /* Each control keeps a 44 by 44px hit area. What shows is drawn beside the box, outside the block. */
@@ -7009,21 +7004,20 @@ span.editor-more {
   }
 }
 
-/* The dot is the cursor only over what a click would edit: a field, a block (its own box, or the band its Tab stop lends a
-   thin one), and in a case study's header only the title and the cover. Anything that can not be edited keeps the
-   browser's own pointer: the page's ground, a rule, the GitHub graph, the bar, the footer, the gap between two blocks
-   (Bernardo, Dec 25, 2026). Nor is the dot over an open field (a field with focus that takes text), the editor's menus
-   and layers, the block frame's handle and points, the add line's "+", the index's own controls (the grip, the eye, the
-   new row), the bar's chip and the pointer menu, and the hero numbers' (add, remove), which keep their own cursors. A
-   link inside a block or a field is edited by a click, so it keeps the dot. The selector is UNDER_DOT in
-   lib/edit/pointer-yields.ts, which the script follows too: a test holds the two together. */
+/* In edit mode the dot is the cursor all over the page, the ground and the gaps between blocks too (Bernardo, Dec 28,
+   2026). It is not over the editor's menus and layers, the block frame's handle and points, the add line's "+", the
+   index's own controls (the grip, the eye, the new row), the bar's chip and the pointer menu, and the hero numbers'
+   (add, remove), which keep their own cursors; nor over a link or a control of the page's own, which keeps its hand;
+   nor over an open field (a field with focus that takes text). And while an element is open (data-edit-parked on the
+   root) the dot is parked in that element's menu, and the browser's pointer shows everywhere. A link inside a block
+   or a field is edited by a click, so it keeps the dot. The selector is UNDER_DOT in lib/edit/pointer-yields.ts,
+   which the script follows too: a test holds the two together. */
 @media (hover: hover) and (pointer: fine) {
-  [data-edit-canvas] :is(
-    input, textarea, [contenteditable]:not([contenteditable="false"]), .editor-block > .editor-pick, .editor-block > .editor-pick + :not(.case-header), .case-header h1,
-    :is(input, textarea, [contenteditable]:not([contenteditable="false"]), .editor-block > .editor-pick, .editor-block > .editor-pick + :not(.case-header), .case-header h1) *
-  ):not(
-    .editor-surface, .editor-frame, .editor-add, .index-edit-btn, .index-new, .editor-chip-wrap, .editor-pointer, .editor-roll-strip, :is(.case-add-metric, .editor-metric-remove, .slide-nav) > button,
-    :is(.editor-surface, .editor-frame, .editor-add, .index-edit-btn, .index-new, .editor-chip-wrap, .editor-pointer, .editor-roll-strip, :is(.case-add-metric, .editor-metric-remove, .slide-nav) > button) *,
+  :is([data-edit-canvas]:not([data-edit-parked]), [data-edit-canvas]:not([data-edit-parked]) *):not(
+    .editor-surface, .editor-frame, .editor-add, .index-edit-btn, .index-new, .editor-chip-wrap, .editor-pointer, .editor-roll-strip, .editor-dialog, .draft-sheet, .editor-label-btn, :is(.case-add-metric, .editor-metric-remove, .slide-nav) > button,
+    :is(.editor-surface, .editor-frame, .editor-add, .index-edit-btn, .index-new, .editor-chip-wrap, .editor-pointer, .editor-roll-strip, .editor-dialog, .draft-sheet, .editor-label-btn, :is(.case-add-metric, .editor-metric-remove, .slide-nav) > button) *,
+    :is(a[href], button, [role="switch"]):not(.editor-block *, [contenteditable] *),
+    :is(:is(a[href], button, [role="switch"]):not(.editor-block *, [contenteditable] *)) *,
     :is(input, textarea, [contenteditable]:not([contenteditable="false"])):focus,
     :is(input, textarea, [contenteditable]:not([contenteditable="false"])):focus *
   ) {
@@ -7032,6 +7026,12 @@ span.editor-more {
 
   [data-edit-canvas]:has(:is(a[href], button, [role="switch"]):not(.editor-block *, [contenteditable] *):hover) .pointer-dot {
     opacity: 0;
+  }
+
+  /* A control of the page's own or of the editor's with no cursor of its own takes the browser's, never the hidden one
+     from what it sits in. No weight, so any rule that names a cursor still wins. */
+  :where([data-edit-canvas]) :where(button, [role="switch"], .editor-surface, .editor-add, .index-edit-btn, .index-new, .editor-chip-wrap, .editor-pointer, .editor-roll-strip, .editor-dialog) {
+    cursor: auto;
   }
 
   [data-edit-canvas] :is(.editor-surface, .editor-frame, .editor-add),

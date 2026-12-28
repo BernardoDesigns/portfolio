@@ -89,8 +89,8 @@ test("study settings from Page > Settings and the fixed hero: saved, reloaded, e
   await page.keyboard.type(" typed");
   await expect(hero(page).locator("h1")).toHaveText(new RegExp(`^${TITLE} typed$`, "i"));
   await expect(menu(page)).toHaveCount(0);
-  // The eyebrow is the client and the role, with no year (Bernardo, Dec 25, 2026).
-  await expect(hero(page).locator(".case-eyebrow [contenteditable]")).toHaveCount(2);
+  // The eyebrow is the client, the role and a third label to type into, with no year (Bernardo, Dec 25 and 28, 2026).
+  await expect(hero(page).locator(".case-eyebrow [contenteditable]")).toHaveCount(3);
   await expect(hero(page).locator(".case-eyebrow")).not.toContainText(/\d{4}/);
   await expect(menu(page)).toHaveCount(0);
 

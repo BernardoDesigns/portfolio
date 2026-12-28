@@ -5,9 +5,13 @@ import { chip, fold, menu, pastSheet } from "./chrome";
 /**
  * Four things Bernardo asked for on Dec 27, 2026: a password manager can fill the sign-in, the draft sheet seen before
  * the sign-in dialog does not come down again after the password, a study opened from a row in edit mode plays its
- * header in as the public page does, and a selected block wears a pinned edit dot at its top center. Nothing here saves.
+ * header in as the public page does, and a selected block wore a pinned edit dot at its top center. And what he asked
+ * for on Dec 28, after using it: the dot is the mouse all over the page and parks in the open element's menu instead,
+ * every block's menu has the move arrows, and pasted Markdown lands formatted. Only the last two tests save, to a
+ * throwaway of their own.
  */
 const SLUG = THROWAWAY.hidden;
+const EDITED = THROWAWAY.paste;
 const sheet = (page: Page) => page.locator(".draft-sheet");
 const canvas = (page: Page) => page.frameLocator("iframe");
 const dot = (page: Page) => page.locator(".pointer-dot");
@@ -97,43 +101,56 @@ test("a study opened from an index row in edit mode drains the list, then its he
   expect(await canvas(page).locator(".case-header > h1").evaluate((el) => el.getAnimations().length)).toBe(0);
 });
 
-test("a selected block wears a pinned edit dot at its top center, the mouse keeps its own dot, and pin and menu stay on the block through a scroll", async ({ page }) => {
+test("the mouse wears the edit dot all over the page; an open element parks it in its menu, and a press outside lets it go", async ({ page }) => {
   await signIn(page);
   await page.goto(`/edit/work/${SLUG}`);
   const block = canvas(page).locator("[data-puck-dropzone] .editor-block").first();
   await expect(block).toBeVisible({ timeout: 20_000 });
   await block.scrollIntoViewIfNeeded();
-  // Selected from its Tab stop, so no caret opens in its text.
-  await block.locator("> .editor-pick").focus();
-  await page.keyboard.press("Enter");
-  const frame = canvas(page).locator(".editor-frame");
-  const pin = frame.locator("> .editor-pin");
-  await expect(pin).toBeVisible();
-  await expect(menu(page)).toBeVisible();
-  // The pin is the frame's own: its center is on the middle of the frame's top edge, clear of the points and the handle.
-  const seat = () =>
-    frame.evaluate((el) => {
-      const [at, on] = [el.getBoundingClientRect(), el.querySelector(".editor-pin")!.getBoundingClientRect()];
-      const [x, y] = [on.left + on.width / 2, on.top + on.height / 2];
-      const clear = [...el.querySelectorAll<HTMLElement>(".editor-handle, .editor-point")].every((control) => {
-        const hit = control.getBoundingClientRect();
-        return on.right < hit.left || on.left > hit.right || on.bottom < hit.top || on.top > hit.bottom;
-      });
-      // The frame's box starts at the outer edge of its 2px outline, and the pin's center is on the outline's middle.
-      return { dx: Math.round(x - (at.left + at.width / 2)) || 0, dy: Math.round(y - at.top) - 1, clear, size: Math.round(on.width) };
-    });
-  await expect.poll(seat, { timeout: 5000 }).toEqual({ dx: 0, dy: 0, clear: true, size: 32 });
-  // The mouse still wears the edit dot, over the selected block too (Bernardo, Dec 27, 2026: "always").
-  const box = (await block.boundingBox())!;
-  await page.mouse.move(box.x + 40, box.y + box.height / 2);
-  await page.mouse.move(box.x + 80, box.y + box.height / 2, { steps: 3 });
-  await expect(dot(page)).toBeVisible();
+  const root = canvas(page).locator("html");
+  const cursorAt = (x: number, y: number) => root.evaluate((_, [left, top]) => getComputedStyle(document.elementFromPoint(left, top)!).cursor, [x, y]);
   const spot = async () => {
     const on = await dot(page).boundingBox();
-    return on ? Math.round(on.x + on.width / 2) : null;
+    return on ? [Math.round(on.x + on.width / 2), Math.round(on.y + on.height / 2)] : null;
   };
-  await expect.poll(spot, { timeout: 5000 }).toBe(Math.round(box.x + 80));
-  expect(await block.locator("> .editor-pick + *").evaluate((el) => getComputedStyle(el).cursor)).toBe("none");
+  // The page's ground, in the gutter beside the blocks: nothing there to edit, and the dot is the mouse all the same
+  // (Bernardo, Dec 28, 2026).
+  const box = (await block.boundingBox())!;
+  const ground = [12, Math.round(box.y + box.height / 2)] as const;
+  await page.mouse.move(ground[0] + 20, ground[1]);
+  await page.mouse.move(...ground, { steps: 3 });
+  await expect(dot(page)).toBeVisible();
+  await expect.poll(spot, { timeout: 5000 }).toEqual([...ground]);
+  expect(await cursorAt(...ground)).toBe("none");
+  // Over the block too.
+  const inside = [Math.round(box.x + 80), Math.round(box.y + box.height / 2)] as const;
+  await page.mouse.move(...inside, { steps: 3 });
+  await expect.poll(spot, { timeout: 5000 }).toEqual([...inside]);
+  expect(await cursorAt(...inside)).toBe("none");
+  await expect(root).not.toHaveAttribute("data-edit-parked", "");
+
+  // Selected from its Tab stop, so no caret opens in its text: the menu comes up with the dot parked at its head, the
+  // mouse lets go of its own, and the browser's pointer is back, on the block and on the ground alike.
+  await block.locator("> .editor-pick").focus();
+  await page.keyboard.press("Enter");
+  await expect(menu(page)).toBeVisible();
+  const parked = menu(page).locator("> .editor-lead > .editor-parked");
+  await expect(parked).toBeVisible();
+  await expect(root).toHaveAttribute("data-edit-parked", "");
+  await expect(dot(page)).toBeHidden();
+  await page.mouse.move(inside[0] + 10, inside[1], { steps: 2 });
+  await expect(dot(page)).toBeHidden();
+  expect(await cursorAt(inside[0] + 10, inside[1])).not.toBe("none");
+  expect(await cursorAt(...ground)).not.toBe("none");
+  // Nothing is drawn on the block itself any more: it covered too much of a small one.
+  await expect(canvas(page).locator(".editor-pin")).toHaveCount(0);
+  // The parked dot is the first thing in the pill, 32px, beside the tools and clear of them.
+  const seat = await menu(page).evaluate((bar) => {
+    const [pill, on, first] = [bar.getBoundingClientRect(), bar.querySelector(".editor-parked")!.getBoundingClientRect(), bar.querySelector(".editor-btn")!.getBoundingClientRect()];
+    return { size: Math.round(on.width), inside: on.left >= pill.left && on.top >= pill.top && on.bottom <= pill.bottom, before: on.right <= first.left, centered: Math.abs(on.top + on.height / 2 - (pill.top + pill.height / 2)) < 1 };
+  });
+  expect(seat).toEqual({ size: 32, inside: true, before: true, centered: true });
+
   // A scroll: the menu is placed again inside the scroll event itself, so it is never a frame behind its block.
   const gap = async (scroll: number) => {
     const inFrame = page.frames().find((each) => each !== page.mainFrame())!;
@@ -151,14 +168,19 @@ test("a selected block wears a pinned edit dot at its top center, the mouse keep
   const before = await gap(0);
   expect(await gap(48)).toBeCloseTo(before, 0);
   expect(await gap(-31)).toBeCloseTo(before, 0);
-  expect(await seat()).toEqual({ dx: 0, dy: 0, clear: true, size: 32 });
-  // Let go: the pin goes with the frame.
-  await fold(page);
+
+  // A press on the ground lets go: the menu folds, and the dot is back on the mouse where the mouse is, with no move.
+  await page.mouse.move(...ground, { steps: 2 });
+  await page.mouse.down();
+  await page.mouse.up();
   await expect(menu(page)).toHaveCount(0);
-  await expect(canvas(page).locator(".editor-pin")).toHaveCount(0);
+  await expect(root).not.toHaveAttribute("data-edit-parked", "");
+  await expect(dot(page)).toBeVisible();
+  await expect.poll(spot, { timeout: 5000 }).toEqual([...ground]);
+  expect(await cursorAt(...ground)).toBe("none");
 });
 
-test("a field that opens the menu with no frame wears the pin too, and a wheel scroll moves page, pin and menu as one", async ({ page }) => {
+test("a field that opens the menu with no frame parks the dot too, nothing is left in the page's corner, and a wheel scroll moves page and menu as one", async ({ page }) => {
   await signIn(page);
   await page.goto(`/edit/work/${SLUG}`);
   // The header's summary: rich text, so it opens the text tools, and the header draws no frame around it.
@@ -167,19 +189,18 @@ test("a field that opens the menu with no frame wears the pin too, and a wheel s
   await summary.click();
   await expect(menu(page)).toHaveAttribute("aria-label", "Text tools");
   await expect(canvas(page).locator(".editor-frame")).toHaveCount(0);
-  const pin = canvas(page).locator("body > .editor-pin[data-field]");
-  await expect(pin).toBeVisible();
+  await expect(menu(page).locator(".editor-parked")).toBeVisible();
+  await expect(canvas(page).locator("html")).toHaveAttribute("data-edit-parked", "");
+  await expect(dot(page)).toBeHidden();
+  // The summary is text but no block: nothing to move, copy or delete, so no arrows here.
+  await expect(menu(page).getByRole("button", { name: "Move up" })).toHaveCount(0);
   const inFrame = () => page.frames().find((each) => each !== page.mainFrame())!;
-  // Its center is on the middle of the field's dashed top line, 4px above the field's edge.
-  const seat = () =>
+  const gapNow = () =>
     inFrame().evaluate(() => {
       const field = document.querySelector(".case-header .ProseMirror[contenteditable=true]")!.getBoundingClientRect();
-      const on = document.querySelector("body > .editor-pin[data-field]")!.getBoundingClientRect();
-      const bar = window.parent.document.querySelector(".editor-pointer")!.getBoundingClientRect();
-      return { dx: Math.round(on.left + on.width / 2 - (field.left + field.width / 2)) || 0, dy: Math.round(on.top + on.height / 2 - (field.top - 4)) || 0, gap: Math.round(bar.top - field.bottom) };
+      return Math.round(window.parent.document.querySelector(".editor-pointer")!.getBoundingClientRect().top - field.bottom);
     });
-  await expect.poll(seat).toMatchObject({ dx: 0, dy: 0 });
-  const { gap } = await seat();
+  const gap = await gapNow();
   // A wheel over the page: the scroll is made by the editor, in step with the menu, and the browser's own is called off.
   await inFrame().evaluate(() => {
     const kept = ((window as unknown as { __wheels: boolean[] }).__wheels = [] as boolean[]);
@@ -191,8 +212,74 @@ test("a field that opens the menu with no frame wears the pin too, and a wheel s
   await page.mouse.wheel(0, 90);
   await expect.poll(() => inFrame().evaluate(() => window.scrollY)).toBe(from + 90);
   expect(await inFrame().evaluate(() => (window as unknown as { __wheels: boolean[] }).__wheels)).toEqual([true]);
-  expect(await seat()).toEqual({ dx: 0, dy: 0, gap });
-  // Let go of the field: the pin goes with the menu.
+  expect(await gapNow()).toBe(gap);
+  // Let go of the field. Nothing the editor drew is left on the page: the dot that used to be set on a field stayed
+  // behind in the page's top corner when its field went away (Bernardo, Dec 28, 2026).
   await fold(page);
   await expect(canvas(page).locator(".editor-pin")).toHaveCount(0);
+  expect(await inFrame().evaluate(() => [...document.body.children].filter((el) => el.matches("span")).length)).toBe(0);
 });
+
+test("a text block's menu has the two move arrows, and they move the block", async ({ page }) => {
+  await signIn(page);
+  await page.goto(`/edit/work/${EDITED}`);
+  const blocks = canvas(page).locator("[data-puck-dropzone] > * > .editor-block");
+  await expect(blocks.first()).toBeVisible({ timeout: 20_000 });
+  // Each block by its words, in page order.
+  const ids = () => blocks.evaluateAll((all) => all.map((el) => (el.textContent ?? "").slice(0, 60)));
+  // A rich text block, typed in: the caret opens the text tools.
+  const text = canvas(page).locator("[data-puck-dropzone] .editor-block .ProseMirror[contenteditable=true]").first();
+  await text.scrollIntoViewIfNeeded();
+  await text.click();
+  await expect(menu(page)).toHaveAttribute("aria-label", "Text tools");
+  const [up, down] = [menu(page).getByRole("button", { name: "Move up" }), menu(page).getByRole("button", { name: "Move down" })];
+  await expect(up).toBeVisible();
+  await expect(down).toBeVisible();
+  const order = await ids();
+  const mine = await text.evaluate((el) => (el.closest(".editor-block")!.textContent ?? "").slice(0, 60));
+  const at = order.indexOf(mine);
+  // Down one place, then back up: the block trades places with its neighbour each time.
+  const moved = at < order.length - 1 ? down : up;
+  const back = moved === down ? up : down;
+  await moved.click();
+  const step = moved === down ? 1 : -1;
+  await expect.poll(async () => (await ids()).indexOf(mine)).toBe(at + step);
+  await expect(menu(page)).toBeVisible();
+  await menu(page).getByRole("button", { name: back === up ? "Move up" : "Move down" }).click();
+  await expect.poll(ids).toEqual(order);
+});
+
+test("Markdown pasted into rich text lands formatted, and into a plain field as its words", async ({ page }) => {
+  await signIn(page);
+  await page.goto(`/edit/work/${EDITED}`);
+  const paste = (text: string) =>
+    page.frames().find((each) => each !== page.mainFrame())!.evaluate((plain) => {
+      const data = new DataTransfer();
+      data.setData("text/plain", plain);
+      const event = new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true });
+      document.activeElement!.dispatchEvent(event);
+      return event.defaultPrevented;
+    }, text);
+  // The header's summary is rich text.
+  const summary = canvas(page).locator(".case-header .ProseMirror[contenteditable=true]").first();
+  await expect(summary).toBeVisible({ timeout: 20_000 });
+  await summary.click();
+  await page.keyboard.press("ControlOrMeta+A");
+  expect(await paste("## A heading\n\nSome **bold**, an *aside* and a [link](https://example.com).\n\n- one\n- two\n\n> quoted")).toBe(true);
+  await expect(summary.locator("h2")).toHaveText("A heading");
+  await expect(summary.locator("strong")).toHaveText("bold");
+  await expect(summary.locator("em")).toHaveText("aside");
+  await expect(summary.locator("a")).toHaveAttribute("href", "https://example.com");
+  await expect(summary.locator("ul > li")).toHaveText(["one", "two"]);
+  await expect(summary.locator("blockquote")).toHaveText("quoted");
+  // Not one mark is left to delete.
+  expect(await summary.innerText()).not.toMatch(/[#*>[\]]|^- /m);
+  // The headline holds plain text: the words go in, the marks don't.
+  const title = canvas(page).locator(".case-header h1 [contenteditable]");
+  await title.click();
+  await page.keyboard.press("ControlOrMeta+A");
+  expect(await paste("## Six seats, **one** job each")).toBe(true);
+  await expect(canvas(page).locator(".case-header h1")).toHaveText(/^six seats, one job each$/i);
+  await fold(page);
+});
+

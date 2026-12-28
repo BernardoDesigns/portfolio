@@ -65,20 +65,22 @@ describe("kit rules", () => {
     for (const value of colors) expect(value.replace(/color-mix\(in srgb, /, "(").replace(/var\(--(fg|ground|rule-\w+)\)/g, "")).not.toMatch(/#|rgb|hsl|[a-z]{4,}\(/);
     const rules = kitCss.replace(/^[\s\S]*?\*\//, "").replace(/\/\*[\s\S]*?\*\//g, "");
     expect(rules).not.toMatch(/blur|glow|gradient/i);
-    // The one shadow is the token, set on .editor-surface (the bar and the layers that hang from it), on the pin, on a carried block and on a carried index row.
+    // The one shadow is the token, set on .editor-surface (the bar and the layers that hang from it), on a carried block on a carried index row and on the edit dot.
     const shadows = [...rules.matchAll(/([^{}]*){[^}]*shadow[^}]*}/gi)];
-    expect(shadows.map((m) => m[1].trim())).toEqual([".editor-surface", ".editor-block[data-carried] > .editor-pick + *", ".editor-pin", ".index-edit-row[data-carried]", ".pointer-dot"]);
+    expect(shadows.map((m) => m[1].trim())).toEqual([".editor-surface", ".editor-block[data-carried] > .editor-pick + *", ".index-edit-row[data-carried]", ".pointer-dot"]);
     expect(rules).toMatch(/\.editor-surface\s*{[^}]*box-shadow: var\(--editor-shadow\);/);
   });
 
-  it("parks a second edit dot on the middle of a selected block's top edge, as part of its frame", () => {
-    // Bernardo, Dec 27, 2026: pinned at the top center, clear of the corner points and the handle; and stuck to the
-    // block, which a dot drawn in the top window and moved by script was not.
-    const frame = read("components/editor/BlockFrame.tsx");
-    expect(frame).toMatch(/className="editor-frame"[\s\S]*?<span className="editor-pin" data-flush=\{box\.flush \|\| undefined\} aria-hidden="true">\s*<PencilGlyph \/>\s*<\/span>/);
-    const pin = kitCss.match(/\n\.editor-pin \{([^}]*)\}/)![1];
-    for (const line of ["position: absolute;", "top: calc(var(--rule-outline) / -2);", "left: 50%;", "width: 32px;", "height: 32px;", "margin: -16px 0 0 -16px;", "border-radius: 50%;", "background: var(--fg);", "color: var(--ground);", "pointer-events: none;"]) expect(pin).toContain(line);
-    expect(kitCss).toMatch(/@media not all and \(hover: hover\) and \(pointer: fine\) \{\s*\.editor-pin \{\s*display: none;/);
+  it("parks the edit dot at the head of the open element's menu, and nowhere on the element", () => {
+    // Bernardo, Dec 28, 2026: pinned on the block it covered too much of a small one (a label in the header). It is in
+    // the menu instead, beside the strip, with the dot's two colors traded so it reads on the pill.
+    expect(read("components/editor/BlockFrame.tsx")).not.toMatch(/editor-pin|PencilGlyph/);
+    expect(kitCss).not.toMatch(/\.editor-pin\b/);
+    expect(read("components/editor/PointerMenu.tsx")).toMatch(/lead=\{<span className="editor-parked" aria-hidden="true"><PencilGlyph \/><\/span>\}/);
+    const parked = kitCss.match(/\n\.editor-parked \{([^}]*)\}/)![1];
+    for (const line of ["width: 32px;", "height: 32px;", "border-radius: 50%;", "background: var(--ground);", "color: var(--fg);"]) expect(parked).toContain(line);
+    // No dot on the mouse without a hovering, fine pointer, so none parked either.
+    expect(kitCss).toMatch(/@media not all and \(hover: hover\) and \(pointer: fine\) \{\s*\.editor-lead \{\s*display: none;/);
   });
 
   it("builds the shadow token from Ink alone, so it never glows in dark", () => {
@@ -363,10 +365,11 @@ describe("shared tools", () => {
     vi.unstubAllGlobals();
   });
 
-  it("shows only the marks passed in, in order, with a mark that is on pressed, then Duplicate and Delete", () => {
+  it("shows only the marks passed in, in order, with a mark that is on pressed, then the block's own tools", () => {
     const names = (marks: readonly (typeof MARKS)[number][]) => buttons(elementTools({ mode: "text", marks: [...marks] })).map((b) => b.name);
-    // A click in a text block always lands in its text, so Duplicate and Delete have to be in this bar too. No move arrows.
-    const block = ["Duplicate", "Delete"];
+    // A click in a text block always lands in its text, so the block's own tools have to be in this bar too: the move
+    // arrows as well (Bernardo, Dec 28, 2026: every block's menu has them).
+    const block = ["Move up", "Move down", "Duplicate", "Delete"];
     expect(names(MARKS)).toEqual(["H2", "H3", "Bold", "Italic", "Link", "List", "Quote", "Clear", ...block]);
     expect(names(["h2", "h3", "bold", "italic", "link", "quote", "clear"])).not.toContain("List");
     expect(names([])).toEqual(block);
@@ -378,22 +381,22 @@ describe("shared tools", () => {
   it("groups the marks by kind, and draws no group, rule or gap for a kind with nothing passed", () => {
     const groups = (marks: (typeof MARKS)[number][]) =>
       (elementTools({ mode: "text", marks }).match(/<div class="editor-group">.*?<\/div>/g) ?? []).map((group) => group.match(/<button/g)!.length);
-    // The last group of two is Duplicate and Delete, behind its own rule.
-    expect(groups([...MARKS])).toEqual([2, 3, 2, 1, 2]);
-    expect(groups(["h2", "h3", "bold", "italic", "link", "quote", "clear"])).toEqual([2, 3, 1, 1, 2]);
-    expect(groups(["bold", "clear"])).toEqual([1, 1, 2]);
-    expect(groups([])).toEqual([2]);
+    // The last group of four is the block's own: the two arrows, Duplicate and Delete, behind its own rule.
+    expect(groups([...MARKS])).toEqual([2, 3, 2, 1, 4]);
+    expect(groups(["h2", "h3", "bold", "italic", "link", "quote", "clear"])).toEqual([2, 3, 1, 1, 4]);
+    expect(groups(["bold", "clear"])).toEqual([1, 1, 4]);
+    expect(groups([])).toEqual([4]);
   });
 
-  // The header's summary is text but no block: Duplicate and Delete would have nothing to act on there.
+  // The header's summary is text but no block: the arrows, Duplicate and Delete would have nothing to act on there.
   it("leaves Duplicate and Delete off the text bar when told they have no block, with no empty group or rule left behind", () => {
     const tools = (without: ("duplicate" | "delete")[]) => elementTools({ mode: "text", marks: ["bold", "clear"], without });
     const names = (out: string) => buttons(out).map((b) => b.name);
     const groups = (out: string) => (out.match(/<div class="editor-group">.*?<\/div>/g) ?? []).length;
     expect(names(tools(["duplicate", "delete"]))).toEqual(["Bold", "Clear"]);
     expect(groups(tools(["duplicate", "delete"]))).toBe(2);
-    expect(names(tools(["delete"]))).toEqual(["Bold", "Clear", "Duplicate"]);
-    expect(names(tools(["duplicate"]))).toEqual(["Bold", "Clear", "Delete"]);
+    expect(names(tools(["delete"]))).toEqual(["Bold", "Clear", "Move up", "Move down", "Duplicate"]);
+    expect(names(tools(["duplicate"]))).toEqual(["Bold", "Clear", "Move up", "Move down", "Delete"]);
     expect(groups(tools(["delete"]))).toBe(3);
   });
 
