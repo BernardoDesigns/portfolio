@@ -673,6 +673,12 @@ html {
   max-width: 34em;
 }
 
+/* In the editor the block is as wide as its words' measure and no wider, so its frame hugs the bio and a press beside
+   it is a press outside it (Bernardo, Dec 28, 2026: a click to the right of a short bio did not let it go). */
+.home-sentence .editor-block:not([data-span]) {
+  max-width: 34em;
+}
+
 .home-sentence .home-bio[data-span],
 .home-sentence .editor-block[data-span] > .home-bio {
   max-width: none;

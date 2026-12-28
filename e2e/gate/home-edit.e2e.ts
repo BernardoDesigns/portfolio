@@ -75,6 +75,15 @@ test("home in edit mode: edits save as a draft, Publish puts them on the site, D
   await expect(page.locator(".home-sentence .editor-frame")).toHaveCount(0);
   await expect(page.locator("html")).not.toHaveAttribute("data-edit-parked");
   await expect(page.locator(".pointer-dot")).toBeVisible();
+  // And a press beside it, on its own line: the frame hugs the bio, and the row's empty stretch to its right is
+  // outside it (Bernardo, Dec 28, 2026: that press did not let it go).
+  await field.click();
+  await expect(page.locator(".home-sentence .editor-frame")).toHaveCount(1);
+  const open = (await page.locator(".home-sentence .editor-block").boundingBox())!;
+  expect(open.x + open.width).toBeLessThan(1180);
+  await page.mouse.click(1230, open.y + open.height / 2);
+  await expect(page.locator(".home-sentence .editor-frame")).toHaveCount(0);
+  await expect(page.locator("html")).not.toHaveAttribute("data-edit-parked");
   // So does the keyboard: opened again, the focus moved on to the page (as Tab does) lets it go.
   await field.click();
   await expect(page.locator(".home-sentence .editor-frame")).toHaveCount(1);

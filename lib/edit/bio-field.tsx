@@ -101,7 +101,8 @@ export function BioField({ initial, sentence, placement }: { initial?: RichText;
     if (!selected || !editor) return;
     const press = (event: PointerEvent) => {
       const on = event.target as Element | null;
-      if (!on?.closest || wrap.current?.contains(on) || on.closest(CHROME)) return;
+      // The block itself, not the row it sits in: the row runs the page's whole width beside it.
+      if (!on?.closest || wrap.current?.querySelector(".editor-block")?.contains(on) || on.closest(CHROME)) return;
       leave();
     };
     const key = (event: KeyboardEvent) => {
