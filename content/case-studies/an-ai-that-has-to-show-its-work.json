@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "an-ai-that-has-to-show-its-work",
-  "updatedAt": "2026-12-28T20:48:20.707Z",
+  "updatedAt": "2026-12-28T21:03:02.595Z",
   "root": {
     "props": {
       "title": "An AI That Has To Show Its Work",
@@ -38,16 +38,321 @@
   },
   "content": [
     {
+      "type": "SectionHeading",
+      "props": {
+        "id": "SectionHeading-1c54f2d1-acff-46b8-9a67-d389dc4a25f6",
+        "eyebrow": "The Problem",
+        "title": "A wrong answer sounds like a right one",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
       "type": "RichText",
       "props": {
-        "id": "text-1",
+        "id": "RichText-32d6fb7e-fc7e-4f45-b561-aa6d50aeba99",
         "doc": {
           "type": "doc",
           "content": [
             {
-              "type": "paragraph"
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Company policies are hard on an AI. They change, so last January's answer isn't today's. They disagree, because different people wrote them. And they have holes, which is where a model is most tempted to make something up."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "So I didn't start with how to make the AI smarter. I started with this: what would someone need to see before they trusted the answer?"
+                }
+              ]
             }
           ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
+        },
+        "minHeight": 48
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "SectionHeading-649691f0-4435-48e0-9537-7e3766be49d2",
+        "eyebrow": "The Insight and decision",
+        "title": "mimic a law firm who can't be wrong",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-e24de286-8d2e-404a-935d-b84b8a437a91",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "A good law firm doesn't answer from memory. The front desk only says what the binder says, and a partner settles the rest. Canon works the same way."
+                }
+              ]
+            },
+            {
+              "type": "bulletList",
+              "content": [
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ],
+                          "text": "Every answer brings its proof."
+                        },
+                        {
+                          "type": "text",
+                          "text": " The AI writes the answer, but plain code checks that each quote is real. If a quote fails twice, a person gets the question."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ],
+                          "text": "Show the disagreement, never settle it."
+                        },
+                        {
+                          "type": "text",
+                          "text": " One document says a refund takes 5 days, another says 10 business days. Canon shows both and asks a person."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "marks": [
+                            {
+                              "type": "bold"
+                            }
+                          ],
+                          "text": "Fold the proof away, but not the warning."
+                        },
+                        {
+                          "type": "text",
+                          "text": " You can skip the quotes. You can't miss \"2 sources, they disagree.\""
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "SectionHeading-6d5a1c53-1214-468b-9493-e7083cec46db",
+        "eyebrow": "what i rejected",
+        "title": "The graph because it was unreadable",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-b836f40b-3ddf-4d39-9dbc-eeff0609314c",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "I wanted a view that showed how a policy is put together. The first version was lanes joined by lines, and it looked great in a sketch with one topic. With a real policy it drew 25 lines, and I couldn't read my own page."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "I replaced it the same day with a plain table. The simplest thing won."
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "SectionHeading-20ec746e-c8a9-4dca-bd3c-9459b001837a",
+        "eyebrow": "How I solved it",
+        "title": "train to Ask for help instead of guessing",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-1afc84c5-5413-4104-890a-03fac1e2cd24",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "I designed and directed Canon in about five weeks. AI agents wrote the code, and I ran them through Atelier, the studio I built to check their work."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Then I tested it on two made-up companies. It passed 92 of 94 questions, and it never answered one it should have handed to a person. Both misses came from wording: someone asked to \"swap\" a rug, and the policy says \"exchange.\""
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "It's a small test that we wrote ourselves. Next, I want people who answer policy questions for a living to try it, so I can see where they stop trusting it."
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "SectionHeading-8ce2df49-4b70-4fc6-a553-bcf097233d7a",
+        "eyebrow": "Try it for yourself",
+        "title": "try the demo: ask or pick any question",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-19daf12f-9f7e-443b-a7ed-85a91a0e129f",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "link",
+                      "attrs": {
+                        "href": "https://canon-theta-peach.vercel.app/"
+                      }
+                    }
+                  ],
+                  "text": "Open the demo"
+                },
+                {
+                  "type": "text",
+                  "text": " and pick the refund question. The code is "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "link",
+                      "attrs": {
+                        "href": "https://github.com/BernardoDesigns/Canon"
+                      }
+                    }
+                  ],
+                  "text": "on GitHub"
+                },
+                {
+                  "type": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
         }
       }
     }
