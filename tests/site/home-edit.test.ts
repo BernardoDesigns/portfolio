@@ -23,13 +23,25 @@ describe("home in edit mode: the sentence typed in place", () => {
   });
 
   it("keeps one line when empty, with a faint stand-in", () => {
-    expect(css).toContain(".home[data-editing] .home-sentence > [contenteditable] { min-height: 1lh; }");
-    expect(css).toContain('.home[data-editing] .home-sentence > [contenteditable]:empty::before { content: "One line about what you do"; opacity: 0.4; }');
+    expect(css).toContain(".home[data-editing] .home-bio .ProseMirror { min-height: 1lh; outline: 0; }");
+    expect(css).toContain('.home[data-editing] .home-bio .ProseMirror > p:only-child:has(> br.ProseMirror-trailingBreak:only-child)::before { content: "One line about what you do"; float: left; height: 0; opacity: 0.4; pointer-events: none; }');
   });
 
-  it("wears the dashed edit line under the pointer or with focus, and nothing more", () => {
+  it("wears the dashed edit line under the pointer until it is selected, as a case study's block does", () => {
     expect(css).toContain(
-      ".home[data-editing] .home-sentence > [contenteditable]:is(:hover, :focus) { outline: var(--rule-divider) dashed var(--fg); outline-offset: 4px; }",
+      ".home[data-editing] .home-sentence .editor-block:not(:has(> .editor-frame)):hover > .home-bio { outline: var(--rule-divider) dashed var(--fg); outline-offset: 4px; }",
     );
+  });
+});
+
+describe("the bio as rich text, on the page and on /edit", () => {
+  it("keeps the sentence's measure with no columns, and fills its columns from 768px", () => {
+    expect(css).toContain(".home-sentence .home-bio { max-width: 34em; }");
+    expect(css).toContain(".home-sentence .home-bio[data-span], .home-sentence .editor-block[data-span] > .home-bio { max-width: none; }");
+    expect(css).toContain("@media (min-width: 768px) { .home-sentence > .home-bio[data-span] { width: calc(100% * var(--frame-span) / 12); margin-left: calc(100% * (var(--frame-start) - 1) / 12); } }");
+  });
+
+  it("sets its paragraphs at the sentence's size, not a case study's", () => {
+    expect(css).toContain(".home-sentence .home-bio :is(p, li) { font-size: inherit; line-height: inherit; }");
   });
 });

@@ -19,6 +19,8 @@ test("home in edit mode: edits save as a draft, Publish puts them on the site, D
   // A sentence to start from, as site.json keeps one. The rest of the file is kept by every publish.
   const file = path.join(PUBLISH_ROOT, "site.json");
   const start = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : { schemaVersion: 1, reel: [] };
+  delete start.bio;
+  delete start.bioPlacement;
   fs.writeFileSync(file, JSON.stringify({ ...start, sentence: "A first line." }, null, 2));
   const site = () => JSON.parse(fs.readFileSync(file, "utf8"));
   await page.goto("/edit/sign-in");
@@ -39,12 +41,55 @@ test("home in edit mode: edits save as a draft, Publish puts them on the site, D
   await expect(chip.locator(".editor-chip-words")).toHaveText("Live");
   await expect(publish).toHaveCount(0);
 
-  // Typed in place and saved on Enter, into the draft: the bar comes up with Publish, and the site keeps its words.
+  // The bio is typed like a case study's text block (Bernardo, Dec 28, 2026): a click opens it with the text menu
+  // under it, the dot parked at the menu's head, and corner points to set its columns. Its place is fixed and there is
+  // one of it, so no handle, no arrows, nothing to copy or delete.
   const field = page.getByRole("textbox", { name: "Home sentence" });
+  const tools = page.locator(".editor-pointer:not([data-folded]) .editor-bar");
   await field.click();
+  await expect(tools).toHaveAttribute("aria-label", "Text tools");
+  expect(await tools.getByRole("button").evaluateAll((all) => all.map((b) => b.getAttribute("aria-label") ?? b.textContent))).toEqual(["H2", "H3", "Bold", "Italic", "Link", "List", "Quote", "Clear"]);
+  await expect(page.locator(".editor-pointer .editor-parked")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-edit-parked", "");
+  await expect(page.locator(".home-sentence .editor-point")).toHaveCount(4);
+  await expect(page.locator(".home-sentence .editor-handle")).toHaveCount(0);
   await page.keyboard.press("ControlOrMeta+A");
-  await page.keyboard.type("  I make  hard things feel calm, then ship them. ");
-  await page.keyboard.press("Enter");
+  await page.keyboard.type("I make hard things feel calm, then ship them.");
+  // A word made bold from the menu, the caret kept in the words.
+  await page.keyboard.press("ControlOrMeta+A");
+  await tools.getByRole("button", { name: "Bold" }).click();
+  await expect(field.locator("strong")).toHaveText("I make hard things feel calm, then ship them.");
+  await expect(field).toBeFocused();
+  // The right bottom point, dragged right, widens it seam by seam; the frame and the menu stay while it is held.
+  const before = (await field.boundingBox())!.width;
+  const point = (await page.locator('.home-sentence .editor-point[data-corner="br"]').boundingBox())!;
+  await page.mouse.move(point.x + point.width / 2, point.y + point.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(point.x + 320, point.y + point.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.locator(".home-sentence .editor-block")).toHaveAttribute("data-span", "true");
+  expect((await field.boundingBox())!.width).toBeGreaterThan(before + 100);
+  await expect(page.locator(".home-sentence .editor-point")).toHaveCount(4);
+  // A press on the ground lets it go: saved into the draft, the frame and the menu gone, the dot back on the mouse.
+  await page.locator(".home-mast").click({ position: { x: 2, y: 2 } });
+  await expect(page.locator(".home-sentence .editor-frame")).toHaveCount(0);
+  await expect(page.locator("html")).not.toHaveAttribute("data-edit-parked");
+  await expect(page.locator(".pointer-dot")).toBeVisible();
+  // And a press beside it, on its own line: the frame hugs the bio, and the row's empty stretch to its right is
+  // outside it (Bernardo, Dec 28, 2026: that press did not let it go).
+  await field.click();
+  await expect(page.locator(".home-sentence .editor-frame")).toHaveCount(1);
+  const open = (await page.locator(".home-sentence .editor-block").boundingBox())!;
+  expect(open.x + open.width).toBeLessThan(1180);
+  await page.mouse.click(1230, open.y + open.height / 2);
+  await expect(page.locator(".home-sentence .editor-frame")).toHaveCount(0);
+  await expect(page.locator("html")).not.toHaveAttribute("data-edit-parked");
+  // So does the keyboard: opened again, the focus moved on to the page (as Tab does) lets it go.
+  await field.click();
+  await expect(page.locator(".home-sentence .editor-frame")).toHaveCount(1);
+  await page.getByRole("button", { name: "+ New case study" }).focus();
+  await expect(page.locator(".home-sentence .editor-frame")).toHaveCount(0);
+  await expect(page.locator("html")).not.toHaveAttribute("data-edit-parked");
   await ready();
   await expect(chip.locator(".editor-chip-words")).toHaveText("Saved · draft");
   expect(site().sentence).toBe("A first line.");
@@ -111,6 +156,10 @@ test("home in edit mode: edits save as a draft, Publish puts them on the site, D
   await publish.click();
   await expect.poll(() => site().sentence, { timeout: 10_000 }).toBe("I make hard things feel calm, then ship them.");
   expect(site().lines).toEqual(["Understand it", "Draw it", "Build it", "Ship it"]);
+  // The bio's formatting and its columns land with it; the sentence is its plain words.
+  expect(JSON.stringify(site().bio)).toContain('"type":"bold"');
+  expect(site().bioPlacement.start).toBe(1);
+  expect(site().bioPlacement.span).toBeGreaterThan(2);
   if (start.order) expect(site().order).toEqual(start.order);
   await expect(publish).toHaveCount(0, { timeout: 10_000 });
   await expect(chip.locator(".editor-chip-words")).toHaveText("Live");
@@ -123,7 +172,7 @@ test("home in edit mode: edits save as a draft, Publish puts them on the site, D
   await kept.click();
   await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.press("Backspace");
-  await page.keyboard.press("Enter");
+  await page.locator(".home-mast").click({ position: { x: 2, y: 2 } });
   await ready();
   expect((await kept.boundingBox())!.height).toBeGreaterThan(10);
   await kept.click();
@@ -142,6 +191,8 @@ test("home in edit mode: edits save as a draft, Publish puts them on the site, D
   // Left for the next run as it began: no lines kept, so the page shows its own four.
   const rest = site();
   delete rest.lines;
+  delete rest.bio;
+  delete rest.bioPlacement;
   fs.writeFileSync(file, JSON.stringify({ ...rest, sentence: "A first line." }, null, 2));
 
   // Two ways out to the public home, still signed in: Exit edit mode in the Page menu, and the edit key.

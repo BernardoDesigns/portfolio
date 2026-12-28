@@ -9,11 +9,11 @@ import { HomePointer } from "@/lib/edit/home-pointer";
 import { LinesField } from "@/lib/edit/lines-field";
 import { HomeEditing } from "@/lib/edit/home-editing";
 import { homeForEditing } from "@/lib/edit/load";
-import { SentenceField } from "@/lib/edit/sentence-field";
+import { BioField } from "@/lib/edit/bio-field";
 import { isProtected } from "@/lib/edit/slugs";
 
 /**
- * Home in edit mode: the same page as the public home, at rest, under the edit dot, with its sentence and its story's
+ * Home in edit mode: the same page as the public home, at rest, under the edit dot, with its bio typed like a text block, its story's
  * lines typed in place and the index's rows in their edit states (open, hide, reorder, and New case study as the last
  * row). Every edit saves into the home draft, and the bar at the bottom right publishes it, as in a case study. Proxy gates this route; the loaders
  * check again.
@@ -35,14 +35,14 @@ export default function EditHome() {
 }
 
 async function Home() {
-  const [{ studies, sentence, lines, change, drafted, passwordSet }, activity] = await Promise.all([homeForEditing(), getGitHubActivity()]);
+  const [{ studies, sentence, bio, lines, change, drafted, passwordSet }, activity] = await Promise.all([homeForEditing(), getGitHubActivity()]);
   return (
     // The lock's state for the rows: useStudyLocks (lib/edit/home-editing) hands it on, with the press and the password.
     <HomeEditing canStop={getBuildStopper() !== null} initial={change} drafted={drafted} locked={Object.fromEntries(studies.map((study) => [study.slug, study.locked]))} passwordSet={passwordSet}>
       <HomePage
         editing
         activity={activity}
-        sentence={<SentenceField initial={sentence} />}
+        sentence={<BioField initial={bio.bio} sentence={sentence} placement={bio.bioPlacement} />}
         words={<LinesField initial={lines.length ? lines : LINES} />}
         index={<IndexEditor studies={studies.map(({ slug, title, year, hidden, offSite, status }) => ({ id: slug, title, year, hidden, status, live: status !== "Draft" && !offSite, noLock: isProtected(slug), href: `/edit/work/${slug}` }))} />}
       />

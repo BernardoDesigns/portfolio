@@ -662,23 +662,65 @@ html {
   font: inherit;
 }
 
-/* In edit mode the sentence is typed in place, as the case study hero's words are. It sits above the mast, whose capitals
-   reach below their line box, so a click on it always lands in it; empty, it keeps one line and a faint stand-in. */
+/* The bio as rich text (Bernardo, Dec 28, 2026): formatted on /edit, it is a text block's words at the sentence's own
+   size. Set to columns by its corner points, it fills them from 768px, and under that it is the full width, as a case
+   study's block is. With no columns it keeps the sentence's measure. */
+.home-sentence:has(.home-bio) {
+  max-width: none;
+}
+
+.home-sentence .home-bio {
+  max-width: 34em;
+}
+
+/* In the editor the block is as wide as its words' measure and no wider, so its frame hugs the bio and a press beside
+   it is a press outside it (Bernardo, Dec 28, 2026: a click to the right of a short bio did not let it go). */
+.home-sentence .editor-block:not([data-span]) {
+  max-width: 34em;
+}
+
+.home-sentence .home-bio[data-span],
+.home-sentence .editor-block[data-span] > .home-bio {
+  max-width: none;
+}
+
+@media (min-width: 768px) {
+  .home-sentence > .home-bio[data-span] {
+    width: calc(100% * var(--frame-span) / 12);
+    margin-left: calc(100% * (var(--frame-start) - 1) / 12);
+  }
+}
+
+.home-sentence .home-bio :is(p, li) {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.home .home-sentence .home-bio :is(p, ul, ol, blockquote) {
+  max-width: none;
+}
+
+/* In edit mode the bio is typed in place, as a case study's text is. It sits above the mast, whose capitals reach below
+   their line box, so a click on it always lands in it; empty, it keeps one line and a faint stand-in. */
 .home[data-editing] .home-sentence {
   position: relative;
   z-index: 1;
 }
 
-.home[data-editing] .home-sentence > [contenteditable] {
+.home[data-editing] .home-bio .ProseMirror {
   min-height: 1lh;
+  outline: 0;
 }
 
-.home[data-editing] .home-sentence > [contenteditable]:empty::before {
+.home[data-editing] .home-bio .ProseMirror > p:only-child:has(> br.ProseMirror-trailingBreak:only-child)::before {
   content: "One line about what you do";
+  float: left;
+  height: 0;
   opacity: 0.4;
+  pointer-events: none;
 }
 
-.home[data-editing] .home-sentence > [contenteditable]:is(:hover, :focus) {
+.home[data-editing] .home-sentence .editor-block:not(:has(> .editor-frame)):hover > .home-bio {
   outline: var(--rule-divider) dashed var(--fg);
   outline-offset: 4px;
 }

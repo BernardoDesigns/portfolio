@@ -156,6 +156,24 @@ function richTextDoc(mode: ValidationMode) {
   return z.strictObject({ type: z.literal("doc"), content: z.array(node) });
 }
 
+/** Rich text outside a case study: the home page's bio (lib/content/site.ts, lib/stores/types.ts). */
+export const richText = richTextDoc;
+export type RichText = z.infer<ReturnType<typeof richTextDoc>>;
+
+/** Rich text as one plain line: each block's words as typed, a space between blocks. Empty for a doc with no words. */
+export function plainOf(doc: RichText): string {
+  type Node = { text?: unknown; type?: string; content?: unknown[] };
+  const words = (node: Node): string => {
+    if (typeof node.text === "string") return node.text;
+    if (node.type === "hardBreak") return " ";
+    const inside = (node.content ?? []) as Node[];
+    // A paragraph's runs (plain, bold, a link) are one stretch of words; blocks stand apart.
+    const runs = inside.some((child) => typeof child.text === "string" || child.type === "hardBreak");
+    return inside.map(words).join(runs ? "" : " ");
+  };
+  return (doc.content as Node[]).map(words).join(" ").replace(/\s+/g, " ").trim();
+}
+
 /** Room in pixels, set by the block's corner points in steps of 8 (components/editor/heights.ts holds the same bounds). */
 const room = (min: number) => z.number().int().min(min).max(240).multipleOf(8);
 /**
@@ -172,6 +190,8 @@ const placement = z
   .strictObject({ start: column, span: column })
   .refine((l) => l.start + l.span - 1 <= 12, { error: "must end by column 12" })
   .optional();
+/** The same columns, for what sits on the grid outside a case study (the home page's bio). */
+export const gridPlacement = placement;
 const blockId = z.string().min(1, { error: "is required" });
 /**
  * Width over height of a media frame, set by the block's corner points. The picture fills the frame, cropped from its

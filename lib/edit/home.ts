@@ -4,6 +4,7 @@ import { requireEditor } from "../auth/gate";
 import { ContentError, withVisibility, type DraftDoc } from "../content/schema";
 import { DraftConflictError, getStores, MissingMediaError, parseHomeChange, PublishConflictError, type HomeChange } from "../stores";
 import { lockPlan, LockTrouble, publishWithLocks } from "./lock-publish";
+import { onPreview, PREVIEW_PUBLISH } from "./preview";
 import { isProtected } from "./slugs";
 import { deleteStudy, hideStudy, type HideResult } from "./studies";
 
@@ -53,6 +54,7 @@ export type HomePublishResult = { ok: true; commit: string | null } | { ok: fals
  */
 export async function publishHome(page: SitePage = "home"): Promise<HomePublishResult> {
   await requireEditor();
+  if (onPreview()) return { ok: false, error: PREVIEW_PUBLISH };
   const { drafts, media, published, repo, locked } = getStores();
   const home = draftOf(page);
   try {

@@ -20,6 +20,7 @@ import {
   type SaveOptions,
 } from "../stores";
 import { stopWithRetries, type StopAnswer } from "./build-stop";
+import { onPreview, PREVIEW_PUBLISH } from "./preview";
 import { isProtected } from "./slugs";
 
 export type SaveResult = { ok: true; etag: string; savedAt: string } | { ok: false; conflict: true } | { ok: false; error: string };
@@ -73,6 +74,7 @@ export type PublishResult =
 export async function publishDraft(slug: string, etag: string | null, overwrite = false): Promise<PublishResult> {
   await requireEditor();
   if (!isSlug(slug)) return { ok: false, problems: ["That isn't a case study."] };
+  if (onPreview()) return { ok: false, problems: [PREVIEW_PUBLISH] };
   if (isProtected(slug)) return { ok: false, problems: ["Sample case studies aren't published from the editor: the tests read them. Duplicate it instead."] };
   const { drafts, media, published, locked, home } = getStores();
   const draft = await drafts.load(slug).catch((error: unknown) => {

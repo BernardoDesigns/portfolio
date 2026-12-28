@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { editorSession } from "../auth/gate";
 import { sortByOrder } from "../content/repo";
 import { ContentError, type CaseStudy } from "../content/schema";
-import { getStores, isSlug, type DraftStore, type HomeChange, type HomeDraftStore, type LockedStore, type PhotographyChange, type PublishedStore } from "../stores";
+import { getStores, isSlug, type Bio, type DraftStore, type HomeChange, type HomeDraftStore, type LockedStore, type PhotographyChange, type PublishedStore } from "../stores";
 import { offEditor } from "./slugs";
 
 type Stores = { drafts: DraftStore; published: PublishedStore; home?: HomeDraftStore; photography?: HomeDraftStore; locked?: LockedStore };
@@ -57,7 +57,7 @@ export async function linesForEditing(stores?: Stores): Promise<string[]> {
  * change: the stored draft's edits, empty when there is none. drafted: a draft is stored. passwordSet: there is a
  * password for locked studies (yes or no, nothing else about it). The rest is as the draft leaves it.
  */
-export type HomeLoaded = { studies: Listed[]; sentence: string; lines: string[]; change: HomeChange; drafted: boolean; passwordSet: boolean };
+export type HomeLoaded = { studies: Listed[]; sentence: string; bio: Bio; lines: string[]; change: HomeChange; drafted: boolean; passwordSet: boolean };
 
 /**
  * The home page as the editor opens it: the site's own, with the home draft laid over it. The draft's order comes
@@ -66,9 +66,10 @@ export type HomeLoaded = { studies: Listed[]; sentence: string; lines: string[];
 export async function homeForEditing(stores?: Stores): Promise<HomeLoaded> {
   await signedIn();
   const all = stores ?? getStores();
-  const [listed, sentence, lines, draft, settings] = await Promise.all([
+  const [listed, sentence, kept, lines, draft, settings] = await Promise.all([
     listForEditing(all),
     sentenceForEditing(all),
+    all.published.bio().catch((): Bio => ({})),
     linesForEditing(all),
     all.home?.load().catch(() => null) ?? null,
     all.locked?.settings().catch(() => null) ?? null,
@@ -80,7 +81,10 @@ export async function homeForEditing(stores?: Stores): Promise<HomeLoaded> {
     .map((study, at) => ({ study: { ...study, hidden: change.hidden?.[study.slug] ?? study.hidden, locked: change.locked?.[study.slug] ?? study.locked }, at: place.get(study.slug) ?? place.size + at }))
     .sort((a, b) => a.at - b.at)
     .map(({ study }) => study);
-  return { studies, sentence: change.sentence ?? sentence, lines: change.lines ?? lines, change, drafted: draft !== null, passwordSet: settings !== null };
+  // A draft's plain sentence with no formatted text of its own (saved before the bio took formatting) outranks the
+  // site's formatted copy, which would show words the draft has since changed.
+  const bio: Bio = { bio: change.bio ?? (change.sentence === undefined ? kept.bio : undefined), bioPlacement: change.bioPlacement ?? kept.bioPlacement };
+  return { studies, sentence: change.sentence ?? sentence, bio, lines: change.lines ?? lines, change, drafted: draft !== null, passwordSet: settings !== null };
 }
 
 /** page: the photography page's settings as the draft leaves them. change: the stored draft's edits, empty when there is none. */

@@ -4,6 +4,7 @@ import { requireEditor } from "../auth/gate";
 import { cleanLabel, hasLabel, labelsProblem, withoutLabel } from "../content/labels";
 import { ContentError, type CaseStudy } from "../content/schema";
 import { DraftConflictError, getStores, PublishConflictError, SHELF_MAX, type Commit } from "../stores";
+import { onPreview, PREVIEW_CHANGE } from "./preview";
 import { isProtected, offEditor } from "./slugs";
 
 /** changed: the studies the label came off, by slug. commit: the one that took it off the site; null when no published study carried it. */
@@ -52,6 +53,7 @@ export async function shelveLabel(typed: unknown): Promise<ShelveResult> {
  */
 export async function removeLabel(label: unknown, except?: string): Promise<RemoveLabelResult> {
   await requireEditor();
+  if (onPreview()) return { ok: false, error: PREVIEW_CHANGE };
   if (typeof label !== "string" || !cleanLabel(label)) return { ok: false, error: "That isn't a label." };
   const carries = (doc: CaseStudy | undefined) => !!doc && hasLabel(doc.root.props.labels ?? [], label);
   try {

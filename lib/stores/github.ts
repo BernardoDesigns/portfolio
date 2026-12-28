@@ -14,6 +14,7 @@ import {
   cleanSentence,
   linesIn,
   sentenceIn,
+  bioIn,
   withLines,
   withSentence,
   parseHomeChange,
@@ -120,6 +121,7 @@ export function githubPublishedStore(config: GitHubConfig, fetcher: typeof fetch
   return {
     order: async () => orderIn(textOf(await contents<FileEntry>(SITE))),
     sentence: async () => sentenceIn(textOf(await contents<FileEntry>(SITE))),
+    bio: async () => bioIn(textOf(await contents<FileEntry>(SITE))),
     photography: async () => photographyIn(textOf(await contents<FileEntry>(SITE))),
     async setSentence(sentence) {
       const clean = cleanSentence(sentence);

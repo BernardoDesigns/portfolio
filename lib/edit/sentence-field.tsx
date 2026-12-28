@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, type ElementType } from "react";
-import { useHomeEdit } from "./home-editing";
 
 type PlainProps = {
   initial: string;
@@ -48,10 +47,4 @@ export function PlainField({ initial, label, save, placeholder, as: Tag = "p" }:
       {initial}
     </Tag>
   );
-}
-
-/** The home sentence on /edit, saved into the home draft. */
-export function SentenceField({ initial }: { initial: string }) {
-  const edit = useHomeEdit();
-  return <PlainField initial={initial} label="Home sentence" save={async (sentence) => (await edit({ sentence })) !== null} />;
 }
