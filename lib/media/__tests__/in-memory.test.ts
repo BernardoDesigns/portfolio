@@ -90,8 +90,15 @@ describe("how much animation the site takes (Bernardo, Dec 28, 2026: 202 frames 
       const [grey] = await sharp(small.data, { page: at, pages: 1 }).raw().toBuffer();
       expect(Math.abs(grey - ((at * 37) % 256)), `frame ${at}`).toBeLessThan(6);
     }
-    // The same size made in one go is the same picture.
-    const whole = await animationAt(full, 200);
-    expect([whole.width, whole.height]).toEqual([200, 150]);
+    // A long one is never written again at its own size or wider: that would hold every frame at full size.
+    await expect(animationAt(full, 400, { whole: 0, part: width * height * 5 })).rejects.toThrow("not made again at 400 wide");
+    // Animations take their turns: the second starts only when the first has ended, and one that fails doesn't stop the line.
+    const order: string[] = [];
+    const mark = (name: string) => () => void order.push(name);
+    const bad = animationAt(Buffer.from("not an image"), 200).then(mark("bad ok"), mark("bad failed"));
+    const first = animationAt(full, 200, { whole: 0, part: width * height * 5 }).then(mark("first"));
+    const second = animationAt(full, 100).then(mark("second"));
+    await Promise.all([bad, first, second]);
+    expect(order).toEqual(["bad failed", "first", "second"]);
   }, 60_000);
 });

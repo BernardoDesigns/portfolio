@@ -10,7 +10,8 @@ const EDGE = 2560;
 /**
  * How much animation the site takes (Bernardo, Dec 28, 2026: a 202 frame screen recording, 1590 by 990, was refused
  * under the old cap of 200 megapixels on its frames). What bounds it is the server, a function with 2 GB and 300 s:
- * - a GIF is read a frame at a time and written as it is read, at every size, holding about 100 MB whatever its length.
+ * - a GIF is read a frame at a time and written as it is read, at every size, holding two or three frames' worth
+ *   whatever its length (about 100 MB for a screen recording, 1 GB for the largest frames taken).
  *   Time is its bound: 600 megapixels of frames as dropped (318 took 9 s a size);
  * - an animated WebP is read whole, 4 bytes a pixel, so one is taken up to 250 megapixels (1 GB);
  * - a size that goes missing later is made again from the full size, which is a WebP. Past 250 megapixels that one is
@@ -38,10 +39,11 @@ export function animationFits(width: number, height: number, frames: number, str
 }
 
 /** One animation at a time in this process: two uploads, or two missing copies asked for at once, never hold their frames together. */
-let line: Promise<unknown> = Promise.resolve();
+const turns = globalThis as { animationLine?: Promise<unknown> };
 function inTurn<T>(work: () => Promise<T>): Promise<T> {
-  const mine = line.then(work, work);
-  line = mine.catch(() => {});
+  // Kept on the process, not this file: each route may carry its own copy of the file.
+  const mine = (turns.animationLine ?? Promise.resolve()).then(work, work);
+  turns.animationLine = mine.catch(() => {});
   return mine;
 }
 
@@ -59,13 +61,15 @@ export function animationAt(input: Buffer, width: number, limits = { whole: MAX_
     const frames = meta.pages ?? 1;
     const from = { width: meta.width, height: meta.pageHeight ?? Math.round(meta.height / frames) };
     const smaller = width < from.width;
-    if (!smaller || meta.format === "gif" || from.width * from.height * frames <= limits.whole) {
+    if (meta.format === "gif" || from.width * from.height * frames <= limits.whole) {
       const all = sharp(input, { animated: true, limitInputPixels: false });
       const data = await (smaller ? all.resize({ width }) : all).webp(MOVING).toBuffer();
       const made = await sharp(data, { animated: true, limitInputPixels: false }).metadata();
       return { data, width: made.width, height: made.pageHeight ?? from.height };
     }
-    // A long WebP: sharp would hold every frame at full size. Its frames are read a part at a time and made smaller,
+    // A long WebP: sharp would hold every frame at full size, so it is only ever made smaller.
+    if (!smaller) throw new Error(`a ${from.width} wide animation of ${frames} frames is not made again at ${width} wide`);
+    // Its frames are read a part at a time and made smaller,
     // and only the small ones are held until the file is written. Each part is found by reading from the start, so
     // this is the slow way, for a size that went missing.
     const height = Math.max(1, Math.round((from.height * width) / from.width));
