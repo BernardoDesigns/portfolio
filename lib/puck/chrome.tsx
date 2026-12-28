@@ -171,9 +171,15 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
     // Rewriting the steps puts the newest one on the page for a moment, so the page as it is now (typing not yet a
     // step, the selection, the preview's width) is put back last, with the eye, and recorded as the newest step. The
     // editor takes the whole of it as one move that is nobody's edit.
+    // The place in Undo is kept too, so Redo still has what was undone. Only typing that was not yet a step becomes a
+    // new one, as any edit does.
     eye.begin();
-    history.setHistories(history.histories.map((step) => ({ ...step, state: withEye(step.state) })));
-    dispatch({ type: "set", state: withEye(appState), recordHistory: true });
+    const at = history.index;
+    const steps = history.histories.map((step) => ({ ...step, state: withEye(step.state) }));
+    const now = withEye(appState);
+    history.setHistories(steps);
+    if (at !== steps.length - 1) history.setHistoryIndex(at);
+    dispatch({ type: "set", state: now, recordHistory: JSON.stringify(now.data) !== JSON.stringify(steps[at]?.state.data) });
     eye.end();
     // Only when a publish hands a new eye over: an edit of the eye afterwards is the person's and stays.
     // eslint-disable-next-line react-hooks/exhaustive-deps

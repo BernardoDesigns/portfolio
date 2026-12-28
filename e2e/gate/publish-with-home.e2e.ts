@@ -67,6 +67,14 @@ test("an eye pressed on home goes to the site with the study's Publish, the butt
   await expect(status(page)).toHaveText("Live");
   await expect(page.frameLocator("iframe").locator("h2").first()).toHaveText("Published with home");
 
+  // Undo and Redo are where they were: Redo brings back what was undone before the publish (an edit, so a draft),
+  // and Undo takes it away again.
+  const heading = page.frameLocator("iframe").locator("h2").first();
+  await (await pageTools(page)).getByRole("button", { name: "Redo" }).click();
+  await expect(heading).toHaveText("Typed, then undone, before publishing");
+  await (await pageTools(page)).getByRole("button", { name: "Undo" }).click();
+  await expect(heading).toHaveText("Published with home");
+
   // Home has nothing waiting now, so the button is plain again, and this tab's next Publish keeps the eye home set.
   // Undo after it brings back the words, never the old eye.
   await retype(page, "Typed, then undone");
