@@ -6860,6 +6860,19 @@ span.editor-more {
   height: 16px;
 }
 
+/* Over the GitHub strip, where nothing is edited, it is the public home page's small dot: no pencil, no edge. */
+.pointer-dot[data-plain] {
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 0;
+  box-shadow: none;
+}
+
+.pointer-dot[data-plain] svg {
+  display: none;
+}
+
 @media not all and (hover: hover) and (pointer: fine) {
   .pointer-dot {
     display: none;

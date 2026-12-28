@@ -60,6 +60,15 @@ export function wearsDot(target: Element | null): boolean {
 }
 
 /**
+ * Where the dot drops its pencil and is the small plain dot the public home page has on the mouse: the GitHub strip,
+ * where there is nothing to edit and each day answers the mouse with its own line (Bernardo, Dec 28, 2026).
+ */
+export const PLAIN = ".facade-block";
+
+/** Whether the dot at `target` is the plain one. */
+export const plainAt = (target: Element | null): boolean => !!target?.closest?.(PLAIN);
+
+/**
  * What a click on `target` would edit, or null: nothing there to edit, one of the editor's own controls, or an open
  * field. The dashed outline on every edit page follows this one rule.
  */

@@ -72,12 +72,17 @@ test("home in edit mode: edits save as a draft, Publish puts them on the site, D
   await page.getByRole("textbox", { name: "Home sentence" }).hover();
   await expect(page.locator("html")).toHaveAttribute("data-edit-canvas", "");
   await expect(dot).toBeVisible();
-  // The dot is the mouse over what can't be edited too (Bernardo, Dec 28, 2026): a day of the GitHub graph, its caption,
-  // the big name. Never two pointers there.
-  for (const fixed of [page.locator(".facade .facade-week[data-late] i").first(), page.locator(".facade-caption"), page.locator(".home-mast")]) {
+  // The dot is the mouse over what can't be edited too (Bernardo, Dec 28, 2026), and never two pointers there. Over the
+  // GitHub strip it is the public page's small plain dot, with no pencil; over the big name it is the edit dot again.
+  for (const [fixed, plain] of [[page.locator(".facade .facade-week[data-late] i").first(), true], [page.locator(".facade-caption"), true], [page.locator(".home-mast"), false]] as const) {
     await fixed.scrollIntoViewIfNeeded();
     await page.mouse.move(...(await fixed.boundingBox().then((box) => [box!.x + box!.width / 2, box!.y + box!.height / 2] as const)));
     await expect(dot).toBeVisible();
+    if (plain) {
+      await expect(dot).toHaveAttribute("data-plain", "");
+      await expect(dot).toHaveCSS("width", "14px");
+      await expect(dot.locator("svg")).toBeHidden();
+    } else await expect(dot).not.toHaveAttribute("data-plain");
     const cursor = await page.evaluate(() => [...document.querySelectorAll(":hover")].map((el) => getComputedStyle(el).cursor));
     expect(cursor.at(-1)).toBe("none");
   }

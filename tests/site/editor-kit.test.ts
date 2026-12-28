@@ -65,9 +65,9 @@ describe("kit rules", () => {
     for (const value of colors) expect(value.replace(/color-mix\(in srgb, /, "(").replace(/var\(--(fg|ground|rule-\w+)\)/g, "")).not.toMatch(/#|rgb|hsl|[a-z]{4,}\(/);
     const rules = kitCss.replace(/^[\s\S]*?\*\//, "").replace(/\/\*[\s\S]*?\*\//g, "");
     expect(rules).not.toMatch(/blur|glow|gradient/i);
-    // The one shadow is the token, set on .editor-surface (the bar and the layers that hang from it), on a carried block on a carried index row and on the edit dot.
+    // The one shadow is the token, set on .editor-surface (the bar and the layers that hang from it), on a carried block on a carried index row and on the edit dot (the plain dot only takes it off).
     const shadows = [...rules.matchAll(/([^{}]*){[^}]*shadow[^}]*}/gi)];
-    expect(shadows.map((m) => m[1].trim())).toEqual([".editor-surface", ".editor-block[data-carried] > .editor-pick + *", ".index-edit-row[data-carried]", ".pointer-dot"]);
+    expect(shadows.map((m) => m[1].trim())).toEqual([".editor-surface", ".editor-block[data-carried] > .editor-pick + *", ".index-edit-row[data-carried]", ".pointer-dot", ".pointer-dot[data-plain]"]);
     expect(rules).toMatch(/\.editor-surface\s*{[^}]*box-shadow: var\(--editor-shadow\);/);
   });
 
