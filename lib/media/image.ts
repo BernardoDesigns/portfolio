@@ -31,11 +31,13 @@ export const tooBig = (bytes: number, cap = MAX_UPLOAD_BYTES) => new MediaError(
  * frame is re-encoded into one animated WebP, long edge at most 2560px, named <hash>-anim.webp (lib/media/names).
  * A GIF of one frame is a still like any other.
  */
-async function processAnimation(input: Buffer, width: number, height: number, frames: number): Promise<Processed> {
-  if (!animationFits(width, height, frames)) {
+async function processAnimation(input: Buffer, width: number, height: number, frames: number, gif: boolean): Promise<Processed> {
+  if (!animationFits(width, height, frames, gif)) {
     throw new MediaError(`That animation is ${width} × ${height} pixels and ${frames} frames, more than the site can prepare. Make it shorter or smaller, or use a Video block.`, 413);
   }
-  const out = await animationAt(input, Math.round(width >= height ? MAX_EDGE : (MAX_EDGE * width) / height)).catch(() => {
+  const out = await animationAt(input, Math.round(width >= height ? MAX_EDGE : (MAX_EDGE * width) / height)).catch((cause: unknown) => {
+    // Nearly always a file cut short. The cause goes to the log in case it is the site's own.
+    console.error("animation", cause);
     throw new MediaError("That animation couldn't be read all the way through. Try exporting it again.", 422);
   });
   const hash = createHash("sha256").update(out.data).digest("hex").slice(0, 24);
@@ -60,7 +62,7 @@ export async function processImage(input: Buffer, cap = MAX_UPLOAD_BYTES): Promi
   if (format === "png" && isAnimatedPng(input)) throw new MediaError("That is an animated PNG, which this site can't play. Export it as a GIF, or use a Video block.", 415);
   if ((meta.pages ?? 1) > 1) {
     if (format !== "gif" && format !== "webp") throw new MediaError("That image has several pages. Export one of them, or use a GIF.", 415);
-    return processAnimation(input, meta.width, meta.pageHeight ?? meta.height, meta.pages!);
+    return processAnimation(input, meta.width, meta.pageHeight ?? meta.height, meta.pages!, format === "gif");
   }
   if (meta.width * meta.height > MAX_PIXELS) {
     throw new MediaError(`That image is ${meta.width} × ${meta.height} pixels. Images can be up to 100 megapixels.`, 413);

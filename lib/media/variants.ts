@@ -11,23 +11,31 @@ import { baseNamesOf, isBaseName, mediaFamily, parseMediaName } from "./names";
 const AVIF = { quality: 60, effort: 2, chromaSubsampling: "4:4:4" } as const;
 const WEBP = { quality: 80 } as const;
 
-/** One copy of a base image, named as lib/media/names names it (<hash>.avif, <hash>-<w>.avif, <hash>-<w>.webp). */
-export async function makeCopy(base: Buffer, name: string): Promise<Buffer> {
+/**
+ * One copy of a base image, named as lib/media/names names it (<hash>.avif, <hash>-<w>.avif, <hash>-<w>.webp).
+ * `dropped` is an animation's file as it was dropped, when it is in hand: its smaller sizes are made from that (./animation).
+ */
+export async function makeCopy(base: Buffer, name: string, dropped?: Buffer): Promise<Buffer> {
   const parsed = parseMediaName(name);
   if (!parsed || isBaseName(name)) throw new Error(`"${name}" is not a copy's name`);
   if (parsed.animated) {
     // The first frame alone, or every frame at the smaller width.
     if (parsed.still) return sharp(base, { pages: 1 }).webp(WEBP).toBuffer();
-    return (await animationAt(base, parsed.width!)).data;
+    return (await animationAt(dropped ?? base, parsed.width!)).data;
   }
   const image = parsed.width ? sharp(base).resize({ width: parsed.width, withoutEnlargement: true }) : sharp(base);
   return parsed.ext === "avif" ? image.avif(AVIF).toBuffer() : image.webp(WEBP).toBuffer();
 }
 
-/** Every copy that goes with a base `width` pixels wide, made from its bytes. */
-export async function makeCopies(base: Buffer, name: string, width: number) {
+/** Every copy that goes with a base `width` pixels wide, made from its bytes (an animation's from the file as `dropped`). */
+export async function makeCopies(base: Buffer, name: string, width: number, dropped?: Buffer) {
   const names = mediaFamily(name, width).slice(1);
-  // An animation's copies take their turns (./animation), so their frames are never held together.
+  // An animation's copies are made one after the other, so one that fails stops the rest.
+  if (parseMediaName(name)?.animated) {
+    const copies: { name: string; bytes: Buffer }[] = [];
+    for (const copy of names) copies.push({ name: copy, bytes: await makeCopy(base, copy, dropped) });
+    return copies;
+  }
   return Promise.all(names.map(async (copy) => ({ name: copy, bytes: await makeCopy(base, copy) })));
 }
 

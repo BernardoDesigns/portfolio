@@ -48,7 +48,7 @@ async function store(slug: string, input: Buffer, cap: number, original?: string
   const image = await processImage(input, cap);
   const { media } = getDraftStores();
   // The smaller sizes and AVIF copies are made now, while the bytes are in hand, so publish only has to copy them.
-  const copies = await makeCopies(image.bytes, image.name, image.width);
+  const copies = await makeCopies(image.bytes, image.name, image.width, input);
   await Promise.all([{ name: image.name, bytes: image.bytes }, ...copies].map((file) => media.put(slug, file.name, file.bytes)));
   return Response.json({ src: `/media/${slug}/${image.name}`, width: image.width, height: image.height, ...(original && { original }) });
 }
