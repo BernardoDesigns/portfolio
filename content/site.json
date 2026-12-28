@@ -15,7 +15,7 @@
     "design-priority-map",
     "digital-dividend"
   ],
-  "sentence": "I’m a principal product designer shaping concepts into code using the latest technologies. I've been a part of two major acquisitions and am an expert in crafting beautiful products. I'm in the office when I'm needed most and prefer mentorship over management. Find me working in New York or San Francisco when I’m not traveling and taking photos.",
+  "sentence": "I’m a principal product designer shaping concepts into code using the latest technologies. I've been a part of two major acquisitions and am an expert in crafting beautiful products. Find me working in New York or San Francisco when I’m not traveling and taking photos.",
   "lines": [
     "find problems",
     "build solutions",
@@ -586,5 +586,19 @@
       }
     ],
     "sentence": "I take long walks and notice things."
+  },
+  "bio": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "I’m a principal product designer shaping concepts into code using the latest technologies. I've been a part of two major acquisitions and am an expert in crafting beautiful products. Find me working in New York or San Francisco when I’m not traveling and taking photos."
+          }
+        ]
+      }
+    ]
   }
 }
