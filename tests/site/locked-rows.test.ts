@@ -19,7 +19,7 @@ const rows = [
   { title: "Atlas", href: "/work/atlas" },
   { title: "Big client", href: "/work/big-client", locked: true },
 ];
-const item = { slug: "big-client", title: "Big client", client: "Acme", role: "Lead", year: 2026, summary: "What it was.", tags: [] };
+const item = { slug: "big-client", title: "Big client", client: "Acme", role: "Lead", year: 2026, summary: "What it was." };
 
 /** A locked study that is listed: the eye decides whether it is listed, the lock whether it opens (Bernardo, Dec 24, 2026). */
 describe("a locked study's row on the public index", () => {
@@ -58,7 +58,7 @@ describe("a locked study's row at the end of another study", () => {
 
   it("carries the mark and nothing else of the study", () => {
     expect(neighboursOf(order, "b")).toEqual({ previous: { slug: "a", title: "A", position: 1 }, next: { slug: "c", title: "C", position: 3, locked: true } });
-    const full = order.map((row) => ({ ...row, tags: ["Legal"], summary: "never", client: "never" }));
+    const full = order.map((row) => ({ ...row, labels: ["Legal"], summary: "never", client: "never" }));
     for (const way of Object.values(neighboursOf(full, "b"))) expect(Object.keys(way).sort()).toEqual(way.locked ? ["locked", "position", "slug", "title"] : ["position", "slug", "title"]);
     expect(JSON.stringify(kindredOf(full, "a"))).not.toContain("never");
     expect(JSON.stringify(kindredOf(full, "b"))).toContain('"slug":"c","title":"C","position":3,"locked":true');

@@ -10,7 +10,7 @@ const twoDigits = (position: number) => String(position).padStart(2, "0");
  * Previous and Next project at the end of a case study (Bernardo, Dec 18, 2026): the home index's own rows, numbered by
  * their place in the index, with the way they go, and the index's arrow, on the right. In edit mode the links stay in the editor.
  * On the public page a row opens its study as a home row does: this one drains away and the next headline slides in.
- * A study with tags gets the smart pair instead (`kindredOf`): More like this, and Something different.
+ * A study with labels in its eyebrow gets the smart pair instead (`kindredOf`): More like this, and Something different.
  * A locked study's row ends in the lock, as in the index, and opens with a full load: its address answers each visitor
  * on their own. In edit mode it keeps its arrow.
  */

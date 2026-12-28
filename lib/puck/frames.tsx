@@ -22,7 +22,7 @@ import { BackToTop } from "../../components/case/BackToTop";
 import { HeaderAnchor } from "../../components/case/HeaderAnchor";
 import { CaseNeighbours } from "../../components/case/CaseNeighbours";
 import { CaseShell } from "../../components/case/CaseShell";
-import { kindredOf, neighboursOf, type Tagged } from "../../components/case/neighbours";
+import { kindredOf, neighboursOf, type Labelled } from "../../components/case/neighbours";
 import { LabelPicker } from "./label-picker";
 import { EDITOR_MAIN, studyArticle, type editorConfig, type HeaderSlots } from "./config";
 import { NEW_BLOCKS } from "./new-blocks";
@@ -545,20 +545,20 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
 
 type EditorConfig = typeof editorConfig;
 
-/** A study in the editor's index, with the labels it carries: the label picker offers them. */
-export type Indexed = Tagged & { labels?: readonly string[] };
+/** A study in the editor's index, with the labels it carries: the label picker offers them, and the case study end picks by them. */
+export type Indexed = Labelled;
 
 /** The study being edited and the editor's index in order, hidden studies too. */
 export const EditorIndex = createContext<{ slug: string; studies: readonly Indexed[]; shelf?: readonly string[] }>({ slug: "", studies: [] });
 
 /**
  * The end of a case study in the canvas, as the public page's layout draws it: the smart pair, or Previous and Next for
- * a study with no tags. It reads the editor's index, so a hidden study has rows and is reached by rows, and it takes this
- * study's title and tags from what is on screen. Not blocks: nothing selects, drags or edits the rows.
+ * a study with no labels. It reads the editor's index, so a hidden study has rows and is reached by rows, and it takes this
+ * study's title and labels from what is on screen, so the rows follow a label as it is ticked. Not blocks: nothing selects, drags or edits the rows.
  */
-function CaseEnd({ title, tags }: { title: string; tags: readonly string[] }) {
+function CaseEnd({ title, labels }: { title: string; labels: readonly string[] }) {
   const { slug, studies } = use(EditorIndex);
-  const order = studies.map((study) => (study.slug === slug ? { slug, title, tags } : study));
+  const order = studies.map((study) => (study.slug === slug ? { slug, title, labels } : study));
   const kindred = kindredOf(order, slug);
   return <CaseNeighbours editing {...(kindred.different ? kindred : neighboursOf(order, slug))} />;
 }
@@ -597,7 +597,7 @@ export function withFrames(config: EditorConfig): EditorConfig {
         <CaseShell editing>
           <main className={`${EDITOR_MAIN} ${archivoItalic.variable}`}>
             {studyArticle(props, headerSlots((props.metrics ?? []).length, props.labels ?? []))}
-            <CaseEnd title={props.title ?? ""} tags={props.tags ?? []} />
+            <CaseEnd title={props.title ?? ""} labels={props.labels ?? []} />
           </main>
           <BackToTop />
         </CaseShell>

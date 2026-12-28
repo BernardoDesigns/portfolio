@@ -19,7 +19,7 @@ import { fromEditorData, type EditorData } from "./editor-data";
 import { stillNeeded } from "../content/publish-steps";
 import { isDone, nextOpen, recheck, startWalk, type Walk } from "./walk";
 import { editorConfig } from "./config";
-import type { Tagged } from "../../components/case/neighbours";
+import type { Labelled } from "../../components/case/neighbours";
 import { EditorIndex, withFrames, type Indexed } from "./frames";
 import { EditorLayer, KEEP_MINE, type Discard, type PageNote, type Publish } from "./layer";
 import { MediaSlug, withMediaFields } from "./media-fields";

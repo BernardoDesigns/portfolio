@@ -18,9 +18,9 @@ import { archivoItalic } from "../../../fonts/italic";
  *  for a boundary that no host element mounting with it wraps, so the boundary sits outside the `<main>`.
  *  CaseShell draws the site bar above it and the home page's footer under it, each in the same frame, as it does in
  *  the editor's canvas. The study ends with the smart pair (More like this, Something different) picked from the public
- *  studies' tags, or Previous and Next when it has none, each with the home index's
+ *  studies' eyebrow labels, or Previous and Next when it has none, each with the home index's
  *  preview, then the back-to-top dot in its own band over the footer. The rows come from the index as visitors see it,
- *  so a locked study the index lists takes its place among them, by its card alone (it has no tags to pick by), and a
+ *  so a locked study the index lists takes its place among them, by its card, which carries its labels, and a
  *  locked study opened with the password finds its own neighbours. */
 export default async function CaseStudyLayout({ children, params }: LayoutProps<"/work/[slug]">) {
   const { slug } = await params;

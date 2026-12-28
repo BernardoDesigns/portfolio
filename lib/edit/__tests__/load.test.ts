@@ -90,7 +90,7 @@ describe("loadForEditing", () => {
 });
 
 describe("listForEditing", () => {
-  it("lists each study once, with the title, year, hidden and tags it opens with, and where it stands", async () => {
+  it("lists each study once, with the title, year, hidden and labels it opens with, and where it stands", async () => {
     await stores!.drafts.save("sample-draft", fixture);
     const hidden = { ...published, root: { props: { ...published.root.props, title: "Draft title", hidden: true } } };
     await stores!.drafts.save("sample-field-notes", hidden);
@@ -99,9 +99,9 @@ describe("listForEditing", () => {
     const samples = ["sample-clinic-scheduling", "sample-draft", "sample-field-notes"];
     const listed = (await listForEditing(stores)).filter(({ slug }) => samples.includes(slug));
     expect(listed.sort((a, b) => a.slug.localeCompare(b.slug))).toEqual([
-      { slug: "sample-clinic-scheduling", title: "Sample: Rethinking clinic scheduling", year: expect.any(Number), hidden: false, locked: false, offSite: false, tags: expect.any(Array), labels: [], status: "Published" },
-      { slug: "sample-draft", title: "Sample: A case study still being written", year: expect.any(Number), hidden: false, locked: false, offSite: false, tags: expect.any(Array), labels: [], status: "Draft" },
-      { slug: "sample-field-notes", title: "Draft title", year: expect.any(Number), hidden: true, locked: false, offSite: false, tags: expect.any(Array), labels: [], status: "Unpublished changes" },
+      { slug: "sample-clinic-scheduling", title: "Sample: Rethinking clinic scheduling", year: expect.any(Number), hidden: false, locked: false, offSite: false, labels: [], status: "Published" },
+      { slug: "sample-draft", title: "Sample: A case study still being written", year: expect.any(Number), hidden: false, locked: false, offSite: false, labels: [], status: "Draft" },
+      { slug: "sample-field-notes", title: "Draft title", year: expect.any(Number), hidden: true, locked: false, offSite: false, labels: [], status: "Unpublished changes" },
     ]);
   });
 
