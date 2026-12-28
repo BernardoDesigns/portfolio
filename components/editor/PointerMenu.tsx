@@ -5,6 +5,7 @@
 
 import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { ANNOUNCE, ElementTools, PageTools, Pill, PublishTool, STATUS } from "./tools";
+import { PencilGlyph } from "../icons";
 import { onEscape, useReturnFocus, useKeyboardLook } from "./keys";
 import type { BarAction, Device, ElementToolsProps, Failed, SaveStatus } from "./types";
 import { useStayInView } from "./viewport";
@@ -128,7 +129,10 @@ export function PointerMenu({ mode, anchor, onOutside, onAction, settingsOpen = 
           // A press on the menu goes no further than a hold: focus stays on the element. A layer's own field keeps its press.
           onMouseDown={(event) => event.preventDefault()}
         >
-          <Pill label={ANNOUNCE[mode]} margin={EDGE}>
+          {/* The edit dot, parked (Bernardo, Dec 28, 2026): while an element is open the dot is here, at the head of
+              its menu, and not on the mouse or on the element, where it covered small things. It takes no press and
+              says nothing. Only for a hovering, fine pointer, as the mouse's dot is. */}
+          <Pill label={ANNOUNCE[mode]} margin={EDGE} lead={<span className="editor-parked" aria-hidden="true"><PencilGlyph /></span>}>
             <ElementTools mode={mode} onAction={onAction} {...tools} />
           </Pill>
           {open && children}

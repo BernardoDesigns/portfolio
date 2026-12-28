@@ -79,6 +79,8 @@ type PillProps = {
   label: string;
   // The room the pill leaves the window at each side.
   margin: number;
+  // What sits at the head of the pill, before the strip, and never scrolls: the parked edit dot.
+  lead?: ReactNode;
   // The end that must stay readable, beside the strip: Publish.
   end?: ReactNode;
   children: ReactNode;
@@ -86,11 +88,12 @@ type PillProps = {
 
 // The pill the pointer menu and the page tools share. Its controls scroll in a strip, and the end that must stay
 // readable sits beside the strip, never over it.
-export function Pill({ label, margin, end, children }: PillProps) {
+export function Pill({ label, margin, lead, end, children }: PillProps) {
   const bar = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const pinned = useRef<HTMLDivElement>(null);
+  const head = useRef<HTMLDivElement>(null);
   // Which way the strip has more, for the chevron: "none" when it has none, or when its cell is too narrow to draw it.
   const [more, setMore] = useState<"none" | "left" | "right">("none");
 
@@ -115,7 +118,8 @@ export function Pill({ label, margin, end, children }: PillProps) {
       // A size change already queued when the bar folds away still calls in, with nothing left to read.
       if (!strip.current || !track.current || !bar.current) return;
       const box = strip.current;
-      const pinnedWidth = widthOf(pinned.current);
+      // The head counts with the pinned end: both stay beside the strip. Not drawn (touch), it has no width.
+      const pinnedWidth = widthOf(pinned.current) + widthOf(head.current);
       const room = document.documentElement.clientWidth - 2 * margin - BORDER_PX - pinnedWidth;
       const origin = track.current!.getBoundingClientRect().left;
       // A control the stylesheet leaves out (the previews on a phone) has no box, and is not counted.
@@ -174,6 +178,11 @@ export function Pill({ label, margin, end, children }: PillProps) {
       // Element tools rest quieter than page tools (globals.css).
       data-tools={label === ANNOUNCE.page ? "page" : "element"}
     >
+      {lead && (
+        <div ref={head} className="editor-lead">
+          {lead}
+        </div>
+      )}
       <div ref={strip} className="editor-scroll">
         <div ref={track} className="editor-track">
           {children}
@@ -237,11 +246,14 @@ export function ElementTools({
               ))}
             </Group>
           ))}
-      {/* A click in a text block always lands in its text, so Duplicate and Delete ride along after the marks: without
-          them a pointer has no way to copy or delete the block. The move arrows stay with the block's own tools.
+      {/* A click in a text block always lands in its text, so the block's own tools ride along after the marks: the two
+          move arrows (Bernardo, Dec 28, 2026: every block's menu has them, as a section header's does), Duplicate and
+          Delete. Without them a pointer has no way to move, copy or delete the block.
           Text that is no block (the header's summary) passes them in `without`: a tool with nothing to act on is not shown. */}
       {mode === "text" && !(without.includes("duplicate") && without.includes("delete")) && (
         <Group>
+          <Tool label={<UpGlyph />} name="Move up" disabled={!canMoveUp} onPress={act("up")} />
+          <Tool label={<DownGlyph />} name="Move down" disabled={!canMoveDown} onPress={act("down")} />
           {!without.includes("duplicate") && <Tool label="Duplicate" onPress={act("duplicate")} />}
           {!without.includes("delete") && <Tool label="Delete" onPress={act("delete")} />}
         </Group>

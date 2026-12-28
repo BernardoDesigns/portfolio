@@ -57,6 +57,9 @@ const optionalPattern = (pattern: RegExp, error: string) =>
  */
 const oneLine = z.string().refine((value) => !/[\r\n\v\f\x85\p{Zl}\p{Zp}]/u.test(value), { error: "must be one line" });
 
+/** The longest the eyebrow's third label may be. */
+export const MAX_DETAIL_LENGTH = 60;
+
 /**
  * The words the site matches studies by at the end of a study. Optional: a study with none is simply never "like"
  * another. Each is one trimmed line, and no two are the same word in other letter case.
@@ -265,6 +268,8 @@ const caseStudy = (mode: ValidationMode) => {
           client: z.string(),
           role: z.string(),
           year: z.number().int().min(1990).max(2100),
+          /** The eyebrow's third label, after the client and the role: any short line. None or empty: not drawn (Bernardo, Dec 28, 2026). */
+          detail: oneLine.max(MAX_DETAIL_LENGTH, { error: `must be ${MAX_DETAIL_LENGTH} characters or fewer` }).optional(),
           summary: richTextDoc(mode),
           tags,
           labels,

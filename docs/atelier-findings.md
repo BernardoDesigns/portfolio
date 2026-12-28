@@ -29,10 +29,18 @@
 - 2026-12-27, PR 310: a link with a query that has no value (`?password`, `?wrong`) reached the page under `next start` and in every test, and never on Vercel, where the query was dropped on the way through the proxy's rewrite. The owner found it on the preview. A query that a page reads carries a value (`?password=1`); what only Vercel does differently is checked on a preview before the owner is asked to look.
 - 2026-12-28, logic: three new tests in ten builds passed with the thing they guard broken. One refused a sample SVG that was unreadable for another reason, one looked for a sheet after it had already left, one only read the source for the names of handlers. A test of a refusal hands over a sample that is good in every other way; a test that something never shows watches the whole time, not at the end; a test of a gesture makes the gesture.
 
+- 2026-12-28, PR 314: a helper drawn on the page for a field (the pinned dot of PR 306) was placed from the field's box each frame. When the field's element was swapped out by a re-render the kept reference measured as an empty box at 0,0, and the dot sat in the page's top left corner until the owner found it. What Atelier should learn: anything placed from a kept element must check the element is still in the page (`isConnected`, or a box with a size) before it draws, and a browser test should end by asserting nothing of the helper is left behind after its owner goes.
+
+- 2026-12-28, logic: "the mouse always wears the edit dot" (the owner, Dec 27) was built as "always, wherever the Dec 25 rule already showed it", so it changed nothing he could see and he reported it as not fixed. What Atelier should learn: when a new instruction can be read as leaving an older rule standing or as replacing it, ask which, with both drawn out, before building. A card with the two readings took him one tap on Dec 28.
+
 ## Reversals
 
 | When | What flipped | Caught at | Cost |
 |---|---|---|---|
+| 2026-12-28 | The pinned edit dot on the block (PRs 304 to 306, the owner's own sketch): parked on the block's top edge it covered too much of a small block; it is parked in the block's menu instead | production, by the owner, the first morning he used the editor in earnest | three PRs of pin work replaced in PR 314 |
+| 2026-12-28 | Where the mouse wears the edit dot: only over what a click edits (the owner, Dec 25, PR 264); now all over the page, and not at all while a block is open | production, by the owner | PR 314, and a card to settle the reading first |
+| 2026-12-28 | Move arrows: kept off a text block's menu ("the move arrows stay with the block's own tools"); the owner wants them in every block's menu | production, by the owner | a few lines in PR 314 |
+| 2026-12-28 | The eyebrow's third place: removed with the year (the owner, Dec 25, PR 274); back as a free label that is not drawn while empty | production, by the owner | a new optional field in PR 314 |
 | 2026-12-27 | Photography's menu item (PR 307): "Lock this page…"; the owner calls pages behind the password hidden and keeps "lock" for the whole site's lock on home, so it is "Hide this page…" | the same day, by the owner, in the thread | a rename in PR 310 |
 | 2026-12-27 | Whole site lock: it closed every address, pages behind the password too (Dec 24, and again on a card on Dec 27); the owner wants locked studies and locked photography to open with the password while the rest is Under construction | production, by the owner, ten minutes after PR 307 merged | one PR (308) |
 | 2026-12-27 | Send to top (PR 305): focus followed the photo to the top and took the page with it; the owner wants to stay where he is and keep promoting | production, by the owner, twenty minutes after merge | one PR (306) |

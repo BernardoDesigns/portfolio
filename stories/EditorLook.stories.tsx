@@ -91,11 +91,14 @@ async function expectInsidePill(canvasElement: HTMLElement) {
   const last = !actions.length && bar.dataset.more === "none" ? drawn[drawn.length - 1] : undefined;
   for (const action of actions) expectInnerPill(action, bar);
   if (actions.length) await waitFor(() => expect(bar.getBoundingClientRect().right - actions[actions.length - 1].getBoundingClientRect().right).toBeCloseTo(4, 0));
-  await expect(radii(first).slice(0, 2).every((r) => r >= 22)).toBe(true);
+  // Behind the parked edit dot (the pointer menu, for a hovering, fine pointer) the first control is an inner one.
+  const head = bar.querySelector(".editor-lead");
+  const led = !!head && head.getClientRects().length > 0;
+  if (!led) await expect(radii(first).slice(0, 2).every((r) => r >= 22)).toBe(true);
   if (last) await expect(radii(last).slice(2).every((r) => r >= 22)).toBe(true);
   for (const control of drawn) {
     const [tl, bl, tr, br] = radii(control);
-    if (control !== first) expect([tl, bl], control.textContent ?? "").toEqual([2, 2]);
+    if (control !== first || led) expect([tl, bl], control.textContent ?? "").toEqual([2, 2]);
     if (control !== last) expect([tr, br], control.textContent ?? "").toEqual([2, 2]);
   }
 }

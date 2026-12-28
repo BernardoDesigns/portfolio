@@ -37,7 +37,9 @@ export function pointFromEvent(event: { pointerType: string; clientX: number; cl
 // It pours to the pointer once per move, then sits on it each frame until the pointer rests, and no frame is
 // scheduled while it is still. A dot that was hidden appears on the pointer with no pour, and with reduced motion
 // it is always on the pointer. Without a hovering, fine pointer it stays hidden.
-export function PointerDot({ point }: { point: Point | null }) {
+// `plain` drops the pencil and shrinks it to the public home page's own dot: over ground with nothing to edit that still
+// answers the mouse (the GitHub strip).
+export function PointerDot({ point, plain = false }: { point: Point | null; plain?: boolean }) {
   const dot = useRef<HTMLDivElement>(null);
   const run = useRef<{ at: Point | null; from: Point; to: Point; start: number | null; fresh: boolean; frame: number }>({
     at: null, from: { x: 0, y: 0 }, to: { x: 0, y: 0 }, start: null, fresh: false, frame: 0,
@@ -84,7 +86,7 @@ export function PointerDot({ point }: { point: Point | null }) {
   useEffect(() => () => cancelAnimationFrame(run.current.frame), []);
 
   return (
-    <div ref={dot} className="pointer-dot" aria-hidden="true" hidden>
+    <div ref={dot} className="pointer-dot" data-plain={plain ? "" : undefined} aria-hidden="true" hidden>
       <PencilGlyph />
     </div>
   );
