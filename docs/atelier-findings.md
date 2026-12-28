@@ -38,6 +38,7 @@
 
 | When | What flipped | Caught at | Cost |
 |---|---|---|---|
+| 2026-12-28 | Under Construction page: its bar was built bare, with no name or logo (PR 259) and only the icons (PRs 292, 309); the owner asked for his logo and name on it, so it now wears the site bar in a locked form | production, by the owner, with the site locked | one small PR (318) |
 | 2026-12-28 | The pinned edit dot on the block (PRs 304 to 306, the owner's own sketch): parked on the block's top edge it covered too much of a small block; it is parked in the block's menu instead | production, by the owner, the first morning he used the editor in earnest | three PRs of pin work replaced in PR 314 |
 | 2026-12-28 | Where the mouse wears the edit dot: only over what a click edits (the owner, Dec 25, PR 264); now all over the page, and not at all while a block is open | production, by the owner | PR 314, and a card to settle the reading first |
 | 2026-12-28 | Move arrows: kept off a text block's menu ("the move arrows stay with the block's own tools"); the owner wants them in every block's menu | production, by the owner | a few lines in PR 314 |

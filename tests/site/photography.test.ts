@@ -42,6 +42,16 @@ describe("photography page", () => {
     expect(fs.readFileSync("components/case/BackToTop.tsx", "utf8")).toContain("doc.querySelector(header)");
   });
 
+  it("keeps only the camera, the envelope and the switch, top and bottom, when opened through the whole site's lock (Bernardo, Dec 28, 2026)", () => {
+    const html = render([photo("1", 135, 240)], { closed: true });
+    expect(html).toContain('<header class="site-nav" data-closed="">');
+    expect(html.match(/data-glyph="[a-z]+"/g)).toEqual(['data-glyph="flickr"', 'data-glyph="email"', 'data-glyph="flickr"', 'data-glyph="email"']);
+    expect(html).not.toContain(">Work<");
+    expect(html).not.toContain("social-menu");
+    // Open, it is the whole bar.
+    expect(render([photo("1", 135, 240)])).toContain(">Work<");
+  });
+
   it("says so in words when the stream is empty, and still links to Flickr", () => {
     const html = render([]);
     expect(html).toContain("No photos on the roll right now.");
