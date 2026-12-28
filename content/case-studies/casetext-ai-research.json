@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "casetext-ai-research",
-  "updatedAt": "2026-12-28T12:33:51.216Z",
+  "updatedAt": "2026-12-28T16:39:05.317Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
@@ -824,10 +824,12 @@
       "props": {
         "id": "img-4",
         "image": {
-          "src": "/media/casetext-ai-research/125fc13e53f106dbb94af91d.png",
+          "src": "/media/casetext-ai-research/0a5ae90a0b864b8130053d05.webp",
           "alt": "Three charts. Monthly new users rising from about 38 thousand to about 92 thousand, Jan 2015 to Feb 2016. Traffic share: Casetext 57 percent, Fastcase 19, Bloomberg Law 11, Casemaker 8, Ravel Law 5. Community contributions rising from about 25 thousand to over 500 thousand, Sep 2015 to Feb 2016.",
+          "name": "casetext-tracked-metrics-cards.png",
           "width": 2560,
-          "height": 766
+          "height": 776,
+          "original": "originals/casetext-ai-research/693b3081-5856-4c85-8e12-20ecfc84cbbe.png"
         },
         "size": "wide",
         "placement": {
