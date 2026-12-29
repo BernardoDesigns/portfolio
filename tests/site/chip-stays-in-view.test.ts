@@ -5,7 +5,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { StatusChip } from "../../components/editor/PointerMenu";
-import { isTypedIn, LIFT, LIFT_MAX, liftFor, spanFor, TOUCH, touchAnchor, TYPING } from "../../components/editor/viewport";
+import { isTypedIn, sizeChanged, LIFT, LIFT_MAX, liftFor, spanFor, TOUCH, touchAnchor, TYPING } from "../../components/editor/viewport";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -131,6 +131,16 @@ describe("the status chip", () => {
     expect(spanFor(800, { offsetTop: 120, height: 460, scale: 1 })).toEqual({ roof: 120, floor: 580 });
     expect(spanFor(800, { offsetTop: 500, height: 460, scale: 1 }), "never past the window").toEqual({ roof: 500, floor: 800 });
     expect(spanFor(800, { offsetTop: 100, height: 300, scale: 2 }), "pinched in, the whole window counts").toEqual({ roof: 0, floor: 800 });
+  });
+
+  it("tells a keyboard from a pan: only another height is a change", () => {
+    expect(sizeChanged(NaN, 460), "a first look").toBe(true);
+    expect(sizeChanged(800, 460), "the keyboard came").toBe(true);
+    expect(sizeChanged(460, 800), "and went").toBe(true);
+    expect(sizeChanged(460, 460)).toBe(false);
+    expect(sizeChanged(460.3, 459.6), "a pixel of drift while the view pans").toBe(false);
+    const chrome = readFileSync("lib/puck/chrome.tsx", "utf8");
+    expect(chrome, "the docked tools give way for a caret move or a keyboard, nothing else").toMatch(/const resized = sizeChanged\(seen, height\);\s*seen = height;\s*if \(at\.docked && \(moved \|\| resized\)\) \{/);
   });
 
   it("never puts the tools of text typed in by touch over that text", () => {

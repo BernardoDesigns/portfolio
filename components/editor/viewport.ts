@@ -29,6 +29,16 @@ export function spanFor(windowHeight: number, view: View | null | undefined): Sp
   return { roof, floor: Math.max(roof, Math.min(windowHeight, Math.round(view.offsetTop + view.height))) };
 }
 
+/**
+ * Whether the part in view is another size than `seen`, its height when last looked at: a keyboard came or went.
+ * The view's own height is read, not the span's, whose ends are rounded apart; a pixel of drift is a pan, not a
+ * keyboard. A first look (`seen` is NaN) counts as a change.
+ */
+export const sizeChanged = (seen: number, height: number) => !(Math.abs(seen - height) <= 1);
+
+/** The height of the part of this window in view, now. */
+export const heightNow = () => window.visualViewport?.height ?? window.innerHeight;
+
 /** `spanFor` of this window, now. */
 export const spanNow = (): Span => spanFor(window.innerHeight, window.visualViewport);
 

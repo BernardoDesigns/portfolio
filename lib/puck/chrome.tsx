@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import type { BarAction, Mark, SaveStatus } from "../../components/editor/types";
 import { onEscape } from "../../components/editor/keys";
-import { spanNow, TOUCH, touchAnchor } from "../../components/editor/viewport";
+import { heightNow, sizeChanged, spanNow, TOUCH, touchAnchor } from "../../components/editor/viewport";
 import { wheelScroll } from "./wheel-scroll";
 import { PointerDot, pointFromEvent, type Point } from "../../components/editor/PointerDot";
 import { PointerMenu, StatusChip, type Box, type ElementMode } from "../../components/editor/PointerMenu";
@@ -94,7 +94,8 @@ function caretTop(canvas: Document, field: Element): number | null {
   const line = range.startContainer;
   if (line.nodeType !== 1 || line === field) return null;
   const at = line.childNodes[range.startOffset] ?? line.childNodes[range.startOffset - 1];
-  if (at?.nodeType === 1) return (at as Element).getBoundingClientRect().top;
+  // The last of its boxes: a thing that wraps ends on the caret's line, not where it began.
+  if (at?.nodeType === 1) return [...(at as Element).getClientRects()].pop()?.top ?? null;
   return line.textContent ? null : (line as Element).getBoundingClientRect().top;
 }
 const CHROME = ".editor-pointer, .editor-chip-wrap";
@@ -345,8 +346,9 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
           // Once for each move of the caret, and when the part in view changes size (the keyboard comes up). Never on
           // a scroll, one that docks the tools again or pans the view included: the page is the person's to scroll,
           // past the caret too.
-          const resized = seen !== floor - roof;
-          seen = floor - roof;
+          const height = heightNow();
+          const resized = sizeChanged(seen, height);
+          seen = height;
           if (at.docked && (moved || resized)) {
             const caret = caretTop(canvas, textField);
             const clear = roof + MENU_ROOM + CARET_CLEAR;
