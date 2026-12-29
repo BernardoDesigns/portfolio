@@ -4298,11 +4298,14 @@ body:has(.case-study) {
 
 /* Every caption shares one cell and only the one on show is seen, so the cell is as tall as the longest and nothing
    under the block moves as the slides turn. */
+/* Centered under the image, as the arrows and the count are (Bernardo, Dec 29, 2026), every line of a long one too. */
 .slide-captions {
   display: grid;
   margin-top: 0.75rem;
   font-family: var(--font-mono);
   font-size: var(--mono-size);
+  text-align: center;
+  text-wrap: balance;
 }
 
 .slide-captions p {
