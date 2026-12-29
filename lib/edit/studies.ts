@@ -1,6 +1,7 @@
 "use server";
 
 import { requireEditor } from "../auth/gate";
+import { startingPlacement } from "../content/layout";
 import { CURRENT_SCHEMA_VERSION } from "../content/migrations";
 import { mediaIn } from "../content/publish-checks";
 import { readOrMake } from "../media/variants";
@@ -183,7 +184,8 @@ export async function createStudy(title: string): Promise<StudyResult> {
         seo: { title: "", description: "", ogImage: null },
       },
     },
-    content: [{ type: "RichText", props: { id: "text-1", doc: EMPTY_DOC } }],
+    // The starting text sits on a new text block's columns, stored, so the page draws it where the canvas does.
+    content: [{ type: "RichText", props: { id: "text-1", doc: EMPTY_DOC, placement: startingPlacement("RichText") } }],
     zones: {},
   }));
   return { ok: true, to: `/edit/work/${slug}` };

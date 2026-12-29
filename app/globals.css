@@ -5984,6 +5984,15 @@ span.editor-more {
   pointer-events: none;
 }
 
+/* A block picked with others by a shift click wears the selected frame's line, drawn on its own Tab stop's box. The one
+   clicked last is selected too, and has the frame itself. */
+[data-picked] > .editor-block:not(:has(> .editor-frame)) > .editor-pick {
+  margin: calc(var(--rule-outline) * -1);
+  box-sizing: content-box;
+  border: var(--rule-outline) solid var(--fg);
+  outline: var(--rule-divider) solid var(--ground);
+}
+
 /* Each control keeps a 44 by 44px hit area. What shows is drawn beside the box, outside the block. */
 .editor-handle,
 .editor-point {
