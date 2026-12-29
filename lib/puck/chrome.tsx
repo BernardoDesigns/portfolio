@@ -89,9 +89,13 @@ function caretTop(canvas: Document, field: Element): number | null {
   const range = selection.getRangeAt(0);
   const drawn = range.getClientRects()[0];
   if (drawn) return drawn.top;
-  // On an empty line the caret sits in the line's own element and has no box: the line's box is its place.
+  // On an empty line the caret sits in the line's own element and has no box. Its place is the thing it stands at
+  // (the break that holds an empty line open), or the line itself when the line has no words.
   const line = range.startContainer;
-  return line.nodeType === 1 && line !== field ? (line as Element).getBoundingClientRect().top : null;
+  if (line.nodeType !== 1 || line === field) return null;
+  const at = line.childNodes[range.startOffset] ?? line.childNodes[range.startOffset - 1];
+  if (at?.nodeType === 1) return (at as Element).getBoundingClientRect().top;
+  return line.textContent ? null : (line as Element).getBoundingClientRect().top;
 }
 const CHROME = ".editor-pointer, .editor-chip-wrap";
 
@@ -316,8 +320,8 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
     // window, not in the canvas, and a box handed over a frame late showed as the menu trailing its block on a scroll
     // (Bernardo, Dec 27, 2026).
     const touch = window.matchMedia?.(TOUCH).matches ?? false;
-    // The part in view when the tools were last placed, and whether the caret has moved since.
-    let seen = { roof: NaN, floor: NaN };
+    // The height of the part in view when the tools were last placed, and whether the caret has moved since.
+    let seen = NaN;
     let moved = false;
     const onCaret = () => void (moved = true);
     canvas.addEventListener("selectionchange", onCaret);
@@ -338,10 +342,11 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
           // top of the part in view, and the page gives way so the caret's line is clear of them.
           const at = touchAnchor(from, to, MENU_ROOM, { roof, floor });
           [from, to] = [at.top, at.top + at.height];
-          // Once for each move of the caret, and when the part in view changes (the keyboard comes up). Never on a
-          // scroll, one that docks the tools again included: the page is the person's to scroll, past the caret too.
-          const resized = seen.roof !== roof || seen.floor !== floor;
-          seen = { roof, floor };
+          // Once for each move of the caret, and when the part in view changes size (the keyboard comes up). Never on
+          // a scroll, one that docks the tools again or pans the view included: the page is the person's to scroll,
+          // past the caret too.
+          const resized = seen !== floor - roof;
+          seen = floor - roof;
           if (at.docked && (moved || resized)) {
             const caret = caretTop(canvas, textField);
             const clear = roof + MENU_ROOM + CARET_CLEAR;

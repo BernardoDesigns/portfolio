@@ -23,7 +23,7 @@ On 5 he was asked on a card (stop the zoom at the file's real detail, keep bigge
 - Cause: the tools were placed by the window's height. A phone's keyboard covers the window's foot without making the window shorter (iOS), so "the bottom" was under the keyboard, and for a block taller than what was left the tools were laid a fixed distance over that bottom: on the lines being typed.
 - The part of the window in view is read from the visual viewport (`spanFor` in `components/editor/viewport.ts`): the tools are placed in it, and placed again when it changes size or moves.
 - For text typed in by touch (`(pointer: coarse)`), the tools are never over the text: beside it, over or under, when there is room there in view; else docked at the top of the part in view, the far end from the caret, which a phone keeps just over its keyboard.
-- Docked, the canvas gives way so the caret's line is clear of the tools: once for each move of the caret and whenever the part in view changes (the keyboard comes up), never on a scroll, so the page can still be scrolled past the caret and back. Not while words are selected.
+- Docked, the canvas gives way so the caret's line is clear of the tools: once for each move of the caret and whenever the part in view changes size (the keyboard comes up), never on a scroll, so the page can still be scrolled past the caret and back. Not while words are selected.
 - Known: with the canvas at its very top and the caret in the first 72px of the view, nothing can give way, and the docked tools are over that line until the page is scrolled.
 - With a mouse nothing changes.
 

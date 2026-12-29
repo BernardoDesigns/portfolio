@@ -133,17 +133,19 @@ test("the text tools are never over the line being typed, however little of the 
   const before = await text.evaluate(() => window.scrollY);
   await text.evaluate(() => window.scrollBy({ top: 200, behavior: "instant" }));
   await page.waitForTimeout(400);
-  expect(await text.evaluate(() => window.scrollY)).toBe(before + 200);
+  expect(await text.evaluate(() => window.scrollY)).toBeCloseTo(before + 200, 0);
   // Nor is one that goes past the text's foot, where the tools leave their dock, and back to where they take it again.
   const foot = await text.evaluate((el) => {
     window.scrollBy({ top: el.getBoundingClientRect().bottom - 100, behavior: "instant" });
     return window.scrollY;
   });
   await page.waitForTimeout(400);
-  expect(await text.evaluate(() => window.scrollY)).toBe(foot);
+  expect(await text.evaluate(() => window.scrollY)).toBeCloseTo(foot, 0);
+  expect((await menu(page).boundingBox())!.y, "the tools have left their dock: they are under the text").toBeGreaterThan(60);
   await text.evaluate(() => window.scrollBy({ top: -150, behavior: "instant" }));
   await page.waitForTimeout(400);
-  expect(await text.evaluate(() => window.scrollY)).toBe(foot - 150);
+  expect(await text.evaluate(() => window.scrollY)).toBeCloseTo(foot - 150, 0);
+  expect((await menu(page).boundingBox())!.y, "and are docked again").toBeLessThan(40);
 });
 
 test("Back to top is not there on a page nobody has scrolled, and is after scrolling", async ({ page }) => {
