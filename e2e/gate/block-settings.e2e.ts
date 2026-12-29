@@ -29,7 +29,7 @@ async function toPage(page: Page) {
   await expect(menu(page)).toHaveCount(0);
 }
 
-test("block settings: Video link fills from Vimeo, Image alt and caption from image mode; all saved", async ({ page }) => {
+test("block settings: Video link fills from Vimeo, its caption is typed under it, Image alt from image mode; all saved", async ({ page }) => {
   await page.goto("/edit/sign-in");
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
@@ -74,21 +74,28 @@ test("block settings: Video link fills from Vimeo, Image alt and caption from im
   await popover(page, "Video").getByLabel("Loop quietly (plays on scroll in)").check();
   await page.keyboard.press("Escape");
   await toPage(page);
+  // Its caption is typed under it, now that it has its link (Bernardo, Dec 29, 2026), and Settings holds no second one.
+  const videoCaption = canvas(page).locator("figure.video figcaption");
+  await expect(videoCaption.locator("[contenteditable]")).toHaveAttribute("data-placeholder", "Add caption here (optional)");
+  await videoCaption.locator("[contenteditable]").click();
+  await page.keyboard.type("A video caption");
+  await expect(videoCaption).toHaveText("A video caption");
+  await expect(videoCaption).toHaveCSS("text-align", "center");
+  await toPage(page);
 
-  // Image: image mode's Caption and Alt text open the popover at that field.
+  // Image: image mode's Alt text opens the popover at that field. There is no Caption tool and no Caption in Settings:
+  // it is typed under the image, and an image with no file yet has none (captions.e2e.ts has the uploaded one).
   await add(page, "Image");
   await expect(bar(page)).toHaveAttribute("aria-label", "Image tools");
-  await bar(page).getByRole("button", { name: "Caption" }).click();
-  await expect(popover(page, "Image").getByLabel("Caption")).toBeFocused();
-  await page.keyboard.type("A caption");
-  await expect(canvas(page).locator("figcaption")).toHaveText("A caption");
-  await page.keyboard.press("Escape");
-  // Focus goes back to the control that opened it.
-  await expect(bar(page).getByRole("button", { name: "Caption" })).toBeFocused();
+  await expect(bar(page).getByRole("button", { name: "Caption" })).toHaveCount(0);
+  await expect(canvas(page).locator("figure.block-image figcaption")).toHaveCount(0);
   await bar(page).getByRole("button", { name: "Alt text" }).click();
   await expect(popover(page, "Image").getByLabel("Alt text")).toBeFocused();
+  await expect(popover(page, "Image").getByLabel("Caption")).toHaveCount(0);
   await page.keyboard.type("A sketch of the flow");
   await page.keyboard.press("Escape");
+  // Focus goes back to the control that opened it.
+  await expect(bar(page).getByRole("button", { name: "Alt text" })).toBeFocused();
   await toPage(page);
 
   // The popover is about its block: choosing another puts it away (focus stays on that block), and so does Done.
@@ -114,6 +121,7 @@ test("block settings: Video link fills from Vimeo, Image alt and caption from im
   // Saved: a reload keeps every setting.
   await page.reload();
   await expect(blocks(page)).toHaveCount(3, { timeout: 20_000 });
+  await expect(videoCaption).toHaveText("A video caption");
   await canvas(page).getByRole("button", { name: "Video", exact: true }).focus();
   await page.keyboard.press("Enter");
   await bar(page).getByRole("button", { name: "Settings" }).click();
@@ -129,16 +137,21 @@ test("block settings: Video link fills from Vimeo, Image alt and caption from im
   await expect(popover(page, "Image").getByLabel("Alt text")).toHaveValue("A sketch of the flow");
   // The frame is named by its alt text, so two images are told apart.
   await expect(canvas(page).getByRole("button", { name: "Image: A sketch of the flow", exact: true })).toBeAttached();
-  // Emptied optional values never block a draft save.
-  await popover(page, "Image").getByLabel("Caption").fill("");
-  await expect(canvas(page).locator("figcaption")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await toPage(page);
+  // Emptied optional values never block a draft save.
+  await videoCaption.locator("[contenteditable]").click();
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.press("Backspace");
+  await expect(videoCaption).toHaveText("");
+  await toPage(page);
   await saved(page);
-  // And they stay empty after a reload.
+  // And they stay empty after a reload: the field is back with its placeholder, and the image with no file has none.
   await page.reload();
   await expect(blocks(page)).toHaveCount(3, { timeout: 20_000 });
-  await expect(canvas(page).locator("figcaption")).toHaveCount(0);
+  await expect(videoCaption).toHaveText("");
+  await expect(videoCaption.locator("[contenteditable]")).toHaveAttribute("data-placeholder", "Add caption here (optional)");
+  await expect(canvas(page).locator("figure.block-image figcaption")).toHaveCount(0);
 
   // Gone again: delete the throwaway.
   await (await pageTools(page)).getByRole("button", { name: "Page" }).click();

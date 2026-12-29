@@ -67,7 +67,7 @@ export type GoTo = (block: string, settings?: boolean) => void;
  * iframe; its wrapper cancels mousedown, so a press on a control leaves the canvas selection (and text mode) where it was.
  */
 /** The image-mode control that asks for each field, by its text. */
-const OPENERS = { replace: "Replace image", alt: "Alt text", caption: "Caption" } as const;
+const OPENERS = { replace: "Replace image", alt: "Alt text" } as const;
 /** The file tool on an image with no picture yet (components/editor/tools.tsx). */
 const UPLOAD = "Upload image";
 
@@ -462,9 +462,9 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
       if (shown) putAway();
       return setEditing(imageTarget);
     }
-    // Image mode's Replace image, Alt text and Caption: the block's popover, at that field.
+    // Image mode's Replace image and Alt text: the block's popover, at that field.
     if (action === "replace") chooser.current?.click();
-    if (action === "replace" || action === "alt" || action === "caption") return openSettings(action);
+    if (action === "replace" || action === "alt") return openSettings(action);
     if (editor && (RICH_MARKS as string[]).includes(action)) {
       if (action !== "link") return applyMark(editor, action as Exclude<Mark, "link">);
       // In a link, Link opens its address to edit or remove; elsewhere it asks for a new one.
