@@ -5,6 +5,7 @@ import { slideBoxShape } from "../../lib/content/slides";
 import { SlideShowBox } from "../SlideShowBox";
 import { EmptySlot } from "./EmptySlot";
 import { BlockImg } from "./Image";
+import { ZoomOpen } from "./ZoomOpen";
 
 type Slide = Omit<BlockProps<"SlideShow">["slides"][number], "caption"> & { caption?: ReactNode };
 
@@ -30,6 +31,7 @@ export function SlideShow({ slides, placement, shape, editing }: { slides: Slide
           ))}
         </SlideShowBox>
       )}
+      {shown.length > 0 && !editing ? <ZoomOpen label="See this slide show larger" /> : null}
     </figure>
   );
 }

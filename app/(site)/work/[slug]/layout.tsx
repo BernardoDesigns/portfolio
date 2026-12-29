@@ -2,6 +2,7 @@ import { ViewTransition } from "react";
 import { BackToTop } from "@/components/case/BackToTop";
 import { CaseNeighbours } from "@/components/case/CaseNeighbours";
 import { CaseShell } from "@/components/case/CaseShell";
+import { Lightbox } from "@/components/case/Lightbox";
 import { RowPreviews } from "@/components/case/RowPreviews";
 import { kindredOf, neighboursOf } from "@/components/case/neighbours";
 import { studyProps } from "@/components/case-transition";
@@ -43,6 +44,7 @@ export default async function CaseStudyLayout({ children, params }: LayoutProps<
       </ViewTransition>
       {previews.length > 0 ? <RowPreviews previews={previews} /> : null}
       <BackToTop />
+      <Lightbox />
     </CaseShell>
   );
 }

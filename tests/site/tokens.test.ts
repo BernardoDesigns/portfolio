@@ -258,11 +258,13 @@ describe("grain", () => {
     // named in the direction's palette, that hide no grain the page ground shows.
     // Nor are the home index's preview window and its phone dock (Bernardo's pick, Dec 22 2026): opaque layers on purpose,
     // over the rows for as long as one is previewed.
+    // Nor is the lightbox's ground (Bernardo's pick, Dec 28 2026, "Grows in place"): the page's ground over the page while
+    // an image is open, with a grain and seams of its own drawn on it.
     // Nor is the phone menu's fill (the links and the plus on its Ink boards): it lies on Ink, not on the page.
     // The editor kit's chrome is an opaque layer on purpose (a dialog over a dimmed page), so its rules are out of this count.
     const boxes = css
       .replace(/[^{}]*::selection\s*{[^}]*}/g, "")
-      .replace(/\.(?:video-box \.btn|ba-grip|home-preview-sheet|index-dock)\s*{[^}]*}/g, "")
+      .replace(/\.(?:video-box \.btn|ba-grip|home-preview-sheet|index-dock|lightbox-ground)\s*{[^}]*}/g, "")
       .replace(/[^{}]*\.social-(?:way|plus)[^{}]*{[^}]*}/g, "")
       .replace(/[^{}]*\.(?:editor|index-edit)-[^{}]*{[^}]*}/g, "");
     expect(boxes.match(/background(-color)?:\s*var\(--ground\)/g)).toHaveLength(1);

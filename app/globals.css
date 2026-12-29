@@ -4346,6 +4346,267 @@ body:has(.case-study) {
   }
 }
 
+/* ==== Lightbox ====
+   An image block's picture and a slide show's open larger (Bernardo, Dec 28, 2026; his pick of the sketch: "Grows in
+   place" with the "Click to enlarge" pill). No new surface: the page's own ground, grain and seams come up over the
+   text and the image grows from where it sits to the size of the window. components/case/Lightbox.tsx mounts it on a
+   case study and sets :root[data-zoom]; a figure that opens carries the magnifier button, and the editor has neither. */
+/* Until the lightbox is mounted (script, a case study's public page) a figure is what it was: no button, no pointer. */
+.zoom-open {
+  display: none;
+}
+
+:root[data-zoom] figure:has(> .zoom-open) {
+  position: relative;
+}
+
+:root[data-zoom] figure:has(> .zoom-open) img {
+  cursor: zoom-in;
+}
+
+/* While the pill stands in for the mouse, the browser's own pointer steps aside. */
+:root[data-zoom].zoom-cursor figure:has(> .zoom-open) img,
+.zoom-cursor .lightbox-stage,
+.zoom-cursor .lightbox-stage img {
+  cursor: none;
+}
+
+/* The magnifier: the figure's one button, in its top right corner (a slide show's controls and a caption sit under
+   the image, so the top is the corner every figure has). Touch has no hover, so a finger sees it, always; a mouse has
+   the pill and never sees it; the keyboard finds it and it shows while it has focus. */
+:root[data-zoom] .zoom-open {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: var(--fg);
+  color: var(--ground);
+  cursor: pointer;
+}
+
+/* Under a mouse the image itself is what is pressed and the pill says so: the button is unseen and lets the press
+   through, until the keyboard lands on it. */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-zoom] .zoom-open:not(:focus-visible) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* The pill: the index row's "Click to open" button, for an image. It grows out of the pointer as an image is reached
+   and trails it; script sets its place, its words and its width. */
+.zoom-pill {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  height: 36px;
+  margin-top: -18px;
+  overflow: hidden;
+  border-radius: 999px;
+  outline: var(--rule-outline) solid var(--ground);
+  background: var(--fg);
+  color: var(--ground);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.1;
+  transition:
+    scale calc(var(--duration-pour) / 2) var(--ease-pour),
+    opacity calc(var(--duration-pour) / 2) var(--ease-pour),
+    width var(--duration-pour) var(--ease-pour),
+    margin-left var(--duration-pour) var(--ease-pour);
+}
+
+.zoom-pill[data-shown] {
+  opacity: 1;
+  scale: 1;
+}
+
+/* The page holds still behind the open image. */
+:root[data-lightbox] {
+  overflow: hidden;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  /* Less air than the page's gutter: the room is for the image. */
+  padding: 8px clamp(12px, 3vw, 32px) 12px;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: var(--fg);
+}
+
+.lightbox[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.lightbox::backdrop {
+  background: none;
+}
+
+/* The ground: the page's own, with its grain and seams, so the image never leaves the page it sits on. */
+.lightbox-ground {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  background: var(--ground);
+  opacity: 0;
+  transition: opacity var(--duration-pour) var(--ease-pour);
+}
+
+.lightbox-head,
+.lightbox-foot {
+  position: relative;
+  opacity: 0;
+  transition: opacity calc(var(--duration-pour) / 2) var(--ease-pour);
+}
+
+.lightbox[data-state="open"] .lightbox-ground {
+  opacity: 1;
+}
+
+/* The words and the controls come once the image is most of the way home, and go first. */
+.lightbox[data-state="open"] :is(.lightbox-head, .lightbox-foot) {
+  opacity: 1;
+  transition-delay: calc(var(--duration-pour) / 2);
+}
+
+.lightbox-head {
+  display: flex;
+  grid-row: 1;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+
+.lightbox-caption {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--mono-size);
+}
+
+.lightbox-close {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* The stage: the room the image is fitted to. A finger's moves are the lightbox's own here, not the browser's. */
+.lightbox-stage {
+  position: relative;
+  grid-row: 2;
+  overflow: hidden;
+  cursor: zoom-in;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* On its way out of the page and back, the image crosses the stage's edges. */
+.lightbox-stage[data-growing] {
+  overflow: visible;
+}
+
+.lightbox-stage[data-dragging] {
+  cursor: grabbing;
+}
+
+/* Laid out at its fitted size with its corner on the stage's center; script's one transform does the rest. */
+.lightbox-stage img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: none;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.lightbox-stage[data-glide] img {
+  transition: transform var(--duration-pour) var(--ease-pour);
+}
+
+.lightbox-foot {
+  display: flex;
+  flex-wrap: wrap;
+  grid-row: 3;
+  gap: 4px 24px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.lightbox-turn {
+  margin-top: 0;
+}
+
+.lightbox-turn[hidden] {
+  display: none;
+}
+
+/* The three steps: one outlined row, the one the image is on filled. Between two (a wheel, a pinch) none is. */
+.lightbox-steps {
+  display: flex;
+  border: var(--rule-divider) solid var(--fg);
+}
+
+.lightbox-steps button {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: var(--mono-size);
+  cursor: pointer;
+}
+
+.lightbox-steps[data-on="1"] [data-step="1"],
+.lightbox-steps[data-on="2"] [data-step="2"],
+.lightbox-steps[data-on="4"] [data-step="4"] {
+  background: var(--fg);
+  color: var(--ground);
+}
+
+@media (hover: hover) {
+  .lightbox-steps button:hover {
+    background: var(--fg);
+    color: var(--ground);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zoom-pill,
+  .lightbox-ground,
+  .lightbox-head,
+  .lightbox-foot,
+  .lightbox[data-state="open"] :is(.lightbox-head, .lightbox-foot),
+  .lightbox-stage[data-glide] img {
+    transition: none;
+  }
+}
+
 /* ==== Editor kit: sign-in ====
    Every color here is --fg or --ground. The bar and its layers take the one --editor-shadow; nothing else has a shadow,
    and nothing has a blur, glow or gradient. All type is mono. */

@@ -1,0 +1,119 @@
+/**
+ * The lightbox's arithmetic (Bernardo, Dec 28, 2026: "Grows in place"). No DOM here: sizes in, sizes out, so the
+ * numbers can be tested without a browser. Lightbox.tsx reads the pointer and writes the transforms.
+ *
+ * The open image is laid out at its fitted size, centered on the stage, and everything after that is one transform:
+ * a scale and a shift of its center from the stage's center.
+ */
+
+/** The three steps a click walks through, and the far end of a wheel or a pinch. */
+export const STEPS = [1, 2, 4] as const;
+export const MAX = STEPS[STEPS.length - 1];
+/** How close a free zoom (wheel, pinch) must be to a step for that step to read as the one it is on. */
+export const NEAR = 0.05;
+
+export type Size = { width: number; height: number };
+export type Box = { left: number; top: number; width: number; height: number };
+export type View = { scale: number; x: number; y: number };
+
+export const FIT: View = { scale: 1, x: 0, y: 0 };
+
+const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
+
+/**
+ * The image at 1×: whole inside the stage, and never drawn larger than its own pixels, so a small file is not
+ * blown up soft before anyone has asked to zoom.
+ */
+export function fitted(natural: Size, stage: Size): Size {
+  if (!(natural.width > 0) || !(natural.height > 0) || !(stage.width > 0) || !(stage.height > 0)) return { width: 0, height: 0 };
+  const by = Math.min(1, stage.width / natural.width, stage.height / natural.height);
+  return { width: natural.width * by, height: natural.height * by };
+}
+
+/** Keeps a view inside its limits: 1 to MAX, and no edge of the image pulled inside the stage while it is larger. */
+export function held(view: View, image: Size, stage: Size): View {
+  const scale = clamp(view.scale, 1, MAX);
+  if (scale <= 1 + 1e-3) return FIT;
+  const reachX = Math.max(0, (image.width * scale - stage.width) / 2);
+  const reachY = Math.max(0, (image.height * scale - stage.height) / 2);
+  return { scale, x: clamp(view.x, -reachX, reachX), y: clamp(view.y, -reachY, reachY) };
+}
+
+/**
+ * Zooms to `scale` keeping the spot under the pointer where it is. `at` is the pointer measured from the stage's
+ * center; left out, the middle of the stage.
+ */
+export function zoomed(view: View, scale: number, image: Size, stage: Size, at = { x: 0, y: 0 }): View {
+  const to = clamp(scale, 1, MAX);
+  return held({ scale: to, x: at.x - ((at.x - view.x) / view.scale) * to, y: at.y - ((at.y - view.y) / view.scale) * to }, image, stage);
+}
+
+/** The step a click on the image goes to: the next one up, and from the last back to fit. */
+export function nextStep(scale: number): number {
+  return STEPS.find((step) => step > scale + NEAR) ?? STEPS[0];
+}
+
+/** The step a view is on, or undefined between two (a wheel or a pinch stops anywhere). */
+export function stepOf(scale: number): number | undefined {
+  return STEPS.find((step) => Math.abs(step - scale) < NEAR);
+}
+
+/** Plus and minus keys: the next step up or down from wherever the view is. */
+export function stepBy(scale: number, by: 1 | -1): number {
+  if (by > 0) return STEPS.find((step) => step > scale + NEAR) ?? MAX;
+  return [...STEPS].reverse().find((step) => step < scale - NEAR) ?? STEPS[0];
+}
+
+/**
+ * Where an image is really drawn inside its element's box. A block image fills its box (cropped when the box has a
+ * shape of its own), a slide is whole inside it with air around: the air is not the image.
+ */
+export function drawn(box: Box, natural: Size, fit: string): Box {
+  if (!(natural.width > 0) || !(natural.height > 0) || !(box.width > 0) || !(box.height > 0)) return box;
+  const ratio = natural.width / natural.height;
+  const wide = box.width / box.height > ratio;
+  // contain: the side that runs out first sets the size. cover: the other one does.
+  const byHeight = fit === "contain" ? wide : fit === "cover" ? !wide : undefined;
+  if (byHeight === undefined) return box;
+  const width = byHeight ? box.height * ratio : box.width;
+  const height = byHeight ? box.height : box.width / ratio;
+  return { left: box.left + (box.width - width) / 2, top: box.top + (box.height - height) / 2, width, height };
+}
+
+/**
+ * The view that lays the open image exactly over the small one on the page: where it grows from, and where it goes
+ * back to. `from` is the small image as drawn, `stage` the stage's box, both in window coordinates.
+ */
+export function seat(from: Box, image: Size, stage: Box): View {
+  if (!(image.width > 0)) return FIT;
+  return {
+    scale: from.width / image.width,
+    x: from.left + from.width / 2 - (stage.left + stage.width / 2),
+    y: from.top + from.height / 2 - (stage.top + stage.height / 2),
+  };
+}
+
+/** The transform for a view, for an image laid out at `image` with its top left on the stage's center. */
+export function transformOf(view: View, image: Size): string {
+  const x = view.x - (image.width * view.scale) / 2;
+  const y = view.y - (image.height * view.scale) / 2;
+  return `translate(${round(x)}px, ${round(y)}px) scale(${round(view.scale, 4)})`;
+}
+
+const round = (value: number, places = 2) => Math.round(value * 10 ** places) / 10 ** places;
+
+/** What the pill says over the open image: what the next click does. */
+export function pillWords(open: boolean, scale: number): "Click to enlarge" | "Click to zoom" | "Click to fit" {
+  if (!open) return "Click to enlarge";
+  return nextStep(scale) > scale ? "Click to zoom" : "Click to fit";
+}
+
+/** The pill's width for its words: the mono's 7.2px a letter at 12px, and the air "Click to open" has (136px for 13). */
+export function pillWidth(words: string): number {
+  return Math.round(words.length * 7.2 + 42);
+}
+
+/** A slide show's real slides from the cells in its scroller: with the loop's two copies on, the first and last cells are copies. */
+export function realSlides<T>(cells: T[], count: number): T[] {
+  return cells.length === count + 2 ? cells.slice(1, -1) : cells.slice(0, count);
+}

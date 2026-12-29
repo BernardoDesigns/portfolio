@@ -1,0 +1,113 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// An image on a public case study opens larger where it sits ("Grows in place"), zooms in three steps and goes back.
+// On the public page of a sample: three plain images and one with a caption, none linked.
+const PAGE = "/work/sample-clinic-scheduling";
+const box = (page: Page) => page.locator("dialog.lightbox");
+const big = (page: Page) => box(page).locator(".lightbox-stage img");
+const step = (page: Page) => box(page).locator(".lightbox-steps").getAttribute("data-on");
+/** The page, once the lightbox is listening (it marks the root when it is). */
+async function ready(page: Page) {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(String(error)));
+  page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+  await page.goto(PAGE);
+  await expect(page.locator("html")).toHaveAttribute("data-zoom", "");
+  return errors;
+}
+
+test("a mouse gets the pill over an image, a click opens it larger, clicks walk the zoom, and Escape puts it back", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const errors = await ready(page);
+  const small = page.locator("figure.block-image img").first();
+  await small.scrollIntoViewIfNeeded();
+  const seat = (await small.boundingBox())!;
+  // Every image on this page opens, and the magnifier button stays out of a mouse's way.
+  expect(await page.locator("figure.block-image").count()).toBe(await page.locator("figure.block-image > .zoom-open").count());
+  await expect(page.locator("figure.block-image > .zoom-open").first()).toHaveCSS("opacity", "0");
+  await page.mouse.move(seat.x + seat.width / 2 - 30, seat.y + seat.height / 2);
+  await page.mouse.move(seat.x + seat.width / 2, seat.y + seat.height / 2);
+  const pill = page.locator("dialog.lightbox + .zoom-pill");
+  await expect(pill).toHaveAttribute("data-shown", "");
+  await expect(pill).toHaveText("Click to enlarge");
+
+  await page.mouse.click(seat.x + seat.width / 2, seat.y + seat.height / 2);
+  await expect(box(page)).toHaveAttribute("open", "");
+  await expect(box(page)).toHaveAttribute("data-state", "open");
+  await expect(box(page).locator(".lightbox-caption")).toHaveText("Placeholder for the new booking screen.");
+  await expect(big(page)).toHaveAttribute("alt", "Warm beige gradient standing in for a booking screen");
+  // Larger than it was on the page, whole inside the window, and the page behind does not scroll.
+  await expect.poll(async () => (await big(page).boundingBox())!.width).toBeGreaterThan(seat.width + 40);
+  // Read where it comes to rest, once it has grown.
+  await expect(box(page).locator(".lightbox-stage")).not.toHaveAttribute("data-growing", "");
+  const open = (await big(page).boundingBox())!;
+  expect(open.x).toBeGreaterThanOrEqual(0);
+  expect(open.x + open.width).toBeLessThanOrEqual(1440);
+  expect(open.y + open.height).toBeLessThanOrEqual(900);
+  await expect(page.locator("html")).toHaveCSS("overflow", "hidden");
+  expect(await step(page)).toBe("1");
+
+  // Click, click, click: 2 times, 4 times, back to fit.
+  const middle = { x: open.x + open.width / 2, y: open.y + open.height / 2 };
+  await page.mouse.click(middle.x, middle.y);
+  await expect.poll(() => step(page)).toBe("2");
+  await expect.poll(async () => (await big(page).boundingBox())!.width).toBeCloseTo(open.width * 2, -1);
+  await page.mouse.click(middle.x, middle.y);
+  await expect.poll(() => step(page)).toBe("4");
+  await page.mouse.click(middle.x, middle.y);
+  await expect.poll(() => step(page)).toBe("1");
+  // The row of steps and the keys do the same.
+  await box(page).locator('[data-step="2"]').click();
+  await expect.poll(() => step(page)).toBe("2");
+  await expect(box(page).locator('[data-step="2"]')).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("0");
+  await expect.poll(() => step(page)).toBe("1");
+
+  await page.keyboard.press("Escape");
+  await expect(box(page)).not.toHaveAttribute("open", "");
+  await expect(page.locator("html")).not.toHaveAttribute("data-lightbox", "");
+  await expect(big(page)).not.toHaveAttribute("src", /.+/);
+  // A mouse opened it: focus does not land on the button the mouse cannot see, where Space would open it again.
+  await expect(page.locator("figure.block-image > .zoom-open").first()).not.toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test("the keyboard reaches the magnifier, Enter opens, Close closes and focus goes back to it", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const errors = await ready(page);
+  const button = page.locator("figure.block-image > .zoom-open").nth(1);
+  await button.focus();
+  await expect(button).toHaveAccessibleName("See this image larger");
+  await page.keyboard.press("Enter");
+  await expect(box(page)).toHaveAttribute("data-state", "open");
+  await expect(box(page).locator(".lightbox-close")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(box(page)).not.toHaveAttribute("open", "");
+  await expect(button).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("the magnifier shows in the image's corner, a tap on the image opens it, and nothing scrolls sideways", async ({ page }) => {
+    const errors = await ready(page);
+    const figure = page.locator("figure.block-image").first();
+    await figure.scrollIntoViewIfNeeded();
+    const button = figure.locator("> .zoom-open");
+    await expect(button).toHaveCSS("opacity", "1");
+    const [corner, image] = [(await button.boundingBox())!, (await figure.locator("img").boundingBox())!];
+    expect(corner.width).toBe(44);
+    expect(corner.height).toBe(44);
+    expect(Math.abs(corner.x + corner.width - (image.x + image.width))).toBeLessThanOrEqual(1);
+    expect(Math.abs(corner.y - image.y)).toBeLessThanOrEqual(1);
+    await figure.locator("img").tap();
+    await expect(box(page)).toHaveAttribute("data-state", "open");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    await box(page).locator('[data-step="2"]').tap();
+    await expect.poll(() => step(page)).toBe("2");
+    await box(page).locator(".lightbox-close").tap();
+    await expect(box(page)).not.toHaveAttribute("open", "");
+    expect(errors).toEqual([]);
+  });
+});
