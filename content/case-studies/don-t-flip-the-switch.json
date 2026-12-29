@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "don-t-flip-the-switch",
-  "updatedAt": "2026-12-29T17:31:09.923Z",
+  "updatedAt": "2026-12-29T17:43:18.962Z",
   "root": {
     "props": {
       "title": "Don't Flip The Switch",
@@ -128,7 +128,7 @@
                               "type": "bold"
                             }
                           ],
-                          "text": "Practice."
+                          "text": "Practice reps."
                         },
                         {
                           "type": "text",
@@ -151,7 +151,7 @@
                               "type": "bold"
                             }
                           ],
-                          "text": "Live."
+                          "text": "Live scrimmage."
                         },
                         {
                           "type": "text",
@@ -174,11 +174,11 @@
                               "type": "bold"
                             }
                           ],
-                          "text": "On watch."
+                          "text": "The AI is on watch."
                         },
                         {
                           "type": "text",
-                          "text": " The AI handles the routine replies and calls you when something needs a person."
+                          "text": " The model handles the routine replies and notifies you when something needs a person to resolve."
                         }
                       ]
                     }
@@ -208,7 +208,7 @@
               "height": 2280,
               "original": "originals/don-t-flip-the-switch/8b6e3e2f-ae01-48be-b7f2-a648ebfe883e.png"
             },
-            "caption": "You're in the parking lot, just learning to drive."
+            "caption": "Practice rounds and learning reps before the big game."
           },
           {
             "image": {
@@ -219,13 +219,25 @@
               "height": 2280,
               "original": "originals/don-t-flip-the-switch/6dde7972-e62c-4524-a4e0-e4cefd1916cd.png"
             },
-            "caption": "Now you're taking laps in the neighborhood, still learning but higher stakes."
+            "caption": "Live scrimmage, you take what you've learned and the stakes are higher because the the score matters."
+          },
+          {
+            "image": {
+              "src": "/media/don-t-flip-the-switch/ee5f64f1f94763b5150ae262.webp",
+              "alt": "",
+              "name": "brand-health-alert-1290x2280.png",
+              "width": 1290,
+              "height": 2280,
+              "original": "originals/don-t-flip-the-switch/b98d574a-5049-493b-897e-119bbeaea114.png"
+            },
+            "caption": "No more hunting for data, an alert gives you the context and the path to solving it. "
           }
         ],
         "placement": {
           "start": 2,
           "span": 10
-        }
+        },
+        "shape": 1.8518
       }
     },
     {
