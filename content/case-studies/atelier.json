@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-28T23:38:26.778Z",
+  "updatedAt": "2026-12-29T00:34:24.954Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -457,7 +457,7 @@
       "props": {
         "id": "SectionHeading-8b29c405-d346-4a0b-8ffb-7f5b2a1252a4",
         "eyebrow": "Meet the team",
-        "title": "each atelier agent and what they do best",
+        "title": "each atelier agent and what they do",
         "placement": {
           "start": 2,
           "span": 10
