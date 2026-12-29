@@ -17,7 +17,7 @@ C7 is split in two stacked PRs to stay under the size cap. This one is images (i
      - Over **100 megapixels** is refused (413) from the header, before decoding. A file whose header reads but whose pixels don't (an export cut short) gets 422, "That image couldn't be read all the way through. Try exporting it again."
    - **Re-encoding with sharp:**
      - turned upright from EXIF
-     - long edge capped at **2560px**, never enlarged
+     - long edge capped at **3840px** (2560px until Dec 29, 2026; pages still draw nothing wider than the 2560 copy), never enlarged
      - metadata dropped (EXIF, GPS)
    - **Output format:** WebP q85, except for flat PNGs.
      - **The rule:** a PNG input that re-encodes losslessly (PNG, compression 9) to **≤ 1 MB** at the capped size stays PNG.

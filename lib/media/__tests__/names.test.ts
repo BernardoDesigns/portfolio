@@ -43,6 +43,16 @@ describe("media names", () => {
       avif: `/media/notes/${hash}-640.avif 640w, /media/notes/${hash}-1024.avif 1024w, /media/notes/${hash}.avif 1200w`,
       webp: `/media/notes/${hash}-640.webp 640w, /media/notes/${hash}-1024.webp 1024w, /media/notes/${hash}.webp 1200w`,
     });
+    // Bernardo, Dec 29, 2026: a base wider than 2560 is kept for the enlarged view. It gets a 2560 copy, and a
+    // page's srcset stops there, so no page draws the larger file.
+    expect(mediaFamily(`${hash}.webp`, 2560), "an older base is as it was").not.toContain(`${hash}-2560.webp`);
+    expect(mediaFamily(`${hash}.webp`, 3840)).toEqual(expect.arrayContaining([`${hash}.avif`, `${hash}-2560.avif`, `${hash}-2560.webp`, `${hash}-1600.webp`]));
+    expect(isMediaName(`${hash}-2560.avif`) && !isBaseName(`${hash}-2560.webp`)).toBe(true);
+    const wide = srcSets(`/media/notes/${hash}.webp`, 3840)!;
+    expect(wide.webp.endsWith(`/media/notes/${hash}-2560.webp 2560w`)).toBe(true);
+    expect(wide.avif.endsWith(`/media/notes/${hash}-2560.avif 2560w`)).toBe(true);
+    expect(wide.webp + wide.avif).not.toContain("3840w");
+    expect(srcSets(`/media/notes/${hash}.webp`, 2560)!.webp.endsWith(`/media/notes/${hash}.webp 2560w`)).toBe(true);
     expect(srcSets("https://example.com/a.webp", 1200)).toBeNull();
     expect(srcSets("/samples/notes-cover.png", 1600)).toBeNull();
     expect(srcSets(`/media/notes/${hash}.webp`, 0)).toBeNull();

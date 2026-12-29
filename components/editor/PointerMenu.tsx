@@ -8,7 +8,7 @@ import { ANNOUNCE, ElementTools, PageTools, Pill, PublishTool, STATUS } from "./
 import { PencilGlyph } from "../icons";
 import { onEscape, useReturnFocus, useKeyboardLook } from "./keys";
 import type { BarAction, Device, ElementToolsProps, Failed, SaveStatus } from "./types";
-import { useStayInView } from "./viewport";
+import { spanNow, useStayInView } from "./viewport";
 
 // A box in top-window coordinates (CSS pixels from the top left of the browser window, as getBoundingClientRect gives
 // them in the top document). lib/puck adds the canvas iframe's own offset to the element's rect inside the iframe.
@@ -71,7 +71,9 @@ export function PointerMenu({ mode, anchor, onOutside, onAction, settingsOpen = 
     if (!box || !last) return;
     const place = () => {
       const [width, height] = [box.offsetWidth, box.offsetHeight];
-      const [right, bottom] = [document.documentElement.clientWidth, window.innerHeight];
+      // The part of the window in view: less than the window while a phone's keyboard is up.
+      const span = spanNow();
+      const [right, bottom, roof] = [document.documentElement.clientWidth, span.floor, span.roof];
       // The parked thing: the page tools while they are up, else the dot.
       const chip = document.querySelector(".editor-chip-wrap[data-open] > .editor-bar, .editor-chip-wrap:not([data-open]) > .editor-chip")?.getBoundingClientRect();
       const left = Math.max(EDGE, Math.min(last.left, right - width - EDGE));
@@ -79,7 +81,7 @@ export function PointerMenu({ mode, anchor, onOutside, onAction, settingsOpen = 
       const over = last.top - GAP - height;
       const onChip = (top: number) =>
         !!chip && left < chip.right && left + width > chip.left && top < chip.bottom && top + height > chip.top;
-      const fits = (top: number) => top >= EDGE && top + height <= bottom - EDGE && !onChip(top);
+      const fits = (top: number) => top >= roof + EDGE && top + height <= bottom - EDGE && !onChip(top);
       const below = fits(under) || (!fits(over) && bottom - under >= last.top - GAP);
       box.style.left = `${left}px`;
       box.style.setProperty("--room", `${right - left - EDGE}px`);
@@ -88,7 +90,7 @@ export function PointerMenu({ mode, anchor, onOutside, onAction, settingsOpen = 
       box.dataset.side = below ? "under" : "over";
       // A layer hung from the menu gets the room it has and scrolls inside it, never past the window: on the menu's far
       // side from the element when it has LAYER_ROOM there, else on whichever side of the menu has more.
-      const [roomUnder, roomOver] = [bottom - EDGE - (top + height + LAYER_GAP), top - LAYER_GAP - EDGE];
+      const [roomUnder, roomOver] = [bottom - EDGE - (top + height + LAYER_GAP), top - LAYER_GAP - EDGE - roof];
       const [away, toward] = below ? [roomUnder, roomOver] : [roomOver, roomUnder];
       const layerUnder = away >= LAYER_ROOM || away >= toward ? below : !below;
       box.dataset.layer = layerUnder ? "under" : "over";
@@ -98,9 +100,15 @@ export function PointerMenu({ mode, anchor, onOutside, onAction, settingsOpen = 
     const watch = new ResizeObserver(place);
     watch.observe(box);
     window.addEventListener("resize", place);
+    // A phone's keyboard coming or going changes the part in view and says so only here.
+    const view = window.visualViewport;
+    view?.addEventListener("resize", place);
+    view?.addEventListener("scroll", place);
     return () => {
       watch.disconnect();
       window.removeEventListener("resize", place);
+      view?.removeEventListener("resize", place);
+      view?.removeEventListener("scroll", place);
     };
   }, [last, mode]);
 

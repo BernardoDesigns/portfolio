@@ -16,6 +16,39 @@ export function liftFor(layoutBottom: number, view: View) {
   return view.scale === 1 && under > 0.5 && under <= LIFT_MAX ? Math.round(under) : 0;
 }
 
+/** The part of a window in view, from the window's top: all of it, or less while a phone's keyboard or a pinch covers some. */
+export type Span = { roof: number; floor: number };
+
+/**
+ * The part of the window in view. A phone's keyboard either makes the window shorter or lies over its foot, and only
+ * the visual viewport says which and by how much. Pinched in, the whole window counts: the person is looking around.
+ */
+export function spanFor(windowHeight: number, view: View | null | undefined): Span {
+  if (!view || view.scale !== 1) return { roof: 0, floor: windowHeight };
+  const roof = Math.max(0, Math.round(view.offsetTop));
+  return { roof, floor: Math.max(roof, Math.min(windowHeight, Math.round(view.offsetTop + view.height))) };
+}
+
+/** `spanFor` of this window, now. */
+export const spanNow = (): Span => spanFor(window.innerHeight, window.visualViewport);
+
+/** The mark on the edit page's root while a field is typed in on a touch screen: the stylesheet parks the chip higher. */
+export const TYPING = "data-touch-typing";
+
+/** The media query of a device typed on by touch: its keyboard takes part of the window while text is typed in. */
+export const TOUCH = "(pointer: coarse)";
+
+/**
+ * Where the tools of text being typed in go on a touch screen (Bernardo, Dec 29, 2026: the menu lay over the block
+ * he was typing in, with the keyboard up). `from` and `to` are the text's top and bottom, `room` what the menu needs.
+ * Beside the text, over or under, when there is room for them there in view, else docked at the top of the part in view, where the caret,
+ * which the phone keeps just over its keyboard, is furthest from. Returns the box the menu hangs under or over.
+ */
+export function touchAnchor(from: number, to: number, room: number, span: Span): { top: number; height: number; docked: boolean } {
+  if (from - room >= span.roof || to + room <= span.floor) return { top: from, height: to - from, docked: false };
+  return { top: span.roof, height: 0, docked: true };
+}
+
 /**
  * Keeps a `position: fixed` element parked in the window that is in view. iOS Safari, after its keyboard goes away, can leave
  * the window fixed things hang from taller than the part shown, so one parked at the bottom sits just under the screen

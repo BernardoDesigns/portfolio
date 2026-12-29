@@ -12,6 +12,11 @@ export const MAX = STEPS[STEPS.length - 1];
 /** How close a free zoom (wheel, pinch) must be to a step for that step to read as the one it is on. */
 export const NEAR = 0.05;
 
+/** An image that would zoom by less than this is offered no zoom: it is already drawn nearly pixel for pixel. */
+export const LEAST = 1.25;
+/** A step this close under the last one is left out, so two steps never look alike. */
+const CLEAR = 0.75;
+
 export type Size = { width: number; height: number };
 export type Box = { left: number; top: number; width: number; height: number };
 export type View = { scale: number; x: number; y: number };
@@ -30,9 +35,29 @@ export function fitted(natural: Size, stage: Size): Size {
   return { width: natural.width * by, height: natural.height * by };
 }
 
-/** Keeps a view inside its limits: 1 to MAX, and no edge of the image pulled inside the stage while it is larger. */
-export function held(view: View, image: Size, stage: Size): View {
-  const scale = clamp(view.scale, 1, MAX);
+/**
+ * How far an image zooms: until one of the file's pixels fills one of the page's, and never past MAX. Past that there
+ * is nothing more in the file, only blur (Bernardo, Dec 29, 2026: a slide 878 pixels wide, 4× on a phone, was fuzzy).
+ * `natural` is the file's size and `image` the size it is laid out at. 1 means no zoom at all.
+ */
+export function reachOf(natural: Size, image: Size): number {
+  if (!(natural.width > 0) || !(image.width > 0)) return MAX;
+  const reach = Math.min(MAX, natural.width / image.width);
+  return reach < LEAST ? 1 : reach;
+}
+
+/** The steps of an image that zooms to `reach`: the usual ones well short of it, then `reach` itself. One step is no zoom. */
+export function stepsFor(reach: number): number[] {
+  if (!(reach > 1)) return [1];
+  return [...STEPS.filter((step) => step < reach * CLEAR), reach];
+}
+
+/** A step as its button says it: "2×", "2.3×". */
+export const stepWords = (step: number) => `${Math.round(step * 10) / 10}×`;
+
+/** Keeps a view inside its limits: 1 to `max`, and no edge of the image pulled inside the stage while it is larger. */
+export function held(view: View, image: Size, stage: Size, max: number = MAX): View {
+  const scale = clamp(view.scale, 1, max);
   if (scale <= 1 + 1e-3) return FIT;
   const reachX = Math.max(0, (image.width * scale - stage.width) / 2);
   const reachY = Math.max(0, (image.height * scale - stage.height) / 2);
@@ -43,25 +68,25 @@ export function held(view: View, image: Size, stage: Size): View {
  * Zooms to `scale` keeping the spot under the pointer where it is. `at` is the pointer measured from the stage's
  * center; left out, the middle of the stage.
  */
-export function zoomed(view: View, scale: number, image: Size, stage: Size, at = { x: 0, y: 0 }): View {
-  const to = clamp(scale, 1, MAX);
-  return held({ scale: to, x: at.x - ((at.x - view.x) / view.scale) * to, y: at.y - ((at.y - view.y) / view.scale) * to }, image, stage);
+export function zoomed(view: View, scale: number, image: Size, stage: Size, at = { x: 0, y: 0 }, max: number = MAX): View {
+  const to = clamp(scale, 1, max);
+  return held({ scale: to, x: at.x - ((at.x - view.x) / view.scale) * to, y: at.y - ((at.y - view.y) / view.scale) * to }, image, stage, max);
 }
 
 /** The step a click on the image goes to: the next one up, and from the last back to fit. */
-export function nextStep(scale: number): number {
-  return STEPS.find((step) => step > scale + NEAR) ?? STEPS[0];
+export function nextStep(scale: number, steps: readonly number[] = STEPS): number {
+  return steps.find((step) => step > scale + NEAR) ?? steps[0];
 }
 
 /** The step a view is on, or undefined between two (a wheel or a pinch stops anywhere). */
-export function stepOf(scale: number): number | undefined {
-  return STEPS.find((step) => Math.abs(step - scale) < NEAR);
+export function stepOf(scale: number, steps: readonly number[] = STEPS): number | undefined {
+  return steps.find((step) => Math.abs(step - scale) < NEAR);
 }
 
 /** Plus and minus keys: the next step up or down from wherever the view is. */
-export function stepBy(scale: number, by: 1 | -1): number {
-  if (by > 0) return STEPS.find((step) => step > scale + NEAR) ?? MAX;
-  return [...STEPS].reverse().find((step) => step < scale - NEAR) ?? STEPS[0];
+export function stepBy(scale: number, by: 1 | -1, steps: readonly number[] = STEPS): number {
+  if (by > 0) return steps.find((step) => step > scale + NEAR) ?? steps[steps.length - 1];
+  return [...steps].reverse().find((step) => step < scale - NEAR) ?? steps[0];
 }
 
 /**
@@ -102,10 +127,11 @@ export function transformOf(view: View, image: Size): string {
 
 const round = (value: number, places = 2) => Math.round(value * 10 ** places) / 10 ** places;
 
-/** What the pill says over the open image: what the next click does. */
-export function pillWords(open: boolean, scale: number): "Click to enlarge" | "Click to zoom" | "Click to fit" {
+/** What the pill says over the open image: what the next click does. Nothing over one with no zoom: a click does nothing. */
+export function pillWords(open: boolean, scale: number, steps: readonly number[] = STEPS): "Click to enlarge" | "Click to zoom" | "Click to fit" | "" {
   if (!open) return "Click to enlarge";
-  return nextStep(scale) > scale ? "Click to zoom" : "Click to fit";
+  if (steps.length < 2) return "";
+  return nextStep(scale, steps) > scale ? "Click to zoom" : "Click to fit";
 }
 
 /** The pill's width for its words: the mono's 7.2px a letter at 12px, and the air "Click to open" has (136px for 13). */

@@ -17,10 +17,24 @@ export function setHref(editor: Editor, href: string) {
   }
 }
 
+/**
+ * The address as it is stored. One typed the way people say it gets what it left out (Bernardo, Dec 29, 2026, on a
+ * phone: "www.github.com/bernardodesigns" was refused, and Set link looked dead): a site's name gets https://, an email
+ * address mailto:. Anything else is handed back as typed, for `isSafeHref` to take or refuse.
+ */
+export function asHref(typed: string): string {
+  const value = typed.trim();
+  if (value === "" || isSafeHref(value) || /\s/.test(value)) return value;
+  if (/^[^@/?#:]+@[^@/?#:]+\.[a-z]{2,}$/i.test(value)) return `mailto:${value}`;
+  // A name with a dot and letters at its end, then maybe a port, a path, a query or a fragment.
+  if (/^([a-z0-9-]+\.)+[a-z]{2,}(:\d+)?([/?#].*)?$/i.test(value)) return `https://${value}`;
+  return value;
+}
+
 /** The address for a link: http(s), mailto or a path on this site. Anything else is refused in words. */
 export function LinkLayer({ initial, onDone, onRemove }: { initial: string; onDone: (href: string | null) => void; onRemove?: () => void }) {
   const [href, setHref] = useState(initial);
-  const value = href.trim();
+  const value = asHref(href);
   const bad = value !== "" && !isSafeHref(value);
   return (
     <form

@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import type { BarAction, Mark, SaveStatus } from "../../components/editor/types";
 import { onEscape } from "../../components/editor/keys";
+import { spanNow, TOUCH, touchAnchor, TYPING } from "../../components/editor/viewport";
 import { wheelScroll } from "./wheel-scroll";
 import { PointerDot, pointFromEvent, type Point } from "../../components/editor/PointerDot";
 import { PointerMenu, StatusChip, type Box, type ElementMode } from "../../components/editor/PointerMenu";
@@ -75,6 +76,17 @@ const UPLOAD = "Upload image";
 const EDITABLE = '[contenteditable]:not([contenteditable="false"])';
 /** The menu's height with its gap and the room it keeps from the window's edge. */
 const MENU_ROOM = 64;
+/** The air between the docked tools and the line the caret is on. */
+const CARET_CLEAR = 8;
+
+/** The top of the caret's line in the canvas's own window, or null with no caret in it. */
+function caretTop(canvas: Document): number | null {
+  const selection = canvas.getSelection();
+  if (!selection?.rangeCount) return null;
+  const range = selection.getRangeAt(0);
+  const box = range.getClientRects()[0] ?? (range.startContainer instanceof Element ? range.startContainer : range.startContainer.parentElement)?.getBoundingClientRect();
+  return box ? box.top : null;
+}
 const CHROME = ".editor-pointer, .editor-chip-wrap";
 
 /** The canvas iframe's own offset in the window, or none when the canvas is this page (walks). */
@@ -271,6 +283,15 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
   const editor = fieldEditor ?? link?.editor ?? null;
   const typing = editor !== null;
   const mode: ElementMode | null = typing ? "text" : selector ? (selectedItem?.type === "Image" ? "image" : "block") : field && !field.closest(".case-header") ? "block" : null;
+  // A field typed in on a touch screen: the phone hangs a bar of its own over the window's foot while the field has
+  // focus (iOS's arrows and tick), keyboard up or not, and the parked chip stood under it (Bernardo, Dec 29, 2026). The
+  // page is marked, and the stylesheet parks the chip clear of that bar.
+  const inField = field !== null || typing;
+  useEffect(() => {
+    if (!inField || !window.matchMedia?.(TOUCH).matches) return;
+    document.documentElement.setAttribute(TYPING, "");
+    return () => document.documentElement.removeAttribute(TYPING);
+  }, [inField]);
   // The menu keeps its last tools while it folds.
   const [kept, setKept] = useState<ElementMode>("block");
   if (mode && mode !== kept) setKept(mode);
@@ -297,6 +318,7 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
     // The box is read and the menu placed in one go, with nothing left for a later frame: the menu hangs in this
     // window, not in the canvas, and a box handed over a frame late showed as the menu trailing its block on a scroll
     // (Bernardo, Dec 27, 2026).
+    const touch = window.matchMedia?.(TOUCH).matches ?? false;
     const read = () => {
       const framed = canvas.querySelector(".editor-frame");
       const element = textField ?? framed;
@@ -306,8 +328,18 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
         let [from, to] = [box.top + top, box.bottom + top];
         // An element with no room for the menu under it or over it (a tall header, a full image): the menu keeps to the
         // part in view, over the element's foot, where the kit alone would follow the box out of the window.
-        const [roof, floor] = [Math.max(0, top), window.innerHeight];
-        if (from < floor && to > roof && to + MENU_ROOM > floor && from - MENU_ROOM < roof) {
+        // The part in view is less than the window while a phone's keyboard is up.
+        const span = spanNow();
+        const [roof, floor] = [Math.max(span.roof, top), span.floor];
+        if (textField && touch) {
+          // Text typed in by touch: its tools are never over it. With no room beside it in view they dock at the
+          // top of the part in view, and the page gives way so the caret's line is clear of them.
+          const at = touchAnchor(from, to, MENU_ROOM, { roof, floor });
+          [from, to] = [at.top, at.top + at.height];
+          const caret = at.docked ? caretTop(canvas) : null;
+          const clear = roof + MENU_ROOM + CARET_CLEAR;
+          if (caret !== null && caret + top < clear) canvas.defaultView?.scrollBy({ top: caret + top - clear, behavior: "instant" });
+        } else if (from < floor && to > roof && to + MENU_ROOM > floor && from - MENU_ROOM < roof) {
           to = floor - MENU_ROOM;
           from = Math.min(Math.max(from, roof), to);
         }

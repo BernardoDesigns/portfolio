@@ -6,7 +6,7 @@ Site lane, sketch first. Bernardo, Dec 28, 2026: "in any image or slide show blo
 
 - On a public case study page, an image block and a slide show block open larger over the page.
 - The page's ground (with its grain and seams) comes up over the page and the image grows from where it sits to the middle of the window. Closing sends it back to its seat.
-- Open, the image is at 1×: whole inside the window and never above its own pixels. Zoom is three steps, 1×, 2× and 4×.
+- Open, the image is at 1×: whole inside the window and never above its own pixels. Zoom is three steps, 1×, 2× and 4×. Since Dec 29, 2026 the zoom stops at the file's own pixels, so the last step is the image's own and a small file has fewer steps or none (docs/specs/phone-editor-fixes.md).
 
 ## Where it is not
 
@@ -52,7 +52,7 @@ Site lane, sketch first. Bernardo, Dec 28, 2026: "in any image or slide show blo
 
 | State | What is seen |
 | --- | --- |
-| Small file (smaller than the window) | Its own size at 1×, not blown up; 2× and 4× still zoom |
+| Small file (smaller than the window) | Its own size at 1×, not blown up; no zoom, since Dec 29, 2026 (it was: 2× and 4× still zoom) |
 | Larger file slow or missing | The file the page had stays |
 | Zoom between two steps (wheel, pinch) | No step is filled |
 | Window resized while open | The view is held inside its limits again |

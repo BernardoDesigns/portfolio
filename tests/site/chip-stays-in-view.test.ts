@@ -5,7 +5,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { StatusChip } from "../../components/editor/PointerMenu";
-import { LIFT, LIFT_MAX, liftFor } from "../../components/editor/viewport";
+import { LIFT, LIFT_MAX, liftFor, spanFor, TOUCH, touchAnchor, TYPING } from "../../components/editor/viewport";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -106,7 +106,34 @@ describe("the status chip", () => {
   });
 
   it("reads the lift in the one rule that parks it", () => {
-    expect(css).toContain("bottom: calc(16px + env(safe-area-inset-bottom) + var(--editor-lift, 0px));");
+    expect(css).toContain("bottom: calc(16px + env(safe-area-inset-bottom) + max(var(--editor-lift, 0px), var(--editor-bar, 0px)));");
     expect(css.match(/--editor-lift/g)).toHaveLength(2);
+  });
+
+  // Bernardo, Dec 29, 2026: iOS's own bar (arrows and a tick) floated over the chip while a field had focus.
+  it("parks clear of the phone's own bar while a field is typed in by touch", () => {
+    expect(css).toMatch(/:root\[data-touch-typing\] \.editor-chip-wrap \{\s*--editor-bar: 72px;\s*\}/);
+    const chrome = readFileSync("lib/puck/chrome.tsx", "utf8");
+    expect(chrome, "only on a touch screen, and only while a field is typed in").toMatch(/if \(!inField \|\| !window\.matchMedia\?\.\(TOUCH\)\.matches\) return;\s*document\.documentElement\.setAttribute\(TYPING, ""\);\s*return \(\) => document\.documentElement\.removeAttribute\(TYPING\);/);
+    expect([TOUCH, TYPING]).toEqual(["(pointer: coarse)", "data-touch-typing"]);
+  });
+
+  it("knows the part of the window in view: all of it, or what a keyboard leaves", () => {
+    expect(spanFor(800, null)).toEqual({ roof: 0, floor: 800 });
+    expect(spanFor(800, { offsetTop: 0, height: 800, scale: 1 })).toEqual({ roof: 0, floor: 800 });
+    // A keyboard over the window's foot, and the view pushed down the window by it.
+    expect(spanFor(800, { offsetTop: 0, height: 460, scale: 1 })).toEqual({ roof: 0, floor: 460 });
+    expect(spanFor(800, { offsetTop: 120, height: 460, scale: 1 })).toEqual({ roof: 120, floor: 580 });
+    expect(spanFor(800, { offsetTop: 500, height: 460, scale: 1 }), "never past the window").toEqual({ roof: 500, floor: 800 });
+    expect(spanFor(800, { offsetTop: 100, height: 300, scale: 2 }), "pinched in, the whole window counts").toEqual({ roof: 0, floor: 800 });
+  });
+
+  it("never puts the tools of text typed in by touch over that text", () => {
+    const span = { roof: 0, floor: 460 };
+    expect(touchAnchor(200, 300, 64, span), "room over it").toEqual({ top: 200, height: 100, docked: false });
+    expect(touchAnchor(20, 300, 64, span), "room under it").toEqual({ top: 20, height: 280, docked: false });
+    // A long block with the keyboard up: no room over or under it in view, so the tools dock at the top of the view.
+    expect(touchAnchor(20, 900, 64, span)).toEqual({ top: 0, height: 0, docked: true });
+    expect(touchAnchor(-300, 560, 64, { roof: 120, floor: 580 })).toEqual({ top: 120, height: 0, docked: true });
   });
 });

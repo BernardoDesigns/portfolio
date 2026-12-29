@@ -4618,6 +4618,15 @@ body:has(.case-study) {
   cursor: pointer;
 }
 
+/* An image with no more pixels than it is drawn with has no steps, and no promise of a zoom under the pointer. */
+.lightbox-steps[hidden] {
+  display: none;
+}
+
+.lightbox-stage[data-flat] {
+  cursor: default;
+}
+
 .lightbox-steps[data-on="1"] [data-step="1"],
 .lightbox-steps[data-on="2"] [data-step="2"],
 .lightbox-steps[data-on="4"] [data-step="4"] {
@@ -5391,12 +5400,18 @@ span.editor-more {
   position: fixed;
   z-index: 50;
   right: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom) + var(--editor-lift, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom) + max(var(--editor-lift, 0px), var(--editor-bar, 0px)));
   display: flex;
   flex-direction: column-reverse;
   align-items: flex-end;
   gap: 8px;
   pointer-events: none;
+}
+
+/* A field typed in on a touch screen (lib/puck/chrome.tsx marks the page): the phone's own bar over the window's foot,
+   iOS's arrows and tick, is up to 72px tall with its air, and says nothing of itself to the page. The chip parks over it. */
+:root[data-touch-typing] .editor-chip-wrap {
+  --editor-bar: 72px;
 }
 
 .editor-chip-wrap > * {

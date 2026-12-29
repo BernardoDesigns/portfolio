@@ -1,7 +1,8 @@
 /**
  * How an upload's files are named, with no image code, so the stores, publish and the page renderer can all share it.
  *
- * An upload is one base file, <hash>.webp (or <hash>.png from before Dec 14 2026), at most 2560px on its long edge.
+ * An upload is one base file, <hash>.webp (or <hash>.png from before Dec 14 2026), at most 3840px on its long edge
+ * (2560px until Dec 29, 2026, when Bernardo asked for a larger file kept for the enlarged view).
  * Beside it sit smaller copies for phones and laptops, and AVIF versions for browsers that read it:
  *   <hash>.avif            the base, as AVIF
  *   <hash>-<w>.avif/.webp  at each width in WIDTHS that is smaller than the base
@@ -13,9 +14,14 @@
  *   <hash>-anim-<w>.webp     the animation at each smaller width
  *   <hash>-anim-still.webp   its first frame, for a visitor who asked their device for less motion
  */
-export const WIDTHS = [640, 1024, 1600] as const;
+export const WIDTHS = [640, 1024, 1600, 2560] as const;
+/**
+ * The widest file a page draws. A base wider than this is for the enlarged view alone, which opens `src` itself:
+ * a page's srcset stops at the 2560 copy, so no page grew heavier the day larger files were kept.
+ */
+export const PAGE_EDGE = 2560;
 
-const NAME = /^([0-9a-f]{24})(-anim)?(?:-(640|1024|1600|still))?\.(webp|png|avif)$/;
+const NAME = /^([0-9a-f]{24})(-anim)?(?:-(640|1024|1600|2560|still))?\.(webp|png|avif)$/;
 
 export type MediaName = { hash: string; width: number | null; ext: "webp" | "png" | "avif"; animated: boolean; still: boolean };
 
@@ -66,7 +72,8 @@ export type SrcSets = { avif: string; webp: string; still?: string };
 
 /**
  * srcset strings for an uploaded image (/media/<slug>/<base>) that is `width` pixels wide, or null for anything else
- * (an https image, a path that isn't an upload, an unknown width). The base itself is the largest WebP.
+ * (an https image, a path that isn't an upload, an unknown width). The base itself is the largest WebP, unless it is
+ * wider than PAGE_EDGE: then the 2560 copy is, and the base waits for the enlarged view.
  */
 export function srcSets(src: string, width: number): SrcSets | null {
   const match = /^(\/media\/[a-z0-9-]+\/)([^/]+)$/.exec(src);
@@ -75,9 +82,10 @@ export function srcSets(src: string, width: number): SrcSets | null {
   const { hash, animated } = parseMediaName(name)!;
   const steps = smaller(width);
   if (animated) return { avif: "", webp: [...steps.map((w) => `${dir}${hash}-anim-${w}.webp ${w}w`), `${src} ${width}w`].join(", "), still: `${dir}${hash}-anim-still.webp` };
+  const whole = width <= PAGE_EDGE;
   return {
-    avif: [...steps.map((w) => `${dir}${hash}-${w}.avif ${w}w`), `${dir}${hash}.avif ${width}w`].join(", "),
-    webp: [...steps.map((w) => `${dir}${hash}-${w}.webp ${w}w`), `${src} ${width}w`].join(", "),
+    avif: [...steps.map((w) => `${dir}${hash}-${w}.avif ${w}w`), ...(whole ? [`${dir}${hash}.avif ${width}w`] : [])].join(", "),
+    webp: [...steps.map((w) => `${dir}${hash}-${w}.webp ${w}w`), ...(whole ? [`${src} ${width}w`] : [])].join(", "),
   };
 }
 
