@@ -51,6 +51,8 @@ export function Lightbox() {
     type Open = { figure: Element; opener: HTMLElement | null; set: HTMLImageElement[]; index: number; captions: string[] };
     let open: Open | null = null;
     let closing = false;
+    /** When it opened: the second click of a double click that opened it comes right after, and is not a press of its own. */
+    let opened = 0;
     let view: View = FIT;
     let size: Size = { width: 0, height: 0 };
     let dragging = false;
@@ -151,6 +153,7 @@ export function Lightbox() {
       const here = slides ? Math.max(0, cells.findIndex((cell) => cell.getAttribute("aria-label") === small.closest(".slide")?.getAttribute("aria-label"))) : 0;
       const captions = slides ? [...figure.querySelectorAll(".slide-captions p")].map((p) => p.textContent ?? "") : [figure.querySelector("figcaption")?.textContent ?? ""];
       open = { figure, opener, set, index: here, captions };
+      opened = performance.now();
       leavePill();
       // Where the page has a scrollbar that takes room, its room is kept, so nothing shifts as the page is held still.
       if (window.innerWidth > root.clientWidth) root.style.scrollbarGutter = "stable";
@@ -238,11 +241,11 @@ export function Lightbox() {
     const to = (scale: number, at?: { x: number; y: number }, glide = true) => draw(zoomed(view, scale, size, stageBox(), at), glide);
     const onStep = (event: MouseEvent) => {
       const step = Number((event.target as Element).closest?.<HTMLElement>("[data-step]")?.dataset.step);
-      if (step) to(step);
+      if (step && open && !closing) to(step);
     };
     const onTurn = (event: MouseEvent) => {
       const way = (event.target as Element).closest?.("button");
-      if (way && open) load(open.index + (way.matches(".slide-prev") ? -1 : 1));
+      if (way && open && !closing) load(open.index + (way.matches(".slide-prev") ? -1 : 1));
     };
     const onKey = (event: KeyboardEvent) => {
       if (!open || closing || event.metaKey || event.ctrlKey || event.altKey) return;
@@ -322,10 +325,10 @@ export function Lightbox() {
       if (!open || closing || dragged) return;
       if (view.scale <= 1 + 1e-3 && open.set.length > 1 && Math.abs(sideways) > SWIPE) return load(open.index + (sideways < 0 ? 1 : -1));
       if (travelled > SLOP) return;
+      // The second click of a double click that opened it neither zooms nor closes, with or without a glide.
+      if (event.pointerType === "mouse" && performance.now() - opened < DOUBLE) return;
       // A press beside the image, on the bare ground, is the way back.
       if (!onImage(event)) return hide();
-      // The second click of a double click that opened it lands on the growing image: it is not a zoom.
-      if (room.hasAttribute("data-growing")) return;
       if (event.pointerType === "mouse") return to(nextStep(view.scale), centerOf(event));
       const now = performance.now();
       if (now - tapped < DOUBLE) {
