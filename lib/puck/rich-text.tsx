@@ -24,6 +24,7 @@ const render = renderJSONContentToReactElement({
   markMapping: {
     bold: ({ children }) => <strong>{children}</strong>,
     italic: ({ children }) => <em>{children}</em>,
+    underline: ({ children }) => <u>{children}</u>,
     code: ({ children }) => <code>{children}</code>,
     // A link to another site opens in a new tab, and wears the arrow (the Links rules in globals.css). One of this site's own stays in the tab.
     link: ({ mark, children }) => {

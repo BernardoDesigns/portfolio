@@ -79,7 +79,6 @@ const richtext = {
     codeBlock: false,
     horizontalRule: false,
     strike: false,
-    underline: false,
     textAlign: false,
     heading: { levels: [2, 3, 4] as (2 | 3 | 4)[] },
   } as const,

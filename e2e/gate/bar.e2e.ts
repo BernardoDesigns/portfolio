@@ -30,14 +30,17 @@ test("pointer menu: folded → text tools with the field's marks → a press on 
   const summary = canvas(page).locator(".ProseMirror[contenteditable=true]").first();
   await summary.click();
   await expect(bar(page)).toHaveAttribute("aria-label", "Text tools");
-  // The dot rides the mouse over the page, and makes way for the text cursor over the field that is typed in.
+  // While text is typed in the dot is parked in its menu (Dec 28, 2026): the page is marked, and the dot is on the
+  // mouse nowhere, over the title or over the field. (This step used to expect the dot over the title, and passed only
+  // when it looked before the mark had landed.)
+  await expect(canvas(page).locator("html")).toHaveAttribute("data-edit-parked", "");
   const title = (await canvas(page).locator("header h1").boundingBox())!;
   await page.mouse.move(title.x + 20, title.y + 20);
-  await expect(page.locator(".pointer-dot")).toBeVisible();
+  await expect(page.locator(".pointer-dot")).toBeHidden();
   const typed = (await summary.boundingBox())!;
   await page.mouse.move(typed.x + 20, typed.y + typed.height / 2);
   await expect(page.locator(".pointer-dot")).toBeHidden();
-  for (const mark of ["H2", "H3", "Bold", "Italic", "Link", "List", "Quote", "Clear"]) {
+  for (const mark of ["H2", "H3", "Bold", "Italic", "Underline", "Link", "List", "Quote", "Clear"]) {
     await expect(bar(page).getByRole("button", { name: mark })).toBeVisible();
   }
   await page.keyboard.press(`Shift+${LINE_END}`);
@@ -83,6 +86,10 @@ test("pointer menu: folded → text tools with the field's marks → a press on 
   await page.keyboard.press("Enter");
   await expect(summary.locator("em")).not.toHaveCount(0);
   await expect(bar(page).getByRole("button", { name: "Italic" })).toHaveAttribute("aria-pressed", "true");
+  // Underline (Bernardo, Dec 29, 2026): the same selection takes it, and the tool reads pressed.
+  await bar(page).getByRole("button", { name: "Underline" }).click();
+  await expect(summary.locator("u")).not.toHaveCount(0);
+  await expect(bar(page).getByRole("button", { name: "Underline" })).toHaveAttribute("aria-pressed", "true");
   // Esc in the field leaves text mode: the text tools go (its block's tools take over, or the menu folds).
   await summary.click();
   await page.keyboard.press("Escape");

@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from "react";
 import {
-  CaretGlyph, CheckGlyph, LockGlyph, DesktopFilledGlyph, DesktopGlyph, DownGlyph, ItalicGlyph, PhoneFilledGlyph,
+  CaretGlyph, CheckGlyph, LockGlyph, DesktopFilledGlyph, DesktopGlyph, DownGlyph, ItalicGlyph, UnderlineGlyph, PhoneFilledGlyph,
   PhoneGlyph, RedoGlyph, StopGlyph, TabletFilledGlyph, TabletGlyph, UndoGlyph, UpGlyph, WarningGlyph,
 } from "../icons";
 
@@ -29,13 +29,14 @@ const DEVICES: [Device, string, ReactNode, ReactNode][] = [
   ["tablet", "Tablet preview", <TabletGlyph key="tablet" />, <TabletFilledGlyph key="tablet" />],
   ["desktop", "Desktop preview", <DesktopGlyph key="desktop" />, <DesktopFilledGlyph key="desktop" />],
 ];
-// Bold shows a letter and italic a drawn glyph, so both carry their name for a screen reader.
+// Bold shows a letter, italic and underline a drawn glyph, so all three carry their name for a screen reader.
 const MARKS: Record<Mark, [ReactNode, string?]> = {
   h2: ["H2"], h3: ["H3"], bold: ["B", "Bold"], italic: [<ItalicGlyph key="italic" />, "Italic"],
+  underline: [<UnderlineGlyph key="underline" />, "Underline"],
   link: ["Link"], list: ["List"], quote: ["Quote"], clear: ["Clear"],
 };
 // The kinds of mark, each its own group: headings, inline, blocks, clear. A group with nothing passed is not drawn.
-const MARK_GROUPS: Mark[][] = [["h2", "h3"], ["bold", "italic", "link"], ["list", "quote"], ["clear"]];
+const MARK_GROUPS: Mark[][] = [["h2", "h3"], ["bold", "italic", "underline", "link"], ["list", "quote"], ["clear"]];
 
 type ToolProps = {
   label: ReactNode;
@@ -223,8 +224,17 @@ export function ElementTools({
   without = [],
   fixed = false,
   noImage = false,
+  several = 0,
 }: ElementToolsProps) {
   const act = (action: BarAction) => () => onAction(action);
+  // Several blocks picked: one thing to do with them, and it says how many it takes.
+  if (several > 1) {
+    return (
+      <Group>
+        <Tool label={`Duplicate ${several} blocks`} onPress={act("duplicate")} />
+      </Group>
+    );
+  }
   const off = (action: BarAction) => disabled.includes(action);
   const edit = (
     <>
