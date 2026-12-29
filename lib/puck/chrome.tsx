@@ -17,6 +17,7 @@ import { LinkLayer, setHref } from "./link-layer";
 import { BlockSettings, StudySettings, type FieldAsked } from "./settings";
 import { useMarkdownPaste } from "./markdown-paste";
 import { activeMarks, applyMark, RICH_MARKS, useCaretField, useFieldEditor } from "./text-mode";
+import { picks, usePicked, withCopies } from "./picked";
 import { trueCase } from "./true-case";
 import { useSiteLocked } from "../edit/site-lock";
 
@@ -192,6 +193,15 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
 
   // What the popover is about: a block's id, or the study (the page menu opens it so).
   const chosen = selectedItem?.props.id as string | undefined;
+  // Several blocks picked by shift click (./picked.ts), the ones still on the page. The picking ends when the selection
+  // leaves them: a click on another block or on the ground, Esc, a delete, an undo that takes one away.
+  const pickedIds = usePicked();
+  const several = picks.inOrder(appState.data.content.map((block) => block.props.id as string));
+  const picking = several.length > 1 && chosen !== undefined && several.includes(chosen);
+  useEffect(() => {
+    if (pickedIds.length && !picking) picks.clear();
+  }, [pickedIds, picking]);
+  useEffect(() => () => picks.clear(), []);
   const subject = chosen ?? "study";
   const shown = settings === subject;
   // The field the bar asked for, with a count, so asking again (Alt text pressed twice) still moves focus there.
@@ -453,6 +463,15 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
       else history.forward();
       return deselect();
     }
+    // Several blocks picked: their copies go in together under the last of them, as one step, and are the picked ones now.
+    if (action === "duplicate" && picking) {
+      const made = withCopies(appState.data.content, several, (type) => `${type}-${crypto.randomUUID()}`);
+      if (!made) return;
+      // One step in history, recorded with the selection on the last copy, as a move is.
+      dispatch({ type: "setData", data: { content: made.content }, recordHistory: false });
+      picks.set(made.copies);
+      return dispatch({ type: "setUi", ui: { itemSelector: { index: made.at, zone: ROOT_ZONE } }, recordHistory: true });
+    }
     if (action === "publish") return onPublish();
     if (action === "retry") return onRetry();
     if (action === "page") return onPage();
@@ -528,6 +547,7 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
           // The header's summary is typed like a block's text but is no block: nothing there to copy or delete.
           without={mode === "text" && !selector ? ["duplicate", "delete"] : bare ? ["settings"] : []}
           noImage={noImage}
+          several={picking && !typing ? several.length : 0}
         >
           {link ? (
             <LinkLayer

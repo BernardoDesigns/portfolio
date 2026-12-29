@@ -33,4 +33,6 @@ export type ElementToolsProps = {
   // The image element has no picture yet (a new image block, a study with no cover): the first image tool reads "Upload
   // image". With a picture it reads "Replace image" (Bernardo, Dec 24, 2026). Read in image mode.
   noImage?: boolean;
+  // Several blocks are picked (shift click), this many: the one tool is Duplicate, for all of them, in any mode.
+  several?: number;
 };

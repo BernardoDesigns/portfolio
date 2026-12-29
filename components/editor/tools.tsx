@@ -224,8 +224,17 @@ export function ElementTools({
   without = [],
   fixed = false,
   noImage = false,
+  several = 0,
 }: ElementToolsProps) {
   const act = (action: BarAction) => () => onAction(action);
+  // Several blocks picked: one thing to do with them, and it says how many it takes.
+  if (several > 1) {
+    return (
+      <Group>
+        <Tool label={`Duplicate ${several} blocks`} onPress={act("duplicate")} />
+      </Group>
+    );
+  }
   const off = (action: BarAction) => disabled.includes(action);
   const edit = (
     <>

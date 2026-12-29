@@ -1,0 +1,45 @@
+# Underline, wider new text blocks, several blocks picked at once
+
+Bernardo, Dec 29, 2026:
+
+1. "I want to add an underline icon to the text formatting menu"
+2. "the default text block size should be wider, look to how I made them in the first case study in the index row and then match that width and column placement"
+3. "It would be nice to shift click to select multiple content blocks and duplicate them"
+
+## Underline
+
+- A new mark, `underline`, in rich text: the text tools get an Underline tool (a drawn U on its line) between Italic and Link, pressed where the caret is underlined. Cmd or Ctrl+U works too (Tiptap's own).
+- Stored as a Tiptap mark like bold and italic (the schema takes any mark type). On the page it is a `u` element.
+- Every rich text editor gets it, since they share one list (`lib/puck/rich-extensions.ts`): a case study's text and summary, and home's bio.
+- A link is underlined too (1px). Underlined words that are not a link look like one, except that a link thickens under the pointer. Said to him.
+
+## A new text block's columns
+
+- The first study in the index is Atelier. Its text blocks sit on columns 3 to 10 (start 3, span 8), as nearly every text block in every study does. A new text block starts there. It was start 3, span 7.
+- No stored text moves. A text block read from an old file with no columns (migration v3) keeps the 7 columns it was given then (`placementOnRead`).
+
+## Several blocks picked
+
+- A shift click on a block picks it together with the selected block; each further shift click adds a block, and a shift click on a picked block lets it go. With fewer than two there is no picking.
+- Picked blocks wear the selected frame's line. The one clicked last is Puck's selected block: it has the frame, and the menu hangs from it.
+- While several are picked the menu has one tool, "Duplicate N blocks". The copies go in together under the last picked block, in page order, as one step in history, and are the picked ones afterwards.
+- The picking ends with a plain click on any block or on the ground, with Esc, or when the selected block is no longer one of them (a delete, an undo).
+- A shift click inside text that is being typed still reaches to the caret, as in any text field, and picks nothing.
+- Mouse and keyboard-with-mouse only: a touch screen has no shift click.
+
+## Gap test
+
+1. Does a wider default move text already on a page? No: `placementOnRead` freezes what an old file gets.
+2. Where do the copies go when the picked blocks are apart? Together under the last of them, keeping their order.
+3. What ends the picking? Anything that would have changed a single selection.
+4. Does a shift click in text break reaching to the caret? Not while that text has focus.
+5. Does Undo take the copies back one at a time? No, all at once.
+6. Is the picked look new? No: it is the selected frame's line, on the block's own box.
+7. Delete, move or drag several? Not asked for; not built.
+
+## Assumptions
+
+- A1: "the first case study in the index row" is Atelier, first in the home index.
+- A2: several picked blocks get Duplicate only; Delete and move stay one block at a time.
+- A3: the copies land together under the last picked block.
+- A4: underline is offered wherever bold and italic are, the bio included.
