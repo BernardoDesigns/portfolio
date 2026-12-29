@@ -75,8 +75,8 @@ describe("hero fixed: the cover's image tools", () => {
     expect(buttons(html)).toEqual(["Replace image", "Edit", "Alt text"]);
   });
 
-  it("keep Caption and the move, Duplicate and Delete tools otherwise", () => {
+  it("keep the move, Duplicate and Delete tools otherwise, and have no Caption: it is typed under the image", () => {
     const html = renderToStaticMarkup(createElement(ElementTools, { mode: "image", onAction: () => {} }));
-    expect(buttons(html)).toEqual(["Replace image", "Edit", "Alt text", "Caption", "Move up", "Move down", "Duplicate", "Delete"]);
+    expect(buttons(html)).toEqual(["Replace image", "Edit", "Alt text", "Move up", "Move down", "Duplicate", "Delete"]);
   });
 });

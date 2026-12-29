@@ -64,6 +64,11 @@ const select = (values: string[]) => ({ type: "select", options: values.map((val
  */
 const inline = { type: "text", contentEditable: true } as const;
 /**
+ * A caption, typed under what it captions (Bernardo, Dec 29, 2026: every block takes its caption the way the slide show
+ * does). Its placeholder shows on the canvas only, and a caption left empty is not on the page.
+ */
+const caption = { ...inline, placeholder: "Add caption here (optional)" } as const;
+/**
  * Rich text on the canvas, limited to what the schema allows. The stored doc is Tiptap JSON; editor-data.ts converts
  * it to the HTML this field reads, and back on save.
  */
@@ -106,7 +111,7 @@ export const puckConfig: Config<{
     Image: {
       fields: {
         image: stub,
-        caption: { type: "text" },
+        caption,
         size: select(["inline", "wide", "full"]),
       },
       render: Image,
@@ -119,11 +124,11 @@ export const puckConfig: Config<{
         mode: select(["player", "loop"]),
         poster: stub,
         aspect: { type: "number" },
-        caption: { type: "text" },
+        caption,
       },
       // A client component: pass only the content props. Puck's own `puck` prop holds functions, which can't cross to the client.
-      render: ({ videoId, hash, mode, poster, caption, placement, shape }) => (
-        <Video videoId={videoId} hash={hash} mode={mode} poster={poster} caption={caption} placement={placement} shape={shape} />
+      render: ({ videoId, hash, mode, poster, caption, placement, shape, puck }) => (
+        <Video videoId={videoId} hash={hash} mode={mode} poster={poster} caption={caption} placement={placement} shape={shape} editing={puck?.isEditing} />
       ),
     },
     BeforeAfter: {
@@ -132,24 +137,25 @@ export const puckConfig: Config<{
     },
     SlideShow: {
       // The images come by drop or the file chooser (lib/puck/batch.ts); each caption is typed under its image.
-      fields: { slides: { type: "array", max: MAX_SLIDES, arrayFields: { image: stub, caption: { ...inline, placeholder: "Caption" } } } },
+      fields: { slides: { type: "array", max: MAX_SLIDES, arrayFields: { image: stub, caption } } },
       // The box is a client component: only the content props and whether this is the canvas cross to it.
       render: ({ slides, placement, shape, puck }) => <SlideShow slides={slides} placement={placement} shape={shape} editing={puck?.isEditing} />,
     },
     Embed: {
-      fields: { url: { type: "text" }, title: { type: "text" }, aspect: { type: "number" }, poster: stub, caption: { type: "text" } },
+      fields: { url: { type: "text" }, title: { type: "text" }, aspect: { type: "number" }, poster: stub, caption },
       // The frame's address is made here from the stored link, so the page only ever frames Figma's own embed host.
       // A Make link is a poster card: nothing of it is framed until its button is pressed, and a Make file never is.
       // A trusted widget's address (widgets.ts) is the one other thing framed: in its own, tighter frame, from the list's address.
-      render: ({ url, title, aspect, caption, placement, poster }) => {
+      render: ({ url, title, aspect, caption, placement, poster, puck }) => {
+        const editing = puck?.isEditing;
         const widget = widgetOf(url);
-        if (widget) return <Embed src="" widget={widget} title={title ?? ""} aspect={aspect} caption={caption} placement={placement} />;
+        if (widget) return <Embed src="" widget={widget} title={title ?? ""} aspect={aspect} caption={caption} editing={editing} placement={placement} />;
         const make = figmaCard(url);
         const still = make && poster?.src ? { src: poster.src, alt: poster.alt, width: poster.width, height: poster.height } : undefined;
         // Any other https page is framed as it is (pages.ts), in the same locked frame, named by its site when untitled.
         const page = make || figmaEmbedSrc(url) ? undefined : pageSrc(url);
-        if (page) return <Embed src={page} title={title || pageName(url)} aspect={aspect} caption={caption} placement={placement} />;
-        return <Embed src={make?.src ?? figmaEmbedSrc(url) ?? ""} card={make?.card} poster={still} title={title ?? ""} aspect={aspect} caption={caption} placement={placement} />;
+        if (page) return <Embed src={page} title={title || pageName(url)} aspect={aspect} caption={caption} editing={editing} placement={placement} />;
+        return <Embed src={make?.src ?? figmaEmbedSrc(url) ?? ""} card={make?.card} poster={still} title={title ?? ""} aspect={aspect} caption={caption} editing={editing} placement={placement} />;
       },
     },
     // Sized by their corner points, so neither has a field in Settings.

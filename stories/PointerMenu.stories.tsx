@@ -292,7 +292,7 @@ export const ImageMenuUnder: Story = {
     // The corner points are the one way to size an image: no Inline, Wide or Full.
     for (const name of ["Inline", "Wide", "Full"]) await expect(canvas.queryByRole("button", { name })).toBeNull();
     const names = within(menuOf(canvasElement)).getAllByRole("button").map((button) => button.getAttribute("aria-label") ?? button.textContent);
-    await expect(names).toEqual(["Replace image", "Edit", "Alt text", "Caption", "Move up", "Move down", "Duplicate", "Delete"]);
+    await expect(names).toEqual(["Replace image", "Edit", "Alt text", "Move up", "Move down", "Duplicate", "Delete"]);
     await expectPlaced(canvasElement, "image", "under");
   },
 };
