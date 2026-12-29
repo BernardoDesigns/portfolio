@@ -86,9 +86,11 @@ export function SlideShowBox({ shape, captions, editing = false, children }: { s
     const el = view.current;
     const Observer = el?.ownerDocument.defaultView?.IntersectionObserver;
     if (!el || !Observer || seen) return;
-    const watch = new Observer((entries) => entries.some((entry) => entry.isIntersecting) && setSeen(true), { rootMargin: "-25% 0px" });
-    watch.observe(el);
-    return () => watch.disconnect();
+    const see = (entries: IntersectionObserverEntry[]) => entries.some((entry) => entry.isIntersecting) && setSeen(true);
+    // Or it is all in the window, for a short show at the foot of a page that can never be brought to the middle.
+    const watches = [new Observer(see, { rootMargin: "-25% 0px" }), new Observer(see, { threshold: 0.9 })];
+    for (const watch of watches) watch.observe(el);
+    return () => watches.forEach((watch) => watch.disconnect());
   }, [seen]);
   // After every render (a slide may have been added or changed in the editor): the slide on show is let go, the rest wait.
   useEffect(() => {

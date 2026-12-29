@@ -1,5 +1,9 @@
 # Atelier findings: claude/slide-gif-waits
 
+## Findings
+
+- 2026-12-28, PR 328: a browser starts an animated image over only when nothing else holds its file. A file fetched ahead into an image object, the same GIF on two slides, or a copy of it elsewhere on the page keeps it running. What Atelier should learn: a test of "starts over" lets the file be the clock (a last frame of a minute), never the wall clock.
+
 ## Reversals
 
 | When | What flipped | Caught at | Cost |

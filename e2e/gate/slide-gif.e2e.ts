@@ -20,7 +20,7 @@ const playing = (img: Locator) => img.evaluate((el: HTMLImageElement) => el.curr
 async function colour(img: Locator) {
   const { data } = await sharp(await img.screenshot()).resize(1, 1).raw().toBuffer({ resolveWithObject: true });
   const [r, g, b] = data;
-  const name = { "100": "red", "010": "green", "001": "blue", "111": "white", "000": "black", "101": "magenta" }[[r, g, b].map((part) => (part > 180 ? 1 : part < 90 ? 0 : "?")).join("")];
+  const name = { "100": "red", "010": "green", "001": "blue" }[[r, g, b].map((part) => (part > 180 ? 1 : part < 90 ? 0 : "?")).join("")];
   return name ?? `${r},${g},${b}`;
 }
 
@@ -36,14 +36,15 @@ test("a GIF in a slide show waits on its first frame, plays from the start when 
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(`/edit/work/${SLUG}`, { timeout: 20_000 });
 
-  // Two GIFs of six frames, two seconds each: twelve seconds round, so one that kept playing while it was away could not
-  // be back on its first frame when it is gone back to. The first starts red, then green; the second blue, then green.
+  // The file is the clock: a first and a second frame of three seconds each, and a last of a minute. One that plays
+  // reaches its last frame and sits there; had it kept playing while it was away it would still be on that frame, so
+  // its first and then its second frame, seen again, can only be a start over.
   const frame = (background: string) => sharp({ create: { width: 900, height: 600, channels: 3, background } }).png().toBuffer();
   const gif = async (colours: string[]) =>
-    (await sharp(await Promise.all(colours.map(frame)), { join: { animated: true } }).gif({ delay: colours.map(() => 2000), loop: 0 }).toBuffer()).toString("base64");
+    (await sharp(await Promise.all(colours.map(frame)), { join: { animated: true } }).gif({ delay: [3000, 3000, 60_000], loop: 0 }).toBuffer()).toString("base64");
   const files = [
-    { name: "one.gif", type: "image/gif", data: await gif(["#f00", "#0f0", "#00f", "#fff", "#000", "#f0f"]) },
-    { name: "two.gif", type: "image/gif", data: await gif(["#00f", "#0f0", "#f00", "#fff", "#000", "#f0f"]) },
+    { name: "one.gif", type: "image/gif", data: await gif(["#f00", "#0f0", "#00f"]) },
+    { name: "two.gif", type: "image/gif", data: await gif(["#00f", "#0f0", "#f00"]) },
   ];
 
   await canvas(page).getByRole("button", { name: "Add block" }).last().click();
@@ -67,25 +68,22 @@ test("a GIF in a slide show waits on its first frame, plays from the start when 
   await expect.poll(() => playing(two)).toMatch(/-anim-still\.webp$/);
   for (const copy of await show(page).locator(".slide[data-copy] img").all()) expect(await playing(copy)).toMatch(/-anim-still\.webp$/);
 
-  // Next: the second starts at its first frame, blue, and moves on; the first has gone back to waiting.
-  await expect.poll(() => colour(one), { timeout: 10_000, message: "the first plays: it reaches its second frame" }).toBe("green");
-  const left = Date.now();
+  // The first plays through to its last frame, blue, and sits there.
+  await expect.poll(() => colour(one), { timeout: 15_000, message: "the first plays to its last frame" }).toBe("blue");
+
+  // Next: the second starts at its first frame, blue, and moves on to green; the first has gone back to waiting.
   await show(page).getByRole("button", { name: "Next image" }).click();
   await expect.poll(() => playing(two)).toMatch(/-anim(-640)?\.webp$/);
   await expect.poll(() => playing(one)).toMatch(/-anim-still\.webp$/);
-  expect(await colour(two), "the second starts at its first frame").toBe("blue");
-  await expect.poll(() => colour(two), { timeout: 8_000 }).toBe("green");
+  await expect.poll(() => colour(two), { timeout: 10_000, message: "the second starts at its first frame" }).toBe("blue");
+  await expect.poll(() => colour(two), { timeout: 10_000, message: "and plays" }).toBe("green");
 
-  // Back: the first starts over at red, though it had moved on when it was left.
+  // Back: the first starts over, red and then green, though it was on its minute long last frame when it was left.
   await show(page).getByRole("button", { name: "Previous image" }).click();
   await expect.poll(() => playing(one)).toMatch(/-anim(-640)?\.webp$/);
   await expect.poll(() => playing(two)).toMatch(/-anim-still\.webp$/);
-  expect(await colour(one), "the first starts over").toBe("red");
-  // It was on green or later when it was left, and under ten seconds have passed: had it kept playing it would be on a later frame.
-  expect(Date.now() - left).toBeLessThan(9_000);
-  const back = Date.now();
+  await expect.poll(() => colour(one), { timeout: 10_000, message: "the first starts over" }).toBe("red");
   await expect.poll(() => colour(one), { timeout: 10_000, message: "and plays again from there" }).toBe("green");
-  expect(Date.now() - back, "its first frame lasts its two seconds again").toBeGreaterThan(1_000);
 
   // Less motion: nothing plays, on show or not.
   await page.emulateMedia({ reducedMotion: "reduce" });
