@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-29T00:35:49.846Z",
+  "updatedAt": "2026-12-29T00:37:53.587Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -17,7 +17,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Atelier is my studio of AI design agents. Rand and Eames sketch ideas fast, I pick a direction, and that one gets built for real. This portfolio is the proof. This site and its CMS editor were made with Atelier."
+                "text": "Atelier is my studio of AI design agents. Rand and Eames sketch ideas fast, I pick a direction, and that one gets built for real. This portfolio is the proof. All of this was designed and built with Atelier."
               }
             ]
           }
