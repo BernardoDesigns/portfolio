@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-29T00:39:41.396Z",
+  "updatedAt": "2026-12-29T00:47:01.102Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -284,7 +284,7 @@
       "props": {
         "id": "SectionHeading-af454cc9-c525-468e-bf51-64e83af1ff45",
         "eyebrow": "How we kept the craft High",
-        "title": "a moon measured at 16 times its size",
+        "title": "a moon measured at 16 times it's size",
         "placement": {
           "start": 2,
           "span": 10
