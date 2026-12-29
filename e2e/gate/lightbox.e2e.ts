@@ -55,7 +55,8 @@ test("a mouse gets the pill over an image, a click opens it larger, clicks walk 
   await expect(stage).toHaveCSS("cursor", "default");
   await page.mouse.click(open.x + open.width / 2, open.y + open.height / 2);
   await page.waitForTimeout(300);
-  expect((await big(page).boundingBox())!.width).toBeCloseTo(open.width, 0);
+  // Within a pixel or two: the image may still be settling its last fraction when it is first read. A zoom would double it.
+  expect(Math.abs((await big(page).boundingBox())!.width - open.width)).toBeLessThan(2);
   await expect(box(page)).toHaveAttribute("data-state", "open");
 
   // In a narrower window the same file is drawn smaller and has pixels to spare: one step, to pixel for pixel, and back.
