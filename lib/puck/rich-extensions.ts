@@ -9,6 +9,7 @@ import Link from "@tiptap/extension-link";
 import { BulletList, ListItem, OrderedList } from "@tiptap/extension-list";
 import Paragraph from "@tiptap/extension-paragraph";
 import Text from "@tiptap/extension-text";
+import Underline from "@tiptap/extension-underline";
 
 /**
  * The nodes and marks the content schema allows, and nothing else: every rich text editor on the site is built from
@@ -26,6 +27,8 @@ export const RICH_EXTENSIONS = [
   HardBreak,
   Bold,
   Italic,
+  // Bernardo, Dec 29, 2026: "add an underline icon to the text formatting menu".
+  Underline,
   Code,
   // No target or rel in the HTML Puck shows: the stored link has only an href.
   Link.configure({ openOnClick: false, HTMLAttributes: { target: null, rel: null } }),

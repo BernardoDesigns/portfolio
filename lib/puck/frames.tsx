@@ -26,6 +26,7 @@ import { kindredOf, neighboursOf, type Labelled } from "../../components/case/ne
 import { LabelPicker } from "./label-picker";
 import { EDITOR_MAIN, studyArticle, type editorConfig, type HeaderSlots } from "./config";
 import { NEW_BLOCKS } from "./new-blocks";
+import { picks, usePicked } from "./picked";
 import { dropPlace, type Drop, type Resting } from "./reorder";
 import { slideBoxShape } from "../content/slides";
 import { FileDropGuard, useBlockFiles } from "./slide-files";
@@ -311,6 +312,16 @@ function HeaderFrame({ children }: { children: ReactNode }) {
  */
 function Framed({ id, type, name, placement, resizable, children }: { id: string; type: BlockType; name: string; placement?: Placement; resizable: boolean; children: ReactNode }) {
   const selected = usePuck((s) => s.selectedItem?.props.id === id);
+  // Picked with others by a shift click: it wears the selected block's line, and the last one clicked wears the frame.
+  const pickedToo = usePicked().includes(id);
+  const picksWith = (event: { shiftKey: boolean; target: EventTarget }) => {
+    const on = event.target as Element;
+    // The add line, an open layer (React hands a portal's clicks up here too) and the points keep their own shift click.
+    if (!event.shiftKey || on.closest(".editor-handle, .editor-point, .editor-add, .editor-layer")) return false;
+    const field = on.closest("[contenteditable]");
+    const focused = field?.ownerDocument.activeElement;
+    return !(field && focused && (field === focused || field.contains(focused)));
+  };
   const count = usePuck((s) => s.appState.data.content.length);
   // The frame's name tells same-type blocks apart: by alt text, or by place among its type. Worked out each render,
   // since a move changes the numbers.
@@ -478,6 +489,23 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
   return (
     <div
       ref={wrap}
+      data-picked={pickedToo ? "" : undefined}
+      // A shift click picks this block along with the selected one (Bernardo, Dec 29, 2026), or lets it go again. Not
+      // in text being typed, where a shift click reaches to the caret. Any other click here ends the picking.
+      onMouseDownCapture={(event) => void (picksWith(event) && event.preventDefault())}
+      onClickCapture={(event) => {
+        if (!picksWith(event)) return void picks.clear();
+        event.preventDefault();
+        event.stopPropagation();
+        const next = picks.toggle(id, getPuck().selectedItem?.props.id as string | undefined);
+        const at = selectorOf(next);
+        if (at) dispatch({ type: "setUi", ui: { itemSelector: at }, recordHistory: false });
+        // The press was held back, so a caret in another block's text is still there, and the menu would stay that
+        // text's tools. Focus goes to the frame of the block now selected: the typing ends, and Esc there ends the picking.
+        const page = event.currentTarget.ownerDocument;
+        page.getSelection()?.removeAllRanges();
+        requestAnimationFrame(() => page.querySelector(".editor-frame")?.parentElement?.querySelector<HTMLElement>(":scope > .editor-pick")?.focus({ preventScroll: true }));
+      }}
       onClick={(event) => {
         event.stopPropagation();
         files.onClick(event);
