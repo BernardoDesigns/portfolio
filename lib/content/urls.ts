@@ -21,3 +21,13 @@ export const isSitePath = (src: string) => src.startsWith("/") && URL.canParse(s
 
 /** Where a link in text may point: http(s), mailto, or a path on this site. */
 export const isSafeHref = (href: string) => isSafeUrl(href) || isSitePath(href);
+
+/** This site's own hosts. The arrow on a link that leaves (the Links rules in globals.css) reads the same two names. */
+const OWN_HOSTS = ["bernardodesigns.com", "www.bernardodesigns.com"];
+
+/** A link to another site: http(s) to a host that isn't this one. A path, an anchor and mailto stay here. */
+export function leavesSite(href: unknown): boolean {
+  if (typeof href !== "string" || !URL.canParse(href)) return false;
+  const { protocol, hostname } = new URL(href);
+  return (protocol === "http:" || protocol === "https:") && !OWN_HOSTS.includes(hostname);
+}

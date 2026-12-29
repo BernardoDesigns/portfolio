@@ -267,6 +267,12 @@ html {
   text-transform: uppercase;
 }
 
+/* A row with no number (the photography page's "See selected work"): its title starts on the number's column, so the
+   arrow keeps the last one. */
+.index-row > .index-title:first-child {
+  grid-column: 1 / 3;
+}
+
 /* The row's end: an arrow drawn like the icons, on the middle of the row, its tip on the row's inset (3.75px is the air
    the glyph leaves in its box). The box gives 6px back above and below, so it never makes a row taller. */
 .index-way {
@@ -2632,6 +2638,43 @@ html {
   margin-block: clamp(40px, 6vw, 80px);
 }
 
+/* The page's end (Bernardo, Dec 29, 2026, from the sketch: "let's go with these settings"). Unlocked: one row drawn like
+   home's index rows, "See selected work", across all 12 columns, as far under the page arrows as a study's end rows are
+   under its last block. It has no number (the index's own rule gives its title the number's column).
+   The room under the arrows is the row's, and the Top dot's band under the row keeps only what the dot needs: 16px
+   over it, and 16px under it and its label. */
+.photos-more:has(+ .photos-work) {
+  margin-bottom: 0;
+}
+
+.photos-work {
+  margin-top: clamp(48px, 8vw, 120px);
+}
+
+.photography:has(.photos-work) ~ .back-to-top {
+  --band-room: 16px;
+  --band-foot: calc(16px + var(--top-label));
+}
+
+/* While the whole site is locked there is no row, and the page ends short. The room under the arrows goes, and the Top
+   dot gets no band of its own: it parks on the arrows' line, at the right where it always is, its middle on theirs
+   (the arrows' line is 44px tall and the dot 48px, so the band starts 46px up). Under it 26px to the footer's rule,
+   40px from 700px where the Top label hangs there. A page with no arrows (one page of photos, or the Flickr button) has
+   no line to park on, so there the dot keeps a short band: 16px over it. */
+.photography[data-closed] > .photos-more {
+  margin-bottom: 0;
+}
+
+.photography[data-closed] ~ .back-to-top {
+  --band-room: 16px;
+  --band-foot: 26px;
+}
+
+.photography[data-closed]:has(.roll-pages) ~ .back-to-top {
+  --band-room: 0px;
+  margin-top: -46px;
+}
+
 @media (min-width: 700px) {
   .photography {
     --photography-heading: min(11vw, 143px);
@@ -2641,8 +2684,12 @@ html {
     margin-inline: calc(var(--col) * 2);
   }
 
-  .photography > .photo-block {
+  .photography > :is(.photo-block, .photos-work) {
     margin-inline: 0;
+  }
+
+  .photography[data-closed] ~ .back-to-top {
+    --band-foot: 40px;
   }
 
   /* Public, the placed box; in edit mode, the block frame, which starts doing this itself only at 768. */
