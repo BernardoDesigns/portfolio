@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-28T23:38:26.778Z",
+  "updatedAt": "2026-12-29T00:47:01.102Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -17,7 +17,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Atelier is my studio of AI design agents. Rand and Eames sketch ideas fast, I pick a direction, and that one gets built for real. This portfolio is the proof. This site and its CMS editor were made with Atelier."
+                "text": "Atelier is my studio of AI design agents. Rand and Eames sketch ideas fast, I pick a direction, and that one gets built for real. This portfolio is the proof. All of this was designed and built with Atelier."
               }
             ]
           }
@@ -25,7 +25,7 @@
       },
       "tags": [],
       "labels": [
-        "Built with AI"
+        "The future of product design"
       ],
       "order": 2,
       "hidden": false,
@@ -284,7 +284,7 @@
       "props": {
         "id": "SectionHeading-af454cc9-c525-468e-bf51-64e83af1ff45",
         "eyebrow": "How we kept the craft High",
-        "title": "a moon measured at 16 times its size",
+        "title": "a moon measured at 16 times it's size",
         "placement": {
           "start": 2,
           "span": 10
@@ -457,7 +457,7 @@
       "props": {
         "id": "SectionHeading-8b29c405-d346-4a0b-8ffb-7f5b2a1252a4",
         "eyebrow": "Meet the team",
-        "title": "each atelier agent and what they do best",
+        "title": "each atelier agent and what they do",
         "placement": {
           "start": 2,
           "span": 10
@@ -471,6 +471,27 @@
         "doc": {
           "type": "doc",
           "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Me: "
+                },
+                {
+                  "type": "text",
+                  "text": "Director - I set the direction, pick the sketch and decide what ships."
+                }
+              ]
+            },
+            {
+              "type": "paragraph"
+            },
             {
               "type": "paragraph",
               "content": [
@@ -584,22 +605,6 @@
                 },
                 {
                   "type": "hardBreak"
-                },
-                {
-                  "type": "hardBreak"
-                },
-                {
-                  "type": "text",
-                  "marks": [
-                    {
-                      "type": "bold"
-                    }
-                  ],
-                  "text": "Me: "
-                },
-                {
-                  "type": "text",
-                  "text": "Director - I set the direction, pick the sketch and decide what ships."
                 }
               ]
             }
@@ -607,7 +612,7 @@
         },
         "placement": {
           "start": 2,
-          "span": 10
+          "span": 9
         }
       }
     }
