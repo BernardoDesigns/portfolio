@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "digital-dividend",
-  "updatedAt": "2026-12-29T21:40:48.914Z",
+  "updatedAt": "2026-12-29T21:42:24.847Z",
   "root": {
     "props": {
       "title": "AI Digital Dividend",
@@ -88,7 +88,20 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "I was handed a working explorer artifact via a mdx file with every company as a toggle on one chart. With all of them switched on, the lines piled up and you couldn't tell the companies apart. Did it work? Technically it did, but it was void of judgement."
+                  "text": "I was handed a working explorer artifact via a mdx file with every company as a toggle on one chart. With all of them switched on, the lines piled up and you couldn't tell the companies apart. "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "underline"
+                    }
+                  ],
+                  "text": "Did it work?"
+                },
+                {
+                  "type": "text",
+                  "text": " Technically it did, but it was void of judgement."
                 }
               ]
             },
@@ -97,7 +110,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "It was my call that this wouldn't communicate well to the audience. I decided to limit it to one company at a time. You pick a company, set the assumptions it shows the model as a snapshot. Then you pick another and do the same. Comparing companies got much easier than trying to read spaghetti and you could save each snapshot set to share."
+                  "text": "It was my call that this wouldn't communicate well to the audience. I decided to limit it to one company at a time. You pick a company, set the assumptions and it shows the model as a snapshot. Then you pick another and do the same. Comparing companies got much easier than trying to read spaghetti and, you could save each snapshot set to share."
                 }
               ]
             }
