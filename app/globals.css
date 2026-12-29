@@ -3131,9 +3131,9 @@ html {
   text-decoration-thickness: 3px;
 }
 
-/* A link that leaves the site ends in the Open arrow (components/icons.tsx, OpenGlyph), drawn in the link's color. The
+/* A link that leaves the site ends in an arrow up and to the right, after OpenGlyph (components/icons.tsx) and drawn heavier for text size, in the link's color. The
    site's own pages are written as paths, so a web address is another site, unless it is this one's. */
-:is(.rich-text, .case-header, .embed-link) a[href^="http"]:not([href*="bernardodesigns.com"])::after {
+:is(.rich-text, .case-header, .embed-link) a[href^="http" i]:not([href^="https://bernardodesigns.com" i], [href^="https://www.bernardodesigns.com" i])::after {
   content: "";
   display: inline-block;
   width: 0.78em;
@@ -3145,11 +3145,11 @@ html {
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(.rich-text, .case-header, .embed-link) a[href^="http"]::after {
+  :is(.rich-text, .case-header, .embed-link) a[href^="http" i]::after {
     transition: translate var(--duration-pour) var(--ease-pour);
   }
 
-  :is(.rich-text, .case-header, .embed-link) a[href^="http"]:hover::after {
+  :is(.rich-text, .case-header, .embed-link) a[href^="http" i]:hover::after {
     translate: 0.12em -0.12em;
   }
 }

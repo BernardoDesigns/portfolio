@@ -8,7 +8,7 @@ const css = readFileSync(path.join(root, "app/globals.css"), "utf8");
 const own = css.slice(css.indexOf("/* ==== Links ===="), css.indexOf("/* ==== Case study blocks"));
 const plain = own.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
 const LINK = ":is(.rich-text, .case-header, .embed-link) a";
-const AWAY = `${LINK}[href^="http"]`;
+const AWAY = `${LINK}[href^="http" i]`;
 const rule = (selector: string) => {
   const at = plain.indexOf(`${selector} {`);
   return at < 0 ? "" : plain.slice(at, plain.indexOf("}", at) + 1);
@@ -20,12 +20,12 @@ describe("links in a study's text", () => {
     expect(rule(`${LINK}:hover`)).toBe(`${LINK}:hover { text-decoration-thickness: 3px; }`);
     expect(plain).not.toMatch(/data-theme|prefers-color-scheme|#[0-9a-f]{3,8}\b(?![^"]*")/i);
     // Nothing later in the sheet takes the color back.
-    const rest = css.slice(css.indexOf("/* ==== Case study blocks")).replace(/\/\*[\s\S]*?\*\//g, "");
-    expect(rest).not.toMatch(/(?:\.rich-text|\.case-header|\.embed-link)[^{}]* a(?::hover)?\s*{[^}]*(?:color|text-decoration)/);
+    const rest = (css.slice(0, css.indexOf("/* ==== Links ====")) + css.slice(css.indexOf("/* ==== Case study blocks"))).replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(rest).not.toMatch(/(?:\.rich-text|\.case-header|\.embed-link|\.home-bio|\.ProseMirror)[^{}]* a(?::hover|:visited)?\s*{[^}]*(?:color|text-decoration)/);
   });
 
   it("ends a link that leaves the site in the Open arrow, in the link's color, and leaves this site's own addresses bare", () => {
-    const arrow = rule(`${AWAY}:not([href*="bernardodesigns.com"])::after`);
+    const arrow = rule(`${AWAY}:not([href^="https://bernardodesigns.com" i], [href^="https://www.bernardodesigns.com" i])::after`);
     expect(arrow).toMatch(/content: ""; display: inline-block; width: 0\.78em; height: 0\.78em; margin-left: 0\.18em;/);
     expect(arrow).toMatch(/background: currentColor; mask: url\("data:image\/svg\+xml,[^"]*"\) center \/ contain no-repeat;/);
     // The same drawing as OpenGlyph's family: an arrow up and to the right.
