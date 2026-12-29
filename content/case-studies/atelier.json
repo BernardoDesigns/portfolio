@@ -1,12 +1,12 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-29T00:47:01.102Z",
+  "updatedAt": "2026-12-29T23:08:53.295Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
       "client": "Open source project",
-      "role": "agentic design studio",
+      "role": "ATELIER an agentic design studio",
       "year": 2027,
       "detail": "2027",
       "summary": {
@@ -17,7 +17,19 @@
             "content": [
               {
                 "type": "text",
-                "text": "Atelier is my studio of AI design agents. Rand and Eames sketch ideas fast, I pick a direction, and that one gets built for real. This portfolio is the proof. All of this was designed and built with Atelier."
+                "marks": [
+                  {
+                    "type": "link",
+                    "attrs": {
+                      "href": "https://github.com/BernardoDesigns/Atelier"
+                    }
+                  }
+                ],
+                "text": "Atelier"
+              },
+              {
+                "type": "text",
+                "text": " is my studio of AI design agents. Rand and Eames sketch ideas fast, I pick a direction, and that one gets built for real. This portfolio is the proof. All of this was designed and built with Atelier."
               }
             ]
           }
@@ -112,7 +124,7 @@
               "height": 1088,
               "original": "originals/atelier/4b315b2d-9e99-4da2-b0b7-42929dedc7af.png"
             },
-            "caption": ""
+            "caption": "Eames handled desktop and all the edge cases that come with a CMS that needs to work for mobile surfaces."
           }
         ],
         "placement": {
@@ -145,7 +157,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Named after Paul Rand and Charles Eames, because each one brings a point of view, not just a task list."
+                  "text": "Named after Paul Rand and Charles Eames, because each one is a legend in desing, I trained them both to think, not just follow a task list."
                 }
               ]
             },
@@ -154,7 +166,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "I told Rand I wanted my portfolio to feel anit AI and like brutalist architecture. I got back three directions and picked Board-formed: a page like poured concrete, block capitals, and limited colors."
+                  "text": "I told Rand I wanted my portfolio to feel anit AI and brutalist architecture. I got back three directions and I picked Board-formed option: a page like poured concrete, block capitals, and limited colors. Your can see all the sketches below."
                 }
               ]
             },
@@ -163,7 +175,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Eames is the product designer, and thinks in screens and states. Eames drew the publish button componant as a visitor sees it, on a desktop and on a phone, and in every state before any of it was built."
+                  "text": "Eames is the product designer, and thinks in screens and states. Eames drew the publish button componant as a visitor sees it along with every other product facing decisision, on a desktop and on a phone, and in every state before any of it was built because Eames knows when to pull me in for a decision."
                 }
               ]
             },
@@ -172,7 +184,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "They sketch. I choose. Then a Builder writes the code and a Critic reviews it."
+                  "text": "In summary: They sketch. I choose. Then the Builder writes the code and the Critic reviews it. This case study ends with what agent in Atelier does."
                 }
               ]
             }
@@ -196,7 +208,7 @@
           "height": 1819,
           "original": "originals/atelier/04e8c5cd-dfec-427c-b2a8-f0a7d629ebbb.png"
         },
-        "caption": "I picked a direction, Eames helped me design all the edge cases.",
+        "caption": "Eames sketches all the edge cases. I picked the direction.",
         "size": "inline",
         "placement": {
           "start": 2,
@@ -228,7 +240,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "In the editor, the cursor is a small dot. Click a title and its tools open beside it. Then I used it for a few days, and the dot sat right on top of the text cursor while I typed and it got annoying."
+                  "text": "I chose the editor cursor to be a small dot. Click a title and its tools open. Then I used it for a few days, and the dot sat right on top of the text cursor while I typed and it got annoying."
                 }
               ]
             },
@@ -237,7 +249,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Eames came back with four ways to fix it on one sheet, and recommended the first: park the dot inside the menu. I chose a quieter one, where the dot gets out of the way whenever the real cursor has work to do. A few days of real use later I changed my mind again, and pinned it to the block."
+                  "text": "I brought the problem to Eames and it came back with four ways to fix it on one sheet, and recommended the first: park the dot inside the menu. I chose a quieter one, where the dot gets out of the way whenever the real cursor has work to do. A few days of real use later I realized I was wrong and changed my mind and pinned it to the block which was Eames' recommendation."
                 }
               ]
             },
@@ -246,7 +258,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "This is agent <> human collaboration."
+                  "text": "I thought I was right and needed to be proven wrong . This is how agent <> human collaboration should be."
                 }
               ]
             }
@@ -303,7 +315,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Building it right. The theme switch is a tiny moon in a pill. The first one was slightly out of round, so the gap around it ran from 1.92 to 2.00 pixels. It was redrawn from two exact circles, and now the gap is 2.00 at every point, in both themes."
+                  "text": "Craft means building it right. The theme switch is a great example. It's is a tiny moon in a pill. The first one was slightly out of round, so the gap around it ran from 1.92 to 2.00 pixels. It was redrawn from two exact circles, and now the gap is 2.00 at every point, in both themes."
                 }
               ]
             },
@@ -312,7 +324,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Nobody will ever measure that moon. That's the difference between a sketch and a build."
+                  "text": "Nobody will ever measure that moon. That's the difference between a quick sketch and a crafted build."
                 }
               ]
             }
@@ -348,8 +360,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "SectionHeading-0a7c666f-cc6f-405a-93f1-2b3c805fa495",
-        "eyebrow": "What the system Made",
-        "title": "CMS that builds tested production code",
+        "eyebrow": "What Atelier is capable of",
+        "title": "the creative process and the full build",
         "placement": {
           "start": 2,
           "span": 10
@@ -368,7 +380,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Here are a few samples of the editor in action. Read Atelier's "
+                  "text": "Samples of what Atelier built. Read the "
                 },
                 {
                   "type": "text",
@@ -384,15 +396,15 @@
                 },
                 {
                   "type": "text",
-                  "text": " here."
+                  "text": " if you are interested. You might learn something?"
                 }
               ]
             }
           ]
         },
         "placement": {
-          "start": 3,
-          "span": 8
+          "start": 2,
+          "span": 10
         }
       }
     },
@@ -456,8 +468,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "SectionHeading-8b29c405-d346-4a0b-8ffb-7f5b2a1252a4",
-        "eyebrow": "Meet the team",
-        "title": "each atelier agent and what they do",
+        "eyebrow": "Meet the Atelier team",
+        "title": "an agent's responsibility in plain words",
         "placement": {
           "start": 2,
           "span": 10
