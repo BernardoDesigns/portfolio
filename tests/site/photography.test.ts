@@ -19,7 +19,7 @@ const photo = (id: string, width: number, height: number, title = "") => ({
 type Props = Partial<Parameters<typeof PhotographyPage>[0]>;
 const render = (photos: ReturnType<typeof photo>[], props: Props = {}) =>
   renderToStaticMarkup(createElement(PhotographyPage, { photos, more: "https://www.flickr.com/photos/76783207@N05", ...props }));
-const own = css.slice(css.indexOf("==== Photography ===="), css.indexOf("==== Case study blocks ===="));
+const own = css.slice(css.indexOf("==== Photography ===="), css.indexOf("==== Links ===="));
 
 describe("photography page", () => {
   it("writes the month a photo was taken from the date string", () => {
