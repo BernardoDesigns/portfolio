@@ -30,7 +30,8 @@ describe("processImage", () => {
     expect([out.width, out.height]).toEqual([3840, 1920]);
     expect(out.name).toMatch(/^[0-9a-f]{24}\.webp$/);
     expect((await sharp(out.bytes).metadata()).format).toBe("webp");
-  });
+    // Two large encodes of noise: a slow runner needs more than the default five seconds.
+  }, 30_000);
 
   it("doesn't enlarge a small image", async () => {
     const out = await processImage(await noise(300, 200).png().toBuffer());
