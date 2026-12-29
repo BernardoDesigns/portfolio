@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-29T23:08:53.295Z",
+  "updatedAt": "2026-12-29T23:10:41.588Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -124,7 +124,7 @@
               "height": 1088,
               "original": "originals/atelier/4b315b2d-9e99-4da2-b0b7-42929dedc7af.png"
             },
-            "caption": "Eames handled desktop and all the edge cases that come with a CMS that needs to work for mobile surfaces."
+            "caption": "Then it handled all the edge cases that come with a CMS that needed to work for mobile surfaces."
           }
         ],
         "placement": {
