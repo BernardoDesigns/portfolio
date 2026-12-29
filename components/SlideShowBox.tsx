@@ -17,8 +17,9 @@ const useLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
  * An animation doesn't start until its slide is the one on show (Bernardo, Dec 28, 2026: "make every gif not start until
  * the user clicks next to view it"). Every slide's animation comes from the server waiting on its first frame
  * (./blocks/Picture `waits`). The slide on show is let go once the show has come into the window, so it starts at its
- * first frame as the visitor arrives; the slide left goes back to waiting, and starts over when it is shown again. The
- * next slide's file is fetched ahead, so it is ready to start. The copies never play. Less motion: first frames only.
+ * first frame as the visitor arrives; the slide left goes back to waiting, and starts over when it is shown again. Its
+ * file is fetched when it is first shown, and nothing else holds it: a second holder (a file fetched ahead into an image)
+ * would keep it running, and it would not start over. The copies never play. Less motion: first frames only.
  */
 export function SlideShowBox({ shape, captions, editing = false, children }: { shape: number; captions: ReactNode[]; editing?: boolean; children: ReactNode }) {
   const slides = Children.toArray(children);
@@ -79,13 +80,13 @@ export function SlideShowBox({ shape, captions, editing = false, children }: { s
   };
   useEffect(() => () => clearTimeout(rest.current), []);
 
-  // The show has come into the window, once: from then on the slide on show plays.
+  // The show has reached the middle half of the window, once: from then on the slide on show plays.
   const [seen, setSeen] = useState(false);
   useEffect(() => {
     const el = view.current;
     const Observer = el?.ownerDocument.defaultView?.IntersectionObserver;
     if (!el || !Observer || seen) return;
-    const watch = new Observer((entries) => entries.some((entry) => entry.isIntersecting) && setSeen(true), { threshold: 0.25 });
+    const watch = new Observer((entries) => entries.some((entry) => entry.isIntersecting) && setSeen(true), { rootMargin: "-25% 0px" });
     watch.observe(el);
     return () => watch.disconnect();
   }, [seen]);
@@ -94,21 +95,17 @@ export function SlideShowBox({ shape, captions, editing = false, children }: { s
     const el = view.current;
     if (!el) return;
     for (const cell of el.querySelectorAll<HTMLElement>(".slide")) {
-      const index = Number(cell.dataset.slide);
-      const plays = seen && cell.dataset.copy === undefined && index === here;
+      const plays = seen && cell.dataset.copy === undefined && Number(cell.dataset.slide) === here;
       for (const first of cell.querySelectorAll("source[data-waits]")) {
         if (plays) first.setAttribute("media", LESS_MOTION);
         else first.removeAttribute("media");
-        // The one after it: fetched now, into the browser's cache, so it starts the moment it is shown.
-        const moving = first.parentElement?.querySelector("img");
-        const View = el.ownerDocument.defaultView;
-        if (seen && moving && View && index === (here + 1) % count && cell.dataset.copy === undefined && cell.dataset.ahead === undefined && !View.matchMedia(LESS_MOTION).matches) {
-          cell.dataset.ahead = "";
-          const ahead = new View.Image();
-          ahead.sizes = moving.sizes;
-          ahead.srcset = moving.srcset;
-        }
+        first.toggleAttribute("data-let-go", plays);
       }
+    }
+    // In the editor an animation may have been swapped for a still: its source is no first frame now, and keeps no media of ours.
+    for (const was of el.querySelectorAll("source[data-let-go]:not([data-waits])")) {
+      was.removeAttribute("media");
+      was.removeAttribute("data-let-go");
     }
   });
 
