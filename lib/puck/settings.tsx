@@ -8,6 +8,7 @@ import { figmaCard, figmaLinkFrom, isFigmaLink, unframedFigmaProduct } from "../
 import { isPageLink, pageLinkFrom } from "../content/pages";
 import { WIDGET_NAMES, widgetLinkFrom, widgetOf } from "../content/widgets";
 import { isSafeHref } from "../content/urls";
+import { asHref } from "./link-layer";
 import { BLOCK_NAMES } from "./frames";
 import { sameProportions } from "./proportions";
 import { fillVideo, ImagePicker, MediaSlug, UploadOwner, VideoLink, type Picked } from "./media-fields";
@@ -73,7 +74,8 @@ export function StudySettings({ slug, onClose }: { slug: string; onClose: () => 
 function ImageLink({ value, onChange }: { value: string; onChange: (link: string | undefined) => void }) {
   const [typed, setTyped] = useState<string | null>(null);
   const shown = typed ?? value;
-  const bad = shown.trim() !== "" && !isSafeHref(shown.trim());
+  // An address typed without its https:// gets it, as in the text tools' Set link (Bernardo, Dec 29, 2026).
+  const bad = shown.trim() !== "" && !isSafeHref(asHref(shown));
   return (
     <>
       <label>
@@ -88,7 +90,7 @@ function ImageLink({ value, onChange }: { value: string; onChange: (link: string
           aria-describedby={bad ? "image-link-problem" : undefined}
           onChange={(e) => {
             setTyped(e.target.value);
-            const next = e.target.value.trim();
+            const next = asHref(e.target.value);
             if (next === "" || isSafeHref(next)) onChange(next || undefined);
           }}
           // A good address is stored, so the field can show the block again (an undo included). A bad one stays put.

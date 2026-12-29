@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import type { BarAction, Mark, SaveStatus } from "../../components/editor/types";
 import { onEscape } from "../../components/editor/keys";
-import { spanNow, TOUCH, touchAnchor, TYPING } from "../../components/editor/viewport";
+import { spanNow, TOUCH, touchAnchor } from "../../components/editor/viewport";
 import { wheelScroll } from "./wheel-scroll";
 import { PointerDot, pointFromEvent, type Point } from "../../components/editor/PointerDot";
 import { PointerMenu, StatusChip, type Box, type ElementMode } from "../../components/editor/PointerMenu";
@@ -79,13 +79,14 @@ const MENU_ROOM = 64;
 /** The air between the docked tools and the line the caret is on. */
 const CARET_CLEAR = 8;
 
-/** The top of the caret's line in the canvas's own window, or null with no caret in it. */
-function caretTop(canvas: Document): number | null {
+/**
+ * The top of the caret's line in the canvas's own window. Null with no caret in `field`, with words selected (a
+ * selection has two ends, and the person is steering it), or where the browser gives the caret no box.
+ */
+function caretTop(canvas: Document, field: Element): number | null {
   const selection = canvas.getSelection();
-  if (!selection?.rangeCount) return null;
-  const range = selection.getRangeAt(0);
-  const box = range.getClientRects()[0] ?? (range.startContainer instanceof Element ? range.startContainer : range.startContainer.parentElement)?.getBoundingClientRect();
-  return box ? box.top : null;
+  if (!selection?.rangeCount || !selection.isCollapsed || !field.contains(selection.anchorNode)) return null;
+  return selection.getRangeAt(0).getClientRects()[0]?.top ?? null;
 }
 const CHROME = ".editor-pointer, .editor-chip-wrap";
 
@@ -283,15 +284,6 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
   const editor = fieldEditor ?? link?.editor ?? null;
   const typing = editor !== null;
   const mode: ElementMode | null = typing ? "text" : selector ? (selectedItem?.type === "Image" ? "image" : "block") : field && !field.closest(".case-header") ? "block" : null;
-  // A field typed in on a touch screen: the phone hangs a bar of its own over the window's foot while the field has
-  // focus (iOS's arrows and tick), keyboard up or not, and the parked chip stood under it (Bernardo, Dec 29, 2026). The
-  // page is marked, and the stylesheet parks the chip clear of that bar.
-  const inField = field !== null || typing;
-  useEffect(() => {
-    if (!inField || !window.matchMedia?.(TOUCH).matches) return;
-    document.documentElement.setAttribute(TYPING, "");
-    return () => document.documentElement.removeAttribute(TYPING);
-  }, [inField]);
   // The menu keeps its last tools while it folds.
   const [kept, setKept] = useState<ElementMode>("block");
   if (mode && mode !== kept) setKept(mode);
@@ -319,6 +311,11 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
     // window, not in the canvas, and a box handed over a frame late showed as the menu trailing its block on a scroll
     // (Bernardo, Dec 27, 2026).
     const touch = window.matchMedia?.(TOUCH).matches ?? false;
+    // Whether the tools are docked, and whether the caret has moved since they were last placed.
+    let docked = false;
+    let moved = false;
+    const onCaret = () => void (moved = true);
+    canvas.addEventListener("selectionchange", onCaret);
     const read = () => {
       const framed = canvas.querySelector(".editor-frame");
       const element = textField ?? framed;
@@ -336,9 +333,15 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
           // top of the part in view, and the page gives way so the caret's line is clear of them.
           const at = touchAnchor(from, to, MENU_ROOM, { roof, floor });
           [from, to] = [at.top, at.top + at.height];
-          const caret = at.docked ? caretTop(canvas) : null;
-          const clear = roof + MENU_ROOM + CARET_CLEAR;
-          if (caret !== null && caret + top < clear) canvas.defaultView?.scrollBy({ top: caret + top - clear, behavior: "instant" });
+          // Once for each move of the caret (and when the tools first dock), never on a scroll: the page is the
+          // person's to scroll, past the caret too.
+          if (at.docked && (moved || !docked)) {
+            const caret = caretTop(canvas, textField);
+            const clear = roof + MENU_ROOM + CARET_CLEAR;
+            if (caret !== null && caret + top < clear) canvas.defaultView?.scrollBy({ top: caret + top - clear, behavior: "instant" });
+          }
+          docked = at.docked;
+          moved = false;
         } else if (from < floor && to > roof && to + MENU_ROOM > floor && from - MENU_ROOM < roof) {
           to = floor - MENU_ROOM;
           from = Math.min(Math.max(from, roof), to);
@@ -374,6 +377,7 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
     return () => {
       cancelAnimationFrame(frame);
       for (const view of views) view.removeEventListener("scroll", read, { capture: true });
+      canvas.removeEventListener("selectionchange", onCaret);
       page?.removeEventListener("wheel", wheel);
     };
   }, [mode, canvas, textField, chosen]);

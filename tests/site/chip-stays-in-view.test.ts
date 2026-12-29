@@ -5,7 +5,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { StatusChip } from "../../components/editor/PointerMenu";
-import { LIFT, LIFT_MAX, liftFor, spanFor, TOUCH, touchAnchor, TYPING } from "../../components/editor/viewport";
+import { isTypedIn, LIFT, LIFT_MAX, liftFor, spanFor, TOUCH, touchAnchor, TYPING } from "../../components/editor/viewport";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -106,16 +106,21 @@ describe("the status chip", () => {
   });
 
   it("reads the lift in the one rule that parks it", () => {
-    expect(css).toContain("bottom: calc(16px + env(safe-area-inset-bottom) + max(var(--editor-lift, 0px), var(--editor-bar, 0px)));");
+    expect(css).toContain("bottom: calc(16px + env(safe-area-inset-bottom) + var(--editor-lift, 0px) + var(--editor-bar, 0px));");
     expect(css.match(/--editor-lift/g)).toHaveLength(2);
   });
 
   // Bernardo, Dec 29, 2026: iOS's own bar (arrows and a tick) floated over the chip while a field had focus.
   it("parks clear of the phone's own bar while a field is typed in by touch", () => {
     expect(css).toMatch(/:root\[data-touch-typing\] \.editor-chip-wrap \{\s*--editor-bar: 72px;\s*\}/);
-    const chrome = readFileSync("lib/puck/chrome.tsx", "utf8");
-    expect(chrome, "only on a touch screen, and only while a field is typed in").toMatch(/if \(!inField \|\| !window\.matchMedia\?\.\(TOUCH\)\.matches\) return;\s*document\.documentElement\.setAttribute\(TYPING, ""\);\s*return \(\) => document\.documentElement\.removeAttribute\(TYPING\);/);
     expect([TOUCH, TYPING]).toEqual(["(pointer: coarse)", "data-touch-typing"]);
+    // The chip itself watches, so home and photography are covered as a case study is.
+    expect(readFileSync("components/editor/PointerMenu.tsx", "utf8")).toContain("useTouchTyping(canvas);");
+    const field = (html: string) => Object.assign(document.createElement("div"), { innerHTML: html }).firstElementChild!;
+    for (const html of ['<input>', '<input type="text">', '<input type="url">', '<textarea></textarea>', '<select></select>', '<div contenteditable="true"></div>']) expect(isTypedIn(field(html)), html).toBe(true);
+    expect(isTypedIn(field('<div contenteditable="true"><p><b>x</b></p></div>').querySelector("b")), "inside text being edited").toBe(true);
+    for (const html of ['<button></button>', '<input type="checkbox">', '<input type="file">', '<input type="range">', '<a href="/"></a>', '<div></div>']) expect(isTypedIn(field(html)), html).toBe(false);
+    expect(isTypedIn(null)).toBe(false);
   });
 
   it("knows the part of the window in view: all of it, or what a keyboard leaves", () => {

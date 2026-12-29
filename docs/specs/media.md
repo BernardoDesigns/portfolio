@@ -51,7 +51,7 @@ Vercel refuses a function request body over **4.5 MB** before the route runs. So
 ## Tests
 
 - `lib/media/__tests__/image.test.ts`:
-  - the 2560 cap and ratio, and no enlarging
+  - the 3840 cap (2560 until Dec 29, 2026) and ratio, and no enlarging
   - the flat-PNG rule both ways
   - WebP and AVIF accepted
   - same input, same name and bytes
@@ -68,7 +68,7 @@ Vercel refuses a function request body over **4.5 MB** before the route runs. So
   - serving works for the editor (type, `private` cache), gets 401 signed out, and 404s unknown or malformed names
 - `e2e/gate/media.e2e.ts`:
   - signs in, uploads a 3000px JPEG as the cover
-  - sees "Uploaded, 2560 × 1707."
+  - sees "Uploaded, 3840 × 2560." (a 4800px file; it was "2560 × 1707." for a 3000px one until Dec 29, 2026)
   - sees the WebP load on the canvas through the draft route
   - saves, reloads and it's still there
   - signed out, the image is 401

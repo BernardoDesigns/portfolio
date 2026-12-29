@@ -8,7 +8,7 @@ import { ANNOUNCE, ElementTools, PageTools, Pill, PublishTool, STATUS } from "./
 import { PencilGlyph } from "../icons";
 import { onEscape, useReturnFocus, useKeyboardLook } from "./keys";
 import type { BarAction, Device, ElementToolsProps, Failed, SaveStatus } from "./types";
-import { spanNow, useStayInView } from "./viewport";
+import { spanNow, useStayInView, useTouchTyping } from "./viewport";
 
 // A box in top-window coordinates (CSS pixels from the top left of the browser window, as getBoundingClientRect gives
 // them in the top document). lib/puck adds the canvas iframe's own offset to the element's rect inside the iframe.
@@ -82,7 +82,7 @@ export function PointerMenu({ mode, anchor, onOutside, onAction, settingsOpen = 
       const onChip = (top: number) =>
         !!chip && left < chip.right && left + width > chip.left && top < chip.bottom && top + height > chip.top;
       const fits = (top: number) => top >= roof + EDGE && top + height <= bottom - EDGE && !onChip(top);
-      const below = fits(under) || (!fits(over) && bottom - under >= last.top - GAP);
+      const below = fits(under) || (!fits(over) && bottom - under >= last.top - GAP - roof);
       box.style.left = `${left}px`;
       box.style.setProperty("--room", `${right - left - EDGE}px`);
       const top = below ? under : over;
@@ -267,6 +267,7 @@ export function StatusChip({ statusText, toolsOpen = false, onAction, children, 
   const chip = useRef<HTMLButtonElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   useStayInView(wrap);
+  useTouchTyping(canvas);
   useKeyboardLook(canvas);
   const { status, publishing = false, pageOpen = false, failed = status === "error" ? "save" : undefined } = tools;
   const words = statusText ?? STATUS[status];

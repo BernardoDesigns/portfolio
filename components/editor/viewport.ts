@@ -35,6 +35,48 @@ export const spanNow = (): Span => spanFor(window.innerHeight, window.visualView
 /** The mark on the edit page's root while a field is typed in on a touch screen: the stylesheet parks the chip higher. */
 export const TYPING = "data-touch-typing";
 
+/** Whether `element` is one a phone brings its keyboard, or its own bar, up for. */
+export function isTypedIn(element: Element | null | undefined): boolean {
+  if (!element) return false;
+  if ((element as HTMLElement).isContentEditable || element.closest('[contenteditable]:not([contenteditable="false"])')) return true;
+  return element.matches('textarea, select, input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"], [type="image"], [type="hidden"])');
+}
+
+/**
+ * Marks the page's root while a field is typed in on a touch screen, in this window or in the canvas's: the phone
+ * hangs a bar of its own over the window's foot while a field has focus (iOS's arrows and tick), keyboard up or not,
+ * and the parked chip stood under it (Bernardo, Dec 29, 2026). The stylesheet parks the chip clear of that bar.
+ * The chip calls this, so every page that wears the chip is covered: a case study, home, photography.
+ */
+export function useTouchTyping(canvas?: Document | null) {
+  useEffect(() => {
+    if (!window.matchMedia?.(TOUCH).matches) return;
+    const root = document.documentElement;
+    const pages = [document, ...(canvas && canvas !== document ? [canvas] : [])];
+    // Focus that moves from one field to the next leaves and arrives in one turn: read once both have happened.
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      root.toggleAttribute(TYPING, pages.some((page) => page.hasFocus() && isTypedIn(page.activeElement)));
+    };
+    const soon = () => void (frame ||= requestAnimationFrame(read));
+    for (const page of pages) {
+      // On their way down: something in the page may stop them on their way up.
+      page.addEventListener("focusin", soon, true);
+      page.addEventListener("focusout", soon, true);
+    }
+    soon();
+    return () => {
+      cancelAnimationFrame(frame);
+      for (const page of pages) {
+        page.removeEventListener("focusin", soon, true);
+        page.removeEventListener("focusout", soon, true);
+      }
+      root.removeAttribute(TYPING);
+    };
+  }, [canvas]);
+}
+
 /** The media query of a device typed on by touch: its keyboard takes part of the window while text is typed in. */
 export const TOUCH = "(pointer: coarse)";
 

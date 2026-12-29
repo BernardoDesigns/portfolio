@@ -64,6 +64,10 @@ describe("the lightbox's arithmetic", () => {
     expect(stepsFor(2.25), "a step close under the last is left out").toEqual([1, 2.25]);
     expect(stepsFor(1.8)).toEqual([1, 1.8]);
     expect(stepsFor(1)).toEqual([1]);
+    // Fit is always the first step: a reach just past the least once had no way back from its one zoom.
+    expect(stepsFor(1.3)).toEqual([1, 1.3]);
+    expect([nextStep(1, stepsFor(1.3)), nextStep(1.3, stepsFor(1.3)), stepBy(1.3, -1, stepsFor(1.3))]).toEqual([1.3, 1, 1]);
+    for (let reach = LEAST; reach <= MAX; reach += 0.05) expect(stepsFor(reach)[0], String(reach)).toBe(1);
     expect([4, 2.25, 1.83].map(stepWords)).toEqual(["4×", "2.3×", "1.8×"]);
     const steps = stepsFor(2.25);
     expect([nextStep(1, steps), nextStep(2.25, steps), stepBy(1, 1, steps), stepBy(2.25, 1, steps), stepBy(2.25, -1, steps), stepOf(2.25, steps)]).toEqual([2.25, 1, 2.25, 2.25, 1, 2.25]);

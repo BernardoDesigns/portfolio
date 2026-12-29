@@ -198,7 +198,7 @@ The editing surface is [Puck](https://puckeditor.com), with [Tiptap](https://tip
 
 #### Media
 
-- An uploaded image is identified by its bytes (JPEG, PNG, WebP or AVIF), turned upright, capped at 2560px on its long edge, stripped of metadata such as GPS, and re-encoded as WebP. A flat PNG, such as a UI screenshot, stays PNG. Uploads are capped at 8 MB.
+- An uploaded image is identified by its bytes (JPEG, PNG, WebP or AVIF), turned upright, capped at 3840px on its long edge (pages draw nothing wider than a 2560px copy; the rest is for the enlarged view), stripped of metadata such as GPS, and re-encoded as WebP. A flat PNG, such as a UI screenshot, stays PNG. Uploads are capped at 8 MB.
 - The file's name is a hash of its content, so the same image uploaded twice is stored once.
 - **One address for life.** An image is `/media/<slug>/<name>` from the moment it is uploaded. While it is a draft, that path is answered by a signed-in-only route reading the private store. Once published, the file is in `public/media/` and the CDN serves it. The content never has to be rewritten.
 - Video is Vimeo. Pasting a link looks the video up through Vimeo's public oEmbed and stores its id, poster and aspect ratio. Public pages read those stored values and never call Vimeo to render.

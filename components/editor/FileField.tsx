@@ -18,7 +18,7 @@ type Props = DataProps & {
   accept: string;
   // Called once with the chosen file. The input is cleared after, so choosing the same file again calls it again.
   onPick: (file: File) => void;
-  // One line under the row ("Uploading…", "Uploaded, 2560 × 1600.", an error in words). The line is always there.
+  // One line under the row ("Uploading…", "Uploaded, 3840 × 2400.", an error in words). The line is always there.
   status?: string;
   // The status is an error: the editor's error icon shows beside its words, as every editor error does. Default false.
   statusIsError?: boolean;

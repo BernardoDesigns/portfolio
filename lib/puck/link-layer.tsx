@@ -53,7 +53,7 @@ export function LinkLayer({ initial, onDone, onRemove }: { initial: string; onDo
     >
       <label>
         Link address
-        <input className="editor-input" autoFocus placeholder="https://example.com" value={href} onChange={(event) => setHref(event.target.value)} aria-invalid={bad || undefined} aria-describedby={bad ? "link-problem" : undefined} />
+        <input className="editor-input" autoFocus inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} placeholder="https://example.com" value={href} onChange={(event) => setHref(event.target.value)} aria-invalid={bad || undefined} aria-describedby={bad ? "link-problem" : undefined} />
       </label>
       {bad ? <p id="link-problem" role="alert">Use an http or https address, a mailto: address, or a path on this site.</p> : null}
       <button type="submit" className="editor-btn">Set link</button>

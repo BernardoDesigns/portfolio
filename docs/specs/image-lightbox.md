@@ -29,7 +29,7 @@ Site lane, sketch first. Bernardo, Dec 28, 2026: "in any image or slide show blo
 
 | Input | Opens | Zooms | Moves | Closes |
 | --- | --- | --- | --- | --- |
-| Mouse | Click on the image (the pill says "Click to enlarge") | Click walks 1×, 2×, 4×, 1× on the spot under the pointer; wheel; the row of steps | Drag when larger | Close, Escape, a press on the ground |
+| Mouse | Click on the image (the pill says "Click to enlarge") | Click walks the image's steps (1×, 2×, 4× where the file has the pixels) and back to 1×, on the spot under the pointer; wheel; the row of steps | Drag when larger | Close, Escape, a press on the ground |
 | Trackpad | Same | Pinch (the browser sends a wheel with ctrl) | Drag | Same |
 | Touch | Tap on the image or on the 44px magnifier in its top right corner | Double tap walks the steps; pinch; the row of steps | Drag when larger | Close, a tap on the ground |
 | Keyboard | Tab to the magnifier, Enter or Space | + and - one step, 0 to fit | Arrows when larger | Escape, Close |

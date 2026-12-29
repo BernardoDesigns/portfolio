@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { isSafeHref } from "../../content/urls";
 import { asHref } from "../link-layer";
@@ -20,6 +21,12 @@ describe("the address typed into Set link", () => {
 
   it("leaves a good address, and an empty one, as typed", () => {
     for (const typed of ["https://example.com/a", "http://example.com", "mailto:someone@example.com", "/work/atelier", "/#work", ""]) expect(asHref(typed)).toBe(typed);
+  });
+
+  it("is the image block's Link field's rule too", () => {
+    const settings = readFileSync("lib/puck/settings.tsx", "utf8");
+    expect(settings).toContain("!isSafeHref(asHref(shown))");
+    expect(settings).toContain("const next = asHref(e.target.value);");
   });
 
   it("makes nothing safe that is not: those are still refused in words", () => {

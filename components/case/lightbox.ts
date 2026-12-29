@@ -49,7 +49,8 @@ export function reachOf(natural: Size, image: Size): number {
 /** The steps of an image that zooms to `reach`: the usual ones well short of it, then `reach` itself. One step is no zoom. */
 export function stepsFor(reach: number): number[] {
   if (!(reach > 1)) return [1];
-  return [...STEPS.filter((step) => step < reach * CLEAR), reach];
+  // Fit is always the first step, whatever the reach: without it a click had no way back.
+  return [1, ...STEPS.filter((step) => step > 1 && step < reach * CLEAR), reach];
 }
 
 /** A step as its button says it: "2×", "2.3×". */

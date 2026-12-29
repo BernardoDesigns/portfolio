@@ -32,7 +32,7 @@ export function BackToTop({ header = ".case-header" }: { /** The header that lea
       if (riding.current && view.scrollY <= 0) riding.current = false;
       const top = doc.querySelector(header);
       const past = top !== null && top.getBoundingClientRect().bottom < 0;
-      // A study too short to scroll its header away still ends with the dot. The foot is the next thing drawn after
+      // A study too short to scroll its header away still ends with the dot, once it has been scrolled at all. The foot is the next thing drawn after
       // the band: one that is not drawn (the enlarged view, closed) has no box, and an empty box reads as the window's top, which showed the dot on a page nobody had scrolled (Bernardo, Dec 29, 2026).
       let foot = band.current?.nextElementSibling ?? null;
       // Nor is the foot something that floats over the page (the enlarged view's pill): it is not in the page's flow.
