@@ -65,11 +65,15 @@ test("while a field is typed in, the publish dot parks above the phone's own bar
   await firstText(page).evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await expect(page.locator("html")).not.toHaveAttribute("data-touch-typing", "");
   await expect(chip(page)).toHaveCSS("bottom", "16px");
-  // A field of this window's own counts as one in the canvas does: the address asked by the text tools.
+  // A field of this window's own counts as one in the canvas does: the address asked by the text tools. Its Cancel
+  // hands focus back to the text, and leaving that brings the dot down again.
   await typeIn(page);
   await menu(page).getByRole("button", { name: "Link" }).click();
   await expect(page.getByLabel("Link address")).toBeFocused();
-  await expect(chip(page)).toHaveCSS("bottom", "88px");
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await expect(page.locator("html")).toHaveAttribute("data-touch-typing", "");
+  await page.getByLabel("Link address").evaluate((el: HTMLElement) => el.blur());
+  await expect(chip(page)).toHaveCSS("bottom", "16px");
 });
 
 test("the text tools are never over the line being typed, however little of the window a keyboard leaves", async ({ page }) => {
@@ -130,6 +134,16 @@ test("the text tools are never over the line being typed, however little of the 
   await text.evaluate(() => window.scrollBy({ top: 200, behavior: "instant" }));
   await page.waitForTimeout(400);
   expect(await text.evaluate(() => window.scrollY)).toBe(before + 200);
+  // Nor is one that goes past the text's foot, where the tools leave their dock, and back to where they take it again.
+  const foot = await text.evaluate((el) => {
+    window.scrollBy({ top: el.getBoundingClientRect().bottom - 100, behavior: "instant" });
+    return window.scrollY;
+  });
+  await page.waitForTimeout(400);
+  expect(await text.evaluate(() => window.scrollY)).toBe(foot);
+  await text.evaluate(() => window.scrollBy({ top: -150, behavior: "instant" }));
+  await page.waitForTimeout(400);
+  expect(await text.evaluate(() => window.scrollY)).toBe(foot - 150);
 });
 
 test("Back to top is not there on a page nobody has scrolled, and is after scrolling", async ({ page }) => {
