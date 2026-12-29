@@ -329,7 +329,7 @@ function SlideList({ id, slides, onChange }: { id: string; slides: Slides; onCha
 
 type Block = { type: keyof typeof BLOCK_NAMES; props: Record<string, unknown> & { id: string } };
 /** Which field the bar asked for: image mode's Replace image, Alt text and Caption open this popover there. */
-export type FieldAsked = "replace" | "alt" | "caption" | undefined;
+export type FieldAsked = "replace" | "alt" | undefined;
 
 /** The kit focuses a popover's first field; the one the bar asked for takes it after. */
 function useAsked(asked: FieldAsked, n: number) {
@@ -389,13 +389,9 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
     const image = props as unknown as BlockProps<"Image">;
     fields = (
       <>
-        {/* The file, its upload note and the alt text. An upload keeps the alt and caption typed meanwhile. A file of other
+        {/* The file, its upload note and the alt text. An upload keeps the alt typed meanwhile. The caption is typed on the page, under the image. A file of other
             proportions drops the box shape cut for the old one (the corner points), so it arrives whole. */}
         <ImagePicker value={image.image} onChange={(next) => set(sameProportions(image.image, next) ? { image: next } : { image: next, shape: undefined })} picked={picked} />
-        <label>
-          Caption
-          <input data-field="caption" type="text" placeholder="A short caption" value={image.caption ?? ""} onChange={(e) => set({ caption: e.target.value || undefined })} />
-        </label>
         <ImageLink key={image.id} value={image.link ?? ""} onChange={(link) => set({ link })} />
       </>
     );
@@ -427,10 +423,6 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
         <label>
           Title
           <input type="text" placeholder={widget?.name ?? "Figma prototype"} value={embed.title ?? ""} onChange={(e) => set({ title: e.target.value || undefined })} />
-        </label>
-        <label>
-          Caption
-          <input data-field="caption" type="text" placeholder="A short caption" value={embed.caption ?? ""} onChange={(e) => set({ caption: e.target.value || undefined })} />
         </label>
       </>
     );

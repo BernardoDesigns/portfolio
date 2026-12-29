@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, 
 import type { BlockProps } from "../../lib/content/schema";
 import { Button } from "../Button";
 import { PauseGlyph, PlayGlyph } from "../icons";
+import { Caption, captionWords } from "./Caption";
 import { EmptySlot, shapeOf } from "./EmptySlot";
 import { browserSignals, createLoop, type Loop, type LoopState } from "./loop-playback";
 import { Picture, shapeProps, sizesFor, zoomOf } from "./Picture";
@@ -12,7 +13,7 @@ import { Picture, shapeProps, sizesFor, zoomOf } from "./Picture";
  * The poster's own size sets the box, unless `shape` (width over height) does. `aspect` is the video's own and stays with
  * the editor, as vimeoUrl does.
  */
-type Props = Omit<BlockProps<"Video">, "id" | "vimeoUrl" | "aspect"> & { shape?: number };
+type Props = Omit<BlockProps<"Video">, "id" | "vimeoUrl" | "aspect" | "caption"> & { shape?: number; caption?: ReactNode; editing?: boolean };
 
 const REDUCE = "(prefers-reduced-motion: reduce)";
 const subscribe = (onChange: () => void) => {
@@ -38,7 +39,7 @@ function Frame({ videoId, hash, mode, poster, caption, frameRef, onLoad }: Frame
   return (
     <iframe
       src={playerSrc({ videoId, hash, mode })}
-      title={caption || "Video"}
+      title={captionWords(caption) || "Video"}
       width={poster.width}
       height={poster.height}
       allow="autoplay; fullscreen; picture-in-picture"
@@ -57,14 +58,14 @@ function Poster({ poster, placement, shape }: Pick<Props, "poster" | "placement"
 }
 
 /** On the facade the button's hit area is the whole box, which the class tells the stylesheet. */
-function Figure({ caption, placement, shape, own, children, figureRef, facade }: Pick<Props, "caption" | "placement" | "shape"> & { own?: number; children: ReactNode; figureRef?: Ref<HTMLElement>; facade?: boolean }) {
+function Figure({ caption, editing, placement, shape, own, children, figureRef, facade }: Pick<Props, "caption" | "editing" | "placement" | "shape"> & { own?: number; children: ReactNode; figureRef?: Ref<HTMLElement>; facade?: boolean }) {
   const shaped = shapeProps(shape);
   // A loop fills the box as its poster does: the stylesheet needs the video's own shape to crop it. A player is never cropped.
   const box = own && shaped.style ? { ...shaped, style: { ...shaped.style, "--own": own } as CSSProperties } : shaped;
   return (
     <figure className="video" ref={figureRef} data-start={placement?.start} data-span={placement?.span}>
       <div className={facade ? "video-box video-facade" : "video-box"} data-resize-height="" {...box}>{children}</div>
-      {caption ? <figcaption>{caption}</figcaption> : null}
+      <Caption caption={caption} editing={editing} />
     </figure>
   );
 }
@@ -78,7 +79,7 @@ function PlayerVideo(props: Props) {
   }, [playing]);
 
   return (
-    <Figure caption={props.caption} placement={props.placement} shape={props.shape} facade={!playing}>
+    <Figure caption={props.caption} editing={props.editing} placement={props.placement} shape={props.shape} facade={!playing}>
       <Poster poster={props.poster} placement={props.placement} shape={props.shape} />
       {playing ? (
         <Frame {...props} frameRef={frame} />
@@ -99,7 +100,7 @@ export function LoopFigure(
 ) {
   const { reduced, started, state, onToggle, figureRef, frameRef = null } = props;
   return (
-    <Figure caption={props.caption} placement={props.placement} shape={props.shape} own={props.poster.width / props.poster.height} figureRef={figureRef}>
+    <Figure caption={props.caption} editing={props.editing} placement={props.placement} shape={props.shape} own={props.poster.width / props.poster.height} figureRef={figureRef}>
       <Poster poster={props.poster} placement={props.placement} shape={props.shape} />
       {started && !reduced ? <Frame {...props} frameRef={frameRef} /> : null}
       {reduced ? null : (
@@ -174,7 +175,7 @@ export function Video(props: Props) {
     return (
       <figure className="video" data-start={props.placement?.start} data-span={props.placement?.span}>
         <EmptySlot kind="Video" shape={props.shape ?? shapeOf(props.poster)} resizes />
-        {props.caption ? <figcaption>{props.caption}</figcaption> : null}
+        <Caption caption={props.caption} editing={props.editing} filled={false} />
       </figure>
     );
   }

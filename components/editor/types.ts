@@ -10,7 +10,7 @@ export type BarAction =
   | Mark
   | Device
   | "undo" | "redo" | "retry" | "publish" | "page"
-  | "replace" | "edit" | "alt" | "caption" | "settings" | "up" | "down" | "duplicate" | "delete"
+  | "replace" | "edit" | "alt" | "settings" | "up" | "down" | "duplicate" | "delete"
   // Sent by Esc while `pickerOpen` is set: close the block picker.
   | "picker";
 
@@ -22,7 +22,7 @@ export type ElementToolsProps = {
   activeMarks?: Mark[];
   canMoveUp?: boolean;
   canMoveDown?: boolean;
-  // Image and block controls that are disabled: replace, edit, alt, caption, settings.
+  // Image and block controls that are disabled: replace, edit, alt, settings.
   disabled?: BarAction[];
   // Tools this element has no use for, left out whole: a block with nothing to set passes ["settings"], and its tools then
   // open with the arrows. Read in block mode.

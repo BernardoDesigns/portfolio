@@ -1,5 +1,6 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Placement } from "../../lib/content/layout";
+import { Caption } from "./Caption";
 import { EmbedFrame } from "./EmbedFrame";
 import { EmptySlot } from "./EmptySlot";
 import { MakeRun } from "./MakeRun";
@@ -12,7 +13,9 @@ type Props = {
   src: string;
   title: string;
   aspect: number;
-  caption?: string;
+  /** On the editor's canvas (`editing`) the field typed in place, there once the block has its link. */
+  caption?: ReactNode;
+  editing?: boolean;
   placement?: Placement;
   /**
    * A Figma Make project waits behind a card, so nothing plays on its own while people scroll. "run": a published
@@ -35,12 +38,12 @@ type Props = {
  * nothing is cut off. A Make project (`card`) loads or opens only when a visitor asks. A widget is not Figma at all: one of
  * Bernardo's own small apps, on the page's ground. Empty, it is a slot that says what to do, which only the editor ever shows.
  */
-export function Embed({ src, title, aspect, caption, placement, card, poster, widget }: Props) {
+export function Embed({ src, title, aspect, caption, editing, placement, card, poster, widget }: Props) {
   if (widget) {
     return (
       <figure className="embed" data-start={placement?.start} data-span={placement?.span}>
         <WidgetFrame widget={widget} title={title || widget.name} />
-        {caption ? <figcaption>{caption}</figcaption> : null}
+        <Caption caption={caption} editing={editing} />
       </figure>
     );
   }
@@ -49,7 +52,7 @@ export function Embed({ src, title, aspect, caption, placement, card, poster, wi
     return (
       <figure className="embed" data-start={placement?.start} data-span={placement?.span}>
         <EmptySlot kind="Embed" hint="Paste a link in Settings" shape={aspect} resizes />
-        {caption ? <figcaption>{caption}</figcaption> : null}
+        <Caption caption={caption} editing={editing} filled={false} />
       </figure>
     );
   }
@@ -75,7 +78,7 @@ export function Embed({ src, title, aspect, caption, placement, card, poster, wi
           <EmbedFrame src={src} title={title || "Figma prototype"} />
         )}
       </div>
-      {caption ? <figcaption>{caption}</figcaption> : null}
+      <Caption caption={caption} editing={editing} />
     </figure>
   );
 }

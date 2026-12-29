@@ -28,15 +28,15 @@ async function toPage(page: Page) {
   await fold(page);
   await expect(menu(page)).toHaveCount(0);
 }
-/** The image's popover, from image mode's Caption. */
+/** The image's popover, from image mode's Alt text. */
 async function openImage(page: Page) {
   await canvas(page).getByRole("button", { name: /^Image(: .+)?$/ }).focus();
   await page.keyboard.press("Enter");
   await expect(bar(page)).toHaveAttribute("aria-label", "Image tools");
-  await bar(page).getByRole("button", { name: "Caption" }).click();
+  await bar(page).getByRole("button", { name: "Alt text" }).click();
   // Settled first: the asked field takes focus a frame after the popover opens, and a fill under way when that
   // happens types into the field that took focus, not the one it aimed at.
-  await expect(popover(page).getByLabel("Caption")).toBeFocused();
+  await expect(popover(page).getByLabel("Alt text")).toBeFocused();
 }
 
 test("image link: a bad address is refused in words and never stored; a good one saves; emptied it's gone", async ({ page }) => {

@@ -1,5 +1,7 @@
 import { PRESETS } from "../../lib/content/layout";
 import type { BlockProps } from "../../lib/content/schema";
+import type { ReactNode } from "react";
+import { Caption, captionWords } from "./Caption";
 import { EmptySlot, shapeOf } from "./EmptySlot";
 import { Picture, sizesFor, zoomOf } from "./Picture";
 import { ZoomOpen } from "./ZoomOpen";
@@ -19,17 +21,18 @@ export function BlockImg({ image, span = 12, shape, boxed, resizes, waits }: { i
 const isWebAddress = (href: string) => /^https?:/i.test(href);
 
 /** With no alt (a draft) the link is named by the caption, or "Open" and where it goes: the host, the path, or the mailto: address. */
-function nameWithoutAlt(href: string, caption?: string) {
-  if (caption) return caption;
+function nameWithoutAlt(href: string, caption?: ReactNode) {
+  if (captionWords(caption)) return captionWords(caption);
   if (isWebAddress(href)) return `Open ${new URL(href).host}`;
   return `Open ${href.replace(/^mailto:/i, "").split("?")[0]}`;
 }
 
 /**
  * The size picks the class that sets the seam columns the figure keeps. A placement's own columns win over it.
- * Puck hands every block its `puck` prop at runtime. On the editor canvas there is no anchor, so a click selects the block.
+ * Puck hands every block its `puck` prop at runtime. On the editor canvas there is no anchor, so a click selects the block,
+ * and the caption is a field typed in place, there once the image is.
  */
-export function Image({ image, caption, size, placement, shape, link, puck }: BlockProps<"Image"> & { shape?: number; puck?: { isEditing?: boolean } }) {
+export function Image({ image, caption, size, placement, shape, link, puck }: Omit<BlockProps<"Image">, "caption"> & { caption?: ReactNode; shape?: number; puck?: { isEditing?: boolean } }) {
   // Nothing uploaded yet: the slot, and never an img with no file behind it.
   const picture = image.src ? (
     <BlockImg image={image} span={placement?.span ?? PRESETS[size].span} shape={shape} resizes={puck?.isEditing} />
@@ -50,7 +53,7 @@ export function Image({ image, caption, size, placement, shape, link, puck }: Bl
       ) : (
         picture
       )}
-      {caption ? <figcaption>{caption}</figcaption> : null}
+      <Caption caption={caption} editing={puck?.isEditing} filled={Boolean(image.src)} />
       {/* A public image with no link of its own opens larger. A linked one keeps its link. */}
       {image.src && !link && !puck?.isEditing ? <ZoomOpen label="See this image larger" /> : null}
     </figure>

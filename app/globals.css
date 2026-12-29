@@ -3726,6 +3726,15 @@ body:has(.case-study) {
   font-size: var(--mono-size);
 }
 
+/* Every caption is centered under what it captions, each line of a long one too (Bernardo, Dec 29, 2026). The slide
+   show's is in its own section. */
+.block-image figcaption,
+.video figcaption,
+.embed figcaption {
+  text-align: center;
+  text-wrap: balance;
+}
+
 @media (min-width: 700px) {
   .rich-text > blockquote,
   .rich-text .tiptap.ProseMirror > blockquote {
