@@ -56,7 +56,10 @@ test.describe("on a computer", () => {
 
   test("the hidden study has rows of its own, and a row somewhere leads to it", async ({ page }) => {
     await page.goto("/edit");
-    const slugs = await page.locator('a[href^="/edit/work/"]').evaluateAll((links) => [...new Set(links.map((a) => a.getAttribute("href")!))]);
+    // Not the studies other test files make with New and delete while this one walks (their slugs end in eight
+    // random characters): one would be gone, or still have no rows, by the time it is opened.
+    const made = /-[0-9a-f]{8}$/;
+    const slugs = (await page.locator('a[href^="/edit/work/"]').evaluateAll((links) => [...new Set(links.map((a) => a.getAttribute("href")!))])).filter((href) => !made.test(href));
     expect(slugs.length).toBeGreaterThanOrEqual(3);
     let reached = false;
     for (const href of slugs) {

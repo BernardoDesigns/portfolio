@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "don-t-flip-the-switch",
-  "updatedAt": "2026-12-29T17:46:48.915Z",
+  "updatedAt": "2026-12-29T20:13:16.056Z",
   "root": {
     "props": {
       "title": "Don't Flip The Switch",
@@ -17,7 +17,23 @@
             "content": [
               {
                 "type": "text",
-                "text": "I built a working prototype with Atelier that turns training an AI into onboarding. You teach it your brand's voice, and it earns the right to reply for you."
+                "text": "I built a working prototype with "
+              },
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "link",
+                    "attrs": {
+                      "href": "https://github.com/BernardoDesigns/Atelier"
+                    }
+                  }
+                ],
+                "text": "Atelier"
+              },
+              {
+                "type": "text",
+                "text": " that turns training an AI into onboarding. You teach it your brand's voice, and it earns the right to reply for you."
               }
             ]
           }
