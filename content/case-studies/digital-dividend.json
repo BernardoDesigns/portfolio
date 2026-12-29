@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "digital-dividend",
-  "updatedAt": "2026-12-29T21:42:24.847Z",
+  "updatedAt": "2026-12-29T21:42:56.358Z",
   "root": {
     "props": {
       "title": "AI Digital Dividend",
@@ -147,8 +147,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "SectionHeading-bf3510d7-5e7f-433b-b7c7-6fc9297e6482",
-        "eyebrow": "What I Decided",
-        "title": "Complex finance as a three-way decision",
+        "eyebrow": "What I Learned",
+        "title": "Complex finance is a three-way decision",
         "placement": {
           "start": 2,
           "span": 10
