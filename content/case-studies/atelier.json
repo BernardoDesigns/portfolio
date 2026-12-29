@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-29T00:34:24.954Z",
+  "updatedAt": "2026-12-29T00:35:49.846Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -481,6 +481,27 @@
                       "type": "bold"
                     }
                   ],
+                  "text": "Me: "
+                },
+                {
+                  "type": "text",
+                  "text": "Director - I set the direction, pick the sketch and decide what ships."
+                }
+              ]
+            },
+            {
+              "type": "paragraph"
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
                   "text": "Design Director: "
                 },
                 {
@@ -584,22 +605,6 @@
                 },
                 {
                   "type": "hardBreak"
-                },
-                {
-                  "type": "hardBreak"
-                },
-                {
-                  "type": "text",
-                  "marks": [
-                    {
-                      "type": "bold"
-                    }
-                  ],
-                  "text": "Me: "
-                },
-                {
-                  "type": "text",
-                  "text": "Director - I set the direction, pick the sketch and decide what ships."
                 }
               ]
             }
@@ -607,7 +612,7 @@
         },
         "placement": {
           "start": 2,
-          "span": 10
+          "span": 9
         }
       }
     }
