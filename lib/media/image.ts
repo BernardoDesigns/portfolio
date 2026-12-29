@@ -5,7 +5,10 @@ import { MAX_UPLOAD_BYTES, tooBigMessage } from "./limits";
 import { animationAt, animationFits } from "./animation";
 
 export { MAX_UPLOAD_BYTES };
-export const MAX_EDGE = 2560;
+/** A still's long edge. Past what a page draws (lib/media/names' PAGE_EDGE): the rest is for the enlarged view's zoom. */
+export const MAX_EDGE = 3840;
+/** An animation's long edge (./animation's EDGE): it has every frame to carry, and no zoom to feed. */
+const MAX_MOVING_EDGE = 2560;
 /** 100 megapixels (10,000 × 10,000): more than any camera or screenshot, less than a decompression bomb. */
 export const MAX_PIXELS = 100_000_000;
 
@@ -35,7 +38,7 @@ async function processAnimation(input: Buffer, width: number, height: number, fr
   if (!animationFits(width, height, frames, gif)) {
     throw new MediaError(`That animation is ${width} × ${height} pixels and ${frames} frames, more than the site can prepare. Make it shorter or smaller, or use a Video block.`, 413);
   }
-  const out = await animationAt(input, Math.round(width >= height ? MAX_EDGE : (MAX_EDGE * width) / height)).catch((cause: unknown) => {
+  const out = await animationAt(input, Math.round(width >= height ? MAX_MOVING_EDGE : (MAX_MOVING_EDGE * width) / height)).catch((cause: unknown) => {
     // Nearly always a file cut short. The cause goes to the log in case it is the site's own.
     console.error("animation", cause);
     throw new MediaError("That animation couldn't be read all the way through. Try exporting it again.", 422);
@@ -46,7 +49,7 @@ async function processAnimation(input: Buffer, width: number, height: number, fr
 
 /**
  * Checks the file is a JPEG, PNG, WebP, AVIF or GIF by its own bytes (not its name or the browser's word), then re-encodes:
- * turned upright, long edge at most 2560px, metadata (EXIF, GPS) dropped. Output is WebP q85 (lib/media/variants makes the
+ * turned upright, long edge at most 3840px, metadata (EXIF, GPS) dropped. Output is WebP q85 (lib/media/variants makes the
  * smaller and AVIF copies). An animated GIF or WebP goes to processAnimation; an animated PNG and a still over 100 megapixels
  * are refused. The name is a hash of the output,
  * so the same image uploaded twice is stored once.

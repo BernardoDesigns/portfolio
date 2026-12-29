@@ -1,0 +1,161 @@
+import { devices, expect, test, type Page } from "@playwright/test";
+import { chip, menu, pastSheet } from "./chrome";
+import { TEST_PASSWORD, THROWAWAY } from "./playwright.config";
+
+/**
+ * Bernardo's phone, Dec 29, 2026: Set link did nothing, the text tools lay over the block he was typing in, his
+ * phone's own bar covered the publish dot, and Back to top showed on a page he had not scrolled. Chromium has no
+ * phone keyboard and no iOS bar, so what is tested here is what the page does for them: the part of the window in
+ * view is made smaller the way a keyboard that resizes the window makes it. Edits a throwaway study's draft only.
+ */
+const EDIT = `/edit/work/${THROWAWAY.phone}`;
+const PUBLIC = "/work/sample-clinic-scheduling";
+const canvas = (page: Page) => page.frameLocator("iframe");
+const firstText = (page: Page) => canvas(page).locator("[data-puck-dropzone] .editor-block .ProseMirror").first();
+const { defaultBrowserType: _engine, ...iphone } = devices["iPhone 13"];
+test.use(iphone);
+test.describe.configure({ mode: "serial" });
+
+async function signIn(page: Page) {
+  await page.goto("/edit/sign-in");
+  await page.getByLabel("Password").fill(TEST_PASSWORD);
+  await page.getByRole("button", { name: "Start editing" }).click();
+  await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
+}
+
+/** Taps into the first text block and waits for its tools. */
+async function typeIn(page: Page) {
+  const text = firstText(page);
+  await text.scrollIntoViewIfNeeded();
+  const at = (await text.boundingBox())!;
+  await page.touchscreen.tap(at.x + 40, at.y + 12);
+  await expect(menu(page)).toHaveAttribute("aria-label", "Text tools");
+  return text;
+}
+
+test("Set link takes an address typed the way people say it, with no https://", async ({ page }) => {
+  await signIn(page);
+  await page.goto(EDIT);
+  const text = await typeIn(page);
+  await page.keyboard.press("Shift+End");
+  await page.waitForTimeout(400);
+  await menu(page).getByRole("button", { name: "Link" }).click();
+  const address = page.getByLabel("Link address");
+  await address.fill("www.github.com/someone");
+  await page.getByRole("button", { name: "Set link" }).tap();
+  await expect(text.locator('a[href="https://www.github.com/someone"]')).toHaveCount(1);
+  await expect(address).toBeHidden();
+  // What is no address at all is still refused, in words.
+  await menu(page).getByRole("button", { name: "Link" }).click();
+  await address.fill("just words");
+  await page.getByRole("button", { name: "Set link" }).tap();
+  await expect(page.locator(".editor-layer").getByRole("alert")).toHaveText("Use an http or https address, a mailto: address, or a path on this site.");
+});
+
+test("while a field is typed in, the publish dot parks above the phone's own bar, and comes back down after", async ({ page }) => {
+  await signIn(page);
+  await page.goto(EDIT);
+  await expect(firstText(page)).toBeVisible();
+  await expect(chip(page)).toHaveCSS("bottom", "16px");
+  await typeIn(page);
+  await expect(page.locator("html")).toHaveAttribute("data-touch-typing", "");
+  await expect(chip(page)).toHaveCSS("bottom", "88px");
+  // The phone's own tick lets go of the field: the bar goes, and the dot comes back down.
+  await firstText(page).evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await expect(page.locator("html")).not.toHaveAttribute("data-touch-typing", "");
+  await expect(chip(page)).toHaveCSS("bottom", "16px");
+  // A field of this window's own counts as one in the canvas does: the address asked by the text tools. Its Cancel
+  // hands focus back to the text, and leaving that brings the dot down again.
+  await typeIn(page);
+  await menu(page).getByRole("button", { name: "Link" }).click();
+  await expect(page.getByLabel("Link address")).toBeFocused();
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await expect(page.locator("html")).toHaveAttribute("data-touch-typing", "");
+  await page.getByLabel("Link address").evaluate((el: HTMLElement) => el.blur());
+  await expect(chip(page)).toHaveCSS("bottom", "16px");
+});
+
+test("the text tools are never over the line being typed, however little of the window a keyboard leaves", async ({ page }) => {
+  await signIn(page);
+  await page.goto(EDIT);
+  const text = await typeIn(page);
+  const apart = async () => {
+    const [bar, field] = [(await menu(page).boundingBox())!, (await text.boundingBox())!];
+    return bar.y + bar.height <= field.y + 1 || bar.y >= field.y + field.height - 1;
+  };
+  // With room in view, the tools sit beside the text: over it or under it, never on it.
+  await expect.poll(apart).toBe(true);
+
+  // A keyboard that makes the window shorter leaves a strip. Enough text to fill it, so no room is left beside the text.
+  await page.keyboard.press("Control+End");
+  for (let line = 0; line < 8; line++) await page.keyboard.type(`Line ${line} of a long paragraph typed on a phone, to make this block taller than what is in view. `);
+  await page.setViewportSize({ width: 390, height: 260 });
+  // The block fills the strip from top to bottom, and the finger lands on a line near its foot, where a phone keeps
+  // the caret: just over its keyboard. The tools used to be laid there, on that line.
+  await text.evaluate((el) => window.scrollBy({ top: el.getBoundingClientRect().top + 120, behavior: "instant" }));
+  const field = (await text.boundingBox())!;
+  expect(field.y, "the block starts over the strip").toBeLessThan(0);
+  expect(field.y + field.height, "and ends under it").toBeGreaterThan(260);
+  await page.touchscreen.tap(field.x + 60, 236);
+  // The caret's line, in the window: the frame's own place plus the caret's place in it.
+  const caret = async () => {
+    const frame = (await page.locator("iframe").boundingBox())!;
+    const top = await text.evaluate(() => {
+      const range = document.getSelection()!.getRangeAt(0);
+      return (range.getClientRects()[0] ?? (range.startContainer.parentElement as Element).getBoundingClientRect()).top;
+    });
+    return frame.y + top;
+  };
+  await expect(menu(page)).toHaveAttribute("aria-label", "Text tools");
+  await expect
+    .poll(async () => {
+      const bar = (await menu(page).boundingBox())!;
+      const line = await caret();
+      return bar.y >= 0 && bar.y + bar.height <= 260 && (line >= bar.y + bar.height || line + 20 <= bar.y);
+    })
+    .toBe(true);
+  // Docked at the top of what is in view, the furthest it can be from that line.
+  expect((await menu(page).boundingBox())!.y).toBeLessThan(40);
+
+  // The caret walks up under the docked tools: the page gives way, and its line stays clear of them.
+  for (let line = 0; line < 5; line++) {
+    await page.keyboard.press("ArrowUp");
+    await page.waitForTimeout(120);
+  }
+  await expect
+    .poll(async () => {
+      const bar = (await menu(page).boundingBox())!;
+      return (await caret()) - (bar.y + bar.height);
+    })
+    .toBeGreaterThanOrEqual(0);
+  // And the page is still the person's to scroll: a scroll that carries the caret away is not taken back.
+  const before = await text.evaluate(() => window.scrollY);
+  await text.evaluate(() => window.scrollBy({ top: 200, behavior: "instant" }));
+  await page.waitForTimeout(400);
+  expect(await text.evaluate(() => window.scrollY)).toBeCloseTo(before + 200, 0);
+  // Nor is one that goes past the text's foot, where the tools leave their dock, and back to where they take it again.
+  const foot = await text.evaluate((el) => {
+    window.scrollBy({ top: el.getBoundingClientRect().bottom - 100, behavior: "instant" });
+    return window.scrollY;
+  });
+  await page.waitForTimeout(400);
+  expect(await text.evaluate(() => window.scrollY)).toBeCloseTo(foot, 0);
+  expect((await menu(page).boundingBox())!.y, "the tools have left their dock: they are under the text").toBeGreaterThan(60);
+  await text.evaluate(() => window.scrollBy({ top: -150, behavior: "instant" }));
+  await page.waitForTimeout(400);
+  expect(await text.evaluate(() => window.scrollY)).toBeCloseTo(foot - 150, 0);
+  expect((await menu(page).boundingBox())!.y, "and are docked again").toBeLessThan(40);
+});
+
+test("Back to top is not there on a page nobody has scrolled, and is after scrolling", async ({ page }) => {
+  await page.goto(PUBLIC);
+  await expect(page.locator("html")).toHaveAttribute("data-zoom", "");
+  const dot = page.locator(".back-to-top");
+  await page.waitForTimeout(600);
+  await expect(dot).not.toHaveAttribute("data-shown", "");
+  await page.mouse.wheel(0, 3000);
+  await expect(dot).toHaveAttribute("data-shown", "");
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(dot).not.toHaveAttribute("data-shown", "");
+});

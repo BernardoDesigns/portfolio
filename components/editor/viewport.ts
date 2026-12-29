@@ -16,6 +16,91 @@ export function liftFor(layoutBottom: number, view: View) {
   return view.scale === 1 && under > 0.5 && under <= LIFT_MAX ? Math.round(under) : 0;
 }
 
+/** The part of a window in view, from the window's top: all of it, or less while a phone's keyboard or a pinch covers some. */
+export type Span = { roof: number; floor: number };
+
+/**
+ * The part of the window in view. A phone's keyboard either makes the window shorter or lies over its foot, and only
+ * the visual viewport says which and by how much. Pinched in, the whole window counts: the person is looking around.
+ */
+export function spanFor(windowHeight: number, view: View | null | undefined): Span {
+  if (!view || view.scale !== 1) return { roof: 0, floor: windowHeight };
+  const roof = Math.max(0, Math.round(view.offsetTop));
+  return { roof, floor: Math.max(roof, Math.min(windowHeight, Math.round(view.offsetTop + view.height))) };
+}
+
+/**
+ * Whether the part in view is another size than `seen`, its height when last looked at: a keyboard came or went.
+ * The view's own height is read, not the span's, whose ends are rounded apart; a pixel of drift is a pan, not a
+ * keyboard. A first look (`seen` is NaN) counts as a change.
+ */
+export const sizeChanged = (seen: number, height: number) => !(Math.abs(seen - height) <= 1);
+
+/** The height of the part of this window in view, now. */
+export const heightNow = () => window.visualViewport?.height ?? window.innerHeight;
+
+/** `spanFor` of this window, now. */
+export const spanNow = (): Span => spanFor(window.innerHeight, window.visualViewport);
+
+/** The mark on the edit page's root while a field is typed in on a touch screen: the stylesheet parks the chip higher. */
+export const TYPING = "data-touch-typing";
+
+/** Whether `element` is one a phone brings its keyboard, or its own bar, up for. */
+export function isTypedIn(element: Element | null | undefined): boolean {
+  if (!element) return false;
+  if ((element as HTMLElement).isContentEditable || element.closest('[contenteditable]:not([contenteditable="false"])')) return true;
+  return element.matches('textarea, select, input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"], [type="image"], [type="hidden"])');
+}
+
+/**
+ * Marks the page's root while a field is typed in on a touch screen, in this window or in the canvas's: the phone
+ * hangs a bar of its own over the window's foot while a field has focus (iOS's arrows and tick), keyboard up or not,
+ * and the parked chip stood under it (Bernardo, Dec 29, 2026). The stylesheet parks the chip clear of that bar.
+ * The chip calls this, so every page that wears the chip is covered: a case study, home, photography.
+ */
+export function useTouchTyping(canvas?: Document | null) {
+  useEffect(() => {
+    if (!window.matchMedia?.(TOUCH).matches) return;
+    const root = document.documentElement;
+    const pages = [document, ...(canvas && canvas !== document ? [canvas] : [])];
+    // Focus that moves from one field to the next leaves and arrives in one turn: read once both have happened.
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      root.toggleAttribute(TYPING, pages.some((page) => page.hasFocus() && isTypedIn(page.activeElement)));
+    };
+    const soon = () => void (frame ||= requestAnimationFrame(read));
+    for (const page of pages) {
+      // On their way down: something in the page may stop them on their way up.
+      page.addEventListener("focusin", soon, true);
+      page.addEventListener("focusout", soon, true);
+    }
+    soon();
+    return () => {
+      cancelAnimationFrame(frame);
+      for (const page of pages) {
+        page.removeEventListener("focusin", soon, true);
+        page.removeEventListener("focusout", soon, true);
+      }
+      root.removeAttribute(TYPING);
+    };
+  }, [canvas]);
+}
+
+/** The media query of a device typed on by touch: its keyboard takes part of the window while text is typed in. */
+export const TOUCH = "(pointer: coarse)";
+
+/**
+ * Where the tools of text being typed in go on a touch screen (Bernardo, Dec 29, 2026: the menu lay over the block
+ * he was typing in, with the keyboard up). `from` and `to` are the text's top and bottom, `room` what the menu needs.
+ * Beside the text, over or under, when there is room for them there in view, else docked at the top of the part in view, where the caret,
+ * which the phone keeps just over its keyboard, is furthest from. Returns the box the menu hangs under or over.
+ */
+export function touchAnchor(from: number, to: number, room: number, span: Span): { top: number; height: number; docked: boolean } {
+  if (from - room >= span.roof || to + room <= span.floor) return { top: from, height: to - from, docked: false };
+  return { top: span.roof, height: 0, docked: true };
+}
+
 /**
  * Keeps a `position: fixed` element parked in the window that is in view. iOS Safari, after its keyboard goes away, can leave
  * the window fixed things hang from taller than the part shown, so one parked at the bottom sits just under the screen

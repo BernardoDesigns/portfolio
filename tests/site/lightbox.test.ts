@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Image } from "../../components/blocks/Image";
 import { SlideShow } from "../../components/blocks/SlideShow";
-import { FIT, MAX, STEPS, drawn, fitted, held, nextStep, pillWidth, pillWords, realSlides, seat, stepBy, stepOf, transformOf, zoomed } from "../../components/case/lightbox";
+import { FIT, LEAST, MAX, STEPS, drawn, fitted, held, nextStep, pillWidth, pillWords, reachOf, realSlides, seat, stepBy, stepOf, stepsFor, stepWords, transformOf, zoomed } from "../../components/case/lightbox";
 import { findLiteralColors } from "./literal-colors";
 
 const root = path.resolve(__dirname, "../..");
@@ -29,7 +29,7 @@ describe("the lightbox's arithmetic", () => {
 
   it("walks a click through 1, 2, 4 and back to fit, and says what the next click does", () => {
     expect(STEPS).toEqual([1, 2, 4]);
-    expect([1, 2, 4].map(nextStep)).toEqual([2, 4, 1]);
+    expect([1, 2, 4].map((step) => nextStep(step))).toEqual([2, 4, 1]);
     expect(nextStep(1.5)).toBe(2);
     expect(nextStep(3)).toBe(4);
     expect(pillWords(false, 1)).toBe("Click to enlarge");
@@ -47,6 +47,39 @@ describe("the lightbox's arithmetic", () => {
     expect(stepBy(4, 1)).toBe(MAX);
     expect(stepBy(2.6, -1)).toBe(2);
     expect(stepBy(1, -1)).toBe(1);
+  });
+
+  // Bernardo, Dec 29, 2026: a slide 878 pixels wide, zoomed 4× on a phone, was fuzzy. The zoom stops where one of
+  // the file's pixels fills one of the page's.
+  it("zooms no further than the file's own pixels", () => {
+    const slide = { width: 878, height: 1088 };
+    const onPhone = fitted(slide, { width: 390, height: 600 });
+    expect(reachOf(slide, onPhone)).toBeCloseTo(878 / onPhone.width, 5);
+    expect(reachOf({ width: 2560, height: 1600 }, { width: 390, height: 244 }), "never past the last step").toBe(MAX);
+    expect(reachOf(slide, { width: 878, height: 1088 }), "drawn pixel for pixel, it has no zoom").toBe(1);
+    expect(reachOf(slide, { width: 878 / (LEAST - 0.01), height: 900 }), "nor for a sliver of one").toBe(1);
+    expect(reachOf({ width: 0, height: 0 }, { width: 100, height: 100 }), "an unknown size keeps the usual steps").toBe(MAX);
+    expect(stepsFor(4)).toEqual([1, 2, 4]);
+    expect(stepsFor(3)).toEqual([1, 2, 3]);
+    expect(stepsFor(2.25), "a step close under the last is left out").toEqual([1, 2.25]);
+    expect(stepsFor(1.8)).toEqual([1, 1.8]);
+    expect(stepsFor(1)).toEqual([1]);
+    // Fit is always the first step: a reach just past the least once had no way back from its one zoom.
+    expect(stepsFor(1.3)).toEqual([1, 1.3]);
+    expect([nextStep(1, stepsFor(1.3)), nextStep(1.3, stepsFor(1.3)), stepBy(1.3, -1, stepsFor(1.3))]).toEqual([1.3, 1, 1]);
+    for (let reach = LEAST; reach <= MAX; reach += 0.05) expect(stepsFor(reach)[0], String(reach)).toBe(1);
+    expect([4, 2.25, 1.83].map(stepWords)).toEqual(["4×", "2.3×", "1.8×"]);
+    const steps = stepsFor(2.25);
+    expect([nextStep(1, steps), nextStep(2.25, steps), stepBy(1, 1, steps), stepBy(2.25, 1, steps), stepBy(2.25, -1, steps), stepOf(2.25, steps)]).toEqual([2.25, 1, 2.25, 2.25, 1, 2.25]);
+    expect([pillWords(true, 1, steps), pillWords(true, 2.25, steps), pillWords(true, 1, [1]), pillWords(false, 1, [1])]).toEqual(["Click to zoom", "Click to fit", "", "Click to enlarge"]);
+    const stage = { width: 390, height: 600 };
+    expect(held({ scale: 9, x: 0, y: 0 }, onPhone, stage, 2.25).scale).toBe(2.25);
+    expect(zoomed(FIT, 4, onPhone, stage, { x: 0, y: 0 }, 2.25).scale).toBe(2.25);
+    const src = read("components/case/Lightbox.tsx");
+    expect(src, "every zoom is held to the image's reach").not.toMatch(/held\([^;]*stageBox\(\)\)/);
+    expect(src).toContain("reach = reachOf(natural, size);");
+    expect(css).toMatch(/\.lightbox-steps\[hidden\] \{\s*display: none;\s*\}/);
+    expect(css).toMatch(/\.lightbox-stage\[data-flat\] \{\s*cursor: default;\s*\}/);
   });
 
   it("holds a view inside its limits: no edge of a larger image comes inside the stage", () => {

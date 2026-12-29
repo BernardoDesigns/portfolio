@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { DOT } from "../home/preview-window";
 import { ArrowGlyph, CrossGlyph } from "../icons";
-import { drawn, FIT, fitted, held, nextStep, pillWidth, pillWords, realSlides, seat, stepBy, stepOf, STEPS, transformOf, zoomed, type Size, type View } from "./lightbox";
+import { drawn, FIT, fitted, held, MAX, nextStep, pillWidth, pillWords, reachOf, realSlides, seat, stepBy, stepOf, STEPS, stepsFor, stepWords, transformOf, zoomed, type Size, type View } from "./lightbox";
 
 /** The figures whose images open: an image block and a slide show, in a case study's own text. */
 const FIGURES = "main.case-study figure.block-image, main.case-study figure.slide-show";
@@ -55,6 +55,9 @@ export function Lightbox() {
     let opened = 0;
     let view: View = FIT;
     let size: Size = { width: 0, height: 0 };
+    // How far the image on show zooms, and its steps (./lightbox's reachOf): the file's own pixels set both.
+    let reach: number = MAX;
+    let ladder: number[] = [...STEPS];
     let dragging = false;
     let wait: ReturnType<typeof setTimeout> | undefined;
 
@@ -87,10 +90,16 @@ export function Lightbox() {
       room.toggleAttribute("data-glide", glide && !reduced.matches);
       image.style.transform = transformOf(view, size);
       room.toggleAttribute("data-in", view.scale > 1 + 1e-3);
-      const on = stepOf(view.scale);
-      for (const button of steps.current!.querySelectorAll("button")) button.setAttribute("aria-pressed", String(Number(button.dataset.step) === on));
+      const on = stepOf(view.scale, ladder);
+      let slot = "";
+      for (const button of steps.current!.querySelectorAll("button")) {
+        const pressed = !button.hidden && Number(button.dataset.scale ?? button.dataset.step) === on;
+        button.setAttribute("aria-pressed", String(pressed));
+        if (pressed) slot = button.dataset.step ?? "";
+      }
       // The fill follows the group's mark: the stylesheet keeps borders and fills off [aria-pressed] (the editor's rule).
-      steps.current!.dataset.on = String(on ?? "");
+      // The mark names the button's place (1, 2, 4), not its scale: the last one's scale is the image's own.
+      steps.current!.dataset.on = slot;
       words();
     };
     const fit = () => {
@@ -101,6 +110,19 @@ export function Lightbox() {
       size = fitted(natural, at);
       image.style.width = `${size.width}px`;
       image.style.height = `${size.height}px`;
+      // How far this file zooms before it has no more pixels to show, and the steps on the way there.
+      reach = reachOf(natural, size);
+      ladder = stepsFor(reach);
+      const scales = [1, ladder.length === 3 ? ladder[1] : null, ladder.length > 1 ? reach : null];
+      [...steps.current!.querySelectorAll("button")].forEach((button, place) => {
+        const scale = scales[place];
+        button.hidden = scale === null;
+        if (scale === null) return;
+        button.dataset.scale = String(scale);
+        if (place) button.textContent = stepWords(scale);
+      });
+      steps.current!.hidden = ladder.length < 2;
+      room.toggleAttribute("data-flat", ladder.length < 2);
     };
     /** The small image as it is drawn on the page now, in the window. */
     const seatOf = (small: HTMLImageElement) => {
@@ -238,9 +260,10 @@ export function Lightbox() {
       const at = stageBox();
       return { x: event.clientX - (at.left + at.width / 2), y: event.clientY - (at.top + at.height / 2) };
     };
-    const to = (scale: number, at?: { x: number; y: number }, glide = true) => draw(zoomed(view, scale, size, stageBox(), at), glide);
+    const to = (scale: number, at?: { x: number; y: number }, glide = true) => draw(zoomed(view, scale, size, stageBox(), at, reach), glide);
     const onStep = (event: MouseEvent) => {
-      const step = Number((event.target as Element).closest?.<HTMLElement>("[data-step]")?.dataset.step);
+      const pressed = (event.target as Element).closest?.<HTMLElement>("[data-step]");
+      const step = Number(pressed?.dataset.scale ?? pressed?.dataset.step);
       if (step && open && !closing) to(step);
     };
     const onTurn = (event: MouseEvent) => {
@@ -250,15 +273,15 @@ export function Lightbox() {
     const onKey = (event: KeyboardEvent) => {
       if (!open || closing || event.metaKey || event.ctrlKey || event.altKey) return;
       const { key } = event;
-      if (key === "+" || key === "=") to(stepBy(view.scale, 1));
-      else if (key === "-" || key === "_") to(stepBy(view.scale, -1));
+      if (key === "+" || key === "=") to(stepBy(view.scale, 1, ladder));
+      else if (key === "-" || key === "_") to(stepBy(view.scale, -1, ladder));
       else if (key === "0") to(1);
       else if (key.startsWith("Arrow")) {
         if (view.scale > 1 + 1e-3) {
           const by = 80;
           const x = key === "ArrowLeft" ? by : key === "ArrowRight" ? -by : 0;
           const y = key === "ArrowUp" ? by : key === "ArrowDown" ? -by : 0;
-          draw(held({ ...view, x: view.x + x, y: view.y + y }, size, stageBox()), true);
+          draw(held({ ...view, x: view.x + x, y: view.y + y }, size, stageBox(), reach), true);
         } else if (open.set.length > 1 && (key === "ArrowLeft" || key === "ArrowRight")) load(open.index + (key === "ArrowLeft" ? -1 : 1));
         else return;
       } else return;
@@ -309,7 +332,7 @@ export function Lightbox() {
           room.setAttribute("data-dragging", "");
           leavePill();
         }
-        draw(held({ ...view, x: view.x + dx, y: view.y + dy }, size, stageBox()));
+        draw(held({ ...view, x: view.x + dx, y: view.y + dy }, size, stageBox(), reach));
       } else sideways += dx;
     };
     const onUp = (event: PointerEvent) => {
@@ -329,11 +352,11 @@ export function Lightbox() {
       if (event.pointerType === "mouse" && performance.now() - opened < DOUBLE) return;
       // A press beside the image, on the bare ground, is the way back.
       if (!onImage(event)) return hide();
-      if (event.pointerType === "mouse") return to(nextStep(view.scale), centerOf(event));
+      if (event.pointerType === "mouse") return to(nextStep(view.scale, ladder), centerOf(event));
       const now = performance.now();
       if (now - tapped < DOUBLE) {
         tapped = 0;
-        to(nextStep(view.scale), centerOf(event));
+        to(nextStep(view.scale, ladder), centerOf(event));
       } else tapped = now;
     };
     const onCancel = (event: PointerEvent) => {
@@ -349,7 +372,7 @@ export function Lightbox() {
     const onResize = () => {
       if (!open || closing) return;
       fit();
-      draw(held(view, size, stageBox()));
+      draw(held(view, size, stageBox(), reach));
     };
 
     /* ---- The pill: the mouse's stand-in over an image ---- */
@@ -362,7 +385,7 @@ export function Lightbox() {
     const words = () => {
       const el = open ? pillIn.current : pillOut.current;
       if (!el) return;
-      const say = pillWords(!!open, view.scale);
+      const say = pillWords(!!open, view.scale, ladder);
       if (el.textContent !== say) el.textContent = say;
       const width = pillWidth(say);
       el.style.width = `${width}px`;
@@ -387,7 +410,8 @@ export function Lightbox() {
       else last = 0;
     };
     const sense = (under: Element | null) => {
-      const over = closing || dragging ? false : open ? under === image : !!imageUnder(under);
+      // Over an open image with no zoom there is nothing a click would do, so nothing is promised.
+      const over = closing || dragging ? false : open ? under === image && ladder.length > 1 : !!imageUnder(under);
       if (!over) return leavePill();
       const next = open ? pillIn.current! : pillOut.current!;
       if (pill !== next) {

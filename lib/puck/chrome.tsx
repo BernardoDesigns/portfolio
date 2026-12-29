@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import type { BarAction, Mark, SaveStatus } from "../../components/editor/types";
 import { onEscape } from "../../components/editor/keys";
+import { heightNow, sizeChanged, spanNow, TOUCH, touchAnchor } from "../../components/editor/viewport";
 import { wheelScroll } from "./wheel-scroll";
 import { PointerDot, pointFromEvent, type Point } from "../../components/editor/PointerDot";
 import { PointerMenu, StatusChip, type Box, type ElementMode } from "../../components/editor/PointerMenu";
@@ -75,6 +76,28 @@ const UPLOAD = "Upload image";
 const EDITABLE = '[contenteditable]:not([contenteditable="false"])';
 /** The menu's height with its gap and the room it keeps from the window's edge. */
 const MENU_ROOM = 64;
+/** The air between the docked tools and the line the caret is on. */
+const CARET_CLEAR = 8;
+
+/**
+ * The top of the caret's line in the canvas's own window. Null with no caret in `field`, with words selected (a
+ * selection has two ends, and the person is steering it), or where the browser gives the caret no box.
+ */
+function caretTop(canvas: Document, field: Element): number | null {
+  const selection = canvas.getSelection();
+  if (!selection?.rangeCount || !selection.isCollapsed || !field.contains(selection.anchorNode)) return null;
+  const range = selection.getRangeAt(0);
+  const drawn = range.getClientRects()[0];
+  if (drawn) return drawn.top;
+  // On an empty line the caret sits in the line's own element and has no box. Its place is the thing it stands at
+  // (the break that holds an empty line open), or the line itself when the line has no words.
+  const line = range.startContainer;
+  if (line.nodeType !== 1 || line === field) return null;
+  const at = line.childNodes[range.startOffset] ?? line.childNodes[range.startOffset - 1];
+  // The last of its boxes: a thing that wraps ends on the caret's line, not where it began.
+  if (at?.nodeType === 1) return [...(at as Element).getClientRects()].pop()?.top ?? null;
+  return line.textContent ? null : (line as Element).getBoundingClientRect().top;
+}
 const CHROME = ".editor-pointer, .editor-chip-wrap";
 
 /** The canvas iframe's own offset in the window, or none when the canvas is this page (walks). */
@@ -297,6 +320,12 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
     // The box is read and the menu placed in one go, with nothing left for a later frame: the menu hangs in this
     // window, not in the canvas, and a box handed over a frame late showed as the menu trailing its block on a scroll
     // (Bernardo, Dec 27, 2026).
+    const touch = window.matchMedia?.(TOUCH).matches ?? false;
+    // The height of the part in view when the tools were last placed, and whether the caret has moved since.
+    let seen = NaN;
+    let moved = false;
+    const onCaret = () => void (moved = true);
+    canvas.addEventListener("selectionchange", onCaret);
     const read = () => {
       const framed = canvas.querySelector(".editor-frame");
       const element = textField ?? framed;
@@ -306,8 +335,27 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
         let [from, to] = [box.top + top, box.bottom + top];
         // An element with no room for the menu under it or over it (a tall header, a full image): the menu keeps to the
         // part in view, over the element's foot, where the kit alone would follow the box out of the window.
-        const [roof, floor] = [Math.max(0, top), window.innerHeight];
-        if (from < floor && to > roof && to + MENU_ROOM > floor && from - MENU_ROOM < roof) {
+        // The part in view is less than the window while a phone's keyboard is up.
+        const span = spanNow();
+        const [roof, floor] = [Math.max(span.roof, top), span.floor];
+        if (textField && touch) {
+          // Text typed in by touch: its tools are never over it. With no room beside it in view they dock at the
+          // top of the part in view, and the page gives way so the caret's line is clear of them.
+          const at = touchAnchor(from, to, MENU_ROOM, { roof, floor });
+          [from, to] = [at.top, at.top + at.height];
+          // Once for each move of the caret, and when the part in view changes size (the keyboard comes up). Never on
+          // a scroll, one that docks the tools again or pans the view included: the page is the person's to scroll,
+          // past the caret too.
+          const height = heightNow();
+          const resized = sizeChanged(seen, height);
+          seen = height;
+          if (at.docked && (moved || resized)) {
+            const caret = caretTop(canvas, textField);
+            const clear = roof + MENU_ROOM + CARET_CLEAR;
+            if (caret !== null && caret + top < clear) canvas.defaultView?.scrollBy({ top: caret + top - clear, behavior: "instant" });
+          }
+          moved = false;
+        } else if (from < floor && to > roof && to + MENU_ROOM > floor && from - MENU_ROOM < roof) {
           to = floor - MENU_ROOM;
           from = Math.min(Math.max(from, roof), to);
         }
@@ -342,6 +390,7 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
     return () => {
       cancelAnimationFrame(frame);
       for (const view of views) view.removeEventListener("scroll", read, { capture: true });
+      canvas.removeEventListener("selectionchange", onCaret);
       page?.removeEventListener("wheel", wheel);
     };
   }, [mode, canvas, textField, chosen]);

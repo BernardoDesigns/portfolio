@@ -108,7 +108,10 @@ describe("the end of a case study", () => {
     expect(css, "in edit mode it clears the editor's dot").toMatch(/\.site-nav:has\(a\[target="_top"\]\) ~ \.back-to-top \{\s*--corner: calc\(16px \+ 44px \+ 12px\);/);
     const src = readFileSync("components/case/BackToTop.tsx", "utf8");
     expect(src, "a press's ride up keeps the dot away until the top, or until the reader takes the page back").toMatch(/riding\.current = true;\s*setShown\(false\);/);
-    expect(src, "nothing about the end rows hides it").toMatch(/setShown\(!riding\.current && \(past \|\| ended\)\)/);
+    expect(src, "nothing about the end rows hides it").toMatch(/setShown\(!riding\.current && view\.scrollY > 0 && \(past \|\| ended\)\)/);
+    // Bernardo, Dec 29, 2026: the dot showed on a page nobody had scrolled. The closed enlarged view, next after the
+    // band, has no box, and an empty box reads as the window's top: it is not the foot, and nor is anything floating.
+    expect(src).toMatch(/while \(foot && \(foot\.getClientRects\(\)\.length === 0 \|\| view\.getComputedStyle\(foot\)\.position === "fixed"\)\) foot = foot\.nextElementSibling;/);
     expect(src).not.toContain('querySelector(".case-neighbours")');
   });
 

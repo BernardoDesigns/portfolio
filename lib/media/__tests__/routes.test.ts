@@ -177,7 +177,7 @@ describe("originals sent straight to the store (Vercel)", () => {
   });
 
   it("optimizes a named original past the 8 MB form cap, and keeps the original", async () => {
-    // A 3200 × 3200 noise PNG: well over 8 MB as sent, and over the 2560 edge.
+    // A 3200 × 3200 noise PNG: well over 8 MB as sent, and kept whole (the edge is 3840).
     const noise = Buffer.from(Array.from({ length: 3200 * 3200 * 3 }, () => Math.floor(Math.random() * 256)));
     const big = await sharp(noise, { raw: { width: 3200, height: 3200, channels: 3 } }).png({ compressionLevel: 0 }).toBuffer();
     expect(big.length).toBeGreaterThan(MAX_UPLOAD_BYTES);
@@ -185,7 +185,7 @@ describe("originals sent straight to the store (Vercel)", () => {
     const response = await fromOriginal({ slug: "sample-field-notes", original: ORIGINAL });
     expect(response.status).toBe(200);
     const answer = await response.json();
-    expect(answer).toEqual({ src: expect.stringMatching(/^\/media\/sample-field-notes\/[0-9a-f]{24}\.webp$/), width: 2560, height: 2560, original: ORIGINAL });
+    expect(answer).toEqual({ src: expect.stringMatching(/^\/media\/sample-field-notes\/[0-9a-f]{24}\.webp$/), width: 3200, height: 3200, original: ORIGINAL });
     expect(await stored()).toContain(`sample-field-notes/${answer.src.split("/").pop()}`);
     expect(await stored()).toContain("_originals/sample-field-notes/0b0e8c1e-4a5b-4c6d-8e9f-0a1b2c3d4e5f.png");
   }, 30_000);

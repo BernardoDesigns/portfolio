@@ -22,12 +22,16 @@ const flat = (width: number, height: number) =>
   ]);
 
 describe("processImage", () => {
-  it("caps the long edge at 2560px, keeps the ratio, and records the output's size", async () => {
-    const out = await processImage(await noise(3200, 1600).jpeg().toBuffer());
-    expect([out.width, out.height]).toEqual([2560, 1280]);
+  // Bernardo, Dec 29, 2026: a larger file is kept for the enlarged view's zoom (2560 until then).
+  it("caps the long edge at 3840px, keeps the ratio, and records the output's size", async () => {
+    const kept = await processImage(await noise(3200, 1600).jpeg().toBuffer());
+    expect([kept.width, kept.height], "under the cap it is kept whole").toEqual([3200, 1600]);
+    const out = await processImage(await noise(4800, 2400).jpeg().toBuffer());
+    expect([out.width, out.height]).toEqual([3840, 1920]);
     expect(out.name).toMatch(/^[0-9a-f]{24}\.webp$/);
     expect((await sharp(out.bytes).metadata()).format).toBe("webp");
-  });
+    // Two large encodes of noise: a slow runner needs more than the default five seconds.
+  }, 30_000);
 
   it("doesn't enlarge a small image", async () => {
     const out = await processImage(await noise(300, 200).png().toBuffer());

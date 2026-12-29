@@ -16,7 +16,7 @@ async function ready(page: Page) {
   return errors;
 }
 
-test("a mouse gets the pill over an image, a click opens it larger, clicks walk the zoom, and Escape puts it back", async ({ page }) => {
+test("a mouse gets the pill over an image, a click opens it larger, clicks walk the zoom as far as the file has pixels, and Escape puts it back", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const errors = await ready(page);
   const small = page.locator("figure.block-image img").first();
@@ -47,19 +47,43 @@ test("a mouse gets the pill over an image, a click opens it larger, clicks walk 
   await expect(page.locator("html")).toHaveCSS("overflow", "hidden");
   expect(await step(page)).toBe("1");
 
-  // Click, click, click: 2 times, 4 times, back to fit.
-  const middle = { x: open.x + open.width / 2, y: open.y + open.height / 2 };
-  await page.mouse.click(middle.x, middle.y);
-  await expect.poll(() => step(page)).toBe("2");
-  await expect.poll(async () => (await big(page).boundingBox())!.width).toBeCloseTo(open.width * 2, -1);
+  // Bernardo, Dec 29, 2026: the zoom stops at the file's own pixels. This file is 1600 wide and the window shows nearly
+  // all of them, so there is nothing to zoom into: no steps, no promise under the pointer, and a click changes nothing.
+  const stage = box(page).locator(".lightbox-stage");
+  await expect(box(page).locator(".lightbox-steps")).toBeHidden();
+  await expect(stage).toHaveAttribute("data-flat", "");
+  await expect(stage).toHaveCSS("cursor", "default");
+  await page.mouse.click(open.x + open.width / 2, open.y + open.height / 2);
+  await page.waitForTimeout(300);
+  // Within a pixel or two: the image may still be settling its last fraction when it is first read. A zoom would double it.
+  expect(Math.abs((await big(page).boundingBox())!.width - open.width)).toBeLessThan(2);
+  await expect(box(page)).toHaveAttribute("data-state", "open");
+
+  // In a narrower window the same file is drawn smaller and has pixels to spare: one step, to pixel for pixel, and back.
+  await page.setViewportSize({ width: 720, height: 800 });
+  await expect(stage).not.toHaveAttribute("data-flat", "");
+  await expect(box(page).locator(".lightbox-steps button:visible")).toHaveCount(2);
+  const narrow = (await big(page).boundingBox())!;
+  const reach = 1600 / narrow.width;
+  expect(reach).toBeGreaterThan(1.25);
+  expect(reach).toBeLessThan(4);
+  const last = box(page).locator('[data-step="4"]');
+  await expect(last).toHaveText(`${Math.round(reach * 10) / 10}×`);
+  const middle = { x: narrow.x + narrow.width / 2, y: narrow.y + narrow.height / 2 };
   await page.mouse.click(middle.x, middle.y);
   await expect.poll(() => step(page)).toBe("4");
+  await expect(last).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(async () => (await big(page).boundingBox())!.width).toBeCloseTo(1600, -1);
+  // The wheel and the plus key stop there too.
+  await page.mouse.wheel(0, -4000);
+  await page.keyboard.press("+");
+  await page.waitForTimeout(300);
+  expect((await big(page).boundingBox())!.width).toBeLessThanOrEqual(1601);
   await page.mouse.click(middle.x, middle.y);
   await expect.poll(() => step(page)).toBe("1");
   // The row of steps and the keys do the same.
-  await box(page).locator('[data-step="2"]').click();
-  await expect.poll(() => step(page)).toBe("2");
-  await expect(box(page).locator('[data-step="2"]')).toHaveAttribute("aria-pressed", "true");
+  await last.click();
+  await expect.poll(() => step(page)).toBe("4");
   await page.keyboard.press("0");
   await expect.poll(() => step(page)).toBe("1");
 
@@ -104,6 +128,8 @@ test.describe("on a phone", () => {
     await figure.locator("img").tap();
     await expect(box(page)).toHaveAttribute("data-state", "open");
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    // On a phone the same 1600 pixels are drawn in 390: every step is there, and the last is 4×.
+    await expect(box(page).locator(".lightbox-steps button:visible")).toHaveText(["1×", "2×", "4×"]);
     await box(page).locator('[data-step="2"]').tap();
     await expect.poll(() => step(page)).toBe("2");
     await box(page).locator(".lightbox-close").tap();

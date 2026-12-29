@@ -5,7 +5,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { StatusChip } from "../../components/editor/PointerMenu";
-import { LIFT, LIFT_MAX, liftFor } from "../../components/editor/viewport";
+import { isTypedIn, sizeChanged, LIFT, LIFT_MAX, liftFor, spanFor, TOUCH, touchAnchor, TYPING } from "../../components/editor/viewport";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -106,7 +106,49 @@ describe("the status chip", () => {
   });
 
   it("reads the lift in the one rule that parks it", () => {
-    expect(css).toContain("bottom: calc(16px + env(safe-area-inset-bottom) + var(--editor-lift, 0px));");
+    expect(css).toContain("bottom: calc(16px + env(safe-area-inset-bottom) + var(--editor-lift, 0px) + var(--editor-bar, 0px));");
     expect(css.match(/--editor-lift/g)).toHaveLength(2);
+  });
+
+  // Bernardo, Dec 29, 2026: iOS's own bar (arrows and a tick) floated over the chip while a field had focus.
+  it("parks clear of the phone's own bar while a field is typed in by touch", () => {
+    expect(css).toMatch(/:root\[data-touch-typing\] \.editor-chip-wrap \{\s*--editor-bar: 72px;\s*\}/);
+    expect([TOUCH, TYPING]).toEqual(["(pointer: coarse)", "data-touch-typing"]);
+    // The chip itself watches, so home and photography are covered as a case study is.
+    expect(readFileSync("components/editor/PointerMenu.tsx", "utf8")).toContain("useTouchTyping(canvas);");
+    const field = (html: string) => Object.assign(document.createElement("div"), { innerHTML: html }).firstElementChild!;
+    for (const html of ['<input>', '<input type="text">', '<input type="url">', '<textarea></textarea>', '<select></select>', '<div contenteditable="true"></div>']) expect(isTypedIn(field(html)), html).toBe(true);
+    expect(isTypedIn(field('<div contenteditable="true"><p><b>x</b></p></div>').querySelector("b")), "inside text being edited").toBe(true);
+    for (const html of ['<button></button>', '<input type="checkbox">', '<input type="file">', '<input type="range">', '<a href="/"></a>', '<div></div>']) expect(isTypedIn(field(html)), html).toBe(false);
+    expect(isTypedIn(null)).toBe(false);
+  });
+
+  it("knows the part of the window in view: all of it, or what a keyboard leaves", () => {
+    expect(spanFor(800, null)).toEqual({ roof: 0, floor: 800 });
+    expect(spanFor(800, { offsetTop: 0, height: 800, scale: 1 })).toEqual({ roof: 0, floor: 800 });
+    // A keyboard over the window's foot, and the view pushed down the window by it.
+    expect(spanFor(800, { offsetTop: 0, height: 460, scale: 1 })).toEqual({ roof: 0, floor: 460 });
+    expect(spanFor(800, { offsetTop: 120, height: 460, scale: 1 })).toEqual({ roof: 120, floor: 580 });
+    expect(spanFor(800, { offsetTop: 500, height: 460, scale: 1 }), "never past the window").toEqual({ roof: 500, floor: 800 });
+    expect(spanFor(800, { offsetTop: 100, height: 300, scale: 2 }), "pinched in, the whole window counts").toEqual({ roof: 0, floor: 800 });
+  });
+
+  it("tells a keyboard from a pan: only another height is a change", () => {
+    expect(sizeChanged(NaN, 460), "a first look").toBe(true);
+    expect(sizeChanged(800, 460), "the keyboard came").toBe(true);
+    expect(sizeChanged(460, 800), "and went").toBe(true);
+    expect(sizeChanged(460, 460)).toBe(false);
+    expect(sizeChanged(460.3, 459.6), "a pixel of drift while the view pans").toBe(false);
+    const chrome = readFileSync("lib/puck/chrome.tsx", "utf8");
+    expect(chrome, "the docked tools give way for a caret move or a keyboard, nothing else").toMatch(/const resized = sizeChanged\(seen, height\);\s*seen = height;\s*if \(at\.docked && \(moved \|\| resized\)\) \{/);
+  });
+
+  it("never puts the tools of text typed in by touch over that text", () => {
+    const span = { roof: 0, floor: 460 };
+    expect(touchAnchor(200, 300, 64, span), "room over it").toEqual({ top: 200, height: 100, docked: false });
+    expect(touchAnchor(20, 300, 64, span), "room under it").toEqual({ top: 20, height: 280, docked: false });
+    // A long block with the keyboard up: no room over or under it in view, so the tools dock at the top of the view.
+    expect(touchAnchor(20, 900, 64, span)).toEqual({ top: 0, height: 0, docked: true });
+    expect(touchAnchor(-300, 560, 64, { roof: 120, floor: 580 })).toEqual({ top: 120, height: 0, docked: true });
   });
 });
