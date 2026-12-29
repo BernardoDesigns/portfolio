@@ -462,7 +462,7 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
       if (shown) putAway();
       return setEditing(imageTarget);
     }
-    // Image mode's Replace image, Alt text and Caption: the block's popover, at that field.
+    // Image mode's Replace image and Alt text: the block's popover, at that field.
     if (action === "replace") chooser.current?.click();
     if (action === "replace" || action === "alt") return openSettings(action);
     if (editor && (RICH_MARKS as string[]).includes(action)) {

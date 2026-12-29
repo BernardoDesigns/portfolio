@@ -37,7 +37,7 @@ const withCaption = (block: Block) => {
 const withoutEmptyCaption = (block: Block) => {
   const b = block as Captioned;
   if (!CAPTIONED.has(b.type ?? "") || typeof b.props?.caption !== "string") return block;
-  const caption = b.props.caption.replace(/\s+/g, " ").trim();
+  const caption = b.props.caption.trim();
   const { caption: _, ...rest } = block.props as { caption?: string };
   return { ...block, props: caption ? { ...rest, caption } : rest } as Block;
 };

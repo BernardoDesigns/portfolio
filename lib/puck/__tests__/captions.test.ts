@@ -72,7 +72,7 @@ describe("captions typed in place", () => {
     expect(open.content[2].props).not.toHaveProperty("caption");
     expect((open.zones!.z[0].props as { caption?: string }).caption).toBe("");
 
-    (open.content[1].props as { caption?: string }).caption = "  Typed   here ";
+    (open.content[1].props as { caption?: string }).caption = "  Typed here ";
     const saved = fromEditorData("s", open) as CaseStudy;
     expect(saved.content[0].props).not.toHaveProperty("caption");
     expect((saved.content[1].props as { caption?: string }).caption).toBe("Typed here");

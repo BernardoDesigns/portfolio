@@ -328,7 +328,7 @@ function SlideList({ id, slides, onChange }: { id: string; slides: Slides; onCha
 }
 
 type Block = { type: keyof typeof BLOCK_NAMES; props: Record<string, unknown> & { id: string } };
-/** Which field the bar asked for: image mode's Replace image, Alt text and Caption open this popover there. */
+/** Which field the bar asked for: image mode's Replace image and Alt text open this popover there. */
 export type FieldAsked = "replace" | "alt" | undefined;
 
 /** The kit focuses a popover's first field; the one the bar asked for takes it after. */
@@ -342,7 +342,7 @@ function useAsked(asked: FieldAsked, n: number) {
 }
 
 /**
- * The selected block's settings, from the bar's Settings (block mode) or Alt text and Caption (image mode). A change
+ * The selected block's settings, from the bar's Settings (block mode) or Alt text (image mode). A change
  * replaces the block in place, so it saves and undoes like any edit. An emptied optional field is left out.
  */
 export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked; n: number; picked?: Picked; onClose: () => void }) {

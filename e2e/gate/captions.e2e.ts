@@ -60,10 +60,18 @@ test("captions: typed under an uploaded image, centered, kept by a reload, and g
   await page.keyboard.type("A sketch of the flow");
   await expect(caption(page)).toHaveText("A sketch of the flow");
   await expect(caption(page)).toHaveCSS("text-align", "center");
+  // The words themselves, not their full-width line: their middle is the image's middle, and they are below it.
   const image = await canvas(page).locator("figure.block-image img").boundingBox();
-  const words = await caption(page).boundingBox();
-  expect(Math.abs(image!.x + image!.width / 2 - (words!.x + words!.width / 2))).toBeLessThan(1);
-  expect(words!.y).toBeGreaterThan(image!.y + image!.height);
+  const words = await caption(page).evaluate((el) => {
+    const range = el.ownerDocument.createRange();
+    range.selectNodeContents(el);
+    const { x, y, width } = range.getBoundingClientRect();
+    return { x, y, width };
+  });
+  const frame = await page.locator("iframe").boundingBox();
+  expect(words.width).toBeLessThan(image!.width / 2);
+  expect(Math.abs(image!.x + image!.width / 2 - (frame!.x + words.x + words.width / 2))).toBeLessThan(2);
+  expect(frame!.y + words.y).toBeGreaterThan(image!.y + image!.height - 1);
   await saved(page);
 
   // A reload keeps it.

@@ -28,3 +28,4 @@ Nothing new. `caption` stays an optional string on Image, Video and Embed. The e
 - A2: Embed is one of "any things that needs a caption".
 - A3: the enlarged view's caption and the before and after labels are not part of this.
 - A4: the same placeholder words replace the slide show's "Caption".
+- A5: a caption typed in the old Settings box on an image that still has no file is kept, and its field shows once the file is there.
