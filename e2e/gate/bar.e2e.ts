@@ -37,7 +37,7 @@ test("pointer menu: folded → text tools with the field's marks → a press on 
   const typed = (await summary.boundingBox())!;
   await page.mouse.move(typed.x + 20, typed.y + typed.height / 2);
   await expect(page.locator(".pointer-dot")).toBeHidden();
-  for (const mark of ["H2", "H3", "Bold", "Italic", "Link", "List", "Quote", "Clear"]) {
+  for (const mark of ["H2", "H3", "Bold", "Italic", "Underline", "Link", "List", "Quote", "Clear"]) {
     await expect(bar(page).getByRole("button", { name: mark })).toBeVisible();
   }
   await page.keyboard.press(`Shift+${LINE_END}`);
@@ -83,6 +83,10 @@ test("pointer menu: folded → text tools with the field's marks → a press on 
   await page.keyboard.press("Enter");
   await expect(summary.locator("em")).not.toHaveCount(0);
   await expect(bar(page).getByRole("button", { name: "Italic" })).toHaveAttribute("aria-pressed", "true");
+  // Underline (Bernardo, Dec 29, 2026): the same selection takes it, and the tool reads pressed.
+  await bar(page).getByRole("button", { name: "Underline" }).click();
+  await expect(summary.locator("u")).not.toHaveCount(0);
+  await expect(bar(page).getByRole("button", { name: "Underline" })).toHaveAttribute("aria-pressed", "true");
   // Esc in the field leaves text mode: the text tools go (its block's tools take over, or the menu folds).
   await summary.click();
   await page.keyboard.press("Escape");

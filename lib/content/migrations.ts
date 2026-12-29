@@ -1,4 +1,4 @@
-import { startingPlacement, type Placement } from "./layout";
+import { placementOnRead, type Placement } from "./layout";
 
 export const CURRENT_SCHEMA_VERSION = 4;
 
@@ -65,7 +65,7 @@ function v2ToV3(doc: RawDoc): RawDoc {
     let reach = 12;
     return (blocks as RawBlock[]).map((block, index) => {
       const next = columns(blocks[index + 1]);
-      const start = columns(block) ? undefined : startingPlacement(String(block?.type), block?.props?.size);
+      const start = columns(block) ? undefined : placementOnRead(String(block?.type), block?.props?.size);
       const fits = start && start.start <= reach && !(next && next.start > start.start + start.span - 1);
       const now = fits ? start : columns(block);
       reach = now ? now.start + now.span - 1 : 12;

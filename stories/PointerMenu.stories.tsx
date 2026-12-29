@@ -17,7 +17,7 @@ import { loadAllImages } from "./measure";
 
 // Pointer menu, part 1 (docs/specs/pointer-menu.md): the tools under the selected element and the status chip. The stand-in
 // below does the cms window's wiring: it measures the element and sends its box, folds on an outside press, and keeps the edits.
-const ALL_MARKS: Mark[] = ["h2", "h3", "bold", "italic", "link", "list", "quote", "clear"];
+const ALL_MARKS: Mark[] = ["h2", "h3", "bold", "italic", "underline", "link", "list", "quote", "clear"];
 // What each mode measures: for text the title or paragraph inside its target, for an image or a block the whole block, with
 // its caption, so the menu never covers it.
 const PART: Partial<Record<ElementMode, string>> = { text: "h1, p" };
