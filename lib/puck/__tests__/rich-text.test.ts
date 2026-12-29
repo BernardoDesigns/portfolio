@@ -40,8 +40,12 @@ describe("renderRichText", () => {
     );
   });
 
+  it("underlines (Bernardo, Dec 29, 2026)", () => {
+    expect(html({ type: "doc", content: [para(text("lined", [{ type: "underline" }]))] })).toBe("<p><u>lined</u></p>");
+  });
+
   it("keeps the text of a mark it does not know", () => {
-    expect(html({ type: "doc", content: [para(text("kept", [{ type: "underline" }]))] })).toBe("<p>kept</p>");
+    expect(html({ type: "doc", content: [para(text("kept", [{ type: "strike" }]))] })).toBe("<p>kept</p>");
   });
 
   it("escapes text, since rich text is JSON and never HTML", () => {

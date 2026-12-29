@@ -5,7 +5,7 @@ import { useCallback, useEffect, useReducer, useState } from "react";
 import type { Mark } from "../../components/editor/types";
 
 /** What the bar offers in rich text: the schema's own marks, as the kit names them. A plain inline field gets none. */
-export const RICH_MARKS: Mark[] = ["h2", "h3", "bold", "italic", "link", "list", "quote", "clear"];
+export const RICH_MARKS: Mark[] = ["h2", "h3", "bold", "italic", "underline", "link", "list", "quote", "clear"];
 
 const EDITABLE = '[contenteditable]:not([contenteditable="false"])';
 
@@ -115,6 +115,7 @@ export function activeMarks(editor: Editor): Mark[] {
     ["h3", editor.isActive("heading", { level: 3 })],
     ["bold", editor.isActive("bold")],
     ["italic", editor.isActive("italic")],
+    ["underline", editor.isActive("underline")],
     ["link", editor.isActive("link")],
     ["list", editor.isActive("bulletList")],
     ["quote", editor.isActive("blockquote")],
@@ -128,6 +129,7 @@ export function applyMark(editor: Editor, mark: Exclude<Mark, "link">) {
   if (mark === "h2" || mark === "h3") chain.toggleHeading({ level: mark === "h2" ? 2 : 3 }).run();
   else if (mark === "bold") chain.toggleBold().run();
   else if (mark === "italic") chain.toggleItalic().run();
+  else if (mark === "underline") chain.toggleUnderline().run();
   else if (mark === "list") chain.toggleBulletList().run();
   else if (mark === "quote") chain.toggleBlockquote().run();
   else chain.unsetAllMarks().clearNodes().run();

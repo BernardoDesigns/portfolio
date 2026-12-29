@@ -6,7 +6,7 @@ import { looksLikeMarkdown, markdownToHtml, markdownToPlain } from "./markdown";
 
 const EDITABLE = '[contenteditable]:not([contenteditable="false"])';
 /** Formatting a paste already carries as HTML: then it is the browser's and the editor's own paste, as before. */
-const FORMATTED = /<(h[1-6]|strong|b|em|i|ul|ol|li|blockquote|a)[\s>]/i;
+const FORMATTED = /<(h[1-6]|strong|b|em|i|u|ul|ol|li|blockquote|a)[\s>]/i;
 
 /**
  * Markdown pasted on the canvas lands formatted (Bernardo, Dec 28, 2026). In rich text it becomes the headings, lists,

@@ -23,6 +23,7 @@ const render = renderJSONContentToReactElement({
   markMapping: {
     bold: ({ children }) => <strong>{children}</strong>,
     italic: ({ children }) => <em>{children}</em>,
+    underline: ({ children }) => <u>{children}</u>,
     code: ({ children }) => <code>{children}</code>,
     link: ({ mark, children }) => <a href={mark.attrs?.href}>{children}</a>,
   },

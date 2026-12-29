@@ -190,6 +190,9 @@ export const TrashGlyph = glyph(<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9L
 // which at the bar's 20px drawing is the cap height of its letters (10px at 14px type).
 export const ItalicGlyph = glyph(<path d="M9.5 6h6.5M8 18h6.5M13.5 6l-3 12" />);
 
+// A U on its line, drawn as a glyph like the italic mark and as tall: the U stands on 6 to 15, the line under it at 18.
+export const UnderlineGlyph = glyph(<path d="M8.5 6v5.5a3.5 3.5 0 0 0 7 0V6M7.5 18h9" />);
+
 // A pencil with its line under the tip: the edit dot's mark.
 export const PencilGlyph = glyph(<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />);
 

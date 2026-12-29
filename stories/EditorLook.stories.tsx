@@ -14,7 +14,7 @@ import { Selected } from "./selected";
 
 // The editor look: 2px corners, the pill, controls with no boxes, a filled selected. Shot in light and dark; the widths
 // (375, 768, 1280) come from the harness.
-const ALL_MARKS: Mark[] = ["h2", "h3", "bold", "italic", "link", "list", "quote", "clear"];
+const ALL_MARKS: Mark[] = ["h2", "h3", "bold", "italic", "underline", "link", "list", "quote", "clear"];
 
 const onAction = fn();
 const onOutside = fn();

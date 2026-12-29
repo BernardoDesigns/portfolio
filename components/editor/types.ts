@@ -5,7 +5,7 @@ export type SaveStatus = "saved" | "saving" | "unpublished" | "live" | "error";
 // What last failed and waits for a retry: a publish, or a draft's save.
 export type Failed = "publish" | "save";
 export type Device = "phone" | "tablet" | "desktop";
-export type Mark = "h2" | "h3" | "bold" | "italic" | "link" | "list" | "quote" | "clear";
+export type Mark = "h2" | "h3" | "bold" | "italic" | "underline" | "link" | "list" | "quote" | "clear";
 export type BarAction =
   | Mark
   | Device
@@ -33,4 +33,6 @@ export type ElementToolsProps = {
   // The image element has no picture yet (a new image block, a study with no cover): the first image tool reads "Upload
   // image". With a picture it reads "Replace image" (Bernardo, Dec 24, 2026). Read in image mode.
   noImage?: boolean;
+  // Several blocks are picked (shift click), this many: the one tool is Duplicate, for all of them, in any mode.
+  several?: number;
 };
