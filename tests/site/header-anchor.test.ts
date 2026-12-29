@@ -6,7 +6,7 @@ import { GAP, outline, thickAt, turnAt, turning } from "@/components/case/louvre
 import { anchorOf, CLEAR, HeaderAnchor, LINES, PHASES, SHORTEST, TURNS } from "@/components/case/HeaderAnchor";
 
 const css = fs.readFileSync("app/globals.css", "utf8");
-const own = css.slice(css.indexOf("==== Header anchor ===="), css.indexOf("==== Case study blocks ===="));
+const own = css.slice(css.indexOf("==== Header anchor ===="), css.indexOf("==== Links ===="));
 const html = (slug: string) => renderToStaticMarkup(createElement(HeaderAnchor, { slug }));
 const SLUGS = Array.from({ length: 200 }, (_, n) => `study-${n}`);
 
