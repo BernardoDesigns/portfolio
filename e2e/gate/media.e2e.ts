@@ -42,9 +42,9 @@ test("upload an image: re-encoded, saved, private until published, then publishe
   await expect(canvas(page).locator("header h1")).toBeVisible({ timeout: 20_000 });
   expect(await italic(canvas(page).locator("main.case-study"))).not.toBe("");
 
-  // An image block: image mode's file tool goes straight to the file chooser. A 3000px JPEG comes back capped at 2560 on
+  // An image block: image mode's file tool goes straight to the file chooser. A 4800px JPEG comes back capped at 3840 on
   // the long edge, as WebP. (The header's cover image, which this once uploaded too, left on Dec 25, 2026.)
-  const big = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: "#7a9e7e" } }).jpeg().toBuffer();
+  const big = await sharp({ create: { width: 4800, height: 3200, channels: 3, background: "#7a9e7e" } }).jpeg().toBuffer();
   await expect(canvas(page).locator("header.case-header img")).toHaveCount(0);
   await canvas(page).getByRole("button", { name: "Add block" }).last().click();
   await canvas(page).getByRole("dialog", { name: "Add block" }).getByRole("option", { name: "Image", exact: true }).click();
@@ -69,7 +69,7 @@ test("upload an image: re-encoded, saved, private until published, then publishe
   const alt = imageBlock(page).getByLabel("Alt text");
   await alt.fill("A sketch of the flow");
   typed();
-  await expect(imageBlock(page).getByText("Uploaded, 2560 × 1707.")).toBeVisible({ timeout: 15_000 });
+  await expect(imageBlock(page).getByText("Uploaded, 3840 × 2560.")).toBeVisible({ timeout: 15_000 });
   await expect(imageBlock(page).locator(".editor-progress")).toHaveCount(0);
   await expect(canvas(page).locator(".editor-progress")).toHaveCount(0);
   await expect(alt).toHaveValue("A sketch of the flow");
@@ -77,7 +77,7 @@ test("upload an image: re-encoded, saved, private until published, then publishe
   // The new block is the last (a repeat run finds the one an earlier run published above it). The canvas shows it
   // through the signed-in-only draft route, so the image really loads.
   const image = canvas(page).locator(`figure.block-image img[src^="/media/${SLUG}/"]`).last();
-  await expect(image).toHaveAttribute("width", "2560");
+  await expect(image).toHaveAttribute("width", "3840");
   await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
   const imageSrc = (await image.getAttribute("src"))!;
   expect(imageSrc).toMatch(/\.webp$/);
@@ -87,7 +87,7 @@ test("upload an image: re-encoded, saved, private until published, then publishe
   await bar(page).getByRole("button", { name: "Alt text" }).click();
   await expect(imageBlock(page).getByText("Replace file", { exact: true })).toBeVisible();
   await expect(imageBlock(page).getByText("sketch.jpg")).toBeVisible();
-  await expect(imageBlock(page).getByText("2560 × 1707", { exact: true })).toBeVisible();
+  await expect(imageBlock(page).getByText("3840 × 2560", { exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await saved(page);
 
@@ -105,6 +105,8 @@ test("upload an image: re-encoded, saved, private until published, then publishe
   await publishButton(page).click();
   await expect(status(page)).toHaveText("Live", { timeout: 25_000 });
   const published = JSON.parse(fs.readFileSync(path.join(PUBLISH_ROOT, "content", `${SLUG}.json`), "utf8"));
-  expect(published.content.at(-1).props.image).toMatchObject({ src: imageSrc, alt: "A sketch of the flow", width: 2560 });
-  expect((await sharp(path.join(PUBLISH_ROOT, "media", imageSrc.replace("/media/", ""))).metadata()).width).toBe(2560);
+  expect(published.content.at(-1).props.image).toMatchObject({ src: imageSrc, alt: "A sketch of the flow", width: 3840 });
+  expect((await sharp(path.join(PUBLISH_ROOT, "media", imageSrc.replace("/media/", ""))).metadata()).width).toBe(3840);
+  // The larger file is for the enlarged view (Bernardo, Dec 29, 2026): a 2560 copy is published beside it for pages.
+  expect((await sharp(path.join(PUBLISH_ROOT, "media", imageSrc.replace("/media/", "").replace(".webp", "-2560.webp"))).metadata()).width).toBe(2560);
 });
