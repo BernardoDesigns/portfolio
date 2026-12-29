@@ -14,7 +14,7 @@ Nothing was held for index rows. Under the page arrows came their own room (40px
 - The room under the page arrows goes.
 - The Top dot has no band of its own. At the page's end it parks on the page arrows' line: at the right, on the line it always keeps (its edge 14px from the window's), its middle on the arrows' middle.
 - From the arrows to the footer's rule: 28px under 700px, 42px from 700px, where the Top label hangs under the dot.
-- A page with no arrows (one page of photos, or the Flickr button before the page has photos of its own) has no line to park on. There the dot keeps a short band: 16px over it, and the same 26px or 40px under it.
+- A page with no arrows (one page of photos, or the Flickr button before the page has photos of its own) has no line to park on. There the dot keeps a short band under the page's usual room: 16px over it, and the same 26px or 40px under it.
 - While the page scrolls the dot floats in the window's corner as before. Only where it comes to rest changes.
 
 ## While the site is open
@@ -29,6 +29,15 @@ Nothing was held for index rows. Under the page arrows came their own room (40px
 ## The footer
 
 Unchanged. On an open site it holds Work, GitHub, LinkedIn, the camera, the envelope and the switch at every width; it has no plus menu (the plus is the header's, on phones). On a locked site it holds the camera, the envelope and the switch.
+
+## Gap test (Dec 29, 2026: 6 gaps, 6 answered)
+
+1. A signed-in editor on a locked site is not a locked visitor: the public page gives him the full bar, the row and the open end, as it gave him the full bar before. To see the locked end he opens the page in a private window with the password.
+2. Edit mode always shows the open end with the row, locked site or not. The editor draws the page as it is when the site is open.
+3. One page of photos on a locked site: the empty line where the arrows would be keeps its room over it, so the dot rests that room plus 16px under the last photo, not 16px. Accepted; the spec line above now says so.
+4. If the store gives no answer, the page counts the site as open, as the bar already does, and shows the row. Not changed here.
+5. An open site with no arrows (one page, no photos, or the Flickr button): the row sits the same distance under whatever is last.
+6. The dot and the right arrow at 320px: measured 2px apart with the count at its set width. The roll holds 300 photos at most, 25 pages, so the count never grows past "25 / 25", which fits that width. Not tested by a browser test; on the eyeball list.
 
 ## Where
 
