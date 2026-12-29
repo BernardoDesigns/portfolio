@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-29T23:11:49.594Z",
+  "updatedAt": "2026-12-29T23:53:38.504Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -166,7 +166,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "I told Rand I wanted my portfolio to feel anit AI and brutalist architecture. I got back three directions and I picked Board-formed option: a page like poured concrete, block capitals, and limited colors. Your can see all the sketches below."
+                  "text": "I told Rand I wanted my portfolio to feel anit AI and brutalist architecture. I got back three directions and I picked the Board-formed option: a page like poured concrete, no indigo anywhere and block capitals. Your can see all the sketches below."
                 }
               ]
             },
@@ -184,7 +184,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "In summary: They sketch. I choose. Then the Builder writes the code and the Critic reviews it. This case study ends with what agent in Atelier does."
+                  "text": "In summary: They sketch. I choose. Then the Builder writes the code and the Critic reviews it. This case study ends with what agent in Atelier does and what they're reposisible for."
                 }
               ]
             }
@@ -315,7 +315,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Craft means building it right. The theme switch is a great example. It's is a tiny moon in a pill. The first one was slightly out of round, so the gap around it ran from 1.92 to 2.00 pixels. It was redrawn from two exact circles, and now the gap is 2.00 at every point, in both themes."
+                  "text": "Craft means building it right. The theme switch is a great example. It's is a tiny moon in a pill. The first one was slightly out of round, I saw it with my eye but i couldn't articulate it well, so I asked to run a audit with old fashioned red lines. What showed was the gap around it ran from 1.92 to 2.00 pixels. It was redrawn from two exact circles, and now the gap is 2.00 at every point, in both themes."
                 }
               ]
             },
@@ -348,6 +348,7 @@
           "height": 1250,
           "original": "originals/atelier/52b6fbda-d9a1-4acd-986b-2dac3436a0f5.png"
         },
+        "caption": "Measure twice, build once. A rule from the real work of craftsmanship.",
         "size": "inline",
         "placement": {
           "start": 2,
@@ -422,7 +423,7 @@
               "height": 946,
               "original": "originals/atelier/e043b8e3-3948-47f4-b360-0cb7e0a33ab4.gif"
             },
-            "caption": ""
+            "caption": "I can am up with a keyboard code to enter the cms, you still need the password. Its a secret lock."
           },
           {
             "image": {
@@ -433,7 +434,7 @@
               "height": 946,
               "original": "originals/atelier/e0c4a5c0-5d3d-426b-8143-3e81d7e82949.gif"
             },
-            "caption": ""
+            "caption": "Editing content doesn't need any new panels. The UI knows what you want to do."
           },
           {
             "image": {
@@ -444,7 +445,7 @@
               "height": 946,
               "original": "originals/atelier/9d6916d7-65eb-4f34-9fc4-5249b67c8cd1.gif"
             },
-            "caption": ""
+            "caption": "Don't like an image? It's one click away."
           },
           {
             "image": {
@@ -455,7 +456,7 @@
               "height": 946,
               "original": "originals/atelier/0c8b0bc9-68fe-4428-b93b-426dda813301.gif"
             },
-            "caption": ""
+            "caption": "Publishing is smart enough to know you are just making edits to one page at a time."
           }
         ],
         "placement": {
