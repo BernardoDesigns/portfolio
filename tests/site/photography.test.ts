@@ -103,7 +103,7 @@ describe("photography page", () => {
   it("sets every photo to the same width in one column, centered on columns 3 to 10 from 700px, with a set gutter", () => {
     expect(own).toMatch(/\.photos\s*{[^}]*flex-direction: column;[^}]*gap: 24px;/);
     expect(own.slice(own.indexOf("@media (min-width: 700px)"))).toMatch(/\.photography > \*\s*{\s*margin-inline: calc\(var\(--col\) \* 2\);/);
-    expect(own).toMatch(/\.photography > \.photo-block\s*{\s*margin-inline: 0;/);
+    expect(own).toMatch(/\.photography > :is\(\.photo-block, \.photos-work\)\s*{\s*margin-inline: 0;/);
     expect(own).toMatch(/\.photo-block > :is\(\[data-start\], \.editor-block\[data-span\]\)\s*{\s*width: calc\(100% \* var\(--frame-span\) \/ 12\);\s*margin-left: calc\(100% \* \(var\(--frame-start\) - 1\) \/ 12\);/);
     expect(own).not.toMatch(/data-shape|data-side|grid-column/);
     expect(render([photo("1", 135, 240), photo("2", 240, 180)])).not.toMatch(/data-shape|figcaption/);
@@ -112,7 +112,7 @@ describe("photography page", () => {
 
 describe("photography page, its own photos", () => {
   const mine = (letter: string, more: object = {}) => ({ src: `/media/photography/${letter.repeat(24)}.webp`, alt: "", width: 2000, height: 1500, ...more });
-  const page = (roll: { photos: ReturnType<typeof mine>[]; page: number; pages: number }) => renderToStaticMarkup(createElement(PhotographyPage, { roll }));
+  const page = (roll: { photos: ReturnType<typeof mine>[]; page: number; pages: number }, props: Props = {}) => renderToStaticMarkup(createElement(PhotographyPage, { roll, ...props }));
 
   it("shows a page of them, none a link, each holding its shape, and nothing leaves for Flickr", () => {
     const html = page({ photos: [mine("a", { alt: "A wall" }), mine("b", { width: 900, height: 1200 })], page: 1, pages: 1 });
@@ -122,10 +122,40 @@ describe("photography page, its own photos", () => {
     expect(html).toContain('alt="A wall"');
     expect(html).toContain(`sizes="${rollSizes(8).replace(/"/g, "&quot;")}"`);
     expect(html.match(/loading="lazy"/g)).toHaveLength(1);
-    const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+    // No photo is a link: the only link in the main is the row at its end, which goes home.
+    const main = html.slice(html.indexOf("<main"), html.indexOf('<nav class="photos-work"'));
     expect(main).not.toMatch(/flickr/i);
     expect(main).not.toContain("<a ");
     expect(html).toContain('<div class="photos-more"></div>');
+  });
+
+  it("ends with one index row, See selected work, to home's list, while the site is open (Bernardo, Dec 29, 2026)", () => {
+    const html = page({ photos: [mine("a")], page: 2, pages: 3 });
+    expect(html).toContain(
+      '</nav></div><nav class="photos-work" aria-label="Selected work"><ul class="index-list"><li><a class="slab index-row" href="/#work"><span class="index-title">See selected work</span><span class="index-way"><svg',
+    );
+    expect(html).toMatch(/<\/svg><\/span><\/a><\/li><\/ul><\/nav><\/main><div class="back-to-top">/);
+    expect(html.match(/photos-work/g)).toHaveLength(1);
+    expect(html).not.toContain("index-num");
+    expect(html).not.toContain("data-closed");
+    // In edit mode it leaves the canvas for the editor's own window, as the bar's links do.
+    expect(page({ photos: [mine("a")], page: 1, pages: 1 }, { editing: true })).toContain('<a href="/edit#work" target="_top" class="slab index-row">');
+    expect(own).toMatch(/\.photos-more:has\(\+ \.photos-work\)\s*{\s*margin-bottom: 0;\s*}/);
+    expect(own).toMatch(/\.photos-work\s*{\s*margin-top: clamp\(48px, 8vw, 120px\);\s*}/);
+    expect(css).toMatch(/\.index-row > \.index-title:first-child\s*{\s*grid-column: 1 \/ 3;\s*}/);
+    expect(own).toMatch(/\.photography:has\(\.photos-work\) ~ \.back-to-top\s*{\s*--band-room: 16px;\s*--band-foot: calc\(16px \+ var\(--top-label\)\);\s*}/);
+  });
+
+  it("ends short while the whole site is locked: no row, the Top dot on the page arrows' line, the footer under it", () => {
+    const html = page({ photos: [mine("a")], page: 2, pages: 3 }, { closed: true });
+    expect(html).toContain('<main class="photography" data-closed="">');
+    expect(html).not.toContain("photos-work");
+    expect(html).toMatch(/<\/nav><\/div><\/main><div class="back-to-top">/);
+    expect(own).toMatch(/\.photography\[data-closed\] > \.photos-more\s*{\s*margin-bottom: 0;\s*}/);
+    expect(own).toMatch(/\.photography\[data-closed\] ~ \.back-to-top\s*{\s*--band-room: 16px;\s*--band-foot: 26px;\s*}/);
+    // Only a page with arrows has a line for the dot to park on.
+    expect(own).toMatch(/\.photography\[data-closed\]:has\(\.roll-pages\) ~ \.back-to-top\s*{\s*--band-room: 0px;\s*margin-top: -46px;\s*}/);
+    expect(own).toMatch(/@media \(min-width: 700px\) {[\s\S]*\.photography\[data-closed\] ~ \.back-to-top\s*{\s*--band-foot: 40px;\s*}/);
   });
 
   it("says so in words when the roll is empty", () => {
