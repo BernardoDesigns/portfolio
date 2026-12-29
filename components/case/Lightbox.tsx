@@ -119,7 +119,11 @@ export function Lightbox() {
       image.alt = small.alt;
       caption.current!.textContent = open.captions[open.index] ?? "";
       turn.current!.hidden = total < 2;
-      count.current!.textContent = `${open.index + 1} / ${total}`;
+      // The count reads as the page's does: "Image 2 of 5" to a screen reader, "2 / 5" to the eye.
+      const said = (words: string) => Object.assign(document.createElement("span"), { className: "sr-only", textContent: words });
+      const bar = Object.assign(document.createElement("span"), { textContent: "/" });
+      bar.setAttribute("aria-hidden", "true");
+      count.current!.replaceChildren(said("Image "), `${open.index + 1} `, bar, said("of"), ` ${total}`);
       fit();
       draw(FIT);
       // An animation shown still (reduced motion) stays the still. Anything else trades up to its whole file: a slide's
@@ -148,7 +152,10 @@ export function Lightbox() {
       const captions = slides ? [...figure.querySelectorAll(".slide-captions p")].map((p) => p.textContent ?? "") : [figure.querySelector("figcaption")?.textContent ?? ""];
       open = { figure, opener, set, index: here, captions };
       leavePill();
+      // Where the page has a scrollbar that takes room, its room is kept, so nothing shifts as the page is held still.
+      if (window.innerWidth > root.clientWidth) root.style.scrollbarGutter = "stable";
       root.setAttribute("data-lightbox", "");
+      box.setAttribute("aria-label", slides ? "Slide show, larger" : "Image, larger");
       box.showModal();
       load(here);
       const from = reduced.matches ? null : seatOf(small);
@@ -173,11 +180,14 @@ export function Lightbox() {
       room.removeAttribute("data-growing");
       room.removeAttribute("data-glide");
       root.removeAttribute("data-lightbox");
+      root.style.scrollbarGutter = "";
       image.removeAttribute("src");
       open = null;
       closing = false;
       leavePill();
-      (was?.opener ?? was?.figure.querySelector<HTMLElement>(":scope > .zoom-open"))?.focus({ preventScroll: true });
+      // The keyboard goes back to the button it came from. A mouse or a finger pressed the image, which holds no focus:
+      // the dialog hands focus back to where it was, never to a button the mouse cannot see.
+      was?.opener?.focus({ preventScroll: true });
     };
     const hide = () => {
       if (!open || closing) return;
@@ -191,7 +201,12 @@ export function Lightbox() {
         if (at >= 0) scroller.scrollTo({ left: at * scroller.clientWidth, behavior: "instant" });
       }
       const to = reduced.matches ? null : seatOf(open.set[open.index]);
-      if (!to) return done();
+      // With nothing to glide, it still stays for a moment: the click of the tap that closed it lands on it, not on the page under it.
+      if (!to) {
+        clearTimeout(wait);
+        wait = setTimeout(done, 80);
+        return;
+      }
       room.setAttribute("data-growing", "");
       room.setAttribute("data-glide", "");
       image.style.transform = transformOf(to, size);
@@ -309,6 +324,8 @@ export function Lightbox() {
       if (travelled > SLOP) return;
       // A press beside the image, on the bare ground, is the way back.
       if (!onImage(event)) return hide();
+      // The second click of a double click that opened it lands on the growing image: it is not a zoom.
+      if (room.hasAttribute("data-growing")) return;
       if (event.pointerType === "mouse") return to(nextStep(view.scale), centerOf(event));
       const now = performance.now();
       if (now - tapped < DOUBLE) {
@@ -468,7 +485,7 @@ export function Lightbox() {
           </div>
           <div ref={steps} className="lightbox-steps" data-on="1" role="group" aria-label="Zoom">
             {STEPS.map((step) => (
-              <button key={step} type="button" data-step={step} aria-pressed={step === 1} aria-label={step === 1 ? "Fit" : `${step} times`}>
+              <button key={step} type="button" data-step={step} aria-pressed={step === 1} aria-label={step === 1 ? "1×, fit" : undefined}>
                 {step}×
               </button>
             ))}

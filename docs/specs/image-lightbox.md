@@ -34,13 +34,13 @@ Site lane, sketch first. Bernardo, Dec 28, 2026: "in any image or slide show blo
 | Touch | Tap on the image or on the 44px magnifier in its top right corner | Double tap walks the steps; pinch; the row of steps | Drag when larger | Close, a tap on the ground |
 | Keyboard | Tab to the magnifier, Enter or Space | + and - one step, 0 to fit | Arrows when larger | Escape, Close |
 
-- Focus goes to Close on opening and back to what opened it (for a mouse, to the figure's magnifier).
+- Focus goes to Close on opening. On closing it goes back to the magnifier when the keyboard opened it, and to where it was when a mouse or a finger did.
 - A slide show opens on the slide that was showing, keeps its arrows and count, turns with the arrows, the left and right keys at 1× and a sideways swipe at 1×, and on closing the page's show is on the slide the lightbox ended on.
 
 ## Files and loading
 
 - It shows the file the page already has, at once, then trades up to the image's largest file when that has decoded.
-- An animated image whose slide show has not started it (`source[data-waits]` without `data-let-go`, set by `SlideShowBox`) and any animation under reduced motion stay on their still: the lightbox never starts a file the page is holding back. It reads those marks and never writes them.
+- An animated slide that waits its turn on the page (`source[data-waits]`, set by `SlideShowBox`) plays in the lightbox when it is the slide on show there, and not before: only the slide on show is loaded. Under reduced motion every animation stays on its still. The lightbox reads those marks and never writes them.
 - On closing the big image's `src` is removed, so no copy keeps an animation running.
 
 ## Motion

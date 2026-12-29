@@ -67,6 +67,8 @@ test("a mouse gets the pill over an image, a click opens it larger, clicks walk 
   await expect(box(page)).not.toHaveAttribute("open", "");
   await expect(page.locator("html")).not.toHaveAttribute("data-lightbox", "");
   await expect(big(page)).not.toHaveAttribute("src", /.+/);
+  // A mouse opened it: focus does not land on the button the mouse cannot see, where Space would open it again.
+  await expect(page.locator("figure.block-image > .zoom-open").first()).not.toBeFocused();
   expect(errors).toEqual([]);
 });
 
