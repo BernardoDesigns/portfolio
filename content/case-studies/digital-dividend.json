@@ -1,13 +1,14 @@
 {
   "schemaVersion": 4,
   "slug": "digital-dividend",
-  "updatedAt": "2026-12-24T19:50:58.835Z",
+  "updatedAt": "2026-12-29T21:42:56.358Z",
   "root": {
     "props": {
-      "title": "Digital Dividend",
+      "title": "AI Digital Dividend",
       "client": "Apollo + IBM",
       "role": "Forward Deployed Designer",
       "year": 2026,
+      "detail": "2026",
       "summary": {
         "type": "doc",
         "content": [
@@ -16,7 +17,23 @@
             "content": [
               {
                 "type": "text",
-                "text": "I designed and built an interactive narrative for medtech CFOs."
+                "text": "I designed and built an interactive companion to an industry white paper, so Medtech CFOs can see what AI adoption could be worth to their bottom line. You can experience the "
+              },
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "link",
+                    "attrs": {
+                      "href": "https://www.digitaldividend2026.com/"
+                    }
+                  }
+                ],
+                "text": "live build"
+              },
+              {
+                "type": "text",
+                "text": ".Please contact me for access."
               }
             ]
           }
@@ -25,8 +42,11 @@
       "tags": [
         "Designed and built"
       ],
+      "labels": [
+        "Made with Atelier"
+      ],
       "order": 7,
-      "hidden": true,
+      "hidden": false,
       "seo": {
         "title": "Digital Dividend: an interactive narrative for medtech CFOs",
         "description": "An interactive model, built with Claude Code and Figma, that shows medtech leaders what AI adoption could be worth to their bottom line.",
@@ -36,15 +56,227 @@
   },
   "content": [
     {
-      "type": "Embed",
+      "type": "SectionHeading",
       "props": {
-        "id": "Embed-66a5fb37-22ab-4805-be6a-b091b7a4fbb3",
-        "url": "https://ask-the-map-theta.vercel.app/map/embed",
-        "title": "Ask the Map",
-        "aspect": 1.7777777777777777,
+        "id": "SectionHeading-6b4df3ea-1eb3-4405-aa39-b51dccf8d1dd",
+        "eyebrow": "The Challenge and how I pushed back",
+        "title": "Spread sheets don't show scenarios",
         "placement": {
           "start": 2,
           "span": 10
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-566ef1e8-cc09-4bac-a4ba-bf190bde52b4",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Apollo's capital markets team and IBM's operational data sat behind a white paper on what AI adoption could be worth to Medtech companies."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "I was handed a working explorer artifact via a mdx file with every company as a toggle on one chart. With all of them switched on, the lines piled up and you couldn't tell the companies apart. "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "underline"
+                    }
+                  ],
+                  "text": "Did it work?"
+                },
+                {
+                  "type": "text",
+                  "text": " Technically it did, but it was void of judgement."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "It was my call that this wouldn't communicate well to the audience. I decided to limit it to one company at a time. You pick a company, set the assumptions and it shows the model as a snapshot. Then you pick another and do the same. Comparing companies got much easier than trying to read spaghetti and, you could save each snapshot set to share."
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "Image-4248175d-1920-4757-8b6d-4e4ecc02ae90",
+        "image": {
+          "src": "/media/digital-dividend/8b47e0247d4987c941e05527.webp",
+          "alt": "",
+          "name": "3a-slider-before-all-companies.png",
+          "width": 1488,
+          "height": 2076,
+          "original": "originals/digital-dividend/c33d335d-9ffc-4a33-8d74-690d0550b665.png"
+        },
+        "caption": "With no designer, Apollo trusted AI's first take. Then I communicated that what was needed is to pace the information to the viewer.",
+        "size": "inline",
+        "placement": {
+          "start": 4,
+          "span": 6
+        },
+        "shape": 0.7207
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "SectionHeading-bf3510d7-5e7f-433b-b7c7-6fc9297e6482",
+        "eyebrow": "What I Learned",
+        "title": "Complex finance is a three-way decision",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
+      "type": "SlideShow",
+      "props": {
+        "id": "SlideShow-6d44453c-98bb-4316-91a2-63fc871480a7",
+        "slides": [
+          {
+            "image": {
+              "src": "/media/digital-dividend/b9436d24624f4fdd54819e6e.webp",
+              "alt": "",
+              "name": "thesis-page.png",
+              "width": 1728,
+              "height": 2512,
+              "original": "originals/digital-dividend/03c9c465-fd5f-446d-b874-fff64c8be768.png"
+            },
+            "caption": "I wanted to editorialize the application to match the white paper. So I pitched to open up with a thesis page. "
+          },
+          {
+            "image": {
+              "src": "/media/digital-dividend/06a559cd05ae5acf7734eee7.webp",
+              "alt": "",
+              "name": "3b-slider-after-one-company-framed.png",
+              "width": 1728,
+              "height": 2512,
+              "original": "originals/digital-dividend/4d69b16d-a25c-4b61-b26d-c5d53465c9f1.png"
+            },
+            "caption": "This view shows a potential model across 136 permutations, select a different company, the assumptions are saved and the graph adjusts."
+          },
+          {
+            "image": {
+              "src": "/media/digital-dividend/f8e3352793eceee698bced3f.webp",
+              "alt": "",
+              "name": "3-save-and-compare.png",
+              "width": 1728,
+              "height": 2512,
+              "original": "originals/digital-dividend/5c76a081-959b-4808-a249-0f45e1823efb.png"
+            },
+            "caption": "Instead of comparing lines, compare snapshots of the models."
+          },
+          {
+            "image": {
+              "src": "/media/digital-dividend/6cc152f6d91244412e8ac928.webp",
+              "alt": "",
+              "name": "4-shared-comparison.png",
+              "width": 1728,
+              "height": 2512,
+              "original": "originals/digital-dividend/6341b742-0d5f-4ab5-8616-bc0b8b0e299b.png"
+            },
+            "caption": "I private link shows which model was compared only to the person it was sent to."
+          }
+        ],
+        "placement": {
+          "start": 1,
+          "span": 12
+        },
+        "shape": 1.4414
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "SectionHeading-dca87149-0d06-4e3c-9a25-35bf0e050365",
+        "eyebrow": "The results",
+        "title": "shared with leaders of Fortune 500 medtech companies",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-4ba836b3-7316-4623-8619-511ebebd495e",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Every saved model becomes a clean comparison page, and its link arrives with a proper preview when you text it."
+                }
+              ]
+            },
+            {
+              "type": "paragraph"
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "An mobile friendly link preview: Apollo and IBM logos, Digital Dividend 2026, Your Model Comparison, tap it and the viewer is sent to a private comparison view."
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "Image-719eb880-60e1-45d4-a740-3c7e6c1ee532",
+        "image": {
+          "src": "/media/digital-dividend/4682a9981c3542f2e77fa4b5.webp",
+          "alt": "",
+          "name": "ios-link-preview.png",
+          "width": 932,
+          "height": 720,
+          "original": "originals/digital-dividend/1943e24a-9eb2-46ed-a00b-019d9fb3c2f3.png"
+        },
+        "caption": "Easy to share model comparisons, branded with both companies.",
+        "size": "inline",
+        "placement": {
+          "start": 4,
+          "span": 6
         }
       }
     }
