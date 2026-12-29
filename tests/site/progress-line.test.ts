@@ -10,7 +10,7 @@ import { ProgressLine } from "../../components/editor/ProgressLine";
 // The progress line (Bernardo, Dec 24, 2026): the sign that an upload is under way, on the block and in Settings.
 const root = path.resolve(__dirname, "../..");
 const css = readFileSync(path.join(root, "app/globals.css"), "utf8");
-const section = css.slice(css.indexOf("/* ==== Progress line ===="), css.indexOf("/* ==== Case study blocks"));
+const section = css.slice(css.indexOf("/* ==== Progress line ===="), css.indexOf("/* ==== Links ===="));
 const rules = section.replace(/\/\*[\s\S]*?\*\//g, "");
 const rule = (selector: string) => rules.match(new RegExp(`(?:^|})\\s*${selector.replace(/[.[\]:*>"=()]/g, "\\$&")}\\s*{([^}]*)}`))?.[1] ?? "";
 const noop = () => {};

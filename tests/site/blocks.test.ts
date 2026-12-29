@@ -339,8 +339,7 @@ describe("embed, a trusted widget", () => {
     expect(rule(".widget-box")).toBe(`.widget-box { height: var(--widget-height, ${WIDGET_HEIGHT.hold}px); }`);
     expect(rule('.widget-box[data-widget="link"]')).toMatch(/height: auto;/);
     expect(rule(".widget-box iframe")).toMatch(/width: 100%; height: 100%; border: 0;/);
-    expect(rule(".embed-link a")).toMatch(/color: var\(--fg\); text-decoration: underline;/);
-    for (const selector of [".widget-box", '.widget-box[data-widget="link"]', ".widget-box iframe", ".embed-link a"]) expect(rule(selector)).not.toMatch(/background|outline|box-shadow|border: [^0]/);
+    for (const selector of [".widget-box", '.widget-box[data-widget="link"]', ".widget-box iframe"]) expect(rule(selector)).not.toMatch(/background|outline|box-shadow|border: [^0]/);
     // Not the Figma box: no shape is set on it, so nothing has to be taken back.
     expect(render(createElement(Embed, widget))).not.toContain("embed-box");
   });
@@ -449,7 +448,7 @@ describe("reading text and headings", () => {
     expect(section).toMatch(/@media \(min-width: 700px\) {\s*\.rich-text > blockquote,\s*\.rich-text \.tiptap\.ProseMirror > blockquote {\s*padding-left: calc\(100% \/ 16 - 3px\);/);
   });
 
-  it("sets strong to 600 and em to a real italic at the weight around it, links underlined 1px and 2px on hover, code never under 16px", () => {
+  it("sets strong to 600 and em to a real italic at the weight around it, code never under 16px", () => {
     const text = ":is(.rich-text, .case-header)";
     expect(rule(`${text} strong`)).toMatch(/font-weight: 600;/);
     // em sets the italic file and the style and no weight, so it takes 400 in body copy and 600 in a strong. In a quote, which is italic, it goes upright.
@@ -458,8 +457,6 @@ describe("reading text and headings", () => {
     expect(rule(`${text} strong`)).not.toMatch(/font-style/);
     // The italic is the Archivo Italic file, set by the case study frame, and no browser may slant an upright one.
     expect(css).toMatch(/\nhtml {[^}]*font-synthesis-style: none;/);
-    expect(rule(`${text} a`)).toMatch(/color: var\(--fg\); text-decoration: underline; text-decoration-thickness: 1px;/);
-    expect(rule(`${text} a:hover`)).toMatch(/text-decoration-thickness: 2px;/);
     // List marks are mono at 16px, inside the direction's 12 to 16px limit, and share a baseline with the item's text.
     expect(rule(`${text} :is(ul, ol) > li::before`)).toMatch(/font-family: var\(--font-mono\); font-size: var\(--type-mono-max\);/);
     expect(rule(`${text} :is(ul, ol) > li`)).toMatch(/display: grid; grid-template-columns: calc\(0\.6 \* var\(--type-mono-max\)\) minmax\(0, 1fr\); column-gap: 0\.6em; align-items: baseline;/);

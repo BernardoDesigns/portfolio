@@ -40,8 +40,13 @@ describe("Marking pink", () => {
     expect(reading).toEqual([]);
   });
 
-  it("is read by a primary action's fill (at rest, under the pointer and held), the dot that stands for it, the ring of the hold that opens the editor, the draft sheet and the editor's progress line only", () => {
+  it("is read by a primary action's fill (at rest, under the pointer and held), the dot that stands for it, the ring of the hold that opens the editor, the draft sheet, the editor's progress line and a link in a study's text only", () => {
     const users = [...rules.matchAll(/([^{}]+){([^}]*var\(--color-signal\)[^}]*)}/g)].map((m) => [m[1].trim(), m[2].trim()]);
+    // A link in a study's text and the line under an embed (Bernardo, Dec 29, 2026): the words themselves, in both themes.
+    const links = users.filter(([selector]) => / a$/.test(selector));
+    expect(links.map(([selector]) => selector)).toEqual([":is(.rich-text, .case-header, .embed-link) a"]);
+    expect(links[0][1]).toMatch(/^color: var\(--color-signal\);/);
+    users.splice(users.indexOf(links[0]), 1);
     expect(users.map(([selector]) => selector)).toEqual([
       ".home-dot-hit::after",
       // The same hold on the Under Construction page's print (Bernardo, Dec 24, 2026).
@@ -120,7 +125,7 @@ describe("Marking pink", () => {
   it("is placed in docs/direction.md as the Marking pink line, and the Never line has no green saved state", () => {
     const direction = read("docs/direction.md");
     expect(direction).toContain("- #FF2E88 Marking pink | only on: the fill of a primary action in the editor chrome (Publish, the sign-in button), the folded bar's dot while Publish is pink (the same pink in both themes)");
-    expect(direction).toMatch(/Never: a hue anywhere except Marking pink in the editor chrome and in the two things that open it: the ring of the hold, and the draft sheet's edge and tab while it comes down or goes up, so the public site stays two-tone, with no GitHub green in the activity facade, no blue link and no red error\./);
+    expect(direction).toMatch(/Never: a hue anywhere except Marking pink in the editor chrome, in the two things that open it \(the ring of the hold, and the draft sheet's edge and tab while it comes down or goes up\) and on a link in a case study's text, so the rest of the public site stays two-tone, with no GitHub green in the activity facade, no blue link and no red error\./);
     expect(direction).not.toMatch(/green saved state|Publish's full fill/);
     expect(direction).toMatch(/Marking pink does not trade/);
   });
