@@ -9,9 +9,12 @@ import { Image } from "../../../components/blocks/Image";
 import { Spacer } from "../../../components/blocks/Spacer";
 import { parseCaseStudy, type BlockProps, type BlockType, type CaseStudy } from "../../content/schema";
 
-// Class attributes are the site lane's styling hooks (S5 on); these tests check structure only.
+// Class attributes are the site lane's styling hooks (S5 on); these tests check structure only. So is the magnifier, the
+// button that opens a public image or slide show larger: tests/site/lightbox.test.ts checks where it is and is not.
 const html = <P extends object>(component: FunctionComponent<P>, props: P) =>
-  renderToStaticMarkup(createElement(component, props)).replace(/ class="[^"]*"/g, "");
+  renderToStaticMarkup(createElement(component, props))
+    .replace(/ class="[^"]*"/g, "")
+    .replace(/<button type="button" aria-label="See this (?:image|slide show) larger">.*?<\/button>/g, "");
 
 const shot = (name: string) => ({ src: `/samples/${name}.png`, alt: `Alt for ${name}`, width: 1200, height: 800 });
 const img = (name: string) =>

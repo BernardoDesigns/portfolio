@@ -2,6 +2,7 @@ import { PRESETS } from "../../lib/content/layout";
 import type { BlockProps } from "../../lib/content/schema";
 import { EmptySlot, shapeOf } from "./EmptySlot";
 import { Picture, sizesFor, zoomOf } from "./Picture";
+import { ZoomOpen } from "./ZoomOpen";
 
 type ImageRef = BlockProps<"Image">["image"];
 
@@ -50,6 +51,8 @@ export function Image({ image, caption, size, placement, shape, link, puck }: Bl
         picture
       )}
       {caption ? <figcaption>{caption}</figcaption> : null}
+      {/* A public image with no link of its own opens larger. A linked one keeps its link. */}
+      {image.src && !link && !puck?.isEditing ? <ZoomOpen label="See this image larger" /> : null}
     </figure>
   );
 }

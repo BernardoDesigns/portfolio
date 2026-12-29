@@ -61,8 +61,8 @@ const blocks: [string, ReturnType<typeof createElement>][] = [
 describe("page frame", () => {
   it("renders one main around the children, between the site bar and the footer, and /work keeps its own single main", async () => {
     const html = await layout();
-    // The study, then Previous and Next project inside the main; their preview and the back-to-top band between the main and the footer.
-    expect(html).toMatch(/^<header class="site-nav">.*<\/header><main class="case-study archivo-italic">x<nav class="case-neighbours" aria-label="Suggested Projects">.*<\/nav><\/main><div class="home-dot-anchor row-dot" aria-hidden="true">.*<\/div><div class="index-dock"[^>]*><\/div><div class="back-to-top"><button type="button" class="home-dot back-to-top-dot"[^>]*>.*<\/button><\/div><footer class="site-foot case-foot">.*<\/footer>$/);
+    // The study, then Previous and Next project inside the main; their preview, the back-to-top band and the lightbox between the main and the footer.
+    expect(html).toMatch(/^<header class="site-nav">.*<\/header><main class="case-study archivo-italic">x<nav class="case-neighbours" aria-label="Suggested Projects">.*<\/nav><\/main><div class="home-dot-anchor row-dot" aria-hidden="true">.*<\/div><div class="index-dock"[^>]*><\/div><div class="back-to-top"><button type="button" class="home-dot back-to-top-dot"[^>]*>.*<\/button><\/div><dialog class="lightbox" aria-label="Image, larger">.*<\/dialog><div class="zoom-pill" aria-hidden="true"><\/div><footer class="site-foot case-foot">.*<\/footer>$/);
     expect(html.match(/<main[ >]/g)).toHaveLength(1);
     expect(read("app/(site)/work/page.tsx").match(/<main[ >]/g)).toHaveLength(1);
   });
@@ -244,8 +244,9 @@ describe("image", () => {
   it("draws no anchor on the editor canvas, and today's figure with no link or an empty one", () => {
     const plain = render(createElement(Image, { id: "i", image: img, caption: "C", size: "wide" }));
     const canvas = render(createElement(Image, { id: "i", image: img, caption: "C", size: "wide", link: "/work/x", puck: { isEditing: true } }));
-    // Marked there for the frame to measure, and nothing else differs.
-    expect(canvas.replace(' data-resize-height=""', "")).toBe(plain);
+    // Marked there for the frame to measure, and no magnifier (nothing opens larger while editing): nothing else differs.
+    expect(plain).toMatch(/<button type="button" class="zoom-open"[^>]*>.*<\/button><\/figure>$/);
+    expect(canvas.replace(' data-resize-height=""', "")).toBe(plain.replace(/<button type="button" class="zoom-open".*<\/button>/, ""));
     expect(render(createElement(Image, { id: "i", image: img, caption: "C", size: "wide", link: "" }))).toBe(plain);
     expect(plain).not.toContain("<a");
   });

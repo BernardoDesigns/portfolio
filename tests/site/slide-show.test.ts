@@ -8,7 +8,7 @@ import { findLiteralColors } from "./literal-colors";
 
 const root = path.resolve(__dirname, "../..");
 const css = readFileSync(path.join(root, "app/globals.css"), "utf8");
-const own = css.slice(css.indexOf("/* ==== Slide show ===="), css.indexOf("/* ==== Editor kit: sign-in"));
+const own = css.slice(css.indexOf("/* ==== Slide show ===="), css.indexOf("/* ==== Lightbox ===="));
 const plain = own.replace(/\/\*[\s\S]*?\*\//g, "");
 const squash = (value: string) => value.replace(/\s+/g, " ");
 

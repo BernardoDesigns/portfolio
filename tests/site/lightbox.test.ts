@@ -1,0 +1,154 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { Image } from "../../components/blocks/Image";
+import { SlideShow } from "../../components/blocks/SlideShow";
+import { FIT, MAX, STEPS, drawn, fitted, held, nextStep, pillWidth, pillWords, realSlides, seat, stepBy, stepOf, transformOf, zoomed } from "../../components/case/lightbox";
+import { findLiteralColors } from "./literal-colors";
+
+const root = path.resolve(__dirname, "../..");
+const read = (file: string) => readFileSync(path.join(root, file), "utf8");
+const css = read("app/globals.css");
+const own = css.slice(css.indexOf("/* ==== Lightbox ===="), css.indexOf("/* ==== Editor kit: sign-in"));
+const plain = own.replace(/\/\*[\s\S]*?\*\//g, "");
+const squash = (value: string) => value.replace(/\s+/g, " ");
+const rule = (selector: string) => squash((plain.match(new RegExp(`^${selector.replace(/[.[\]()+*|>:]/g, "\\$&")}\\s*{[^}]*}`, "gm")) ?? []).join("\n"));
+
+const stage = { width: 1200, height: 800 };
+const img = { src: "/samples/a.png", alt: "Alt", width: 1600, height: 900 };
+
+describe("the lightbox's arithmetic", () => {
+  it("fits the image whole inside the stage and never draws it above its own pixels", () => {
+    expect(fitted({ width: 2400, height: 1200 }, stage)).toEqual({ width: 1200, height: 600 });
+    expect(fitted({ width: 1000, height: 2000 }, stage)).toEqual({ width: 400, height: 800 });
+    expect(fitted({ width: 300, height: 200 }, stage)).toEqual({ width: 300, height: 200 });
+    expect(fitted({ width: 0, height: 0 }, stage)).toEqual({ width: 0, height: 0 });
+  });
+
+  it("walks a click through 1, 2, 4 and back to fit, and says what the next click does", () => {
+    expect(STEPS).toEqual([1, 2, 4]);
+    expect([1, 2, 4].map(nextStep)).toEqual([2, 4, 1]);
+    expect(nextStep(1.5)).toBe(2);
+    expect(nextStep(3)).toBe(4);
+    expect(pillWords(false, 1)).toBe("Click to enlarge");
+    expect(pillWords(true, 1)).toBe("Click to zoom");
+    expect(pillWords(true, 2)).toBe("Click to zoom");
+    expect(pillWords(true, 4)).toBe("Click to fit");
+    for (const words of ["Click to enlarge", "Click to zoom", "Click to fit"]) expect(words).not.toMatch(/rub/i);
+  });
+
+  it("knows the step a free zoom is on, and the next one either way", () => {
+    expect(stepOf(2.02)).toBe(2);
+    expect(stepOf(1.5)).toBeUndefined();
+    expect(stepBy(1, 1)).toBe(2);
+    expect(stepBy(2.6, 1)).toBe(4);
+    expect(stepBy(4, 1)).toBe(MAX);
+    expect(stepBy(2.6, -1)).toBe(2);
+    expect(stepBy(1, -1)).toBe(1);
+  });
+
+  it("holds a view inside its limits: no edge of a larger image comes inside the stage", () => {
+    const image = { width: 1200, height: 600 };
+    expect(held({ scale: 0.4, x: 90, y: 90 }, image, stage)).toBe(FIT);
+    expect(held({ scale: 9, x: 0, y: 0 }, image, stage).scale).toBe(MAX);
+    // At 2x the image is 2400 by 1200: 600 of reach sideways, 200 up and down.
+    expect(held({ scale: 2, x: 5000, y: -5000 }, image, stage)).toEqual({ scale: 2, x: 600, y: -200 });
+    // An image no taller than the stage at this scale does not move up or down at all.
+    expect(held({ scale: 2, x: 0, y: 300 }, { width: 1200, height: 300 }, stage).y).toBe(0);
+  });
+
+  it("zooms on the spot under the pointer", () => {
+    const image = { width: 1200, height: 600 };
+    const at = { x: 200, y: 100 };
+    const view = zoomed(FIT, 2, image, stage, at);
+    // The image point that was under the pointer still is: (at - shift) / scale is the same before and after.
+    expect((at.x - view.x) / view.scale).toBeCloseTo(at.x);
+    expect((at.y - view.y) / view.scale).toBeCloseTo(at.y);
+    expect(zoomed(view, 1, image, stage, at)).toBe(FIT);
+    expect(zoomed(FIT, 2, image, stage)).toEqual({ scale: 2, x: 0, y: 0 });
+  });
+
+  it("finds where an image is really drawn in its box", () => {
+    const box = { left: 100, top: 50, width: 800, height: 400 };
+    // A slide: whole inside the box, air at the sides.
+    expect(drawn(box, { width: 400, height: 400 }, "contain")).toEqual({ left: 300, top: 50, width: 400, height: 400 });
+    // A block image with a shape of its own: it covers the box and runs past it.
+    expect(drawn(box, { width: 400, height: 400 }, "cover")).toEqual({ left: 100, top: -150, width: 800, height: 800 });
+    expect(drawn(box, { width: 400, height: 400 }, "fill")).toBe(box);
+  });
+
+  it("seats the open image over the small one, and writes the transform that does it", () => {
+    const image = { width: 1000, height: 500 };
+    const stageBox = { left: 0, top: 100, width: 1200, height: 800 };
+    const view = seat({ left: 100, top: 300, width: 500, height: 250 }, image, stageBox);
+    expect(view).toEqual({ scale: 0.5, x: -250, y: -75 });
+    // The image's top left sits on the stage's center before the transform.
+    expect(transformOf(view, image)).toBe("translate(-500px, -200px) scale(0.5)");
+    expect(transformOf(FIT, image)).toBe("translate(-500px, -250px) scale(1)");
+  });
+
+  it("sizes the pill for its words and leaves the slide show's loop copies out", () => {
+    expect(pillWidth("Click to open")).toBe(136);
+    expect(pillWidth("Click to enlarge")).toBeGreaterThan(pillWidth("Click to fit"));
+    expect(realSlides(["c", 1, 2, 3, "c"], 3)).toEqual([1, 2, 3]);
+    expect(realSlides([1, 2, 3], 3)).toEqual([1, 2, 3]);
+  });
+});
+
+describe("the magnifier on a figure", () => {
+  const button = (label: string) => `<button type="button" class="zoom-open" aria-label="${label}">`;
+  const image = (props: Record<string, unknown>) => renderToStaticMarkup(createElement(Image, { id: "i", image: img, size: "wide", ...props } as Parameters<typeof Image>[0]));
+  const show = (props: Record<string, unknown>) => renderToStaticMarkup(createElement(SlideShow, { slides: [{ image: img, caption: "One" }, { image: img }], ...props } as Parameters<typeof SlideShow>[0]));
+
+  it("is the last thing in a public image's figure, after its caption", () => {
+    const html = image({ caption: "A caption" });
+    expect(html).toContain(`</figcaption>${button("See this image larger")}`);
+    expect(html).toMatch(/<\/button><\/figure>$/);
+    expect(html.match(/zoom-open/g)).toHaveLength(1);
+  });
+
+  it("is left off a linked image, an empty slot and anything in the editor", () => {
+    expect(image({ link: "https://example.com" })).not.toContain("zoom-open");
+    expect(image({ image: { ...img, src: "" } })).not.toContain("zoom-open");
+    expect(image({ puck: { isEditing: true } })).not.toContain("zoom-open");
+    expect(show({ editing: true })).not.toContain("zoom-open");
+    expect(show({ slides: [] })).not.toContain("zoom-open");
+  });
+
+  it("is the last thing in a public slide show's figure", () => {
+    const html = show({});
+    expect(html).toContain(button("See this slide show larger"));
+    expect(html).toMatch(/<\/button><\/figure>$/);
+  });
+});
+
+describe("the lightbox's styles", () => {
+  it("keep a figure as it was until the lightbox is mounted", () => {
+    expect(rule(".zoom-open")).toBe(".zoom-open { display: none; }");
+    for (const selector of plain.match(/^[^@{}\n][^{}]*(?={)/gm) ?? []) {
+      if (/zoom-open|figure:has/.test(selector) && squash(selector).trim() !== ".zoom-open") expect(selector).toMatch(/:root\[data-zoom\]/);
+    }
+  });
+
+  it("show the magnifier to a finger and the keyboard, and let a mouse press through it", () => {
+    expect(rule(":root[data-zoom] .zoom-open")).toMatch(/width: 44px; height: 44px;/);
+    expect(rule(":root[data-zoom] .zoom-open")).not.toMatch(/opacity|pointer-events/);
+    expect(squash(plain)).toContain("@media (hover: hover) and (pointer: fine) { :root[data-zoom] .zoom-open:not(:focus-visible) { opacity: 0; pointer-events: none; } }");
+  });
+
+  it("lock the page behind the open image and stop the motion for reduced motion", () => {
+    expect(rule(":root[data-lightbox]")).toMatch(/overflow: hidden;/);
+    expect(plain).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
+  });
+
+  it("use the theme's tokens, never a color of their own", () => {
+    expect(findLiteralColors(plain, true)).toEqual([]);
+  });
+
+  it("is mounted by the public case study layout only", () => {
+    expect(read("app/(site)/work/[slug]/layout.tsx")).toContain("<Lightbox />");
+    expect(read("lib/puck/frames.tsx")).not.toContain("Lightbox");
+  });
+});

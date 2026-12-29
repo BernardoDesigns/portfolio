@@ -1,0 +1,67 @@
+# Image lightbox
+
+Site lane, sketch first. Bernardo, Dec 28, 2026: "in any image or slide show block I want a magnifying glass when you are over the images and it opens a light box that lets you see it larger and has zoom controls". Sketch: `ux-polish/lightbox/` in the project files. His pick from it: the lightbox "Grows in place", the mouse pointer "Click to enlarge".
+
+## What it is
+
+- On a public case study page, an image block and a slide show block open larger over the page.
+- The page's ground (with its grain and seams) comes up over the page and the image grows from where it sits to the middle of the window. Closing sends it back to its seat.
+- Open, the image is at 1×: whole inside the window and never above its own pixels. Zoom is three steps, 1×, 2× and 4×.
+
+## Where it is not
+
+| Place | Why |
+| --- | --- |
+| An image block with a link | It keeps its link |
+| An empty image slot, a slide show with no slide | Nothing to show |
+| Edit mode (canvas and frames) | A click there selects the block |
+| Video, before and after, the photography page | Not asked for |
+| Without script | The figure is what it was: the button is `display: none` until the lightbox is mounted |
+
+## Parts
+
+- `components/blocks/ZoomOpen.tsx`: the magnifier button, the last child of a figure that opens. `Image.tsx` and `SlideShow.tsx` render it on the server (not editing, a file, no link; a show with a slide). Nothing is added to a block from script: the study's segment can hydrate after the layout's effect.
+- `components/case/Lightbox.tsx`: one `<dialog>` mounted by `app/(site)/work/[slug]/layout.tsx`. It sets `data-zoom` on the root while mounted and listens on the document. `showModal()` gives the focus trap and Escape; `data-lightbox` on the root stops the page scrolling.
+- `components/case/lightbox.ts`: the arithmetic, no DOM (fit, limits, zoom on a point, steps, the seat, the pill's words).
+- `app/globals.css`, section "Lightbox".
+
+## Ways in and out
+
+| Input | Opens | Zooms | Moves | Closes |
+| --- | --- | --- | --- | --- |
+| Mouse | Click on the image (the pill says "Click to enlarge") | Click walks 1×, 2×, 4×, 1× on the spot under the pointer; wheel; the row of steps | Drag when larger | Close, Escape, a press on the ground |
+| Trackpad | Same | Pinch (the browser sends a wheel with ctrl) | Drag | Same |
+| Touch | Tap on the image or on the 44px magnifier in its top right corner | Double tap walks the steps; pinch; the row of steps | Drag when larger | Close, a tap on the ground |
+| Keyboard | Tab to the magnifier, Enter or Space | + and - one step, 0 to fit | Arrows when larger | Escape, Close |
+
+- Focus goes to Close on opening and back to what opened it (for a mouse, to the figure's magnifier).
+- A slide show opens on the slide that was showing, keeps its arrows and count, turns with the arrows, the left and right keys at 1× and a sideways swipe at 1×, and on closing the page's show is on the slide the lightbox ended on.
+
+## Files and loading
+
+- It shows the file the page already has, at once, then trades up to the image's largest file when that has decoded.
+- An animated image whose slide show has not started it (`source[data-waits]` without `data-let-go`, set by `SlideShowBox`) and any animation under reduced motion stay on their still: the lightbox never starts a file the page is holding back. It reads those marks and never writes them.
+- On closing the big image's `src` is removed, so no copy keeps an animation running.
+
+## Motion
+
+- 320ms on the pour's curve for opening, closing and a zoom step. A drag, a wheel and a pinch follow the hand.
+- Reduced motion: no glide and no fade.
+
+## States
+
+| State | What is seen |
+| --- | --- |
+| Small file (smaller than the window) | Its own size at 1×, not blown up; 2× and 4× still zoom |
+| Larger file slow or missing | The file the page had stays |
+| Zoom between two steps (wheel, pinch) | No step is filled |
+| Window resized while open | The view is held inside its limits again |
+
+## Tests
+
+- `tests/site/lightbox.test.ts`: the arithmetic, where the magnifier is and is not, the styles.
+- `e2e/gate/lightbox.e2e.ts`: mouse, keyboard and phone, on a sample's public page.
+
+## Out of scope
+
+The browser's Back button closing it. Zoom past 4×. A share or download control. The photography page.
