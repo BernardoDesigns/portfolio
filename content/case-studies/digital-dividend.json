@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "digital-dividend",
-  "updatedAt": "2026-12-29T21:34:25.491Z",
+  "updatedAt": "2026-12-29T21:40:48.914Z",
   "root": {
     "props": {
       "title": "AI Digital Dividend",
@@ -179,6 +179,17 @@
               "original": "originals/digital-dividend/5c76a081-959b-4808-a249-0f45e1823efb.png"
             },
             "caption": "Instead of comparing lines, compare snapshots of the models."
+          },
+          {
+            "image": {
+              "src": "/media/digital-dividend/6cc152f6d91244412e8ac928.webp",
+              "alt": "",
+              "name": "4-shared-comparison.png",
+              "width": 1728,
+              "height": 2512,
+              "original": "originals/digital-dividend/6341b742-0d5f-4ab5-8616-bc0b8b0e299b.png"
+            },
+            "caption": "I private link shows which model was compared only to the person it was sent to."
           }
         ],
         "placement": {
@@ -193,7 +204,7 @@
       "props": {
         "id": "SectionHeading-dca87149-0d06-4e3c-9a25-35bf0e050365",
         "eyebrow": "The results",
-        "title": "shared with Fortune 500 companies",
+        "title": "shared with leaders of Fortune 500 medtech companies",
         "placement": {
           "start": 2,
           "span": 10
@@ -224,28 +235,9 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "An iMessage link preview: Apollo and IBM logos, Digital Dividend 2026, Your Model Comparison, with the model curve beside it and "
-                },
-                {
-                  "type": "text",
-                  "marks": [
-                    {
-                      "type": "link",
-                      "attrs": {
-                        "href": "http://digitaldividend2026.com"
-                      }
-                    }
-                  ],
-                  "text": "digitaldividend2026.com"
-                },
-                {
-                  "type": "text",
-                  "text": " below."
+                  "text": "An mobile friendly link preview: Apollo and IBM logos, Digital Dividend 2026, Your Model Comparison, tap it and the viewer is sent to a private comparison view."
                 }
               ]
-            },
-            {
-              "type": "paragraph"
             }
           ]
         },
@@ -270,8 +262,8 @@
         "caption": "Easy to share model comparisons, branded with both companies.",
         "size": "inline",
         "placement": {
-          "start": 5,
-          "span": 4
+          "start": 4,
+          "span": 6
         }
       }
     }
