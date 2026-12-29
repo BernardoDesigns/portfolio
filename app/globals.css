@@ -4243,6 +4243,12 @@ body:has(.case-study) {
   object-fit: contain;
 }
 
+/* At rest only the slide on show is drawn: no line of the slide before it at the box's edge, where the box's width is
+   not a whole number of pixels. Script marks the rest ([data-still]) and lifts it for as long as the show turns. */
+.slide-view[data-still] .slide[aria-hidden="true"] {
+  visibility: hidden;
+}
+
 .slide-nav {
   display: flex;
   align-items: center;

@@ -98,6 +98,11 @@ describe("the slide show's rules", () => {
     expect(plain).not.toMatch(/\.slide-nav\s*{[^}]*display: none/);
   });
 
+  it("draws only the slide on show once the show is at rest, and every slide on the server's page", () => {
+    expect(squash(plain)).toContain('.slide-view[data-still] .slide[aria-hidden="true"] { visibility: hidden; }');
+    expect(render({ slides: three })).not.toContain("data-still");
+  });
+
   it("moves nothing but the pips' fade, on the pour's time and curve, and not at all under reduced motion", () => {
     expect(plain.match(/transition:[^;]+;/g)).toEqual(["transition: opacity var(--duration-pour) var(--ease-pour);", "transition: none;"]);
     expect(plain).not.toMatch(/animation|@keyframes|(?<!over)scroll-behavior/);

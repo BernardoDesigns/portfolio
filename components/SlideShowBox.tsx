@@ -31,6 +31,11 @@ export function SlideShowBox({ shape, captions, editing = false, children }: { s
   // The copies are there once the page is up, while there is more than one slide to turn to.
   const looped = copied && turns;
   const [input, setInput] = useState<"mouse" | "touch">();
+  // At rest only the slide on show is drawn (Bernardo, Dec 28, 2026: "removing the previous image entirely"): where the
+  // box's width is not a whole number of pixels, the slide before it showed as a line at the box's edge. While the show
+  // turns every slide is drawn, so one still slides out as the next slides in. Not before script is up: a finger can
+  // swipe the server's page, and its slides all stay drawn.
+  const [still, setStill] = useState(false);
   // The slide on show never passes the end: one may have been removed from under it in the editor.
   const here = Math.min(at, count - 1);
   // Where the scroller stands, in slides, copies counted.
@@ -50,7 +55,10 @@ export function SlideShowBox({ shape, captions, editing = false, children }: { s
   // After the first paint, a frame later: the server's page is the plain row, and the copies join it once it is up.
   useEffect(() => {
     if (!turns) return;
-    const later = requestAnimationFrame(() => setCopied(true));
+    const later = requestAnimationFrame(() => {
+      setCopied(true);
+      setStill(true);
+    });
     return () => cancelAnimationFrame(later);
   }, [turns]);
   // The copies arrive, a slide is added or removed, or the box changes width: the slide on show stays on show.
@@ -69,12 +77,17 @@ export function SlideShowBox({ shape, captions, editing = false, children }: { s
   const rest = useRef<ReturnType<typeof setTimeout>>(undefined);
   const settle = () => {
     const cell = cellNow();
+    setStill(true);
     if (!looped) return setAt(Math.min(count - 1, Math.max(0, cell)));
     const slide = (cell - 1 + count) % count;
     if (cell === 0 || cell === count + 1) place(slide + 1);
     setAt(slide);
   };
   const onScroll = () => {
+    // Away from where it rests: a turn has begun, and every slide is drawn again. Placing it where it already rests
+    // (the copies arriving, the box resized) is no turn.
+    const el = view.current;
+    if (el && el.clientWidth && Math.abs(el.scrollLeft - (here + lead) * el.clientWidth) > 1) setStill(false);
     clearTimeout(rest.current);
     rest.current = setTimeout(settle, 90);
   };
@@ -113,6 +126,7 @@ export function SlideShowBox({ shape, captions, editing = false, children }: { s
 
   const step = (by: number) => {
     if (!turns) return;
+    setStill(false);
     let cell = cellNow();
     // Asked again while it rests on a copy: from the slide it copies.
     if (looped && cell === 0) place((cell = count));
@@ -140,6 +154,7 @@ export function SlideShowBox({ shape, captions, editing = false, children }: { s
         aria-label={`Slide show, ${count} ${count === 1 ? "image" : "images"}`}
         tabIndex={turns ? 0 : undefined}
         data-resize-height=""
+        data-still={still ? "" : undefined}
         onScroll={onScroll}
         onKeyDown={onKeyDown}
         {...shapeProps(shape)}
