@@ -8,7 +8,7 @@ Everything below is on the live site. **Before launch** is what a visitor sees. 
 
 Sorted Dec 28 2026: 81 open lines became 28. 28 were run by Claude or already used by Bernardo, and are under Done with what was seen. The rest were folded together where one visit answers several.
 
-# Before launch (8 checks)
+# Before launch (9 checks)
 
 ## On your iPhone
 
@@ -19,6 +19,7 @@ Sorted Dec 28 2026: 81 open lines became 28. 28 were run by Claude or already us
 - [ ] **Locked bar.** Signed out with the site locked: the Under construction page shows your logo and name, then the camera, the envelope and the switch. Open Photography with the password: the same bar, no Work, GitHub or LinkedIn, and the footer holds the same three. Unlock the site: the full bar is back. iPhone and Mac. (PR 318)
 - [ ] **Ask the map in a case study.** iPhone and iPad: it loads, takes the page's light or dark, has no scrollbar of its own, and its full map step works. (PRs 250 to 252, 255, 258)
 - [ ] **The lines in a case study's header.** iPhone, iPad and Safari: the flat lines draw once, each from both of its ends in to its middle, and end up with different lengths, none touching the window's edge (only the top and bottom lines cross the window). Draw a finger sideways across them and thick goes thin there, then they settle back. A scroll that starts on them still scrolls the page. (PRs 270, 272, 275, 294, 295, 323)
+- [ ] **Images open larger.** On a case study, iPhone: every image and slide show wears a magnifier in its top right corner. Tap the image: it grows from where it sits. Double tap or pinch to zoom, drag to move, tap 1×, 2×, 4× under it, tap the X or the bare ground to close. In a slide show, swipe to the next image and close: the page is on that image. Safari on the Mac: the pointer becomes "Click to enlarge" over an image, clicks walk 1×, 2×, 4× and back, a trackpad pinch zooms, Escape closes. (PR for the lightbox)
 - [ ] **Edit dot after the iPhone keyboard.** Home in edit mode: tap the sentence. The page should not zoom in. Type, tap the check: the dot stays in the bottom right corner, also after scrolling down and back up. Pinch still zooms. (PRs 221, 222)
 
 # When you pass by (22 checks, not owed)
