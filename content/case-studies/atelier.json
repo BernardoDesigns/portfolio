@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-29T23:53:38.504Z",
+  "updatedAt": "2026-12-29T23:54:52.960Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -397,7 +397,7 @@
                 },
                 {
                   "type": "text",
-                  "text": " if you are interested. You might learn something?"
+                  "text": " if you are interested. You might learn something."
                 }
               ]
             }
