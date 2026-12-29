@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { isSafeUrl, parseCaseStudy, type ValidationMode } from "../schema";
+import { leavesSite } from "../urls";
 
 const SAMPLES_DIR = path.resolve(__dirname, "../../../content/case-studies");
 const sample = (name: string) => JSON.parse(fs.readFileSync(path.join(SAMPLES_DIR, `${name}.json`), "utf8"));
@@ -125,5 +126,16 @@ describe("the shared URL rule", () => {
     const doc = sample("sample-field-notes");
     doc.content[1].props.vimeoUrl = "mailto:201476928@vimeo.com";
     expect(problems(doc, "publish")).toBe("test.json content[1] Video vid-demo: vimeoUrl must be a vimeo.com link");
+  });
+});
+
+describe("leavesSite", () => {
+  it("is true for another site's http and https addresses", () => {
+    for (const href of ["https://github.com/BernardoDesigns", "http://example.com", "HTTPS://Example.com/a", "https://bernardodesigns.com.example.com/"]) expect(leavesSite(href), href).toBe(true);
+  });
+
+  it("is false for this site, a path, an anchor, mailto and anything that isn't an address", () => {
+    for (const href of ["https://bernardodesigns.com/work/atelier", "https://www.bernardodesigns.com", "https://BernardoDesigns.com/", "/work/atelier", "#top", "mailto:someone@example.com", "", "example.com", undefined, null, 4])
+      expect(leavesSite(href), String(href)).toBe(false);
   });
 });

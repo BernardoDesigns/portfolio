@@ -35,7 +35,7 @@ describe("renderRichText", () => {
 
     expect(html(doc)).toBe(
       "<h2>Two</h2><h3>Three</h3><h4>Four</h4>" +
-        '<p>a <strong>bold</strong> <em>italic</em> <code>code</code> <a href="https://example.com/">link</a><br/>after</p>' +
+        '<p>a <strong>bold</strong> <em>italic</em> <code>code</code> <a href="https://example.com/" target="_blank" rel="noreferrer">link</a><br/>after</p>' +
         "<ul><li><p>dot</p></li></ul><ol><li><p>one</p></li></ol><blockquote><p>quoted</p></blockquote>",
     );
   });

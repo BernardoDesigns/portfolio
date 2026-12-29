@@ -1,6 +1,7 @@
 import { renderJSONContentToReactElement } from "@tiptap/static-renderer/json/react";
 import type { ReactNode } from "react";
 import type { CaseStudy } from "../content/schema";
+import { leavesSite } from "../content/urls";
 
 export type RichTextDoc = CaseStudy["root"]["props"]["summary"];
 
@@ -24,7 +25,17 @@ const render = renderJSONContentToReactElement({
     bold: ({ children }) => <strong>{children}</strong>,
     italic: ({ children }) => <em>{children}</em>,
     code: ({ children }) => <code>{children}</code>,
-    link: ({ mark, children }) => <a href={mark.attrs?.href}>{children}</a>,
+    // A link to another site opens in a new tab, and wears the arrow (the Links rules in globals.css). One of this site's own stays in the tab.
+    link: ({ mark, children }) => {
+      const href = mark.attrs?.href;
+      return leavesSite(href) ? (
+        <a href={href} target="_blank" rel="noreferrer">
+          {children}
+        </a>
+      ) : (
+        <a href={href}>{children}</a>
+      );
+    },
   },
   // The schema does not check marks, so an unknown one keeps its text instead of failing the page.
   unhandledMark: ({ children }) => <>{children}</>,
