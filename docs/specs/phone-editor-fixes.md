@@ -25,6 +25,7 @@ On 5 he was asked on a card (stop the zoom at the file's real detail, keep bigge
 - For text typed in by touch (`(pointer: coarse)`), the tools are never over the text: beside it, over or under, when there is room there in view; else docked at the top of the part in view, the far end from the caret, which a phone keeps just over its keyboard.
 - Docked, the canvas gives way so the caret's line is clear of the tools: once for each move of the caret and whenever the part in view changes size (the keyboard comes up), never on a scroll, so the page can still be scrolled past the caret and back. Not while words are selected.
 - Known, and only a real iPhone can say: if iOS pans the view as a step of its own after the keyboard has come up, and that leaves the caret in the top 72px, the tools are over its line until the caret next moves.
+- Known: a pinch while the tools are docked changes the view's height, so it counts as a keyboard and the page gives way to the caret once more. And a caret that has no box of its own and stands just before a wrapped piece of marked text is placed a line low, so the page may not give way for it.
 - Known: with the canvas at its very top and the caret in the first 72px of the view, nothing can give way, and the docked tools are over that line until the page is scrolled.
 - With a mouse nothing changes.
 
