@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-29T23:54:52.960Z",
+  "updatedAt": "2026-12-29T23:56:30.104Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -423,7 +423,7 @@
               "height": 946,
               "original": "originals/atelier/e043b8e3-3948-47f4-b360-0cb7e0a33ab4.gif"
             },
-            "caption": "I can am up with a keyboard code to enter the cms, you still need the password. Its a secret lock."
+            "caption": "I came up with a keyboard code to enter the cms, you still need the password. Its a secret lock available on any surface."
           },
           {
             "image": {
