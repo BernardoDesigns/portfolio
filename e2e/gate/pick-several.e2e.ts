@@ -83,6 +83,18 @@ test("pick several: shift click picks blocks, Duplicate copies them together as 
   await (await pageTools(page)).getByRole("button", { name: "Redo" }).click();
   await expect(blocks(page)).toHaveCount(6);
 
+  // From text being typed: the caret leaves it, so the menu is the group's and not that text's tools. Esc ends the picking.
+  const text = blocks(page).first().locator("[contenteditable]").first();
+  await text.click();
+  await page.keyboard.type("Typed");
+  await expect(menu(page)).toHaveAttribute("aria-label", "Text tools");
+  await added(page, 0).click({ modifiers: ["Shift"] });
+  await expect(picked(page)).toHaveCount(2);
+  await expect(tools(page)).toHaveText(["Duplicate 2 blocks"]);
+  await expect(text).toContainText("Typed");
+  await page.keyboard.press("Escape");
+  await expect(picked(page)).toHaveCount(0);
+
   // Gone again: delete the throwaway.
   await (await pageTools(page)).getByRole("button", { name: "Page" }).click();
   await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Delete case study…" }).click();

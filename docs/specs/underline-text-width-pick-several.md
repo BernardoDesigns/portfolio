@@ -16,6 +16,8 @@ Bernardo, Dec 29, 2026:
 ## A new text block's columns
 
 - The first study in the index is Atelier. Its text blocks sit on columns 3 to 10 (start 3, span 8), as nearly every text block in every study does. A new text block starts there. It was start 3, span 7.
+- A new case study's starting text block is stored on those columns too (`lib/edit/studies.ts`); it had none stored, so the page drew it full width while the canvas drew it on 3 to 9.
+- On the public page no stored text moves. In the editor, a stored text block with no columns of its own is drawn on a new block's columns, as before, which are now 3 to 10: one such block exists in his studies (Don't Flip the Switch, its first text). The public page draws that block as it did.
 - No stored text moves. A text block read from an old file with no columns (migration v3) keeps the 7 columns it was given then (`placementOnRead`).
 
 ## Several blocks picked
@@ -23,8 +25,9 @@ Bernardo, Dec 29, 2026:
 - A shift click on a block picks it together with the selected block; each further shift click adds a block, and a shift click on a picked block lets it go. With fewer than two there is no picking.
 - Picked blocks wear the selected frame's line. The one clicked last is Puck's selected block: it has the frame, and the menu hangs from it.
 - While several are picked the menu has one tool, "Duplicate N blocks". The copies go in together under the last picked block, in page order, as one step in history, and are the picked ones afterwards.
+- A shift click that picks moves focus to the selected block's frame, so a caret in another block's text is let go and the menu is the group's.
 - The picking ends with a plain click on any block or on the ground, with Esc, or when the selected block is no longer one of them (a delete, an undo).
-- A shift click inside text that is being typed still reaches to the caret, as in any text field, and picks nothing.
+- A shift click inside text that is being typed still reaches to the caret, as in any text field, and picks nothing. So does a shift click on the add line, in an open layer, or on a resize point.
 - Mouse and keyboard-with-mouse only: a touch screen has no shift click.
 
 ## Gap test

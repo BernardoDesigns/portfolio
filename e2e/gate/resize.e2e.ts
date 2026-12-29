@@ -36,9 +36,9 @@ test("resize: a point's key and a point's drag write the columns, one undo step 
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(`/edit/work/${SLUG}`, { timeout: 10_000 });
   await expect(placed(page, 0)).toBeAttached({ timeout: 20_000 });
-  // A new block starts on columns of its own (layout.ts): a text on 3 to 9.
+  // A new block starts on columns of its own (layout.ts): a text on 3 to 10.
   await expect(placed(page, 0)).toHaveAttribute("data-start", "3");
-  await expect(placed(page, 0)).toHaveAttribute("data-span", "7");
+  await expect(placed(page, 0)).toHaveAttribute("data-span", "8");
 
   // Keyboard: the right edge one seam in. The block now has columns of its own, starting where it sat.
   await selectText(page);

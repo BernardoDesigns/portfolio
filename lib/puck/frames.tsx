@@ -316,7 +316,8 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
   const pickedToo = usePicked().includes(id);
   const picksWith = (event: { shiftKey: boolean; target: EventTarget }) => {
     const on = event.target as Element;
-    if (!event.shiftKey || on.closest(".editor-handle, .editor-point")) return false;
+    // The add line, an open layer (React hands a portal's clicks up here too) and the points keep their own shift click.
+    if (!event.shiftKey || on.closest(".editor-handle, .editor-point, .editor-add, .editor-layer")) return false;
     const field = on.closest("[contenteditable]");
     const focused = field?.ownerDocument.activeElement;
     return !(field && focused && (field === focused || field.contains(focused)));
@@ -499,6 +500,11 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
         const next = picks.toggle(id, getPuck().selectedItem?.props.id as string | undefined);
         const at = selectorOf(next);
         if (at) dispatch({ type: "setUi", ui: { itemSelector: at }, recordHistory: false });
+        // The press was held back, so a caret in another block's text is still there, and the menu would stay that
+        // text's tools. Focus goes to the frame of the block now selected: the typing ends, and Esc there ends the picking.
+        const page = event.currentTarget.ownerDocument;
+        page.getSelection()?.removeAllRanges();
+        requestAnimationFrame(() => page.querySelector(".editor-frame")?.parentElement?.querySelector<HTMLElement>(":scope > .editor-pick")?.focus({ preventScroll: true }));
       }}
       onClick={(event) => {
         event.stopPropagation();
