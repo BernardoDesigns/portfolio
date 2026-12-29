@@ -10,8 +10,8 @@ type ImageRef = BlockProps<"Image">["image"];
  * `span` is the columns the block keeps from 768px, which picks the file: a whole row when it has no placement.
  * `shape` is the box it fills, cropped; `boxed` says a box around it carries the shape instead.
  */
-export function BlockImg({ image, span = 12, shape, boxed, resizes }: { image: ImageRef; span?: number; shape?: number; boxed?: boolean; resizes?: boolean }) {
-  return <Picture src={image.src} alt={image.alt} width={image.width} height={image.height} sizes={sizesFor(span, zoomOf(image.width, image.height, shape))} shape={boxed ? undefined : shape} resizes={resizes} />;
+export function BlockImg({ image, span = 12, shape, boxed, resizes, waits }: { image: ImageRef; span?: number; shape?: number; boxed?: boolean; resizes?: boolean; waits?: boolean }) {
+  return <Picture src={image.src} alt={image.alt} width={image.width} height={image.height} sizes={sizesFor(span, zoomOf(image.width, image.height, shape))} shape={boxed ? undefined : shape} resizes={resizes} waits={waits} />;
 }
 
 /** A web address opens in a new tab. A site path and a mailto: stay in this one. */

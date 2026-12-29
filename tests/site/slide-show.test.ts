@@ -34,8 +34,16 @@ describe("the slide show block", () => {
     expect(html).toContain('aria-label="Next image"');
     expect(html).toMatch(/<span class="slide-count" aria-live="polite" aria-atomic="true"><span class="sr-only">Image <\/span>1 <span aria-hidden="true">\/<\/span><span class="sr-only">of<\/span> 3<\/span>/);
     // Only the image on show is read, and only its caption.
-    expect(html.match(/class="slide" role="group" aria-roledescription="slide" aria-label="\d of 3"( aria-hidden="true")?/g)?.map((cell) => cell.endsWith('aria-hidden="true"'))).toEqual([false, true, true]);
+    expect(html.match(/class="slide" data-slide="\d" role="group" aria-roledescription="slide" aria-label="\d of 3"( aria-hidden="true")?/g)?.map((cell) => cell.endsWith('aria-hidden="true"'))).toEqual([false, true, true]);
     expect(html).toContain('<p data-on="">First</p><p aria-hidden="true"></p><p aria-hidden="true">Third</p>');
+  });
+
+  it("makes an animation wait on its first frame: the server's page gives every device the still, and the box lets the slide on show go", () => {
+    const moving = { ...wide, src: `/media/atlas/${"a".repeat(24)}-anim.webp` };
+    const html = render({ slides: [{ image: moving }, { image: wide }, { image: moving }] });
+    // No media on the first frame's source: it matches everyone until the box gives it the less-motion one.
+    expect(html.match(/<source data-waits="" srcSet="\/media\/atlas\/a{24}-anim-still\.webp"\/>/g)).toHaveLength(2);
+    expect(html).not.toContain("prefers-reduced-motion");
   });
 
   it("draws one pip per image and marks the first", () => {
