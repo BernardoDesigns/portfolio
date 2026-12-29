@@ -11,7 +11,7 @@ Bernardo, Dec 29, 2026:
 - A new mark, `underline`, in rich text: the text tools get an Underline tool (a drawn U on its line) between Italic and Link, pressed where the caret is underlined. Cmd or Ctrl+U works too (Tiptap's own).
 - Stored as a Tiptap mark like bold and italic (the schema takes any mark type). On the page it is a `u` element.
 - Every rich text editor gets it, since they share one list (`lib/puck/rich-extensions.ts`): a case study's text and summary, and home's bio.
-- A link is underlined too (1px). Underlined words that are not a link look like one, except that a link thickens under the pointer. Said to him.
+- A link is underlined too, and since PR 335 it is pink, so underlined words in the type color do not read as a link.
 
 ## A new text block's columns
 
