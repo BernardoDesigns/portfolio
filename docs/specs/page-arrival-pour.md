@@ -60,4 +60,5 @@ Known and left, from the Critic's read: a visitor who turns reduced motion on in
 - `components/SiteFrame.tsx`: the layer, after the page. `app/(site)/work/[slug]/layout.tsx`: the start.
 - `app/globals.css`: "The board pour", under the seams.
 - `tests/site/board-pour.test.ts`, `e2e/gate/board-pour.e2e.ts`.
+- Edit mode: `lib/edit/case-open.ts` (the press across the load, the start), `lib/puck/frames.tsx` (the layer in the editor's page), `lib/edit/__tests__/case-open.test.ts`, `e2e/gate/entry-and-pin.e2e.ts`.
 - `docs/direction.md`: the case study opening line and the motion stack's script list.

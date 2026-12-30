@@ -16,6 +16,9 @@ type Pressed = { [PRESS]?: number };
 /** The last press in this window or, in edit mode, in its canvas: a share of the width, or null before any. */
 export const lastPress = (): number | null => (typeof window === "undefined" ? null : ((window as Pressed)[PRESS] ?? null));
 
+/** How long a pour waits for its page to be ready, in ms: the time edit mode's header takes to play in. */
+const POUR_WAIT = 1500;
+
 /** Whether a navigation typed case-open is drawing right now. A browser with no such navigation answers no. */
 function caseOpening() {
   try {
@@ -30,15 +33,15 @@ function caseOpening() {
  * nearest the press first, and the page is marked so the stylesheet pours them (app/globals.css, "The board pour").
  * BoardPour takes the mark off when the last board has dried. `at` is the press, as a share of the window's width.
  */
-export function pourIn(page: Document, at: number | null, tries = 60) {
-  const layer = page.querySelector<HTMLElement>(".pour");
-  if (!layer || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  // Edit mode's canvas can be asked before it has a size or its stylesheet: the boards have no places yet, so it
-  // waits a frame for them.
+export function pourIn(page: Document, at: number | null, until = performance.now() + POUR_WAIT) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  // Edit mode's canvas can be asked before it has drawn its page, a size or its stylesheet: the boards have no places
+  // yet, so it waits a frame for them, for as long as the header takes to play in and no longer.
   const view = page.defaultView ?? window;
-  const { left, width } = layer.getBoundingClientRect();
-  if (!width || view.getComputedStyle(layer).position !== "fixed") {
-    if (tries > 0) view.requestAnimationFrame(() => pourIn(page, at, tries - 1));
+  const layer = page.querySelector<HTMLElement>(".pour");
+  const { left, width } = layer?.getBoundingClientRect() ?? { left: 0, width: 0 };
+  if (!layer || !width || view.getComputedStyle(layer).position !== "fixed") {
+    if (performance.now() < until) view.requestAnimationFrame(() => pourIn(page, at, until));
     return;
   }
   const boards = Array.from(layer.children) as HTMLElement[];
