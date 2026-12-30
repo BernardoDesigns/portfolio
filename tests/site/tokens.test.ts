@@ -113,8 +113,8 @@ describe("tokens and theme", () => {
     expect(frames).toHaveLength(1);
     expect(squash(frames[0] ?? "")).toMatch(/box-sizing: content-box; max-width: var\(--content-max\); margin-inline: auto; padding-inline: var\(--gutter\);/);
     // No other rule sets the frame's width or its room at the sides.
-    // The frame, the seams, and the nav rhythm's --frame-edge (where the frame's edge falls, to start a row on a whole pixel).
-    expect(css.match(/var\(--content-max\)/g)).toHaveLength(3);
+    // The frame, the seams, the board pour's columns under them (--pour-content), and the nav rhythm's --frame-edge (where the frame's edge falls, to start a row on a whole pixel).
+    expect(css.match(/var\(--content-max\)/g)).toHaveLength(4);
     expect(css).toContain("--frame-edge: max(var(--gutter), (100vw - var(--content-max)) / 2);");
     expect(css.match(/padding-inline: var\(--gutter\)/g)).toHaveLength(1);
     expect(read("components/SiteFrame.tsx")).toContain('<div className="site">{children}</div>');
@@ -123,7 +123,7 @@ describe("tokens and theme", () => {
   });
 
   it("draws the seams on one fixed viewport layer, a column apart from the content's left edge out to both window edges", () => {
-    const seams = squash(css.match(/^\.seams,\n\.seam::before {[^}]*}/m)?.[0] ?? "");
+    const seams = squash(css.match(/^\.seams,\n\.seam::before,\n\.pour::before,\n\.pour > i::before {[^}]*}/m)?.[0] ?? "");
     expect(seams).toMatch(/position: fixed; inset: 0; z-index: -1; pointer-events: none;/);
     // One line every twelfth of the content width, in a gradient --seam-reach content widths wide.
     expect(seams).toMatch(/var\(--color-seam\) 0 var\(--rule-divider\), transparent var\(--rule-divider\) calc\(100% \/ \(var\(--seam-columns\) \* var\(--seam-reach\)\)\)/);
