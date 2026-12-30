@@ -114,11 +114,23 @@ test("the session's steps last through a refresh, a row shows its moment on the 
   await expect(blocks(page)).toHaveCount(4, { timeout: 20_000 });
 
   // Two presses while a look is still starting (a save is on its way out first): the page put back is the real one.
+  // The save is held until both presses are made, so the second always lands during the wait.
+  let letGo = () => {};
+  const held = new Promise<void>((done) => (letGo = done));
+  await page.route("**/*", async (route) => {
+    if (route.request().method() === "POST") await held;
+    await route.continue();
+  });
   await add(page, "Spacer", 5);
   await openHistory(page);
-  await rows(page).nth(3).click({ noWaitAfter: true });
-  await rows(page).nth(2).click({ noWaitAfter: true });
+  await rows(page).nth(3).click();
+  await rows(page).nth(2).click();
+  await expect(page.locator(".editor-looking")).toHaveCount(0);
+  letGo();
+  // The row pressed last is the one shown.
   await expect(page.locator(".editor-looking")).toBeVisible({ timeout: 15_000 });
+  await expect(blocks(page)).toHaveCount(3);
+  await page.unroute("**/*");
   await list(page).getByRole("button", { name: "Back to now" }).click();
   await expect(blocks(page)).toHaveCount(5);
   await page.keyboard.press("Escape");

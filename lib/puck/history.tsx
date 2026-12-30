@@ -207,7 +207,8 @@ export function useSessionHistory({ slug, canvas, wiring }: { slug: string; canv
 
   // What the wait below reads when it is over: the list may have closed, or a publish begun, while a save went out.
   const stands = useRef({ open, busy });
-  useEffect(() => void (stands.current = { open, busy }));
+  // Written before paint, as the close itself is handled: a list closed by focus leaving is known closed at once.
+  useLayoutEffect(() => void (stands.current = { open, busy }));
   // The row asked for while a look is still starting. A second press only changes which row it will be: the real page
   // is stored once, by the first, and never from a page that is already a look.
   const asked = useRef<string | null>(null);
@@ -222,7 +223,7 @@ export function useSessionHistory({ slug, canvas, wiring }: { slug: string; canv
       id = asked.current ?? pressed;
       asked.current = null;
       if (!clear) return onClose();
-      if (!stands.current.open || stands.current.busy || real.current) return guard.end();
+      if (!stands.current.open || stands.current.busy) return guard.end();
       real.current = getPuck().appState;
     }
     const now = real.current;
