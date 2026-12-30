@@ -143,6 +143,8 @@ export function SlideShowBox({ shape, phoneShape, captions, editing = false, chi
   const touched = (event: PointerEvent<HTMLDivElement>) => setInput(event.pointerType === "mouse" ? "mouse" : "touch");
 
   const cells = looped ? [slides[count - 1], ...slides, slides[0]] : slides;
+  // Not on the canvas: there the corner drag reads the box as drawn and stores it as the one shape, so it draws that shape.
+  const taller = !editing && !!phoneShape && phoneShape < shape - 0.001;
   const captioned = editing || captions.some((caption) => (typeof caption === "string" ? caption.trim() !== "" : caption != null && caption !== false));
   return (
     <div className="slide-box" data-input={input} onPointerDownCapture={touched}>
@@ -159,7 +161,8 @@ export function SlideShowBox({ shape, phoneShape, captions, editing = false, chi
         onKeyDown={onKeyDown}
         {...shapeProps(shape)}
         // The box's shape under 700px, only when every image is taller than the box (lib/content/slides.ts).
-        style={phoneShape && phoneShape < shape ? ({ "--shape": shape, "--shape-phone": phoneShape } as CSSProperties) : shapeProps(shape).style}
+        data-phone-shape={taller ? "" : undefined}
+        style={taller ? ({ "--shape": shape, "--shape-phone": phoneShape } as CSSProperties) : shapeProps(shape).style}
       >
         {cells.map((slide, cell) => {
           const copy = looped && (cell === 0 || cell === count + 1);

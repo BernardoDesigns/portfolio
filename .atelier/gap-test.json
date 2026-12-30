@@ -1,6 +1,6 @@
 {
-  "spec": "docs/specs/phone-heading-sizes.md",
-  "files": "729320e63c4ad896ac13a038323c77510fccfb45",
-  "at": "claude/phone-heading-sizes at 345e92a",
-  "result": "clean"
+  "spec": "docs/specs/slide-show-phone-size.md",
+  "files": "ff6fe29ef49ddf4d94e998245d458118aa090e13",
+  "at": "claude/slide-show-phone-size at eefc0d4",
+  "result": "not compared"
 }
