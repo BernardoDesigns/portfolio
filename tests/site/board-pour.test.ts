@@ -42,7 +42,7 @@ describe("where the pour lives", () => {
     const pour = read("components/BoardPour.tsx");
     expect(pour).toContain("`:root:active-view-transition-type(${CASE_OPEN})`");
     expect(pour).toContain("if (caseOpening()) pourIn(document, lastPress());");
-    expect(pour).toMatch(/pourIn\([^)]*\) \{\s*if \(matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches\) return;/);
+    expect(pour).toMatch(/pourIn\(.*\) \{\s*if \(matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches\) return;/);
   });
 
   it("is in the editor's canvas too, where a study opened from a row pours with its header", () => {
