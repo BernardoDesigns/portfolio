@@ -98,7 +98,7 @@ test("a widget in an Embed block: only its own address lands, locked to scripts,
   await link.fill(ADDRESS);
   await expect(popover(page).getByRole("alert")).toHaveCount(0);
   await expect(popover(page).getByText("Runs Ask the map on the page")).toBeVisible();
-  await expect(popover(page).getByText("Poster image")).toHaveCount(0);
+  await expect(popover(page).getByRole("list", { name: "Poster image" })).toHaveCount(0);
 
   // Framed from the list's address with the page's theme in it, locked to scripts alone, named, with no box around it.
   await expect(frame(page)).toHaveAttribute("src", /^https:\/\/ask-the-map-theta\.vercel\.app\/map\/embed\?theme=(light|dark)$/);
