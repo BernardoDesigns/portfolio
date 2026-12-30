@@ -64,8 +64,8 @@ describe("the stylesheet: Bernardo's values of Dec 30, 2026", () => {
   });
 
   it("while the page is marked: the seams leave over one pour, and each board pours on its turn and then dries", () => {
-    const moving = squashed.match(/@media \(prefers-reduced-motion: no-preference\) \{ :root\[data-pouring\] \.seams \{.*?\} \} @keyframes seams-leave/)?.[0] ?? "";
-    expect(moving).toContain(":root[data-pouring] .seams { background-image: none; }");
+    const moving = squashed.match(/@media \(prefers-reduced-motion: no-preference\) \{ \/\* [^*]* \*\/ :root\[data-pouring\] \.seams:has\(~ \.pour\) \{.*?\} \} @keyframes seams-leave/)?.[0] ?? "";
+    expect(moving).toContain(":root[data-pouring] .seams:has(~ .pour) { background-image: none; }");
     expect(moving).toContain(":root[data-pouring] .pour { visibility: visible; }");
     expect(moving).toContain(':root[data-pouring] .pour::before { content: ""; animation: seams-leave var(--duration-pour) var(--ease-pour) both; }');
     expect(moving).toContain(

@@ -212,7 +212,8 @@ html {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-pouring] .seams {
+  /* The page's own seams, beside the pour; the lightbox keeps its own. */
+  :root[data-pouring] .seams:has(~ .pour) {
     background-image: none;
   }
 

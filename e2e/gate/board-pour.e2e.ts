@@ -3,6 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 // The board pour behind a case study that opens from a row (docs/specs/page-arrival-pour.md). The row is whichever open
 // study home lists first, so no test here names a study or what it holds.
 const rows = (page: Page) => page.locator("main a.index-row:not([data-locked])");
+// The page's own seams, not the lightbox's: the layer the pour stands beside.
+const seams = (page: Page) => page.locator(".seams:has(~ .pour)");
 const marked = (page: Page) => page.evaluate(() => document.documentElement.hasAttribute("data-pouring"));
 
 /** Home, hydrated, with the first open row in view: its box, and how many such rows there are. */
@@ -17,7 +19,7 @@ async function home(page: Page) {
 test("a study opened from a row pours 14 boards from under the press, then leaves the seams as they were", async ({ page }) => {
   const { count, box } = await home(page);
   test.skip(count === 0, "home lists no open study to press");
-  const seamsAtRest = await page.locator(".seams").evaluate((seams) => getComputedStyle(seams).backgroundImage);
+  const seamsAtRest = await seams(page).evaluate((layer) => getComputedStyle(layer).backgroundImage);
   expect(await marked(page)).toBe(false);
   expect(await page.locator(".pour").evaluate((layer) => getComputedStyle(layer).visibility)).toBe("hidden");
   const x = box.x + box.width * 0.3;
@@ -42,10 +44,10 @@ test("a study opened from a row pours 14 boards from under the press, then leave
   expect(boards[0].left).toBe(0);
   expect(boards[13].right).toBeCloseTo(width, 0);
   for (let k = 1; k < boards.length; k++) expect(boards[k].left).toBeCloseTo(boards[k - 1].right, 0);
-  expect(await page.locator(".seams").evaluate((seams) => getComputedStyle(seams).backgroundImage)).toBe("none");
+  expect(await seams(page).evaluate((layer) => getComputedStyle(layer).backgroundImage)).toBe("none");
   // Down by 1125ms, dry by 1695ms: then the mark is off and the seams are their own drawing again.
   await expect(page.locator("html")).not.toHaveAttribute("data-pouring", "", { timeout: 6000 });
-  expect(await page.locator(".seams").evaluate((seams) => getComputedStyle(seams).backgroundImage)).toBe(seamsAtRest);
+  expect(await seams(page).evaluate((layer) => getComputedStyle(layer).backgroundImage)).toBe(seamsAtRest);
   expect(await page.locator(".pour").evaluate((layer) => getComputedStyle(layer).visibility)).toBe("hidden");
   await expect(page.locator(".case-header > h1")).toBeVisible();
 });
@@ -65,8 +67,8 @@ test.describe("under reduced motion", () => {
       await page.mouse.click(box.x + box.width * 0.3, box.y + box.height / 2);
       await expect(page).toHaveURL(/\/work\//, { timeout: 3000 });
     }).toPass({ timeout: 20_000 });
+    // A pour is marked in the frame the study mounts, so a study that is up with no mark seen never poured.
     await expect(page.locator(".case-header > h1")).toBeVisible();
-    await page.waitForTimeout(600);
     expect(seen).toBe(false);
     expect(await marked(page)).toBe(false);
   });
@@ -86,6 +88,6 @@ test("a study loaded by its address, and a link that is no row, pour nothing", a
   // The bar's way home is a plain link: no drain, no pour.
   await page.locator(".site-nav a.site-nav-link").first().click();
   await expect(page).toHaveURL(/:\d+\/(#.*)?$/);
-  await page.waitForTimeout(600);
+  await expect(page.locator(".case-header")).toHaveCount(0);
   expect(seen).toBe(false);
 });
