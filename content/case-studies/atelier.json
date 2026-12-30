@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-29T23:56:30.104Z",
+  "updatedAt": "2026-12-30T15:42:39.115Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -170,6 +170,84 @@
                 }
               ]
             },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Eames is the product designer, and thinks in screens and states. Eames drew the publish button componant as a visitor sees it along with every other product facing decisision, on a desktop and on a phone, and in every state before any of it was built because Eames knows when to pull me in for a decision."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "In summary: They sketch. I choose. Then the Builder writes the code and the Critic reviews it. This case study ends with what agent in Atelier does and what they're reposisible for."
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "SlideShow",
+      "props": {
+        "id": "SlideShow-336937c2-cc1e-4526-973a-42fa27b9adc9",
+        "slides": [
+          {
+            "image": {
+              "src": "/media/atelier/8fc46f34640a3e1d6789869f.webp",
+              "alt": "",
+              "name": "01-first-directions--board-formed--not-stated.png",
+              "width": 2880,
+              "height": 2146,
+              "original": "originals/atelier/59b10e0c-af29-4036-9134-4eb6db81ea90.png"
+            },
+            "caption": ""
+          },
+          {
+            "image": {
+              "src": "/media/atelier/ca64fafccf2401963de3c337.webp",
+              "alt": "",
+              "name": "01-first-directions--drawing-set--not-stated.png",
+              "width": 2880,
+              "height": 2139,
+              "original": "originals/atelier/f8741068-82d5-44d3-b830-f1876bbf4d22.png"
+            },
+            "caption": ""
+          },
+          {
+            "image": {
+              "src": "/media/atelier/ab68fd2e28aa1f476f3342c3.webp",
+              "alt": "",
+              "name": "01-first-directions--proof-sheet--not-stated.png",
+              "width": 2880,
+              "height": 2222,
+              "original": "originals/atelier/4d469b50-2622-4610-ab0e-23998950a1e7.png"
+            },
+            "caption": ""
+          }
+        ],
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-ae26a423-df31-4f01-b815-0c54e8f9e86d",
+        "doc": {
+          "type": "doc",
+          "content": [
             {
               "type": "paragraph",
               "content": [
