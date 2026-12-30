@@ -15,8 +15,8 @@ A section title is `--type-section`, `clamp(36px, 5vw, 64px)`: under 720px it si
 | H3 typed in text | 26px | 36px, as before |
 | H4 typed in text | as before | as before |
 
-- "In text" is a text block, the case header's summary, and the same fields on the editor's canvas at that width.
-- Face, capitals, line height and the space above and below are untouched.
+- "In text" is a text block, the case header's summary, home's bio (the same text, with the same H2 and H3 in its menu), and the same fields on the editor's canvas at that width. A heading inside a list or a quote in text follows too.
+- Face, capitals, the line height's ratio and the margins above and below (set in rem) are untouched. What is set in em on the heading follows its size: the line itself, a link's underline and arrow, inline code.
 - `docs/direction.md`'s Anton line now names this as the second place Anton goes under 36px.
 
 ## Gestures
