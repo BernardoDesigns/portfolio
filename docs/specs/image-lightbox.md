@@ -29,8 +29,8 @@ Site lane, sketch first. Bernardo, Dec 28, 2026: "in any image or slide show blo
 
 | Input | Opens | Zooms | Moves | Closes |
 | --- | --- | --- | --- | --- |
-| Mouse | Click on the image (the pill says "Click to enlarge") | Click walks the image's steps (1×, 2×, 4× where the file has the pixels) and back to 1×, on the spot under the pointer; wheel; the row of steps | Drag when larger | Close, Escape, a press on the ground |
-| Trackpad | Same | Pinch (the browser sends a wheel with ctrl) | Drag | Same |
+| Mouse | Click on the image (the pill says "Click to enlarge") | The row of steps (1×, 2×, 4× where the file has the pixels); the +, - and 0 keys; Ctrl or Command with the wheel. A click on the open image does nothing and the pill says nothing there (Bernardo, Dec 29, 2026: "click to zoom should only be on mobile surfaces"); the pointer is a grab hand on a zoomed image | Drag when larger; the wheel scrolls a zoomed image (Shift for sideways where the browser does that) | Close, Escape, a press on the ground |
+| Trackpad | Same | Pinch (Chrome and Firefox send a wheel with ctrl, Safari its own gesture events) | Drag, or two fingers swiping (Bernardo, Dec 29, 2026: "zoom works but pan does not when a user has zoomed in"; the swipe used to zoom, and so did the plain wheel, which sends the same event: `wheelMove` in `components/case/lightbox.ts`). At fit a swipe or the wheel does nothing. A Magic Mouse swipes | Same |
 | Touch | Tap on the image or on the 44px magnifier in its top right corner | Double tap walks the steps; pinch; the row of steps | Drag when larger | Close, a tap on the ground |
 | Keyboard | Tab to the magnifier, Enter or Space | + and - one step, 0 to fit | Arrows when larger | Escape, Close |
 
@@ -54,7 +54,7 @@ Site lane, sketch first. Bernardo, Dec 28, 2026: "in any image or slide show blo
 | --- | --- |
 | Small file (smaller than the window) | Its own size at 1×, not blown up; no zoom, since Dec 29, 2026 (it was: 2× and 4× still zoom) |
 | Larger file slow or missing | The file the page had stays |
-| Zoom between two steps (wheel, pinch) | No step is filled |
+| Zoom between two steps (pinch, Ctrl or Command with the wheel) | No step is filled |
 | Window resized while open | The view is held inside its limits again |
 
 ## Tests

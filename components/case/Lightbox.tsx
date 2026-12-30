@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { DOT } from "../home/preview-window";
 import { ArrowGlyph, CrossGlyph } from "../icons";
-import { drawn, FIT, fitted, held, MAX, nextStep, pillWidth, pillWords, reachOf, realSlides, seat, stepBy, stepOf, STEPS, stepsFor, stepWords, transformOf, zoomed, type Size, type View } from "./lightbox";
+import { drawn, FIT, fitted, held, MAX, nextStep, pillWidth, pillWords, reachOf, realSlides, seat, stepBy, stepOf, STEPS, stepsFor, stepWords, transformOf, wheelMove, zoomed, type Size, type View } from "./lightbox";
 
 /** The figures whose images open: an image block and a slide show, in a case study's own text. */
 const FIGURES = "main.case-study figure.block-image, main.case-study figure.slide-show";
@@ -20,8 +20,8 @@ const SWIPE = 50;
  * The lightbox (Bernardo, Dec 28, 2026: "a magnifying glass when you are over the images and it opens a light box
  * that lets you see it larger and has zoom controls"; his pick of the sketch, "Grows in place" with the "Click to
  * enlarge" pill). No new surface: the page's own ground comes up over the text and the image grows from where it
- * sits to the size of the window. Three steps, 1×, 2× and 4×; a click on the image walks through them, a drag moves a
- * zoomed image, a wheel or a pinch zooms on the spot, and a slide show keeps its arrows.
+ * sits to the size of the window. Three steps, 1×, 2× and 4×; a finger's double tap walks through them (a mouse's click does not), a drag moves a
+ * zoomed image as do two fingers on a trackpad and the wheel, a pinch zooms on the spot, and a slide show keeps its arrows.
  *
  * It is mounted once by the case study's layout and listens on the page, so the blocks stay server components. A
  * figure that opens carries one button, the magnifier (components/blocks/ZoomOpen.tsx): the server leaves it out in the
@@ -38,7 +38,6 @@ export function Lightbox() {
   const count = useRef<HTMLSpanElement>(null);
   const steps = useRef<HTMLDivElement>(null);
   const pillOut = useRef<HTMLDivElement>(null);
-  const pillIn = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -290,8 +289,23 @@ export function Lightbox() {
     const onWheel = (event: WheelEvent) => {
       if (!open || closing) return;
       event.preventDefault();
-      // A trackpad pinch arrives as a wheel with Ctrl held, in finer steps.
-      to(view.scale * Math.exp(-event.deltaY * (event.ctrlKey ? 0.01 : 0.002)), centerOf(event), false);
+      const move = wheelMove(event, stageBox().height);
+      // A trackpad's pinch, or the wheel with Ctrl or Command: zoom on the spot under the pointer.
+      if ("zoom" in move) return to(view.scale * move.zoom, centerOf(event), false);
+      // Two fingers swiping, or the wheel: the image goes with them, as far as its edge. At fit there is nowhere to go.
+      if (view.scale > 1 + 1e-3) draw(held({ ...view, x: view.x + move.x, y: view.y + move.y }, size, stageBox(), reach));
+    };
+    // Safari on a Mac sends a trackpad's pinch as gesture events of its own, never as a wheel. (On an iPhone the
+    // fingers are followed as pointers below, and these are left alone.)
+    let pinched: number | null = null;
+    const onGesture = (event: Event) => {
+      event.preventDefault();
+      const gesture = event as Event & { scale?: number; clientX?: number; clientY?: number };
+      // A pinch counts from its own start. One that began while something else had the image is let go whole.
+      if (event.type === "gesturestart") pinched = open && !closing && !fingers.size ? view.scale : null;
+      if (event.type === "gestureend" || !open || closing || fingers.size) return void (pinched = null);
+      if (pinched === null || typeof gesture.scale !== "number") return;
+      to(pinched * gesture.scale, typeof gesture.clientX === "number" ? centerOf(gesture as { clientX: number; clientY: number }) : undefined, false);
     };
 
     const fingers = new Map<number, { x: number; y: number }>();
@@ -352,7 +366,9 @@ export function Lightbox() {
       if (event.pointerType === "mouse" && performance.now() - opened < DOUBLE) return;
       // A press beside the image, on the bare ground, is the way back.
       if (!onImage(event)) return hide();
-      if (event.pointerType === "mouse") return to(nextStep(view.scale, ladder), centerOf(event));
+      // Bernardo, Dec 29, 2026: "click to zoom should only be on mobile surfaces". A mouse's click on the image does
+      // nothing: it zooms with the row of steps, the keys, a pinch, or Ctrl or Command with the wheel, and drags to move.
+      if (event.pointerType === "mouse") return;
       const now = performance.now();
       if (now - tapped < DOUBLE) {
         tapped = 0;
@@ -383,9 +399,10 @@ export function Lightbox() {
     let last = 0;
     let pointed = false;
     const words = () => {
-      const el = open ? pillIn.current : pillOut.current;
-      if (!el) return;
-      const say = pillWords(!!open, view.scale, ladder);
+      // The pill is the page's: while an image is open it is away, and keeps its words and width for its return.
+      const el = pillOut.current;
+      if (!el || open) return;
+      const say = pillWords(!!open);
       if (el.textContent !== say) el.textContent = say;
       const width = pillWidth(say);
       el.style.width = `${width}px`;
@@ -410,10 +427,10 @@ export function Lightbox() {
       else last = 0;
     };
     const sense = (under: Element | null) => {
-      // Over an open image with no zoom there is nothing a click would do, so nothing is promised.
-      const over = closing || dragging ? false : open ? under === image && ladder.length > 1 : !!imageUnder(under);
+      // Over the open image a click does nothing (zoom by click is a finger's double tap), so nothing is promised.
+      const over = closing || dragging || open ? false : !!imageUnder(under);
       if (!over) return leavePill();
-      const next = open ? pillIn.current! : pillOut.current!;
+      const next = pillOut.current!;
       if (pill !== next) {
         leavePill();
         pill = next;
@@ -455,6 +472,7 @@ export function Lightbox() {
     stepsEl.addEventListener("click", onStep);
     turnEl.addEventListener("click", onTurn);
     room.addEventListener("wheel", onWheel, { passive: false });
+    for (const type of ["gesturestart", "gesturechange", "gestureend"]) room.addEventListener(type, onGesture);
     room.addEventListener("pointerdown", onDown);
     room.addEventListener("pointermove", onDrag);
     room.addEventListener("pointerup", onUp);
@@ -475,6 +493,7 @@ export function Lightbox() {
       stepsEl.removeEventListener("click", onStep);
       turnEl.removeEventListener("click", onTurn);
       room.removeEventListener("wheel", onWheel);
+      for (const type of ["gesturestart", "gesturechange", "gestureend"]) room.removeEventListener(type, onGesture);
       room.removeEventListener("pointerdown", onDown);
       room.removeEventListener("pointermove", onDrag);
       room.removeEventListener("pointerup", onUp);
@@ -518,7 +537,6 @@ export function Lightbox() {
             ))}
           </div>
         </div>
-        <div ref={pillIn} className="zoom-pill" aria-hidden="true" />
       </dialog>
       <div ref={pillOut} className="zoom-pill" aria-hidden="true" />
     </>

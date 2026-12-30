@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Image } from "../../components/blocks/Image";
 import { SlideShow } from "../../components/blocks/SlideShow";
-import { FIT, LEAST, MAX, STEPS, drawn, fitted, held, nextStep, pillWidth, pillWords, reachOf, realSlides, seat, stepBy, stepOf, stepsFor, stepWords, transformOf, zoomed } from "../../components/case/lightbox";
+import { FIT, LEAST, MAX, STEPS, drawn, fitted, held, nextStep, pillWidth, pillWords, reachOf, realSlides, seat, stepBy, stepOf, stepsFor, stepWords, transformOf, wheelMove, zoomed } from "../../components/case/lightbox";
 import { findLiteralColors } from "./literal-colors";
 
 const root = path.resolve(__dirname, "../..");
@@ -27,16 +27,19 @@ describe("the lightbox's arithmetic", () => {
     expect(fitted({ width: 0, height: 0 }, stage)).toEqual({ width: 0, height: 0 });
   });
 
-  it("walks a click through 1, 2, 4 and back to fit, and says what the next click does", () => {
+  it("walks a double tap through 1, 2, 4 and back to fit, and promises a mouse nothing over the open image", () => {
     expect(STEPS).toEqual([1, 2, 4]);
     expect([1, 2, 4].map((step) => nextStep(step))).toEqual([2, 4, 1]);
     expect(nextStep(1.5)).toBe(2);
     expect(nextStep(3)).toBe(4);
-    expect(pillWords(false, 1)).toBe("Click to enlarge");
-    expect(pillWords(true, 1)).toBe("Click to zoom");
-    expect(pillWords(true, 2)).toBe("Click to zoom");
-    expect(pillWords(true, 4)).toBe("Click to fit");
-    for (const words of ["Click to enlarge", "Click to zoom", "Click to fit"]) expect(words).not.toMatch(/rub/i);
+    // Bernardo, Dec 29, 2026: "click to zoom should only be on mobile surfaces". The pill promises a click on the
+    // page only; over the open image a mouse's click does nothing, and the pill says nothing.
+    expect(pillWords(false)).toBe("Click to enlarge");
+    expect(pillWords(true)).toBe("");
+    const code = read("components/case/Lightbox.tsx");
+    expect(code).toMatch(/if \(event\.pointerType === "mouse"\) return;/);
+    expect(code).not.toMatch(/Click to zoom|Click to fit/);
+    expect(read("components/case/lightbox.ts")).not.toMatch(/"Click to zoom"|"Click to fit"/);
   });
 
   it("knows the step a free zoom is on, and the next one either way", () => {
@@ -71,7 +74,6 @@ describe("the lightbox's arithmetic", () => {
     expect([4, 2.25, 1.83].map(stepWords)).toEqual(["4×", "2.3×", "1.8×"]);
     const steps = stepsFor(2.25);
     expect([nextStep(1, steps), nextStep(2.25, steps), stepBy(1, 1, steps), stepBy(2.25, 1, steps), stepBy(2.25, -1, steps), stepOf(2.25, steps)]).toEqual([2.25, 1, 2.25, 2.25, 1, 2.25]);
-    expect([pillWords(true, 1, steps), pillWords(true, 2.25, steps), pillWords(true, 1, [1]), pillWords(false, 1, [1])]).toEqual(["Click to zoom", "Click to fit", "", "Click to enlarge"]);
     const stage = { width: 390, height: 600 };
     expect(held({ scale: 9, x: 0, y: 0 }, onPhone, stage, 2.25).scale).toBe(2.25);
     expect(zoomed(FIT, 4, onPhone, stage, { x: 0, y: 0 }, 2.25).scale).toBe(2.25);
@@ -124,7 +126,7 @@ describe("the lightbox's arithmetic", () => {
 
   it("sizes the pill for its words and leaves the slide show's loop copies out", () => {
     expect(pillWidth("Click to open")).toBe(136);
-    expect(pillWidth("Click to enlarge")).toBeGreaterThan(pillWidth("Click to fit"));
+    expect(pillWidth("Click to enlarge")).toBeGreaterThan(pillWidth("Click to open"));
     expect(realSlides(["c", 1, 2, 3, "c"], 3)).toEqual([1, 2, 3]);
     expect(realSlides([1, 2, 3], 3)).toEqual([1, 2, 3]);
   });
@@ -183,5 +185,37 @@ describe("the lightbox's styles", () => {
   it("is mounted by the public case study layout only", () => {
     expect(read("app/(site)/work/[slug]/layout.tsx")).toContain("<Lightbox />");
     expect(read("lib/puck/frames.tsx")).not.toContain("Lightbox");
+  });
+});
+
+// Bernardo, Dec 29, 2026: "zoom works but pan does not when a user has zoomed in". Two fingers on a trackpad zoomed.
+describe("what a wheel event asks of the open image", () => {
+  const event = (over: Partial<Parameters<typeof wheelMove>[0]>) => ({ deltaX: 0, deltaY: 0, deltaMode: 0, ctrlKey: false, metaKey: false, ...over });
+  it("moves the image the way the fingers go, for a swipe and for a wheel's notch alike", () => {
+    expect(wheelMove(event({ deltaY: 4 }), 600)).toEqual({ x: 0, y: -4 });
+    expect(wheelMove(event({ deltaX: -31, deltaY: 2 }), 600)).toEqual({ x: 31, y: -2 });
+    // Chrome's notch, a Mac's accelerated one and Safari's are all just a move.
+    expect(wheelMove(event({ deltaY: 100 }), 600)).toEqual({ x: 0, y: -100 });
+    expect(wheelMove(event({ deltaY: 4.0002 }), 600)).toEqual({ x: 0, y: -4.0002 });
+  });
+  it("turns lines and pages into pixels (Firefox's wheel counts in lines)", () => {
+    expect(wheelMove(event({ deltaY: 3, deltaMode: 1 }), 600)).toEqual({ x: 0, y: -48 });
+    expect(wheelMove(event({ deltaY: 1, deltaMode: 2 }), 600)).toEqual({ x: 0, y: -600 });
+  });
+  it("zooms for a pinch and for Command with the wheel: in for fingers apart, out for together", () => {
+    const pinchOut = wheelMove(event({ deltaY: -10, ctrlKey: true }), 600);
+    const pinchIn = wheelMove(event({ deltaY: 10, ctrlKey: true }), 600);
+    expect("zoom" in pinchOut && pinchOut.zoom).toBeCloseTo(Math.exp(0.1), 6);
+    expect("zoom" in pinchIn && pinchIn.zoom).toBeLessThan(1);
+    const command = wheelMove(event({ deltaY: -100, metaKey: true }), 600);
+    expect("zoom" in command && command.zoom).toBeCloseTo(Math.exp(0.2), 6);
+    // A line-mode wheel with Ctrl zooms by its pixels, not by a sliver.
+    const lines = wheelMove(event({ deltaY: -1, deltaMode: 1, ctrlKey: true }), 600);
+    expect("zoom" in lines && lines.zoom).toBeCloseTo(Math.exp(0.16), 6);
+    // One event is a quarter at most, either way: a wheel's notch with Ctrl is a step, not a leap to the end.
+    const notch = wheelMove(event({ deltaY: -100, ctrlKey: true }), 600);
+    const back = wheelMove(event({ deltaY: 300, ctrlKey: true }), 600);
+    expect("zoom" in notch && notch.zoom).toBeCloseTo(Math.exp(0.25), 6);
+    expect("zoom" in back && back.zoom).toBeCloseTo(Math.exp(-0.25), 6);
   });
 });
