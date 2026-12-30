@@ -1,13 +1,14 @@
 {
   "schemaVersion": 4,
   "slug": "humblebundle",
-  "updatedAt": "2026-12-27T14:41:23.979Z",
+  "updatedAt": "2026-12-30T14:40:23.943Z",
   "root": {
     "props": {
       "title": "Systems Approach, Four Wins",
       "client": "Humble Bundle",
       "role": "First Director of Design",
       "year": 2017,
+      "detail": "2019",
       "summary": {
         "type": "doc",
         "content": [
@@ -16,7 +17,19 @@
             "content": [
               {
                 "type": "text",
-                "text": "How a new promotions engine, reusable components and a multi content homepage improved operations, grew revenue, raised more money for charity, and transformed a design team."
+                "text": "How a new promotions engine, reusable components and a multi content homepage improved operations, grew revenue, raised more money for charity, and transformed a design team. This led to an "
+              },
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "link",
+                    "attrs": {
+                      "href": "https://www.polygon.com/2017/10/13/16473542/ign-buys-humble-bundle/"
+                    }
+                  }
+                ],
+                "text": "acquisition by IGN."
               }
             ]
           }
@@ -54,21 +67,30 @@
   },
   "content": [
     {
+      "type": "SectionHeading",
+      "props": {
+        "id": "SectionHeading-b7f02157-fd89-4fca-b9a0-8cd292c0ae1d",
+        "eyebrow": "The Problem",
+        "title": "Design was the bottleneck",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
       "type": "RichText",
       "props": {
-        "id": "rt-1",
+        "id": "RichText-2a50776f-9334-4843-88b4-96a23ec36c85",
         "doc": {
           "type": "doc",
           "content": [
             {
-              "type": "heading",
-              "attrs": {
-                "level": 2
-              },
+              "type": "paragraph",
               "content": [
                 {
                   "type": "text",
-                  "text": "Humble Bundle had a unique model."
+                  "text": "Humble Bundle sold games, books and software at pay what you want prices, and every bundle supported a charity. I was its first Director of Design."
                 }
               ]
             },
@@ -77,21 +99,43 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "It packaged digital goods such as books, games and software, sold them pay what you want, and each bundle supported a charity."
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "The main pieces were a template-driven promotions engine to enable marketing, a new homepage with a reusable featured bundle component to free the design team, and a redesigned monthly subscription page to launch a new vertical. Together they improved operations, grew revenue, raised more money for charity, and transformed the design team."
+                  "text": "The old page could only really feature one bundle at a time, and a designer hand-built every promotion. Promotions fought products for attention, and marketing waited on design."
                 }
               ]
             }
           ]
         },
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "BeforeAfter",
+      "props": {
+        "id": "BeforeAfter-dba25ad6-f01e-4596-a728-8acfb9069e48",
+        "before": {
+          "src": "/media/humblebundle/f2a10992ae7254d5f2187033.webp",
+          "alt": "",
+          "name": "2-old-bundle-page.webp",
+          "width": 2500,
+          "height": 1745,
+          "original": "originals/humblebundle/6e3ec4e2-ddf2-4f33-965c-a5362cff128e.webp"
+        },
+        "after": {
+          "src": "/media/humblebundle/bb196fa222299a25c46fcf7d.webp",
+          "alt": "",
+          "name": "4-humble-home-slider-full-grid.webp",
+          "width": 2500,
+          "height": 1745,
+          "original": "originals/humblebundle/4027bcf0-81b4-42bb-b719-b063eb5058c3.webp"
+        },
+        "labels": {
+          "before": "Before",
+          "after": "After"
+        },
+        "startPosition": 50,
         "placement": {
           "start": 2,
           "span": 10
@@ -102,11 +146,35 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-1",
-        "eyebrow": "Discovery",
-        "title": "Mapping the entire product",
+        "eyebrow": "What I Decided",
+        "title": "Systems first, pages second",
         "placement": {
           "start": 2,
           "span": 10
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-2da7ac33-2ca1-4b19-8d3c-bbb880595ad4",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Before designing anything I mapped the whole product: 49 screens, traced as the four journeys people actually take. That surfaced three separate checkouts and inconsistent navigation."
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
         }
       }
     },
@@ -128,9 +196,61 @@
       }
     },
     {
+      "type": "SectionHeading",
+      "props": {
+        "id": "sh-2",
+        "eyebrow": "The Solutions",
+        "title": "the tools that uncuffed the design team",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
+      "type": "Embed",
+      "props": {
+        "id": "Embed-b60e3024-a86d-481b-8deb-bebebcf5d6ad",
+        "url": "https://featured-bundle-engine.bernardodesigns.com/",
+        "title": "Featured Bundle Component",
+        "aspect": 1.7777777777777777,
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
       "type": "RichText",
       "props": {
-        "id": "rt-2",
+        "id": "RichText-201ea716-6bc1-41d4-97ba-93b31af5eb91",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Featured Bundle Component demo"
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 5
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-ed070cd9-39a9-472e-9084-5b951443dbba",
         "doc": {
           "type": "doc",
           "content": [
@@ -139,16 +259,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Before designing anything I mapped the whole product. I screenshotted all 49 screens and traced them as the four journeys people actually take. That surfaced three separate checkouts and inconsistent navigation."
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "This case study focuses on the Bundles and Monthly paths, which were the biggest revenue drivers for the company."
+                  "text": "Then we built three things: a template engine marketing could run without design or developers, a homepage on one 12 column grid that could sell several bundles at once, and a menu that put every live bundle one click away"
                 }
               ]
             }
@@ -163,9 +274,9 @@
     {
       "type": "SectionHeading",
       "props": {
-        "id": "sh-2",
-        "eyebrow": "Discovery",
-        "title": "Three design problems on one page",
+        "id": "SectionHeading-7876bc57-ca7b-4480-8393-70e265e58ed9",
+        "eyebrow": "the Decision",
+        "title": "No more one-off image based banners",
         "placement": {
           "start": 2,
           "span": 10
@@ -175,12 +286,12 @@
     {
       "type": "Image",
       "props": {
-        "id": "img-3",
+        "id": "img-6",
         "image": {
-          "src": "/media/humblebundle/ff8395e83b9e4d2bcb271f67.webp",
-          "alt": "The previous bundle page, annotated to show tab navigation, a cross promotion banner, and a single product layout",
-          "width": 2500,
-          "height": 1745
+          "src": "/media/humblebundle/69fce6b32c419b39403b42ab.webp",
+          "alt": "Banner map on the column grid showing all four templates: a green alert bar, a small text banner, a medium banner with a Subscribe Now button, and a large DiRT 4 banner with logo, headline, copy, and button",
+          "width": 3309,
+          "height": 3840
         },
         "size": "wide",
         "placement": {
@@ -190,16 +301,39 @@
       }
     },
     {
-      "type": "Image",
+      "type": "RichText",
       "props": {
-        "id": "img-4",
-        "image": {
-          "src": "/media/humblebundle/9bc6f9114595c01efe5e3ab4.webp",
-          "alt": "The old top navigation, annotated to point out that the Book Bundles tab and the second bundle sub tab were easy to miss",
-          "width": 3840,
-          "height": 605
+        "id": "RichText-a0ecf01f-8b53-415c-a979-2edd0f6883b0",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Marketing Template Engine demo"
+                }
+              ]
+            }
+          ]
         },
-        "size": "wide",
+        "placement": {
+          "start": 3,
+          "span": 5
+        },
+        "minHeight": 56
+      }
+    },
+    {
+      "type": "Embed",
+      "props": {
+        "id": "Embed-31ec371d-cee0-48ce-b08c-98eec7aa9378",
+        "url": "https://banner-template-engine.bernardodesigns.com/",
+        "aspect": 1.7777777777777777,
         "placement": {
           "start": 2,
           "span": 10
@@ -214,49 +348,11 @@
           "type": "doc",
           "content": [
             {
-              "type": "bulletList",
+              "type": "paragraph",
               "content": [
                 {
-                  "type": "listItem",
-                  "content": [
-                    {
-                      "type": "paragraph",
-                      "content": [
-                        {
-                          "type": "text",
-                          "text": "Design was a blocker for marketing and operations"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "listItem",
-                  "content": [
-                    {
-                      "type": "paragraph",
-                      "content": [
-                        {
-                          "type": "text",
-                          "text": "Products fought for user attention"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "listItem",
-                  "content": [
-                    {
-                      "type": "paragraph",
-                      "content": [
-                        {
-                          "type": "text",
-                          "text": "The navigation needed to be standardized"
-                        }
-                      ]
-                    }
-                  ]
+                  "type": "text",
+                  "text": "I replaced one-off banners with a reusable, CMS-managed component. The key move was letting the content pick the template. Add a logo and a button and you get a bigger format. Keep it to one line and you get the alert bar."
                 }
               ]
             },
@@ -265,16 +361,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "The old page could only really feature one bundle at a time, and it meant a designer hand-building marketing promotions as well as bundle assets. User research showed the page hurt discovery: promotions fought products for attention, and the navigation lacked consistency."
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Each business vertical needed its own clear place to live, so the navigation had to be simplified."
+                  "text": "Marketers own copy, color and imagery. Templates protect hierarchy."
                 }
               ]
             }
@@ -290,25 +377,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-3",
-        "eyebrow": "Discovery",
-        "title": "Every active bundle, one click away",
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
-      "type": "Image",
-      "props": {
-        "id": "img-5",
-        "image": {
-          "src": "/media/humblebundle/d1bd074053739258855e14cd.webp",
-          "alt": "The redesigned nav with the 5 Bundles dropdown open, showing tiles for the Yogscast Jingle Jam, Riverdale and Archie comics, Codemasters Racing, Stellar Sci-Fi and Fantasy, and Java by O'Reilly bundles",
-          "width": 2000,
-          "height": 1126
-        },
-        "size": "wide",
+        "eyebrow": "All 3 Systems together",
+        "title": "see how all 3 solutions worked together",
         "placement": {
           "start": 2,
           "span": 10
@@ -327,7 +397,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "In the old nav, bundles hid behind category tabs and sub tabs, so people missed whole verticals like books. The redesigned nav added a Bundles menu, and its label shows how many bundles are live right now."
+                  "text": "After the new homepage, navigation and promotion engine went live, average order value rose 9.3%, engagement with featured bundles rose 17.3% and charitable contributions rose 22.9% year over year."
                 }
               ]
             },
@@ -336,7 +406,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Open it and you see every active bundle as a tile, across games, comics and books, with its time left. It lives in the global nav, so wherever you are in the product, every live bundle is one click away. That made it easier to run several bundles at once without any of them getting buried."
+                  "text": "With the production grind automated, I coached four production artists into product designers. IGN acquired Humble Bundle during my tenure."
                 }
               ]
             }
@@ -349,11 +419,31 @@
       }
     },
     {
+      "type": "Video",
+      "props": {
+        "id": "vid-1",
+        "vimeoUrl": "https://vimeo.com/246620643",
+        "videoId": "246620643",
+        "mode": "player",
+        "poster": {
+          "src": "/media/humblebundle/d8975a53daab1ab6523882bf.webp",
+          "width": 1280,
+          "height": 720
+        },
+        "aspect": 1.7778,
+        "caption": "Humble Home during the Fall Sale.",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
       "type": "SectionHeading",
       "props": {
         "id": "sh-4",
-        "eyebrow": "The approach",
-        "title": "Each improvement fed downstream into the next",
+        "eyebrow": "The net effect",
+        "title": "Each improvement fed into the next",
         "placement": {
           "start": 2,
           "span": 10
@@ -484,487 +574,12 @@
     {
       "type": "SectionHeading",
       "props": {
-        "id": "sh-5",
-        "eyebrow": "Win 1 · Operations",
-        "title": "Content driven promotional templates",
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
-      "type": "Image",
-      "props": {
-        "id": "img-6",
-        "image": {
-          "src": "/media/humblebundle/69fce6b32c419b39403b42ab.webp",
-          "alt": "Banner map on the column grid showing all four templates: a green alert bar, a small text banner, a medium banner with a Subscribe Now button, and a large DiRT 4 banner with logo, headline, copy, and button",
-          "width": 3309,
-          "height": 3840
-        },
-        "size": "wide",
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
-      "type": "RichText",
-      "props": {
-        "id": "rt-6",
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "I replaced one-off banners with a reusable, CMS-managed component. The key move was letting the content pick the template. Add a logo and a button and you get a bigger format. Keep it to one line and you get the alert bar."
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Marketing could run concurrent promotions and experiments without waiting on design or developers, which freed the team for strategic work."
-                }
-              ]
-            }
-          ]
-        },
-        "placement": {
-          "start": 3,
-          "span": 8
-        }
-      }
-    },
-    {
-      "type": "SectionHeading",
-      "props": {
-        "id": "sh-6",
-        "eyebrow": "Win 1 · Operations",
-        "title": "How the template engine worked",
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
-      "type": "Image",
-      "props": {
-        "id": "img-885816eb",
-        "image": {
-          "src": "/media/humblebundle/f3a5e4e83c459c703e75df1a.webp",
-          "alt": "Template engine editor with banner text, a DiRT Rally logo with scale slider, and headline and button modules switched on",
-          "width": 1860,
-          "height": 3740
-        },
-        "size": "inline",
-        "placement": {
-          "start": 3,
-          "span": 8
-        }
-      }
-    },
-    {
-      "type": "Image",
-      "props": {
-        "id": "img-50761b3c",
-        "image": {
-          "src": "/media/humblebundle/5eb05f2b09f6ffd25d07505a.webp",
-          "alt": "Live preview of a large DiRT Rally promotion banner sitting at the top of a placeholder store page",
-          "width": 3060,
-          "height": 3270
-        },
-        "size": "inline",
-        "placement": {
-          "start": 3,
-          "span": 8
-        }
-      }
-    },
-    {
-      "type": "RichText",
-      "props": {
-        "id": "rt-7",
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "bulletList",
-              "content": [
-                {
-                  "type": "listItem",
-                  "content": [
-                    {
-                      "type": "paragraph",
-                      "content": [
-                        {
-                          "type": "text",
-                          "text": "Marketers own copy, color and imagery"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "listItem",
-                  "content": [
-                    {
-                      "type": "paragraph",
-                      "content": [
-                        {
-                          "type": "text",
-                          "text": "Templates protect hierarchy"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "listItem",
-                  "content": [
-                    {
-                      "type": "paragraph",
-                      "content": [
-                        {
-                          "type": "text",
-                          "text": "Live preview, one-click embed"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Content drove the template, with guardrails so the design never broke. The goal was freedom for both the marketing and design teams."
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "I built a working recreation of the promotions tool: "
-                },
-                {
-                  "type": "text",
-                  "marks": [
-                    {
-                      "type": "link",
-                      "attrs": {
-                        "href": "https://banner-template-engine.bellwetherdesigns.io"
-                      }
-                    }
-                  ],
-                  "text": "try the template engine"
-                },
-                {
-                  "type": "text",
-                  "text": "."
-                }
-              ]
-            }
-          ]
-        },
-        "placement": {
-          "start": 3,
-          "span": 8
-        }
-      }
-    },
-    {
-      "type": "SectionHeading",
-      "props": {
-        "id": "sh-7",
+        "id": "sh-11",
         "eyebrow": "Win 2 · Product discovery",
-        "title": "Mapping the multi grid homepage",
+        "title": "Storytelling with animation",
         "placement": {
           "start": 2,
           "span": 10
-        }
-      }
-    },
-    {
-      "type": "Image",
-      "props": {
-        "id": "img-362ec6ed",
-        "image": {
-          "src": "/media/humblebundle/1ebb2ae7006602602e94cf4b.webp",
-          "alt": "Grid spec for the new homepage showing a full width Adult Swim bundle tile, half width Oceans Day tiles with a hover state, and third width tiles over pink 12 column guides",
-          "width": 1774,
-          "height": 2560
-        },
-        "size": "inline",
-        "placement": {
-          "start": 3,
-          "span": 8
-        }
-      }
-    },
-    {
-      "type": "Image",
-      "props": {
-        "id": "img-bccc5c3d",
-        "image": {
-          "src": "/media/humblebundle/94d37d362a2f55393aff03c3.webp",
-          "alt": "Hero width bundle at the top of the homepage: the Sekai Project bundle with pitch, pricing, Get The Bundle button, and countdown timer",
-          "width": 2080,
-          "height": 1800
-        },
-        "size": "inline",
-        "placement": {
-          "start": 3,
-          "span": 8
-        }
-      }
-    },
-    {
-      "type": "RichText",
-      "props": {
-        "id": "rt-8",
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Before designing the homepage itself, we mapped every tile size to one 12 column grid. A featured bundle could run full width, then drop to half, third or quarter width as it shared the page with other bundles."
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Each tile kept the same parts at every size: art, bundle name, price, count and time left. The hover state swaps the art for the pitch and a Get The Bundle button, so the grid stays visual until someone shows interest."
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "This map is what let marketing put several bundles and store products on one page without a custom layout each time. "
-                },
-                {
-                  "type": "text",
-                  "marks": [
-                    {
-                      "type": "link",
-                      "attrs": {
-                        "href": "https://featured-bundle-engine.bellwetherdesigns.io"
-                      }
-                    }
-                  ],
-                  "text": "Try the bundle engine"
-                },
-                {
-                  "type": "text",
-                  "text": "."
-                }
-              ]
-            }
-          ]
-        },
-        "placement": {
-          "start": 3,
-          "span": 8
-        }
-      }
-    },
-    {
-      "type": "SectionHeading",
-      "props": {
-        "id": "sh-8",
-        "eyebrow": "Win 2 · Product discovery",
-        "title": "Stamps for every kind of bundle",
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
-      "type": "Image",
-      "props": {
-        "id": "img-7",
-        "image": {
-          "src": "/media/humblebundle/6bf05844f0c4831250ef14db.webp",
-          "alt": "Twelve circular bundle stamps for games, books, audio, comics, mobile, software, mixed, Trove, Originals, and Monthly",
-          "width": 3840,
-          "height": 2550
-        },
-        "size": "wide",
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
-      "type": "RichText",
-      "props": {
-        "id": "rt-9",
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Twelve custom stamps tell games, books, software, comics and Humble originals apart at a glance, so product tiles are clear to identify."
-                }
-              ]
-            }
-          ]
-        },
-        "placement": {
-          "start": 3,
-          "span": 8
-        }
-      }
-    },
-    {
-      "type": "SectionHeading",
-      "props": {
-        "id": "sh-9",
-        "eyebrow": "Win 2 · Product discovery",
-        "title": "Humble Home, a new mixed content homepage",
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
-      "type": "Image",
-      "props": {
-        "id": "img-ba864144",
-        "image": {
-          "src": "/media/humblebundle/a15a5df58fb010060d517791.webp",
-          "alt": "Humble Home homepage showing a featured bundle, a grid of concurrent bundles, a sale banner, and store products",
-          "width": 1200,
-          "height": 1350
-        },
-        "size": "inline",
-        "placement": {
-          "start": 3,
-          "span": 8
-        }
-      }
-    },
-    {
-      "type": "RichText",
-      "props": {
-        "id": "rt-10",
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Before this, the site really only had room for one featured bundle. We recommended a homepage that could sell several bundles and store products at the same time: the Featured Bundle at the top, then a grid that displays products and promotions together."
-                }
-              ]
-            }
-          ]
-        },
-        "placement": {
-          "start": 3,
-          "span": 8
-        }
-      }
-    },
-    {
-      "type": "Video",
-      "props": {
-        "id": "vid-1",
-        "vimeoUrl": "https://vimeo.com/246620643",
-        "videoId": "246620643",
-        "mode": "player",
-        "poster": {
-          "src": "/media/humblebundle/d8975a53daab1ab6523882bf.webp",
-          "width": 1280,
-          "height": 720
-        },
-        "aspect": 1.7778,
-        "caption": "Humble Home during the Fall Sale.",
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
-      "type": "SectionHeading",
-      "props": {
-        "id": "sh-10",
-        "eyebrow": "Win 2 · Product discovery",
-        "title": "Telling the Humble Monthly story",
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
-      "type": "Image",
-      "props": {
-        "id": "img-32d9f4c9",
-        "image": {
-          "src": "/media/humblebundle/b8538104abcb2835de13885b.webp",
-          "alt": "Redesigned Humble Monthly page: an illustrated hero pulling a glowing sword from a stone beside the headline Instantly Unlock A Great Game",
-          "width": 1550,
-          "height": 1079
-        },
-        "size": "wide",
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
-      "type": "RichText",
-      "props": {
-        "id": "rt-11",
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "To explain the subscription, we put a custom character into lightly animated scenes that unfold as you scroll. The character was created by Sara Gross, who co-developed the narrative with me."
-                }
-              ]
-            }
-          ]
-        },
-        "placement": {
-          "start": 3,
-          "span": 8
         }
       }
     },
@@ -982,35 +597,6 @@
         },
         "aspect": 1.7778,
         "caption": "The Humble Monthly marketing page.",
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
-      "type": "SectionHeading",
-      "props": {
-        "id": "sh-11",
-        "eyebrow": "Win 2 · Product discovery",
-        "title": "Storytelling with animation",
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
-      "type": "Image",
-      "props": {
-        "id": "img-8",
-        "image": {
-          "src": "/media/humblebundle/c6f077b3d7e050f7d6e2fc9f.webp",
-          "alt": "Scene construction diagram showing background, detail, content, and foreground layers of an animated Humble Monthly scene",
-          "width": 3840,
-          "height": 2998
-        },
-        "size": "wide",
         "placement": {
           "start": 2,
           "span": 10
@@ -1051,11 +637,16 @@
       }
     },
     {
-      "type": "SectionHeading",
+      "type": "Image",
       "props": {
-        "id": "sh-12",
-        "eyebrow": "Win 3 · Charity contributions",
-        "title": "Every bundle gave something back",
+        "id": "img-8",
+        "image": {
+          "src": "/media/humblebundle/c6f077b3d7e050f7d6e2fc9f.webp",
+          "alt": "Scene construction diagram showing background, detail, content, and foreground layers of an animated Humble Monthly scene",
+          "width": 3840,
+          "height": 2998
+        },
+        "size": "wide",
         "placement": {
           "start": 2,
           "span": 10
@@ -1063,16 +654,11 @@
       }
     },
     {
-      "type": "Image",
+      "type": "SectionHeading",
       "props": {
-        "id": "img-a99ba69d",
-        "image": {
-          "src": "/media/humblebundle/54aac8567639c94fa7b1a183.webp",
-          "alt": "Illustrated banner showing the running total of charitable contributions",
-          "width": 3840,
-          "height": 889
-        },
-        "size": "wide",
+        "id": "sh-12",
+        "eyebrow": "Win 3 · Charity contributions",
+        "title": "Every bundle gave something back",
         "placement": {
           "start": 2,
           "span": 10
@@ -1113,38 +699,19 @@
       }
     },
     {
-      "type": "SectionHeading",
+      "type": "Image",
       "props": {
-        "id": "sh-13",
-        "eyebrow": "The results",
-        "title": "What changed in the numbers",
+        "id": "img-a99ba69d",
+        "image": {
+          "src": "/media/humblebundle/54aac8567639c94fa7b1a183.webp",
+          "alt": "Illustrated banner showing the running total of charitable contributions",
+          "width": 3840,
+          "height": 889
+        },
+        "size": "wide",
         "placement": {
           "start": 2,
           "span": 10
-        }
-      }
-    },
-    {
-      "type": "RichText",
-      "props": {
-        "id": "rt-14",
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Average order value speaks to the business, featured bundle engagement speaks to the product, and charitable contributions speak to the mission. All three were driven by the new homepage, navigation and promotion engine."
-                }
-              ]
-            }
-          ]
-        },
-        "placement": {
-          "start": 3,
-          "span": 8
         }
       }
     },
@@ -1203,18 +770,6 @@
       }
     },
     {
-      "type": "SectionHeading",
-      "props": {
-        "id": "sh-15",
-        "eyebrow": "The outcome",
-        "title": "An IGN acquisition",
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
       "type": "Image",
       "props": {
         "id": "img-08147702",
@@ -1228,91 +783,6 @@
         "placement": {
           "start": 2,
           "span": 10
-        }
-      }
-    },
-    {
-      "type": "RichText",
-      "props": {
-        "id": "rt-16",
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "IGN acquired Humble Bundle during my tenure. I'm proud that the systems and the team we built were part of that story."
-                }
-              ]
-            },
-            {
-              "type": "orderedList",
-              "content": [
-                {
-                  "type": "listItem",
-                  "content": [
-                    {
-                      "type": "paragraph",
-                      "content": [
-                        {
-                          "type": "text",
-                          "text": "Strategic internal tools."
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "listItem",
-                  "content": [
-                    {
-                      "type": "paragraph",
-                      "content": [
-                        {
-                          "type": "text",
-                          "text": "Increased overall revenue."
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "listItem",
-                  "content": [
-                    {
-                      "type": "paragraph",
-                      "content": [
-                        {
-                          "type": "text",
-                          "text": "More money raised for charities."
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "listItem",
-                  "content": [
-                    {
-                      "type": "paragraph",
-                      "content": [
-                        {
-                          "type": "text",
-                          "text": "A team that evolved with the product."
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        "placement": {
-          "start": 3,
-          "span": 8
         }
       }
     }
