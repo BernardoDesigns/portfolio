@@ -32,7 +32,7 @@ The 12 columns are the content frame: 1280px at most, with a gutter on each side
 - A block that cannot take it (text and the rest) stops at column 1 and 12 as before.
 - Under 768px the canvas has no side points (blocks stack), so it is set on a wider canvas and shows on every width.
 - A block carried by its handle changes rows and stays edge to edge: it is the whole row, so it is never set beside another block.
-- The bottom points of an edge to edge block lie over the add line under it, which runs where they stand.
+- The add line under an edge to edge block stops a point's width short of each side, so the bottom points, which stand there, take their own presses.
 
 ## Not in this
 

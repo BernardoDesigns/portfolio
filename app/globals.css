@@ -6265,10 +6265,12 @@ span.editor-more {
   left: 0;
 }
 
-/* Inside the block's width a bottom point stands where the add line under the block runs: the point lies over it there, so
-   a press on the point is the point's. The "+" in the line's middle is far from either corner. */
-.editor-frame[data-edge] .editor-point[data-corner^="b"] {
-  z-index: 4;
+/* Inside the block's width a bottom point stands where the add line under the block runs, and the line would take its
+   press. Under an edge to edge block the line stops a point's width short of each side. A point gets no z-index: it
+   makes no stacking context, so its patch still stacks against the handle (above). */
+.case-study [data-edge] > .editor-block > .editor-add {
+  right: 44px;
+  left: 44px;
 }
 
 /* The block's own Tab stop, drawn over the block's box and taking no clicks. With keyboard focus it wears the dashed line a
