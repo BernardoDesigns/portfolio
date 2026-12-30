@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { DOT } from "../home/preview-window";
 import { ArrowGlyph, CrossGlyph } from "../icons";
-import { drawn, FIT, fitted, held, MAX, nextStep, pillWidth, pillWords, reachOf, realSlides, seat, stepBy, stepOf, STEPS, stepsFor, stepWords, transformOf, zoomed, type Size, type View } from "./lightbox";
+import { drawn, FIT, fitted, held, MAX, nextStep, pillWidth, pillWords, reachOf, realSlides, seat, stepBy, stepOf, STEPS, stepsFor, stepWords, transformOf, WHEEL_GAP, wheelKind, zoomed, type Size, type View } from "./lightbox";
 
 /** The figures whose images open: an image block and a slide show, in a case study's own text. */
 const FIGURES = "main.case-study figure.block-image, main.case-study figure.slide-show";
@@ -287,11 +287,19 @@ export function Lightbox() {
       } else return;
       event.preventDefault();
     };
+    let wheeled: { kind: "zoom" | "pan"; at: number } | null = null;
     const onWheel = (event: WheelEvent) => {
       if (!open || closing) return;
       event.preventDefault();
+      const now = performance.now();
+      // Ctrl or Command decides for its own event only: lifting the key mid swipe goes back to what the swipe was.
+      const keyed = event.ctrlKey || event.metaKey;
+      const kind = wheelKind(event as WheelEvent & { wheelDeltaY?: number }, wheeled && now - wheeled.at < WHEEL_GAP ? wheeled.kind : undefined);
+      if (!keyed) wheeled = { kind, at: now };
       // A trackpad pinch arrives as a wheel with Ctrl held, in finer steps.
-      to(view.scale * Math.exp(-event.deltaY * (event.ctrlKey ? 0.01 : 0.002)), centerOf(event), false);
+      if (kind === "zoom") return to(view.scale * Math.exp(-event.deltaY * (event.ctrlKey ? 0.01 : 0.002)), centerOf(event), false);
+      // Two fingers swiping: the image goes with them, as far as its edge. At fit there is nowhere to go.
+      if (view.scale > 1 + 1e-3) draw(held({ ...view, x: view.x - event.deltaX, y: view.y - event.deltaY }, size, stageBox(), reach));
     };
 
     const fingers = new Map<number, { x: number; y: number }>();

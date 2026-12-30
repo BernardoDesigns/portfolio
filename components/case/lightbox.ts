@@ -74,6 +74,28 @@ export function zoomed(view: View, scale: number, image: Size, stage: Size, at =
   return held({ scale: to, x: at.x - ((at.x - view.x) / view.scale) * to, y: at.y - ((at.y - view.y) / view.scale) * to }, image, stage, max);
 }
 
+export type Wheel = { deltaX: number; deltaY: number; deltaMode: number; ctrlKey: boolean; metaKey: boolean; wheelDeltaY?: number };
+/** Wheel events closer together than this are one gesture, and a gesture stays what it started as. */
+export const WHEEL_GAP = 180;
+
+/**
+ * What a wheel event is for (Bernardo, Dec 29, 2026: "zoom works but pan does not when a user has zoomed in"). Two
+ * fingers swiping on a trackpad and a wheel's notches both arrive as wheel events:
+ * - with Ctrl or Command held it zooms (a trackpad pinch arrives as a wheel with Ctrl held);
+ * - a wheel's notch zooms, as it always has: whole lines, or the 120 a notch has always counted in `wheelDelta`,
+ *   straight up or down;
+ * - anything else is a swipe, and moves the image.
+ * `last` is what the event before it was when that one came less than WHEEL_GAP ago: a swipe that happens to pass
+ * through a notch's numbers stays a swipe.
+ */
+export function wheelKind(event: Wheel, last?: "zoom" | "pan"): "zoom" | "pan" {
+  if (event.ctrlKey || event.metaKey) return "zoom";
+  if (last) return last;
+  if (event.deltaMode !== 0) return "zoom";
+  const notch = event.wheelDeltaY !== undefined && event.wheelDeltaY !== 0 && event.wheelDeltaY % 120 === 0;
+  return notch && event.deltaX === 0 ? "zoom" : "pan";
+}
+
 /** The step a click on the image goes to: the next one up, and from the last back to fit. */
 export function nextStep(scale: number, steps: readonly number[] = STEPS): number {
   return steps.find((step) => step > scale + NEAR) ?? steps[0];

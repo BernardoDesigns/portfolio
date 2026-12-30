@@ -96,6 +96,76 @@ test("a mouse gets the pill over an image, a click opens it larger, clicks walk 
   expect(errors).toEqual([]);
 });
 
+// Bernardo, Dec 29, 2026: "zoom works but pan does not when a user has zoomed in".
+test("a zoomed image follows a mouse drag, stops at its edge, and the drag's release doesn't zoom", async ({ page }) => {
+  await page.setViewportSize({ width: 720, height: 800 });
+  const errors = await ready(page);
+  const small = page.locator("figure.block-image img").first();
+  await small.scrollIntoViewIfNeeded();
+  const seat = (await small.boundingBox())!;
+  await page.mouse.click(seat.x + seat.width / 2, seat.y + seat.height / 2);
+  await expect(box(page)).toHaveAttribute("data-state", "open");
+  const stage = box(page).locator(".lightbox-stage");
+  await expect(stage).not.toHaveAttribute("data-growing", "");
+  const fit = (await big(page).boundingBox())!;
+  const middle = { x: fit.x + fit.width / 2, y: fit.y + fit.height / 2 };
+  await page.waitForTimeout(450);
+  await page.mouse.click(middle.x, middle.y);
+  await expect.poll(() => step(page)).toBe("4");
+  await expect.poll(async () => (await big(page).boundingBox())!.width).toBeCloseTo(1600, -1);
+  await page.waitForTimeout(400);
+  const before = (await big(page).boundingBox())!;
+
+  await page.mouse.move(middle.x, middle.y);
+  await page.mouse.down();
+  await page.mouse.move(middle.x - 60, middle.y - 20, { steps: 6 });
+  await expect(stage).toHaveAttribute("data-dragging", "");
+  await page.mouse.move(middle.x - 150, middle.y - 40, { steps: 6 });
+  await page.mouse.up();
+  await expect(stage).not.toHaveAttribute("data-dragging", "");
+  await page.waitForTimeout(300);
+  const after = (await big(page).boundingBox())!;
+  expect(after.x - before.x).toBeCloseTo(-150, 0);
+  expect(after.y - before.y).toBeCloseTo(-40, 0);
+  // The release is the end of a drag, not a click: the zoom stays where it was.
+  expect(await step(page)).toBe("4");
+  expect(after.width).toBeCloseTo(before.width, 0);
+
+  // Dragged far past its edge, the image stops with its right edge on the stage's.
+  await page.mouse.move(middle.x, middle.y);
+  await page.mouse.down();
+  await page.mouse.move(middle.x - 3000, middle.y, { steps: 10 });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  const edge = (await big(page).boundingBox())!;
+  const room = (await stage.boundingBox())!;
+  expect(edge.x + edge.width).toBeCloseTo(room.x + room.width, 0);
+
+  // Two fingers on a trackpad (a wheel event that isn't a notch) move it too, and don't zoom.
+  await page.mouse.move(middle.x, middle.y);
+  await page.mouse.wheel(-90, 30);
+  await page.mouse.wheel(-90, 30);
+  await page.waitForTimeout(200);
+  const swiped = (await big(page).boundingBox())!;
+  expect(swiped.width, "a swipe doesn't zoom").toBeCloseTo(edge.width, 0);
+  expect(swiped.x - edge.x).toBeCloseTo(180, 0);
+  expect(swiped.y - edge.y).toBeCloseTo(-60, 0);
+  expect(await step(page)).toBe("4");
+  // A pinch (the browser sends a wheel with Ctrl held) still zooms, out here.
+  await page.waitForTimeout(250);
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, 60);
+  await page.keyboard.up("Control");
+  await expect.poll(async () => (await big(page).boundingBox())!.width).toBeLessThan(edge.width - 100);
+  // And a wheel's notch zooms as it did.
+  await page.keyboard.press("0");
+  await expect.poll(() => step(page)).toBe("1");
+  await page.waitForTimeout(400);
+  await page.mouse.wheel(0, -100);
+  await expect.poll(async () => (await big(page).boundingBox())!.width).toBeGreaterThan(fit.width + 20);
+  expect(errors).toEqual([]);
+});
+
 test("the keyboard reaches the magnifier, Enter opens, Close closes and focus goes back to it", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const errors = await ready(page);
@@ -137,3 +207,47 @@ test.describe("on a phone", () => {
     expect(errors).toEqual([]);
   });
 });
+
+// One finger moves a zoomed image, on a phone and on a small tablet.
+for (const [name, viewport] of [["a phone", { width: 390, height: 844 }], ["an iPad mini", { width: 744, height: 1133 }]] as const) {
+  test.describe(`a finger on ${name}`, () => {
+    test.use({ viewport, hasTouch: true, isMobile: true });
+
+    test("drags a zoomed image, and the drag neither zooms, closes nor turns the page behind", async ({ page }) => {
+      const errors = await ready(page);
+      const figure = page.locator("figure.block-image").first();
+      await figure.scrollIntoViewIfNeeded();
+      await figure.locator("img").tap();
+      await expect(box(page)).toHaveAttribute("data-state", "open");
+      const stage = box(page).locator(".lightbox-stage");
+      await expect(stage).not.toHaveAttribute("data-growing", "");
+      await box(page).locator(".lightbox-steps button:visible").last().tap();
+      await expect.poll(() => step(page)).toBe("4");
+      await page.waitForTimeout(450);
+      const before = (await big(page).boundingBox())!;
+      const room = (await stage.boundingBox())!;
+      expect(before.width).toBeGreaterThan(room.width + 200);
+      const scrolled = await page.evaluate(() => window.scrollY);
+
+      const cdp = await page.context().newCDPSession(page);
+      const touch = (type: "touchStart" | "touchMove" | "touchEnd", at?: { x: number; y: number }) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: at ? [at] : [] });
+      const from = { x: Math.round(room.x + room.width / 2), y: Math.round(room.y + room.height / 2) };
+      await touch("touchStart", from);
+      for (let k = 1; k <= 10; k++) {
+        await touch("touchMove", { x: from.x - k * 12, y: from.y - k * 5 });
+        await page.waitForTimeout(16);
+      }
+      await touch("touchEnd");
+      await page.waitForTimeout(300);
+      const after = (await big(page).boundingBox())!;
+      expect(after.x - before.x).toBeCloseTo(-120, 0);
+      // Up and down it goes only where the zoomed image is taller than its stage: a wide image on a tall screen stays centered.
+      expect(after.y - before.y).toBeCloseTo(before.height > room.height + 100 ? -50 : 0, 0);
+      expect(after.width).toBeCloseTo(before.width, 0);
+      expect(await step(page)).toBe("4");
+      await expect(box(page)).toHaveAttribute("data-state", "open");
+      expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+      expect(errors).toEqual([]);
+    });
+  });
+}

@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Image } from "../../components/blocks/Image";
 import { SlideShow } from "../../components/blocks/SlideShow";
-import { FIT, LEAST, MAX, STEPS, drawn, fitted, held, nextStep, pillWidth, pillWords, reachOf, realSlides, seat, stepBy, stepOf, stepsFor, stepWords, transformOf, zoomed } from "../../components/case/lightbox";
+import { FIT, LEAST, MAX, STEPS, drawn, fitted, held, nextStep, pillWidth, pillWords, reachOf, realSlides, seat, stepBy, stepOf, stepsFor, stepWords, transformOf, wheelKind, zoomed } from "../../components/case/lightbox";
 import { findLiteralColors } from "./literal-colors";
 
 const root = path.resolve(__dirname, "../..");
@@ -183,5 +183,35 @@ describe("the lightbox's styles", () => {
   it("is mounted by the public case study layout only", () => {
     expect(read("app/(site)/work/[slug]/layout.tsx")).toContain("<Lightbox />");
     expect(read("lib/puck/frames.tsx")).not.toContain("Lightbox");
+  });
+});
+
+// Bernardo, Dec 29, 2026: "zoom works but pan does not when a user has zoomed in". Two fingers on a trackpad zoomed.
+describe("what a wheel event is for", () => {
+  const event = (over: Partial<Parameters<typeof wheelKind>[0]>) => ({ deltaX: 0, deltaY: 0, deltaMode: 0, ctrlKey: false, metaKey: false, ...over });
+  it("moves the image for a trackpad's swipe, whatever way it goes", () => {
+    expect(wheelKind(event({ deltaY: 4, wheelDeltaY: -12 }))).toBe("pan");
+    expect(wheelKind(event({ deltaX: -31, deltaY: 2, wheelDeltaY: -6 }))).toBe("pan");
+    expect(wheelKind(event({ deltaX: 9, deltaY: 0, wheelDeltaY: 0 }))).toBe("pan");
+    // No wheelDelta to read (not every browser has it): a pixel wheel is taken for a swipe.
+    expect(wheelKind(event({ deltaY: 17 }))).toBe("pan");
+  });
+  it("zooms for a pinch, for Command, and for a wheel's notch", () => {
+    expect(wheelKind(event({ deltaY: -3, ctrlKey: true, wheelDeltaY: 9 }))).toBe("zoom");
+    expect(wheelKind(event({ deltaY: 40, metaKey: true, wheelDeltaY: -120 }))).toBe("zoom");
+    expect(wheelKind(event({ deltaY: 100, wheelDeltaY: -120 }))).toBe("zoom");
+    expect(wheelKind(event({ deltaY: -300, wheelDeltaY: 360 }))).toBe("zoom");
+    expect(wheelKind(event({ deltaY: 3, deltaMode: 1 }))).toBe("zoom");
+  });
+  it("keeps a gesture what it began as: a swipe passing through a notch's numbers still moves", () => {
+    expect(wheelKind(event({ deltaY: 40, wheelDeltaY: -120 }), "pan")).toBe("pan");
+    expect(wheelKind(event({ deltaY: 3, wheelDeltaY: -9 }), "zoom")).toBe("zoom");
+    // A pinch in the middle of a swipe still zooms.
+    expect(wheelKind(event({ deltaY: 3, ctrlKey: true }), "pan")).toBe("zoom");
+  });
+  it("is asked by the enlarged view, which moves a zoomed image by the swipe", () => {
+    const code = read("components/case/Lightbox.tsx");
+    expect(code).toMatch(/wheelKind\(/);
+    expect(code).toMatch(/x: view\.x - event\.deltaX, y: view\.y - event\.deltaY/);
   });
 });
