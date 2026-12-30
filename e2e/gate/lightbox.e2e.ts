@@ -16,7 +16,7 @@ async function ready(page: Page) {
   return errors;
 }
 
-test("a mouse gets the pill over an image, a click opens it larger, clicks walk the zoom as far as the file has pixels, and Escape puts it back", async ({ page }) => {
+test("a mouse gets the pill over an image, a click opens it larger, the steps zoom as far as the file has pixels and a click on the open image doesn't, and Escape puts it back", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const errors = await ready(page);
   const small = page.locator("figure.block-image img").first();
@@ -70,20 +70,34 @@ test("a mouse gets the pill over an image, a click opens it larger, clicks walk 
   const last = box(page).locator('[data-step="4"]');
   await expect(last).toHaveText(`${Math.round(reach * 10) / 10}×`);
   const middle = { x: narrow.x + narrow.width / 2, y: narrow.y + narrow.height / 2 };
+  // Bernardo, Dec 29, 2026: "click to zoom should only be on mobile surfaces". A mouse's click on the image does
+  // nothing, with zoom to be had or not; the pill promises nothing there, and the pointer is plain until there is
+  // something to move.
   await page.mouse.click(middle.x, middle.y);
+  await page.waitForTimeout(400);
+  expect(await step(page)).toBe("1");
+  expect(Math.abs((await big(page).boundingBox())!.width - narrow.width)).toBeLessThan(2);
+  await expect(page.locator(".zoom-pill[data-shown]")).toHaveCount(0);
+  await expect(page.locator(".zoom-pill")).toHaveCount(1);
+  await expect(big(page)).toHaveCSS("cursor", "auto");
+  await last.click();
   await expect.poll(() => step(page)).toBe("4");
+  // The hand is on the image, not on the bare ground beside it, where a press closes.
+  await expect(big(page)).toHaveCSS("cursor", "grab");
+  await expect(stage).toHaveCSS("cursor", "auto");
   await expect(last).toHaveAttribute("aria-pressed", "true");
   await expect.poll(async () => (await big(page).boundingBox())!.width).toBeCloseTo(1600, -1);
-  // The wheel and the plus key stop there too.
-  await page.mouse.wheel(0, -4000);
+  // A pinch and the plus key stop there too.
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, -400);
+  await page.keyboard.up("Control");
   await page.keyboard.press("+");
   await page.waitForTimeout(300);
   expect((await big(page).boundingBox())!.width).toBeLessThanOrEqual(1601);
+  // A click on the zoomed image doesn't put it back either; the keys and the row of steps do.
   await page.mouse.click(middle.x, middle.y);
-  await expect.poll(() => step(page)).toBe("1");
-  // The row of steps and the keys do the same.
-  await last.click();
-  await expect.poll(() => step(page)).toBe("4");
+  await page.waitForTimeout(300);
+  expect(await step(page)).toBe("4");
   await page.keyboard.press("0");
   await expect.poll(() => step(page)).toBe("1");
 
@@ -93,6 +107,116 @@ test("a mouse gets the pill over an image, a click opens it larger, clicks walk 
   await expect(big(page)).not.toHaveAttribute("src", /.+/);
   // A mouse opened it: focus does not land on the button the mouse cannot see, where Space would open it again.
   await expect(page.locator("figure.block-image > .zoom-open").first()).not.toBeFocused();
+  // Back on the page the pill comes back whole, with its words and its width.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await small.scrollIntoViewIfNeeded();
+  const again = (await small.boundingBox())!;
+  await page.mouse.move(again.x + again.width / 2 - 30, again.y + again.height / 2);
+  await page.mouse.move(again.x + again.width / 2, again.y + again.height / 2);
+  await expect(pill).toHaveAttribute("data-shown", "");
+  await expect(pill).toHaveText("Click to enlarge");
+  expect(await pill.evaluate((el) => (el as HTMLElement).style.width)).toBe("157px");
+  expect(errors).toEqual([]);
+});
+
+// Bernardo, Dec 29, 2026: "zoom works but pan does not when a user has zoomed in".
+test("a zoomed image follows a mouse drag, stops at its edge, and the drag's release doesn't zoom", async ({ page }) => {
+  await page.setViewportSize({ width: 720, height: 800 });
+  const errors = await ready(page);
+  const small = page.locator("figure.block-image img").first();
+  await small.scrollIntoViewIfNeeded();
+  const seat = (await small.boundingBox())!;
+  await page.mouse.click(seat.x + seat.width / 2, seat.y + seat.height / 2);
+  await expect(box(page)).toHaveAttribute("data-state", "open");
+  const stage = box(page).locator(".lightbox-stage");
+  await expect(stage).not.toHaveAttribute("data-growing", "");
+  const fit = (await big(page).boundingBox())!;
+  const middle = { x: fit.x + fit.width / 2, y: fit.y + fit.height / 2 };
+  await box(page).locator('[data-step="4"]').click();
+  await expect.poll(() => step(page)).toBe("4");
+  await expect.poll(async () => (await big(page).boundingBox())!.width).toBeCloseTo(1600, -1);
+  await page.waitForTimeout(400);
+  const before = (await big(page).boundingBox())!;
+
+  await page.mouse.move(middle.x, middle.y);
+  await page.mouse.down();
+  await page.mouse.move(middle.x - 60, middle.y - 20, { steps: 6 });
+  await expect(stage).toHaveAttribute("data-dragging", "");
+  await page.mouse.move(middle.x - 150, middle.y - 40, { steps: 6 });
+  await page.mouse.up();
+  await expect(stage).not.toHaveAttribute("data-dragging", "");
+  await page.waitForTimeout(300);
+  const after = (await big(page).boundingBox())!;
+  expect(after.x - before.x).toBeCloseTo(-150, 0);
+  expect(after.y - before.y).toBeCloseTo(-40, 0);
+  // The release is the end of a drag, not a click: the zoom stays where it was.
+  expect(await step(page)).toBe("4");
+  expect(after.width).toBeCloseTo(before.width, 0);
+
+  // Dragged far past its edge, the image stops with its right edge on the stage's.
+  await page.mouse.move(middle.x, middle.y);
+  await page.mouse.down();
+  await page.mouse.move(middle.x - 3000, middle.y, { steps: 10 });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  const edge = (await big(page).boundingBox())!;
+  const room = (await stage.boundingBox())!;
+  expect(edge.x + edge.width).toBeCloseTo(room.x + room.width, 0);
+
+  // Two fingers on a trackpad, or the wheel (both are wheel events), move it too and don't zoom: sideways and up
+  // together, then straight down.
+  await page.mouse.move(middle.x, middle.y);
+  await page.mouse.wheel(-90, 30);
+  await page.mouse.wheel(-90, 30);
+  await page.waitForTimeout(200);
+  const swiped = (await big(page).boundingBox())!;
+  expect(swiped.width, "a swipe doesn't zoom").toBeCloseTo(edge.width, 0);
+  expect(swiped.x - edge.x).toBeCloseTo(180, 0);
+  expect(swiped.y - edge.y).toBeCloseTo(-60, 0);
+  await page.mouse.wheel(0, -100);
+  await page.waitForTimeout(200);
+  const down = (await big(page).boundingBox())!;
+  expect(down.width).toBeCloseTo(edge.width, 0);
+  expect(down.y - swiped.y).toBeCloseTo(100, 0);
+  expect(down.x).toBeCloseTo(swiped.x, 0);
+  expect(await step(page)).toBe("4");
+  // A pinch (the browser sends a wheel with Ctrl held) still zooms: out, then in again.
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, 60);
+  await expect.poll(async () => (await big(page).boundingBox())!.width).toBeLessThan(edge.width - 100);
+  const out = (await big(page).boundingBox())!.width;
+  await page.mouse.wheel(0, -30);
+  await page.keyboard.up("Control");
+  await expect.poll(async () => (await big(page).boundingBox())!.width).toBeGreaterThan(out + 50);
+  // Safari on a Mac sends a trackpad's pinch as gesture events of its own. Chromium has none, so they are sent by
+  // hand: the scale counts from where the pinch began, and one that never began is let go.
+  await page.keyboard.press("0");
+  await expect.poll(() => step(page)).toBe("1");
+  await page.waitForTimeout(400);
+  const gesture = (type: string, scale: number) =>
+    stage.evaluate((el, [kind, by]) => void el.dispatchEvent(Object.assign(new Event(kind as string, { bubbles: true, cancelable: true }), { scale: by })), [type, scale] as const);
+  await gesture("gesturechange", 1.5);
+  await page.waitForTimeout(100);
+  expect((await big(page).boundingBox())!.width).toBeCloseTo(fit.width, 0);
+  await gesture("gesturestart", 1);
+  await gesture("gesturechange", 1.3);
+  await gesture("gesturechange", 1.6);
+  await expect.poll(async () => (await big(page).boundingBox())!.width).toBeCloseTo(fit.width * 1.6, 0);
+  await gesture("gestureend", 1.6);
+  await gesture("gesturestart", 1);
+  await gesture("gesturechange", 0.5);
+  await gesture("gestureend", 0.5);
+  await expect.poll(async () => (await big(page).boundingBox())!.width).toBeCloseTo(fit.width, 0);
+
+  // At fit there is nowhere to go: a swipe or the wheel leaves the image as it is.
+  await page.keyboard.press("0");
+  await expect.poll(() => step(page)).toBe("1");
+  await page.waitForTimeout(400);
+  const rest = (await big(page).boundingBox())!;
+  await page.mouse.wheel(40, -100);
+  await page.waitForTimeout(200);
+  const still = (await big(page).boundingBox())!;
+  expect([Math.round(still.x), Math.round(still.y), Math.round(still.width)]).toEqual([Math.round(rest.x), Math.round(rest.y), Math.round(rest.width)]);
   expect(errors).toEqual([]);
 });
 
@@ -137,3 +261,47 @@ test.describe("on a phone", () => {
     expect(errors).toEqual([]);
   });
 });
+
+// One finger moves a zoomed image, on a phone and on a small tablet.
+for (const [name, viewport] of [["a phone", { width: 390, height: 844 }], ["an iPad mini", { width: 744, height: 1133 }]] as const) {
+  test.describe(`a finger on ${name}`, () => {
+    test.use({ viewport, hasTouch: true, isMobile: true });
+
+    test("drags a zoomed image, and the drag neither zooms, closes nor turns the page behind", async ({ page }) => {
+      const errors = await ready(page);
+      const figure = page.locator("figure.block-image").first();
+      await figure.scrollIntoViewIfNeeded();
+      await figure.locator("img").tap();
+      await expect(box(page)).toHaveAttribute("data-state", "open");
+      const stage = box(page).locator(".lightbox-stage");
+      await expect(stage).not.toHaveAttribute("data-growing", "");
+      await box(page).locator(".lightbox-steps button:visible").last().tap();
+      await expect.poll(() => step(page)).toBe("4");
+      await page.waitForTimeout(450);
+      const before = (await big(page).boundingBox())!;
+      const room = (await stage.boundingBox())!;
+      expect(before.width).toBeGreaterThan(room.width + 200);
+      const scrolled = await page.evaluate(() => window.scrollY);
+
+      const cdp = await page.context().newCDPSession(page);
+      const touch = (type: "touchStart" | "touchMove" | "touchEnd", at?: { x: number; y: number }) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: at ? [at] : [] });
+      const from = { x: Math.round(room.x + room.width / 2), y: Math.round(room.y + room.height / 2) };
+      await touch("touchStart", from);
+      for (let k = 1; k <= 10; k++) {
+        await touch("touchMove", { x: from.x - k * 12, y: from.y - k * 5 });
+        await page.waitForTimeout(16);
+      }
+      await touch("touchEnd");
+      await page.waitForTimeout(300);
+      const after = (await big(page).boundingBox())!;
+      expect(after.x - before.x).toBeCloseTo(-120, 0);
+      // Up and down it goes only where the zoomed image is taller than its stage: a wide image on a tall screen stays centered.
+      expect(after.y - before.y).toBeCloseTo(before.height > room.height + 100 ? -50 : 0, 0);
+      expect(after.width).toBeCloseTo(before.width, 0);
+      expect(await step(page)).toBe("4");
+      await expect(box(page)).toHaveAttribute("data-state", "open");
+      expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+      expect(errors).toEqual([]);
+    });
+  });
+}
