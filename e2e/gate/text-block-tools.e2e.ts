@@ -103,3 +103,42 @@ test("in the header's summary, which is no block, the text bar offers no Duplica
   await expect(menu(page).getByRole("button", { name: "Duplicate" })).toHaveCount(0);
   await expect(blocks(page)).toHaveCount(before);
 });
+
+// Bernardo, Dec 30, 2026: "Using the left and right arrows on my keyboard skips past the first character". The caret
+// at a link's end sat inside the link, so a letter typed there joined it, and the next place to type was a letter on.
+test("a letter typed right after a link is plain text, and the arrow keys step one letter at a time around it", async ({ page }) => {
+  await signIn(page);
+  await page.goto(EDIT);
+  const text = firstText(page);
+  await text.click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type("the live buildlease");
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowLeft");
+  for (let i = 0; i < 10; i++) await page.keyboard.press("Shift+ArrowLeft");
+  await menu(page).getByRole("button", { name: "Link" }).click();
+  await page.keyboard.type("https://example.com");
+  await page.getByRole("button", { name: "Set link" }).click();
+  const link = text.locator("a");
+  await expect(link).toHaveText("live build");
+
+  // From the paragraph's end, five steps left is the link's end: the missing letter goes in there, outside the link.
+  await text.click();
+  await page.keyboard.press("End");
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowLeft");
+  await page.keyboard.type("p");
+  await expect(link).toHaveText("live build");
+  await expect(text.locator("p").first()).toHaveText("the live buildplease");
+
+  // One step right is one letter on, and one step back from the link's end is inside the link.
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.type("1");
+  await expect(text.locator("p").first()).toHaveText("the live buildpl1ease");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowLeft");
+  await page.keyboard.type("s");
+  await expect(link).toHaveText("live builsd");
+
+  // A typed address still becomes a link on its own.
+  await page.keyboard.press("End");
+  await page.keyboard.type(" www.example.org ");
+  await expect(text.locator("a")).toHaveCount(2);
+});
