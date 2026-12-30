@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef, useState, type RefObject } from "react";
 import { usePathname } from "next/navigation";
 import { draftSheet, SHEET_WORDS } from "@/components/sheet/draft-sheet";
-import { armEditHold, holdArmed } from "./edit-hold";
+import { armEditHold, holdArmed, STUDY } from "./edit-hold";
 import { watchKeyboardLook } from "./keyboard-look";
 
 /**
@@ -54,7 +54,7 @@ const knownEditor = () => {
 function EditHold({ going, returns }: { going: RefObject<boolean>; returns: number }) {
   const pathname = usePathname();
   useEffect(() => {
-    if (!holdArmed(pathname, knownEditor(), window.matchMedia("(hover: none), (pointer: coarse)").matches)) return;
+    if (!holdArmed(pathname, !!document.querySelector(STUDY), knownEditor(), window.matchMedia("(hover: none), (pointer: coarse)").matches)) return;
     return armEditHold(() => {
       const to = editPathFor(location.pathname);
       if (!to || going.current) return;

@@ -60,12 +60,38 @@ test("a phone that knows the editor: a finger that moves opens nothing, a slow p
   await finger(page, "pointerdown", 0, link);
   await expect(ring(page)).toHaveAttribute("data-held", "on");
   await expect.poll(() => ring(page).evaluate((el) => Number((el as HTMLElement).style.getPropertyValue("--held")))).toBeGreaterThan(0.4);
-  await finger(page, "pointerup", 0, link);
-  await page.locator(link).first().evaluate((el) => (el as HTMLElement).click());
-  await page.waitForTimeout(600);
+  // The lift and the click it brings, in one go as a browser sends them. `true`: the click was taken from the page.
+  const tap = (selector: string) =>
+    page.locator(selector).first().evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const at = { bubbles: true, cancelable: true, clientX: box.left + 10, clientY: box.top + 10 };
+      el.dispatchEvent(new PointerEvent("pointerup", { ...at, pointerId: 7, pointerType: "touch", isPrimary: true }));
+      const click = new MouseEvent("click", { ...at, detail: 1 });
+      // Whether the click got as far as the link. One that does must not leave the page under the test.
+      let reached = false;
+      const stay = (event: Event) => {
+        reached = true;
+        event.preventDefault();
+      };
+      el.addEventListener("click", stay);
+      el.dispatchEvent(click);
+      el.removeEventListener("click", stay);
+      return !reached && click.defaultPrevented;
+    });
+  expect(await tap(link)).toBe(true);
   expect(new URL(page.url()).pathname).toBe(STUDY);
-  // The ring has drained, and a plain tap on the link is a tap again.
+  // The ring drains, and the next tap on the link is the page's: only the hold's own click was taken.
   await expect(ring(page)).not.toHaveAttribute("data-held", "on");
+  expect(await tap(link)).toBe(false);
+
+  // No hold starts on the before and after box (a finger there drags the grip) or on an image opened larger.
+  if (await page.locator(".ba-box").count()) {
+    await page.locator(".ba-box").first().scrollIntoViewIfNeeded();
+    await finger(page, "pointerdown", 0, ".ba-box");
+    await page.waitForTimeout(600);
+    await expect(ring(page)).not.toHaveAttribute("data-held", "on");
+    await finger(page, "pointerup", 0, ".ba-box");
+  }
 
   // Held still: the ring is around the finger, it fills, and the way in opens. Signed out, that is sign-in.
   await page.evaluate(() => scrollTo(0, 300));
