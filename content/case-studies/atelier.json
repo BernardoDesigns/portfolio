@@ -1,12 +1,12 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-30T17:32:35.643Z",
+  "updatedAt": "2026-12-30T19:38:27.067Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
       "client": "Open source project",
-      "role": "ATELIER agentic design studio",
+      "role": "ATELIER design studio",
       "year": 2027,
       "detail": "2027",
       "summary": {
@@ -37,7 +37,7 @@
       },
       "tags": [],
       "labels": [
-        "The future of product design"
+        "Agentic Product Design"
       ],
       "order": 2,
       "hidden": false,
@@ -89,6 +89,83 @@
               "original": "originals/atelier/4b315b2d-9e99-4da2-b0b7-42929dedc7af.png"
             },
             "caption": "Then it handled all the edge cases that come with a CMS that needed to work for mobile surfaces."
+          },
+          {
+            "image": {
+              "src": "/media/atelier/9db66ba95b7d9da218c68bc4.webp",
+              "alt": "",
+              "name": "04-how-much-of-home-the-cms-can-touch--where-new-case-study-lives--both.png",
+              "width": 2000,
+              "height": 1250,
+              "original": "originals/atelier/4c41fb66-e381-478d-ba1b-7fe26a41597f.png"
+            },
+            "caption": ""
+          },
+          {
+            "image": {
+              "src": "/media/atelier/f48d36a9baa791b88c054e24.webp",
+              "alt": "",
+              "name": "06-selected-without-a-fill--four-ways-on-one-board--rand.png",
+              "width": 2560,
+              "height": 1600,
+              "original": "originals/atelier/a7a32b28-44ea-4380-9967-fe4d59113d70.png"
+            },
+            "caption": ""
+          },
+          {
+            "image": {
+              "src": "/media/atelier/5ae22d9bb0073621f85a34a3.webp",
+              "alt": "",
+              "name": "08-status-colours--one-signal-in-marking-pink--rand.png",
+              "width": 2560,
+              "height": 1600,
+              "original": "originals/atelier/868a6d0f-6de9-477c-a73e-c8b7d615f8a7.png"
+            },
+            "caption": ""
+          },
+          {
+            "image": {
+              "src": "/media/atelier/119031b6519e645fc8b2b9c9.webp",
+              "alt": "",
+              "name": "12-publish-pill--c-the-bar-grows-a-line-for-trouble--eames.png",
+              "width": 2640,
+              "height": 1380,
+              "original": "originals/atelier/97659cd5-aab4-4683-9f11-6eebcaeaaf71.png"
+            },
+            "caption": ""
+          },
+          {
+            "image": {
+              "src": "/media/atelier/38378299932685effecdee09.webp",
+              "alt": "",
+              "name": "49-entering-edit-mode--round-two-on-the-way-out--both.png",
+              "width": 2296,
+              "height": 1435,
+              "original": "originals/atelier/0af73b7f-d021-427d-82c7-7f7df4fe74ba.png"
+            },
+            "caption": ""
+          },
+          {
+            "image": {
+              "src": "/media/atelier/871a03a84fa0e8cb0f77b37d.webp",
+              "alt": "",
+              "name": "34-plus-and-x--redlines-three-ways-to-size-the-x--not-stated.png",
+              "width": 2880,
+              "height": 2374,
+              "original": "originals/atelier/a6e5d998-4ae7-4903-a7f3-14c6b80b59f4.png"
+            },
+            "caption": ""
+          },
+          {
+            "image": {
+              "src": "/media/atelier/6788042817b8281c1aac3543.webp",
+              "alt": "",
+              "name": "41-404-and-under-construction--under-construction-print-built--not-stated.png",
+              "width": 2534,
+              "height": 1520,
+              "original": "originals/atelier/50e75501-6a1c-4ba2-a638-5a67e9a74646.png"
+            },
+            "caption": ""
           }
         ],
         "placement": {
@@ -591,47 +668,47 @@
         "slides": [
           {
             "image": {
-              "src": "/media/atelier/2535c20d2577723e1c1d94b6-anim.webp",
+              "src": "/media/atelier/023e5d41842d3aefa09e6d5c-anim.webp",
               "alt": "",
-              "name": "cms-1-getting-in-20261228T163448-8202.gif",
+              "name": "cms-1-getting-in-20261228T203701-0e7b.gif",
               "width": 1440,
               "height": 946,
-              "original": "originals/atelier/e043b8e3-3948-47f4-b360-0cb7e0a33ab4.gif"
+              "original": "originals/atelier/f7b4a839-918a-4003-8b2a-65c1b5faf20f.gif"
             },
-            "caption": "I came up with a keyboard code to enter the cms, you still need the password. Its a secret lock available on any surface."
+            "caption": ""
           },
           {
             "image": {
-              "src": "/media/atelier/31417ecf684ae326fad294b3-anim.webp",
+              "src": "/media/atelier/0ac92ad33e7a8ac7a5c4f031-anim.webp",
               "alt": "",
-              "name": "cms-2-headline-20261228T163508-af77.gif",
+              "name": "cms-2-headline-20261228T203701-c5e5.gif",
               "width": 1440,
               "height": 946,
-              "original": "originals/atelier/e0c4a5c0-5d3d-426b-8143-3e81d7e82949.gif"
+              "original": "originals/atelier/e73addf8-c56f-4f48-9815-97510f835d08.gif"
             },
-            "caption": "Editing content doesn't need any new panels. The UI knows what you want to do."
+            "caption": ""
           },
           {
             "image": {
-              "src": "/media/atelier/43d95c79c3dd8bada3723253-anim.webp",
+              "src": "/media/atelier/6fac4f5c5267d1365a2765ab-anim.webp",
               "alt": "",
-              "name": "cms-3-image-20261228T163505-df5f.gif",
+              "name": "cms-4-publish-20261228T203705-341e.gif",
               "width": 1440,
               "height": 946,
-              "original": "originals/atelier/9d6916d7-65eb-4f34-9fc4-5249b67c8cd1.gif"
+              "original": "originals/atelier/c851d97f-b38d-4c66-a66a-df8e03b41911.gif"
             },
-            "caption": "Don't like an image? It's one click away."
+            "caption": ""
           },
           {
             "image": {
-              "src": "/media/atelier/2b8cd1ec7910f87d731f1996-anim.webp",
+              "src": "/media/atelier/d0f63c4fc737372d3b96b446-anim.webp",
               "alt": "",
-              "name": "cms-4-publish-20261228T170013-5c0f.gif",
+              "name": "cms-5-hide-20261228T203702-82c5.gif",
               "width": 1440,
               "height": 946,
-              "original": "originals/atelier/0c8b0bc9-68fe-4428-b93b-426dda813301.gif"
+              "original": "originals/atelier/2f33cb45-87c6-4bce-8ac7-d102cf4c7e96.gif"
             },
-            "caption": "Publishing is smart enough to know you are just making edits to one page at a time."
+            "caption": ""
           }
         ],
         "placement": {

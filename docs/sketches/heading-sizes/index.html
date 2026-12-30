@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketch: heading sizes on a phone</title>
+<style>
+  :root { color-scheme: light dark; --ink: #111110; --paper: #f3f2ee; --line: rgba(17, 17, 16, 0.18); --soft: rgba(17, 17, 16, 0.62); }
+  @media (prefers-color-scheme: dark) { :root { --ink: #e9e7e1; --paper: #161615; --line: rgba(233, 231, 225, 0.2); --soft: rgba(233, 231, 225, 0.64); } }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 24px 64px; background: var(--paper); color: var(--ink); font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  h1 { margin: 0 0 6px; font-size: 22px; font-weight: 650; text-wrap: balance; }
+  p { margin: 0 0 10px; max-width: 74ch; }
+  .lede { color: var(--soft); }
+  .who { margin: 18px 0 22px; padding: 0; list-style: none; color: var(--soft); font-size: 13px; }
+  .who b { color: var(--ink); font-weight: 600; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; margin: 0 0 20px; padding: 12px 0; border-block: 1px solid var(--line); font-size: 13px; }
+  .bar button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+  .bar button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .sheet { display: flex; gap: 28px; overflow-x: auto; padding-bottom: 16px; align-items: flex-start; }
+  .opt { flex: 0 0 390px; }
+  .opt h2 { margin: 0; font-size: 16px; font-weight: 650; }
+  .opt .tag { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--soft); }
+  .opt .what { min-height: 6.2em; margin: 6px 0 10px; font-size: 13.5px; }
+  .opt iframe { display: block; width: 390px; height: 700px; border: 1px solid var(--line); border-radius: 10px; background: #1a1a19; }
+  .set { display: grid; grid-template-columns: 9.5em 1fr 3.6em; gap: 4px 10px; align-items: center; margin: 12px 0 0; font-size: 13px; }
+  .set output { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; text-align: right; font-variant-numeric: tabular-nums; }
+  .set input { width: 100%; accent-color: var(--ink); }
+  .set .fixed { grid-column: 2 / 4; color: var(--soft); }
+  .notes { margin-top: 10px; padding-left: 18px; font-size: 13px; color: var(--soft); }
+  .notes li { margin-bottom: 4px; }
+  .notes b { color: var(--ink); font-weight: 600; }
+  .foot { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13.5px; }
+  .foot h3 { margin: 0 0 6px; font-size: 14px; }
+  code { font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+</head>
+<body>
+  <h1>Heading sizes on a phone</h1>
+  <p class="lede">On a phone a section title and an H3 inside text are both 36px, so the page loses a level. On a desktop they are 64px and 36px. Each frame below is your Atelier study's real text on a 390px phone, wearing the site's own stylesheet. Only the two sizes change. Scroll inside a frame.</p>
+  <ul class="who">
+    <li><b>User:</b> a hiring manager reading the Atelier study on an iPhone, scrolling for the shape of the story before reading any of it</li>
+    <li><b>Arrives from:</b> a link to the study, no sign-in, part way down the page where a section title is followed by an H3</li>
+  </ul>
+
+  <div class="bar">
+    <span>Theme in the frames</span>
+    <button type="button" data-theme="dark" aria-pressed="true">Dark</button>
+    <button type="button" data-theme="light" aria-pressed="false">Light</button>
+    <span style="color: var(--soft)">Sizes are for windows under 720px. A desktop keeps 64px and 36px in every option.</span>
+  </div>
+
+  <div class="sheet">
+    <section class="opt" data-opt="today">
+      <span class="tag">today</span>
+      <h2>Both 36px</h2>
+      <p class="what">The section title has its eyebrow and its rule. The H3 has neither. Size says nothing.</p>
+      <iframe title="Today: section title 36px, H3 36px" src="phone.html#section=36&h3=36"></iframe>
+      <div class="set"><span>Section title</span><span class="fixed">36px</span><span>H3 in text</span><span class="fixed">36px</span></div>
+    </section>
+
+    <section class="opt" data-opt="1">
+      <span class="tag">opt-1</span>
+      <h2>Section titles step up</h2>
+      <p class="what">The title grows on a phone and the H3 stays where it is. The step is 4 to 3. Stays inside the direction file: Anton is never under 36px.</p>
+      <iframe title="Option 1: section title 48px, H3 36px" src="phone.html#section=48&h3=36"></iframe>
+      <div class="set">
+        <label for="s1">Section title</label><input id="s1" type="range" min="36" max="64" step="2" value="48" data-key="section"><output>48px</output>
+        <label for="h1">H3 in text</label><input id="h1" type="range" min="24" max="48" step="2" value="36" data-key="h3"><output>36px</output>
+      </div>
+      <ul class="notes">
+        <li><b>Assumes:</b> a long title on three lines is fine ("A moon measured at 16 times it's size" goes from two lines to three).</li>
+        <li><b>Assumes:</b> an H2 typed inside text grows with it, since it is set as a section title.</li>
+      </ul>
+    </section>
+
+    <section class="opt" data-opt="2">
+      <span class="tag">opt-2</span>
+      <h2>H3 steps down</h2>
+      <p class="what">The title stays 36px and the H3 drops under it. Titles keep their two lines. Breaks a line in the direction file: "Anton: capitals only, 36px or larger". Picking this changes that line.</p>
+      <iframe title="Option 2: section title 36px, H3 28px" src="phone.html#section=36&h3=28"></iframe>
+      <div class="set">
+        <label for="s2">Section title</label><input id="s2" type="range" min="36" max="64" step="2" value="36" data-key="section"><output>36px</output>
+        <label for="h2">H3 in text</label><input id="h2" type="range" min="24" max="48" step="2" value="28" data-key="h3"><output>28px</output>
+      </div>
+      <ul class="notes">
+        <li><b>Assumes:</b> Anton at 28px still reads as a heading next to the running text.</li>
+        <li><b>Assumes:</b> the 36px floor was about the desktop, and a phone may go under it.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="foot">
+    <h3>My pick: opt-1</h3>
+    <p>It brings back the level without touching a rule you set, and the section title becomes the loudest thing between the headline and the text, which is its job. The sliders are there so you can also land on something between the two, for example 44 and 32. Whatever you leave the sliders on is what gets built.</p>
+    <p style="color: var(--soft)">Two options, not three: a third would have been the same idea at other sizes, and the sliders cover that. Shared by both: nothing changes from 720px up, the section title keeps its eyebrow and rule, the H3 keeps none.</p>
+  </div>
+
+<script>
+  var frames = document.querySelectorAll(".opt iframe");
+  function send(frame, values) { frame.contentWindow.postMessage({ headingSketch: values }, "*"); }
+  document.querySelectorAll(".opt").forEach(function (opt) {
+    var frame = opt.querySelector("iframe");
+    var inputs = opt.querySelectorAll("input[type=range]");
+    function push() {
+      var values = {};
+      inputs.forEach(function (input) { values[input.dataset.key] = input.value; input.nextElementSibling.textContent = input.value + "px"; });
+      if (inputs.length) send(frame, values);
+    }
+    inputs.forEach(function (input) { input.addEventListener("input", push); });
+  });
+  document.querySelectorAll(".bar button").forEach(function (button) {
+    button.addEventListener("click", function () {
+      document.querySelectorAll(".bar button").forEach(function (other) { other.setAttribute("aria-pressed", String(other === button)); });
+      document.querySelectorAll(".opt").forEach(function (opt) {
+        var values = { theme: button.dataset.theme };
+        opt.querySelectorAll("input[type=range]").forEach(function (input) { values[input.dataset.key] = input.value; });
+        var frame = opt.querySelector("iframe");
+        if (!opt.querySelector("input")) { var start = new URLSearchParams(frame.getAttribute("src").split("#")[1]); start.forEach(function (value, key) { values[key] = value; }); }
+        send(frame, values);
+      });
+    });
+  });
+</script>
+</body>
+</html>

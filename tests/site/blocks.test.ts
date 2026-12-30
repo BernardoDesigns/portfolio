@@ -485,6 +485,18 @@ describe("reading text and headings", () => {
     expect(rule(`${text} h4`)).not.toMatch(/border/);
   });
 
+  it("steps text headings down on a phone only: section title 36, h2 31, h3 26 (Bernardo, Dec 30, 2026)", () => {
+    expect(css).toMatch(/--type-text-h2-phone: 31px;/);
+    expect(css).toMatch(/--type-text-h3-phone: 26px;/);
+    // Under 720px a section title is on its 36px floor (5vw is 36px at 720).
+    expect(css).toMatch(
+      /@media \(width < 720px\) \{\s*:is\(\.rich-text, \.case-header\) h2 \{\s*font-size: var\(--type-text-h2-phone\);\s*\}\s*:is\(\.rich-text, \.case-header\) h3 \{\s*font-size: var\(--type-text-h3-phone\);\s*\}\s*\}/,
+    );
+    // The Section heading block is not text: it keeps the section size at every width.
+    expect(rule(".slab-heading-section")).toMatch(/--slab-heading-size: var\(--type-section\);/);
+    expect(css).not.toMatch(/@media \(width < 720px\) \{[^@]*slab-heading/);
+  });
+
   it("draws the section title through SlabHeading, with the eyebrow before it and nothing when it is absent", () => {
     expect(render(createElement(SectionHeading, { eyebrow: "E", title: "T", anchor: "t" }))).toBe(
       '<div id="t" class="section-heading"><p>E</p><h2 class="slab slab-heading slab-heading-section">T</h2></div>',
