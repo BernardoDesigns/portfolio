@@ -6661,8 +6661,8 @@ span.editor-more {
 
 /* The status line stays mounted so a screen reader hears it arrive. Empty, it leaves the grid flow (an absolute item makes no
    track, so no row gap is added under the row); with words it is a grid item again. */
-/* A slide show's images in its settings (lib/puck/settings.tsx): a row each, the grip that carries it, its name, the x
-   that takes it out, and its alt text under the row. A held row waits at half strength. */
+/* The images in a block's settings (lib/puck/settings.tsx): a list of rows, one per image, drawn by the image row below.
+   A long list scrolls inside the menu. A held row waits at half strength. */
 .editor-slides {
   max-height: min(40vh, 320px);
   margin: 0 0 0.75rem;
@@ -6701,12 +6701,133 @@ span.editor-more {
   touch-action: none;
 }
 
-.editor-slide-row .editor-btn {
-  border-color: transparent;
-}
-
 .editor-slides input[type="text"] {
   width: 100%;
+}
+
+/* An image's row in a block's settings (lib/puck/image-rows.tsx; Bernardo, Dec 30, 2026), the same in every block that
+   holds one: the grip where order matters, a small picture, the name that opens the row, and a plain x. An empty seat
+   says so and offers Choose file. Open, the row shows Replace file and the alt text under it. */
+.editor-image-row {
+  position: relative;
+  display: flex;
+}
+
+/* A file on its way: the line lies along the row's foot, at the outline's weight, as in the file field. */
+.editor-image-row .editor-progress {
+  top: auto;
+  bottom: 0;
+}
+
+.editor-image-row .editor-progress-track {
+  height: var(--rule-outline);
+}
+
+.editor-row-thumb {
+  flex: none;
+  width: 36px;
+  height: 27px;
+  margin-right: 0.5rem;
+  object-fit: cover;
+  outline: var(--rule-divider) solid currentColor;
+}
+
+.editor-row-open {
+  display: flex;
+  flex: 1;
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Open or closed, said by the mark after the name and by aria-expanded. */
+.editor-row-mark {
+  flex: none;
+  font-weight: 700;
+}
+
+.editor-row-mark::after {
+  content: "+";
+}
+
+.editor-row-open[aria-expanded="true"] .editor-row-mark::after {
+  content: "\2013";
+}
+
+.editor-image-row > .editor-file-name,
+.editor-row-open > .editor-file-name {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The x that takes an image out: the cross alone, on a 44px target, its right edge on the row's. */
+.editor-row-x {
+  display: grid;
+  flex: none;
+  place-items: center end;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.editor-row-x:hover svg {
+  stroke-width: 2.5;
+}
+
+/* Choose file on an empty seat: the file field's bold action, the real input over it. */
+.editor-row-pick {
+  position: relative;
+  display: grid;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  padding-left: 0.75rem;
+  cursor: pointer;
+}
+
+.editor-row-pick input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.editor-row-pick:hover .editor-file-action {
+  text-decoration: underline var(--rule-outline);
+  text-underline-offset: 3px;
+}
+
+:where(:root:not([data-keys-idle])) .editor-row-pick:has(input:focus-visible) .editor-file-action {
+  text-decoration: underline var(--rule-outline);
+  text-underline-offset: 3px;
+}
+
+.editor-row-more {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 44px;
+}
+
+/* An empty seat's alt text starts at the row's left edge: there is no small picture to stand under. */
+.editor-slides li[data-empty] .editor-row-more {
+  padding-left: 0;
 }
 
 /* The photography page's roll in edit mode (Bernardo, Dec 26, 2026). On top, the strip that takes photos: the drop

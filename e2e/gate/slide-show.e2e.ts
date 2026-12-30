@@ -90,7 +90,31 @@ test("Slide show: a batch dropped on the block, captions, order, remove, arrows 
   await expect(settings.getByRole("button", { name: /^Move image 1 of 3, two\.png/ })).toBeFocused();
   await settings.getByRole("button", { name: "Remove three.png" }).click();
   await expect(settings.locator(".editor-slides li")).toHaveCount(2);
+  // The x is the cross alone: no pill's line around it, on a 44px target. Focus goes to the row that is now last.
+  const cross = settings.getByRole("button", { name: "Remove one.png" });
+  expect(await cross.evaluate((x) => [getComputedStyle(x).borderTopWidth, getComputedStyle(x).backgroundColor, x.className])).toEqual(["0px", "rgba(0, 0, 0, 0)", "editor-row-x"]);
+  const hit = (await cross.boundingBox())!;
+  expect([hit.width, hit.height]).toEqual([44, 44]);
+  await expect(settings.locator(".editor-row-open").nth(1)).toBeFocused();
+  // A row is closed until its name is pressed: then it shows Replace file, the file's size and its alt text.
+  await expect(settings.getByLabel("Alt text for image 1 (optional)")).toHaveCount(0);
+  await expect(settings.locator(".editor-row-thumb")).toHaveCount(2);
+  await settings.getByRole("button", { name: "two.png", exact: true }).click();
+  await expect(settings.getByRole("button", { name: "two.png", exact: true })).toHaveAttribute("aria-expanded", "true");
+  await expect(settings.locator(".editor-row-more")).toContainText("Replace file");
   await settings.getByLabel("Alt text for image 1 (optional)").fill("A tall blue card");
+  // ROW_SHOTS=<folder> keeps a picture of the menu, for a person to look at.
+  if (process.env.ROW_SHOTS) await settings.screenshot({ path: `${process.env.ROW_SHOTS}/slide-show-open.png` });
+  // One row is open at a time, and Enter on a name opens it like a press.
+  await settings.getByRole("button", { name: "one.png", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(settings.getByRole("button", { name: "two.png", exact: true })).toHaveAttribute("aria-expanded", "false");
+  await expect(settings.locator(".editor-row-more")).toHaveCount(1);
+  // Replace file in the open row swaps that image alone: its place, its caption and the other image stay.
+  await settings.locator('.editor-row-more input[data-field="replace"]').setInputFiles({ name: "four.png", mimeType: "image/png", buffer: await png("#7a8f6a") });
+  await expect(settings.locator(".editor-slides li .editor-file-name").nth(1)).toHaveText("four.png", { timeout: 30_000 });
+  await expect(settings.locator(".editor-slides li .editor-file-name").first()).toHaveText("two.png");
+  await expect(settings.locator(".editor-slides li")).toHaveCount(2);
   await page.keyboard.press("Escape");
   await saved(page);
 

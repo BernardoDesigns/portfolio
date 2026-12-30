@@ -61,15 +61,18 @@ test("upload an image: re-encoded, saved, private until published, then publishe
   await expect(bar(page).getByRole("button", { name: "Replace image" })).toHaveCount(0);
   await bar(page).getByRole("button", { name: "Upload image" }).click();
   await (await chooser).setFiles({ name: "sketch.jpg", mimeType: "image/jpeg", buffer: big });
-  // While it is held the field says how far the file has come, or that the server is at work, and its row's rule is the
-  // progress line (Bernardo, Dec 24, 2026).
+  // While it is held the image's row says how far the file has come, or that the server is at work, and the row's foot is
+  // the progress line (Bernardo, Dec 24, 2026). The seat is still empty, and its alt text can already be typed.
   const under = /^(Uploading \d+%|Making web sizes)…?$/;
   await expect(imageBlock(page).getByText(under)).toBeVisible();
-  await expect(imageBlock(page).locator(".editor-file-row .editor-progress")).toBeVisible();
+  await expect(imageBlock(page).locator(".editor-image-row .editor-progress")).toBeVisible();
+  await expect(imageBlock(page).locator(".editor-image-row .editor-file-name")).toHaveText("No image");
   const alt = imageBlock(page).getByLabel("Alt text");
   await alt.fill("A sketch of the flow");
   typed();
-  await expect(imageBlock(page).getByText("Uploaded, 3840 × 2560.")).toBeVisible({ timeout: 15_000 });
+  // Landed, the row has its small picture and name, and, open, Replace file with the file's size.
+  await expect(imageBlock(page).getByText("3840 × 2560", { exact: true })).toBeVisible({ timeout: 15_000 });
+  await expect(imageBlock(page).locator(".editor-row-thumb")).toHaveCount(1);
   await expect(imageBlock(page).locator(".editor-progress")).toHaveCount(0);
   await expect(canvas(page).locator(".editor-progress")).toHaveCount(0);
   await expect(alt).toHaveValue("A sketch of the flow");

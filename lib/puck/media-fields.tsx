@@ -13,8 +13,10 @@ import { MAKING, sendingWords, setUpload } from "./uploads";
  * Upload controls, in the settings popovers. Bare HTML: the site lane styles them. Only the editor's mount (editor.tsx,
  * settings.tsx) imports this file, so none of it reaches the public pages.
  */
-type ImageRef = BlockProps<"Image">["image"];
-const EMPTY: ImageRef = { src: "", alt: "", width: 1, height: 1 };
+export type ImageRef = BlockProps<"Image">["image"];
+/** An image seat with nothing in it: a removed image leaves this. */
+export const EMPTY: ImageRef = { src: "", alt: "", width: 1, height: 1 };
+export const IMAGE_ACCEPT = "image/jpeg,image/png,image/webp,image/avif,image/gif";
 
 /** The case study being edited: uploads are stored under its slug. */
 export const MediaSlug = createContext("");
@@ -109,10 +111,14 @@ export async function upload(slug: string, file: File, onSent: (sent: number | n
 
 /** A file chosen elsewhere (the bar's Replace image), numbered so the same file chosen twice counts twice. */
 export type Picked = { file: File; n: number };
-type PickerProps = { value?: ImageRef; onChange: (next: ImageRef) => void; field?: { label?: string }; picked?: Picked };
+type PickProps = { value?: ImageRef; onChange: (next: ImageRef) => void; picked?: Picked };
 
-export function ImagePicker({ value, onChange, field, picked }: PickerProps) {
-  const label = field?.label ?? "Image";
+/**
+ * One image's upload, for a settings row (lib/puck/image-rows.tsx): `pick` sends a file and lands it on the image, `note`
+ * says how far it is or why it failed, and `sent` is the upload under way. It lives as long as the row does, open or
+ * closed, so an upload started in an open row lands after the row is closed.
+ */
+export function useImagePick({ value, onChange, picked }: PickProps) {
   const slug = useContext(MediaSlug);
   const id = useId();
   const owner = useContext(UploadOwner);
@@ -164,37 +170,44 @@ export function ImagePicker({ value, onChange, field, picked }: PickerProps) {
     setNote(`Uploaded, ${result.width} × ${result.height}.`);
   }
 
+  /** Drops an upload under way, so it never lands: the image was removed while its new file was on the way. */
+  function cancel() {
+    picks.current++;
+    setSent(undefined);
+    setNote("");
+    setUpload(owner, id);
+  }
+
+  return { image, pick, cancel, note, sent, failed: note.startsWith("Couldn't upload") };
+}
+
+/** Puck's own field for an Image block's image: the file, its upload note and the alt text. The settings use rows instead. */
+export function ImagePicker({ value, onChange, field }: PickProps & { field?: { label?: string } }) {
+  const id = useId();
+  const { image, pick, note, sent, failed } = useImagePick({ value, onChange });
   return (
     <>
       <FileField
-        label={label}
+        label={field?.label ?? "Image"}
         hasFile={Boolean(image.src)}
         fileName={image.src ? image.name || image.src.split("/").pop() : undefined}
-        accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+        accept={IMAGE_ACCEPT}
         onPick={(file) => void pick(file)}
         status={note || (image.src ? `${image.width} × ${image.height}` : undefined)}
-        statusIsError={note.startsWith("Couldn't upload")}
+        statusIsError={failed}
         progress={sent}
         data-field="replace"
       />
       <div className="editor-field">
         <label htmlFor={`${id}-alt`}>Alt text (optional)</label>{" "}
-        <input
-          id={`${id}-alt`}
-          data-field="alt"
-          type="text"
-          placeholder="What the image shows"
-          value={image.alt}
-          aria-describedby={`${id}-hint`}
-          onChange={(e) => onChange({ ...image, alt: e.target.value })}
-        />
+        <input id={`${id}-alt`} data-field="alt" type="text" placeholder="What the image shows" value={image.alt} aria-describedby={`${id}-hint`} onChange={(e) => onChange({ ...image, alt: e.target.value })} />
         <p id={`${id}-hint`}>Say what the image shows, for someone who can&apos;t see it.</p>
       </div>
     </>
   );
 }
 
-type Found = { id: string; hash: string; title: string; width: number; height: number; thumbnail: string } | { error: string };
+type Found ={ id: string; hash: string; title: string; width: number; height: number; thumbnail: string } | { error: string };
 
 /** One lookup per link for the session, shared by the field (to show the title) and resolveData (to fill the block). */
 const lookups = new Map<string, Promise<Found>>();

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" class="Pud1yq_variable ZyO5IG_variable oBOyTW_variable">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replace and remove an image: one standard for every block menu</title>
+<meta name="claude:search" content="A design sketch sheet for an editor's block settings menus. It compares today's menus with three ways to replace and remove an image, drawn the same in the Image, Slide show, Before and after and Embed menus. Pick an option at the top and try the plain x, Replace and Choose file in each dark menu card.">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="sketch.css">
+</head>
+<body>
+<header class="sk-head">
+  <h1>Replace and remove, one standard</h1>
+  <p>User: Bernardo, editing a case study. Arrives from: a block's bar on the page, Settings.</p>
+  <p>Shared by all three: a plain x with no pill (44px target), Replace on every image, the same row in every block's menu, and an empty seat that says "No image" with "Choose file". Removing is at once and Undo brings it back. Everything works here: press the x, Replace, Choose file.</p>
+</header>
+
+<form class="sk-switch" aria-label="Which option">
+  <label><input type="radio" name="option" value="today"> Today</label>
+  <label><input type="radio" name="option" value="1" checked> 1. One row</label>
+  <label><input type="radio" name="option" value="2"> 2. Row opens</label>
+  <label><input type="radio" name="option" value="3"> 3. Pictures first</label>
+  <span class="sk-gap"></span>
+  <button type="button" data-reset>Start over</button>
+  <button type="button" data-theme-set>Light / dark</button>
+</form>
+
+<section class="sk-note" data-for="today" hidden>
+  <h2>Today</h2>
+  <ul>
+    <li>Three menus, three answers. Slide show: an x in a pill, no replace. Before / after: the two images are listed twice (order rows, then "Replace file" fields), no remove. Image: "Replace file", no remove.</li>
+    <li>Embed's poster (Figma Make links only) uses the Image menu's same field. Video has no image of its own: its poster comes from Vimeo.</li>
+  </ul>
+</section>
+
+<section class="sk-note" data-for="1">
+  <h2>1. One row, everything on it</h2>
+  <ul>
+    <li>Each image is one line: handle (where order matters), name, Replace, x. Alt text sits under it. Nothing to open.</li>
+    <li>Before / after loses its doubled list: the order rows become the only rows.</li>
+    <li>Assumes: a file's pixel size is not needed in the menu (it goes); long file names are cut sooner, since Replace takes room on the line.</li>
+  </ul>
+</section>
+
+<section class="sk-note" data-for="2" hidden>
+  <h2>2. The row opens</h2>
+  <ul>
+    <li>A closed row is small picture, name and x. Press the name and it opens: Replace file, size, alt text. One open at a time.</li>
+    <li>A long slide show stays short, and you see which image is which.</li>
+    <li>Assumes: Replace one press deeper is fine; the menu loads small pictures (new work); alt text hidden until a row is opened will not be forgotten.</li>
+  </ul>
+</section>
+
+<section class="sk-note" data-for="3" hidden>
+  <h2>3. Pictures first</h2>
+  <ul>
+    <li>Tiles, not lines. The x sits under each tile. Press a tile and its Replace file and alt text show below.</li>
+    <li>Best for knowing which image is which. A 12 image slide show is four rows of tiles.</li>
+    <li>Assumes: tiles are dragged to reorder (a new gesture in this menu, and it needs arrow keys too); file names matter less than pictures; the menu loads pictures (new work).</li>
+  </ul>
+</section>
+
+<div id="sheet" class="sk-sheet"></div>
+<div id="today" hidden><div id="today-frames" class="sk-sheet"></div></div>
+
+<section class="sk-note" style="margin-top:32px">
+  <h2>Not in the sketch</h2>
+  <ul>
+    <li>Gray swatches stand in for pictures. The handles do not drag here.</li>
+    <li>The Photography page's roll has its own x. It is not a block menu, so it is left as is unless you say otherwise.</li>
+  </ul>
+</section>
+
+<script src="sketch.js"></script>
+</body>
+</html>

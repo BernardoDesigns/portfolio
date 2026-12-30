@@ -1,0 +1,305 @@
+/* Sketch only. Everything the popovers wear comes from site.css, the editor's real stylesheet, captured from the
+   running editor on Dec 30, 2026. The rules below draw the sheet around them and the parts that are new. */
+html {
+  background: var(--ground);
+  color: var(--fg);
+}
+
+body {
+  margin: 0;
+  padding: 32px 24px 96px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.sk-head {
+  max-width: 1100px;
+  margin-bottom: 24px;
+}
+
+.sk-head h1 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 400;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.sk-head p {
+  margin: 0 0 6px;
+  max-width: 78ch;
+}
+
+.sk-switch {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+  margin: 0 -24px 20px;
+  padding: 12px 24px;
+  border-block: 1px solid var(--fg);
+  background: var(--ground);
+}
+
+.sk-switch label {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.sk-switch input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--fg);
+}
+
+.sk-switch label:has(input:checked) {
+  font-weight: 700;
+}
+
+.sk-switch .sk-gap {
+  flex: 1;
+}
+
+.sk-switch button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--fg);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sk-note {
+  max-width: 1100px;
+  margin-bottom: 20px;
+  padding-left: 12px;
+  border-left: 6px solid var(--fg);
+}
+
+.sk-note h2 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.sk-note p,
+.sk-note li {
+  margin: 0 0 4px;
+  max-width: 86ch;
+}
+
+.sk-note ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.sk-sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 360px);
+  gap: 32px 28px;
+  align-items: start;
+}
+
+.sk-frame > h3 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 400;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+/* A real popover hangs from the bar. On the sheet it lies flat. */
+.sk-frame .editor-popover {
+  position: static;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  transform: none;
+}
+
+.sk-today .editor-popover {
+  pointer-events: none;
+}
+
+/* ---- New parts. Each sits on the real row (.editor-slides li, .editor-slide-row, .editor-file-name). ---- */
+
+/* The plain x: the real cross glyph with nothing around it, on a 44px target. */
+.sk-x {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sk-x:hover svg,
+.sk-x:focus-visible svg {
+  stroke-width: 2.5;
+}
+
+/* Replace on the row: the file field's own bold action, over a real file input. */
+.sk-act {
+  position: relative;
+  display: inline-grid;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.sk-act input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sk-act:hover .editor-file-action {
+  text-decoration: underline var(--rule-outline);
+  text-underline-offset: 3px;
+}
+
+.sk-row-1 {
+  grid-template-columns: 44px minmax(0, 1fr) auto auto;
+}
+
+.sk-row-1[data-plain] {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.sk-role {
+  opacity: 0.7;
+}
+
+.sk-size {
+  margin: 0;
+  opacity: 0.7;
+}
+
+.sk-empty .editor-file-name {
+  opacity: 0.6;
+}
+
+/* opt-2: the row carries a small picture and opens. */
+.sk-row-2 {
+  grid-template-columns: 44px 44px minmax(0, 1fr) auto;
+  column-gap: 0;
+}
+
+.sk-row-2[data-plain] {
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+}
+
+.sk-thumb {
+  width: 36px;
+  height: 27px;
+  background: var(--sk-pic, #8a8a82);
+  outline: 1px solid currentColor;
+}
+
+.sk-open {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 0 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sk-open::after {
+  content: "+";
+  flex: none;
+  font-weight: 700;
+}
+
+.sk-open[aria-expanded="true"]::after {
+  content: "–";
+}
+
+.sk-drawer {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0 0 0.25rem 44px;
+}
+
+/* opt-3: pictures first. */
+.sk-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.sk-tiles[data-count="1"],
+.sk-tiles[data-count="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.sk-tile {
+  position: relative;
+  min-width: 0;
+}
+
+.sk-tile-pic {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 0;
+  background: var(--sk-pic, #8a8a82);
+  outline: 1px solid currentColor;
+  cursor: pointer;
+}
+
+.sk-tile[data-on] .sk-tile-pic {
+  outline-width: 3px;
+}
+
+.sk-tile-empty .sk-tile-pic {
+  background: none;
+  outline-style: dashed;
+  color: inherit;
+  font: inherit;
+}
+
+.sk-tile-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 44px;
+}
+
+.sk-tile-foot .sk-x {
+  width: 32px;
+  height: 44px;
+  margin-right: -6px;
+}
+
+.sk-hint {
+  margin: 0;
+  opacity: 0.7;
+}

@@ -87,6 +87,8 @@ test("Divider and Spacer sized by their points, an Embed, Before / after images,
   await embed.getByLabel("Link to embed").fill("https://www.figma.com/make/AbC123/Demo?t=x");
   await expect(embed.getByRole("alert")).toHaveCount(0);
   await expect(embed.getByText("Open in Figma Make button")).toBeVisible();
+  await expect(embed.getByRole("list", { name: "Poster image" }).locator(".editor-file-name")).toHaveText("Poster · No image");
+  await expect(embed.getByLabel("Choose file for the poster")).toHaveCount(1);
   await expect(canvas(page).locator(".embed iframe")).toHaveCount(0);
   await expect(canvas(page).locator(".embed").getByText("Open in Figma Make")).toBeVisible();
   await embed.getByLabel("Link to embed").fill("https://quiet-river-1234.figma.site/?ref=x");
@@ -95,6 +97,7 @@ test("Divider and Spacer sized by their points, an Embed, Before / after images,
   await expect(canvas(page).locator(".embed").getByText("Run it here")).toBeVisible();
   // A prototype link has no poster to pick, and is framed as ever.
   await embed.getByLabel("Link to embed").fill("https://www.figma.com/proto/AbC123/Demo?node-id=1-2&t=xyz");
+  await expect(embed.getByRole("list", { name: "Poster image" })).toHaveCount(0);
   await expect(embed.getByRole("alert")).toHaveCount(0);
   await expect(canvas(page).locator(".embed iframe")).toHaveAttribute("src", /^https:\/\/embed\.figma\.com\/proto\/AbC123\/Demo\?.*scaling=contain/);
   await page.keyboard.press("Escape");
@@ -112,7 +115,28 @@ test("Divider and Spacer sized by their points, an Embed, Before / after images,
   const pair = await settings(page, "Before / after");
   const png = await sharp({ create: { width: 1200, height: 800, channels: 3, background: "#c2b8a3" } }).png().toBuffer();
   await pair.locator('input[data-field="replace"]').first().setInputFiles({ name: "old.png", mimeType: "image/png", buffer: png });
-  await expect(pair.getByText("old.png", { exact: true })).toBeVisible({ timeout: 15_000 });
+  await expect(pair.getByText("Before · old.png", { exact: true })).toBeVisible({ timeout: 15_000 });
+  // The x takes the image out and leaves its seat: the row says so, Publish's ask shows, and Choose file fills it again.
+  // The upload is a history step of its own once Puck has recorded it, 250ms after it lands.
+  await page.waitForTimeout(400);
+  await pair.getByRole("button", { name: "Remove old.png" }).click();
+  await expect(pair.locator(".editor-slides li .editor-file-name")).toHaveText(["Before · No image", "After · No image"]);
+  await expect(pair.getByText("Publish asks for this image.")).toHaveCount(2);
+  await expect(pair.getByLabel("Choose file for the before image")).toBeFocused();
+  if (process.env.ROW_SHOTS) await pair.screenshot({ path: `${process.env.ROW_SHOTS}/before-after-empty.png` });
+  // Undo brings it back, as it does any edit; then it is taken out again and chosen anew.
+  await page.keyboard.press("Escape");
+  await fold(page);
+  // Puck records a history step 250ms after the change.
+  await page.waitForTimeout(400);
+  await (await pageTools(page)).getByRole("button", { name: "Undo" }).click();
+  await select(page, "Before / after");
+  const back = await settings(page, "Before / after");
+  await expect(back.getByText("Before · old.png", { exact: true })).toBeVisible();
+  await back.getByRole("button", { name: "Remove old.png" }).click();
+  await back.getByLabel("Choose file for the before image").setInputFiles({ name: "old.png", mimeType: "image/png", buffer: png });
+  await expect(back.getByText("Before · old.png", { exact: true })).toBeVisible({ timeout: 15_000 });
+  if (process.env.ROW_SHOTS) await back.screenshot({ path: `${process.env.ROW_SHOTS}/before-after-one.png` });
   await pair.getByLabel("Before label").fill("Then");
   await pair.getByLabel("After label").fill("Now");
   await pair.getByLabel("Slider starts at (%)").fill("30");
@@ -130,7 +154,7 @@ test("Divider and Spacer sized by their points, an Embed, Before / after images,
   await expect(canvas(page).locator(".embed iframe")).toHaveAttribute("src", /^https:\/\/embed\.figma\.com\/proto\/AbC123\/Demo/);
   await select(page, "Before / after");
   const again = await settings(page, "Before / after");
-  await expect(again.getByText("old.png", { exact: true })).toBeVisible();
+  await expect(again.getByText("Before · old.png", { exact: true })).toBeVisible();
   await expect(again.getByLabel("Before label")).toHaveValue("Then");
   await expect(again.getByLabel("After label")).toHaveValue("Now");
   await expect(again.getByLabel("Slider starts at (%)")).toHaveValue("30");

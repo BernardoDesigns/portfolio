@@ -11,12 +11,13 @@ import { isSafeHref } from "../content/urls";
 import { asHref } from "./link-layer";
 import { BLOCK_NAMES } from "./frames";
 import { sameProportions } from "./proportions";
-import { fillVideo, ImagePicker, MediaSlug, UploadOwner, VideoLink, type Picked } from "./media-fields";
+import { fillVideo, MediaSlug, UploadOwner, VideoLink, type ImageRef, type Picked } from "./media-fields";
+import { ImageRow, imageName } from "./image-rows";
 import { MAX_SLIDES, MIN_SLIDES } from "../content/slides";
 import { addSlideFiles, IMAGE_TYPES } from "./slide-files";
 import { useUpload } from "./uploads";
 import { ProgressLine } from "../../components/editor/ProgressLine";
-import { CrossGlyph, ErrorGlyph, HandleGlyph } from "../../components/icons";
+import { ErrorGlyph, HandleGlyph } from "../../components/icons";
 
 const usePuck = createUsePuck();
 type RootProps = CaseStudy["root"]["props"];
@@ -150,19 +151,28 @@ function EmbedLink({ value, onChange }: { value: string; onChange: (link: string
 
 type Slides = BlockProps<"SlideShow">["slides"];
 
+/** The seat an image leaves when it is taken out: empty, and the size it had, so the block's box keeps its shape. */
+const emptied = (image: ImageRef): ImageRef => ({ src: "", alt: "", width: image.width, height: image.height });
+
 /**
- * Which image is Before and which is After, as two rows (Bernardo, Dec 26, 2026: "click and drag to swap the order"):
- * a grip on each, dragged onto the other row, swaps the two images. With a grip in focus the arrow key toward the other
- * row does the same. The two labels stay with their sides.
+ * A before and after's two images, a row each (lib/puck/image-rows.tsx). Which is Before and which is After (Bernardo,
+ * Dec 26, 2026: "click and drag to swap the order"): a grip on each, dragged onto the other row, swaps the two images.
+ * With a grip in focus the arrow key toward the other row does the same. The two labels stay with their sides.
  */
-function PairOrder({ pair, onSwap }: { pair: BlockProps<"BeforeAfter">; onSwap: () => void }) {
+function PairRows({ pair, set }: { pair: BlockProps<"BeforeAfter">; set: (change: Record<string, unknown>) => void }) {
   const list = useRef<HTMLOListElement>(null);
   const [held, setHeld] = useState<number | null>(null);
+  const [open, setOpen] = useState<number | null>(null);
   const rows = [
-    { side: "Before", image: pair.before },
-    { side: "After", image: pair.after },
-  ];
-  const nameOf = (image: BlockProps<"BeforeAfter">["before"]) => (image.src ? image.name || image.src.split("/").pop() || "image" : "no image yet");
+    { side: "Before", key: "before", image: pair.before },
+    { side: "After", key: "after", image: pair.after },
+  ] as const;
+  const nameOf = (image: ImageRef) => (image.src ? imageName(image) : "no image yet");
+  const onSwap = () => {
+    set({ before: pair.after, after: pair.before });
+    // An open row stays with its image.
+    setOpen((at) => (at === null ? null : 1 - at));
+  };
   const swap = (from: number) => {
     onSwap();
     // The grip follows its image to the other row, so the arrow keys can bring it back.
@@ -170,18 +180,31 @@ function PairOrder({ pair, onSwap }: { pair: BlockProps<"BeforeAfter">; onSwap: 
   };
   return (
     <ol ref={list} className="editor-slides" aria-label="Before and after, in order">
-      {rows.map(({ side, image }, index) => (
-        <li
+      {rows.map(({ side, key, image }, index) => (
+        <ImageRow
           key={side}
-          data-held={held === index ? "" : undefined}
-          onDragOver={(event) => held !== null && event.preventDefault()}
-          onDrop={(event) => {
-            event.preventDefault();
-            if (held !== null && held !== index) onSwap();
-            setHeld(null);
+          value={image}
+          seat={side}
+          what={`the ${key} image`}
+          needed
+          open={open === index}
+          onToggle={() => setOpen(open === index ? null : index)}
+          // An upload lands on the block as it is then, so one side's upload never undoes the other's.
+          onChange={(next) => set({ [key]: next })}
+          onRemove={() => {
+            set({ [key]: emptied(image) });
+            setOpen(null);
           }}
-        >
-          <div className="editor-slide-row">
+          item={{
+            "data-held": held === index ? "" : undefined,
+            onDragOver: (event) => held !== null && event.preventDefault(),
+            onDrop: (event) => {
+              event.preventDefault();
+              if (held !== null && held !== index) onSwap();
+              setHeld(null);
+            },
+          }}
+          grip={
             <button
               type="button"
               className="editor-slide-grip"
@@ -201,20 +224,17 @@ function PairOrder({ pair, onSwap }: { pair: BlockProps<"BeforeAfter">; onSwap: 
             >
               <HandleGlyph />
             </button>
-            <span className="editor-file-name">
-              {side} · {nameOf(image)}
-            </span>
-          </div>
-        </li>
+          }
+        />
       ))}
     </ol>
   );
 }
 
 /**
- * A slide show's images, in order (Bernardo, Dec 26, 2026): a row each, with a grip that carries it to another place (or
- * Up and Down with the grip in focus), an x that takes it out, and its alt text. Under them, the field that adds more,
- * several at once. The captions are typed on the page, under each image.
+ * A slide show's images, in order (Bernardo, Dec 26, 2026): a row each (lib/puck/image-rows.tsx), with a grip that carries
+ * it to another place (or Up and Down with the grip in focus). One row is open at a time. Under them, the field that adds
+ * more, several at once. The captions are typed on the page, under each image.
  */
 function SlideList({ id, slides, onChange }: { id: string; slides: Slides; onChange: (slides: Slides) => void }) {
   const slug = use(MediaSlug);
@@ -222,6 +242,7 @@ function SlideList({ id, slides, onChange }: { id: string; slides: Slides; onCha
   const field = useId();
   const list = useRef<HTMLOListElement>(null);
   const [held, setHeld] = useState<number | null>(null);
+  const [open, setOpen] = useState<number | null>(null);
   const [problems, setProblems] = useState<string[]>([]);
   const uploading = useUpload(id);
   const full = slides.length >= MAX_SLIDES;
@@ -231,6 +252,8 @@ function SlideList({ id, slides, onChange }: { id: string; slides: Slides; onCha
     const next = [...slides];
     next.splice(to, 0, ...next.splice(from, 1));
     onChange(next);
+    // An open row stays with its image.
+    setOpen((at) => (at === from ? to : null));
     // The grip follows its row, so Up and Down keep working.
     requestAnimationFrame(() => list.current?.querySelectorAll<HTMLElement>(".editor-slide-grip")[to]?.focus());
   };
@@ -239,17 +262,32 @@ function SlideList({ id, slides, onChange }: { id: string; slides: Slides; onCha
       {slides.length ? (
         <ol ref={list} className="editor-slides" aria-label="Images, in order">
           {slides.map((slide, index) => (
-            <li
+            <ImageRow
               key={`${slide.image.src}-${index}`}
-              data-held={held === index ? "" : undefined}
-              onDragOver={(event) => held !== null && event.preventDefault()}
-              onDrop={(event) => {
-                event.preventDefault();
-                if (held !== null) move(held, index);
-                setHeld(null);
+              value={slide.image}
+              what={`image ${index + 1}`}
+              open={open === index}
+              onToggle={() => setOpen(open === index ? null : index)}
+              onChange={(image) => onChange(slides.map((each, at) => (at === index ? { ...each, image } : each)))}
+              onRemove={() => {
+                onChange(slides.filter((_, at) => at !== index));
+                setOpen(null);
+                // Focus goes to the row that took its place, or to the field that adds images when none is left.
+                requestAnimationFrame(() => {
+                  const names = list.current?.querySelectorAll<HTMLElement>(".editor-row-open");
+                  (names?.[Math.min(index, names.length - 1)] ?? document.querySelector<HTMLElement>(`[data-field="slides"]`))?.focus();
+                });
               }}
-            >
-              <div className="editor-slide-row">
+              item={{
+                "data-held": held === index ? "" : undefined,
+                onDragOver: (event) => held !== null && event.preventDefault(),
+                onDrop: (event) => {
+                  event.preventDefault();
+                  if (held !== null) move(held, index);
+                  setHeld(null);
+                },
+              }}
+              grip={
                 <button
                   type="button"
                   className="editor-slide-grip"
@@ -269,19 +307,8 @@ function SlideList({ id, slides, onChange }: { id: string; slides: Slides; onCha
                 >
                   <HandleGlyph />
                 </button>
-                <span className="editor-file-name">{nameOf(slide, index)}</span>
-                <button type="button" className="editor-btn" aria-label={`Remove ${nameOf(slide, index)}`} onClick={() => onChange(slides.filter((_, at) => at !== index))}>
-                  <CrossGlyph />
-                </button>
-              </div>
-              <input
-                type="text"
-                aria-label={`Alt text for image ${index + 1} (optional)`}
-                placeholder="Alt text (optional): what the image shows"
-                value={slide.image.alt}
-                onChange={(event) => onChange(slides.map((each, at) => (at === index ? { ...each, image: { ...each.image, alt: event.target.value } } : each)))}
-              />
-            </li>
+              }
+            />
           ))}
         </ol>
       ) : null}
@@ -356,6 +383,10 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
   const latest = useRef(block);
   useEffect(() => void (latest.current = block));
   const box = useAsked(asked, n);
+  // The one image row of an Image block or an Embed's poster: open when the bar asked for a field in it, until pressed.
+  const [pressed, setPressed] = useState<{ n: number; open: boolean }>();
+  const open = pressed?.n === n ? pressed.open : Boolean(asked);
+  const onToggle = () => setPressed({ n, open: !open });
   if (!block) return null;
 
   const set = (change: Record<string, unknown>) => {
@@ -391,9 +422,23 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
     const image = props as unknown as BlockProps<"Image">;
     fields = (
       <>
-        {/* The file, its upload note and the alt text. An upload keeps the alt typed meanwhile. The caption is typed on the page, under the image. A file of other
-            proportions drops the box shape cut for the old one (the corner points), so it arrives whole. */}
-        <ImagePicker value={image.image} onChange={(next) => set(sameProportions(image.image, next) ? { image: next } : { image: next, shape: undefined })} picked={picked} />
+        {/* The image's row: the file and its alt text. An upload keeps the alt typed meanwhile. The caption is typed on the page, under the image. A file of other
+            proportions drops the box shape cut for the old one (the corner points), so it arrives whole. Taken out, the box keeps its shape. */}
+        <ol className="editor-slides" aria-label="Image">
+          <ImageRow
+            value={image.image}
+            what="the image"
+            needed
+            open={open}
+            onToggle={onToggle}
+            onChange={(next) => set(!next.src || sameProportions(image.image, next) ? { image: next } : { image: next, shape: undefined })}
+            onRemove={() => {
+              set({ image: emptied(image.image) });
+              setPressed({ n, open: false });
+            }}
+            picked={picked}
+          />
+        </ol>
         <ImageLink key={image.id} value={image.link ?? ""} onChange={(link) => set({ link })} />
       </>
     );
@@ -413,7 +458,14 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
                 ? "Shows your poster with a Run it here button. The project loads on the page when a visitor presses it. On a phone it opens in a new tab."
                 : "Figma doesn't run an unpublished Make file on other sites, so this shows your poster with an Open in Figma Make button. To run it on the page, publish it in Make and paste its figma.site link."}
             </p>
-            <ImagePicker value={embed.poster} onChange={(poster) => set({ poster })} field={{ label: "Poster image" }} />
+            <ol className="editor-slides" aria-label="Poster image">
+              <ImageRow value={embed.poster} seat="Poster" what="the poster" open={open} onToggle={onToggle} onChange={(poster) => set({ poster })}
+                onRemove={() => {
+                  set({ poster: undefined });
+                  setPressed({ n, open: false });
+                }}
+              />
+            </ol>
           </>
         ) : null}
         {/* A widget has no shape to set: one line says why its corner points only change its width. */}
@@ -437,10 +489,7 @@ export function BlockSettings({ asked, n, picked, onClose }: { asked: FieldAsked
     const pair = props as unknown as BlockProps<"BeforeAfter">;
     fields = (
       <>
-        {/* An upload lands on the block as it is then, so one side's upload never undoes the other's. */}
-        {pair.before.src || pair.after.src ? <PairOrder pair={pair} onSwap={() => set({ before: pair.after, after: pair.before })} /> : null}
-        <ImagePicker value={pair.before} onChange={(before) => set({ before })} field={{ label: "Before image" }} />
-        <ImagePicker value={pair.after} onChange={(after) => set({ after })} field={{ label: "After image" }} />
+        <PairRows pair={pair} set={set} />
         <label>
           Before label
           <input type="text" placeholder="Before" value={pair.labels.before} onChange={(e) => set({ labels: { ...pair.labels, before: e.target.value } })} />
