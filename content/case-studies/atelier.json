@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-30T19:38:27.067Z",
+  "updatedAt": "2026-12-30T21:18:09.432Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -114,28 +114,6 @@
           },
           {
             "image": {
-              "src": "/media/atelier/5ae22d9bb0073621f85a34a3.webp",
-              "alt": "",
-              "name": "08-status-colours--one-signal-in-marking-pink--rand.png",
-              "width": 2560,
-              "height": 1600,
-              "original": "originals/atelier/868a6d0f-6de9-477c-a73e-c8b7d615f8a7.png"
-            },
-            "caption": ""
-          },
-          {
-            "image": {
-              "src": "/media/atelier/119031b6519e645fc8b2b9c9.webp",
-              "alt": "",
-              "name": "12-publish-pill--c-the-bar-grows-a-line-for-trouble--eames.png",
-              "width": 2640,
-              "height": 1380,
-              "original": "originals/atelier/97659cd5-aab4-4683-9f11-6eebcaeaaf71.png"
-            },
-            "caption": ""
-          },
-          {
-            "image": {
               "src": "/media/atelier/38378299932685effecdee09.webp",
               "alt": "",
               "name": "49-entering-edit-mode--round-two-on-the-way-out--both.png",
@@ -228,8 +206,8 @@
         "id": "Divider-c1fec80d-eb6b-4b13-a5d8-f291fd0f3c72",
         "space": 32,
         "placement": {
-          "start": 3,
-          "span": 8
+          "start": 2,
+          "span": 10
         }
       }
     },
@@ -284,7 +262,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "I told Rand I wanted my portfolio to feel \"Anit-AI\" and look like \"Brutalist Architecture\". I got back three directions and I picked the Board-formed one: a page like poured concrete, a subtle texture no indigo anywhere and block capitals typography. Your can see all the sketches below."
+                  "text": "I told Rand I wanted my portfolio to feel \"Anit-AI\" and look like \"Brutalist Architecture\". I got back three directions and I picked the Board-formed one: a page like poured concrete, a subtle texture a muted color pallete and block capitals for typography. Your can see the three sketches below."
                 }
               ]
             }
@@ -374,14 +352,6 @@
               "content": [
                 {
                   "type": "text",
-                  "marks": [
-                    {
-                      "type": "bold"
-                    },
-                    {
-                      "type": "underline"
-                    }
-                  ],
                   "text": "They sketch. I decide."
                 }
               ]
@@ -406,6 +376,7 @@
           "height": 1819,
           "original": "originals/atelier/04e8c5cd-dfec-427c-b2a8-f0a7d629ebbb.png"
         },
+        "caption": "Publish button and page menu exploration.",
         "size": "inline",
         "placement": {
           "start": 2,
@@ -439,7 +410,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "The idea I Rejected"
+                  "text": "The idea I Rejected and the lesson I learned"
                 }
               ]
             },
@@ -451,7 +422,16 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "The studio's own pick on how the edit button should behave. I chose the editor cursor to be a small dot. Click a title and its tools open. Then I used it for a few days, and the dot sat right on top of the text cursor while I typed and it got annoying."
+                  "text": "Eames pick on how the edit button should behave. I brought the problem to Eames and it came back with four ways to fix it on one sheet, and recommended the first: park the dot inside the menu."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "I chose a quieter one, where the dot gets out of the way whenever the real cursor has work to do. A few days of real use later I realized I was wrong and changed my mind and pinned it to the block which was Eames' recommendation. This is how agent <> human collaboration should be imho. The lesson was sketches are cheap and quick, but sometimes you have to feel a bad UX mistake."
                 }
               ]
             }
@@ -481,54 +461,6 @@
           "span": 10
         },
         "shape": 1.6667
-      }
-    },
-    {
-      "type": "RichText",
-      "props": {
-        "id": "RichText-6133fd4c-c8ba-4dc4-a5c6-5f2c8ae16650",
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "heading",
-              "attrs": {
-                "level": 3
-              },
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Collaborating with eames"
-                }
-              ]
-            },
-            {
-              "type": "paragraph"
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "I brought the problem to Eames and it came back with four ways to fix it on one sheet, and recommended the first: park the dot inside the menu. I chose a quieter one, where the dot gets out of the way whenever the real cursor has work to do. A few days of real use later I realized I was wrong and changed my mind and pinned it to the block which was Eames' recommendation."
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "I thought I was right and needed to be proven wrong. This is how agent <> human collaboration should be."
-                }
-              ]
-            }
-          ]
-        },
-        "placement": {
-          "start": 3,
-          "span": 8
-        }
       }
     },
     {
