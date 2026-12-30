@@ -6728,8 +6728,9 @@ span.editor-more {
   width: 36px;
   height: 27px;
   margin-right: 0.5rem;
+  box-sizing: border-box;
+  border: var(--rule-divider) solid currentColor;
   object-fit: cover;
-  outline: var(--rule-divider) solid currentColor;
 }
 
 .editor-row-open {
