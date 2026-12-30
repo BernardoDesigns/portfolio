@@ -41,7 +41,15 @@ describe("where the pour lives", () => {
   it("pours only while a case-open navigation is drawing, and never for a visitor who asked for less motion", () => {
     const pour = read("components/BoardPour.tsx");
     expect(pour).toContain("`:root:active-view-transition-type(${CASE_OPEN})`");
-    expect(pour).toMatch(/if \(!layer \|\| !caseOpening\(\) \|\| matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches\) return;/);
+    expect(pour).toContain("if (caseOpening()) pourIn(document, lastPress());");
+    expect(pour).toMatch(/pourIn\(.*\) \{\s*if \(matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches\) return;/);
+  });
+
+  it("is in the editor's canvas too, where a study opened from a row pours with its header", () => {
+    expect(read("lib/puck/frames.tsx")).toMatch(/<Grain \/>\s*\{\/\*[^*]*\*\/\}\s*<BoardPour \/>/);
+    const open = read("lib/edit/case-open.ts");
+    expect(open).toMatch(/root\.setAttribute\(OPENING, ""\);\s*pourIn\(canvas, press\);/);
+    expect(read("app/globals.css").replace(/\s+/g, " ")).toContain(":root[data-pouring]:has(.pour) .seam::before { background-image: none; }");
   });
 });
 

@@ -43,6 +43,23 @@ describe("opening a study from a row in edit mode", () => {
     vi.useRealTimers();
   });
 
+  it("carries the place of the row's press across the load, for the boards that pour behind the study", async () => {
+    const pressed = window as unknown as Record<symbol, number | undefined>;
+    const { openStudyFrom, playCaseOpen, CASE_PRESS } = await fresh();
+    pressed[Symbol.for("board-pour.press")] = 0.25;
+    void openStudyFrom("/edit/work/a-study", null);
+    expect(sessionStorage.getItem(CASE_PRESS)).toBe("0.25");
+    // The editor reads it once and takes it away with the note.
+    at("/edit/work/a-study");
+    playCaseOpen(document);
+    expect(sessionStorage.getItem(CASE_PRESS)).toBeNull();
+    // A row opened with no press on record leaves none behind from an earlier one.
+    sessionStorage.setItem(CASE_PRESS, "0.9");
+    pressed[Symbol.for("board-pour.press")] = undefined;
+    void openStudyFrom("/edit/work/a-study", null);
+    expect(sessionStorage.getItem(CASE_PRESS)).toBeNull();
+  });
+
   it("does nothing on the way anywhere else", async () => {
     const { openStudyFrom } = await fresh();
     const list = document.body.appendChild(document.createElement("ul"));

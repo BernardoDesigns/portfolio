@@ -18,6 +18,7 @@ import { useUpload } from "./uploads";
 import { archivoItalic } from "../../app/fonts/italic";
 import { FitHeadline } from "../../components/FitHeadline";
 import { Grain } from "../../components/Grain";
+import { BoardPour } from "../../components/BoardPour";
 import { BackToTop } from "../../components/case/BackToTop";
 import { HeaderAnchor } from "../../components/case/HeaderAnchor";
 import { CaseNeighbours } from "../../components/case/CaseNeighbours";
@@ -624,6 +625,8 @@ export function withFrames(config: EditorConfig): EditorConfig {
       <>
         {/* The page's paper: the site layout lays it under every public page, and the canvas is that page. */}
         <Grain />
+        {/* The boards that pour behind a study opened from a row, as on the public page (lib/edit/case-open.ts). */}
+        <BoardPour />
         <FileDropGuard />
         {/* The site's bar and footer, as the public page's layout draws them: the page does not change when editing
             starts (docs/specs/edit-frame.md). They are not blocks: nothing selects, drags or edits them. */}
