@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "casetext-ai-research",
-  "updatedAt": "2026-12-30T17:56:47.547Z",
+  "updatedAt": "2026-12-30T23:08:29.912Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
@@ -193,15 +193,10 @@
       }
     },
     {
-      "type": "SectionHeading",
+      "type": "Divider",
       "props": {
-        "id": "sh-2",
-        "eyebrow": "What I Decided",
-        "title": "Start research from a source document",
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
+        "id": "Divider-31aae0e6-b54e-43e0-9c4d-a5df75ca4a21",
+        "space": 64
       }
     },
     {
@@ -211,6 +206,27 @@
         "doc": {
           "type": "doc",
           "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "What I Decided"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Start research from a source document."
+                }
+              ]
+            },
             {
               "type": "paragraph",
               "content": [
@@ -249,18 +265,6 @@
         },
         "size": "wide",
         "placement": {
-          "start": 3,
-          "span": 8
-        }
-      }
-    },
-    {
-      "type": "SectionHeading",
-      "props": {
-        "id": "sh-3",
-        "eyebrow": "The idea I Rejected",
-        "title": "A better experience didn't need search",
-        "placement": {
           "start": 2,
           "span": 10
         }
@@ -273,6 +277,30 @@
         "doc": {
           "type": "doc",
           "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The Idea I Rejected"
+                }
+              ]
+            },
+            {
+              "type": "paragraph"
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "A better experience didn't need search."
+                }
+              ]
+            },
             {
               "type": "paragraph",
               "content": [
@@ -311,21 +339,10 @@
         },
         "size": "wide",
         "placement": {
-          "start": 3,
-          "span": 8
-        }
-      }
-    },
-    {
-      "type": "SectionHeading",
-      "props": {
-        "id": "sh-7",
-        "eyebrow": "data science in action",
-        "title": "key passages to secondary sources",
-        "placement": {
           "start": 2,
           "span": 10
-        }
+        },
+        "shape": 1.626
       }
     },
     {
@@ -335,6 +352,30 @@
         "doc": {
           "type": "doc",
           "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Leveraging Data Science"
+                }
+              ]
+            },
+            {
+              "type": "paragraph"
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Key passages pointed to relevant secondary sources."
+                }
+              ]
+            },
             {
               "type": "paragraph",
               "content": [
@@ -375,9 +416,10 @@
         },
         "aspect": 1.7778,
         "placement": {
-          "start": 3,
-          "span": 8
-        }
+          "start": 2,
+          "span": 10
+        },
+        "shape": 1.7094
       }
     },
     {
