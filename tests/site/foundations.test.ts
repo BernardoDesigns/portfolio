@@ -120,8 +120,10 @@ describe("index row", () => {
   });
 
   it("opens a case study through the case-open boundaries, and nothing else uses a View Transition", () => {
-    const users = sources.filter((f) => /view-transition|startViewTransition|viewTransition/i.test(read(f)) && !f.endsWith(".css"));
+    const users = sources.filter((f) => /view-transition|startViewTransition|viewTransition/i.test(read(f)) && !f.endsWith(".css") && f !== "components/BoardPour.tsx");
     expect(users.sort()).toEqual(["app/(site)/page.tsx", "app/(site)/work/[slug]/layout.tsx", "components/IndexRow.tsx", "components/blocks/CaseStudyHeader.tsx"].sort());
+    // The board pour starts no transition: it only asks whether a case-open one is drawing (components/BoardPour.tsx).
+    expect(read("components/BoardPour.tsx")).not.toMatch(/startViewTransition|<ViewTransition/);
   });
 });
 
@@ -249,7 +251,7 @@ describe("carry-overs", () => {
       return /\d+m?s\b|cubic-bezier|\bease\b|ease-|\blinear\b|\bsteps\(/.test(value);
     });
     expect(loose).toEqual([]);
-    expect(sources.filter((f) => /@keyframes(?! case-(?:hold|slide|fade)\b| editor-spin\b| progress-sweep\b| social-trade(?:-back)?\b| anchor-run\b| sheet-(?:fall|lift|frost|clear|words|shrink|grow)\b)|\b(?:duration|delay|ease)-\d|\bduration-\[|\bease-\[|animate-/.test(read(f)))).toEqual([]);
+    expect(sources.filter((f) => /@keyframes(?! case-(?:hold|slide|fade)\b| editor-spin\b| progress-sweep\b| social-trade(?:-back)?\b| anchor-run\b| seams-leave\b| board-(?:pour|dry)\b| sheet-(?:fall|lift|frost|clear|words|shrink|grow)\b)|\b(?:duration|delay|ease)-\d|\bduration-\[|\bease-\[|animate-/.test(read(f)))).toEqual([]);
   });
 });
 

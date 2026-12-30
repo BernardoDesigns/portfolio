@@ -1,4 +1,5 @@
 import { ViewTransition } from "react";
+import { PourStart } from "@/components/BoardPour";
 import { BackToTop } from "@/components/case/BackToTop";
 import { CaseNeighbours } from "@/components/case/CaseNeighbours";
 import { CaseShell } from "@/components/case/CaseShell";
@@ -20,7 +21,7 @@ import { archivoItalic } from "../../../fonts/italic";
  *  CaseShell draws the site bar above it and the home page's footer under it, each in the same frame, as it does in
  *  the editor's canvas. The study ends with the smart pair (More like this, Something different) picked from the public
  *  studies' eyebrow labels, or Previous and Next when it has none, each with the home index's
- *  preview, then the back-to-top dot in its own band over the footer. The rows come from the index as visitors see it,
+ *  preview, then PourStart, which starts the board pour behind the page when a row opened this study, then the back-to-top dot in its own band over the footer. The rows come from the index as visitors see it,
  *  so a locked study the index lists takes its place among them, by its card, which carries its labels, and a
  *  locked study opened with the password finds its own neighbours. */
 export default async function CaseStudyLayout({ children, params }: LayoutProps<"/work/[slug]">) {
@@ -40,6 +41,7 @@ export default async function CaseStudyLayout({ children, params }: LayoutProps<
         <main className={`case-study ${archivoItalic.variable}`}>
           {children}
           <CaseNeighbours {...ends} />
+          <PourStart slug={own} />
         </main>
       </ViewTransition>
       {previews.length > 0 ? <RowPreviews previews={previews} /> : null}
