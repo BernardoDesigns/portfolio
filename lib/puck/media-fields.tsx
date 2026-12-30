@@ -207,7 +207,7 @@ export function ImagePicker({ value, onChange, field }: PickProps & { field?: { 
   );
 }
 
-type Found ={ id: string; hash: string; title: string; width: number; height: number; thumbnail: string } | { error: string };
+type Found = { id: string; hash: string; title: string; width: number; height: number; thumbnail: string } | { error: string };
 
 /** One lookup per link for the session, shared by the field (to show the title) and resolveData (to fill the block). */
 const lookups = new Map<string, Promise<Found>>();

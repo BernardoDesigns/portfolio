@@ -151,6 +151,10 @@ function EmbedLink({ value, onChange }: { value: string; onChange: (link: string
 
 type Slides = BlockProps<"SlideShow">["slides"];
 
+let rows = 0;
+/** A name for one row of a list, for as long as the menu is up. */
+const rowId = () => `row-${++rows}`;
+
 /** The seat an image leaves when it is taken out: empty, and the size it had, so the block's box keeps its shape. */
 const emptied = (image: ImageRef): ImageRef => ({ src: "", alt: "", width: image.width, height: image.height });
 
@@ -162,7 +166,11 @@ const emptied = (image: ImageRef): ImageRef => ({ src: "", alt: "", width: image
 function PairRows({ pair, set }: { pair: BlockProps<"BeforeAfter">; set: (change: Record<string, unknown>) => void }) {
   const list = useRef<HTMLOListElement>(null);
   const [held, setHeld] = useState<number | null>(null);
-  const [open, setOpen] = useState<number | null>(null);
+  // A row goes with its image, not its seat: swapped, the row and what is its own (an upload on its way, being open)
+  // cross over with the image, so a file chosen for one image never lands on the other.
+  const [swapped, setSwapped] = useState(false);
+  const ids = swapped ? ["second", "first"] : ["first", "second"];
+  const [open, setOpen] = useState<string | null>(null);
   const rows = [
     { side: "Before", key: "before", image: pair.before },
     { side: "After", key: "after", image: pair.after },
@@ -170,8 +178,7 @@ function PairRows({ pair, set }: { pair: BlockProps<"BeforeAfter">; set: (change
   const nameOf = (image: ImageRef) => (image.src ? imageName(image) : "no image yet");
   const onSwap = () => {
     set({ before: pair.after, after: pair.before });
-    // An open row stays with its image.
-    setOpen((at) => (at === null ? null : 1 - at));
+    setSwapped((now) => !now);
   };
   const swap = (from: number) => {
     onSwap();
@@ -182,13 +189,14 @@ function PairRows({ pair, set }: { pair: BlockProps<"BeforeAfter">; set: (change
     <ol ref={list} className="editor-slides" aria-label="Before and after, in order">
       {rows.map(({ side, key, image }, index) => (
         <ImageRow
-          key={side}
+          key={ids[index]}
           value={image}
           seat={side}
           what={`the ${key} image`}
           needed
-          open={open === index}
-          onToggle={() => setOpen(open === index ? null : index)}
+          // Only a row with an image has a name to press, so only it is open (an Undo can empty an open row's seat).
+          open={open === ids[index] && Boolean(image.src)}
+          onToggle={() => setOpen(open === ids[index] ? null : ids[index])}
           // An upload lands on the block as it is then, so one side's upload never undoes the other's.
           onChange={(next) => set({ [key]: next })}
           onRemove={() => {
@@ -242,36 +250,42 @@ function SlideList({ id, slides, onChange }: { id: string; slides: Slides; onCha
   const field = useId();
   const list = useRef<HTMLOListElement>(null);
   const [held, setHeld] = useState<number | null>(null);
-  const [open, setOpen] = useState<number | null>(null);
+  // A row goes with its image, not its place: each has a name of its own that moves when it does, so what is the row's own
+  // (an upload on its way, being open) is never dropped or handed to another image by a move or by an x elsewhere.
+  const [ids, setIds] = useState(() => slides.map(rowId));
+  // Images added or taken away from outside the list (files dropped on the block, Undo): the rows follow from the end.
+  if (ids.length !== slides.length) setIds(slides.map((_, at) => ids[at] ?? rowId()));
+  const [open, setOpen] = useState<string | null>(null);
   const [problems, setProblems] = useState<string[]>([]);
   const uploading = useUpload(id);
   const full = slides.length >= MAX_SLIDES;
-  const nameOf = (slide: Slides[number], index: number) => slide.image.name || slide.image.src.split("/").pop() || `Image ${index + 1}`;
+  const nameOf = (slide: Slides[number]) => imageName(slide.image);
   const move = (from: number, to: number) => {
     if (to < 0 || to >= slides.length || to === from) return;
     const next = [...slides];
     next.splice(to, 0, ...next.splice(from, 1));
     onChange(next);
-    // An open row stays with its image.
-    setOpen((at) => (at === from ? to : null));
+    const names = [...ids];
+    names.splice(to, 0, ...names.splice(from, 1));
+    setIds(names);
     // The grip follows its row, so Up and Down keep working.
     requestAnimationFrame(() => list.current?.querySelectorAll<HTMLElement>(".editor-slide-grip")[to]?.focus());
   };
   return (
     <>
       {slides.length ? (
-        <ol ref={list} className="editor-slides" aria-label="Images, in order">
+        <ol ref={list} className="editor-slides" data-long="" aria-label="Images, in order">
           {slides.map((slide, index) => (
             <ImageRow
-              key={`${slide.image.src}-${index}`}
+              key={ids[index] ?? index}
               value={slide.image}
               what={`image ${index + 1}`}
-              open={open === index}
-              onToggle={() => setOpen(open === index ? null : index)}
+              open={open === ids[index]}
+              onToggle={() => setOpen(open === ids[index] ? null : ids[index])}
               onChange={(image) => onChange(slides.map((each, at) => (at === index ? { ...each, image } : each)))}
               onRemove={() => {
                 onChange(slides.filter((_, at) => at !== index));
-                setOpen(null);
+                setIds(ids.filter((_, at) => at !== index));
                 // Focus goes to the row that took its place, or to the field that adds images when none is left.
                 requestAnimationFrame(() => {
                   const names = list.current?.querySelectorAll<HTMLElement>(".editor-row-open");
@@ -292,7 +306,7 @@ function SlideList({ id, slides, onChange }: { id: string; slides: Slides; onCha
                   type="button"
                   className="editor-slide-grip"
                   draggable
-                  aria-label={`Move image ${index + 1} of ${slides.length}, ${nameOf(slide, index)}. Up and Down arrow keys move it.`}
+                  aria-label={`Move image ${index + 1} of ${slides.length}, ${nameOf(slide)}. Up and Down arrow keys move it.`}
                   onDragStart={(event) => {
                     event.dataTransfer.effectAllowed = "move";
                     event.dataTransfer.setData("text/plain", String(index));

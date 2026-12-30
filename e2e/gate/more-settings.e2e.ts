@@ -136,6 +136,9 @@ test("Divider and Spacer sized by their points, an Embed, Before / after images,
   await back.getByRole("button", { name: "Remove old.png" }).click();
   await back.getByLabel("Choose file for the before image").setInputFiles({ name: "old.png", mimeType: "image/png", buffer: png });
   await expect(back.getByText("Before · old.png", { exact: true })).toBeVisible({ timeout: 15_000 });
+  // Choose file had focus (the x left it there) and is gone now: focus is on the row's name, still in the menu.
+  await expect(back.getByRole("button", { name: "Before · old.png", exact: true })).toBeFocused();
+  await expect(back.getByText("Uploaded, 1200 × 800.")).toBeVisible();
   if (process.env.ROW_SHOTS) await back.screenshot({ path: `${process.env.ROW_SHOTS}/before-after-one.png` });
   await pair.getByLabel("Before label").fill("Then");
   await pair.getByLabel("After label").fill("Now");

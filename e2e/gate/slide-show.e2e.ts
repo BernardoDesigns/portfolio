@@ -111,11 +111,34 @@ test("Slide show: a batch dropped on the block, captions, order, remove, arrows 
   await expect(settings.getByRole("button", { name: "two.png", exact: true })).toHaveAttribute("aria-expanded", "false");
   await expect(settings.locator(".editor-row-more")).toHaveCount(1);
   // Replace file in the open row swaps that image alone: its place, its caption and the other image stay.
+  // The upload is held, so the row can be closed and carried to the top while its file is on the way.
+  let release!: () => void;
+  const let_go = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/api/edit/media", async (route) => {
+    await let_go;
+    await route.continue();
+  });
   await settings.locator('.editor-row-more input[data-field="replace"]').setInputFiles({ name: "four.png", mimeType: "image/png", buffer: await png("#7a8f6a") });
-  await expect(settings.locator(".editor-slides li .editor-file-name").nth(1)).toHaveText("four.png", { timeout: 30_000 });
-  await expect(settings.locator(".editor-slides li .editor-file-name").first()).toHaveText("two.png");
+  await expect(settings.locator(".editor-image-row .editor-progress")).toHaveCount(1);
+  await settings.getByRole("button", { name: "one.png", exact: true }).click();
+  await expect(settings.locator(".editor-row-more")).toHaveCount(0);
+  await settings.getByRole("button", { name: /^Move image 2 of 2, one\.png/ }).focus();
+  await page.keyboard.press("ArrowUp");
+  const names = settings.locator(".editor-slides li .editor-file-name");
+  await expect(names).toHaveText(["one.png", "two.png"]);
+  // The line went with its row, and the file lands on its own image, closed and moved as it is.
+  await expect(settings.locator(".editor-slides li").first().locator(".editor-progress")).toHaveCount(1);
+  release();
+  await expect(names).toHaveText(["four.png", "two.png"], { timeout: 30_000 });
+  await page.unroute("**/api/edit/media");
+  await expect(settings.locator(".editor-progress")).toHaveCount(0);
   await expect(settings.locator(".editor-slides li")).toHaveCount(2);
+  // Back under the tall one, with the keyboard still in the menu: Escape closes it.
+  await settings.getByRole("button", { name: /^Move image 1 of 2, four\.png/ }).focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(names).toHaveText(["two.png", "four.png"]);
   await page.keyboard.press("Escape");
+  await expect(settings).toHaveCount(0);
   await saved(page);
 
   // Reloaded, the show is as it was left: two images, the tall one first with its caption.

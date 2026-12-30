@@ -33,7 +33,9 @@ Video has no image of its own (its poster comes from Vimeo) and is unchanged.
 
 **An empty seat**: the row reads "No image" (after the seat's name where it has one) with "Choose file". Under it, "Publish asks for this image." where Publish does (Image, Before / after), nothing for an Embed's poster.
 
-- [ ] Taking an image out of a Slide show removes its row. Anywhere else the seat stays, empty, and keeps the size the image had, so the block's box on the page does not jump.
+- [ ] Taking an image out of a Slide show removes its row. Anywhere else the seat stays, empty. An Image block's and a Before / after's keep the size the image had, so the block's box on the page does not jump; an Embed's poster is left out of the block, as when never set.
+- [ ] A row goes with its image, not its place: a move, a swap or an x on another row never drops a row's upload or lands it on another image, and an open row stays open through a move or swap.
+- [ ] When a first file lands on a seat whose Choose file had focus, focus goes to the row's name. A landed upload says "Uploaded, 1200 × 800." under the row.
 - [ ] An Image block with its image taken out is the empty slot it was when new. The block is not deleted.
 - [ ] A Before / after always shows both rows, with their grips, also when both are empty.
 

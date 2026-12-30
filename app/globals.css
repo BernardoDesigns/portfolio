@@ -6664,11 +6664,15 @@ span.editor-more {
 /* The images in a block's settings (lib/puck/settings.tsx): a list of rows, one per image, drawn by the image row below.
    A long list scrolls inside the menu. A held row waits at half strength. */
 .editor-slides {
-  max-height: min(40vh, 320px);
   margin: 0 0 0.75rem;
   padding: 0;
-  overflow-y: auto;
   list-style: none;
+}
+
+/* Only a slide show's list can grow long: it alone scrolls inside the menu. */
+.editor-slides[data-long] {
+  max-height: min(40vh, 320px);
+  overflow-y: auto;
 }
 
 .editor-slides li {
@@ -6681,8 +6685,7 @@ span.editor-more {
 }
 
 .editor-slide-row {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
   min-height: 44px;
 }
@@ -6710,7 +6713,6 @@ span.editor-more {
    says so and offers Choose file. Open, the row shows Replace file and the alt text under it. */
 .editor-image-row {
   position: relative;
-  display: flex;
 }
 
 /* A file on its way: the line lies along the row's foot, at the outline's weight, as in the file field. */

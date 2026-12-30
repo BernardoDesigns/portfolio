@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, type ChangeEvent, type HTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ChangeEvent, type HTMLAttributes, type ReactNode } from "react";
 import { ProgressLine } from "../../components/editor/ProgressLine";
 import { CrossGlyph, ErrorGlyph } from "../../components/icons";
 import { srcSets } from "../media/names";
@@ -52,7 +52,14 @@ export function ImageRow({ value, onChange, onRemove, seat, what, grip, open, on
   const busy = sent !== undefined;
   const name = has ? imageName(image) : "No image";
   const shown = seat ? `${seat} · ${name}` : name;
-  const status = busy || failed ? note : !has && needed ? "Publish asks for this image." : "";
+  // An upload on its way, why one failed, or that one landed ("Uploaded, 1200 × 800."); with none of those, what Publish asks.
+  const status = note || (!has && needed ? "Publish asks for this image." : "");
+  // A first file landing swaps Choose file for the row's name. Focus that stood on Choose file goes to the name, so the
+  // keyboard stays in the menu (its Escape included).
+  const inside = useRef(false);
+  useEffect(() => {
+    if (has && inside.current && (!document.activeElement || document.activeElement === document.body)) row.current?.querySelector<HTMLElement>(".editor-row-open")?.focus();
+  }, [has]);
 
   const choose = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.currentTarget.files?.[0];
@@ -67,7 +74,15 @@ export function ImageRow({ value, onChange, onRemove, seat, what, grip, open, on
   };
 
   return (
-    <li ref={row} {...item} data-open={open ? "" : undefined} data-empty={has ? undefined : ""}>
+    <li
+      ref={row}
+      {...item}
+      data-open={open ? "" : undefined}
+      data-empty={has ? undefined : ""}
+      onFocus={() => (inside.current = true)}
+      // Focus that moves somewhere else has left. Focus that goes nowhere (its element was taken away) has not.
+      onBlur={(event) => event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && (inside.current = false)}
+    >
       <div className="editor-slide-row editor-image-row">
         {grip}
         {has ? (
