@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-30T17:19:50.482Z",
+  "updatedAt": "2026-12-30T17:23:00.880Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -660,7 +660,10 @@
           "type": "doc",
           "content": [
             {
-              "type": "paragraph",
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
               "content": [
                 {
                   "type": "text",
@@ -669,8 +672,13 @@
                       "type": "bold"
                     }
                   ],
-                  "text": "Me: "
-                },
+                  "text": "Me"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
                 {
                   "type": "text",
                   "text": "Director - I set the direction, pick the sketch and decide what ships."
@@ -681,7 +689,10 @@
               "type": "paragraph"
             },
             {
-              "type": "paragraph",
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
               "content": [
                 {
                   "type": "text",
@@ -690,8 +701,16 @@
                       "type": "bold"
                     }
                   ],
-                  "text": "Design Director: "
-                },
+                  "text": "Design Director"
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
                 {
                   "type": "text",
                   "text": "Front desk - Reads each request and sends it to the right designer."
@@ -709,8 +728,13 @@
                       "type": "bold"
                     }
                   ],
-                  "text": "Rand: "
-                },
+                  "text": "Rand"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
                 {
                   "type": "text",
                   "text": "Brand designer- Sets the look: identity, color, type and mood. Named after Paul Rand."
@@ -799,8 +823,8 @@
           ]
         },
         "placement": {
-          "start": 2,
-          "span": 9
+          "start": 3,
+          "span": 8
         }
       }
     }
