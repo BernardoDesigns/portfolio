@@ -43,6 +43,10 @@ Video has no image of its own (its poster comes from Vimeo) and is unchanged.
 
 - [ ] An upload belongs to its row, open or closed: it lands after the row is closed. The row's foot is the progress line and the line under the row says how far it is. A failure says why there, with the error icon, and the row keeps what it had.
 - [ ] The x during an upload drops that upload: it never lands.
+- [ ] A file lands only on the image it was chosen for. If another image stands in the row when it arrives (an Undo put the list back while the file was on its way), the file is dropped, without a word.
+- [ ] "Uploaded, 1200 × 800." is said only while that file is still the row's image.
+
+Known and left: images are told apart by their file alone, so with both Before / after seats empty a file chosen for one, then a swap, lands in the other seat; an Embed's poster row left open when an Undo empties it shows the alt text alone until the menu is closed.
 
 **From the image tools**
 
