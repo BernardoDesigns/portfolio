@@ -1,0 +1,199 @@
+@font-face { font-family: "Anton"; src: url("anton.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("archivo.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("jetbrains.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+
+:root {
+  --poured: #d8d7d1;
+  --ink: #111110;
+  --paper: #f3f2ee;
+  --line: rgba(17, 17, 16, 0.18);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 24px clamp(16px, 4vw, 48px) 64px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.sk-top h1 {
+  margin: 0 0 6px;
+  font-family: "Anton", sans-serif;
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.sk-top p { max-width: 78ch; margin: 0 0 18px; }
+
+.sk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin-bottom: 10px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+}
+
+.sk-pick { display: inline-flex; border: 1px solid var(--ink); }
+
+.sk-pick button,
+.sk-play {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sk-pick button + button { border-left: 1px solid var(--ink); }
+.sk-pick button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+.sk-play {
+  margin-left: auto;
+  padding: 0 28px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.sk-tune label { display: inline-flex; gap: 8px; align-items: center; }
+.sk-tune input[type="range"] { width: 120px; accent-color: var(--ink); }
+.sk-tune output { min-width: 6ch; font-weight: 700; }
+
+.sk-n {
+  margin: 4px 0 12px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+}
+
+[hidden] { display: none !important; }
+
+/* The stage holds the page at its real size and scales it to fit. */
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  overflow: hidden;
+  outline: 1px dashed var(--line);
+  cursor: pointer;
+}
+
+.stage[data-size="phone"] { max-width: 390px; }
+
+.view {
+  --ground: var(--poured);
+  --fg: var(--ink);
+  --grain-blend: multiply;
+  --grain-opacity: 0.14;
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  transform-origin: 0 0;
+}
+
+.view[data-theme="dark"] {
+  --ground: var(--ink);
+  --fg: var(--poured);
+  --grain-blend: screen;
+  --grain-opacity: 0.1;
+}
+
+.ground,
+.grain,
+.seams,
+.layer,
+.boards {
+  position: absolute;
+  inset: 0;
+}
+
+.ground { background: var(--ground); }
+
+/* The site's grain: its own tile, blend and strength. */
+.grain {
+  background-color: var(--fg);
+  mix-blend-mode: var(--grain-blend);
+  opacity: var(--grain-opacity);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -0.3'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-size: 320px 320px;
+}
+
+/* The site's seams, one element each so each can be drawn: 1px, the type color at 9 percent, a column apart. */
+.seams i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--fg);
+  opacity: 0.09;
+}
+
+.layer img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.layer b {
+  position: absolute;
+  background: var(--fg);
+}
+
+/* A board is the ground's own color, so it is only what it brings: its seam, and a touch of darker while it is fresh. */
+#boards i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  clip-path: inset(0 0 100% 0);
+}
+
+#boards u,
+#boards s {
+  position: absolute;
+  inset: 0;
+  background: var(--fg);
+}
+
+#boards s {
+  right: auto;
+  width: 1px;
+  opacity: 0.09;
+}
+
+/* The front of each board's pour. */
+#fronts i {
+  position: absolute;
+  background: var(--fg);
+}
+
+.sk-notes {
+  max-width: 78ch;
+  margin: 22px auto 0;
+}
+
+.sk-notes h2 {
+  margin: 0 0 4px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.sk-notes p { margin: 0 0 6px; }
+.sk-notes ul { margin: 0; padding-left: 18px; }
+.sk-notes li { margin-bottom: 4px; }
+.sk-all { padding-top: 16px; border-top: 1px solid var(--line); }
