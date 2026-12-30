@@ -19,7 +19,7 @@ On the public page, in a window under 700px wide (the width where every block be
 
 ## The editor
 
-The editor's canvas never draws a phone box, at any width of the window or of its phone preview. It draws the one stored shape, and the corner drag reads and stores that shape as before. So what he drags is the desktop's box, and a phone box is seen only on the public page.
+Changed Dec 30, 2026, on his words ("yes i want both in edit mode too"): the editor's canvas draws the phone box too, in a canvas under 700px wide that is taller than it is wide, his phone or the editor's phone preview. While a show is drawn in its phone box its frame has no height to set, so the phone's shape is never stored as the one shape. The box's shape is set on a wider canvas, as before. The rest is in `docs/specs/embed-phone-height.md`, "The editor".
 
 ## Measured
 

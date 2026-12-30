@@ -126,10 +126,10 @@ describe("the slide show's rules", () => {
     const talls = render({ slides: [{ image: tall }, { image: tall }], shape: 1.72 });
     expect(talls).toContain('style="--shape:1.72;--shape-phone:0.5625"');
     expect(talls).toContain('data-phone-shape=""');
-    // The canvas draws the one shape its corner drag stores, at every width.
+    // The canvas draws it too: the editor on a phone shows what visitors see. Its frame takes the height points away there.
     const canvas = render({ slides: [{ image: tall }, { image: tall }], shape: 1.72, editing: true });
-    expect(canvas).not.toContain("phone-shape");
-    expect(canvas).toContain("--shape:1.72");
+    expect(canvas).toContain('data-phone-shape=""');
+    expect(canvas).toContain("--shape:1.72;--shape-phone:0.5625");
     // A wide image among them: a taller box would band it, so the box keeps its shape.
     expect(render({ slides: three, shape: 1.72 })).not.toContain("phone-shape");
     // No image taller than the box: nothing for a phone to change, and no second number on the page.

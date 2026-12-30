@@ -21,7 +21,9 @@ Nothing changes for a Figma prototype (Figma fits the whole prototype inside any
 
 ## The editor
 
-The canvas never does this, at any width of the window or of its phone preview. It draws the one stored shape, and the corner drag reads and stores that shape as before.
+Changed Dec 30, 2026, on his words from his phone in the editor ("It's still showing the old way.. could it be because the site is in edit mode?", then "yes i want both in edit mode too"): the canvas draws the same phone height as the public page, in a canvas under 700px wide that is taller than it is wide, his phone or the editor's phone preview.
+
+While a block is drawn at its phone height its frame has no height to set: no corner points on a stacked canvas, and no arrow keys for a height. A drag there would read the phone's box and store it as the one shape every screen draws. The height is set on a wider canvas, where the points come back and the stored shape is as it was. Selecting, moving, Settings and the caption are as before.
 
 ## Measured
 

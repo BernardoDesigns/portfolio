@@ -49,7 +49,7 @@ export function Embed({ src, title, aspect, caption, editing, placement, card, p
     );
   }
   const waits = Boolean(src && card);
-  const tall = !editing && !waits && isPageLink(src) ? pageTall(aspect, isEdge(placement) ? 12 : (placement?.span ?? 10)) : 0;
+  const tall = !waits && isPageLink(src) ? pageTall(aspect, isEdge(placement) ? 12 : (placement?.span ?? 10)) : 0;
   if (!src) {
     return (
       <figure className="embed" data-start={placement?.start} data-span={placement?.span} data-edge={isEdge(placement) ? "" : undefined}>
