@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-30T15:44:46.970Z",
+  "updatedAt": "2026-12-30T15:46:03.826Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -167,24 +167,6 @@
                 {
                   "type": "text",
                   "text": "I told Rand I wanted my portfolio to feel anit AI and brutalist architecture. I got back three directions and I picked the Board-formed option: a page like poured concrete, no indigo anywhere and block capitals. Your can see all the sketches below."
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Eames is the product designer, and thinks in screens and states. Eames drew the publish button componant as a visitor sees it along with every other product facing decisision, on a desktop and on a phone, and in every state before any of it was built because Eames knows when to pull me in for a decision."
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "In summary: They sketch. I choose. Then the Builder writes the code and the Critic reviews it. This case study ends with what agent in Atelier does and what they're reposisible for."
                 }
               ]
             }
