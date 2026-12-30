@@ -1,5 +1,7 @@
 # Headings in text on a phone
 
+Gaps: 0
+
 Bernardo, Dec 30, 2026 (an iPhone screenshot of his Atelier study): "on mobile you get not text size difference between H2 and H3 headers and there should be". His pick from the sketch round (`docs/sketches/heading-sizes/`): "let's not change the section title size for mobile and only reduce the size for H3 in text", then "split the difference with H3 being 26px".
 
 ## Why they matched
