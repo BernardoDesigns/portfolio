@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page arrival: board pour</title>
+<link rel="stylesheet" href="sketch.css">
+</head>
+<body>
+<header class="sk-top">
+  <h1>Page arrival: the board pour, behind the page</h1>
+  <p>Your words: "the slabs pour, then the page loads as it does today.. we're just getting rid of that one beat where there is nothing on the page." A study opening from a home row, set to the values you picked (380ms, 50ms, 10 percent, no front). The pour is the ground's own color in both themes. The page is a capture of the real site, and the drain, the title slide and the header anchor use the site's own timings. Press Play, or click the page where a finger would press.</p>
+</header>
+
+<div class="sk-bar">
+  <span>Arrival</span>
+  <div class="sk-pick" data-axis="opt">
+    <button data-v="today">Today</button>
+    <button data-v="boards">Board pour</button>
+  </div>
+  <span>Width</span>
+  <div class="sk-pick" data-axis="size">
+    <button data-v="desk">Desktop</button>
+    <button data-v="phone">Phone</button>
+  </div>
+  <span>Theme</span>
+  <div class="sk-pick" data-axis="theme">
+    <button data-v="light">Light</button>
+    <button data-v="dark">Dark</button>
+  </div>
+</div>
+
+<div class="sk-bar sk-tune">
+  <label>One pour (a board takes 1.25) <input type="range" id="pour" min="160" max="640" step="20" value="380"><output for="pour"></output></label>
+  <label>Between boards <input type="range" id="gap" min="0" max="80" step="5" value="50"><output for="gap"></output></label>
+  <label>Pour starts after <input type="range" id="start" min="0" max="600" step="20" value="0"><output for="start"></output></label>
+  <label>Fresh pour darker by <input type="range" id="tone" min="0" max="12" step="1" value="10"><output for="tone"></output></label>
+  <label>The server takes <input type="range" id="wait" min="0" max="1500" step="100" value="300"><output for="wait"></output></label>
+</div>
+
+<div class="sk-bar sk-tune">
+  <span>Front of the pour</span>
+  <div class="sk-pick" data-axis="edge">
+    <button data-v="slab">Slab, 6px</button>
+    <button data-v="line">Rule, 2px</button>
+    <button data-v="none">None</button>
+  </div>
+  <div class="sk-pick" data-axis="calm">
+    <button data-v="off">Motion</button>
+    <button data-v="on">Reduced motion</button>
+  </div>
+  <button class="sk-play" id="play">Play</button>
+</div>
+
+<p class="sk-n" id="clock">Click to readable: not played yet.</p>
+
+<div class="stage" id="stage">
+  <div class="view" id="view">
+    <div class="ground"></div>
+    <div class="grain"></div>
+    <div class="seams" id="seams"></div>
+    <div class="boards" id="boards"></div>
+    <div class="boards" id="fronts"></div>
+    <div class="layer" id="from"></div>
+    <div class="layer" id="to"></div>
+  </div>
+</div>
+
+<section class="sk-notes">
+  <h2 id="note-title"></h2>
+  <p id="note-what"></p>
+  <ul id="note-list"></ul>
+</section>
+
+<section class="sk-notes sk-all">
+  <h2>Kept from the site</h2>
+  <ul>
+    <li>The old page drains over 320ms on the site's curve. The title starts 340ms after the page starts to change and slides 48px over 770ms, the rest of the header fades in 120ms behind it, and the header anchor draws from its ends in.</li>
+    <li>Reduced motion: no drain, no pour. The new page is simply there.</li>
+    <li>The sliders show their values, so a pick can be read off this page.</li>
+  </ul>
+</section>
+
+<script src="slabs.js"></script>
+<script src="sketch.js"></script>
+</body>
+</html>

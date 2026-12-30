@@ -64,7 +64,7 @@ export const isApart = (held: number, y: number) => Math.abs(held - y) > button.
 export function previewWindow(el: HTMLElement, previews: IndexPreview[], onOpen: () => void) {
   const byHref = new Map(previews.map((preview) => [preview.href, preview]));
   const copy = el.querySelector<HTMLElement>(".home-preview-copy")!;
-  const [labels, meta, title, summary] = copy.children;
+  const [labels, title, summary] = copy.children;
   let row: Element | null = null,
     x = 0,
     height = 0,
@@ -99,7 +99,6 @@ export function previewWindow(el: HTMLElement, previews: IndexPreview[], onOpen:
       if (!swap) el.dataset.snap = "";
       // Empty, the labels' line takes no room (app/globals.css).
       labels.textContent = preview.labels ?? "";
-      meta.textContent = preview.meta;
       title.textContent = preview.title;
       summary.textContent = preview.summary;
       el.dataset.row = "on";
