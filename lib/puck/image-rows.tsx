@@ -83,7 +83,7 @@ export function ImageRow({ value, onChange, onRemove, seat, what, grip, open, on
       // Focus that moves somewhere else has left. Focus that goes nowhere (its element was taken away) has not.
       onBlur={(event) => event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && (inside.current = false)}
     >
-      <div className="editor-slide-row editor-image-row">
+      <div className="editor-slide-row editor-row">
         {grip}
         {has ? (
           <>

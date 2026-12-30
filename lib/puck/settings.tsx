@@ -201,7 +201,7 @@ function PairRows({ pair, set }: { pair: BlockProps<"BeforeAfter">; set: (change
           onChange={(next) => set({ [key]: next })}
           onRemove={() => {
             set({ [key]: emptied(image) });
-            setOpen(null);
+            setOpen((now) => (now === ids[index] ? null : now));
           }}
           item={{
             "data-held": held === index ? "" : undefined,

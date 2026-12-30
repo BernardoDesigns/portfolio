@@ -6711,17 +6711,17 @@ span.editor-more {
 /* An image's row in a block's settings (lib/puck/image-rows.tsx; Bernardo, Dec 30, 2026), the same in every block that
    holds one: the grip where order matters, a small picture, the name that opens the row, and a plain x. An empty seat
    says so and offers Choose file. Open, the row shows Replace file and the alt text under it. */
-.editor-image-row {
+.editor-row {
   position: relative;
 }
 
 /* A file on its way: the line lies along the row's foot, at the outline's weight, as in the file field. */
-.editor-image-row .editor-progress {
+.editor-row .editor-progress {
   top: auto;
   bottom: 0;
 }
 
-.editor-image-row .editor-progress-track {
+.editor-row .editor-progress-track {
   height: var(--rule-outline);
 }
 
@@ -6765,7 +6765,7 @@ span.editor-more {
   content: "\2013";
 }
 
-.editor-image-row > .editor-file-name,
+.editor-row > .editor-file-name,
 .editor-row-open > .editor-file-name {
   flex: 1;
   min-width: 0;

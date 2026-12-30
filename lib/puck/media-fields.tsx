@@ -125,6 +125,8 @@ export function useImagePick({ value, onChange, picked }: PickProps) {
   const [note, setNote] = useState("");
   // The upload under way: how much of the file has left (0 to 1), null while the server works, and undefined with none.
   const [sent, setSent] = useState<number | null>();
+  // The file the last upload landed as.
+  const [landed, setLanded] = useState<string>();
   const image = value ?? EMPTY;
   // An upload takes seconds. Its result lands on the value as it is then (alt typed meanwhile stays), and only the
   // newest pick lands at all; none does once the picker is gone (its gallery image was removed).
@@ -151,6 +153,9 @@ export function useImagePick({ value, onChange, picked }: PickProps) {
   async function pick(file: File | undefined) {
     if (!file) return;
     const mine = ++picks.current;
+    // The image this file is for. If another stands in the row when the file arrives (an Undo put the list back as it
+    // was), the file is dropped: it never lands on an image it was not chosen for.
+    const meant = latest.current.image.src;
     // The field's row and the block on the page both show how far it has come (lib/puck/uploads.ts).
     const say = (now: number | null) => {
       if (mine !== picks.current) return;
@@ -165,6 +170,8 @@ export function useImagePick({ value, onChange, picked }: PickProps) {
     setSent(undefined);
     setUpload(owner, id);
     if (typeof result === "string") return setNote(`Couldn't upload: ${result}`);
+    if (latest.current.image.src !== meant) return setNote("");
+    setLanded(result.src);
     // A new file starts clean: no edit from the old one, and its own original (none when uploaded locally).
     latest.current.onChange({ ...latest.current.image, ...result, original: result.original, edit: undefined, name: file.name.replace(/[\r\n\v\f\x85\p{Zl}\p{Zp}]/gu, " ") });
     setNote(`Uploaded, ${result.width} × ${result.height}.`);
@@ -178,7 +185,9 @@ export function useImagePick({ value, onChange, picked }: PickProps) {
     setUpload(owner, id);
   }
 
-  return { image, pick, cancel, note, sent, failed: note.startsWith("Couldn't upload") };
+  // "Uploaded, …" is about the file that landed: said only while that file is still the row's image.
+  const said = note.startsWith("Uploaded") && landed !== image.src ? "" : note;
+  return { image, pick, cancel, note: said, sent, failed: note.startsWith("Couldn't upload") };
 }
 
 /** Puck's own field for an Image block's image: the file, its upload note and the alt text. The settings use rows instead. */

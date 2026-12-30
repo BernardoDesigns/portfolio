@@ -65,13 +65,14 @@ test("upload an image: re-encoded, saved, private until published, then publishe
   // the progress line (Bernardo, Dec 24, 2026). The seat is still empty, and its alt text can already be typed.
   const under = /^(Uploading \d+%|Making web sizes)…?$/;
   await expect(imageBlock(page).getByText(under)).toBeVisible();
-  await expect(imageBlock(page).locator(".editor-image-row .editor-progress")).toBeVisible();
-  await expect(imageBlock(page).locator(".editor-image-row .editor-file-name")).toHaveText("No image");
+  await expect(imageBlock(page).locator(".editor-row .editor-progress")).toBeVisible();
+  await expect(imageBlock(page).locator(".editor-row .editor-file-name")).toHaveText("No image");
   const alt = imageBlock(page).getByLabel("Alt text");
   await alt.fill("A sketch of the flow");
   typed();
   // Landed, the row has its small picture and name, and, open, Replace file with the file's size.
-  await expect(imageBlock(page).getByText("3840 × 2560", { exact: true })).toBeVisible({ timeout: 15_000 });
+  await expect(imageBlock(page).getByText("Uploaded, 3840 × 2560.")).toBeVisible({ timeout: 15_000 });
+  await expect(imageBlock(page).getByText("3840 × 2560", { exact: true })).toBeVisible();
   await expect(imageBlock(page).locator(".editor-row-thumb")).toHaveCount(1);
   await expect(imageBlock(page).locator(".editor-progress")).toHaveCount(0);
   await expect(canvas(page).locator(".editor-progress")).toHaveCount(0);

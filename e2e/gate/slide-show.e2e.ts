@@ -119,7 +119,7 @@ test("Slide show: a batch dropped on the block, captions, order, remove, arrows 
     await route.continue();
   });
   await settings.locator('.editor-row-more input[data-field="replace"]').setInputFiles({ name: "four.png", mimeType: "image/png", buffer: await png("#7a8f6a") });
-  await expect(settings.locator(".editor-image-row .editor-progress")).toHaveCount(1);
+  await expect(settings.locator(".editor-row .editor-progress")).toHaveCount(1);
   await settings.getByRole("button", { name: "one.png", exact: true }).click();
   await expect(settings.locator(".editor-row-more")).toHaveCount(0);
   await settings.getByRole("button", { name: /^Move image 2 of 2, one\.png/ }).focus();
