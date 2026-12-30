@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-30T15:47:51.664Z",
+  "updatedAt": "2026-12-30T16:29:08.109Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -166,7 +166,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "I told Rand I wanted my portfolio to feel \"Anit-AI\" and look like \"Brutalist Architecture\". I got back three directions and I picked the Board-formed option: a page like poured concrete, no indigo anywhere and block capitals. Your can see all the sketches below."
+                  "text": "I told Rand I wanted my portfolio to feel \"Anit-AI\" and look like \"Brutalist Architecture\". I got back three directions and I picked the Board-formed one: a page like poured concrete, a subtle texture no indigo anywhere and block capitals typography. Your can see all the sketches below."
                 }
               ]
             }
@@ -218,8 +218,8 @@
           }
         ],
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         }
       }
     },
@@ -235,7 +235,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Eames is the product designer, and thinks in screens and states. Eames drew the publish button componant as a visitor sees it along with every other product facing decisision, on a desktop and on a phone, and in every state before any of it was built because Eames knows when to pull me in for a decision."
+                  "text": "Eames is the product designer, and thinks in screens and states. Eames drew the publish button component as a visitor sees it along with every other product facing decision. It covered desktops to phones and multiple states before any of it was built because Eames knows to pull me in before making a decision."
                 }
               ]
             },
@@ -244,7 +244,17 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "In summary: They sketch. I choose. Then the Builder writes the code and the Critic reviews it. This case study ends with what agent in Atelier does and what they're reposisible for."
+                  "text": "In summary: They sketch. I choose. "
+                },
+                {
+                  "type": "hardBreak"
+                },
+                {
+                  "type": "hardBreak"
+                },
+                {
+                  "type": "text",
+                  "text": "Then the Builder writes the code and the Critic reviews it."
                 }
               ]
             }
@@ -342,7 +352,7 @@
           "height": 1600,
           "original": "originals/atelier/f025d985-ea53-4c2c-a85d-3d9900cab11f.png"
         },
-        "caption": "A sketch sheet titled Where the dot goes once you've picked something, with four options: park in the menu, pin on the corner, yield and sidecar.",
+        "caption": "A sketch sheet with four options for me to choose from.",
         "size": "inline",
         "placement": {
           "start": 2,
@@ -371,11 +381,23 @@
           "type": "doc",
           "content": [
             {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Craft means building it right."
+                }
+              ]
+            },
+            {
               "type": "paragraph",
               "content": [
                 {
                   "type": "text",
-                  "text": "Craft means building it right. The theme switch is a great example. It's is a tiny moon in a pill. The first one was slightly out of round, I saw it with my eye but i couldn't articulate it well, so I asked to run a audit with old fashioned red lines. What showed was the gap around it ran from 1.92 to 2.00 pixels. It was redrawn from two exact circles, and now the gap is 2.00 at every point, in both themes."
+                  "text": "The theme switch is a great example. It's is a tiny moon in a pill. The first one was slightly out of round, I saw it with my eye but i couldn't articulate it well, so I asked to run a audit with old fashioned red lines. What showed was the gap around it ran from 1.92 to 2.00 pixels. It was redrawn from two exact circles, and now the gap is 2.00 at every point, in both themes."
                 }
               ]
             },
