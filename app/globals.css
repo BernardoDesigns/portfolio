@@ -3347,6 +3347,20 @@ html {
   .case-study :is(article, [data-puck-dropzone]) > [data-span="12"] { grid-column-end: span 12; }
 }
 
+/* Edge to edge (docs/specs/edge-to-edge-blocks.md; Bernardo, Dec 30, 2026: "allow for a block to be as wide as the page
+   itself"): a block that carries pictures, on all 12 columns and marked so, gives back the frame's gutter on both sides and
+   is as wide as the window, at every width. Its caption stays inside the columns. On the editor canvas the placed
+   element is the wrapper around the frame, as above. */
+.case-study :is(article, [data-puck-dropzone]) > [data-edge] {
+  grid-column: 1 / -1;
+  max-width: none;
+  margin-inline: calc(-1 * var(--frame-edge));
+}
+
+.case-study [data-edge] :is(figcaption, .ba-labels, .slide-nav, .slide-pips, .slide-captions) {
+  padding-inline: var(--frame-edge);
+}
+
 /* When two placed blocks touch in a row (the first one's start plus its span is the second's start) and the first holds text,
    the first keeps a full row gap of inner padding on its right, so its words never run into the second's. The second gets none:
    its type sits flush on its own seam. Images, video and before/after hold no text and are never padded. The pairs
@@ -6216,6 +6230,33 @@ span.editor-more {
 
 .editor-point[data-corner$="r"]::after {
   left: 16px;
+}
+
+/* An edge to edge block's sides are the window's: its points and its handle are drawn inside them, where they can be
+   pressed. */
+.editor-frame[data-edge] .editor-point[data-corner$="l"] {
+  right: auto;
+  left: 0;
+}
+
+.editor-frame[data-edge] .editor-point[data-corner$="l"]::after {
+  right: auto;
+  left: 4px;
+}
+
+.editor-frame[data-edge] .editor-point[data-corner$="r"] {
+  left: auto;
+  right: 0;
+}
+
+.editor-frame[data-edge] .editor-point[data-corner$="r"]::after {
+  left: auto;
+  right: 4px;
+}
+
+.editor-frame[data-edge] .editor-handle {
+  right: auto;
+  left: 0;
 }
 
 /* The block's own Tab stop, drawn over the block's box and taking no clicks. With keyboard focus it wears the dashed line a

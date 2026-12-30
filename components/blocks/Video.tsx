@@ -8,6 +8,7 @@ import { Caption, captionWords } from "./Caption";
 import { EmptySlot, shapeOf } from "./EmptySlot";
 import { browserSignals, createLoop, type Loop, type LoopState } from "./loop-playback";
 import { Picture, shapeProps, sizesFor, zoomOf } from "./Picture";
+import { isEdge } from "../../lib/content/layout";
 
 /**
  * The poster's own size sets the box, unless `shape` (width over height) does. `aspect` is the video's own and stays with
@@ -54,7 +55,7 @@ function Frame({ videoId, hash, mode, poster, caption, frameRef, onLoad }: Frame
 
 /** The poster stays mounted in every state: its own size sets the box, and the player sits over it. */
 function Poster({ poster, placement, shape }: Pick<Props, "poster" | "placement" | "shape">) {
-  return <Picture src={poster.src} alt="" width={poster.width} height={poster.height} sizes={sizesFor(placement?.span ?? 12, zoomOf(poster.width, poster.height, shape))} />;
+  return <Picture src={poster.src} alt="" width={poster.width} height={poster.height} sizes={sizesFor(placement?.span ?? 12, zoomOf(poster.width, poster.height, shape), isEdge(placement))} />;
 }
 
 /** On the facade the button's hit area is the whole box, which the class tells the stylesheet. */
@@ -63,7 +64,7 @@ function Figure({ caption, editing, placement, shape, own, children, figureRef, 
   // A loop fills the box as its poster does: the stylesheet needs the video's own shape to crop it. A player is never cropped.
   const box = own && shaped.style ? { ...shaped, style: { ...shaped.style, "--own": own } as CSSProperties } : shaped;
   return (
-    <figure className="video" ref={figureRef} data-start={placement?.start} data-span={placement?.span}>
+    <figure className="video" ref={figureRef} data-start={placement?.start} data-span={placement?.span} data-edge={isEdge(placement) ? "" : undefined}>
       <div className={facade ? "video-box video-facade" : "video-box"} data-resize-height="" {...box}>{children}</div>
       <Caption caption={caption} editing={editing} />
     </figure>
@@ -173,7 +174,7 @@ export function Video(props: Props) {
   // No video or no poster yet: the slot, and no player around a file that isn't there.
   if (!props.videoId || !props.poster.src) {
     return (
-      <figure className="video" data-start={props.placement?.start} data-span={props.placement?.span}>
+      <figure className="video" data-start={props.placement?.start} data-span={props.placement?.span} data-edge={isEdge(props.placement) ? "" : undefined}>
         <EmptySlot kind="Video" shape={props.shape ?? shapeOf(props.poster)} resizes />
         <Caption caption={props.caption} editing={props.editing} filled={false} />
       </figure>
