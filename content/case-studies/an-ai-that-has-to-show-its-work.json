@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "an-ai-that-has-to-show-its-work",
-  "updatedAt": "2026-12-28T21:13:48.121Z",
+  "updatedAt": "2026-12-30T23:00:57.031Z",
   "root": {
     "props": {
       "title": "An AI That Has To Show Its Work",
@@ -28,7 +28,7 @@
         "Designed for AI"
       ],
       "order": 0,
-      "hidden": false,
+      "hidden": true,
       "seo": {
         "title": "",
         "description": "",

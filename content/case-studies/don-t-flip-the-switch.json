@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "don-t-flip-the-switch",
-  "updatedAt": "2026-12-30T17:56:00.784Z",
+  "updatedAt": "2026-12-30T23:00:56.907Z",
   "root": {
     "props": {
       "title": "Don't bury trust in a toggle",
@@ -45,7 +45,7 @@
         "Prototype"
       ],
       "order": 0,
-      "hidden": false,
+      "hidden": true,
       "seo": {
         "title": "",
         "description": "",
