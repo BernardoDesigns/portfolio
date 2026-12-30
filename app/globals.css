@@ -4026,6 +4026,19 @@ body:has(.case-study) {
   aspect-ratio: var(--embed-aspect);
 }
 
+/* A plain page on a phone held upright (Bernardo, Dec 30, 2026): the desktop's shape is a short strip there and the
+   page inside, laid out for a phone's width, was cut off after its first rows. The box is at least as tall as it
+   stands on a wide desktop (--embed-tall, lib/content/pages.ts), and never more than 85% of the screen with the
+   browser's bars showing. Figma, a Make card, a widget and the editor's canvas carry no data-phone-tall. The width is said outright:
+   a least height beside a shape would otherwise widen the box past the page. */
+@media (width < 700px) and (orientation: portrait) {
+  .embed-box[data-phone-tall] {
+    width: 100%;
+    min-height: min(var(--embed-tall), 85vh);
+    min-height: min(var(--embed-tall), 85svh);
+  }
+}
+
 .embed-box iframe {
   position: absolute;
   inset: 0;
