@@ -105,7 +105,13 @@ describe("page frame", () => {
     // No block is moved off the first column anywhere else, so under 700px all of them span 1 to 12.
     const elsewhere = squash(section).replace(from700, "").replace(tablet, "").replace(wide, "").replace(/\.editor-[^{]*{[^}]*}/g, "");
     // List marks sit on the text seam, not in the gutter.
-    expect(elsewhere.match(/margin-(?:left|right|inline):[^;]*;/g)).toEqual(["margin-inline: 0;"]);
+    // One block goes the other way, out past the columns: an edge to edge one gives back the frame's gutter on both
+    // sides, at every width (docs/specs/edge-to-edge-blocks.md), and keeps its caption inside the columns.
+    expect(elsewhere.match(/margin-(?:left|right|inline):[^;]*;/g)).toEqual(["margin-inline: 0;", "margin-inline: calc(-1 * var(--frame-edge));"]);
+    // On the canvas the block inside an edge to edge frame drops its default columns' margins at every width.
+    expect(squash(section)).toContain(".case-study [data-edge] > .editor-block > .editor-pick + * { margin-inline: 0; }");
+    expect(squash(section)).toContain(".case-study :is(article, [data-puck-dropzone]) > [data-edge] { grid-column: 1 / -1; max-width: none; margin-inline: calc(-1 * var(--frame-edge)); }");
+    expect(squash(section)).toContain(".case-study [data-edge] :is(figcaption, .ba-labels, .slide-nav, .slide-pips, .slide-captions) { padding-inline: var(--frame-edge); }");
   });
 
   it("places a block that carries data-start and data-span on its own columns from 768px, and fills them", () => {

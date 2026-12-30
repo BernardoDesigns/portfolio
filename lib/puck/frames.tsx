@@ -10,7 +10,7 @@ import { labelWords } from "../../components/blocks/CaseStudyHeader";
 import { hasLabel, labelsInUse, withoutLabel } from "../content/labels";
 import { removeLabel, shelveLabel } from "../edit/labels";
 import { DropStrip } from "../../components/editor/DropStrip";
-import { RESIZABLE, type Placement } from "../content/layout";
+import { EDGE_TO_EDGE, isEdge, RESIZABLE, type Placement } from "../content/layout";
 import { aspectOf, DIVIDER_HEIGHT, EMBED_HEIGHT, MEDIA_HEIGHT, shapeOf, SPACER_HEIGHT, spaceOf, TEXT_HEIGHT, type Height } from "../../components/editor/heights";
 import type { BlockType, CaseStudy } from "../content/schema";
 import { isWidgetLink } from "../content/widgets";
@@ -354,6 +354,7 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
 
   // Columns from a point: dragged (recorded when let go) or a key (a step each press). Only text, images and videos
   // keep them: the schema has no room for the others.
+  const wide = (EDGE_TO_EDGE as readonly string[]).includes(type);
   const resize = (columns: Placement) => {
     const at = selectorOf(id);
     const block = at && getPuck().getItemBySelector(at);
@@ -366,7 +367,8 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
       type: "replace",
       destinationIndex: at.index,
       destinationZone: at.zone,
-      data: { ...block, props: { ...block.props, placement: { start, span } } },
+      // Edge to edge is all 12 columns and only on the blocks that take it.
+      data: { ...block, props: { ...block.props, placement: columns.edge && wide && start === 1 && span === 12 ? { start, span, edge: true } : { start, span } } },
       recordHistory: !resizing.current,
     });
   };
@@ -401,7 +403,7 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
     const block = from && getPuck().getItemBySelector(from);
     if (!from || !block || to < 0 || to >= count) return;
     const now = (block.props as { placement?: Placement }).placement;
-    const placed = resizable && columns !== undefined && (columns.start !== now?.start || columns.span !== now?.span);
+    const placed = resizable && columns !== undefined && (columns.start !== now?.start || columns.span !== now?.span || columns.edge !== now?.edge);
     if (to === from.index && !placed) return;
     if (placed) dispatch({ type: "replace", destinationIndex: from.index, destinationZone: from.zone, data: { ...block, props: { ...block.props, placement: columns } }, recordHistory: false });
     if (to !== from.index) dispatch({ type: "move", sourceIndex: from.index, sourceZone: from.zone, destinationIndex: to, destinationZone: from.zone, recordHistory: false });
@@ -515,6 +517,7 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
       // The drop zone's child: where the site's grid places the block on the canvas (docs/specs/resize.md).
       data-start={placement?.start}
       data-span={placement?.span}
+      data-edge={isEdge(placement) ? "" : undefined}
       onPointerDownCapture={(event) => void (resizing.current = (event.target as Element).closest(".editor-point") ? "held" : null)}
       onPointerMoveCapture={(event) => void (carry.current && (carry.current.pointer = event.clientY))}
       onPointerUpCapture={letGo}
@@ -530,6 +533,8 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
         progress={uploading}
         start={placement?.start}
         span={placement?.span}
+        edge={isEdge(placement)}
+        canEdge={wide}
         resizable={resizable}
         after={<AddLine owner={id} at={() => selectorOf(id)} after={wrap} />}
         onSelect={() => dispatch({ type: "setUi", ui: { itemSelector: selectorOf(id) } })}

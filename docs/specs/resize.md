@@ -61,3 +61,7 @@ The contract. Nothing here is built in the site lane by this PR.
 ## Out of scope
 
 Rendering (site lane, above). Galleries, quotes and the other block types (no placement yet). Vertical size: the frame never sets a height.
+
+## Edge to edge
+
+Since Dec 30, 2026 a block that carries pictures has one more stop past columns 1 to 12: as wide as the window. See `docs/specs/edge-to-edge-blocks.md`.

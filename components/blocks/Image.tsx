@@ -1,4 +1,4 @@
-import { PRESETS } from "../../lib/content/layout";
+import { isEdge, PRESETS } from "../../lib/content/layout";
 import type { BlockProps } from "../../lib/content/schema";
 import type { ReactNode } from "react";
 import { Caption, captionWords } from "./Caption";
@@ -13,8 +13,8 @@ type ImageRef = BlockProps<"Image">["image"];
  * `span` is the columns the block keeps from 768px, which picks the file: a whole row when it has no placement.
  * `shape` is the box it fills, cropped; `boxed` says a box around it carries the shape instead.
  */
-export function BlockImg({ image, span = 12, shape, boxed, resizes, waits }: { image: ImageRef; span?: number; shape?: number; boxed?: boolean; resizes?: boolean; waits?: boolean }) {
-  return <Picture src={image.src} alt={image.alt} width={image.width} height={image.height} sizes={sizesFor(span, zoomOf(image.width, image.height, shape))} shape={boxed ? undefined : shape} resizes={resizes} waits={waits} />;
+export function BlockImg({ image, span = 12, edge, shape, boxed, resizes, waits }: { image: ImageRef; span?: number; edge?: boolean; shape?: number; boxed?: boolean; resizes?: boolean; waits?: boolean }) {
+  return <Picture src={image.src} alt={image.alt} width={image.width} height={image.height} sizes={sizesFor(span, zoomOf(image.width, image.height, shape), edge)} shape={boxed ? undefined : shape} resizes={resizes} waits={waits} />;
 }
 
 /** A web address opens in a new tab. A site path and a mailto: stay in this one. */
@@ -35,13 +35,13 @@ function nameWithoutAlt(href: string, caption?: ReactNode) {
 export function Image({ image, caption, size, placement, shape, link, puck }: Omit<BlockProps<"Image">, "caption"> & { caption?: ReactNode; shape?: number; puck?: { isEditing?: boolean } }) {
   // Nothing uploaded yet: the slot, and never an img with no file behind it.
   const picture = image.src ? (
-    <BlockImg image={image} span={placement?.span ?? PRESETS[size].span} shape={shape} resizes={puck?.isEditing} />
+    <BlockImg image={image} span={placement?.span ?? PRESETS[size].span} edge={isEdge(placement)} shape={shape} resizes={puck?.isEditing} />
   ) : (
     <EmptySlot kind="Image" shape={shape ?? shapeOf(image)} resizes={puck?.isEditing} />
   );
   const href = puck?.isEditing || !image.src ? undefined : link;
   return (
-    <figure className={`block-image block-image-${size}`} data-start={placement?.start} data-span={placement?.span}>
+    <figure className={`block-image block-image-${size}`} data-start={placement?.start} data-span={placement?.span} data-edge={isEdge(placement) ? "" : undefined}>
       {href ? (
         <a
           href={href}

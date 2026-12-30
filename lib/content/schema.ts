@@ -186,9 +186,16 @@ const embedLink = z.string().refine((link) => isFigmaLink(link) || isWidgetLink(
 });
 /** Where a block sits on the 12-column grid. Left out, the block keeps its default placement. */
 const column = z.number().int().min(1).max(12);
-const placement = z
-  .strictObject({ start: column, span: column })
+const columns = z.strictObject({ start: column, span: column }).refine((l) => l.start + l.span - 1 <= 12, { error: "must end by column 12" });
+const placement = columns.optional();
+/**
+ * The columns of a block that carries pictures, which can also be edge to edge: all 12 columns and on to the window's
+ * edges (docs/specs/edge-to-edge-blocks.md).
+ */
+const widePlacement = z
+  .strictObject({ start: column, span: column, edge: z.literal(true).optional() })
   .refine((l) => l.start + l.span - 1 <= 12, { error: "must end by column 12" })
+  .refine((l) => !l.edge || (l.start === 1 && l.span === 12), { error: "is edge to edge only on all 12 columns" })
   .optional();
 /** The same columns, for what sits on the grid outside a case study (the home page's bio). */
 export const gridPlacement = placement;
@@ -222,7 +229,7 @@ const block = (mode: ValidationMode) => {
       image,
       caption: z.string().optional(),
       size: z.enum(["inline", "wide", "full"]),
-      placement,
+      placement: widePlacement,
       shape,
       /** Where the whole image goes when clicked. Absent or empty: not a link. Never refused for being empty, in either mode. */
       link: z.string().refine((value) => value === "" || isSafeHref(value), { error: "must be an http, https or mailto URL, or a path on this site" }).optional(),
@@ -235,7 +242,7 @@ const block = (mode: ValidationMode) => {
       poster: z.strictObject({ src: orEmpty(mode, mediaSrc), width: pixels, height: pixels }),
       aspect: z.number().positive(),
       caption: z.string().optional(),
-      placement,
+      placement: widePlacement,
       shape,
     }),
     def("BeforeAfter", {
@@ -243,7 +250,7 @@ const block = (mode: ValidationMode) => {
       after: image,
       labels: z.strictObject({ before: z.string(), after: z.string() }),
       startPosition: z.number().min(0).max(100),
-      placement,
+      placement: widePlacement,
       shape,
     }),
     /**
@@ -255,7 +262,7 @@ const block = (mode: ValidationMode) => {
         .array(z.strictObject({ image, caption: z.string().optional() }))
         .min(mode === "publish" ? MIN_SLIDES : 0, { error: `needs at least ${MIN_SLIDES} images` })
         .max(MAX_SLIDES, { error: `must be ${MAX_SLIDES} images or fewer` }),
-      placement,
+      placement: widePlacement,
       shape,
     }),
     def("Embed", {
@@ -267,7 +274,7 @@ const block = (mode: ValidationMode) => {
       /** A Make link's still: what the block shows until its button is pressed. Left out, the button stands alone. */
       poster: image.optional(),
       caption: z.string().optional(),
-      placement,
+      placement: widePlacement,
     }),
     /** The room above and below the rule, each. Under 32 the block would be shorter than the page's own gap between blocks. */
     def("Divider", { space: room(32), placement }),

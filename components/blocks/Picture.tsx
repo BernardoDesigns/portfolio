@@ -11,7 +11,9 @@ const PLACED_FROM = 768;
  * share of the 1280px frame, under 768 the whole window, where every block stacks. 12 columns is the window up to 1280.
  * `zoom` is how much wider than its box the picture is drawn, when its box crops it.
  */
-export function sizesFor(span: number, zoom = 1) {
+export function sizesFor(span: number, zoom = 1, edge = false) {
+  // Edge to edge, the block is the window's width at every size.
+  if (edge) return `${Math.round(zoom * 100)}vw`;
   const share = (Math.min(COLUMNS, Math.max(1, Math.round(span))) / COLUMNS) * zoom;
   const vw = Math.round(share * 10000) / 100;
   return `(min-width: ${PLACED_FROM}px) min(${vw}vw, ${Math.round(share * CONTENT_MAX)}px), ${Math.round(zoom * 100)}vw`;

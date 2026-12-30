@@ -19,6 +19,18 @@ describe("sizesFor", () => {
     expect(sizesFor(1)).toBe("(min-width: 768px) min(8.33vw, 107px), 100vw");
   });
 
+  it("asks for the whole window at every width for an edge to edge block, times its zoom", () => {
+    expect(sizesFor(12, 1, true)).toBe("100vw");
+    expect(sizesFor(12, 1.5, true)).toBe("150vw");
+  });
+
+  it("marks an edge to edge image's figure and gives its picture the window", () => {
+    const out = html(createElement(Image, { id: "i", image: upload, size: "inline", placement: { start: 1, span: 12, edge: true } }));
+    expect(out).toContain('data-start="1" data-span="12" data-edge=""');
+    expect(out).toContain('sizes="100vw"');
+    expect(html(createElement(Image, { id: "i", image: upload, size: "inline", placement: { start: 1, span: 12 } }))).not.toContain("data-edge");
+  });
+
   it("keeps a span inside the 12 columns", () => {
     expect(sizesFor(0)).toBe(sizesFor(1));
     expect(sizesFor(20)).toBe(sizesFor(12));

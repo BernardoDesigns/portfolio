@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { Placement } from "../../lib/content/layout";
+import { isEdge, type Placement } from "../../lib/content/layout";
 import { Caption } from "./Caption";
 import { EmbedFrame } from "./EmbedFrame";
 import { EmptySlot } from "./EmptySlot";
@@ -41,7 +41,7 @@ type Props = {
 export function Embed({ src, title, aspect, caption, editing, placement, card, poster, widget }: Props) {
   if (widget) {
     return (
-      <figure className="embed" data-start={placement?.start} data-span={placement?.span}>
+      <figure className="embed" data-start={placement?.start} data-span={placement?.span} data-edge={isEdge(placement) ? "" : undefined}>
         <WidgetFrame widget={widget} title={title || widget.name} />
         <Caption caption={caption} editing={editing} />
       </figure>
@@ -50,19 +50,19 @@ export function Embed({ src, title, aspect, caption, editing, placement, card, p
   const waits = Boolean(src && card);
   if (!src) {
     return (
-      <figure className="embed" data-start={placement?.start} data-span={placement?.span}>
+      <figure className="embed" data-start={placement?.start} data-span={placement?.span} data-edge={isEdge(placement) ? "" : undefined}>
         <EmptySlot kind="Embed" hint="Paste a link in Settings" shape={aspect} resizes />
         <Caption caption={caption} editing={editing} filled={false} />
       </figure>
     );
   }
   return (
-    <figure className="embed" data-start={placement?.start} data-span={placement?.span}>
+    <figure className="embed" data-start={placement?.start} data-span={placement?.span} data-edge={isEdge(placement) ? "" : undefined}>
       <div className={waits ? "embed-box video-box" : "embed-box"} data-resize-height="" style={{ "--embed-aspect": aspect } as CSSProperties}>
         {waits ? (
           <>
             {poster ? (
-              <Picture src={poster.src} alt={poster.alt} width={poster.width} height={poster.height} sizes={sizesFor(placement?.span ?? 12, zoomOf(poster.width, poster.height, aspect))} />
+              <Picture src={poster.src} alt={poster.alt} width={poster.width} height={poster.height} sizes={sizesFor(placement?.span ?? 12, zoomOf(poster.width, poster.height, aspect), isEdge(placement))} />
             ) : null}
             {card === "run" ? (
               // Keyed by its address: a new link in Settings waits behind the poster again.

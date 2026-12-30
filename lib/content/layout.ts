@@ -1,5 +1,14 @@
-/** Where a block sits on the 12-column grid: the column it starts on (1 to 12) and how many it spans. */
-export type Placement = { start: number; span: number };
+/** Where a block sits on the 12-column grid: the column it starts on (1 to 12) and how many it spans. `edge` takes all 12 on to the window's edges. */
+export type Placement = { start: number; span: number; edge?: true };
+
+/**
+ * The blocks that can be edge to edge: as wide as the window, past the frame's gutters (docs/specs/edge-to-edge-blocks.md;
+ * Bernardo, Dec 30, 2026: "allow for a block to be as wide as the page itself"). The ones that carry pictures.
+ */
+export const EDGE_TO_EDGE = ["Image", "SlideShow", "Video", "BeforeAfter", "Embed"] as const;
+
+/** Whether a placement is edge to edge: all 12 columns and marked so. */
+export const isEdge = (placement?: Placement) => placement?.edge === true && placement.start === 1 && placement.span === 12;
 
 export type ImageSize = "inline" | "wide" | "full";
 
