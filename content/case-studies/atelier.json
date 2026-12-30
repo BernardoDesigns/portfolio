@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-30T21:18:09.432Z",
+  "updatedAt": "2026-12-30T23:00:04.817Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -204,10 +204,10 @@
       "type": "Divider",
       "props": {
         "id": "Divider-c1fec80d-eb6b-4b13-a5d8-f291fd0f3c72",
-        "space": 32,
+        "space": 48,
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         }
       }
     },
@@ -348,7 +348,10 @@
               ]
             },
             {
-              "type": "paragraph",
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
               "content": [
                 {
                   "type": "text",
@@ -379,19 +382,20 @@
         "caption": "Publish button and page menu exploration.",
         "size": "inline",
         "placement": {
-          "start": 2,
-          "span": 10
-        }
+          "start": 3,
+          "span": 8
+        },
+        "shape": 1.4612
       }
     },
     {
       "type": "Divider",
       "props": {
         "id": "Divider-abce39c8-f87a-4065-9c15-75bd60911bea",
-        "space": 32,
+        "space": 48,
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         }
       }
     },
@@ -457,10 +461,10 @@
         },
         "size": "inline",
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         },
-        "shape": 1.6667
+        "shape": 1.5686
       }
     },
     {
@@ -535,10 +539,10 @@
         "caption": "Measure twice, build once. A rule from the real work of craftsmanship.",
         "size": "inline",
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         },
-        "shape": 2.1505
+        "shape": 2.0915
       }
     },
     {
@@ -644,9 +648,10 @@
           }
         ],
         "placement": {
-          "start": 2,
-          "span": 10
-        }
+          "start": 3,
+          "span": 8
+        },
+        "shape": 1.5459
       }
     },
     {

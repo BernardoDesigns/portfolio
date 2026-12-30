@@ -1,12 +1,12 @@
 {
   "schemaVersion": 4,
   "slug": "an-ai-that-has-to-show-its-work",
-  "updatedAt": "2026-12-28T21:13:48.121Z",
+  "updatedAt": "2026-12-30T23:00:57.031Z",
   "root": {
     "props": {
       "title": "An AI That Has To Show Its Work",
-      "client": "LLM Powered Knowledgebase",
-      "role": "design enginner",
+      "client": "LLM-Powered Knowledge Base",
+      "role": "design engineer",
       "year": 2026,
       "detail": "2027",
       "summary": {
@@ -28,7 +28,7 @@
         "Designed for AI"
       ],
       "order": 0,
-      "hidden": false,
+      "hidden": true,
       "seo": {
         "title": "",
         "description": "",
@@ -88,7 +88,7 @@
       "props": {
         "id": "SectionHeading-649691f0-4435-48e0-9537-7e3766be49d2",
         "eyebrow": "The Insight and decision",
-        "title": "mimic a law firm who can't be wrong",
+        "title": "mimic a law firm that can't be wrong",
         "placement": {
           "start": 2,
           "span": 10
@@ -198,7 +198,7 @@
       "props": {
         "id": "SectionHeading-6d5a1c53-1214-468b-9493-e7083cec46db",
         "eyebrow": "what i rejected",
-        "title": "The graph because it was unreadable",
+        "title": "The graph, because it was unreadable",
         "placement": {
           "start": 2,
           "span": 10

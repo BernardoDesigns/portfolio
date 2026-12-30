@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "don-t-flip-the-switch",
-  "updatedAt": "2026-12-30T17:56:00.784Z",
+  "updatedAt": "2026-12-30T23:00:56.907Z",
   "root": {
     "props": {
       "title": "Don't bury trust in a toggle",
@@ -45,7 +45,7 @@
         "Prototype"
       ],
       "order": 0,
-      "hidden": false,
+      "hidden": true,
       "seo": {
         "title": "",
         "description": "",
@@ -116,7 +116,7 @@
       "props": {
         "id": "SectionHeading-3040d76a-d2ac-4f9b-804a-c74d6b629055",
         "eyebrow": "the solution",
-        "title": "onboard agents building trust over Reps",
+        "title": "onboard agents by building trust over Reps",
         "placement": {
           "start": 2,
           "span": 10
@@ -135,7 +135,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "The current approach for building an agent was a dense form with a lot of custom guardrails, when it should use the actual product like practice before the big game. You get 2 for 1, the user learns the product and the model learns the brand."
+                  "text": "The current approach for building an agent was a dense form with a lot of custom guardrails, when it should use the actual product like practice before the big game. You get 2 for 1: the user learns the product and the model learns the brand."
                 }
               ]
             },
@@ -203,7 +203,7 @@
                         },
                         {
                           "type": "text",
-                          "text": " Six new comments. The AI drafts then you decide."
+                          "text": " Six new comments. The AI drafts, then you decide."
                         }
                       ]
                     }
@@ -229,7 +229,7 @@
                         },
                         {
                           "type": "text",
-                          "text": " The model handles the routine replies it's confident in and notifies someone when it so the right person makes the call."
+                          "text": " The model handles the routine replies it's confident in and notifies someone when it isn't, so the right person makes the call."
                         }
                       ]
                     }
@@ -264,13 +264,13 @@
           {
             "image": {
               "src": "/media/don-t-flip-the-switch/4811d91b93111a61cd8ba03b.webp",
-              "alt": "test",
+              "alt": "Live scrimmage screen: an Instagram comment with two AI-drafted replies to choose from, and a voice confidence meter at 17 percent.",
               "name": "live-comments-1290x2280-1-ready.png",
               "width": 2173,
               "height": 3840,
               "original": "originals/don-t-flip-the-switch/6dde7972-e62c-4524-a4e0-e4cefd1916cd.png"
             },
-            "caption": "Live scrimmage: The model has learned the brand's voice and the stakes are higher because the the score matters."
+            "caption": "Live scrimmage: The model has learned the brand's voice and the stakes are higher because the score matters."
           },
           {
             "image": {
@@ -281,7 +281,7 @@
               "height": 3840,
               "original": "originals/don-t-flip-the-switch/b98d574a-5049-493b-897e-119bbeaea114.png"
             },
-            "caption": "No more hunting for data, an alert gives you the context and the path to solving it. "
+            "caption": "No more hunting for data. An alert gives you the context and the path to solving it. "
           }
         ],
         "placement": {
@@ -315,7 +315,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Once the AI knows your voice, 127 comments become 13 decisions that govern how it responds autonomously"
+                  "text": "Once the AI knows your voice, 127 comments become 13 decisions that govern how it responds autonomously."
                 }
               ]
             },
@@ -324,7 +324,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "But this doesn't mean we should all start driving blindly, trust still has an emergency brake. Clearly labeled AI drafts show up one at a time and each one sends as you approve or edit it. Send all 13 at once and the product stops to ask if you're sure, because it can't tell if you read them."
+                  "text": "But this doesn't mean we should all start driving blindly. Trust still has an emergency brake. Clearly labeled AI drafts show up one at a time and each one sends as you approve or edit it. Send all 13 at once and the product stops to ask if you're sure, because it can't tell if you read them."
                 }
               ]
             }
@@ -348,7 +348,7 @@
           "height": 3840,
           "original": "originals/don-t-flip-the-switch/839a545b-3738-4b4e-9673-348761446f1a.png"
         },
-        "caption": "A snapshot of your brands health.",
+        "caption": "A snapshot of your brand's health.",
         "size": "inline",
         "placement": {
           "start": 5,
@@ -362,7 +362,7 @@
       "props": {
         "id": "SectionHeading-593d0bd4-53c2-4fa5-9e6a-e1ee338fdc26",
         "eyebrow": "The final prototype, built with Atelier",
-        "title": "experince it from start to finish",
+        "title": "experience it from start to finish",
         "placement": {
           "start": 2,
           "span": 10

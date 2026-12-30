@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "humblebundle",
-  "updatedAt": "2026-12-30T20:28:38.813Z",
+  "updatedAt": "2026-12-30T23:22:09.191Z",
   "root": {
     "props": {
       "title": "Systems Approach, Four Wins",
@@ -17,7 +17,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "How a new promotions engine, reusable components and a multi content homepage improved operations, grew revenue, raised more money for charity, and transformed a design team. This led to an "
+                "text": "How a new promotions engine, reusable components and a multi-content homepage improved operations, grew revenue, raised more money for charity, and transformed a design team. This led to an "
               },
               {
                 "type": "text",
@@ -79,12 +79,12 @@
           "original": "originals/humblebundle/6e3ec4e2-ddf2-4f33-965c-a5362cff128e.webp"
         },
         "after": {
-          "src": "/media/humblebundle/bb196fa222299a25c46fcf7d.webp",
+          "src": "/media/humblebundle/2fe6a912025927094c6cdb5c.webp",
           "alt": "",
-          "name": "4-humble-home-slider-full-grid.webp",
+          "name": "4-humble-home-slider-perspective.webp",
           "width": 2500,
           "height": 1745,
-          "original": "originals/humblebundle/4027bcf0-81b4-42bb-b719-b063eb5058c3.webp"
+          "original": "originals/humblebundle/47d6e684-d46e-470f-81cf-5716ce699444.webp"
         },
         "labels": {
           "before": "Before",
@@ -121,7 +121,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Humble Bundle sold games, books and software at pay what you want prices, and every bundle supported a charity. I was its first Director of Design."
+                  "text": "Humble Bundle sold games, books and software at pay-what-you-want prices, and every bundle supported a charity. I was its first Director of Design."
                 }
               ]
             },
@@ -139,71 +139,6 @@
         "placement": {
           "start": 3,
           "span": 8
-        }
-      }
-    },
-    {
-      "type": "SectionHeading",
-      "props": {
-        "id": "sh-1",
-        "eyebrow": "What I Decided",
-        "title": "Systems first, pages second",
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
-      "type": "RichText",
-      "props": {
-        "id": "RichText-2da7ac33-2ca1-4b19-8d3c-bbb880595ad4",
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "heading",
-              "attrs": {
-                "level": 3
-              },
-              "content": [
-                {
-                  "type": "text",
-                  "text": "First, map the whole product"
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "49 screens, traced as the four journeys people actually take. That surfaced three separate checkouts and inconsistent navigation."
-                }
-              ]
-            }
-          ]
-        },
-        "placement": {
-          "start": 3,
-          "span": 8
-        }
-      }
-    },
-    {
-      "type": "Image",
-      "props": {
-        "id": "img-2",
-        "image": {
-          "src": "/media/humblebundle/8b4c324625c7643ac23cf095.webp",
-          "alt": "Transit style map of the Humble Bundle product: four journey lines, Bundles, Monthly, Store and Account, each running through discover, decide, pay and keep screens, beside the shared nav and account menu",
-          "width": 2560,
-          "height": 1440
-        },
-        "size": "wide",
-        "placement": {
-          "start": 2,
-          "span": 10
         }
       }
     },
@@ -243,7 +178,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "A featured bundle got a distinctly designed component. A cascading grid of product images seamlessly looped in the background with the bundle details overlayed over top."
+                  "text": "A featured bundle got a distinctly designed component. A cascading grid of product images seamlessly looped in the background with the bundle details overlaid on top."
                 }
               ]
             }
@@ -262,35 +197,6 @@
         "url": "https://featured-bundle-engine.bernardodesigns.com/",
         "title": "Featured Bundle Component",
         "aspect": 1.7777777777777777,
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
-      "type": "SectionHeading",
-      "props": {
-        "id": "SectionHeading-7876bc57-ca7b-4480-8393-70e265e58ed9",
-        "eyebrow": "the Decision",
-        "title": "No more one-off image based banners",
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
-      "type": "Image",
-      "props": {
-        "id": "img-6",
-        "image": {
-          "src": "/media/humblebundle/69fce6b32c419b39403b42ab.webp",
-          "alt": "Banner map on the column grid showing all four templates: a green alert bar, a small text banner, a medium banner with a Subscribe Now button, and a large DiRT 4 banner with logo, headline, copy, and button",
-          "width": 3309,
-          "height": 3840
-        },
-        "size": "wide",
         "placement": {
           "start": 2,
           "span": 10
@@ -321,7 +227,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "I replaced one-off banners with a reusable, CMS-managed component. The key move was letting the content pick the template. Add a logo and a button and you get a bigger format. Keep it to one line and you get the alert bar."
+                  "text": "I replaced one-off banners with a reusable, CMS-managed components. The key move was letting the content pick the template. Add a logo and a button and you get a bigger format. Keep it to one line and you get the alert bar."
                 }
               ]
             },
@@ -330,7 +236,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Marketers own copy, color and imagery. Templates protect hierarchy."
+                  "text": "Marketers own copy, color and imagery. Templates protect design."
                 }
               ]
             }
@@ -358,7 +264,7 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-3",
-        "eyebrow": "All 3 Systems together",
+        "eyebrow": "A sum greater than it's parts",
         "title": "see how all 3 solutions worked together",
         "placement": {
           "start": 2,
@@ -379,15 +285,6 @@
                 {
                   "type": "text",
                   "text": "After the new homepage, navigation and promotion engine went live, average order value rose 9.3%, engagement with featured bundles rose 17.3% and charitable contributions rose 22.9% year over year."
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "With the production grind automated, I coached four production artists into product designers. IGN acquired Humble Bundle during my tenure."
                 }
               ]
             }
@@ -428,6 +325,61 @@
         "placement": {
           "start": 2,
           "span": 10
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-ae66cc1d-1f67-47bb-b18d-c776af8f0276",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "storytelling with animation"
+                }
+              ]
+            },
+            {
+              "type": "paragraph"
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Launching the Humble Monthly subscription was a fun project where we created a custom character and narrative to explain the service. Character designed by "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "link",
+                      "attrs": {
+                        "href": "https://twobitart.myportfolio.com/work"
+                      }
+                    }
+                  ],
+                  "text": "Sara Gross"
+                },
+                {
+                  "type": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
         }
       }
     },
@@ -689,6 +641,7 @@
           "width": 3840,
           "height": 889
         },
+        "caption": "And counting...",
         "size": "wide",
         "placement": {
           "start": 2,
@@ -729,7 +682,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "The promotions system and component based homepage took the repetitive production off the design team. That made room for them to own real product problems, and it changed how design functioned for the company."
+                  "text": "The promotions system and component-based homepage took the repetitive production off the design team. That made room for them to own real product problems, and it changed how design functioned for the company."
                 }
               ]
             }
