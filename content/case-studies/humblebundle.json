@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "humblebundle",
-  "updatedAt": "2026-12-30T14:45:20.595Z",
+  "updatedAt": "2026-12-30T14:57:00.933Z",
   "root": {
     "props": {
       "title": "Systems Approach, Four Wins",
@@ -208,22 +208,9 @@
       }
     },
     {
-      "type": "Embed",
-      "props": {
-        "id": "Embed-b60e3024-a86d-481b-8deb-bebebcf5d6ad",
-        "url": "https://featured-bundle-engine.bernardodesigns.com/",
-        "title": "Featured Bundle Component",
-        "aspect": 1.7777777777777777,
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
       "type": "RichText",
       "props": {
-        "id": "RichText-201ea716-6bc1-41d4-97ba-93b31af5eb91",
+        "id": "RichText-ed070cd9-39a9-472e-9084-5b951443dbba",
         "doc": {
           "type": "doc",
           "content": [
@@ -235,31 +222,16 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Featured Bundle Component demo"
+                  "text": "Featured Bundle Component Demo"
                 }
               ]
-            }
-          ]
-        },
-        "placement": {
-          "start": 3,
-          "span": 5
-        }
-      }
-    },
-    {
-      "type": "RichText",
-      "props": {
-        "id": "RichText-ed070cd9-39a9-472e-9084-5b951443dbba",
-        "doc": {
-          "type": "doc",
-          "content": [
+            },
             {
               "type": "paragraph",
               "content": [
                 {
                   "type": "text",
-                  "text": "Then we built three things: a template engine marketing could run without design or developers, a homepage on one 12 column grid that could sell several bundles at once, and a menu that put every live bundle one click away"
+                  "text": "A featured bundle got a distinctly designed component. A cascading grid of product images seamlessly looped in the background with the bundle details overlayed over top."
                 }
               ]
             }
@@ -268,6 +240,19 @@
         "placement": {
           "start": 3,
           "span": 8
+        }
+      }
+    },
+    {
+      "type": "Embed",
+      "props": {
+        "id": "Embed-b60e3024-a86d-481b-8deb-bebebcf5d6ad",
+        "url": "https://featured-bundle-engine.bernardodesigns.com/",
+        "title": "Featured Bundle Component",
+        "aspect": 1.7777777777777777,
+        "placement": {
+          "start": 2,
+          "span": 10
         }
       }
     },
@@ -303,7 +288,7 @@
     {
       "type": "RichText",
       "props": {
-        "id": "RichText-a0ecf01f-8b53-415c-a979-2edd0f6883b0",
+        "id": "rt-3",
         "doc": {
           "type": "doc",
           "content": [
@@ -318,35 +303,7 @@
                   "text": "Marketing Template Engine demo"
                 }
               ]
-            }
-          ]
-        },
-        "placement": {
-          "start": 3,
-          "span": 5
-        },
-        "minHeight": 56
-      }
-    },
-    {
-      "type": "Embed",
-      "props": {
-        "id": "Embed-31ec371d-cee0-48ce-b08c-98eec7aa9378",
-        "url": "https://banner-template-engine.bernardodesigns.com/",
-        "aspect": 1.7777777777777777,
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
-      "type": "RichText",
-      "props": {
-        "id": "rt-3",
-        "doc": {
-          "type": "doc",
-          "content": [
+            },
             {
               "type": "paragraph",
               "content": [
@@ -370,6 +327,18 @@
         "placement": {
           "start": 3,
           "span": 8
+        }
+      }
+    },
+    {
+      "type": "Embed",
+      "props": {
+        "id": "Embed-31ec371d-cee0-48ce-b08c-98eec7aa9378",
+        "url": "https://banner-template-engine.bernardodesigns.com/",
+        "aspect": 1.7777777777777777,
+        "placement": {
+          "start": 2,
+          "span": 10
         }
       }
     },
