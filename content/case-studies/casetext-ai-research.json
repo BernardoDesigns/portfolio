@@ -441,10 +441,10 @@
       "props": {
         "id": "img-51db73ae",
         "image": {
-          "src": "/media/casetext-ai-research/c455c9662ab6d306f90141ed.webp",
+          "src": "/media/casetext-ai-research/ef0fb66d622f9fad16cfbf1c.webp",
           "alt": "CARA upload screen reading Hi, meet CARA, with a drag a brief here drop zone",
-          "width": 2000,
-          "height": 1158
+          "width": 3840,
+          "height": 2223
         },
         "size": "wide",
         "placement": {
@@ -500,10 +500,10 @@
       "props": {
         "id": "img-9487cbc1",
         "image": {
-          "src": "/media/casetext-ai-research/0060946cebd00f69ef15cd0c.webp",
+          "src": "/media/casetext-ai-research/a513465ee40f509c8e74ac3e.webp",
           "alt": "CARA results with the filter side panel open",
-          "width": 2000,
-          "height": 1172
+          "width": 3840,
+          "height": 2250
         },
         "size": "wide",
         "placement": {
@@ -529,10 +529,10 @@
       "props": {
         "id": "img-7c2968f8",
         "image": {
-          "src": "/media/casetext-ai-research/5e3b5375a16666d6d3b06672.webp",
+          "src": "/media/casetext-ai-research/08e4ed0c6d4501b2600cb282.webp",
           "alt": "A Casetext case page with the CARA results bar showing case 3 of 117 with previous and next controls, summaries from subsequent cases, and insights and citing cases in the side panel",
-          "width": 2000,
-          "height": 1250
+          "width": 3840,
+          "height": 2400
         },
         "size": "wide",
         "placement": {

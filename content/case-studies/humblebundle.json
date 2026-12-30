@@ -194,10 +194,10 @@
       "props": {
         "id": "img-4",
         "image": {
-          "src": "/media/humblebundle/c34cd57ae215731d6e47e0a2.webp",
+          "src": "/media/humblebundle/9bc6f9114595c01efe5e3ab4.webp",
           "alt": "The old top navigation, annotated to point out that the Book Bundles tab and the second bundle sub tab were easy to miss",
-          "width": 2184,
-          "height": 344
+          "width": 3840,
+          "height": 605
         },
         "size": "wide",
         "placement": {
@@ -498,10 +498,10 @@
       "props": {
         "id": "img-6",
         "image": {
-          "src": "/media/humblebundle/b70690dec73f5495b360fb17.webp",
+          "src": "/media/humblebundle/69fce6b32c419b39403b42ab.webp",
           "alt": "Banner map on the column grid showing all four templates: a green alert bar, a small text banner, a medium banner with a Subscribe Now button, and a large DiRT 4 banner with logo, headline, copy, and button",
-          "width": 1920,
-          "height": 2228
+          "width": 3309,
+          "height": 3840
         },
         "size": "wide",
         "placement": {
@@ -560,10 +560,10 @@
       "props": {
         "id": "img-885816eb",
         "image": {
-          "src": "/media/humblebundle/3cb35c3d8123b3137d4085f5.png",
+          "src": "/media/humblebundle/f3a5e4e83c459c703e75df1a.webp",
           "alt": "Template engine editor with banner text, a DiRT Rally logo with scale slider, and headline and button modules switched on",
-          "width": 930,
-          "height": 1870
+          "width": 1860,
+          "height": 3740
         },
         "size": "inline",
         "placement": {
@@ -577,10 +577,10 @@
       "props": {
         "id": "img-50761b3c",
         "image": {
-          "src": "/media/humblebundle/4a67ba1d749fe59306e775b1.webp",
+          "src": "/media/humblebundle/5eb05f2b09f6ffd25d07505a.webp",
           "alt": "Live preview of a large DiRT Rally promotion banner sitting at the top of a placeholder store page",
-          "width": 1530,
-          "height": 1635
+          "width": 3060,
+          "height": 3270
         },
         "size": "inline",
         "placement": {
@@ -719,10 +719,10 @@
       "props": {
         "id": "img-bccc5c3d",
         "image": {
-          "src": "/media/humblebundle/bdf651c6f2b6b04785da70f2.webp",
+          "src": "/media/humblebundle/94d37d362a2f55393aff03c3.webp",
           "alt": "Hero width bundle at the top of the homepage: the Sekai Project bundle with pitch, pricing, Get The Bundle button, and countdown timer",
-          "width": 1040,
-          "height": 900
+          "width": 2080,
+          "height": 1800
         },
         "size": "inline",
         "placement": {
@@ -806,10 +806,10 @@
       "props": {
         "id": "img-7",
         "image": {
-          "src": "/media/humblebundle/3dae8dc74e90bbc60b74d5c1.png",
+          "src": "/media/humblebundle/6bf05844f0c4831250ef14db.webp",
           "alt": "Twelve circular bundle stamps for games, books, audio, comics, mobile, software, mixed, Trove, Originals, and Monthly",
-          "width": 2440,
-          "height": 1620
+          "width": 3840,
+          "height": 2550
         },
         "size": "wide",
         "placement": {
@@ -1005,10 +1005,10 @@
       "props": {
         "id": "img-8",
         "image": {
-          "src": "/media/humblebundle/fa3376a32f09cdd728b39149.webp",
+          "src": "/media/humblebundle/c6f077b3d7e050f7d6e2fc9f.webp",
           "alt": "Scene construction diagram showing background, detail, content, and foreground layers of an animated Humble Monthly scene",
-          "width": 2345,
-          "height": 1831
+          "width": 3840,
+          "height": 2998
         },
         "size": "wide",
         "placement": {
@@ -1067,10 +1067,10 @@
       "props": {
         "id": "img-a99ba69d",
         "image": {
-          "src": "/media/humblebundle/746a53c95472a26217d9eeaf.webp",
+          "src": "/media/humblebundle/54aac8567639c94fa7b1a183.webp",
           "alt": "Illustrated banner showing the running total of charitable contributions",
-          "width": 2000,
-          "height": 463
+          "width": 3840,
+          "height": 889
         },
         "size": "wide",
         "placement": {
@@ -1219,10 +1219,10 @@
       "props": {
         "id": "img-08147702",
         "image": {
-          "src": "/media/humblebundle/415ddbf33ba6f03913d8834a.webp",
+          "src": "/media/humblebundle/5ea3cc07216770b263454545.webp",
           "alt": "The Humble Bundle office with the script logo on the wall, open desks, and character art",
-          "width": 1920,
-          "height": 1080
+          "width": 3840,
+          "height": 2160
         },
         "size": "wide",
         "placement": {
