@@ -331,8 +331,15 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
     const onCaret = () => void (moved = true);
     canvas.addEventListener("selectionchange", onCaret);
     const read = () => {
+      // A field that has left the page (its block deleted, or drawn again by an undo) has no box: read as one, it put
+      // the menu in the window's top corner (Bernardo, Dec 30, 2026). It is let go, and the menu with it.
+      const gone = !!textField && !textField.isConnected;
+      if (gone && field) return caret.release();
       const framed = canvas.querySelector(".editor-frame");
-      const element = textField ?? framed;
+      // The block's tools act on the selected block, so with the frame on another block than the field's (a copy just
+      // made) they sit under the frame. Text tools act on the text and stay with it, wherever the frame is.
+      const own = textField?.closest(".editor-block");
+      const element = textField && !gone && (typing || !framed || !own || own === framed.parentElement) ? textField : framed;
       if (element) {
         const box = element.getBoundingClientRect();
         const { left, top } = offsetOf(canvas);
@@ -504,6 +511,14 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
   // The whole site is locked to visitors: Page wears a lock here too.
   const siteLocked = useSiteLocked();
 
+  /**
+   * A block the menu just moved or copied can land past the window's edge, and its menu with it. The page goes just far
+   * enough to show it, once the frame is drawn on it.
+   */
+  const follow = () => {
+    requestAnimationFrame(() => requestAnimationFrame(() => canvas?.querySelector(".editor-frame")?.parentElement?.scrollIntoView({ block: "nearest", behavior: "instant" })));
+  };
+
   const onAction = (action: BarAction) => {
     if (action === "phone" || action === "tablet" || action === "desktop") {
       const current = { width: VIEWPORTS[action], height: "auto" as const };
@@ -523,14 +538,16 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
       // One step in history, recorded with the selection on the last copy, as a move is.
       dispatch({ type: "setData", data: { content: made.content }, recordHistory: false });
       picks.set(made.copies);
-      return dispatch({ type: "setUi", ui: { itemSelector: { index: made.at, zone: ROOT_ZONE } }, recordHistory: true });
+      dispatch({ type: "setUi", ui: { itemSelector: { index: made.at, zone: ROOT_ZONE } }, recordHistory: true });
+      return follow();
     }
     // Several blocks picked: each goes one place, as one step, and the frame stays on the block it was on.
     if ((action === "up" || action === "down") && grouped) {
       const moved = withMoved(appState.data.content, several, action === "up" ? -1 : 1);
       if (!moved) return;
       dispatch({ type: "setData", data: { content: moved }, recordHistory: false });
-      return dispatch({ type: "setUi", ui: { itemSelector: { index: moved.findIndex((block) => block.props.id === chosen), zone: ROOT_ZONE } }, recordHistory: true });
+      dispatch({ type: "setUi", ui: { itemSelector: { index: moved.findIndex((block) => block.props.id === chosen), zone: ROOT_ZONE } }, recordHistory: true });
+      return follow();
     }
     if (action === "publish") return onPublish();
     if (action === "retry") return onRetry();
@@ -556,8 +573,15 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
       // Puck's selection is a place, not a block: it follows the block, and the step is recorded with it moved.
       dispatch({ type: "move", sourceIndex: index, sourceZone: zone, destinationIndex: to, destinationZone: zone, recordHistory: false });
       dispatch({ type: "setUi", ui: { itemSelector: { index: to, zone } }, recordHistory: true });
+      follow();
     }
-    if (action === "duplicate") dispatch({ type: "duplicate", sourceIndex: index, sourceZone: zone });
+    if (action === "duplicate") {
+      // The copy is the selected block now. A caret left in the original kept the menu under the original, with the
+      // frame on the copy (Bernardo, Dec 30, 2026): the text is let go, and the menu is the copy's.
+      if (field || link) leaveText();
+      dispatch({ type: "duplicate", sourceIndex: index, sourceZone: zone });
+      follow();
+    }
     if (action === "delete") dispatch({ type: "remove", index, zone });
   };
 

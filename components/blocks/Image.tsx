@@ -37,7 +37,7 @@ export function Image({ image, caption, size, placement, shape, link, puck }: Om
   const picture = image.src ? (
     <BlockImg image={image} span={placement?.span ?? PRESETS[size].span} edge={isEdge(placement)} shape={shape} resizes={puck?.isEditing} />
   ) : (
-    <EmptySlot kind="Image" shape={shape ?? shapeOf(image)} resizes={puck?.isEditing} />
+    <EmptySlot kind="Image" hint={puck?.isEditing ? "Drop an image here, or click to choose a file" : undefined} shape={shape ?? shapeOf(image)} resizes={puck?.isEditing} />
   );
   const href = puck?.isEditing || !image.src ? undefined : link;
   return (
