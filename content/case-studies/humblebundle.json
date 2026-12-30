@@ -17,7 +17,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "How a new promotions engine, reusable components and a multi content homepage improved operations, grew revenue, raised more money for charity, and transformed a design team. This led to an "
+                "text": "How a new promotions engine, reusable components and a multi-content homepage improved operations, grew revenue, raised more money for charity, and transformed a design team. This led to an "
               },
               {
                 "type": "text",
@@ -121,7 +121,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Humble Bundle sold games, books and software at pay what you want prices, and every bundle supported a charity. I was its first Director of Design."
+                  "text": "Humble Bundle sold games, books and software at pay-what-you-want prices, and every bundle supported a charity. I was its first Director of Design."
                 }
               ]
             },
@@ -243,7 +243,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "A featured bundle got a distinctly designed component. A cascading grid of product images seamlessly looped in the background with the bundle details overlayed over top."
+                  "text": "A featured bundle got a distinctly designed component. A cascading grid of product images seamlessly looped in the background with the bundle details overlaid on top."
                 }
               ]
             }
@@ -273,7 +273,7 @@
       "props": {
         "id": "SectionHeading-7876bc57-ca7b-4480-8393-70e265e58ed9",
         "eyebrow": "the Decision",
-        "title": "No more one-off image based banners",
+        "title": "No more one-off image-based banners",
         "placement": {
           "start": 2,
           "span": 10
@@ -729,7 +729,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "The promotions system and component based homepage took the repetitive production off the design team. That made room for them to own real product problems, and it changed how design functioned for the company."
+                  "text": "The promotions system and component-based homepage took the repetitive production off the design team. That made room for them to own real product problems, and it changed how design functioned for the company."
                 }
               ]
             }

@@ -17,7 +17,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "I designed and built an interactive companion to an industry white paper, so Medtech CFOs can see what AI adoption could be worth to their bottom line. You can experience the "
+                "text": "I designed and built an interactive companion to an industry white paper, so medtech CFOs can see what AI adoption could be worth to their bottom line. You can experience the "
               },
               {
                 "type": "text",
@@ -33,7 +33,7 @@
               },
               {
                 "type": "text",
-                "text": "please contact me for access."
+                "text": ". Please contact me for access."
               }
             ]
           }
@@ -60,7 +60,7 @@
       "props": {
         "id": "SectionHeading-6b4df3ea-1eb3-4405-aa39-b51dccf8d1dd",
         "eyebrow": "The Challenge and how I pushed back",
-        "title": "Spread sheets don't show scenarios",
+        "title": "Spreadsheets don't show scenarios",
         "placement": {
           "start": 2,
           "span": 10
@@ -79,7 +79,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Apollo's capital markets team and IBM's operational data sat behind a white paper on what AI adoption could be worth to Medtech companies."
+                  "text": "Apollo's capital markets team and IBM's operational data sat behind a white paper on what AI adoption could be worth to medtech companies."
                 }
               ]
             },
@@ -88,7 +88,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "I was handed a working explorer artifact via a mdx file with every company as a toggle on one chart. With all of them switched on, the lines piled up and you couldn't tell the companies apart. "
+                  "text": "I was handed a working explorer artifact via an MDX file with every company as a toggle on one chart. With all of them switched on, the lines piled up and you couldn't tell the companies apart. "
                 },
                 {
                   "type": "text",
@@ -110,7 +110,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "It was my call that this wouldn't communicate well to the audience. I decided to limit it to one company at a time. You pick a company, set the assumptions and it shows the model as a snapshot. Then you pick another and do the same. Comparing companies got much easier than trying to read spaghetti and, you could save each snapshot set to share."
+                  "text": "It was my call that this wouldn't communicate well to the audience. I decided to limit it to one company at a time. You pick a company, set the assumptions and it shows the model as a snapshot. Then you pick another and do the same. Comparing companies got much easier than trying to read spaghetti, and you could save each snapshot set to share."
                 },
                 {
                   "type": "hardBreak"
@@ -120,7 +120,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "With no designer, Apollo trusted AI's first take. Then I communicated that what was needed is to pace the information to the viewer."
+                  "text": "With no designer, Apollo trusted AI's first take. Then I communicated that what was needed was to pace the information to the viewer."
                 }
               ]
             }
@@ -189,7 +189,7 @@
               "height": 2512,
               "original": "originals/digital-dividend/4d69b16d-a25c-4b61-b26d-c5d53465c9f1.png"
             },
-            "caption": "This view shows a potential model across 136 permutations, select a different company, the assumptions are saved and the graph adjusts."
+            "caption": "This view shows a potential model across 136 permutations. Select a different company, and the assumptions are saved and the graph adjusts."
           },
           {
             "image": {
@@ -211,7 +211,7 @@
               "height": 2512,
               "original": "originals/digital-dividend/6341b742-0d5f-4ab5-8616-bc0b8b0e299b.png"
             },
-            "caption": "I private link shows which model was compared only to the person it was sent to."
+            "caption": "A private link shows which model was compared, only to the person it was sent to."
           }
         ],
         "placement": {
@@ -257,7 +257,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "A mobile friendly link preview: Apollo and IBM logos, Digital Dividend 2026, Your Model Comparison, tap it and the viewer is sent to a private comparison view."
+                  "text": "A mobile-friendly link preview: Apollo and IBM logos, Digital Dividend 2026, Your Model Comparison. Tap it and the viewer is sent to a private comparison view."
                 }
               ]
             }
