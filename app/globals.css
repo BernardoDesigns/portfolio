@@ -4451,7 +4451,7 @@ body:has(.case-study) {
 
 /* ==== Lightbox ====
    An image block's picture and a slide show's open larger (Bernardo, Dec 28, 2026; his pick of the sketch: "Grows in
-   place" with the "Click to enlarge" pill). No new surface: the page's own ground, grain and seams come up over the
+   place" with the "Click to enlarge" pill). The page's ground color, grain and seams come up over the
    text and the image grows from where it sits to the size of the window. components/case/Lightbox.tsx mounts it on a
    case study and sets :root[data-zoom]; a figure that opens carries the magnifier button, and the editor has neither. */
 /* Until the lightbox is mounted (script, a case study's public page) a figure is what it was: no button, no pointer. */
@@ -4564,12 +4564,16 @@ body:has(.case-study) {
   background: none;
 }
 
-/* The ground: the page's own, with its grain and seams, so the image never leaves the page it sits on. */
+/* The ground: tracing paper in the page's own color (Bernardo, Dec 30, 2026: "bg color and blur to the lightbox, kind
+   of like the tracing paper when you sign into the editor but it has to be theme aware"). The draft sheet's mix and
+   blur, so the page shows through softly; --ground follows the theme, so the paper is grey on light and Ink on dark.
+   It keeps its grain and seams. */
 .lightbox-ground {
   position: absolute;
   inset: 0;
   isolation: isolate;
-  background: var(--ground);
+  background: color-mix(in srgb, var(--ground) 88%, transparent);
+  backdrop-filter: blur(6px);
   opacity: 0;
   transition: opacity var(--duration-pour) var(--ease-pour);
 }

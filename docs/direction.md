@@ -18,7 +18,7 @@ A concrete elevation poured at poster scale, where block capitals carry the load
 
 ## Light and motion
 
-- An element comes forward by trading the two colors (Ink fill, Poured grey type), never by a shadow, a glow or a blur. The one exception is the editor's floating chrome, a block carried by its handle and an index row carried by its grip, which lift off the page on one Ink shadow (see Editor chrome).
+- An element comes forward by trading the two colors (Ink fill, Poured grey type), never by a shadow, a glow or a blur. The one exception is the editor's floating chrome, a block carried by its handle and an index row carried by its grip, which lift off the page on one Ink shadow (see Editor chrome). The second is tracing paper: the editor's draft sheet and the lightbox's ground are the page's own ground color, see-through, with a soft blur of the page under them (Bernardo, Dec 26 and Dec 30, 2026).
 - Light is the default look: with no saved choice the theme follows the operating system's setting, and it is light where the system states none.
 - The dark theme trades the two colors in every place the palette names and changes nothing else. Marking pink does not trade: it is the same hex in both themes.
 - The theme switch sits in the top row of every public page, flush with the right edge of the content width, and again at the end of the footer's row of links: a 35 by 20px pill with a 1.5px Ink outline, the icons' line, and no fill, so the page's grain shows inside it as it does inside the icons, holding one filled moon, at the left end in light and at the right end in dark, inside a 44 by 44px hit area.

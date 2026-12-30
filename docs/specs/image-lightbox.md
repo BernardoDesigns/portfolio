@@ -5,7 +5,7 @@ Site lane, sketch first. Bernardo, Dec 28, 2026: "in any image or slide show blo
 ## What it is
 
 - On a public case study page, an image block and a slide show block open larger over the page.
-- The page's ground (with its grain and seams) comes up over the page and the image grows from where it sits to the middle of the window. Closing sends it back to its seat.
+- The page's ground (with its grain and seams) comes up over the page as tracing paper: 88% of the ground color with a 6px blur of the page under it, the draft sheet's values, in both themes (Bernardo, Dec 30, 2026; before that it was opaque). It comes up over the page and the image grows from where it sits to the middle of the window. Closing sends it back to its seat.
 - Open, the image is at 1×: whole inside the window and never above its own pixels. Zoom is three steps, 1×, 2× and 4×. Since Dec 29, 2026 the zoom stops at the file's own pixels, so the last step is the image's own and a small file has fewer steps or none (docs/specs/phone-editor-fixes.md).
 
 ## Where it is not

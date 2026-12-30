@@ -20,6 +20,16 @@ const stage = { width: 1200, height: 800 };
 const img = { src: "/samples/a.png", alt: "Alt", width: 1600, height: 900 };
 
 describe("the lightbox's arithmetic", () => {
+  it("lays its ground as tracing paper: the theme's ground color, see-through, with the draft sheet's blur", () => {
+    const ground = own.match(/\.lightbox-ground\s*{([^}]*)}/)![1];
+    expect(ground).toMatch(/background:\s*color-mix\(in srgb, var\(--ground\) 88%, transparent\);/);
+    expect(ground).toMatch(/backdrop-filter:\s*blur\(6px\);/);
+    const sheet = css.match(/\.draft-sheet\s*{([^}]*)}/)![1];
+    for (const line of ["background: color-mix(in srgb, var(--ground) 88%, transparent);", "backdrop-filter: blur(6px);"]) expect(sheet).toContain(line);
+    // No color of its own: the paper is whatever the theme's ground is.
+    expect(ground).not.toMatch(/#[0-9a-f]{3,8}|\brgb|--color-/i);
+  });
+
   it("fits the image whole inside the stage and never draws it above its own pixels", () => {
     expect(fitted({ width: 2400, height: 1200 }, stage)).toEqual({ width: 1200, height: 600 });
     expect(fitted({ width: 1000, height: 2000 }, stage)).toEqual({ width: 400, height: 800 });
