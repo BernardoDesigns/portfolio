@@ -14,9 +14,9 @@ A third, seen on the way: a block moved by the menu's arrow past a tall block co
 ### What it does now
 
 - A field that has left the page is let go, and the menu folds until something is chosen.
-- The field's box places the menu only while the field is in the selected block. With the frame on another block, the frame's box does.
+- The block's tools sit under the field only while the field is in the selected block. With the frame on another block, they sit under the frame. Text tools act on the text and stay with it.
 - Duplicate lets the text go first. The copy is selected, the block's tools are under it, and Delete there takes the copy.
-- After the menu's Move up, Move down or Duplicate, the page goes just far enough to show the block (nearest edge, no animation). It does not move when the block is already in view.
+- After the menu's Move up, Move down or Duplicate, of one block or of several picked, the page goes just far enough to show the block (nearest edge, no animation). It does not move when the block is already in view.
 
 ## The feature
 
@@ -34,7 +34,8 @@ An Image block with no image takes a file where it is, as a Slide show and a Bef
 | Drop a file | an image block that has an image | Nothing is replaced. The block says "This block has an image already. Replace it in Settings." |
 | Drop a file that is not an image | an image block | Nothing lands. The block names the file and the kinds it takes. |
 | Click or tap | a filled image | As before: it selects the block. No file is asked for. |
-| Keyboard | a selected image block | As before: the menu's "Upload image" opens the chooser. The slot itself is no control. |
+| Enter or Space | the Tab stop of a selected, empty image block | The file chooser opens, as on a Slide show and a Before / after. The menu's "Upload image" still does too. |
+| Drop or choose a file | an empty image block with a file already on its way | Nothing is sent. The block says "An image is on its way to this block already." |
 | Hover | the slot | Nothing new. |
 
 Touch has no file drag: on a phone the way in is the tap on the selected slot, or the menu's "Upload image".

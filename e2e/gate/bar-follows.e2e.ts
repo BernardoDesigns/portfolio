@@ -67,13 +67,18 @@ test("the menu stays under the selected block through Duplicate, Move, Delete an
   await page.waitForTimeout(400);
 
   // Duplicate: the copy is selected, and the menu is under the copy. Before, it stayed under the original.
+  const ids = () => headings(page).evaluateAll((all) => all.map((block) => block.closest("[data-puck-component]")?.getAttribute("data-puck-component") ?? "none"));
+  const originals = await ids();
+  expect(new Set(originals).size).toBe(2);
+  expect(originals).not.toContain("none");
   await menu(page).getByRole("button", { name: "Duplicate" }).click();
   await expect(headings(page)).toHaveCount(3);
   await expect(headings(page).last().locator(".editor-frame")).toHaveCount(1);
   await isUnderTheFrame(page);
-  // The menu acts on the block it is under: Delete takes the copy.
+  // The menu acts on the block it is under: Delete takes the copy, and the two that were there stay.
   await menu(page).getByRole("button", { name: "Delete" }).click();
   await expect(headings(page)).toHaveCount(2);
+  expect(await ids()).toEqual(originals);
 
   // Moved by the menu's arrow, the menu goes with the block.
   await lastTitle(page).click();

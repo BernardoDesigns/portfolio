@@ -336,10 +336,10 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
       const gone = !!textField && !textField.isConnected;
       if (gone && field) return caret.release();
       const framed = canvas.querySelector(".editor-frame");
-      // The field's box only while the field is in the selected block: with the frame on another block (a copy just
-      // made), the menu acts on that block and sits under it.
+      // The block's tools act on the selected block, so with the frame on another block than the field's (a copy just
+      // made) they sit under the frame. Text tools act on the text and stay with it, wherever the frame is.
       const own = textField?.closest(".editor-block");
-      const element = textField && !gone && (!framed || !own || own === framed.parentElement) ? textField : framed;
+      const element = textField && !gone && (typing || !framed || !own || own === framed.parentElement) ? textField : framed;
       if (element) {
         const box = element.getBoundingClientRect();
         const { left, top } = offsetOf(canvas);
@@ -538,14 +538,16 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
       // One step in history, recorded with the selection on the last copy, as a move is.
       dispatch({ type: "setData", data: { content: made.content }, recordHistory: false });
       picks.set(made.copies);
-      return dispatch({ type: "setUi", ui: { itemSelector: { index: made.at, zone: ROOT_ZONE } }, recordHistory: true });
+      dispatch({ type: "setUi", ui: { itemSelector: { index: made.at, zone: ROOT_ZONE } }, recordHistory: true });
+      return follow();
     }
     // Several blocks picked: each goes one place, as one step, and the frame stays on the block it was on.
     if ((action === "up" || action === "down") && grouped) {
       const moved = withMoved(appState.data.content, several, action === "up" ? -1 : 1);
       if (!moved) return;
       dispatch({ type: "setData", data: { content: moved }, recordHistory: false });
-      return dispatch({ type: "setUi", ui: { itemSelector: { index: moved.findIndex((block) => block.props.id === chosen), zone: ROOT_ZONE } }, recordHistory: true });
+      dispatch({ type: "setUi", ui: { itemSelector: { index: moved.findIndex((block) => block.props.id === chosen), zone: ROOT_ZONE } }, recordHistory: true });
+      return follow();
     }
     if (action === "publish") return onPublish();
     if (action === "retry") return onRetry();

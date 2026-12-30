@@ -132,13 +132,17 @@ export function useBlockFiles(id: string, type: BlockType, slug: string, selecte
   const [problems, setProblems] = useState<string[]>([]);
   const input = useRef<HTMLInputElement>(null);
   const live = useRef(true);
+  const sending = useRef(false);
   useEffect(() => () => void (live.current = false), []);
   if (!takes) return { handlers: {}, over: false, onClick: () => {}, extra: null };
 
   const add = async (files: File[]) => {
     if (!files.length) return;
+    // An image block holds one: a second file while the first is on its way would be sent and then thrown away.
+    if (type === "Image" && sending.current) return setProblems(["An image is on its way to this block already."]);
     setProblems([]);
-    const lines = await (type === "SlideShow" ? addSlideFiles : type === "Image" ? addImageFile : addPairFiles)(getPuck, id, slug, files);
+    sending.current = true;
+    const lines = await (type === "SlideShow" ? addSlideFiles : type === "Image" ? addImageFile : addPairFiles)(getPuck, id, slug, files).finally(() => void (sending.current = false));
     if (live.current) setProblems(lines);
   };
   const carriesFiles = (event: DragEvent) => [...event.dataTransfer.types].includes("Files");
