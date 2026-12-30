@@ -67,6 +67,7 @@ test("the menu stays under the selected block through Duplicate, Move, Delete an
   await page.waitForTimeout(400);
 
   // Duplicate: the copy is selected, and the menu is under the copy. Before, it stayed under the original.
+  await expect(lastTitle(page)).toBeFocused();
   // The two headings there now are marked on their own elements, which a copy does not carry.
   await headings(page).evaluateAll((all) => all.forEach((block) => void ((block as HTMLElement & { wasHere?: boolean }).wasHere = true)));
   const wereHere = () => headings(page).evaluateAll((all) => all.map((block) => (block as HTMLElement & { wasHere?: boolean }).wasHere === true));
@@ -93,6 +94,10 @@ test("the menu stays under the selected block through Duplicate, Move, Delete an
   // menu came back in the window's top corner, under nothing.
   await lastTitle(page).click();
   await expect(menu(page)).toHaveAttribute("aria-label", "Block tools");
+  // The caret is in the field: that field is what the editor held on to once it had left the page.
+  await expect(lastTitle(page)).toBeFocused();
+  // The delete gets a step of its own: sooner than a quarter second after the move, the two would share one.
+  await page.waitForTimeout(400);
   await menu(page).getByRole("button", { name: "Delete" }).click();
   await expect(headings(page)).toHaveCount(1);
   // Puck writes a step into Undo a quarter second after the change. An Undo pressed sooner goes back from the step
