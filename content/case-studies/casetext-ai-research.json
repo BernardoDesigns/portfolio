@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "casetext-ai-research",
-  "updatedAt": "2026-12-30T12:44:54.360Z",
+  "updatedAt": "2026-12-30T12:48:46.615Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
@@ -17,7 +17,19 @@
             "content": [
               {
                 "type": "text",
-                "text": "How pairing AI with a platform experience built for attorneys made legal research 3x faster, and helped a startup outpace Westlaw and LexisNexis on the way to a $650M acquisition."
+                "text": "How pairing AI with great design made legal research 3x faster, and helped a startup outpace Westlaw and LexisNexis on the way to a "
+              },
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "link",
+                    "attrs": {
+                      "href": "https://www.thomsonreuters.com/en/press-releases/2023/august/thomson-reuters-completes-acquisition-of-casetext-inc"
+                    }
+                  }
+                ],
+                "text": "$650M acquisition."
               }
             ]
           }
