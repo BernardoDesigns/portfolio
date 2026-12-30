@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "humblebundle",
-  "updatedAt": "2026-12-30T14:40:23.943Z",
+  "updatedAt": "2026-12-30T14:45:20.595Z",
   "root": {
     "props": {
       "title": "Systems Approach, Four Wins",
@@ -575,8 +575,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-11",
-        "eyebrow": "Win 2 · Product discovery",
-        "title": "Storytelling with animation",
+        "eyebrow": "storytelling with animation",
+        "title": "launching humble monthly subscription",
         "placement": {
           "start": 2,
           "span": 10
@@ -719,7 +719,7 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-14",
-        "eyebrow": "Functional transition",
+        "eyebrow": "The biggest win",
         "title": "A team that evolved with the product",
         "placement": {
           "start": 2,
