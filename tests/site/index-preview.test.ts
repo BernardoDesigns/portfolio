@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { letsGo, SWIPE } from "@/components/home/dock-swipe";
 import { IndexDock } from "@/components/home/IndexDock";
-import { metaLine, plainText, previewOf } from "@/components/home/index-previews";
+import { plainText, previewOf } from "@/components/home/index-previews";
 import { holdDown, holdIn, isApart, leftOf, PREVIEW } from "@/components/home/preview-window";
 import { RowPreviews } from "@/components/case/RowPreviews";
 import { ScrollDot } from "@/components/home/ScrollDot";
@@ -14,7 +14,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push() {} }) }));
 
 const read = (file: string) => readFileSync(file, "utf8");
 const css = read("app/globals.css");
-const previews = [{ href: "/work/atlas", title: "Atlas", meta: "Acme · Lead", summary: "A map." }];
+const previews = [{ href: "/work/atlas", title: "Atlas", summary: "A map." }];
 
 /** The preview of a study on the home index (Bernardo's picks, Dec 22, 2026). */
 describe("the words", () => {
@@ -31,10 +31,6 @@ describe("the words", () => {
     expect(plainText({ type: "doc", content: [] } as unknown as RichTextDoc)).toBe("");
   });
 
-  it("joins the fields that are filled in, with no stray dot", () => {
-    expect(metaLine("Acme", "Lead", 2024)).toBe("Acme · Lead · 2024");
-    expect(metaLine("", "Lead", 2024)).toBe("Lead · 2024");
-  });
 });
 
 describe("where the dot steps aside", () => {
@@ -163,22 +159,26 @@ describe("the end of a case study", () => {
     expect(read("lib/puck/frames.tsx") + read("components/case/CaseNeighbours.tsx")).not.toContain("RowPreviews");
   });
 
-  it("leaves the year to the case study page, and sets a study's labels on a line of their own over the meta", () => {
+  it("leaves the client, the role and the year to the case study page, and sets a study's labels as the one line over the title", () => {
     const summary = { type: "doc", content: [] };
     const study = { slug: "atlas", root: { props: { title: "Atlas", client: "Acme", role: "Lead", year: 2024, summary, labels: ["Built with AI", "Designed for AI"] } } };
     const preview = previewOf(study as unknown as Parameters<typeof previewOf>[0]);
-    expect(preview.meta).toBe("Acme · Lead");
+    // Bernardo, Dec 30, 2026: "the preview window should only show the label (tags) not the eyebrow ones".
+    expect(preview).not.toHaveProperty("meta");
+    expect(JSON.stringify(preview)).not.toMatch(/Acme|Lead|2024/);
     expect(preview.labels).toBe("Built with AI · Designed for AI");
     expect(previewOf({ ...study, root: { props: { ...study.root.props, labels: [] } } } as unknown as Parameters<typeof previewOf>[0])).not.toHaveProperty("labels");
     // The window's sheet keeps an empty line for them, which takes no room; the dock draws the line only when there is one.
-    expect(read("components/home/PreviewSheet.tsx")).toMatch(/<p className="home-preview-labels" \/>\s*<p className="home-preview-meta" \/>/);
+    expect(read("components/home/PreviewSheet.tsx")).toMatch(/<p className="home-preview-labels" \/>\s*<p className="home-preview-title" \/>/);
+    for (const file of ["components/home/PreviewSheet.tsx", "components/home/IndexDock.tsx", "components/home/preview-window.ts"]) expect(read(file)).not.toContain("meta");
+    expect(css).not.toContain("home-preview-meta");
     expect(read("components/home/preview-window.ts")).toContain('labels.textContent = preview.labels ?? "";');
     expect(read("components/home/IndexDock.tsx")).toContain('{shown.labels && <p className="home-preview-labels">{shown.labels}</p>}');
     expect(css).toMatch(/\.home-preview-labels \{[^}]*font-weight: 700;/);
     expect(css).toMatch(/\.home-preview-labels:empty \{\s*display: none;/);
-    // Both lines wear the case study eyebrow's case and spacing (Bernardo, Dec 28, 2026), read from that rule so they can't drift.
+    // The line wears the case study eyebrow's case and spacing (Bernardo, Dec 28, 2026), read from that rule so it can't drift.
     const eyebrow = css.match(/\.case-eyebrow \{[^}]*\}/)![0];
-    for (const rule of [/\.home-preview-meta \{[^}]*\}/, /\.home-preview-labels \{[^}]*\}/]) {
+    for (const rule of [/\.home-preview-labels \{[^}]*\}/]) {
       for (const line of ["letter-spacing", "text-transform"]) {
         const want = eyebrow.match(new RegExp(`${line}: [^;]+;`))![0];
         expect(css.match(rule)![0]).toContain(want);
