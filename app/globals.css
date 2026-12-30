@@ -46,6 +46,9 @@
   --type-headline: clamp(64px, 11.7vw, 150px);
   /* Case study blocks: a section title, running text and a quote's text. */
   --type-section: clamp(36px, 5vw, 64px);
+  /* Headings typed inside text, on a phone only: under the section title's 36px floor so the three read as three. */
+  --type-text-h2-phone: 31px;
+  --type-text-h3-phone: 26px;
   --type-reading: clamp(16px, 0.5vw + 14px, 22px);
   --type-quote: clamp(20px, 1vw + 17.5px, 30px);
 
@@ -3845,6 +3848,19 @@ body:has(.case-study) {
 
 :is(.rich-text, .case-header) h3 {
   font-size: var(--type-heading-min);
+}
+
+/* A phone: under 720px a section title sits on its 36px floor, where an h2 and an h3 in text were 36px too and read as
+   one level. The section title keeps 36, the h3 steps down to 26 and the h2 splits the difference (Bernardo, Dec 30,
+   2026). The only Anton under 36px but a metric's unit. */
+@media (width < 720px) {
+  :is(.rich-text, .case-header) h2 {
+    font-size: var(--type-text-h2-phone);
+  }
+
+  :is(.rich-text, .case-header) h3 {
+    font-size: var(--type-text-h3-phone);
+  }
 }
 
 :is(.rich-text, .case-header) h4 {

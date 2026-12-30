@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" class="Pud1yq_variable ZyO5IG_variable oBOyTW_variable" data-keys-idle="" data-edit-key="on" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case study text on a phone</title>
+<link rel="stylesheet" href="site.css">
+<style id="set"></style>
+<style>
+  /* The frame only: the study's own header and footer are left out, so the page starts at its text. */
+  body { margin: 0; }
+  main.case-study { padding-top: 24px; padding-bottom: 48px; }
+</style>
+</head>
+<body class="">
+<main class="case-study _1zGxq_variable">
+<article>
+<div class="rich-text" data-start="3" data-span="8"><h3>Collaborating with eames</h3><p></p><p>I brought the problem to Eames and it came back with four ways to fix it on one sheet, and recommended the first: park the dot inside the menu. I chose a quieter one, where the dot gets out of the way whenever the real cursor has work to do. A few days of real use later I realized I was wrong and changed my mind and pinned it to the block which was Eames' recommendation.</p><p>I thought I was right and needed to be proven wrong. This is how agent &lt;&gt; human collaboration should be.</p></div>
+<div class="section-heading" data-start="2" data-span="10"><p>How we kept the craft High</p><h2 class="slab slab-heading slab-heading-section">a moon measured at 16 times it's size</h2></div>
+<div class="rich-text" data-start="3" data-span="8"><h3>Craft means building it right.</h3><p>The theme switch is a great example. It's is a tiny moon in a pill. The first one was slightly out of round, I saw it with my eye but i couldn't articulate it well, so I asked to run a audit with old fashioned red lines. What showed was the gap around it ran from 1.92 to 2.00 pixels. It was redrawn from two exact circles, and now the gap is 2.00 at every point, in both themes.</p><p>Nobody will ever measure that moon. That's the difference between a quick sketch and a crafted build.</p></div>
+<div class="section-heading" data-start="2" data-span="10"><p>Meet the Atelier team</p><h2 class="slab slab-heading slab-heading-section">an agent's responsibility in plain words</h2></div>
+<div class="rich-text" data-start="3" data-span="8"><h3><strong>myself:</strong></h3><p><strong><u>Product Owner</u></strong> - I set the direction, pick the sketch and decide what ships.<br></p><p></p><h3><strong>Design Director:</strong></h3><p><strong><u>Front Desk</u></strong> - Reads each request and sends it to the right designer.<br></p><h3><strong>Rand:</strong></h3><p><strong><u>Brand Designer</u></strong> - Sets the look: identity, color, type and mood. Named after Paul Rand.<br></p><h3><strong>Eames:</strong></h3><p><strong><u>Product Designer</u></strong> - Works out the flows, screens and states. Named after Charles Eames.<br></p><h3><strong>Builder:</strong></h3><p><strong><u>Engineer</u></strong> - Writes the code from a spec I've agreed to.<br></p><h3><strong>Walker:</strong></h3><p><strong><u>Simulation of a User</u></strong> - Gets the working page and one task, and tries to finish it the way a person would.<br></p><h3><strong>Critic:</strong></h3><p><strong><u>Reviewer</u></strong> - Checks the build with fresh eyes and finds bugs or work that doesn't align with the spec. It can read everything and change nothing until I've approved it.<br></p></div>
+</article>
+</main>
+<script>
+  // The two sizes under test, set from the sheet. Nothing else on the page is touched.
+  function set(values) {
+    var rules = "";
+    if (values.section) rules += ":root{--type-section:" + values.section + "px}";
+    if (values.h3) rules += ":is(.rich-text,.case-header) h3{font-size:" + values.h3 + "px}";
+    document.getElementById("set").textContent = rules;
+    if (values.theme) document.documentElement.setAttribute("data-theme", values.theme);
+  }
+  var start = {};
+  new URLSearchParams(location.hash.slice(1)).forEach(function (value, key) { start[key] = value; });
+  set(start);
+  addEventListener("message", function (event) { if (event.data && event.data.headingSketch) set(event.data.headingSketch); });
+</script>
+</body>
+</html>
