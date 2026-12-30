@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "humblebundle",
-  "updatedAt": "2026-12-30T15:16:13.726Z",
+  "updatedAt": "2026-12-30T16:01:45.520Z",
   "root": {
     "props": {
       "title": "Systems Approach, Four Wins",
@@ -162,11 +162,23 @@
           "type": "doc",
           "content": [
             {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "First, map the whole product"
+                }
+              ]
+            },
+            {
               "type": "paragraph",
               "content": [
                 {
                   "type": "text",
-                  "text": "Before designing anything I mapped the whole product: 49 screens, traced as the four journeys people actually take. That surfaced three separate checkouts and inconsistent navigation."
+                  "text": "49 screens, traced as the four journeys people actually take. That surfaced three separate checkouts and inconsistent navigation."
                 }
               ]
             }
