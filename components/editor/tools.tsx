@@ -227,10 +227,12 @@ export function ElementTools({
   several = 0,
 }: ElementToolsProps) {
   const act = (action: BarAction) => () => onAction(action);
-  // Several blocks picked: one thing to do with them, and it says how many it takes.
+  // Several blocks picked: they move together, a place at a time, and Duplicate says how many it takes.
   if (several > 1) {
     return (
       <Group>
+        <Tool label={<UpGlyph />} name={`Move ${several} blocks up`} disabled={!canMoveUp} onPress={act("up")} />
+        <Tool label={<DownGlyph />} name={`Move ${several} blocks down`} disabled={!canMoveDown} onPress={act("down")} />
         <Tool label={`Duplicate ${several} blocks`} onPress={act("duplicate")} />
       </Group>
     );

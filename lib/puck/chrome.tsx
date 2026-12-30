@@ -18,7 +18,7 @@ import { LinkLayer, setHref } from "./link-layer";
 import { BlockSettings, StudySettings, type FieldAsked } from "./settings";
 import { useMarkdownPaste } from "./markdown-paste";
 import { activeMarks, applyMark, RICH_MARKS, useCaretField, useFieldEditor } from "./text-mode";
-import { picks, usePicked, withCopies } from "./picked";
+import { picks, usePicked, withCopies, withMoved } from "./picked";
 import { trueCase } from "./true-case";
 import { useSiteLocked } from "../edit/site-lock";
 
@@ -221,6 +221,8 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
   const pickedIds = usePicked();
   const several = picks.inOrder(appState.data.content.map((block) => block.props.id as string));
   const picking = several.length > 1 && chosen !== undefined && several.includes(chosen);
+  // Where the picked blocks are, top to bottom: the group stops when its first is at the top or its last at the bottom.
+  const groupAt = appState.data.content.flatMap((block, index) => (several.includes(block.props.id as string) ? [index] : []));
   useEffect(() => {
     if (pickedIds.length && !picking) picks.clear();
   }, [pickedIds, picking]);
@@ -293,6 +295,8 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
   // in. One in the header (the headline, the eyebrow, a number) is typed in place with no tools at all.
   const editor = fieldEditor ?? link?.editor ?? null;
   const typing = editor !== null;
+  // The group's tools are shown, and act, only while no text is being typed: then the menu is that text's.
+  const grouped = picking && !typing;
   const mode: ElementMode | null = typing ? "text" : selector ? (selectedItem?.type === "Image" ? "image" : "block") : field && !field.closest(".case-header") ? "block" : null;
   // The menu keeps its last tools while it folds.
   const [kept, setKept] = useState<ElementMode>("block");
@@ -513,13 +517,20 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
       return deselect();
     }
     // Several blocks picked: their copies go in together under the last of them, as one step, and are the picked ones now.
-    if (action === "duplicate" && picking) {
+    if (action === "duplicate" && grouped) {
       const made = withCopies(appState.data.content, several, (type) => `${type}-${crypto.randomUUID()}`);
       if (!made) return;
       // One step in history, recorded with the selection on the last copy, as a move is.
       dispatch({ type: "setData", data: { content: made.content }, recordHistory: false });
       picks.set(made.copies);
       return dispatch({ type: "setUi", ui: { itemSelector: { index: made.at, zone: ROOT_ZONE } }, recordHistory: true });
+    }
+    // Several blocks picked: each goes one place, as one step, and the frame stays on the block it was on.
+    if ((action === "up" || action === "down") && grouped) {
+      const moved = withMoved(appState.data.content, several, action === "up" ? -1 : 1);
+      if (!moved) return;
+      dispatch({ type: "setData", data: { content: moved }, recordHistory: false });
+      return dispatch({ type: "setUi", ui: { itemSelector: { index: moved.findIndex((block) => block.props.id === chosen), zone: ROOT_ZONE } }, recordHistory: true });
     }
     if (action === "publish") return onPublish();
     if (action === "retry") return onRetry();
@@ -589,14 +600,14 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
           settingsOpen={shown && mode !== null}
           marks={editor ? RICH_MARKS : []}
           activeMarks={editor ? activeMarks(editor) : []}
-          canMoveUp={(selector?.index ?? 0) > 0}
-          canMoveDown={selector !== undefined && selector.index < last}
+          canMoveUp={grouped ? groupAt[0] > 0 : (selector?.index ?? 0) > 0}
+          canMoveDown={grouped ? groupAt.at(-1)! < appState.data.content.length - 1 : selector !== undefined && selector.index < last}
           disabled={slab ? ["bold"] : canEdit ? [] : ["edit"]}
           // A block with nothing to set shows no Settings at all.
           // The header's summary is typed like a block's text but is no block: nothing there to copy or delete.
           without={mode === "text" && !selector ? ["duplicate", "delete"] : bare ? ["settings"] : []}
           noImage={noImage}
-          several={picking && !typing ? several.length : 0}
+          several={grouped ? several.length : 0}
         >
           {link ? (
             <LinkLayer
