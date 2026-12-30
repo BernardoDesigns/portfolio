@@ -12,8 +12,11 @@ export const DOOR = { ms: 1500, drain: 250, slop: 10, wait: 250, to: "/edit" } a
 
 type Press = { id: number; x: number; y: number; since: number };
 
-/** The hold on `print`, drawn by `ring` (--held from 0 to 1, data-held while there is any). `open` is called once, full. */
-export function createDoor(print: HTMLElement, ring: HTMLElement, open: () => void) {
+/**
+ * The hold on `print`, drawn by `ring` (--held from 0 to 1, data-held while there is any). `open` is called once, full.
+ * `counts` says whether a press may start a hold at all: left out, every finger on the print does.
+ */
+export function createDoor(print: HTMLElement, ring: HTMLElement, open: () => void, counts?: (event: PointerEvent) => boolean) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let pressed: Press | null = null,
     held = 0,
@@ -43,6 +46,7 @@ export function createDoor(print: HTMLElement, ring: HTMLElement, open: () => vo
   const onDown = (event: PointerEvent) => {
     // A mouse keeps the keyboard shortcut, as on home. A second finger is a pinch, not a hold.
     if (event.pointerType === "mouse" || !event.isPrimary) return release();
+    if (counts && !counts(event)) return release();
     const box = print.getBoundingClientRect();
     ring.style.setProperty("translate", `${event.clientX - box.left}px ${event.clientY - box.top}px`);
     pressed = { id: event.pointerId, x: event.clientX, y: event.clientY, since: performance.now() };
