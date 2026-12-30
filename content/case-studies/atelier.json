@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-30T15:46:03.826Z",
+  "updatedAt": "2026-12-30T15:47:51.664Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -157,7 +157,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Named after Paul Rand and Charles Eames, because each one is a legend in desing, I trained them both to think, not just follow a task list."
+                  "text": "Named after Paul Rand and Charles Eames, because each one is a legend in design, I trained them both to think and use judgement, not just follow a task list."
                 }
               ]
             },
@@ -166,7 +166,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "I told Rand I wanted my portfolio to feel anit AI and brutalist architecture. I got back three directions and I picked the Board-formed option: a page like poured concrete, no indigo anywhere and block capitals. Your can see all the sketches below."
+                  "text": "I told Rand I wanted my portfolio to feel \"Anit-AI\" and look like \"Brutalist Architecture\". I got back three directions and I picked the Board-formed option: a page like poured concrete, no indigo anywhere and block capitals. Your can see all the sketches below."
                 }
               ]
             }
