@@ -208,7 +208,12 @@ describe("what a wheel event asks of the open image", () => {
     const command = wheelMove(event({ deltaY: -100, metaKey: true }), 600);
     expect("zoom" in command && command.zoom).toBeCloseTo(Math.exp(0.2), 6);
     // A line-mode wheel with Ctrl zooms by its pixels, not by a sliver.
-    const lines = wheelMove(event({ deltaY: -3, deltaMode: 1, ctrlKey: true }), 600);
-    expect("zoom" in lines && lines.zoom).toBeCloseTo(Math.exp(0.48), 6);
+    const lines = wheelMove(event({ deltaY: -1, deltaMode: 1, ctrlKey: true }), 600);
+    expect("zoom" in lines && lines.zoom).toBeCloseTo(Math.exp(0.16), 6);
+    // One event is a quarter at most, either way: a wheel's notch with Ctrl is a step, not a leap to the end.
+    const notch = wheelMove(event({ deltaY: -100, ctrlKey: true }), 600);
+    const back = wheelMove(event({ deltaY: 300, ctrlKey: true }), 600);
+    expect("zoom" in notch && notch.zoom).toBeCloseTo(Math.exp(0.25), 6);
+    expect("zoom" in back && back.zoom).toBeCloseTo(Math.exp(-0.25), 6);
   });
 });

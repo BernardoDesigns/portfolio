@@ -301,11 +301,11 @@ export function Lightbox() {
     let pinched: number | null = null;
     const onGesture = (event: Event) => {
       event.preventDefault();
-      if (!open || closing || fingers.size) return;
       const gesture = event as Event & { scale?: number; clientX?: number; clientY?: number };
-      if (event.type === "gesturestart" || pinched === null) pinched = view.scale;
-      if (event.type === "gestureend") return void (pinched = null);
-      if (typeof gesture.scale !== "number") return;
+      // A pinch counts from its own start. One that began while something else had the image is let go whole.
+      if (event.type === "gesturestart") pinched = open && !closing && !fingers.size ? view.scale : null;
+      if (event.type === "gestureend" || !open || closing || fingers.size) return void (pinched = null);
+      if (pinched === null || typeof gesture.scale !== "number") return;
       to(pinched * gesture.scale, typeof gesture.clientX === "number" ? centerOf(gesture as { clientX: number; clientY: number }) : undefined, false);
     };
 

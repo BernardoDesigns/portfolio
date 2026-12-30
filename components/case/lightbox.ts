@@ -86,7 +86,8 @@ export type Wheel = { deltaX: number; deltaY: number; deltaMode: number; ctrlKey
  */
 export function wheelMove(event: Wheel, page: number): { zoom: number } | { x: number; y: number } {
   const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? page : 1;
-  if (event.ctrlKey || event.metaKey) return { zoom: Math.exp(-event.deltaY * unit * (event.ctrlKey ? 0.01 : 0.002)) };
+  // One event zooms by a quarter at most: a pinch sends many small ones, a wheel's notch with Ctrl one of a hundred pixels.
+  if (event.ctrlKey || event.metaKey) return { zoom: Math.exp(clamp(-event.deltaY * unit * (event.ctrlKey ? 0.01 : 0.002), -0.25, 0.25)) };
   return { x: -event.deltaX * unit || 0, y: -event.deltaY * unit || 0 };
 }
 

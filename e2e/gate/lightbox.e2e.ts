@@ -168,6 +168,26 @@ test("a zoomed image follows a mouse drag, stops at its edge, and the drag's rel
   await page.mouse.wheel(0, -30);
   await page.keyboard.up("Control");
   await expect.poll(async () => (await big(page).boundingBox())!.width).toBeGreaterThan(out + 50);
+  // Safari on a Mac sends a trackpad's pinch as gesture events of its own. Chromium has none, so they are sent by
+  // hand: the scale counts from where the pinch began, and one that never began is let go.
+  await page.keyboard.press("0");
+  await expect.poll(() => step(page)).toBe("1");
+  await page.waitForTimeout(400);
+  const gesture = (type: string, scale: number) =>
+    stage.evaluate((el, [kind, by]) => void el.dispatchEvent(Object.assign(new Event(kind as string, { bubbles: true, cancelable: true }), { scale: by })), [type, scale] as const);
+  await gesture("gesturechange", 1.5);
+  await page.waitForTimeout(100);
+  expect((await big(page).boundingBox())!.width).toBeCloseTo(fit.width, 0);
+  await gesture("gesturestart", 1);
+  await gesture("gesturechange", 1.3);
+  await gesture("gesturechange", 1.6);
+  await expect.poll(async () => (await big(page).boundingBox())!.width).toBeCloseTo(fit.width * 1.6, 0);
+  await gesture("gestureend", 1.6);
+  await gesture("gesturestart", 1);
+  await gesture("gesturechange", 0.5);
+  await gesture("gestureend", 0.5);
+  await expect.poll(async () => (await big(page).boundingBox())!.width).toBeCloseTo(fit.width, 0);
+
   // At fit there is nowhere to go: a swipe or the wheel leaves the image as it is.
   await page.keyboard.press("0");
   await expect.poll(() => step(page)).toBe("1");
