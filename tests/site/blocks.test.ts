@@ -304,8 +304,8 @@ describe("embed", () => {
     expect(render(createElement(Embed, demo))).toContain("--embed-tall:600px");
     expect(pageTall(16 / 9, 12)).toBe(720);
     expect(pageTall(0.5614, 4)).toBe(760);
-    // The canvas draws the one shape its corner drag stores.
-    expect(render(createElement(Embed, { ...demo, editing: true }))).not.toContain("phone-tall");
+    // The canvas draws it too: the editor on a phone shows what visitors see. Its frame takes the height points away there.
+    expect(render(createElement(Embed, { ...demo, editing: true }))).toContain('data-phone-tall=""');
     // Figma fits itself inside any box, and a card is a poster.
     expect(render(createElement(Embed, embed))).not.toContain("phone-tall");
     expect(render(createElement(Embed, { ...embed, src: "https://three-random-words.figma.site/", card: "run" }))).not.toContain("phone-tall");
