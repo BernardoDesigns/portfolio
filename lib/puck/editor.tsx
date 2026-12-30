@@ -90,7 +90,7 @@ type Props = {
   /** The stored draft couldn't be read, so this opened the published page: a notice under the bar says so. */
   unreadable: boolean;
   iframe: boolean;
-  /** The editor's index in order, hidden studies too: the case study end picks its two rows from it. */
+  /** The editor's index in order, hidden studies too: the case study end picks its two rows from the ones that aren't. */
   studies: readonly Indexed[];
   /** The label shelf: labels kept for the picker though no study carries them. */
   shelf?: readonly string[];

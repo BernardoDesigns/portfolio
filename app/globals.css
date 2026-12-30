@@ -62,10 +62,14 @@
   --ground: var(--color-poured);
   --fg: var(--color-ink);
   --color-seam: color-mix(in srgb, var(--fg) 9%, transparent);
-  /* Concrete: the type color let through at 74 percent, so the page's grain shows in it. The header anchor's color, and
-     the color of a case study's rules: its dividers, the rule over a section title and the rule under a metric
+  /* Concrete: the type color let through at 74 percent, so the page's grain shows in it. The header anchor's color
      (Bernardo, Dec 30, 2026: "the same color as the header block's anchor animation so we have some subtle variety"). */
   --color-concrete: color-mix(in srgb, var(--fg) 74%, transparent);
+  /* The one color of every horizontal rule: the slab over an index row, a heading or a section title, the rule that
+     ends a list, a Divider block, the rule under a metric. A rule reads this token and never a color of its own, so
+     one line here changes them all, in light and in dark (Bernardo, Dec 30, 2026: "tokenize these so that the color
+     change takes affect on all the horizontal rules", then "do the same token for the other color theme"). */
+  --color-rule: var(--color-concrete);
   /* The one shadow: the editor's floating chrome lifts off the page. Ink in both themes, so it never glows in dark. */
   --editor-shadow: 0 2px 4px color-mix(in srgb, var(--color-ink) 18%, transparent),
     0 12px 32px color-mix(in srgb, var(--color-ink) 28%, transparent);
@@ -271,9 +275,9 @@ html {
   }
 }
 
-/* The slab: a 6px Ink rule above a heading, a section title or the footer. */
+/* The slab: a 6px rule above a heading, a section title or an index row, in the rules' one color. */
 .slab {
-  border-top: var(--rule-slab) solid var(--fg);
+  border-top: var(--rule-slab) solid var(--color-rule);
 }
 
 /* One global focus rule for every interactive element. */
@@ -312,7 +316,7 @@ html {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-bottom: var(--rule-slab) solid var(--fg);
+  border-bottom: var(--rule-slab) solid var(--color-rule);
 }
 
 /* In a list every row is a subgrid of the list, so all the numbers share one
@@ -846,7 +850,8 @@ html {
   height: var(--rule-outline);
   margin: clamp(14px, 1.8vw, 28px) 0 0;
   border: 0;
-  background: var(--fg);
+  /* A rule, so the rules' one color. */
+  background: var(--color-rule);
 }
 
 /* The fingerprint mark shares the story's stage, always a faint backdrop. The story drives --mark from 0 (centered)
@@ -3608,7 +3613,7 @@ body:has(.case-study) {
   display: flex;
   flex-direction: column;
   padding-bottom: 1rem;
-  border-bottom: var(--rule-slab) solid var(--color-concrete);
+  border-bottom: var(--rule-slab) solid var(--color-rule);
 }
 
 /* The editor's "Add a highlight" cell is no metric: it keeps the room a rule takes and draws none. */
@@ -3970,8 +3975,6 @@ body:has(.case-study) {
 .slab-heading-section {
   --slab-heading-size: var(--type-section);
   overflow-wrap: anywhere;
-  /* The rule is concrete, the title under it stays the type color. */
-  border-top-color: var(--color-concrete);
 }
 
 /* Image: each size spans whole seam columns, set with the other blocks' columns above. */
@@ -4025,7 +4028,7 @@ body:has(.case-study) {
 .divider::before {
   content: "";
   display: block;
-  border-top: var(--rule-slab) solid var(--color-concrete);
+  border-top: var(--rule-slab) solid var(--color-rule);
 }
 
 .spacer {
@@ -7213,7 +7216,7 @@ span.editor-more {
 
 /* The slab runs the whole row, grip to dots, so it sits on the row's box and not on the link between them. */
 .index-edit-row {
-  border-top: var(--rule-slab) solid var(--fg);
+  border-top: var(--rule-slab) solid var(--color-rule);
   transition: transform var(--duration-pour) var(--ease-pour);
 }
 

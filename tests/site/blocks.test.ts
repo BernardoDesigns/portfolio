@@ -278,7 +278,7 @@ describe("glyphs, divider, spacer", () => {
     expect(render(createElement(Divider, { space: 24 }))).toBe('<hr class="divider" style="--divider-space:24px"/>');
     expect(render(createElement(Spacer, { height: 96 }))).toBe('<div aria-hidden="true" class="spacer" style="--spacer-height:96px"></div>');
     expect(rule(".divider")).toMatch(/padding-block: var\(--divider-space\);/);
-    expect(rule(".divider::before")).toMatch(/border-top: var\(--rule-slab\) solid var\(--color-concrete\);/);
+    expect(rule(".divider::before")).toMatch(/border-top: var\(--rule-slab\) solid var\(--color-rule\);/);
     expect(rule(".spacer")).toMatch(/height: var\(--spacer-height\);/);
   });
 });
@@ -573,22 +573,35 @@ describe("reading text and headings", () => {
     expect(render(createElement(CaseStudyHeader, { ...base, detail: createElement("i", null) }))).toContain(`${two} <span aria-hidden="true">·</span> <span><i></i></span>`);
   });
 
-  it("draws a case study's rules in the header anchor's concrete: a divider, the rule over a section title, the rule under a metric (Bernardo, Dec 30, 2026)", () => {
-    // One mix, the anchor's own, so the rules and the band are one color in both themes.
+  it("draws every horizontal rule in one token, which is the header anchor's concrete in both themes (Bernardo, Dec 30, 2026)", () => {
+    // One mix, the anchor's own, so the rules and the band are one color. It is mixed from --fg, which the themes trade.
     const mix = "color-mix(in srgb, var(--fg) 74%, transparent)";
     expect(css).toContain(`--color-concrete: ${mix};`);
     expect(css).toMatch(/\.case-header > \.case-anchor \{[^}]*\scolor: color-mix\(in srgb, var\(--fg\) 74%, transparent\);/);
     expect(css.split(mix)).toHaveLength(3);
-    expect(rule(".slab-heading-section")).toMatch(/border-top-color: var\(--color-concrete\);/);
-    // The title under the rule, and every other slab on the site, stay the type color.
-    expect(rule(".slab-heading-section")).not.toMatch(/(^|[^-])color: /);
-    expect(css).toMatch(/^\.slab \{\s*border-top: var\(--rule-slab\) solid var\(--fg\);\s*\}/m);
-    expect(css.match(/var\(--color-concrete\)/g)).toHaveLength(3);
+    // The rules' token is declared once, beside the theme's own colors, and is the only reader of concrete: no theme
+    // block sets either again, so one line changes every rule in light and in dark.
+    expect(css.match(/--color-rule:/g)).toHaveLength(1);
+    expect(css.match(/--color-concrete:/g)).toHaveLength(1);
+    expect(css).toMatch(/:root \{[^}]*--color-rule: var\(--color-concrete\);/);
+    expect(css.match(/var\(--color-concrete\)/g)).toHaveLength(1);
+    // Every rule reads it: the slab (index rows, headings, section titles), the list's last rule, the editor's index
+    // rows, a Divider, a metric.
+    expect(css).toMatch(/^\.slab \{\s*border-top: var\(--rule-slab\) solid var\(--color-rule\);\s*\}/m);
+    expect(css).toMatch(/\.index-list \{[^}]*border-bottom: var\(--rule-slab\) solid var\(--color-rule\);/);
+    expect(css).toMatch(/\.index-edit-row \{[^}]*border-top: var\(--rule-slab\) solid var\(--color-rule\);/);
+    // Home's thin rules under the name and the story read it too.
+    expect(css).toMatch(/^\.home-rule \{[^}]*background: var\(--color-rule\);/m);
+    expect(css.match(/var\(--color-rule\)/g)).toHaveLength(6);
+    // No rule of slab weight is left with a color of its own, but the pink ones (the draft sheet, the progress line).
+    expect(css.match(/var\(--rule-slab\) solid var\(--(?!color-rule|color-signal)[\w-]+\)/g)).toBeNull();
+    // A section title needs no color of its own for its rule, and the title under it stays the type color.
+    expect(rule(".slab-heading-section")).not.toMatch(/border-top-color|(^|[^-])color: /);
   });
 
   it("stands each metric on its own 6px rule in concrete, as wide as its column, 3 up from 700px, and draws none across the row or under the editor's add cell", () => {
     expect(rule(".case-header > dl")).not.toMatch(/border/);
-    expect(rule(".case-header > dl > div")).toMatch(/padding-bottom: 1rem; border-bottom: var\(--rule-slab\) solid var\(--color-concrete\);/);
+    expect(rule(".case-header > dl > div")).toMatch(/padding-bottom: 1rem; border-bottom: var\(--rule-slab\) solid var\(--color-rule\);/);
     expect(rule(".case-header > dl > div")).not.toMatch(/border-top/);
     expect(rule(".case-header > dl > .case-add-metric")).toMatch(/padding-bottom: calc\(1rem \+ var\(--rule-slab\)\); border-bottom: 0;/);
     expect(section).toMatch(/@media \(min-width: 700px\) {\s*\.case-header > dl {\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
@@ -617,7 +630,7 @@ describe("both themes, markup and direction", () => {
     expect(findLiteralColors(section, true)).toEqual([]);
     const colored = section.match(/(?:color|background|border[\w-]*|outline|fill|stroke)\s*:[^;]+;/g) ?? [];
     const tokens = new Set(colored.flatMap((decl) => [...decl.matchAll(/var\(--([\w-]+)\)/g)].map((m) => m[1])));
-    expect([...tokens].filter((t) => !["fg", "ground", "color-seam", "color-concrete", "rule-slab", "rule-outline", "rule-divider"].includes(t))).toEqual([]);
+    expect([...tokens].filter((t) => !["fg", "ground", "color-seam", "color-concrete", "color-rule", "rule-slab", "rule-outline", "rule-divider"].includes(t))).toEqual([]);
   });
 
   it("renders no style attribute in a block, the header or the layout, but one custom property where a value is free", async () => {
