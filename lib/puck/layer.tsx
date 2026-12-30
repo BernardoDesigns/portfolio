@@ -141,11 +141,10 @@ export function EditorLayer({ status, publish, build, stop, discard, unreadable,
       </Layer>
     );
   }
-  if (note) {
+  // "history" is the session's list, which the chrome draws in this slot (lib/puck/history.tsx).
+  if (note && note !== "history") {
     const line =
-      note === "history"
-        ? "Undo and redo cover this session. Past versions come after launch."
-        : note === "copied"
+      note === "copied"
           ? COPY_LINK.said
           : note === "unpublished"
           ? "Unpublished. It's off the site and everything here is kept. The eye on its row in the index shows it again."

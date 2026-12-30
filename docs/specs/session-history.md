@@ -79,7 +79,7 @@ The thirteen lines below are the list as he saw it. The lines indented under one
   - Leaving the study while looking (a link in the bar, Exit, closing the tab, a refresh) is the same: the page he comes back to is "Now". Nothing asks first, since nothing is lost.
   - Escape while looking ends the look and leaves the list open. A second Escape closes the list.
 - [ ] 7. The last 100 steps are kept. Older ones fall off and the list's last line says how far back it goes.
-  - The cap holds in the editor too, not only in storage.
+  - As built: the list shows the newest 100 and 100 are kept through a refresh. In one sitting without a refresh, Command Z can still go back further than the list does. (This line first said the cap holds in the editor too. Trimming Puck's own steps while he works was not built.)
 - [ ] 8. If the draft was changed in another tab or device, the steps start over and the list says "History starts over: this draft was changed somewhere else."
   - The line shows in the list in place of the rows under "Now", until the first new step. Undo is dim, as on a fresh open. The foot is empty then: no "No steps yet" beside it.
   - After a start over, "Now" and later the "Opened" row carry the time of the load that started over, not of the tab's first open. The same after his own Discard draft and Unpublish.

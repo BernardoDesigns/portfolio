@@ -21,6 +21,7 @@ import { activeMarks, applyMark, RICH_MARKS, useCaretField, useFieldEditor } fro
 import { picks, usePicked, withCopies, withMoved } from "./picked";
 import { trueCase } from "./true-case";
 import { useSiteLocked } from "../edit/site-lock";
+import { useSessionHistory, type HistoryWiring } from "./history";
 
 type Props = {
   /** The document the canvas lives in: Puck's iframe, or this page when the iframe is off (walks). */
@@ -50,6 +51,8 @@ type Props = {
   settings: string | null;
   onSettings: (about: string | null) => void;
   slug: string;
+  /** Page > History: the session's steps, kept through a refresh, and the look at one of them. */
+  history: HistoryWiring;
   /** A press in the canvas that landed on no element. */
   onGround?: () => void;
   /**
@@ -170,8 +173,9 @@ function Pointer({ canvas, parked }: { canvas: Document | undefined; parked: boo
 
 const BARE = new Set(["SectionHeading", "RichText", "Divider", "Spacer"]);
 
-export function Chrome({ canvas, status, publishing, onStop, stopping, failed, canPublish, publishLabel, eye, onPublish, onRetry, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, onGround, layer }: Props) {
+export function Chrome({ canvas, status, publishing, onStop, stopping, failed, canPublish, publishLabel, eye, onPublish, onRetry, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, history: wiring, onGround, layer }: Props) {
   const { appState, dispatch, history, selectedItem, getSelectorForId } = usePuck();
+  const session = useSessionHistory({ slug, canvas, wiring });
   const caret = useCaretField(canvas);
   useMarkdownPaste(canvas);
   // Focus in the bar (Tab from a field, or the link layer) keeps the field it came from: the marks stay reachable.
@@ -527,6 +531,7 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
     // A history step restores the selection it was taken with. The bar stays in page mode instead, so Undo is still
     // under the pointer for the next press.
     if (action === "undo" || action === "redo") {
+      if (session.looking) return;
       if (action === "undo") history.back();
       else history.forward();
       return deselect();
@@ -549,6 +554,7 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
       dispatch({ type: "setUi", ui: { itemSelector: { index: moved.findIndex((block) => block.props.id === chosen), zone: ROOT_ZONE } }, recordHistory: true });
       return follow();
     }
+    if (session.looking && (action === "publish" || action === "retry")) return;
     if (action === "publish") return onPublish();
     if (action === "retry") return onRetry();
     if (action === "page") return onPage();
@@ -659,10 +665,12 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
           onStop={onStop}
           stopping={stopping}
           failed={failed}
-          canPublish={canPublish}
+          // A look at an earlier moment is not the page: nothing of it is published or undone.
+          canPublish={canPublish && !session.looking}
           publishLabel={publishLabel}
-          canUndo={history.hasPast}
-          canRedo={history.hasFuture}
+          canUndo={history.hasPast && !session.looking}
+          canRedo={history.hasFuture && !session.looking}
+          pinned={session.looking}
           device={deviceOf(width)}
           toolsOpen={toolsOpen}
           pageOpen={menuOpen}
@@ -670,7 +678,7 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
           onAction={(action) => (action === "tools" ? setToolsOpen((open) => !open) : onAction(action))}
         >
           {/* The study's settings, opened from the page menu with nothing selected, hang here too. */}
-          {shown && !mode ? <StudySettings slug={slug} onClose={closeSettings} /> : layer(String(appState.data.root.props?.title ?? ""), goTo, appState.data.root.props?.hidden === true)}
+          {shown && !mode ? <StudySettings slug={slug} onClose={closeSettings} /> : session.layer ?? layer(String(appState.data.root.props?.title ?? ""), goTo, appState.data.root.props?.hidden === true)}
         </StatusChip>
         <input
           ref={chooser}
@@ -685,6 +693,7 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
         />
       </div>
       {editing && canvas ? <ImageEditLayer key={JSON.stringify(editing)} canvas={canvas} slug={slug} target={editing} onClose={() => setEditing(null)} /> : null}
+      {session.banner}
       <Pointer canvas={canvas} parked={chose} />
       {/* Puck's own canvas applies the viewport; composed, the preview takes the width from here. */}
       <div style={{ width, maxWidth: "100%", marginInline: "auto", height: "100dvh" }}>

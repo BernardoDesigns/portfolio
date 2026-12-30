@@ -5555,6 +5555,123 @@ span.editor-more {
   padding: 0.75rem 0.75rem 1rem;
 }
 
+/* The session's history (Page > History, docs/specs/session-history.md) fills the menu's slot: a header with the count,
+   the steps newest first, and a foot. Five rows show and the rest scroll inside the list. */
+.editor-history {
+  width: 320px;
+}
+
+.editor-history header,
+.editor-history li {
+  display: flex;
+  align-items: first baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 0.75rem;
+}
+
+.editor-history header {
+  align-items: center;
+  min-height: 44px;
+  border-bottom: var(--rule-divider) solid var(--ground);
+  font-weight: 700;
+}
+
+.editor-history ul {
+  max-height: 220px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* A row is 44px tall, and taller when its words wrap: the time keeps to the first line, at the right. */
+.editor-history li {
+  min-height: 44px;
+  padding-block: 0.875rem;
+  border-radius: var(--editor-radius);
+  cursor: pointer;
+}
+
+.editor-history li > span:nth-child(2) {
+  flex: none;
+}
+
+/* The row the page shows is filled and heavy. Under the pointer or the keyboard a row is filled, as a menu's row is. */
+.editor-history li[aria-selected="true"] {
+  background: var(--ground);
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.editor-history li:hover:not([aria-disabled="true"]),
+:where(:root:not([data-keys-idle])) .editor-history li:focus-visible {
+  background: var(--ground);
+  color: var(--fg);
+}
+
+/* Moments after the one looked at step back a little: they haven't happened on the page he sees. "Now" doesn't, since it
+   is the way back. Rows that wait for a publish or a delete to answer step back further, and aren't pressed. */
+.editor-history li[data-ahead]:not(:first-child) {
+  opacity: 0.65;
+}
+
+.editor-history li[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.editor-history p {
+  padding: 0.75rem;
+}
+
+.editor-history footer {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-top: var(--rule-divider) solid var(--ground);
+}
+
+/* Back to now and Restore share the foot's width, and stack when they don't fit on one line. */
+.editor-history footer .editor-btn {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+@media (max-width: 699px) {
+  .editor-chip-wrap > .editor-history {
+    width: 100%;
+    max-height: 50dvh;
+    overflow-y: hidden;
+  }
+
+  .editor-history ul {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+  }
+}
+
+/* The line over a looked-at page: which moment it is. Parked at the top, in the bar's own type. */
+.editor-looking {
+  position: fixed;
+  z-index: 60;
+  top: 16px;
+  /* Centered between the two edges, as wide as its words up to the window less its margins. Placed from the left at 50%
+     it could only ever be half the window wide, and wrapped on a phone with room beside it. */
+  inset-inline: 16px;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+@media (min-width: 1024px) {
+  .editor-looking {
+    font-size: 14px;
+  }
+}
+
 /* The pointer menu: the same pill, placed by script (PointerMenu) at the element's box. It unfolds from the element's edge in
    320ms on the pour, and folds back the same way. A layer hangs from it on the side away from the element. */
 .editor-pointer {
