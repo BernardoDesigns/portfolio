@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "smart-contracts",
-  "updatedAt": "2026-12-30T17:05:09.144Z",
+  "updatedAt": "2026-12-30T22:17:29.656Z",
   "root": {
     "props": {
       "title": "AI Assisted Contract Review",
@@ -31,7 +31,7 @@
         "Designed for AI"
       ],
       "order": 4,
-      "hidden": true,
+      "hidden": false,
       "seo": {
         "title": "Cicero: AI assisted contract review",
         "description": "An AI plugin inside Microsoft Word that reads contracts, sorts risk by playbook category and drafts redlines, with every change waiting for the attorney's approval.",
