@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "casetext-ai-research",
-  "updatedAt": "2026-12-30T12:36:02.923Z",
+  "updatedAt": "2026-12-30T12:38:54.338Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
@@ -427,6 +427,7 @@
           "height": 776,
           "original": "originals/casetext-ai-research/693b3081-5856-4c85-8e12-20ecfc84cbbe.png"
         },
+        "caption": "The numbers that proved the bet was working.",
         "size": "wide",
         "placement": {
           "start": 1,
