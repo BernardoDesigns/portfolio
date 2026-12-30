@@ -6,6 +6,7 @@ import { ErrorGlyph } from "../../components/icons";
 import type { BlockProps, BlockType } from "../content/schema";
 import { MAX_SLIDES } from "../content/slides";
 import { byName, sendBatch } from "./batch";
+import { sameProportions } from "./proportions";
 
 const usePuck = createUsePuck();
 type Puck = ReturnType<ReturnType<typeof useGetPuck>>;
@@ -41,6 +42,30 @@ export async function addPairFiles(getPuck: () => Puck, id: string, slug: string
     const side = openSides(pairOf(puck, id))[0];
     if (!at || !block || !side) return;
     puck.dispatch({ type: "replace", destinationIndex: at.index, destinationZone: at.zone, data: { ...block, props: { ...block.props, [side]: image } } });
+  });
+}
+
+/**
+ * A file for an image block that holds none yet, dropped on it or chosen after a click on it (Bernardo, Dec 30, 2026:
+ * "click inside the square to select a file and drag and drop like the other content blocks"). One file: a second is
+ * said to be one too many. As from Settings, the alt text typed meanwhile is kept, and a box shape cut for a picture
+ * of other proportions is dropped so the new one arrives whole. An image that is already there is never replaced this
+ * way: that is Settings' job, as on a before and after.
+ */
+export async function addImageFile(getPuck: () => Puck, id: string, slug: string, files: readonly File[]): Promise<string[]> {
+  const imageOf = () => {
+    const puck = getPuck();
+    const at = puck.getSelectorForId(id);
+    const block = at && puck.getItemBySelector(at);
+    return at && block?.type === "Image" ? { puck, at, block, image: (block.props as unknown as BlockProps<"Image">).image } : undefined;
+  };
+  if (imageOf()?.image.src) return ["This block has an image already. Replace it in Settings."];
+  return sendBatch(id, slug, files, 1, (image) => {
+    const now = imageOf();
+    if (!now || now.image.src) return;
+    const props: Record<string, unknown> = { ...now.block.props, image: { ...image, alt: now.image.alt || image.alt } };
+    if (!sameProportions(now.image, image)) delete props.shape;
+    now.puck.dispatch({ type: "replace", destinationIndex: now.at.index, destinationZone: now.at.zone, data: { ...now.block, props } as typeof now.block });
   });
 }
 
@@ -94,12 +119,13 @@ export function BatchProblems({ lines, onClose }: { lines: readonly string[]; on
  * wrapper, `over` says files are held over it, and `extra` is the unseen file input and any problems, drawn under it.
  */
 export function useBlockFiles(id: string, type: BlockType, slug: string, selected: boolean): { handlers: object; over: boolean; onClick: (event: MouseEvent<HTMLElement>) => void; extra: ReactNode } {
-  const takes = type === "SlideShow" || type === "BeforeAfter";
+  const takes = type === "SlideShow" || type === "BeforeAfter" || type === "Image";
   const getPuck = useGetPuck();
-  // Whether the block still shows its empty slot: no slide yet, or a side of the pair still open.
+  // Whether the block still shows its empty slot: no slide yet, a side of the pair still open, or no image.
   const empty = usePuck((s) => {
     if (!takes) return false;
-    const props = s.appState.data.content.find((block) => block.props.id === id)?.props as ({ slides?: unknown[] } & Partial<Pair>) | undefined;
+    const props = s.appState.data.content.find((block) => block.props.id === id)?.props as ({ slides?: unknown[]; image?: { src?: string } } & Partial<Pair>) | undefined;
+    if (type === "Image") return !props?.image?.src;
     return type === "SlideShow" ? (props?.slides ?? []).length === 0 : !(props?.before?.src && props?.after?.src);
   });
   const [over, setOver] = useState(false);
@@ -112,7 +138,7 @@ export function useBlockFiles(id: string, type: BlockType, slug: string, selecte
   const add = async (files: File[]) => {
     if (!files.length) return;
     setProblems([]);
-    const lines = await (type === "SlideShow" ? addSlideFiles : addPairFiles)(getPuck, id, slug, files);
+    const lines = await (type === "SlideShow" ? addSlideFiles : type === "Image" ? addImageFile : addPairFiles)(getPuck, id, slug, files);
     if (live.current) setProblems(lines);
   };
   const carriesFiles = (event: DragEvent) => [...event.dataTransfer.types].includes("Files");
@@ -145,10 +171,10 @@ export function useBlockFiles(id: string, type: BlockType, slug: string, selecte
         <input
           ref={input}
           type="file"
-          multiple
+          multiple={type !== "Image"}
           hidden
           accept={IMAGE_TYPES}
-          aria-label={type === "SlideShow" ? "Choose images for this slide show" : "Choose the before and after images"}
+          aria-label={type === "SlideShow" ? "Choose images for this slide show" : type === "Image" ? "Choose an image for this block" : "Choose the before and after images"}
           onChange={(event) => {
             const files = [...(event.currentTarget.files ?? [])];
             event.currentTarget.value = "";
