@@ -2464,6 +2464,12 @@ html {
   opacity: 1;
 }
 
+/* The same ring on a case study page, around a finger held still in a browser that knows the editor
+   (lib/shortcut/edit-hold.ts). Over everything on the page, under the draft sheet that comes down when it is full. */
+.edit-hold {
+  z-index: 900;
+}
+
 @media (hover: hover) and (pointer: fine) {
   [data-ready] > .build-print:not([data-built]):hover {
     cursor: none;
