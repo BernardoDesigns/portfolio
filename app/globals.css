@@ -4421,6 +4421,19 @@ body:has(.case-study) {
   aspect-ratio: var(--shape);
 }
 
+/* A phone (Bernardo, Dec 30, 2026): the box set for a desktop is a short strip here, and a tall image inside it a third
+   of the screen. Under 700px, where every block is the page's width, a box whose images are all taller than it takes
+   their shape (--shape-phone, set only then: lib/content/slides.ts), and never more than three quarters of the screen. */
+@media (width < 700px) {
+  .slide-view {
+    aspect-ratio: var(--shape-phone, var(--shape));
+    /* The full width even where the height is stopped: the image is centered in it and the whole row swipes. */
+    min-width: 100%;
+    max-height: 75vh;
+    max-height: 75svh;
+  }
+}
+
 .slide-view::-webkit-scrollbar {
   display: none;
 }

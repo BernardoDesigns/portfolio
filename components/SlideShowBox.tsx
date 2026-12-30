@@ -1,6 +1,6 @@
 "use client";
 
-import { Children, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { Children, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { LESS_MOTION, shapeProps } from "./blocks/Picture";
 import { ArrowGlyph } from "./icons";
 
@@ -21,7 +21,7 @@ const useLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
  * file is fetched when it is first shown, and nothing else holds it: a second holder (a file fetched ahead into an image)
  * would keep it running, and it would not start over. The copies never play. Less motion: first frames only.
  */
-export function SlideShowBox({ shape, captions, editing = false, children }: { shape: number; captions: ReactNode[]; editing?: boolean; children: ReactNode }) {
+export function SlideShowBox({ shape, phoneShape, captions, editing = false, children }: { shape: number; phoneShape?: number; captions: ReactNode[]; editing?: boolean; children: ReactNode }) {
   const slides = Children.toArray(children);
   const count = slides.length;
   const turns = count > 1;
@@ -158,6 +158,8 @@ export function SlideShowBox({ shape, captions, editing = false, children }: { s
         onScroll={onScroll}
         onKeyDown={onKeyDown}
         {...shapeProps(shape)}
+        // The box's shape under 700px, only when every image is taller than the box (lib/content/slides.ts).
+        style={phoneShape && phoneShape < shape ? ({ "--shape": shape, "--shape-phone": phoneShape } as CSSProperties) : shapeProps(shape).style}
       >
         {cells.map((slide, cell) => {
           const copy = looped && (cell === 0 || cell === count + 1);

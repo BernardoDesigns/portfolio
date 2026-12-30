@@ -120,4 +120,23 @@ describe("the slide show's rules", () => {
   it("names no color of its own", () => {
     expect(findLiteralColors(own, true)).toEqual([]);
   });
+
+  it("on a phone a box of tall images is as tall as they ask, up to three quarters of the screen (Bernardo, Dec 30, 2026)", () => {
+    // A wide box set on a desktop, every image in it tall: the phone's shape is theirs.
+    const talls = render({ slides: [{ image: tall }, { image: tall }], shape: 1.72 });
+    expect(talls).toContain('style="--shape:1.72;--shape-phone:0.5625"');
+    // A wide image among them: a taller box would band it, so the box keeps its shape.
+    expect(render({ slides: three, shape: 1.72 })).not.toContain("--shape-phone");
+    // No image taller than the box: nothing for a phone to change, and no second number on the page.
+    const wides = render({ slides: [{ image: wide }, { image: wide }], shape: 1.5 });
+    expect(wides).toContain('style="--shape:1.5"');
+    expect(wides).not.toContain("--shape-phone");
+    // A box dragged taller than every image keeps its own shape.
+    expect(render({ slides: [{ image: tall }, { image: tall }], shape: 0.5 })).not.toContain("--shape-phone");
+    const phone = squash(plain.match(/@media \(width < 700px\) \{\s*\.slide-view \{[^}]*\}\s*\}/)?.[0] ?? "");
+    expect(phone).toBe("@media (width < 700px) { .slide-view { aspect-ratio: var(--shape-phone, var(--shape)); min-width: 100%; max-height: 75vh; max-height: 75svh; } }");
+    // The desktop's rule is untouched and comes first.
+    expect(plain.indexOf("aspect-ratio: var(--shape);")).toBeLessThan(plain.indexOf("aspect-ratio: var(--shape-phone, var(--shape));"));
+    expect(plain.indexOf("aspect-ratio: var(--shape);")).toBeGreaterThan(-1);
+  });
 });
