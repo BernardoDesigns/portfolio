@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "casetext-ai-research",
-  "updatedAt": "2026-12-30T12:38:54.338Z",
+  "updatedAt": "2026-12-30T12:44:54.360Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
@@ -40,7 +40,7 @@
         },
         {
           "value": "14+ min",
-          "label": "research time Westlaw and LexisNexis"
+          "label": "research time on the INCUMBENTS"
         },
         {
           "value": "4:40 min",
