@@ -224,6 +224,11 @@ html {
     background-image: none;
   }
 
+  /* In edit mode the canvas draws its seams from its main (`.seam`), and pours there too. */
+  :root[data-pouring]:has(.pour) .seam::before {
+    background-image: none;
+  }
+
   :root[data-pouring] .pour {
     visibility: visible;
   }

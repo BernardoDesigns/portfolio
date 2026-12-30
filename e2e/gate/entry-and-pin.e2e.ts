@@ -80,6 +80,11 @@ test("a study opened from an index row in edit mode drains the list, then its he
   await expect(page).toHaveURL(`/edit/work/${SLUG}`, { timeout: 10_000 });
   const root = canvas(page).locator("html");
   await expect(root).toHaveAttribute("data-case-open", "", { timeout: 20_000 });
+  // Behind it the 14 boards pour, as on the public page, each with its own turn counted from the row's press.
+  await expect(root).toHaveAttribute("data-pouring", "");
+  const turns = await canvas(page).locator(".pour > i").evaluateAll((boards) => boards.map((board) => Number((board as HTMLElement).style.getPropertyValue("--turn"))));
+  expect([...turns].sort((a, b) => a - b)).toEqual(Array.from({ length: 14 }, (_, k) => k));
+  expect(await canvas(page).locator("main.seam").evaluate((main) => getComputedStyle(main, "::before").backgroundImage)).toBe("none");
   // While the mark is on, the headline is sliding and fading in and the rest of the header fades in after it: the
   // public page's own keyframes, read off the running animations.
   const running = await canvas(page).locator(".case-header").evaluate((header) => {
@@ -94,10 +99,14 @@ test("a study opened from an index row in edit mode drains the list, then its he
   await expect(root).not.toHaveAttribute("data-case-open", "", { timeout: 5000 });
   await expect(h1).toHaveCSS("opacity", "1");
   await expect(h1).toHaveCSS("translate", "none");
+  // The pour ends by itself and the canvas's seams are their own drawing again.
+  await expect(root).not.toHaveAttribute("data-pouring", "", { timeout: 6000 });
+  expect(await canvas(page).locator("main.seam").evaluate((main) => getComputedStyle(main, "::before").backgroundImage)).not.toBe("none");
   // Only a row does it: the same editor loaded again plays nothing.
   await page.reload();
   await expect(canvas(page).locator(".case-header > h1")).toBeVisible({ timeout: 20_000 });
   await expect(canvas(page).locator("html")).not.toHaveAttribute("data-case-open", "");
+  await expect(canvas(page).locator("html")).not.toHaveAttribute("data-pouring", "");
   expect(await canvas(page).locator(".case-header > h1").evaluate((el) => el.getAnimations().length)).toBe(0);
 });
 

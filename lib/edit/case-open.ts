@@ -7,6 +7,10 @@
  * Only a row does this, as on the public site: a reload, Back, the edit key or an address opened cold play nothing.
  */
 
+import { lastPress, pourIn } from "../../components/BoardPour";
+
+/** Beside the note: where the row was pressed, as a share of the window's width. */
+export const CASE_PRESS = "case-press";
 /** The note's key. Its value is the path of the editor that should play its header in. */
 export const CASE_OPENING = "case-opening";
 /** On what drains, while it drains (app/globals.css). */
@@ -37,6 +41,10 @@ export async function openStudyFrom(to: string, drained: HTMLElement | null | un
   if (!path) return;
   try {
     sessionStorage.setItem(CASE_OPENING, path);
+    // Where the row was pressed, for the boards that pour behind the study (components/BoardPour.tsx).
+    const at = lastPress();
+    if (at === null) sessionStorage.removeItem(CASE_PRESS);
+    else sessionStorage.setItem(CASE_PRESS, String(at));
   } catch {}
   if (!drained || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
   drained.setAttribute(DRAIN, "");
@@ -44,23 +52,32 @@ export async function openStudyFrom(to: string, drained: HTMLElement | null | un
 }
 
 let taken: boolean | undefined;
+let press: number | null = null;
 /** Whether this document is the editor a row just opened. The note is read once and removed; later calls answer the same. */
 export function caseOpening(): boolean {
   if (taken !== undefined || typeof window === "undefined") return taken ?? false;
   try {
     taken = sessionStorage.getItem(CASE_OPENING) === location.pathname;
     sessionStorage.removeItem(CASE_OPENING);
+    const at = Number.parseFloat(sessionStorage.getItem(CASE_PRESS) ?? "");
+    press = at >= 0 && at <= 1 ? at : null;
+    sessionStorage.removeItem(CASE_PRESS);
   } catch {
     taken = false;
   }
   return taken;
 }
 
-/** Marks the canvas so its header plays in, and takes the mark off once it has. Nothing, unless a row opened this editor. */
+/**
+ * Marks the canvas so its header plays in, and takes the mark off once it has. With it the boards pour behind the
+ * study from under the row's press, as on the public site (Bernardo, Dec 30, 2026: "yes i want both in edit mode
+ * too"). Nothing, unless a row opened this editor.
+ */
 export function playCaseOpen(canvas: Document): void {
   if (!caseOpening()) return;
   const root = canvas.documentElement;
   if (root.hasAttribute(OPENING)) return;
   root.setAttribute(OPENING, "");
+  pourIn(canvas, press);
   setTimeout(() => root.removeAttribute(OPENING), OPENING_MS);
 }

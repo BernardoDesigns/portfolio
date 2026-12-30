@@ -24,9 +24,19 @@ When a navigation typed `case-open` puts a study on the page (a row on home, a r
 
 ## Where it does not run
 
-- Any other link, Back and Forward, a locked study's row (a full load), edit mode.
+- Any other link, Back and Forward, a locked study's row (a full load).
 - Under `prefers-reduced-motion: reduce`: nothing is marked and nothing pours.
 - A browser with no typed view transitions: the study opens with no motion, as today.
+
+## In edit mode
+
+Bernardo, Dec 30, 2026, after seeing a hard cut in the editor: "the board animation that's supposed to play when navigating between pages is not playing", then "yes i want both in edit mode too".
+
+- A study opened from a row in edit mode (the list on `/edit`, the rows at a study's end) pours the same 14 boards behind the study in the editor, at the same values, from under the row's press.
+- There the row's page and the study's editor are two documents with a full load between them. The press crosses the load beside the note that plays the header in (`lib/edit/case-open.ts`), as a share of the window's width.
+- The pour starts with the header, once the editor's page has its stylesheet. On the public page it starts 340ms before the headline; in the editor the drain is over before the load, so the two start together.
+- As on the public page: only a row does it. A reload, Back, the edit key, an address opened cold, any other link and reduced motion pour nothing.
+- The editor's page draws its seams from its `main`; they leave and come back with the boards the same way.
 
 ## Differences from the sketch he approved
 
