@@ -2,7 +2,7 @@
 
 ## Findings
 
-- A browser test that pressed a menu action straight after typing found a fault that is on main: type in a block's field, press Duplicate or Delete inside a quarter second, then Undo, and the page goes back many steps, to the study as it opened (Redo brings it forward again). Every earlier test waited or clicked elsewhere first, so none saw it. Instead: a test of a menu action runs it once with no wait after typing, and a failure there is a fault to fix, not a wait to add. Not fixed here: it is Puck's own delayed history step, and wants a build of its own.
+- A browser test that pressed Undo straight after a change went back many steps, and for a while read as a fault in the editor. It is Puck's own history: a step is written a quarter second after the change, changes made sooner than that share one step, and an Undo pressed before the step is written goes back from the step before. A test presses faster than any hand, so every block it added had become one step. Instead: a test that presses Undo waits for the step first (400 ms, with the reason beside it), and a build that leans on Undo reads `createHistorySlice` in Puck before calling a surprise there a fault.
 - "Sometimes" in a bug report meant a state, not chance: the menu's box came from something no longer on the page. Instead: for a "sometimes" placement bug, list what the place is read from and ask what each reads as when it is gone, moved or on another block, before trying to reproduce by hand.
 
 ## Reversals

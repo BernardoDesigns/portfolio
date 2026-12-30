@@ -52,4 +52,4 @@ As from Settings: alt text typed before the file lands is kept, and a box shape 
 
 - A drop that replaces an image already there. Settings' row does that.
 - Video and Embed slots: they take a link, not a file.
-- Typing in a field and pressing a block action inside a quarter second, then Undo, goes back too far (on main before this build; see this pull request's findings).
+- Puck's Undo steps: changes made inside a quarter second of each other share one step (Puck's own, on main before this build; see this pull request's findings).

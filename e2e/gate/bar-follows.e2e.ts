@@ -62,9 +62,9 @@ test("the menu stays under the selected block through Duplicate, Move, Delete an
   await page.keyboard.type("Lawyers steer");
   await expect(menu(page)).toHaveAttribute("aria-label", "Block tools");
   await isUnderTheFrame(page);
-  // Puck records typing as a step a quarter second on. A block action pressed sooner than that loses Undo's steps
-  // (seen on main, Dec 30, 2026; written in this pull request's findings): the test waits, as a hand does.
-  await page.waitForTimeout(1000);
+  // Puck writes a step into Undo a quarter second after the change, and changes made sooner than that share one step.
+  // The typing gets a step of its own, as it would from a hand.
+  await page.waitForTimeout(400);
 
   // Duplicate: the copy is selected, and the menu is under the copy. Before, it stayed under the original.
   // The two headings there now are marked on their own elements, which a copy does not carry.
@@ -95,6 +95,9 @@ test("the menu stays under the selected block through Duplicate, Move, Delete an
   await expect(menu(page)).toHaveAttribute("aria-label", "Block tools");
   await menu(page).getByRole("button", { name: "Delete" }).click();
   await expect(headings(page)).toHaveCount(1);
+  // Puck writes a step into Undo a quarter second after the change. An Undo pressed sooner goes back from the step
+  // before, which no hand is quick enough to do.
+  await page.waitForTimeout(400);
   await (await pageTools(page)).getByRole("button", { name: "Undo" }).click();
   await expect(headings(page)).toHaveCount(2);
   await expect(menu(page)).toHaveCount(0);
