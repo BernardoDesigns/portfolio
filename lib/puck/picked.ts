@@ -61,3 +61,18 @@ export function withCopies<B extends Block>(content: readonly B[], ids: readonly
   const copies = chosen.map((block) => ({ ...structuredClone(block), props: { ...structuredClone(block.props), id: newId(block.type) } }) as B);
   return { content: [...content.slice(0, after + 1), ...copies, ...content.slice(after + 1)], copies: copies.map((block) => block.props.id), at: after + copies.length };
 }
+
+/**
+ * The page's blocks with every picked one a place up or down (Bernardo, Dec 30, 2026: "shift click multiple content
+ * block and move them with the up and down arrows"). They move as a set: each goes one place, so blocks picked apart
+ * stay as far apart, and the block they pass ends up on their other side. Answers null when fewer than two are still
+ * there, or when the first of them is at the top (up) or the last at the bottom (down): then none moves.
+ */
+export function withMoved<B extends Block>(content: readonly B[], ids: readonly string[], by: -1 | 1): B[] | null {
+  const at = content.flatMap((block, index) => (ids.includes(block.props.id) ? [index] : []));
+  if (at.length < 2 || (by < 0 ? at[0] === 0 : at.at(-1) === content.length - 1)) return null;
+  const moved = [...content];
+  // From the leading end, so each one steps into a place the one before it has just left or an unpicked block holds.
+  for (const index of by < 0 ? at : at.toReversed()) [moved[index + by], moved[index]] = [moved[index], moved[index + by]];
+  return moved;
+}
