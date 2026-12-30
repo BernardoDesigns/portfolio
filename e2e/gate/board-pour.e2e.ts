@@ -88,6 +88,7 @@ test("a study loaded by its address, and a link that is no row, pour nothing", a
   // The bar's way home is a plain link: no drain, no pour.
   await page.locator(".site-nav a.site-nav-link").first().click();
   await expect(page).toHaveURL(/:\d+\/(#.*)?$/);
-  await expect(page.locator(".case-header")).toHaveCount(0);
+  // The study may be kept, hidden, for a way back: it is off the page once its headline no longer shows.
+  await expect(page.locator(".case-header > h1")).toBeHidden();
   expect(seen).toBe(false);
 });
