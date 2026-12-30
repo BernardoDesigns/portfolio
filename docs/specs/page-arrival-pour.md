@@ -36,7 +36,13 @@ When a navigation typed `case-open` puts a study on the page (a row on home, a r
 
 ## Gap test
 
-(written by the gap test run, below the build)
+Run Dec 30, 2026 by a fresh Builder on a dry run, after the code was written (the build came first here, on his "let's build it"). 3 gaps. Bernardo was not asked: the answers are the builder's picks, each kept as an assumption in the pull request.
+
+1. A window wider than the content and its margins: is each margin still one board, however wide? Pick: yes, 14 boards at every width, as the sketch he approved draws them and as the 1125ms counts. On a wide window a margin board carries the seams that cross it.
+2. A pour still running (it lasts 1695ms) when the visitor leaves by a link or Back, or opens another study. Pick: it finishes behind whatever page is there and then leaves the seams as they were. Stopping it would snap the seams back in one frame. Another study opened from a row starts the pour over under the new press.
+3. Which frames prove it? Pick: the sketch's four stops (arrive, pour, title, landed) on desktop light and phone dark, a film of the built page from a production build on desktop, wide and phone widths in both themes, reduced motion, and the gate browser test.
+
+Known and left, from the Critic's read: a visitor who turns reduced motion on in the middle of a pour keeps the page's mark (nothing shows) until they turn it off, and then one pour replays.
 
 ## Where
 
