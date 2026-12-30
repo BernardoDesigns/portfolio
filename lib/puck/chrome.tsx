@@ -18,7 +18,7 @@ import { LinkLayer, setHref } from "./link-layer";
 import { BlockSettings, StudySettings, type FieldAsked } from "./settings";
 import { useMarkdownPaste } from "./markdown-paste";
 import { activeMarks, applyMark, RICH_MARKS, useCaretField, useFieldEditor } from "./text-mode";
-import { picks, usePicked, withCopies } from "./picked";
+import { picks, usePicked, withCopies, withMoved } from "./picked";
 import { trueCase } from "./true-case";
 import { useSiteLocked } from "../edit/site-lock";
 
@@ -221,6 +221,8 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
   const pickedIds = usePicked();
   const several = picks.inOrder(appState.data.content.map((block) => block.props.id as string));
   const picking = several.length > 1 && chosen !== undefined && several.includes(chosen);
+  // Where the picked blocks are, top to bottom: the group stops when its first is at the top or its last at the bottom.
+  const groupAt = appState.data.content.flatMap((block, index) => (several.includes(block.props.id as string) ? [index] : []));
   useEffect(() => {
     if (pickedIds.length && !picking) picks.clear();
   }, [pickedIds, picking]);
@@ -521,6 +523,13 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
       picks.set(made.copies);
       return dispatch({ type: "setUi", ui: { itemSelector: { index: made.at, zone: ROOT_ZONE } }, recordHistory: true });
     }
+    // Several blocks picked: each goes one place, as one step, and the frame stays on the block it was on.
+    if ((action === "up" || action === "down") && picking) {
+      const moved = withMoved(appState.data.content, several, action === "up" ? -1 : 1);
+      if (!moved) return;
+      dispatch({ type: "setData", data: { content: moved }, recordHistory: false });
+      return dispatch({ type: "setUi", ui: { itemSelector: { index: moved.findIndex((block) => block.props.id === chosen), zone: ROOT_ZONE } }, recordHistory: true });
+    }
     if (action === "publish") return onPublish();
     if (action === "retry") return onRetry();
     if (action === "page") return onPage();
@@ -589,8 +598,8 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
           settingsOpen={shown && mode !== null}
           marks={editor ? RICH_MARKS : []}
           activeMarks={editor ? activeMarks(editor) : []}
-          canMoveUp={(selector?.index ?? 0) > 0}
-          canMoveDown={selector !== undefined && selector.index < last}
+          canMoveUp={picking ? groupAt[0] > 0 : (selector?.index ?? 0) > 0}
+          canMoveDown={picking ? groupAt.at(-1)! < appState.data.content.length - 1 : selector !== undefined && selector.index < last}
           disabled={slab ? ["bold"] : canEdit ? [] : ["edit"]}
           // A block with nothing to set shows no Settings at all.
           // The header's summary is typed like a block's text but is no block: nothing there to copy or delete.

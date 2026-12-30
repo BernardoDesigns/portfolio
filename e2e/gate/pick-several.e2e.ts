@@ -46,7 +46,7 @@ test("pick several: shift click picks blocks, Duplicate copies them together as 
   await expect(picked(page)).toHaveCount(0);
   await added(page, 0).click({ modifiers: ["Shift"] });
   await expect(picked(page)).toHaveCount(2);
-  await expect(tools(page)).toHaveText(["Duplicate 2 blocks"]);
+  await expect(tools(page)).toHaveText(["", "", "Duplicate 2 blocks"]);
   // The one clicked last has the frame, and the other the same line on its own box.
   await expect(added(page, 0).locator(".editor-frame")).toHaveCount(1);
   const line = (index: number) => added(page, index).locator(".editor-pick").evaluate((el) => getComputedStyle(el).borderTopStyle + " " + getComputedStyle(el).borderTopColor);
@@ -57,13 +57,42 @@ test("pick several: shift click picks blocks, Duplicate copies them together as 
   // A third joins, and a shift click on a picked one lets it go.
   await added(page, 1).click({ modifiers: ["Shift"] });
   await expect(picked(page)).toHaveCount(3);
-  await expect(tools(page)).toHaveText(["Duplicate 3 blocks"]);
+  await expect(tools(page)).toHaveText(["", "", "Duplicate 3 blocks"]);
   await added(page, 1).click({ modifiers: ["Shift"] });
   await expect(picked(page)).toHaveCount(2);
-  await expect(tools(page)).toHaveText(["Duplicate 2 blocks"]);
+  await expect(tools(page)).toHaveText(["", "", "Duplicate 2 blocks"]);
 
   // Duplicate: the two copies go in together under the last picked block, in page order, and are the picked ones now.
-  await tools(page).click();
+  // First they move (Bernardo, Dec 30, 2026). The image and the video are picked, the embed between them. Up: each
+  // goes a place, the text they pass is under the image, and they are still picked with the frame on the same block.
+  const up = menu(page).getByRole("button", { name: "Move 2 blocks up" });
+  const down = menu(page).getByRole("button", { name: "Move 2 blocks down" });
+  await expect(down).toHaveAttribute("aria-disabled", "true");
+  await up.click();
+  expect(await kinds(page)).toEqual(["block-image", "text", "video", "embed"]);
+  await expect(picked(page)).toHaveCount(2);
+  await expect(blocks(page).nth(0).locator(".editor-frame")).toHaveCount(1);
+  // At the top the group stops: up is off, and down brings them back, twice over the same ground.
+  await expect(up).toHaveAttribute("aria-disabled", "true");
+  await up.click({ force: true });
+  expect(await kinds(page)).toEqual(["block-image", "text", "video", "embed"]);
+  await down.click();
+  expect(await kinds(page)).toEqual(["text", "block-image", "embed", "video"]);
+  await expect(down).toHaveAttribute("aria-disabled", "true");
+  // One move is one step: Undo puts both back where they were, Redo moves both again.
+  await up.click();
+  await page.waitForTimeout(400);
+  await page.keyboard.press("ControlOrMeta+z");
+  expect(await kinds(page)).toEqual(["text", "block-image", "embed", "video"]);
+  await page.keyboard.press("ControlOrMeta+Shift+z");
+  expect(await kinds(page)).toEqual(["block-image", "text", "video", "embed"]);
+  await page.keyboard.press("ControlOrMeta+z");
+  expect(await kinds(page)).toEqual(["text", "block-image", "embed", "video"]);
+  await added(page, 2).click();
+  await added(page, 0).click({ modifiers: ["Shift"] });
+  await expect(picked(page)).toHaveCount(2);
+
+  await menu(page).getByRole("button", { name: "Duplicate 2 blocks" }).click();
   await expect(blocks(page)).toHaveCount(6);
   expect(await kinds(page)).toEqual(["text", "block-image", "embed", "video", "block-image", "video"]);
   await expect(picked(page)).toHaveCount(2);
@@ -90,7 +119,7 @@ test("pick several: shift click picks blocks, Duplicate copies them together as 
   await expect(menu(page)).toHaveAttribute("aria-label", "Text tools");
   await added(page, 0).click({ modifiers: ["Shift"] });
   await expect(picked(page)).toHaveCount(2);
-  await expect(tools(page)).toHaveText(["Duplicate 2 blocks"]);
+  await expect(tools(page)).toHaveText(["", "", "Duplicate 2 blocks"]);
   await expect(text).toContainText("Typed");
   await page.keyboard.press("Escape");
   await expect(picked(page)).toHaveCount(0);
