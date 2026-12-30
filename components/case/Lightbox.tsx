@@ -399,8 +399,9 @@ export function Lightbox() {
     let last = 0;
     let pointed = false;
     const words = () => {
+      // The pill is the page's: while an image is open it is away, and keeps its words and width for its return.
       const el = pillOut.current;
-      if (!el) return;
+      if (!el || open) return;
       const say = pillWords(!!open);
       if (el.textContent !== say) el.textContent = say;
       const width = pillWidth(say);

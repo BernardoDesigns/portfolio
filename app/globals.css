@@ -4448,9 +4448,7 @@ body:has(.case-study) {
 }
 
 /* While the pill stands in for the mouse, the browser's own pointer steps aside. */
-:root[data-zoom].zoom-cursor figure:has(> .zoom-open) img,
-.zoom-cursor .lightbox-stage,
-.zoom-cursor .lightbox-stage img {
+:root[data-zoom].zoom-cursor figure:has(> .zoom-open) img {
   cursor: none;
 }
 
@@ -4611,11 +4609,12 @@ body:has(.case-study) {
 }
 
 /* A zoomed image is moved by hand: the pointer says so. At fit a click on it does nothing, and the pointer is plain. */
-.lightbox-stage[data-in] {
+.lightbox-stage[data-in] img {
   cursor: grab;
 }
 
-.lightbox-stage[data-dragging] {
+.lightbox-stage[data-dragging],
+.lightbox-stage[data-dragging] img {
   cursor: grabbing;
 }
 

@@ -79,11 +79,12 @@ test("a mouse gets the pill over an image, a click opens it larger, the steps zo
   expect(Math.abs((await big(page).boundingBox())!.width - narrow.width)).toBeLessThan(2);
   await expect(page.locator(".zoom-pill[data-shown]")).toHaveCount(0);
   await expect(page.locator(".zoom-pill")).toHaveCount(1);
-  await expect(stage).toHaveCSS("cursor", "auto");
+  await expect(big(page)).toHaveCSS("cursor", "auto");
   await last.click();
   await expect.poll(() => step(page)).toBe("4");
-  await page.mouse.move(middle.x, middle.y);
-  await expect(stage).toHaveCSS("cursor", "grab");
+  // The hand is on the image, not on the bare ground beside it, where a press closes.
+  await expect(big(page)).toHaveCSS("cursor", "grab");
+  await expect(stage).toHaveCSS("cursor", "auto");
   await expect(last).toHaveAttribute("aria-pressed", "true");
   await expect.poll(async () => (await big(page).boundingBox())!.width).toBeCloseTo(1600, -1);
   // A pinch and the plus key stop there too.
@@ -106,6 +107,15 @@ test("a mouse gets the pill over an image, a click opens it larger, the steps zo
   await expect(big(page)).not.toHaveAttribute("src", /.+/);
   // A mouse opened it: focus does not land on the button the mouse cannot see, where Space would open it again.
   await expect(page.locator("figure.block-image > .zoom-open").first()).not.toBeFocused();
+  // Back on the page the pill comes back whole, with its words and its width.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await small.scrollIntoViewIfNeeded();
+  const again = (await small.boundingBox())!;
+  await page.mouse.move(again.x + again.width / 2 - 30, again.y + again.height / 2);
+  await page.mouse.move(again.x + again.width / 2, again.y + again.height / 2);
+  await expect(pill).toHaveAttribute("data-shown", "");
+  await expect(pill).toHaveText("Click to enlarge");
+  expect(await pill.evaluate((el) => (el as HTMLElement).style.width)).toBe("157px");
   expect(errors).toEqual([]);
 });
 

@@ -126,7 +126,7 @@ describe("the lightbox's arithmetic", () => {
 
   it("sizes the pill for its words and leaves the slide show's loop copies out", () => {
     expect(pillWidth("Click to open")).toBe(136);
-    expect(pillWidth("Click to enlarge")).toBeGreaterThan(pillWidth("Click to fit"));
+    expect(pillWidth("Click to enlarge")).toBeGreaterThan(pillWidth("Click to open"));
     expect(realSlides(["c", 1, 2, 3, "c"], 3)).toEqual([1, 2, 3]);
     expect(realSlides([1, 2, 3], 3)).toEqual([1, 2, 3]);
   });
