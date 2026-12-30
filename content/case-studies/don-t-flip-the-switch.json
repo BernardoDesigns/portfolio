@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "don-t-flip-the-switch",
-  "updatedAt": "2026-12-29T20:13:16.056Z",
+  "updatedAt": "2026-12-30T11:44:52.387Z",
   "root": {
     "props": {
       "title": "Don't Flip The Switch",
@@ -59,11 +59,31 @@
       "props": {
         "id": "SectionHeading-6b8e0581-af14-457d-b564-60d07e30e2df",
         "eyebrow": "the problem",
-        "title": "AI agents that sit behind a buried toggle",
+        "title": "AI agents can't sit behind a buried toggle",
         "placement": {
           "start": 2,
           "span": 10
         }
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "Image-bbde6670-ba39-4f0f-b8f1-68f849368b4c",
+        "image": {
+          "src": "/media/don-t-flip-the-switch/7b94da01a638aefab110e754.webp",
+          "alt": "",
+          "name": "agent-rules-D-sentences-light-1290x2280.png",
+          "width": 1290,
+          "height": 2280,
+          "original": "originals/don-t-flip-the-switch/2b555b61-0ae0-40f5-b15d-f5f1a77ce91f.png"
+        },
+        "size": "inline",
+        "placement": {
+          "start": 5,
+          "span": 4
+        },
+        "shape": 0.5442
       }
     },
     {
@@ -114,7 +134,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Configuring an agent is usually a dense form with a lot of custom guardrails, when it should using the actual product like practice before the big game. It's a 2 for 1, the user learns the product and the AI learns the brand. A Voice Confidence meter fills with every pick, so you can see how close the AI is to the next step."
+                  "text": "Configuring an agent is usually a dense form with a lot of custom guardrails, when it should use the actual product like practice before the big game. It's a 2 for 1, the user learns the product and the AI learns the brand. A voice confidence meter fills with every pick, so you can see how the AI is earning your trust."
                 },
                 {
                   "type": "hardBreak"
@@ -124,7 +144,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "How?"
+                  "text": "How it works"
                 }
               ]
             },
@@ -142,9 +162,12 @@
                           "marks": [
                             {
                               "type": "bold"
+                            },
+                            {
+                              "type": "underline"
                             }
                           ],
-                          "text": "Practice reps."
+                          "text": "Practice reps:"
                         },
                         {
                           "type": "text",
@@ -165,9 +188,12 @@
                           "marks": [
                             {
                               "type": "bold"
+                            },
+                            {
+                              "type": "underline"
                             }
                           ],
-                          "text": "Live scrimmage."
+                          "text": "Live scrimmage:"
                         },
                         {
                           "type": "text",
@@ -188,13 +214,16 @@
                           "marks": [
                             {
                               "type": "bold"
+                            },
+                            {
+                              "type": "underline"
                             }
                           ],
-                          "text": "The AI is on watch."
+                          "text": "A game that counts:"
                         },
                         {
                           "type": "text",
-                          "text": " The model handles the routine replies and notifies you when something needs a person to resolve."
+                          "text": " The model handles the routine replies it's confident in and notifies someone when it so the right person makes the call."
                         }
                       ]
                     }
@@ -235,7 +264,7 @@
               "height": 3840,
               "original": "originals/don-t-flip-the-switch/6dde7972-e62c-4524-a4e0-e4cefd1916cd.png"
             },
-            "caption": "Live scrimmage, you take what you've learned and the stakes are higher because the the score matters."
+            "caption": "Live scrimmage, the model has learned and the stakes are higher because the the score matters."
           },
           {
             "image": {
@@ -327,7 +356,7 @@
       "props": {
         "id": "SectionHeading-593d0bd4-53c2-4fa5-9e6a-e1ee338fdc26",
         "eyebrow": "The final prototype, built with Atelier",
-        "title": "experince it from start to finsih",
+        "title": "experince it from start to finish",
         "placement": {
           "start": 2,
           "span": 10
@@ -343,20 +372,6 @@
         "placement": {
           "start": 5,
           "span": 4
-        }
-      }
-    },
-    {
-      "type": "RichText",
-      "props": {
-        "id": "text-1",
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph"
-            }
-          ]
         }
       }
     }
