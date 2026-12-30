@@ -8,7 +8,7 @@ Everything below is on the live site. **Before launch** is what a visitor sees. 
 
 Sorted Dec 28 2026: 81 open lines became 28. 28 were run by Claude or already used by Bernardo, and are under Done with what was seen. The rest were folded together where one visit answers several.
 
-# Before launch (11 checks)
+# Before launch (12 checks)
 
 ## On your iPhone
 
@@ -20,6 +20,7 @@ Sorted Dec 28 2026: 81 open lines became 28. 28 were run by Claude or already us
 - [ ] **Ask the map in a case study.** iPhone and iPad: it loads, takes the page's light or dark, has no scrollbar of its own, and its full map step works. (PRs 250 to 252, 255, 258)
 - [ ] **The lines in a case study's header.** iPhone, iPad and Safari: the flat lines draw once, each from both of its ends in to its middle, and end up with different lengths, none touching the window's edge (only the top and bottom lines cross the window). Draw a finger sideways across them and thick goes thin there, then they settle back. A scroll that starts on them still scrolls the page. (PRs 270, 272, 275, 294, 295, 323)
 - [ ] **Images open larger.** On a case study, iPhone: every image and slide show wears a magnifier in its top right corner. Tap the image: it grows from where it sits. Double tap or pinch to zoom, drag to move, tap 1×, 2×, 4× under it, tap the X or the bare ground to close. In a slide show, swipe to the next image and close: the page is on that image. Safari on the Mac: the pointer becomes "Click to enlarge" over an image, the row of 1×, 2×, 4× zooms (a click on the open image does nothing, changed Dec 29), a trackpad pinch zooms, Escape closes. (PR 329)
+- [ ] **The larger view is tracing paper.** iPhone and Safari on your Mac, on a case study, in the light theme and then the dark: open an image larger. The page shows through softly behind it, blurred, in the page's own color, and the caption and the steps stay easy to read. (PR for the lightbox paper)
 - [ ] **Pink links.** On Humble Bundle, iPhone and Safari on the Mac, light and dark: "try the template engine" is pink and underlined with a small pink arrow after it, and the pink reads well enough for you on the light ground. On the Mac, hover: the line thickens and the arrow nudges up and right. (PR 335)
 - [ ] **The end of Photography.** iPhone, with the site locked, in a private tab with the password (signed in you see the open end): scroll to the end of a page of photos. The Top dot rests on the same line as the page arrows, at the right, and the footer sits just under them. Unlock the site and look again: one row, "See selected work", under the arrows; tap it and home opens at the list. (PR 336)
 - [ ] **Edit dot after the iPhone keyboard.** Home in edit mode: tap the sentence. The page should not zoom in. Type, tap the check: the dot stays in the bottom right corner, also after scrolling down and back up. Pinch still zooms. (PRs 221, 222)
