@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "humblebundle",
-  "updatedAt": "2026-12-30T14:57:00.933Z",
+  "updatedAt": "2026-12-30T15:16:13.726Z",
   "root": {
     "props": {
       "title": "Systems Approach, Four Wins",
@@ -67,6 +67,37 @@
   },
   "content": [
     {
+      "type": "BeforeAfter",
+      "props": {
+        "id": "BeforeAfter-dba25ad6-f01e-4596-a728-8acfb9069e48",
+        "before": {
+          "src": "/media/humblebundle/f2a10992ae7254d5f2187033.webp",
+          "alt": "",
+          "name": "2-old-bundle-page.webp",
+          "width": 2500,
+          "height": 1745,
+          "original": "originals/humblebundle/6e3ec4e2-ddf2-4f33-965c-a5362cff128e.webp"
+        },
+        "after": {
+          "src": "/media/humblebundle/bb196fa222299a25c46fcf7d.webp",
+          "alt": "",
+          "name": "4-humble-home-slider-full-grid.webp",
+          "width": 2500,
+          "height": 1745,
+          "original": "originals/humblebundle/4027bcf0-81b4-42bb-b719-b063eb5058c3.webp"
+        },
+        "labels": {
+          "before": "Before",
+          "after": "After"
+        },
+        "startPosition": 50,
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
       "type": "SectionHeading",
       "props": {
         "id": "SectionHeading-b7f02157-fd89-4fca-b9a0-8cd292c0ae1d",
@@ -108,37 +139,6 @@
         "placement": {
           "start": 3,
           "span": 8
-        }
-      }
-    },
-    {
-      "type": "BeforeAfter",
-      "props": {
-        "id": "BeforeAfter-dba25ad6-f01e-4596-a728-8acfb9069e48",
-        "before": {
-          "src": "/media/humblebundle/f2a10992ae7254d5f2187033.webp",
-          "alt": "",
-          "name": "2-old-bundle-page.webp",
-          "width": 2500,
-          "height": 1745,
-          "original": "originals/humblebundle/6e3ec4e2-ddf2-4f33-965c-a5362cff128e.webp"
-        },
-        "after": {
-          "src": "/media/humblebundle/bb196fa222299a25c46fcf7d.webp",
-          "alt": "",
-          "name": "4-humble-home-slider-full-grid.webp",
-          "width": 2500,
-          "height": 1745,
-          "original": "originals/humblebundle/4027bcf0-81b4-42bb-b719-b063eb5058c3.webp"
-        },
-        "labels": {
-          "before": "Before",
-          "after": "After"
-        },
-        "startPosition": 50,
-        "placement": {
-          "start": 2,
-          "span": 10
         }
       }
     },
@@ -199,8 +199,8 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-2",
-        "eyebrow": "The Solutions",
-        "title": "the tools that uncuffed the design team",
+        "eyebrow": "The Solution",
+        "title": "make tools that uncuff the design team",
         "placement": {
           "start": 2,
           "span": 10
@@ -410,6 +410,88 @@
     {
       "type": "SectionHeading",
       "props": {
+        "id": "sh-11",
+        "eyebrow": "storytelling with animation",
+        "title": "launching humble monthly subscription",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
+      "type": "Video",
+      "props": {
+        "id": "vid-2",
+        "vimeoUrl": "https://vimeo.com/246636693",
+        "videoId": "246636693",
+        "mode": "player",
+        "poster": {
+          "src": "/media/humblebundle/9e64ef2be08c1a311d4a7fc6.webp",
+          "width": 1280,
+          "height": 719
+        },
+        "aspect": 1.7778,
+        "caption": "The Humble Monthly Subscription Marketing Page.",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "rt-12",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Deliberately simple: each scene is a stack of illustrated layers, background, detail, content and foreground, moved with simple CSS so it runs smooth on any browser or device."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The magic was in the timing. Staggering when each layer moves gave every scene depth and personality."
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "img-8",
+        "image": {
+          "src": "/media/humblebundle/c6f077b3d7e050f7d6e2fc9f.webp",
+          "alt": "Scene construction diagram showing background, detail, content, and foreground layers of an animated Humble Monthly scene",
+          "width": 3840,
+          "height": 2998
+        },
+        "size": "wide",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
+      "type": "SectionHeading",
+      "props": {
         "id": "sh-4",
         "eyebrow": "The net effect",
         "title": "Each improvement fed into the next",
@@ -543,90 +625,8 @@
     {
       "type": "SectionHeading",
       "props": {
-        "id": "sh-11",
-        "eyebrow": "storytelling with animation",
-        "title": "launching humble monthly subscription",
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
-      "type": "Video",
-      "props": {
-        "id": "vid-2",
-        "vimeoUrl": "https://vimeo.com/246636693",
-        "videoId": "246636693",
-        "mode": "player",
-        "poster": {
-          "src": "/media/humblebundle/9e64ef2be08c1a311d4a7fc6.webp",
-          "width": 1280,
-          "height": 719
-        },
-        "aspect": 1.7778,
-        "caption": "The Humble Monthly marketing page.",
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
-      "type": "RichText",
-      "props": {
-        "id": "rt-12",
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Deliberately simple: each scene is a stack of illustrated layers, background, detail, content and foreground, moved with simple CSS so it runs smooth on any browser or device."
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "The magic was in the timing. Staggering when each layer moves gave every scene depth and personality."
-                }
-              ]
-            }
-          ]
-        },
-        "placement": {
-          "start": 3,
-          "span": 8
-        }
-      }
-    },
-    {
-      "type": "Image",
-      "props": {
-        "id": "img-8",
-        "image": {
-          "src": "/media/humblebundle/c6f077b3d7e050f7d6e2fc9f.webp",
-          "alt": "Scene construction diagram showing background, detail, content, and foreground layers of an animated Humble Monthly scene",
-          "width": 3840,
-          "height": 2998
-        },
-        "size": "wide",
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
-      "type": "SectionHeading",
-      "props": {
         "id": "sh-12",
-        "eyebrow": "Win 3 · Charity contributions",
+        "eyebrow": "Charity contributions",
         "title": "Every bundle gave something back",
         "placement": {
           "start": 2,
