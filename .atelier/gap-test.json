@@ -1,6 +1,6 @@
 {
-  "spec": "docs/specs/slide-show-phone-size.md",
-  "files": "424c385babd96f88479bfbecedf3610c66a3fb4a",
-  "at": "claude/slide-show-phone-size at 516bc69",
+  "spec": "docs/specs/session-history.md",
+  "files": "051742e4a867551390c3cae36e45205e8ec4cccf",
+  "at": "claude/session-history-sketch at cd0384f",
   "result": "clean"
 }
