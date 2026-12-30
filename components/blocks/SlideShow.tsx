@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { isEdge, type Placement } from "../../lib/content/layout";
 import type { BlockProps } from "../../lib/content/schema";
-import { slideBoxShape } from "../../lib/content/slides";
+import { slideBoxShape, slidePhoneShape } from "../../lib/content/slides";
 import { SlideShowBox } from "../SlideShowBox";
 import { EmptySlot } from "./EmptySlot";
 import { BlockImg } from "./Image";
@@ -24,7 +24,7 @@ export function SlideShow({ slides, placement, shape, editing }: { slides: Slide
       {shown.length === 0 ? (
         <EmptySlot kind="Slide show" hint={editing ? "Drop images here, or click to choose files" : undefined} shape={box} resizes />
       ) : (
-        <SlideShowBox shape={box} captions={shown.map((slide) => slide.caption)} editing={editing}>
+        <SlideShowBox shape={box} phoneShape={slidePhoneShape(shown, box)} captions={shown.map((slide) => slide.caption)} editing={editing}>
           {shown.map((slide, index) => (
             // By place: the same file can be in a show twice.
             <BlockImg key={index} image={slide.image} span={placement?.span} edge={isEdge(placement)} boxed waits />

@@ -54,15 +54,18 @@ describe("isEditKey", () => {
 });
 
 describe("the listener file", () => {
-  it("imports React, the draft sheet and the keyboard look and nothing else, so public pages ship no editor code", () => {
+  it("imports React, the page's path, the draft sheet, the hold and the keyboard look and nothing else, so public pages ship no editor code", () => {
     const source = fs.readFileSync(path.join(__dirname, "../edit-shortcut.tsx"), "utf8");
     // Static, side-effect and dynamic imports, and require, in either quote.
-    const specifiers = [...source.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["']([^"']+)["']/g)].map(([, from]) => from);
-    expect(specifiers).toEqual(["react", "@/components/sheet/draft-sheet", "./keyboard-look"]);
-    // Its two neighbours, the draft sheet and the keyboard look, ride to every public page with it and import nothing at all.
-    for (const neighbour of ["../keyboard-look.ts", "../../../components/sheet/draft-sheet.ts"]) {
-      const code = fs.readFileSync(path.join(__dirname, neighbour), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
-      expect(code).not.toMatch(/\bimport\b|\brequire\s*\(/);
+    const imports = (code: string) => [...code.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["']([^"']+)["']/g)].map(([, from]) => from);
+    // next/navigation is the router every page has already: the hold is armed again when the path changes without a load.
+    expect(imports(source)).toEqual(["react", "next/navigation", "@/components/sheet/draft-sheet", "./edit-hold", "./keyboard-look"]);
+    const bare = (file: string) => fs.readFileSync(path.join(__dirname, file), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+    // The hold (Dec 30, 2026) brings one file with it, the Under Construction page's door.
+    expect(imports(bare("../edit-hold.ts"))).toEqual(["@/components/oopsie/door"]);
+    // The rest ride to every public page with it and import nothing at all.
+    for (const neighbour of ["../keyboard-look.ts", "../../../components/sheet/draft-sheet.ts", "../../../components/oopsie/door.ts"]) {
+      expect(bare(neighbour)).not.toMatch(/\bimport\b|\brequire\s*\(/);
     }
   });
 });
