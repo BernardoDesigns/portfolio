@@ -205,16 +205,31 @@ export function useSessionHistory({ slug, canvas, wiring }: { slug: string; canv
 
   const timeOf = (at: number) => stepTime(at === 0 && !kept.trimmed ? kept.opened : (log.notes.get(idOf(entries[at], at))?.at ?? kept.opened));
 
-  const lookAt = async (id: string) => {
-    const at = entries.findIndex((entry, index) => idOf(entry, index) === id);
-    if (at < 0 || busy) return;
+  // What the wait below reads when it is over: the list may have closed, or a publish begun, while a save went out.
+  const stands = useRef({ open, busy });
+  useEffect(() => void (stands.current = { open, busy }));
+  // The row asked for while a look is still starting. A second press only changes which row it will be: the real page
+  // is stored once, by the first, and never from a page that is already a look.
+  const asked = useRef<string | null>(null);
+  const lookAt = async (pressed: string) => {
+    if (busy) return;
+    let id = pressed;
     if (!real.current) {
+      if (asked.current !== null) return void (asked.current = pressed);
+      asked.current = pressed;
       // The real page is stored before anything else is shown. A save that fails or meets a conflict has the floor.
-      if (!(await guard.begin())) return onClose();
+      const clear = await guard.begin();
+      id = asked.current ?? pressed;
+      asked.current = null;
+      if (!clear) return onClose();
+      if (!stands.current.open || stands.current.busy || real.current) return guard.end();
       real.current = getPuck().appState;
     }
     const now = real.current;
-    const step = (getPuck().history.histories as Entry[])[at] ?? entries[at];
+    const steps = getPuck().history.histories as Entry[];
+    const at = steps.findIndex((entry, index) => idOf(entry, index) === id);
+    if (at < 0) return endLook();
+    const step = steps[at];
     dispatch({ type: "set", state: { ...now, data: step.state.data as typeof now.data, ui: { ...getPuck().appState.ui, itemSelector: null } }, recordHistory: false });
     log.set({ restored: null });
     setLooked({ id, at });
@@ -249,9 +264,14 @@ export function useSessionHistory({ slug, canvas, wiring }: { slug: string; canv
     const main = canvas?.querySelector("main");
     main?.setAttribute("inert", "");
     const mute = (event: KeyboardEvent) => {
-      if (!(event.metaKey || event.ctrlKey) || !["z", "y"].includes(event.key.toLowerCase())) return;
+      // Escape is Back to now wherever focus is: on the page he pressed, on a device button, in the list. The list stays.
+      const out = event.key === "Escape";
+      // Puck hears undo by the key's place on the board, so both the letter and the place are muted.
+      const undo = (event.metaKey || event.ctrlKey) && (["z", "y"].includes(event.key.toLowerCase()) || ["KeyZ", "KeyY"].includes(event.code));
+      if (!out && !undo) return;
       event.preventDefault();
       event.stopImmediatePropagation();
+      if (out && !event.repeat) endLook();
     };
     const windows = [window, canvas?.defaultView].filter((view): view is Window & typeof globalThis => !!view);
     windows.forEach((view) => view.addEventListener("keydown", mute, true));
@@ -259,7 +279,7 @@ export function useSessionHistory({ slug, canvas, wiring }: { slug: string; canv
       main?.removeAttribute("inert");
       windows.forEach((view) => view.removeEventListener("keydown", mute, true));
     };
-  }, [lookingId, canvas]);
+  }, [lookingId, canvas, endLook]);
 
   const index = history.index;
   const rows = useMemo(() => {
@@ -306,10 +326,12 @@ export function useSessionHistory({ slug, canvas, wiring }: { slug: string; canv
         onClose={onClose}
       />
     ) : null,
-    banner: looked ? (
-      <div className="editor-surface editor-looking" role="status">
-        {HISTORY.looking(lookingTime, before)}
+    // Always there and empty until a look: a screen reader hears words that arrive in a region, not a region that
+    // arrives with its words.
+    banner: (
+      <div className={looked ? "editor-surface editor-looking" : undefined} role="status">
+        {looked ? HISTORY.looking(lookingTime, before) : null}
       </div>
-    ) : null,
+    ),
   };
 }

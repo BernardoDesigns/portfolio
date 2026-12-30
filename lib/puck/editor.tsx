@@ -16,6 +16,7 @@ import { useEditLinks } from "../edit/edit-links";
 import { isEditKey, isMac } from "../shortcut/edit-shortcut";
 import { Chrome, type GoTo } from "./chrome";
 import { clearSteps, tabStore } from "../edit/steps-store";
+import { useUploading } from "./uploads";
 import { fromEditorData, type EditorData } from "./editor-data";
 import { stillNeeded } from "../content/publish-steps";
 import { isDone, nextOpen, recheck, startWalk, type Walk } from "./walk";
@@ -268,6 +269,10 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
 
   // A look at an earlier moment of the session (Page > History): what the page hands over then is not an edit.
   const looking = useRef(false);
+  // The History rows wait while an unpublish runs (the page loads again after it) and while a file is on its way (it
+  // lands on the page when it is done, and a look would take it).
+  const [unpublishing, setUnpublishing] = useState(false);
+  const uploading = useUploading();
   const [steps] = useState(() => ({
     look: {
       /** A save that was waiting goes out first, from the real page. No look while it is unsaved: that has the floor. */
@@ -363,12 +368,17 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
    */
   async function runUnpublish() {
     setNote("unpublishing");
+    setUnpublishing(true);
     await autosave.save();
     await autosave.save();
-    if (autosave.unsaved()) return setNote({ error: "The latest changes aren't saved yet, so it's still on the site. Save, then unpublish again." });
+    if (autosave.unsaved()) {
+      setUnpublishing(false);
+      return setNote({ error: "The latest changes aren't saved yet, so it's still on the site. Save, then unpublish again." });
+    }
     await autosave.stop();
     const result = await hideStudy(slug, true, true).catch(() => ({ ok: false, error: `Couldn't unpublish it: ${NO_ANSWER}` }) as const);
     if (!result.ok) {
+      setUnpublishing(false);
       setNote({ error: result.error });
       return autosave.start();
     }
@@ -528,7 +538,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
             // A plain retry can't pass a conflict (autosave waits for a choice), so Try again points at the choice.
             onRetry={() => (choosing ? document.getElementById(KEEP_MINE)?.focus() : void autosave.save())}
             pageOpen={menu || historyOpen}
-            history={{ ...steps, open: historyOpen, busy: publish === "publishing" || discard === "deleting", onClose: closeHistory, unreadable }}
+            history={{ ...steps, open: historyOpen, busy: publish === "publishing" || discard === "deleting" || unpublishing || uploading, onClose: closeHistory, unreadable }}
             // While a publish, copy or delete runs, the menu stays shut: its answer is on its way.
             onPage={() => {
               // The History list is the Page button's layer too: a press on Page only closes it.

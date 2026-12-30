@@ -24,9 +24,9 @@ const keyOf = (slug: string) => `${PREFIX}${slug}`;
 /** The newest `cap` steps, never without the step the page is at. */
 export function newest(kept: Kept, cap = STEP_CAP): Kept {
   if (kept.steps.length <= cap) return kept;
-  const from = Math.min(kept.steps.length - cap, kept.index);
-  if (from <= 0) return kept;
-  return { ...kept, trimmed: true, index: kept.index - from, steps: kept.steps.slice(from, from + Math.max(cap, 1)) };
+  // With the page far back among them, the steps from it on are the ones kept, and the newest under Redo fall off.
+  const from = Math.max(0, Math.min(kept.steps.length - cap, kept.index));
+  return { ...kept, trimmed: kept.trimmed || from > 0, index: kept.index - from, steps: kept.steps.slice(from, from + Math.max(cap, 1)) };
 }
 
 /**

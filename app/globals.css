@@ -5626,6 +5626,12 @@ span.editor-more {
 .editor-history footer {
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+/* The foot: the two buttons of a look, or one line ("No steps yet", "Restored 3:13 PM"). The line's box is always in the
+   list and takes no room while it is empty. */
+.editor-history footer,
+.editor-history [data-foot] {
   padding: 0.75rem;
   border-top: var(--rule-divider) solid var(--ground);
 }

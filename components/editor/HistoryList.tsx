@@ -91,7 +91,11 @@ export function HistoryList({ rows, count, looking = null, lookingTime = "", res
       className="editor-surface editor-layer editor-menu editor-history"
       onKeyDown={(event) => {
         onEscape(looking ? onBack : onClose)(event);
-        arrowFocus(event, '[role="option"]');
+        const onRow = (event.target as Element).matches('[role="option"]');
+        // The arrows walk the rows from a row. On Back to now or Restore they are nobody's.
+        if (onRow) arrowFocus(event, '[role="option"]');
+        // Space looks on the way up (below). On the way down it would scroll the rows.
+        if (event.key === " " && onRow) event.preventDefault();
         if (event.key === "Tab") {
           // A look keeps focus in the list: the row, Back to now, Restore, and round again.
           if (!looking) return onTabOut(onClose)(event);
@@ -143,9 +147,11 @@ export function HistoryList({ rows, count, looking = null, lookingTime = "", res
             {HISTORY.restore(lookingTime)}
           </button>
         </footer>
-      ) : foot ? (
-        <footer role="status">{foot}</footer>
       ) : null}
+      {/* Always there, and empty while the buttons are: a screen reader hears "Restored 3:13 PM" arrive in it. */}
+      <div role="status" data-foot={!looking && foot ? "" : undefined}>
+        {looking ? null : foot}
+      </div>
     </div>
   );
 }

@@ -94,23 +94,49 @@ test("the session's steps last through a refresh, a row shows its moment on the 
   // Another row, another moment.
   await rows(page).nth(1).click();
   await expect(blocks(page)).toHaveCount(3);
-
-  // Back to now: the page as it was. After a refresh the draft is as it was too, so the look saved nothing.
-  await list(page).getByRole("button", { name: "Back to now" }).click();
+  // Escape from the page he pressed is Back to now, and the list stays.
+  await canvas(page).locator("body").press("Escape");
   await expect(blocks(page)).toHaveCount(4);
   await expect(page.locator(".editor-looking")).toHaveCount(0);
+  await expect(list(page)).toBeVisible();
+
+  // A look held longer than a save waits (2 seconds) sends nothing, and a refresh in the middle of it comes back to
+  // the page as it was: the look saved nothing.
+  let sent = 0;
+  // A save is a server action: a POST to the page.
+  page.on("request", (request) => void (request.method() === "POST" && sent++));
+  await rows(page).nth(2).click();
+  await expect(blocks(page)).toHaveCount(2);
+  await page.waitForTimeout(3000);
+  await expect(status(page)).not.toHaveText("Saving");
+  expect(sent).toBe(0);
   await page.reload();
   await expect(blocks(page)).toHaveCount(4, { timeout: 20_000 });
 
-  // Restore: that moment is the page, as one new step on top. Undo right after brings back where he was.
+  // Two presses while a look is still starting (a save is on its way out first): the page put back is the real one.
+  await add(page, "Spacer", 5);
+  await openHistory(page);
+  await rows(page).nth(3).click({ noWaitAfter: true });
+  await rows(page).nth(2).click({ noWaitAfter: true });
+  await expect(page.locator(".editor-looking")).toBeVisible({ timeout: 15_000 });
+  await list(page).getByRole("button", { name: "Back to now" }).click();
+  await expect(blocks(page)).toHaveCount(5);
+  await page.keyboard.press("Escape");
+  await (await pageTools(page)).getByRole("button", { name: "Undo" }).click();
+  await expect(blocks(page)).toHaveCount(4);
+  await rested(page);
+
+  // Restore, with a step waiting under Redo (the spacer just undone): that moment is the page, on top of every step
+  // there was. None is thrown away, the page he was on is a step too, and Undo right after brings it back.
   await openHistory(page);
   await rows(page).nth(2).click();
   await expect(blocks(page)).toHaveCount(2);
   await list(page).getByRole("button", { name: /^Restore / }).click();
   await expect(blocks(page)).toHaveCount(2);
-  await expect(list(page)).toContainText("Restored");
-  await expect(rows(page).nth(1)).toContainText("Added a divider");
-  await expect(rows(page)).toHaveCount(5);
+  await expect(list(page).getByRole("status")).toContainText("Restored");
+  await expect(rows(page).nth(1)).toContainText("Edited the page");
+  await expect(rows(page).nth(2)).toContainText("Added a spacer");
+  await expect(rows(page)).toHaveCount(7);
   await page.keyboard.press("Escape");
   await saved(page);
   await (await pageTools(page)).getByRole("button", { name: "Undo" }).click();

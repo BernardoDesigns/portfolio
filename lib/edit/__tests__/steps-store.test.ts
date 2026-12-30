@@ -49,6 +49,12 @@ describe("the steps kept through a refresh", () => {
     expect(back.steps[0].id).toBe("s10");
     expect(back.index).toBe(0);
     expect(back.steps).toHaveLength(STEP_CAP);
+    // Undone all the way: the first hundred from the page on, and none of the older ones went, so nothing says trimmed.
+    const first = newest(kept(130, 0));
+    expect(first.steps).toHaveLength(STEP_CAP);
+    expect(first.steps[0].id).toBe("s0");
+    expect(first.index).toBe(0);
+    expect(first.trimmed).toBe(false);
   });
 
   it("read as nothing when the text is not this code's", () => {
