@@ -74,8 +74,10 @@ test("a mouse gets the pill over an image, a click opens it larger, clicks walk 
   await expect.poll(() => step(page)).toBe("4");
   await expect(last).toHaveAttribute("aria-pressed", "true");
   await expect.poll(async () => (await big(page).boundingBox())!.width).toBeCloseTo(1600, -1);
-  // The wheel and the plus key stop there too.
-  await page.mouse.wheel(0, -4000);
+  // A pinch and the plus key stop there too.
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, -400);
+  await page.keyboard.up("Control");
   await page.keyboard.press("+");
   await page.waitForTimeout(300);
   expect((await big(page).boundingBox())!.width).toBeLessThanOrEqual(1601);
@@ -141,7 +143,8 @@ test("a zoomed image follows a mouse drag, stops at its edge, and the drag's rel
   const room = (await stage.boundingBox())!;
   expect(edge.x + edge.width).toBeCloseTo(room.x + room.width, 0);
 
-  // Two fingers on a trackpad (a wheel event that isn't a notch) move it too, and don't zoom.
+  // Two fingers on a trackpad, or the wheel (both are wheel events), move it too and don't zoom: sideways and up
+  // together, then straight down.
   await page.mouse.move(middle.x, middle.y);
   await page.mouse.wheel(-90, 30);
   await page.mouse.wheel(-90, 30);
@@ -150,19 +153,30 @@ test("a zoomed image follows a mouse drag, stops at its edge, and the drag's rel
   expect(swiped.width, "a swipe doesn't zoom").toBeCloseTo(edge.width, 0);
   expect(swiped.x - edge.x).toBeCloseTo(180, 0);
   expect(swiped.y - edge.y).toBeCloseTo(-60, 0);
+  await page.mouse.wheel(0, -100);
+  await page.waitForTimeout(200);
+  const down = (await big(page).boundingBox())!;
+  expect(down.width).toBeCloseTo(edge.width, 0);
+  expect(down.y - swiped.y).toBeCloseTo(100, 0);
+  expect(down.x).toBeCloseTo(swiped.x, 0);
   expect(await step(page)).toBe("4");
-  // A pinch (the browser sends a wheel with Ctrl held) still zooms, out here.
-  await page.waitForTimeout(250);
+  // A pinch (the browser sends a wheel with Ctrl held) still zooms: out, then in again.
   await page.keyboard.down("Control");
   await page.mouse.wheel(0, 60);
-  await page.keyboard.up("Control");
   await expect.poll(async () => (await big(page).boundingBox())!.width).toBeLessThan(edge.width - 100);
-  // And a wheel's notch zooms as it did.
+  const out = (await big(page).boundingBox())!.width;
+  await page.mouse.wheel(0, -30);
+  await page.keyboard.up("Control");
+  await expect.poll(async () => (await big(page).boundingBox())!.width).toBeGreaterThan(out + 50);
+  // At fit there is nowhere to go: a swipe or the wheel leaves the image as it is.
   await page.keyboard.press("0");
   await expect.poll(() => step(page)).toBe("1");
   await page.waitForTimeout(400);
-  await page.mouse.wheel(0, -100);
-  await expect.poll(async () => (await big(page).boundingBox())!.width).toBeGreaterThan(fit.width + 20);
+  const rest = (await big(page).boundingBox())!;
+  await page.mouse.wheel(40, -100);
+  await page.waitForTimeout(200);
+  const still = (await big(page).boundingBox())!;
+  expect([Math.round(still.x), Math.round(still.y), Math.round(still.width)]).toEqual([Math.round(rest.x), Math.round(rest.y), Math.round(rest.width)]);
   expect(errors).toEqual([]);
 });
 

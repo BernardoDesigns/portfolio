@@ -74,26 +74,20 @@ export function zoomed(view: View, scale: number, image: Size, stage: Size, at =
   return held({ scale: to, x: at.x - ((at.x - view.x) / view.scale) * to, y: at.y - ((at.y - view.y) / view.scale) * to }, image, stage, max);
 }
 
-export type Wheel = { deltaX: number; deltaY: number; deltaMode: number; ctrlKey: boolean; metaKey: boolean; wheelDeltaY?: number };
-/** Wheel events closer together than this are one gesture, and a gesture stays what it started as. */
-export const WHEEL_GAP = 180;
+export type Wheel = { deltaX: number; deltaY: number; deltaMode: number; ctrlKey: boolean; metaKey: boolean };
 
 /**
- * What a wheel event is for (Bernardo, Dec 29, 2026: "zoom works but pan does not when a user has zoomed in"). Two
- * fingers swiping on a trackpad and a wheel's notches both arrive as wheel events:
- * - with Ctrl or Command held it zooms (a trackpad pinch arrives as a wheel with Ctrl held);
- * - a wheel's notch zooms, as it always has: whole lines, or the 120 a notch has always counted in `wheelDelta`,
- *   straight up or down;
- * - anything else is a swipe, and moves the image.
- * `last` is what the event before it was when that one came less than WHEEL_GAP ago: a swipe that happens to pass
- * through a notch's numbers stays a swipe.
+ * What a wheel event asks of the open image (Bernardo, Dec 29, 2026: "zoom works but pan does not when a user has
+ * zoomed in"). Two fingers swiping on a trackpad, a wheel's notches and a trackpad's pinch all arrive as wheel events:
+ * - with Ctrl or Command held it zooms (a pinch arrives as a wheel with Ctrl held): `zoom` is the scale's factor;
+ * - anything else moves the image by `x` and `y`, the way the same wheel or swipe scrolls a page.
+ * Nothing is guessed about the device: a wheel's notch and a swipe send the same event, and what each browser puts in
+ * it differs. Deltas in lines (Firefox's wheel) or pages are turned into pixels first.
  */
-export function wheelKind(event: Wheel, last?: "zoom" | "pan"): "zoom" | "pan" {
-  if (event.ctrlKey || event.metaKey) return "zoom";
-  if (last) return last;
-  if (event.deltaMode !== 0) return "zoom";
-  const notch = event.wheelDeltaY !== undefined && event.wheelDeltaY !== 0 && event.wheelDeltaY % 120 === 0;
-  return notch && event.deltaX === 0 ? "zoom" : "pan";
+export function wheelMove(event: Wheel, page: number): { zoom: number } | { x: number; y: number } {
+  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? page : 1;
+  if (event.ctrlKey || event.metaKey) return { zoom: Math.exp(-event.deltaY * unit * (event.ctrlKey ? 0.01 : 0.002)) };
+  return { x: -event.deltaX * unit || 0, y: -event.deltaY * unit || 0 };
 }
 
 /** The step a click on the image goes to: the next one up, and from the last back to fit. */

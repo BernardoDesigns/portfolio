@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { DOT } from "../home/preview-window";
 import { ArrowGlyph, CrossGlyph } from "../icons";
-import { drawn, FIT, fitted, held, MAX, nextStep, pillWidth, pillWords, reachOf, realSlides, seat, stepBy, stepOf, STEPS, stepsFor, stepWords, transformOf, WHEEL_GAP, wheelKind, zoomed, type Size, type View } from "./lightbox";
+import { drawn, FIT, fitted, held, MAX, nextStep, pillWidth, pillWords, reachOf, realSlides, seat, stepBy, stepOf, STEPS, stepsFor, stepWords, transformOf, wheelMove, zoomed, type Size, type View } from "./lightbox";
 
 /** The figures whose images open: an image block and a slide show, in a case study's own text. */
 const FIGURES = "main.case-study figure.block-image, main.case-study figure.slide-show";
@@ -21,7 +21,7 @@ const SWIPE = 50;
  * that lets you see it larger and has zoom controls"; his pick of the sketch, "Grows in place" with the "Click to
  * enlarge" pill). No new surface: the page's own ground comes up over the text and the image grows from where it
  * sits to the size of the window. Three steps, 1×, 2× and 4×; a click on the image walks through them, a drag moves a
- * zoomed image, a wheel or a pinch zooms on the spot, and a slide show keeps its arrows.
+ * zoomed image as do two fingers on a trackpad and the wheel, a pinch zooms on the spot, and a slide show keeps its arrows.
  *
  * It is mounted once by the case study's layout and listens on the page, so the blocks stay server components. A
  * figure that opens carries one button, the magnifier (components/blocks/ZoomOpen.tsx): the server leaves it out in the
@@ -287,19 +287,26 @@ export function Lightbox() {
       } else return;
       event.preventDefault();
     };
-    let wheeled: { kind: "zoom" | "pan"; at: number } | null = null;
     const onWheel = (event: WheelEvent) => {
       if (!open || closing) return;
       event.preventDefault();
-      const now = performance.now();
-      // Ctrl or Command decides for its own event only: lifting the key mid swipe goes back to what the swipe was.
-      const keyed = event.ctrlKey || event.metaKey;
-      const kind = wheelKind(event as WheelEvent & { wheelDeltaY?: number }, wheeled && now - wheeled.at < WHEEL_GAP ? wheeled.kind : undefined);
-      if (!keyed) wheeled = { kind, at: now };
-      // A trackpad pinch arrives as a wheel with Ctrl held, in finer steps.
-      if (kind === "zoom") return to(view.scale * Math.exp(-event.deltaY * (event.ctrlKey ? 0.01 : 0.002)), centerOf(event), false);
-      // Two fingers swiping: the image goes with them, as far as its edge. At fit there is nowhere to go.
-      if (view.scale > 1 + 1e-3) draw(held({ ...view, x: view.x - event.deltaX, y: view.y - event.deltaY }, size, stageBox(), reach));
+      const move = wheelMove(event, stageBox().height);
+      // A trackpad's pinch, or the wheel with Ctrl or Command: zoom on the spot under the pointer.
+      if ("zoom" in move) return to(view.scale * move.zoom, centerOf(event), false);
+      // Two fingers swiping, or the wheel: the image goes with them, as far as its edge. At fit there is nowhere to go.
+      if (view.scale > 1 + 1e-3) draw(held({ ...view, x: view.x + move.x, y: view.y + move.y }, size, stageBox(), reach));
+    };
+    // Safari on a Mac sends a trackpad's pinch as gesture events of its own, never as a wheel. (On an iPhone the
+    // fingers are followed as pointers below, and these are left alone.)
+    let pinched: number | null = null;
+    const onGesture = (event: Event) => {
+      event.preventDefault();
+      if (!open || closing || fingers.size) return;
+      const gesture = event as Event & { scale?: number; clientX?: number; clientY?: number };
+      if (event.type === "gesturestart" || pinched === null) pinched = view.scale;
+      if (event.type === "gestureend") return void (pinched = null);
+      if (typeof gesture.scale !== "number") return;
+      to(pinched * gesture.scale, typeof gesture.clientX === "number" ? centerOf(gesture as { clientX: number; clientY: number }) : undefined, false);
     };
 
     const fingers = new Map<number, { x: number; y: number }>();
@@ -463,6 +470,7 @@ export function Lightbox() {
     stepsEl.addEventListener("click", onStep);
     turnEl.addEventListener("click", onTurn);
     room.addEventListener("wheel", onWheel, { passive: false });
+    for (const type of ["gesturestart", "gesturechange", "gestureend"]) room.addEventListener(type, onGesture);
     room.addEventListener("pointerdown", onDown);
     room.addEventListener("pointermove", onDrag);
     room.addEventListener("pointerup", onUp);
@@ -483,6 +491,7 @@ export function Lightbox() {
       stepsEl.removeEventListener("click", onStep);
       turnEl.removeEventListener("click", onTurn);
       room.removeEventListener("wheel", onWheel);
+      for (const type of ["gesturestart", "gesturechange", "gestureend"]) room.removeEventListener(type, onGesture);
       room.removeEventListener("pointerdown", onDown);
       room.removeEventListener("pointermove", onDrag);
       room.removeEventListener("pointerup", onUp);

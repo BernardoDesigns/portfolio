@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Image } from "../../components/blocks/Image";
 import { SlideShow } from "../../components/blocks/SlideShow";
-import { FIT, LEAST, MAX, STEPS, drawn, fitted, held, nextStep, pillWidth, pillWords, reachOf, realSlides, seat, stepBy, stepOf, stepsFor, stepWords, transformOf, wheelKind, zoomed } from "../../components/case/lightbox";
+import { FIT, LEAST, MAX, STEPS, drawn, fitted, held, nextStep, pillWidth, pillWords, reachOf, realSlides, seat, stepBy, stepOf, stepsFor, stepWords, transformOf, wheelMove, zoomed } from "../../components/case/lightbox";
 import { findLiteralColors } from "./literal-colors";
 
 const root = path.resolve(__dirname, "../..");
@@ -187,31 +187,28 @@ describe("the lightbox's styles", () => {
 });
 
 // Bernardo, Dec 29, 2026: "zoom works but pan does not when a user has zoomed in". Two fingers on a trackpad zoomed.
-describe("what a wheel event is for", () => {
-  const event = (over: Partial<Parameters<typeof wheelKind>[0]>) => ({ deltaX: 0, deltaY: 0, deltaMode: 0, ctrlKey: false, metaKey: false, ...over });
-  it("moves the image for a trackpad's swipe, whatever way it goes", () => {
-    expect(wheelKind(event({ deltaY: 4, wheelDeltaY: -12 }))).toBe("pan");
-    expect(wheelKind(event({ deltaX: -31, deltaY: 2, wheelDeltaY: -6 }))).toBe("pan");
-    expect(wheelKind(event({ deltaX: 9, deltaY: 0, wheelDeltaY: 0 }))).toBe("pan");
-    // No wheelDelta to read (not every browser has it): a pixel wheel is taken for a swipe.
-    expect(wheelKind(event({ deltaY: 17 }))).toBe("pan");
+describe("what a wheel event asks of the open image", () => {
+  const event = (over: Partial<Parameters<typeof wheelMove>[0]>) => ({ deltaX: 0, deltaY: 0, deltaMode: 0, ctrlKey: false, metaKey: false, ...over });
+  it("moves the image the way the fingers go, for a swipe and for a wheel's notch alike", () => {
+    expect(wheelMove(event({ deltaY: 4 }), 600)).toEqual({ x: 0, y: -4 });
+    expect(wheelMove(event({ deltaX: -31, deltaY: 2 }), 600)).toEqual({ x: 31, y: -2 });
+    // Chrome's notch, a Mac's accelerated one and Safari's are all just a move.
+    expect(wheelMove(event({ deltaY: 100 }), 600)).toEqual({ x: 0, y: -100 });
+    expect(wheelMove(event({ deltaY: 4.0002 }), 600)).toEqual({ x: 0, y: -4.0002 });
   });
-  it("zooms for a pinch, for Command, and for a wheel's notch", () => {
-    expect(wheelKind(event({ deltaY: -3, ctrlKey: true, wheelDeltaY: 9 }))).toBe("zoom");
-    expect(wheelKind(event({ deltaY: 40, metaKey: true, wheelDeltaY: -120 }))).toBe("zoom");
-    expect(wheelKind(event({ deltaY: 100, wheelDeltaY: -120 }))).toBe("zoom");
-    expect(wheelKind(event({ deltaY: -300, wheelDeltaY: 360 }))).toBe("zoom");
-    expect(wheelKind(event({ deltaY: 3, deltaMode: 1 }))).toBe("zoom");
+  it("turns lines and pages into pixels (Firefox's wheel counts in lines)", () => {
+    expect(wheelMove(event({ deltaY: 3, deltaMode: 1 }), 600)).toEqual({ x: 0, y: -48 });
+    expect(wheelMove(event({ deltaY: 1, deltaMode: 2 }), 600)).toEqual({ x: 0, y: -600 });
   });
-  it("keeps a gesture what it began as: a swipe passing through a notch's numbers still moves", () => {
-    expect(wheelKind(event({ deltaY: 40, wheelDeltaY: -120 }), "pan")).toBe("pan");
-    expect(wheelKind(event({ deltaY: 3, wheelDeltaY: -9 }), "zoom")).toBe("zoom");
-    // A pinch in the middle of a swipe still zooms.
-    expect(wheelKind(event({ deltaY: 3, ctrlKey: true }), "pan")).toBe("zoom");
-  });
-  it("is asked by the enlarged view, which moves a zoomed image by the swipe", () => {
-    const code = read("components/case/Lightbox.tsx");
-    expect(code).toMatch(/wheelKind\(/);
-    expect(code).toMatch(/x: view\.x - event\.deltaX, y: view\.y - event\.deltaY/);
+  it("zooms for a pinch and for Command with the wheel: in for fingers apart, out for together", () => {
+    const pinchOut = wheelMove(event({ deltaY: -10, ctrlKey: true }), 600);
+    const pinchIn = wheelMove(event({ deltaY: 10, ctrlKey: true }), 600);
+    expect("zoom" in pinchOut && pinchOut.zoom).toBeCloseTo(Math.exp(0.1), 6);
+    expect("zoom" in pinchIn && pinchIn.zoom).toBeLessThan(1);
+    const command = wheelMove(event({ deltaY: -100, metaKey: true }), 600);
+    expect("zoom" in command && command.zoom).toBeCloseTo(Math.exp(0.2), 6);
+    // A line-mode wheel with Ctrl zooms by its pixels, not by a sliver.
+    const lines = wheelMove(event({ deltaY: -3, deltaMode: 1, ctrlKey: true }), 600);
+    expect("zoom" in lines && lines.zoom).toBeCloseTo(Math.exp(0.48), 6);
   });
 });
