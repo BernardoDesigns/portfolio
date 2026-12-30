@@ -62,6 +62,16 @@ ul { padding-left: 18px; margin: 0; }
 .ticks i[data-wall] { flex: 0 0 3px; height: 26px; opacity: 1; background: repeating-linear-gradient(var(--ink) 0 3px, transparent 3px 6px); }
 .ticks i[data-gone] { opacity: .12; }
 .strip .ends { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; color: #55544f; }
+/* Round 2: a wide window, so the changed text shows beside the list. */
+.frame.wide { aspect-ratio: 1440 / 640; }
+.frame.wide .stage { width: 1440px; height: 640px; transform: scale(calc(100cqw / 1440px)); background-position: 0 -260px; font-size: 14px; }
+.frame.wide .list { width: 360px; }
+.frame.wide .list li { padding: 11px 16px; }
+.list .acts { display: flex; gap: 10px; justify-content: flex-end; padding: 12px 16px; }
+.list .acts button { font: inherit; background: none; color: var(--ink); border: 1px solid var(--ink); border-radius: 999px; padding: 8px 16px; }
+.list .acts button[data-main] { background: var(--ink); color: var(--paper); }
+.banner { left: 310px; bottom: 24px; padding: 10px 18px; white-space: nowrap; }
+.thumb { right: 392px; bottom: 150px; width: 384px; height: 240px; background-image: url("shots/desk-dark-fresh.jpg"); background-size: cover; }
 .finger { position: absolute; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #ffe45c; background: rgb(255 228 92 / .25); }
 
 .phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px; margin-top: 12px; }
@@ -87,6 +97,78 @@ td, th { border: 1px solid var(--line); padding: 7px 10px; text-align: left; ver
     <div><b>How to read the frames</b>The dark screens are captures of the real editor on a sample study. Only the parts flagged <span style="background:#ffe45c;font:600 10px 'JB',monospace;padding:1px 5px;letter-spacing:.08em">NEW</span> are drawn. Step names and times are made up.</div>
   </div>
 
+  <h2 style="margin-top:8px">Round 2: the list, with a look before the restore</h2>
+  <p class="lede">Your words on round 1: "I like opt-2 if it shows me a preview of the page before I commit to restoring to that version. The timestamp is a nice addition". Two ways to look first. In both, nothing changes until you say Restore, and Command Z still walks one step at a time.</p>
+  <div class="options" style="grid-template-columns: 1fr; margin-bottom: 44px">
+    <section class="option" data-pick>
+      <p class="tag">opt-4 · the one I would pick</p>
+      <h2>The page is the preview</h2>
+      <p>Press a row and the page itself shows that moment, full size, scrollable, not editable. The list stays open with that row marked and two ways on: Restore, or Back to now. Press other rows to compare moments.</p>
+      <h3>History open, standing at now</h3>
+      <div class="frame wide"><div class="stage edited">
+        <div class="new list">
+          <header><span>History</span><span>14 steps</span></header>
+          <ol>
+            <li data-here><span>Now</span><span>3:14 PM</span></li>
+            <li><span>Typed in a text block</span><span>3:14 PM</span></li>
+            <li><span>Moved an image up</span><span>3:13 PM</span></li>
+            <li><span>Changed a caption</span><span>3:13 PM</span></li>
+            <li><span>Added a slide show</span><span>3:09 PM</span></li>
+          </ol>
+          <footer>9 more · Opened 2:41 PM · press a row to look</footer>
+        </div>
+      </div></div>
+      <h3>A row pressed: the page shows 3:13 PM, before the typing. Nothing is changed yet</h3>
+      <div class="frame wide"><div class="stage fresh">
+        <div class="new banner">Looking at 3:13 PM · before "Typed in a text block"</div>
+        <div class="new list">
+          <header><span>History</span><span>14 steps</span></header>
+          <ol>
+            <li data-ahead><span>Now</span><span>3:14 PM</span></li>
+            <li data-ahead><span>Typed in a text block</span><span>3:14 PM</span></li>
+            <li data-here><span>Moved an image up</span><span>3:13 PM</span></li>
+            <li><span>Changed a caption</span><span>3:13 PM</span></li>
+            <li><span>Added a slide show</span><span>3:09 PM</span></li>
+          </ol>
+          <footer class="acts"><button>Back to now</button><button data-main>Restore 3:13 PM</button></footer>
+        </div>
+      </div></div>
+      <ul class="assumes">
+        <li>Assumes looking is not a step: autosave and Publish wait while you look, and Escape is Back to now.</li>
+        <li>Assumes Restore is itself one step, so Command Z right after it brings back where you were.</li>
+        <li>Phone: the same, the list covers the lower half and the page shows above it.</li>
+      </ul>
+    </section>
+
+    <section class="option">
+      <p class="tag">opt-5</p>
+      <h2>A small picture beside the row</h2>
+      <p>Point at a row and a small picture of the page at that moment hangs beside the list. Press the row to restore. The page behind never changes until then.</p>
+      <h3>Pointing at a row</h3>
+      <div class="frame wide"><div class="stage edited">
+        <div class="new thumb"></div>
+        <div class="new list">
+          <header><span>History</span><span>14 steps</span></header>
+          <ol>
+            <li data-here><span>Now</span><span>3:14 PM</span></li>
+            <li><span>Typed in a text block</span><span>3:14 PM</span></li>
+            <li style="outline:2px solid var(--ink); outline-offset:-2px"><span>Moved an image up</span><span>3:13 PM</span></li>
+            <li><span>Changed a caption</span><span>3:13 PM</span></li>
+            <li><span>Added a slide show</span><span>3:09 PM</span></li>
+          </ol>
+          <footer>9 more · Opened 2:41 PM · press a row to restore</footer>
+        </div>
+      </div></div>
+      <ul class="assumes">
+        <li>A picture this small can't show a changed word or caption, which is most steps.</li>
+        <li>Phone: there is no pointing, so a first tap would show the picture and a second would restore.</li>
+        <li>Assumes the picture shows the top of the page, not the place that changed.</li>
+      </ul>
+    </section>
+  </div>
+  <p class="lede">The hardest stop is as drawn for opt-2 below: rows made on a draft that has since changed sit under a line and can't be looked at or restored. You said that case is rare, so it gets a plain line and nothing more.</p>
+
+  <h2 style="margin:36px 0 12px">Round 1</h2>
   <div class="options">
     <section class="option">
       <p class="tag">opt-1</p>

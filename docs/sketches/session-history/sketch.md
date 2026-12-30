@@ -35,6 +35,11 @@ Hardest: Broken, because steps kept from a draft that has since changed would un
 - opt-2 | structure: Page > History opens a list of the session's steps, newest on top, each named for what changed, and a press on a row goes there | assumes: a step can be named from what changed between two states; the list replaces today's note
 - opt-3 | structure: a hold on the undo arrow grows a strip of steps from it, a slide along it reads each step and letting go lands there | assumes: a hold is findable with nothing on the arrow to say so; a keyboard walks the strip with arrow keys
 
+- opt-4 | structure: opt-2's list, and a press on a row shows that moment on the page itself, full size and not editable, with Restore and Back to now in the list; nothing changes until Restore | assumes: looking is not a step and autosave waits; Restore is one step that Command Z takes back; Escape is Back to now
+- opt-5 | structure: opt-2's list, and pointing at a row hangs a small picture of the page at that moment beside it; a press on the row restores | assumes: a small picture is enough to tell moments apart; a phone needs a first tap to see it
+
+Round 2 (opt-4, opt-5) follows his words on round 1, Dec 30, 16:24 ET: "I like opt-2 if it shows me a preview of the page before I commit to restoring to that version. The timestamp is a nice addition". Also his: "I think its rare that I would be working in multiple tabs and devices".
+
 Shared: every option keeps the steps through a refresh in the same tab and breaks typing into a step at each pause.
 
 ## Existing UI
