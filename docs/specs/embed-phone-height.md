@@ -1,5 +1,7 @@
 # An embedded page's height on a phone
 
+Gaps: 0
+
 Bernardo, Dec 30, 2026 (an iPhone screenshot of Humble Bundle, his Featured Bundle Engine cut off under its first rows): "found a new bug on mobile link embeds, we need the height to match the desktop height somehow or is there a better way?"
 
 ## Why it was cut
@@ -44,3 +46,5 @@ None new. The page inside the box takes the finger as before: a swipe that start
 - The better way he asked about, weighed and not built: drawing the page at its desktop width and shrinking it to fit would show the desktop layout whole, with type and buttons a third of their size and too small to press. Matching the desktop's height keeps the page's own phone layout at a size a finger can use.
 - A page taller than the box still scrolls inside it. Only a page that reports its own height can be shown whole, and only a listed widget does.
 - There is no setting for the phone's height: it follows the desktop box.
+- A tall box of a page that scrolls takes the finger: where the stop holds it, about 15% of the screen and the caption are left to scroll the study from. Owed to his iPhone.
+- An upright window of 700 to 767px (a small tablet) still stacks its blocks and keeps the desktop's shape: 616 x 347 at 700 x 900. 700px is the stylesheet's phone width, the slide show's too; he asked about the phone.
