@@ -49,7 +49,13 @@ test("the menu stays under the selected block through Duplicate, Move, Delete an
   // Text, a heading, an image's tall empty slot, a heading.
   let count = 1;
   for (const find of ["section", "image", "section"]) {
-    await canvas(page).getByRole("button", { name: "Add block" }).last().click();
+    // Pressed again until the picker is open. Straight after fold() the press sometimes opened nothing (3 runs in 19
+    // in the cloud container, Dec 30, 2026, each time on the press after the Image block). Why is not known: the
+    // button did not move and nothing covered it. No person presses that soon after a block lets go.
+    await expect(async () => {
+      if (!(await picker(page).count())) await canvas(page).getByRole("button", { name: "Add block" }).last().click();
+      await expect(picker(page).getByRole("combobox", { name: "Filter block types" })).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 15_000 });
     await picker(page).getByRole("combobox", { name: "Filter block types" }).fill(find);
     await page.keyboard.press("Enter");
     await expect(blocks(page)).toHaveCount(++count);
