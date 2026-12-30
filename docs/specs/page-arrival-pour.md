@@ -38,6 +38,13 @@ Bernardo, Dec 30, 2026, after seeing a hard cut in the editor: "the board animat
 - As on the public page: only a row does it. A reload, Back, the edit key, an address opened cold, any other link and reduced motion pour nothing.
 - The editor's page draws its seams from its `main`; they leave and come back with the boards the same way.
 
+Gap test for this section (Dec 30, 2026, a fresh Builder on a dry run, after the code): 4 gaps. Bernardo was not asked; the answers are the builder's picks.
+
+1. "New case study" and a row menu's Duplicate also open an editor from the list. Pick: they do not pour. Neither drains or plays the header in today, and only a row does it.
+2. With a device preview on, a study's end rows sit in a page narrower than the window. Pick: the press is a share of that page's own width at both ends, so the first board is the one under the row.
+3. The editor's stylesheet arrives after the header has played in. Pick: no pour once 1500ms have passed; boards behind a settled page would read as a glitch.
+4. What proves it? Pick: the gate test in `e2e/gate/entry-and-pin.e2e.ts` (the row pressed off its middle, the first board under it, a reload pours nothing) and stills of the editor from a production build, light at 1280 and dark at 390. A study's end rows in the editor have no browser test.
+
 ## Differences from the sketch he approved
 
 - The sketch started the headline 340ms after the drain ended. On the site it starts 340ms after the page starts to change, while the drain is ending. The build keeps the site's timing ("the page loads as it does today"), so the headline lands while more of the boards are still pouring than the sketch showed. The sketch in the folder is corrected to match.
