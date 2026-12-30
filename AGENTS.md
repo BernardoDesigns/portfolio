@@ -33,6 +33,15 @@ Written for the setup of Dec 26, 2026: cloud threads, each building one whole fe
 
 **A small merge waits for a long build.** Before asking Bernardo for a merge, and again right before merging, run `bash ~/.claude/atelier/guardrails/merge-order.sh <PR number>`. If it warns that a bigger pull request in its final checks would have to run them again, say so above the question and suggest that one goes first. It never blocks: he decides.
 
+## Atelier in every thread
+
+Every thread works from the latest Atelier release (Bernardo, Dec 30, 2026). A cloud container starts without it: nothing in `~/.claude` on his Mac comes along, and this repo's session hooks don't run in a project thread.
+
+- In a cloud container, run `bash tools/atelier-latest.sh` first, and again before each new build. It puts the newest release at `~/.claude/atelier` and prints its version. Then read `~/.claude/atelier/global/CLAUDE.md`. While a build is open it keeps the release that build started on.
+- A command or agent the session doesn't list yet is read by path, from `~/.claude/atelier/commands/` or `~/.claude/atelier/agents/`.
+- If it fails, say so in the thread and go on with this repo's own copies of the checks. Never name an Atelier version you didn't load.
+- On the Mac there is nothing to run: Atelier updates itself when a session starts.
+
 ## Models
 
 Atelier picks the Builder's model for each build (`~/.claude/atelier/disciplines/models.md`). The custom CMS always gets the strongest one:
@@ -72,7 +81,7 @@ A cloud container runs the whole floor: unit tests, the gate browser tests and t
 
 ## New and shaky browser tests
 
-Atelier's test checks (2.18.0) live in `.github/atelier/`, and `python3 ~/.claude/atelier/templates/ci/install.py . --tests-only` refreshes them. Don't edit them here.
+Atelier's test checks live in `.github/atelier/`. Don't edit them here. No version is written here on purpose: a number kept by hand went old and made matching files look behind (Dec 30, 2026). The files are the answer. `python3 ~/.claude/atelier/templates/ci/install.py . --stale` names each one that differs from the Atelier you have and prints nothing when they all match, and `tools/atelier-latest.sh` runs it for you. If it names any, `--tests-only` in place of `--stale` refreshes them, in a pull request of its own.
 
 - A browser test a pull request adds or changes has to pass five times in a row before the merge. Try it first, with the work committed: `python3 -I -B .github/atelier/new-tests.py origin/main`.
 - Every night the whole browser suite runs again and again on main. A test that fails now and then gets a line under `## Known failures` in `docs/atelier-findings.md`, in a pull request of its own. The second date on a line means it is fixed before the next feature.
