@@ -3740,10 +3740,9 @@ body:has(.case-study) {
   content: counter(item);
 }
 
-/* Headings inside text: h2 is a section title, h3 a smaller slab, h4 a mono label. */
+/* Headings inside text: h2 is set like a section title, h3 smaller, h4 a mono label. None carries a slab: the rule
+   above belongs to the Section heading block (Bernardo, Dec 30, 2026). */
 :is(.rich-text, .case-header) :is(h2, h3) {
-  padding-top: 0.5rem;
-  border-top: var(--rule-slab) solid var(--fg);
   font-family: var(--font-display);
   line-height: var(--leading-statement);
   text-transform: uppercase;

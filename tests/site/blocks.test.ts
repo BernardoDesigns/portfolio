@@ -474,9 +474,11 @@ describe("reading text and headings", () => {
     expect(rule(`${text} code`)).toMatch(/font-family: var\(--font-mono\); font-size: max\(0\.9em, var\(--type-body-min\)\);/);
   });
 
-  it("sets h2 as a section title, h3 as Anton at 36px under a slab, h4 as mono 700 with no slab", () => {
+  it("sets h2 at a section title's size, h3 as Anton at 36px, h4 as mono 700, and none of them under a slab", () => {
     const text = ":is(.rich-text, .case-header)";
-    expect(rule(`${text} :is(h2, h3)`)).toMatch(/border-top: var\(--rule-slab\) solid var\(--fg\); font-family: var\(--font-display\);/);
+    expect(rule(`${text} :is(h2, h3)`)).toMatch(/font-family: var\(--font-display\);/);
+    // Bernardo, Dec 30, 2026: no top border on H2 and H3 in text. The Section heading block keeps its slab.
+    expect(rule(`${text} :is(h2, h3)`)).not.toMatch(/border|padding-top/);
     expect(rule(`${text} h2`)).toMatch(/font-size: var\(--type-section\);/);
     expect(rule(`${text} h3`)).toMatch(/font-size: var\(--type-heading-min\);/);
     expect(rule(`${text} h4`)).toMatch(/font-family: var\(--font-mono\); font-size: var\(--type-mono-max\); font-weight: 700;/);
