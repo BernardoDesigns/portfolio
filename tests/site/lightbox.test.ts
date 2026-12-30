@@ -27,16 +27,19 @@ describe("the lightbox's arithmetic", () => {
     expect(fitted({ width: 0, height: 0 }, stage)).toEqual({ width: 0, height: 0 });
   });
 
-  it("walks a click through 1, 2, 4 and back to fit, and says what the next click does", () => {
+  it("walks a double tap through 1, 2, 4 and back to fit, and promises a mouse nothing over the open image", () => {
     expect(STEPS).toEqual([1, 2, 4]);
     expect([1, 2, 4].map((step) => nextStep(step))).toEqual([2, 4, 1]);
     expect(nextStep(1.5)).toBe(2);
     expect(nextStep(3)).toBe(4);
-    expect(pillWords(false, 1)).toBe("Click to enlarge");
-    expect(pillWords(true, 1)).toBe("Click to zoom");
-    expect(pillWords(true, 2)).toBe("Click to zoom");
-    expect(pillWords(true, 4)).toBe("Click to fit");
-    for (const words of ["Click to enlarge", "Click to zoom", "Click to fit"]) expect(words).not.toMatch(/rub/i);
+    // Bernardo, Dec 29, 2026: "click to zoom should only be on mobile surfaces". The pill promises a click on the
+    // page only; over the open image a mouse's click does nothing, and the pill says nothing.
+    expect(pillWords(false)).toBe("Click to enlarge");
+    expect(pillWords(true)).toBe("");
+    const code = read("components/case/Lightbox.tsx");
+    expect(code).toMatch(/if \(event\.pointerType === "mouse"\) return;/);
+    expect(code).not.toMatch(/Click to zoom|Click to fit/);
+    expect(read("components/case/lightbox.ts")).not.toMatch(/"Click to zoom"|"Click to fit"/);
   });
 
   it("knows the step a free zoom is on, and the next one either way", () => {
@@ -71,7 +74,6 @@ describe("the lightbox's arithmetic", () => {
     expect([4, 2.25, 1.83].map(stepWords)).toEqual(["4×", "2.3×", "1.8×"]);
     const steps = stepsFor(2.25);
     expect([nextStep(1, steps), nextStep(2.25, steps), stepBy(1, 1, steps), stepBy(2.25, 1, steps), stepBy(2.25, -1, steps), stepOf(2.25, steps)]).toEqual([2.25, 1, 2.25, 2.25, 1, 2.25]);
-    expect([pillWords(true, 1, steps), pillWords(true, 2.25, steps), pillWords(true, 1, [1]), pillWords(false, 1, [1])]).toEqual(["Click to zoom", "Click to fit", "", "Click to enlarge"]);
     const stage = { width: 390, height: 600 };
     expect(held({ scale: 9, x: 0, y: 0 }, onPhone, stage, 2.25).scale).toBe(2.25);
     expect(zoomed(FIT, 4, onPhone, stage, { x: 0, y: 0 }, 2.25).scale).toBe(2.25);

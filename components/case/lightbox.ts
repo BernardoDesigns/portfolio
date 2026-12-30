@@ -6,7 +6,7 @@
  * a scale and a shift of its center from the stage's center.
  */
 
-/** The three steps a click walks through, and the far end of a wheel or a pinch. */
+/** The three steps a finger's double tap walks through, and the far end of a pinch. */
 export const STEPS = [1, 2, 4] as const;
 export const MAX = STEPS[STEPS.length - 1];
 /** How close a free zoom (wheel, pinch) must be to a step for that step to read as the one it is on. */
@@ -145,11 +145,12 @@ export function transformOf(view: View, image: Size): string {
 
 const round = (value: number, places = 2) => Math.round(value * 10 ** places) / 10 ** places;
 
-/** What the pill says over the open image: what the next click does. Nothing over one with no zoom: a click does nothing. */
-export function pillWords(open: boolean, scale: number, steps: readonly number[] = STEPS): "Click to enlarge" | "Click to zoom" | "Click to fit" | "" {
-  if (!open) return "Click to enlarge";
-  if (steps.length < 2) return "";
-  return nextStep(scale, steps) > scale ? "Click to zoom" : "Click to fit";
+/**
+ * What the pill says: over an image on the page, what a click does. Over the open image, nothing: a mouse's click does
+ * nothing there (Bernardo, Dec 29, 2026: "click to zoom should only be on mobile surfaces").
+ */
+export function pillWords(open: boolean): "Click to enlarge" | "" {
+  return open ? "" : "Click to enlarge";
 }
 
 /** The pill's width for its words: the mono's 7.2px a letter at 12px, and the air "Click to open" has (136px for 13). */

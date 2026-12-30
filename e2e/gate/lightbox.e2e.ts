@@ -16,7 +16,7 @@ async function ready(page: Page) {
   return errors;
 }
 
-test("a mouse gets the pill over an image, a click opens it larger, clicks walk the zoom as far as the file has pixels, and Escape puts it back", async ({ page }) => {
+test("a mouse gets the pill over an image, a click opens it larger, the steps zoom as far as the file has pixels and a click on the open image doesn't, and Escape puts it back", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const errors = await ready(page);
   const small = page.locator("figure.block-image img").first();
@@ -70,8 +70,20 @@ test("a mouse gets the pill over an image, a click opens it larger, clicks walk 
   const last = box(page).locator('[data-step="4"]');
   await expect(last).toHaveText(`${Math.round(reach * 10) / 10}×`);
   const middle = { x: narrow.x + narrow.width / 2, y: narrow.y + narrow.height / 2 };
+  // Bernardo, Dec 29, 2026: "click to zoom should only be on mobile surfaces". A mouse's click on the image does
+  // nothing, with zoom to be had or not; the pill promises nothing there, and the pointer is plain until there is
+  // something to move.
   await page.mouse.click(middle.x, middle.y);
+  await page.waitForTimeout(400);
+  expect(await step(page)).toBe("1");
+  expect(Math.abs((await big(page).boundingBox())!.width - narrow.width)).toBeLessThan(2);
+  await expect(page.locator(".zoom-pill[data-shown]")).toHaveCount(0);
+  await expect(page.locator(".zoom-pill")).toHaveCount(1);
+  await expect(stage).toHaveCSS("cursor", "auto");
+  await last.click();
   await expect.poll(() => step(page)).toBe("4");
+  await page.mouse.move(middle.x, middle.y);
+  await expect(stage).toHaveCSS("cursor", "grab");
   await expect(last).toHaveAttribute("aria-pressed", "true");
   await expect.poll(async () => (await big(page).boundingBox())!.width).toBeCloseTo(1600, -1);
   // A pinch and the plus key stop there too.
@@ -81,11 +93,10 @@ test("a mouse gets the pill over an image, a click opens it larger, clicks walk 
   await page.keyboard.press("+");
   await page.waitForTimeout(300);
   expect((await big(page).boundingBox())!.width).toBeLessThanOrEqual(1601);
+  // A click on the zoomed image doesn't put it back either; the keys and the row of steps do.
   await page.mouse.click(middle.x, middle.y);
-  await expect.poll(() => step(page)).toBe("1");
-  // The row of steps and the keys do the same.
-  await last.click();
-  await expect.poll(() => step(page)).toBe("4");
+  await page.waitForTimeout(300);
+  expect(await step(page)).toBe("4");
   await page.keyboard.press("0");
   await expect.poll(() => step(page)).toBe("1");
 
@@ -111,8 +122,7 @@ test("a zoomed image follows a mouse drag, stops at its edge, and the drag's rel
   await expect(stage).not.toHaveAttribute("data-growing", "");
   const fit = (await big(page).boundingBox())!;
   const middle = { x: fit.x + fit.width / 2, y: fit.y + fit.height / 2 };
-  await page.waitForTimeout(450);
-  await page.mouse.click(middle.x, middle.y);
+  await box(page).locator('[data-step="4"]').click();
   await expect.poll(() => step(page)).toBe("4");
   await expect.poll(async () => (await big(page).boundingBox())!.width).toBeCloseTo(1600, -1);
   await page.waitForTimeout(400);

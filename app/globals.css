@@ -4600,7 +4600,6 @@ body:has(.case-study) {
   position: relative;
   grid-row: 2;
   overflow: hidden;
-  cursor: zoom-in;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -4609,6 +4608,11 @@ body:has(.case-study) {
 /* On its way out of the page and back, the image crosses the stage's edges. */
 .lightbox-stage[data-growing] {
   overflow: visible;
+}
+
+/* A zoomed image is moved by hand: the pointer says so. At fit a click on it does nothing, and the pointer is plain. */
+.lightbox-stage[data-in] {
+  cursor: grab;
 }
 
 .lightbox-stage[data-dragging] {
