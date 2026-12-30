@@ -28,7 +28,7 @@ async function presses(page: Page, side: "left" | "right", key: string, times: n
   for (let i = 0; i < times; i++) await page.keyboard.press(key);
 }
 
-test("an image goes edge to edge by key and by drag and comes back, text cannot, and the page shows it at every width with no sideways scroll", async ({ page, context }) => {
+test("an image goes edge to edge by key and by drag and comes back, text cannot, and the page shows it at every width, nothing wider than the window", async ({ page, context }) => {
   await page.goto("/edit/sign-in");
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
@@ -81,7 +81,8 @@ test("an image goes edge to edge by key and by drag and comes back, text cannot,
   await expect(placed(page)).toHaveAttribute("data-span", "11");
   await expect(line(page)).toHaveText("Columns 1 to 11 of 12");
 
-  // By pointer: the right point dragged to the window's edge. Then dragged back to the grid's own edge: columns 1 to 12.
+  // By pointer: the right point dragged to the window's edge. Half a column past the grid is not far enough: it takes more
+  // than half the gutter. Back in, it stays edge to edge until the pointer is on the grid again: then columns 1 to 12.
   await page.waitForTimeout(400);
   const grid = (await canvas(page).locator("[data-puck-dropzone]").boundingBox())!;
   const frame = (await page.locator("iframe").boundingBox())!;
@@ -91,13 +92,20 @@ test("an image goes edge to edge by key and by drag and comes back, text cannot,
     await page.mouse.down();
     return box.y + box.height / 2;
   };
+  const gutter = frame.x + view - (grid.x + grid.width);
+  expect(gutter).toBeGreaterThan(120);
   let y = await grab();
+  await page.mouse.move(grid.x + grid.width + gutter / 2 - 10, y, { steps: 8 });
+  await expect(placed(page)).toHaveAttribute("data-span", "12");
+  await expect(placed(page)).not.toHaveAttribute("data-edge");
   await page.mouse.move(frame.x + view - 6, y, { steps: 8 });
   await expect(placed(page)).toHaveAttribute("data-edge", "");
   await page.mouse.up();
   await page.waitForTimeout(400);
   y = await grab();
-  await page.mouse.move(grid.x + grid.width + 4, y, { steps: 8 });
+  await page.mouse.move(grid.x + grid.width + 8, y, { steps: 8 });
+  await expect(placed(page)).toHaveAttribute("data-edge", "");
+  await page.mouse.move(grid.x + grid.width - 8, y, { steps: 8 });
   await expect(placed(page)).not.toHaveAttribute("data-edge");
   await expect(placed(page)).toHaveAttribute("data-span", "12");
   await page.mouse.up();
@@ -107,9 +115,22 @@ test("an image goes edge to edge by key and by drag and comes back, text cannot,
   await page.mouse.up();
   await expect(placed(page)).toHaveAttribute("data-edge", "");
 
+  // A point pulled up to set the height, the pointer wandering in over the grid on the way: shorter, still edge to edge.
+  await page.waitForTimeout(400);
+  const tall = (await placed(page).locator("img").boundingBox())!.height;
+  // Mid window, clear of the editor's own buttons in the window's corner.
+  await canvas(page).locator('.editor-point[data-corner="br"]').evaluate((el) => el.scrollIntoView({ block: "center" }));
+  const low = (await canvas(page).locator('.editor-point[data-corner="br"]').boundingBox())!;
+  await page.mouse.move(low.x + low.width / 2, low.y + low.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(grid.x + grid.width - 60, low.y + low.height / 2 - 260, { steps: 10 });
+  await page.mouse.up();
+  await expect(placed(page)).toHaveAttribute("data-edge", "");
+  expect((await placed(page).locator("img").boundingBox())!.height).toBeLessThan(tall - 100);
+
   // Saved. Preview is the public page drawing the saved draft: wider than the frame, at the frame, on a tablet and on a
   // phone the figure and its picture are the window's width, the other images keep their columns,
-  // and nothing scrolls sideways.
+  // and nothing is wider than the window.
   await fold(page);
   await page.waitForTimeout(2_500);
   await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
@@ -130,8 +151,8 @@ test("an image goes edge to edge by key and by drag and comes back, text cannot,
     // The other images keep their columns.
     const other = (await pub.locator("article > figure.block-image:not([data-edge])").first().boundingBox())!;
     expect(other.x, `the next image at ${size.width}`).toBeGreaterThan(10);
-    await pub.evaluate(() => window.scrollTo(200, 0));
-    expect(await pub.evaluate(() => window.scrollX), `sideways scroll at ${size.width}`).toBe(0);
+    // Nothing is wider than the window (the body clips sideways overflow, so a scroll test would prove nothing).
+    expect(await pub.evaluate(() => Math.max(...[...document.querySelectorAll("article *")].map((el) => el.getBoundingClientRect().right))), `right edge at ${size.width}`).toBeLessThanOrEqual(wide + 1);
     if (SHOTS) {
       await figure.scrollIntoViewIfNeeded();
       await figure.locator("img").evaluate((img: HTMLImageElement) => img.decode().catch(() => {}));

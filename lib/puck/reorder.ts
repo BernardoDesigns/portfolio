@@ -49,7 +49,8 @@ export function dropPlace(blocks: Resting[], from: number, at: { y: number; star
     const placed = members.every((i) => others[i].placement);
     return { members, top, bottom, first: placed ? others[members[0]].placement!.start : 1, last: placed ? end(others[members.at(-1)!].placement!) : COLUMNS };
   });
-  const sideways = carried.pairs && at.start !== undefined;
+  // An edge to edge block is the whole row and more: carried, it only changes rows, and stays edge to edge.
+  const sideways = carried.pairs && at.start !== undefined && !carried.placement?.edge;
   const width = Math.min(COLUMNS, Math.max(1, Math.round(shown.span)));
   const over = sideways ? Math.min(COLUMNS + 1 - width, Math.max(1, Math.round(at.start!))) : 0;
   // On its own: the columns it is over, or the ones it had.

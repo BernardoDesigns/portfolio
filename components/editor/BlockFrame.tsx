@@ -222,18 +222,22 @@ export function BlockFrame({ children, after, selected = false, fixed = false, m
     return (edges[1] - edges[0]) * now.column;
   };
 
-  // The seam under the pointer. Past the grid's side by more than half the room to the window's edge (12px at least, where the
-  // gutter is thin) it is -1 or 13: edge to edge.
-  const seamAt = (x: number) => {
+  // The seam under the pointer, 0 to 12, or -1 and 13 for edge to edge. A block goes edge to edge when the pointer is past the
+  // grid's side by more than half the room to the window's edge (12px at least, where the gutter is thin), and comes back
+  // only when the pointer is on the grid again: between the two it stays as it is. Either change takes a drag that has gone
+  // further sideways than up or down, so pulling a point to set a height never flips it.
+  const seamAt = (x: number, y: number) => {
     const { grid, column } = seams();
     const view = wrap.current!.ownerDocument.documentElement.clientWidth;
-    if (x < grid.left - Math.max(12, grid.left / 2)) return -1;
-    if (x > grid.right + Math.max(12, (view - grid.right) / 2)) return COLUMNS + 1;
-    return Math.round((x - grid.left) / column);
+    const out = x < grid.left ? -1 : x > grid.right ? COLUMNS + 1 : null;
+    const sideways = Math.abs(x - press.current.x) > Math.abs(y - press.current.y);
+    const far = x < grid.left - Math.max(12, grid.left / 2) || x > grid.right + Math.max(12, (view - grid.right) / 2);
+    if (edge ? out !== null || !sideways : far && sideways) return out ?? (x < (grid.left + grid.right) / 2 ? -1 : COLUMNS + 1);
+    return Math.min(COLUMNS, Math.max(0, Math.round((x - grid.left) / column)));
   };
 
   // A press on a point: where it began, the height then, and the height last asked for (none until the press has travelled).
-  const press = useRef({ y: 0, height: 0, asked: null as number | null });
+  const press = useRef({ x: 0, y: 0, height: 0, asked: null as number | null });
   const setHeight = (to: number, width = sized().width) => {
     setStepped("height");
     onResizeHeight?.(to, width);
@@ -359,11 +363,11 @@ export function BlockFrame({ children, after, selected = false, fixed = false, m
                     onKeyDown={pointKeys(side, corner)}
                     onPointerDown={(event) => {
                       capture(event);
-                      press.current = { y: event.clientY, height: sized().height, asked: null };
+                      press.current = { x: event.clientX, y: event.clientY, height: sized().height, asked: null };
                     }}
                     onPointerMove={(event) => {
                       if (event.buttons !== 1) return;
-                      const width = resizable && !stacked ? setEdge(side, seamAt(event.clientX)) : undefined;
+                      const width = resizable && !stacked ? setEdge(side, seamAt(event.clientX, event.clientY)) : undefined;
                       dragHeight(corner, event.clientY, width);
                     }}
                   />

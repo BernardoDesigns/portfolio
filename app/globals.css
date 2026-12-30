@@ -3357,6 +3357,12 @@ html {
   margin-inline: calc(-1 * var(--frame-edge));
 }
 
+/* On the canvas the block inside the frame drops the side margins its default columns gave it, at every width (the frame
+   does that itself only from 768px). */
+.case-study [data-edge] > .editor-block > .editor-pick + * {
+  margin-inline: 0;
+}
+
 .case-study [data-edge] :is(figcaption, .ba-labels, .slide-nav, .slide-pips, .slide-captions) {
   padding-inline: var(--frame-edge);
 }
@@ -6257,6 +6263,12 @@ span.editor-more {
 .editor-frame[data-edge] .editor-handle {
   right: auto;
   left: 0;
+}
+
+/* Inside the block's width a bottom point stands where the add line under the block runs: the point lies over it there, so
+   a press on the point is the point's. The "+" in the line's middle is far from either corner. */
+.editor-frame[data-edge] .editor-point[data-corner^="b"] {
+  z-index: 4;
 }
 
 /* The block's own Tab stop, drawn over the block's box and taking no clicks. With keyboard focus it wears the dashed line a

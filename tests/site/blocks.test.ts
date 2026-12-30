@@ -108,6 +108,8 @@ describe("page frame", () => {
     // One block goes the other way, out past the columns: an edge to edge one gives back the frame's gutter on both
     // sides, at every width (docs/specs/edge-to-edge-blocks.md), and keeps its caption inside the columns.
     expect(elsewhere.match(/margin-(?:left|right|inline):[^;]*;/g)).toEqual(["margin-inline: 0;", "margin-inline: calc(-1 * var(--frame-edge));"]);
+    // On the canvas the block inside an edge to edge frame drops its default columns' margins at every width.
+    expect(squash(section)).toContain(".case-study [data-edge] > .editor-block > .editor-pick + * { margin-inline: 0; }");
     expect(squash(section)).toContain(".case-study :is(article, [data-puck-dropzone]) > [data-edge] { grid-column: 1 / -1; max-width: none; margin-inline: calc(-1 * var(--frame-edge)); }");
     expect(squash(section)).toContain(".case-study [data-edge] :is(figcaption, .ba-labels, .slide-nav, .slide-pips, .slide-captions) { padding-inline: var(--frame-edge); }");
   });

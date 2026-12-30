@@ -55,6 +55,14 @@ describe("dropPlace: where a block carried anywhere on the grid lands (docs/spec
   // The columns the carried block is seen on at the press (the start only matters when nothing is stored).
   const on = (span: number, start = 1) => ({ start, span });
 
+  it("an edge to edge block carried with the pointer anywhere sideways changes rows and stays edge to edge", () => {
+    const wide: Resting = { top: 100, bottom: 200, pairs: true, placement: { start: 1, span: 12, edge: true } };
+    for (const start of [undefined, 1, 3, 9]) {
+      expect(dropPlace([box(0, 2, 5), wide, box(2, 2, 8)], 1, { y: 20, start }, on(12)).placement).toEqual({ start: 1, span: 12, edge: true });
+      expect(dropPlace([box(0, 2, 5), wide, box(2, 2, 8)], 1, { y: 290, start }, on(12)).placement).toEqual({ start: 1, span: 12, edge: true });
+    }
+  });
+
   it("beside, on the right: the free columns on that side, after the row's last block, span kept when it fits", () => {
     const drop = dropPlace([box(0, 2, 5), box(1, 2, 4)], 1, { y: 50, start: 8 }, on(4));
     expect(drop).toEqual({ index: 1, placement: { start: 8, span: 4 }, strip: { start: 8, span: 4, top: 0, height: 100 } });
