@@ -2,15 +2,22 @@
 
 Bernardo, Dec 30, 2026: "I'm starting to wonder if version history is worth it.. as I am using the editor more and more I think a more robust session history is the most practical.. I only get a few undo's with command z atm". Then: "yea let's get a sketch and if possible have a session survive a page refresh".
 
+Round 2 (opt-4, opt-5) follows his words on round 1, Dec 30, 16:24 ET: "I like opt-2 if it shows me a preview of the page before I commit to restoring to that version. The timestamp is a nice addition". Also his: "I think its rare that I would be working in multiple tabs and devices".
+
+His pick, Dec 30, 2026, 17:29 ET: "I pick opt-4 because the less UI the better and I expect the page to update entirely, a small preview may cut out other edits". Two minutes before: "keep opt 4", which the parser refused (no hyphen, no line for opt-5). The phone was drawn for opt-2's list only; opt-4 on a phone is words on the sheet and goes to the SPEC.
+
+Measured, Dec 30, 2026: undo has no step cap (Puck 0.24.2); in a gate test, 12 words typed with pauses came back one per Command Z, after an autosave and after Escape too. Typing with no pause of 250ms is one step. A refresh or leaving the study empties the steps: they live in memory. Puck takes a starting list of steps (`initialHistory`); not built or run with kept steps yet.
+
 ## Inputs
 
 - User: Bernardo, two hours into editing a case study in the browser, who wants to go back further than Command Z seems to take him
 - Arrives from: a refresh of the study he is editing, at its /edit/work address, signed in, with an autosaved draft
-- Options: 3
+- Options: 5
 - Finish: wireframe
 - Surface: the editor's undo history for one study, in one browser tab
-- Real components: the page tools bar with its undo and redo arrows, the Page menu, the History note
+- Real components: the page tools bar, the Page menu, the History note
 - Look: docs/direction.md
+- Kind: flat
 - Sheet: index.html
 
 ## Life
@@ -38,8 +45,6 @@ Hardest: Broken, because steps kept from a draft that has since changed would un
 - opt-4 | structure: opt-2's list, and a press on a row shows that moment on the page itself, full size and not editable, with Restore and Back to now in the list; nothing changes until Restore | assumes: looking is not a step and autosave waits; Restore is one step that Command Z takes back; Escape is Back to now
 - opt-5 | structure: opt-2's list, and pointing at a row hangs a small picture of the page at that moment beside it; a press on the row restores | assumes: a small picture is enough to tell moments apart; a phone needs a first tap to see it
 
-Round 2 (opt-4, opt-5) follows his words on round 1, Dec 30, 16:24 ET: "I like opt-2 if it shows me a preview of the page before I commit to restoring to that version. The timestamp is a nice addition". Also his: "I think its rare that I would be working in multiple tabs and devices".
-
 Shared: every option keeps the steps through a refresh in the same tab and breaks typing into a step at each pause.
 
 ## Existing UI
@@ -48,8 +53,14 @@ Shared: every option keeps the steps through a refresh in the same tab and break
 - the Page menu | from: lib/puck/layer.tsx | states: open, captured the same way (shots/desk-dark-menu.jpg, shots/phone-dark-menu.jpg); not shown on the sheet, kept for the build
 - the History note | from: lib/puck/layer.tsx | states: open (shots/desk-dark-note.jpg); not shown on the sheet, kept for the build
 
-## Measured
+## Pick
 
-- Undo has no step cap (Puck 0.24.2). In a gate test, 12 words typed with pauses came back one per Command Z, after an autosave and after Escape too.
-- Typing with no pause of 250ms is one step. A refresh or leaving the study empties the steps: they live in memory.
-- Puck takes a starting list of steps (`initialHistory`). Not built or run with kept steps yet.
+- Pick: opt-4
+- Shot: pick-desk-list.png | stop: Arrive
+- Shot: pick-desk-looking.png | stop: Crowded
+- Faked: Empty | words only, in the sheet's stops table; no still drawn
+- Faked: First | words only; the list with one row was not drawn
+- Faked: Broken | words only, in the sheet's stops table; he called the case rare, so it gets a plain line
+- Faked: Return | words only, in the sheet's stops table
+- Source: index.html
+- Settings: none
