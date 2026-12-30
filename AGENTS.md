@@ -81,7 +81,7 @@ A cloud container runs the whole floor: unit tests, the gate browser tests and t
 
 ## New and shaky browser tests
 
-Atelier's test checks live in `.github/atelier/`. Don't edit them here. `python3 ~/.claude/atelier/templates/ci/install.py . --stale` names the ones an update would change and prints nothing when they match (last compared with 2.20.0, Dec 30, 2026). If it names any, `--tests-only` in place of `--stale` refreshes them, in a pull request of its own.
+Atelier's test checks live in `.github/atelier/`. Don't edit them here. No version is written here on purpose: a number kept by hand went old and made matching files look behind (Dec 30, 2026). The files are the answer. `python3 ~/.claude/atelier/templates/ci/install.py . --stale` names each one that differs from the Atelier you have and prints nothing when they all match, and `tools/atelier-latest.sh` runs it for you. If it names any, `--tests-only` in place of `--stale` refreshes them, in a pull request of its own.
 
 - A browser test a pull request adds or changes has to pass five times in a row before the merge. Try it first, with the work committed: `python3 -I -B .github/atelier/new-tests.py origin/main`.
 - Every night the whole browser suite runs again and again on main. A test that fails now and then gets a line under `## Known failures` in `docs/atelier-findings.md`, in a pull request of its own. The second date on a line means it is fixed before the next feature.

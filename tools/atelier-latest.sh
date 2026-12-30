@@ -55,4 +55,15 @@ for f in "$copy"/commands/*.md; do link "$f" "$HOME/.claude/commands"; done
 for f in builder critic walker; do link "$copy/agents/$f.md" "$HOME/.claude/agents"; done
 for f in spec taste-review figma-seam host-setup; do link "$copy/skills/$f" "$HOME/.claude/skills"; done
 
+# Compares the files themselves, so nobody has to trust a version number written down somewhere.
+code=0
+differ="$(python3 -I -B "$copy/templates/ci/install.py" "$repo" --stale 2>&1)" || code=$?
+if [ "$code" = 0 ]; then
+  echo "This repo's copies of Atelier's checks match $release."
+elif [ "$code" = 3 ]; then
+  echo "This repo's copies of Atelier's checks differ from $release. Offer Bernardo a refresh pull request (AGENTS.md says how):"
+  echo "$differ" | sed 1d
+else
+  echo "This repo's copies of Atelier's checks weren't compared: $differ"
+fi
 echo "Atelier $release is at ~/.claude/atelier. Read ~/.claude/atelier/global/CLAUDE.md now. A command or agent this session doesn't list yet is read from ~/.claude/atelier/commands/ or agents/ by path."
