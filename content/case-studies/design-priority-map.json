@@ -1,13 +1,14 @@
 {
   "schemaVersion": 4,
   "slug": "design-priority-map",
-  "updatedAt": "2026-12-30T09:24:28.464Z",
+  "updatedAt": "2026-12-30T17:58:20.373Z",
   "root": {
     "props": {
       "title": "Confidence in Your Roadmap",
       "client": "Confidential (under NDA)",
       "role": "Design Consultant",
       "year": 2026,
+      "detail": "2026",
       "summary": {
         "type": "doc",
         "content": [
@@ -33,6 +34,9 @@
         "AI",
         "Internal tools",
         "Product strategy"
+      ],
+      "labels": [
+        "Internal Tool"
       ],
       "order": 5,
       "hidden": false,
