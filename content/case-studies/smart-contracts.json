@@ -4,7 +4,7 @@
   "updatedAt": "2026-12-30T22:17:29.656Z",
   "root": {
     "props": {
-      "title": "AI Assisted Contract Review",
+      "title": "AI-Assisted Contract Review",
       "client": "Cicero Technologies",
       "role": "Forward Deployed Designer",
       "year": 2025,
@@ -33,7 +33,7 @@
       "order": 4,
       "hidden": false,
       "seo": {
-        "title": "Cicero: AI assisted contract review",
+        "title": "Cicero: AI-assisted contract review",
         "description": "An AI plugin inside Microsoft Word that reads contracts, sorts risk by playbook category and drafts redlines, with every change waiting for the attorney's approval.",
         "ogImage": null
       }
@@ -185,7 +185,7 @@
                         },
                         {
                           "type": "text",
-                          "text": " Ground the model in domain specific legal playbooks."
+                          "text": " Ground the model in domain-specific legal playbooks."
                         }
                       ]
                     }

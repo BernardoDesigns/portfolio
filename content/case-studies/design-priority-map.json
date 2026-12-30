@@ -4,7 +4,7 @@
   "updatedAt": "2026-12-30T22:17:03.874Z",
   "root": {
     "props": {
-      "title": "Confidence in Your product Roadmap",
+      "title": "Confidence in Your Product Roadmap",
       "client": "Stealth Startup",
       "role": "Design Consultant",
       "year": 2026,
@@ -113,7 +113,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "The company had never had a designer, and it was very unclear what I should work on when they brought me on. So I built a map for myself. Then I realized the whole product team could use one, so I broadened it's focus."
+                  "text": "The company had never had a designer, and it was very unclear what I should work on when they brought me on. So I built a map for myself. Then I realized the whole product team could use one, so I broadened its focus."
                 }
               ]
             }

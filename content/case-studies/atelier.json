@@ -77,7 +77,7 @@
               "height": 1424,
               "original": "originals/atelier/4e240ac2-3bc1-4595-b381-1f573ac2fb1f.png"
             },
-            "caption": "Eames helped me flush out the broad strokes of a direction from a single prompt."
+            "caption": "Eames helped me flesh out the broad strokes of a direction from a single prompt."
           },
           {
             "image": {
@@ -238,7 +238,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Rand specializes in branding, Eames specializes in product design. Named after Paul Rand and Charles Eames, because each one is a legend in design world. I trained them both to think and use judgement, not just follow a task list."
+                  "text": "Rand specializes in branding, Eames specializes in product design. Named after Paul Rand and Charles Eames, because each one is a legend in the design world. I trained them both to think and use judgement, not just follow a task list."
                 }
               ]
             },
@@ -262,7 +262,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "I told Rand I wanted my portfolio to feel \"Anit-AI\" and look like \"Brutalist Architecture\". I got back three directions and I picked the Board-formed one: a page like poured concrete, a subtle texture a muted color pallete and block capitals for typography. Your can see the three sketches below."
+                  "text": "I told Rand I wanted my portfolio to feel \"Anti-AI\" and look like \"Brutalist Architecture\". I got back three directions and I picked the Board-formed one: a page like poured concrete, a subtle texture, a muted color palette and block capitals for typography. You can see the three sketches below."
                 }
               ]
             }
@@ -343,7 +343,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Eames thinks in screens and states. For example, it drew the publish button component as a visitor sees it along with every other product facing decision. It covered desktops to phones and multiple states before any of it was built because Eames knows to pull me in before making a decision."
+                  "text": "Eames thinks in screens and states. For example, it drew the publish button component as a visitor sees it along with every other product-facing decision. It covered desktops to phones and multiple states before any of it was built because Eames knows to pull me in before making a decision."
                 }
               ]
             },
@@ -422,7 +422,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Eames pick on how the edit button should behave. I brought the problem to Eames and it came back with four ways to fix it on one sheet, and recommended the first: park the dot inside the menu."
+                  "text": "Eames' pick on how the edit button should behave. I brought the problem to Eames and it came back with four ways to fix it on one sheet, and recommended the first: park the dot inside the menu."
                 }
               ]
             },
@@ -431,7 +431,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "I chose a quieter one, where the dot gets out of the way whenever the real cursor has work to do. A few days of real use later I realized I was wrong and changed my mind and pinned it to the block which was Eames' recommendation. This is how agent <> human collaboration should be imho. The lesson was sketches are cheap and quick, but sometimes you have to feel a bad UX mistake."
+                  "text": "I chose a quieter one, where the dot gets out of the way whenever the real cursor has work to do. A few days of real use later, I realized I was wrong, changed my mind and pinned it to the block, which was Eames' recommendation. This is how agent <> human collaboration should be imho. The lesson was sketches are cheap and quick, but sometimes you have to feel a bad UX mistake."
                 }
               ]
             }
@@ -468,7 +468,7 @@
       "props": {
         "id": "SectionHeading-af454cc9-c525-468e-bf51-64e83af1ff45",
         "eyebrow": "How we kept the craft High",
-        "title": "a moon measured at 16 times it's size",
+        "title": "a moon measured at 16 times its size",
         "placement": {
           "start": 2,
           "span": 10
@@ -499,7 +499,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "The theme switch is a great example. It's is a tiny moon in a pill. The first one was slightly out of round, I saw it with my eye but i couldn't articulate it well, so I asked to run a audit with old fashioned red lines. What showed was the gap around it ran from 1.92 to 2.00 pixels. It was redrawn from two exact circles, and now the gap is 2.00 at every point, in both themes."
+                  "text": "The theme switch is a great example. It's a tiny moon in a pill. The first one was slightly out of round. I saw it with my eye, but I couldn't articulate it well, so I asked to run an audit with old-fashioned red lines. What showed was the gap around it ran from 1.92 to 2.00 pixels. It was redrawn from two exact circles, and now the gap is 2.00 at every point, in both themes."
                 }
               ]
             },

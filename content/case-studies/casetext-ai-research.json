@@ -41,7 +41,7 @@
         "First design hire"
       ],
       "labels": [
-        "AI Before LLM's"
+        "AI Before LLMs"
       ],
       "order": 1,
       "hidden": false,
@@ -98,7 +98,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "During my time in legal tech the meaning of \"AI\" kept changing. Casetext was legal AI research back when \"AI\" was really machine learning and data science."
+                  "text": "During my time in legal tech, the meaning of \"AI\" kept changing. Casetext was legal AI research back when \"AI\" was really machine learning and data science."
                 }
               ]
             },
@@ -225,7 +225,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "With CARA, attorneys upload a brief and saw the relevant cases it didn't cite. No LLM. Citation analysis and ML ranking did the heavy lifting."
+                  "text": "With CARA, attorneys uploaded a brief and saw the relevant cases it didn't cite. No LLM. Citation analysis and ML ranking did the heavy lifting."
                 }
               ]
             }
@@ -414,7 +414,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Thomson Reuters acquired Casetext in 2023 for $650M. The incumbents ended up buying the challenger"
+                  "text": "Thomson Reuters acquired Casetext in 2023 for $650M. The incumbents ended up buying the challenger."
                 }
               ]
             }
