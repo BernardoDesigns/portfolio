@@ -62,6 +62,10 @@
   --ground: var(--color-poured);
   --fg: var(--color-ink);
   --color-seam: color-mix(in srgb, var(--fg) 9%, transparent);
+  /* Concrete: the type color let through at 74 percent, so the page's grain shows in it. The header anchor's color, and
+     the color of a case study's rules: its dividers, the rule over a section title and the rule under a metric
+     (Bernardo, Dec 30, 2026: "the same color as the header block's anchor animation so we have some subtle variety"). */
+  --color-concrete: color-mix(in srgb, var(--fg) 74%, transparent);
   /* The one shadow: the editor's floating chrome lifts off the page. Ink in both themes, so it never glows in dark. */
   --editor-shadow: 0 2px 4px color-mix(in srgb, var(--color-ink) 18%, transparent),
     0 12px 32px color-mix(in srgb, var(--color-ink) 28%, transparent);
@@ -3182,6 +3186,7 @@ html {
   margin-top: clamp(2rem, 4.4vw, 3.5rem);
   margin-inline: calc(50% - 50vw);
   overflow: clip;
+  /* Concrete, written out: --color-concrete is this same mix, for the rules that follow the band. */
   color: color-mix(in srgb, var(--fg) 74%, transparent);
   /* A finger drawn sideways turns the lines over (components/case/AnchorBand.tsx); up and down still scrolls. */
   touch-action: pan-y pinch-zoom;
@@ -3598,7 +3603,7 @@ body:has(.case-study) {
   display: flex;
   flex-direction: column;
   padding-bottom: 1rem;
-  border-bottom: var(--rule-slab) solid var(--fg);
+  border-bottom: var(--rule-slab) solid var(--color-concrete);
 }
 
 /* The editor's "Add a highlight" cell is no metric: it keeps the room a rule takes and draws none. */
@@ -3960,6 +3965,8 @@ body:has(.case-study) {
 .slab-heading-section {
   --slab-heading-size: var(--type-section);
   overflow-wrap: anywhere;
+  /* The rule is concrete, the title under it stays the type color. */
+  border-top-color: var(--color-concrete);
 }
 
 /* Image: each size spans whole seam columns, set with the other blocks' columns above. */
@@ -4013,7 +4020,7 @@ body:has(.case-study) {
 .divider::before {
   content: "";
   display: block;
-  border-top: var(--rule-slab) solid var(--fg);
+  border-top: var(--rule-slab) solid var(--color-concrete);
 }
 
 .spacer {
