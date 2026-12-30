@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-30T17:23:00.880Z",
+  "updatedAt": "2026-12-30T17:32:35.643Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -672,7 +672,7 @@
                       "type": "bold"
                     }
                   ],
-                  "text": "Me"
+                  "text": "myself:"
                 }
               ]
             },
@@ -681,7 +681,22 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Director - I set the direction, pick the sketch and decide what ships."
+                  "marks": [
+                    {
+                      "type": "bold"
+                    },
+                    {
+                      "type": "underline"
+                    }
+                  ],
+                  "text": "Product Owner"
+                },
+                {
+                  "type": "text",
+                  "text": " - I set the direction, pick the sketch and decide what ships."
+                },
+                {
+                  "type": "hardBreak"
                 }
               ]
             },
@@ -701,7 +716,31 @@
                       "type": "bold"
                     }
                   ],
-                  "text": "Design Director"
+                  "text": "Design Director:"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    },
+                    {
+                      "type": "underline"
+                    }
+                  ],
+                  "text": "Front Desk"
+                },
+                {
+                  "type": "text",
+                  "text": " - Reads each request and sends it to the right designer."
+                },
+                {
+                  "type": "hardBreak"
                 }
               ]
             },
@@ -713,22 +752,12 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Front desk - Reads each request and sends it to the right designer."
-                },
-                {
-                  "type": "hardBreak"
-                },
-                {
-                  "type": "hardBreak"
-                },
-                {
-                  "type": "text",
                   "marks": [
                     {
                       "type": "bold"
                     }
                   ],
-                  "text": "Rand"
+                  "text": "Rand:"
                 }
               ]
             },
@@ -737,14 +766,31 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Brand designer- Sets the look: identity, color, type and mood. Named after Paul Rand."
+                  "marks": [
+                    {
+                      "type": "bold"
+                    },
+                    {
+                      "type": "underline"
+                    }
+                  ],
+                  "text": "Brand Designer"
+                },
+                {
+                  "type": "text",
+                  "text": " - Sets the look: identity, color, type and mood. Named after Paul Rand."
                 },
                 {
                   "type": "hardBreak"
-                },
-                {
-                  "type": "hardBreak"
-                },
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
                 {
                   "type": "text",
                   "marks": [
@@ -752,18 +798,40 @@
                       "type": "bold"
                     }
                   ],
-                  "text": "Eames: "
+                  "text": "Eames:"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    },
+                    {
+                      "type": "underline"
+                    }
+                  ],
+                  "text": "Product Designer"
                 },
                 {
                   "type": "text",
-                  "text": "Product designer - Works out the flows, screens and states. Named after Charles Eames."
+                  "text": " - Works out the flows, screens and states. Named after Charles Eames."
                 },
                 {
                   "type": "hardBreak"
-                },
-                {
-                  "type": "hardBreak"
-                },
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
                 {
                   "type": "text",
                   "marks": [
@@ -771,18 +839,40 @@
                       "type": "bold"
                     }
                   ],
-                  "text": "Builder: "
+                  "text": "Builder:"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    },
+                    {
+                      "type": "underline"
+                    }
+                  ],
+                  "text": "Engineer"
                 },
                 {
                   "type": "text",
-                  "text": "Engineer - Writes the code from a spec I've agreed to."
+                  "text": " - Writes the code from a spec I've agreed to."
                 },
                 {
                   "type": "hardBreak"
-                },
-                {
-                  "type": "hardBreak"
-                },
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
                 {
                   "type": "text",
                   "marks": [
@@ -790,18 +880,40 @@
                       "type": "bold"
                     }
                   ],
-                  "text": "Walker: "
+                  "text": "Walker:"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    },
+                    {
+                      "type": "underline"
+                    }
+                  ],
+                  "text": "Simulation of a User"
                 },
                 {
                   "type": "text",
-                  "text": "First visitor - Gets the working page and one task, and tries to finish it the way a person would."
+                  "text": " - Gets the working page and one task, and tries to finish it the way a person would."
                 },
                 {
                   "type": "hardBreak"
-                },
-                {
-                  "type": "hardBreak"
-                },
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
                 {
                   "type": "text",
                   "marks": [
@@ -809,11 +921,28 @@
                       "type": "bold"
                     }
                   ],
-                  "text": "Critic: "
+                  "text": "Critic:"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    },
+                    {
+                      "type": "underline"
+                    }
+                  ],
+                  "text": "Reviewer"
                 },
                 {
                   "type": "text",
-                  "text": "Reviewer - Reviews the build with fresh eyes. It can read everything and change nothing."
+                  "text": " - Checks the build with fresh eyes and finds bugs or work that doesn't align with the spec. It can read everything and change nothing until I've approved it."
                 },
                 {
                   "type": "hardBreak"
