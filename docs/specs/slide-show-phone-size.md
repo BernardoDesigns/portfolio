@@ -1,5 +1,7 @@
 # A slide show's box on a phone
 
+Gaps: 0
+
 Bernardo, Dec 30, 2026 (an iPhone screenshot of Don't Flip the Switch, a tall phone screen a third of the page's width): "is there anything we can do about the slideshow contents showing up so small on mobile?" Then: "no sketch needed let's build it".
 
 ## Why it was small
