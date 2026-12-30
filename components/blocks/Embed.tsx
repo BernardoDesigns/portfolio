@@ -63,8 +63,8 @@ export function Embed({ src, title, aspect, caption, editing, placement, card, p
       <div
         className={waits ? "embed-box video-box" : "embed-box"}
         data-resize-height=""
-        // A plain page keeps its desktop height on a phone (lib/content/pages.ts). Never on the canvas: there the
-        // corner drag reads the box as drawn and stores it as the one shape.
+        // A plain page keeps its desktop height on a phone (lib/content/pages.ts), on the canvas too. The block's frame
+        // has no height to set while it is drawn so, so the phone's box is never stored as the one shape.
         data-phone-tall={tall ? "" : undefined}
         style={tall ? ({ "--embed-aspect": aspect, "--embed-tall": `${tall}px` } as CSSProperties) : ({ "--embed-aspect": aspect } as CSSProperties)}
       >

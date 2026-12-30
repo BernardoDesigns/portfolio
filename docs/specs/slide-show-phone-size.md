@@ -35,7 +35,7 @@ On an iPhone the bars take room: where Safari leaves about 664px, the stop is ab
 
 ## Gestures
 
-None new. The show is swiped, its arrows pressed where a mouse is, and its image opened as before. In the editor the box's corner is dragged to set its shape as before.
+None new. The show is swiped, its arrows pressed where a mouse is, and its image opened as before. In the editor the box's corner is dragged to set its shape as before, on a canvas wider than a phone.
 
 ## Not covered
 
