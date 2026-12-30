@@ -57,6 +57,7 @@ Bernardo, Dec 30, 2026:
 - A press moves every picked block one place (`withMoved` in `lib/puck/picked.ts`). They move as a set: blocks picked apart stay as far apart, and the block they pass ends up on their other side.
 - The group stops at the page's ends. With its first block at the top, up is disabled and nothing moves; with its last at the bottom, down is. Picked blocks never close up on each other.
 - One press is one step in history. The blocks stay picked, and the frame and the menu stay on the block they were on.
+- The grip on the frame (its drag, and the arrow keys on it) still moves the one framed block, as before.
 - Places are the page's order, as for one block: a block beside another in a row trades places with it.
 
 ### Gap test

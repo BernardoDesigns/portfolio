@@ -69,25 +69,25 @@ test("pick several: shift click picks blocks, Duplicate copies them together as 
   const down = menu(page).getByRole("button", { name: "Move 2 blocks down" });
   await expect(down).toHaveAttribute("aria-disabled", "true");
   await up.click();
-  expect(await kinds(page)).toEqual(["block-image", "text", "video", "embed"]);
+  await expect.poll(() => kinds(page)).toEqual(["block-image", "text", "video", "embed"]);
   await expect(picked(page)).toHaveCount(2);
   await expect(blocks(page).nth(0).locator(".editor-frame")).toHaveCount(1);
   // At the top the group stops: up is off, and down brings them back, twice over the same ground.
   await expect(up).toHaveAttribute("aria-disabled", "true");
   await up.click({ force: true });
-  expect(await kinds(page)).toEqual(["block-image", "text", "video", "embed"]);
+  await expect.poll(() => kinds(page)).toEqual(["block-image", "text", "video", "embed"]);
   await down.click();
-  expect(await kinds(page)).toEqual(["text", "block-image", "embed", "video"]);
+  await expect.poll(() => kinds(page)).toEqual(["text", "block-image", "embed", "video"]);
   await expect(down).toHaveAttribute("aria-disabled", "true");
   // One move is one step: Undo puts both back where they were, Redo moves both again.
   await up.click();
   await page.waitForTimeout(400);
   await page.keyboard.press("ControlOrMeta+z");
-  expect(await kinds(page)).toEqual(["text", "block-image", "embed", "video"]);
+  await expect.poll(() => kinds(page)).toEqual(["text", "block-image", "embed", "video"]);
   await page.keyboard.press("ControlOrMeta+Shift+z");
-  expect(await kinds(page)).toEqual(["block-image", "text", "video", "embed"]);
+  await expect.poll(() => kinds(page)).toEqual(["block-image", "text", "video", "embed"]);
   await page.keyboard.press("ControlOrMeta+z");
-  expect(await kinds(page)).toEqual(["text", "block-image", "embed", "video"]);
+  await expect.poll(() => kinds(page)).toEqual(["text", "block-image", "embed", "video"]);
   await added(page, 2).click();
   await added(page, 0).click({ modifiers: ["Shift"] });
   await expect(picked(page)).toHaveCount(2);
