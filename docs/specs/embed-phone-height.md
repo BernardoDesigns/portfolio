@@ -21,7 +21,13 @@ Nothing changes for a Figma prototype (Figma fits the whole prototype inside any
 
 ## The editor
 
-The canvas never does this, at any width of the window or of its phone preview. It draws the one stored shape, and the corner drag reads and stores that shape as before.
+Changed Dec 30, 2026, on his words from his phone in the editor ("It's still showing the old way.. could it be because the site is in edit mode?", then "yes i want both in edit mode too"): the canvas draws the same phone height as the public page, in a canvas under 700px wide that is taller than it is wide, his phone or the editor's phone preview.
+
+In such a canvas the frame of every Embed block that frames a plain page has no height to set, whichever height wins there (its phone height, the 85% stop, or its own taller shape): no corner points, and no arrow keys for a height. The same holds for a slide show that carries a phone box. A drag there would read the phone's box and store it as the one shape every screen draws. The height is set on a wider canvas, where the points come back and the stored shape is as it was. Selecting, moving, Settings and the caption are as before. Nothing on the block says why the points are gone.
+
+The canvas is as tall as the window with the browser's bars as they are at that moment, so where the 85% stop holds, the box in the editor can be a little taller than on the public page and can move as the bars come and go.
+
+Tested in a browser for an Embed only. The slide show's half is held by unit tests of its markup and by the same rule in the frame.
 
 ## Measured
 
