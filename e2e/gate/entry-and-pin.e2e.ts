@@ -74,12 +74,30 @@ test("the sheet seen on the way to the sign-in dialog does not come down again a
 test("a study opened from an index row in edit mode drains the list, then its headline slides in and the rest fades in", async ({ page }) => {
   await signIn(page);
   const row = page.locator(`a[href='/edit/work/${SLUG}']`).first();
-  await row.click();
+  // Pressed a fifth of the way along the row, well off the middle, so the pour's first board says where the press was.
+  const pressed = (await row.boundingBox())!;
+  const share = (pressed.x + pressed.width * 0.2) / 1280;
+  await row.click({ position: { x: pressed.width * 0.2, y: pressed.height / 2 } });
   // The list drains before the page goes, as the public index does.
   await expect(page.locator("[data-case-drain]")).toHaveCount(1);
   await expect(page).toHaveURL(`/edit/work/${SLUG}`, { timeout: 10_000 });
   const root = canvas(page).locator("html");
   await expect(root).toHaveAttribute("data-case-open", "", { timeout: 20_000 });
+  // Behind it the 14 boards pour, as on the public page, each with its own turn counted from the row's press.
+  await expect(root).toHaveAttribute("data-pouring", "");
+  const boards = await canvas(page).locator(".pour > i").evaluateAll((all) =>
+    all.map((board) => {
+      const box = board.getBoundingClientRect();
+      const width = board.ownerDocument.documentElement.clientWidth;
+      return { turn: Number((board as HTMLElement).style.getPropertyValue("--turn")), from: box.left / width, to: box.right / width };
+    }),
+  );
+  expect(boards.map((board) => board.turn).sort((a, b) => a - b)).toEqual(Array.from({ length: 14 }, (_, k) => k));
+  // The first board is the one under the press, which crossed the page load as a share of the window's width.
+  const first = boards.find((board) => board.turn === 0)!;
+  expect(first.from).toBeLessThanOrEqual(share);
+  expect(first.to).toBeGreaterThanOrEqual(share);
+  expect(await canvas(page).locator("main.seam").evaluate((main) => getComputedStyle(main, "::before").backgroundImage)).toBe("none");
   // While the mark is on, the headline is sliding and fading in and the rest of the header fades in after it: the
   // public page's own keyframes, read off the running animations.
   const running = await canvas(page).locator(".case-header").evaluate((header) => {
@@ -94,10 +112,14 @@ test("a study opened from an index row in edit mode drains the list, then its he
   await expect(root).not.toHaveAttribute("data-case-open", "", { timeout: 5000 });
   await expect(h1).toHaveCSS("opacity", "1");
   await expect(h1).toHaveCSS("translate", "none");
+  // The pour ends by itself and the canvas's seams are their own drawing again.
+  await expect(root).not.toHaveAttribute("data-pouring", "", { timeout: 6000 });
+  expect(await canvas(page).locator("main.seam").evaluate((main) => getComputedStyle(main, "::before").backgroundImage)).not.toBe("none");
   // Only a row does it: the same editor loaded again plays nothing.
   await page.reload();
   await expect(canvas(page).locator(".case-header > h1")).toBeVisible({ timeout: 20_000 });
   await expect(canvas(page).locator("html")).not.toHaveAttribute("data-case-open", "");
+  await expect(canvas(page).locator("html")).not.toHaveAttribute("data-pouring", "");
   expect(await canvas(page).locator(".case-header > h1").evaluate((el) => el.getAnimations().length)).toBe(0);
 });
 

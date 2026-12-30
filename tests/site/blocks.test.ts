@@ -19,6 +19,7 @@ import { sizesFor, zoomOf } from "../../components/blocks/Picture";
 import { SectionHeading } from "../../components/blocks/SectionHeading";
 import { Spacer } from "../../components/blocks/Spacer";
 import { LoopFigure, Video } from "../../components/blocks/Video";
+import { pageTall } from "../../lib/content/pages";
 import { WIDGET_HEIGHT, widgetOf } from "../../lib/content/widgets";
 import { findLiteralColors } from "./literal-colors";
 
@@ -292,6 +293,24 @@ describe("embed", () => {
     expect(sandbox).not.toContain("top-navigation");
     expect(out).toContain("<figcaption>C</figcaption>");
     expect(render(createElement(Embed, { ...embed, title: "" }))).toContain('title="Figma prototype"');
+  });
+
+  it("a plain page keeps its desktop height on a phone held upright; Figma, a Make card and the canvas do not (Bernardo, Dec 30, 2026)", () => {
+    const demo = { ...embed, src: "https://demo.example.com/", aspect: 16 / 9 };
+    // Ten columns of the 1280px frame over 16 to 9: 600px.
+    const out = render(createElement(Embed, { ...demo, placement: { start: 2, span: 10 } }));
+    expect(out).toContain('data-phone-tall="" style="--embed-aspect:1.7777777777777777;--embed-tall:600px"');
+    // No columns stored: the block's own ten. Edge to edge: all twelve.
+    expect(render(createElement(Embed, demo))).toContain("--embed-tall:600px");
+    expect(pageTall(16 / 9, 12)).toBe(720);
+    expect(pageTall(0.5614, 4)).toBe(760);
+    // The canvas draws it too: the editor on a phone shows what visitors see. Its frame takes the height points away there.
+    expect(render(createElement(Embed, { ...demo, editing: true }))).toContain('data-phone-tall=""');
+    // Figma fits itself inside any box, and a card is a poster.
+    expect(render(createElement(Embed, embed))).not.toContain("phone-tall");
+    expect(render(createElement(Embed, { ...embed, src: "https://three-random-words.figma.site/", card: "run" }))).not.toContain("phone-tall");
+    const phone = squash(css.match(/@media \(width < 700px\) and \(orientation: portrait\) \{\s*\.embed-box\[data-phone-tall\] \{[^}]*\}\s*\}/)?.[0] ?? "");
+    expect(phone).toBe("@media (width < 700px) and (orientation: portrait) { .embed-box[data-phone-tall] { width: 100%; min-height: min(var(--embed-tall), 85vh); min-height: min(var(--embed-tall), 85svh); } }");
   });
 
   it("holds its shape, and with no link is a slot that says what to do", () => {

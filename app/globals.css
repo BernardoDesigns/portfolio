@@ -224,6 +224,11 @@ html {
     background-image: none;
   }
 
+  /* In edit mode the canvas draws its seams from its main (`.seam`), and pours there too. */
+  :root[data-pouring]:has(.pour) .seam::before {
+    background-image: none;
+  }
+
   :root[data-pouring] .pour {
     visibility: visible;
   }
@@ -4033,6 +4038,19 @@ body:has(.case-study) {
   aspect-ratio: var(--embed-aspect);
 }
 
+/* A plain page on a phone held upright (Bernardo, Dec 30, 2026): the desktop's shape is a short strip there and the
+   page inside, laid out for a phone's width, was cut off after its first rows. The box is at least as tall as it
+   stands on a wide desktop (--embed-tall, lib/content/pages.ts), and never more than 85% of the screen with the
+   browser's bars showing. Figma, a Make card and a widget carry no data-phone-tall. The editor's canvas draws it too. The width is said outright:
+   a least height beside a shape would otherwise widen the box past the page. */
+@media (width < 700px) and (orientation: portrait) {
+  .embed-box[data-phone-tall] {
+    width: 100%;
+    min-height: min(var(--embed-tall), 85vh);
+    min-height: min(var(--embed-tall), 85svh);
+  }
+}
+
 .embed-box iframe {
   position: absolute;
   inset: 0;
@@ -4438,7 +4456,7 @@ body:has(.case-study) {
    of the screen. Under 700px, where every block is the page's width, a box whose images are all taller than it takes
    their shape (--shape-phone and data-phone-shape, set only then: lib/content/slides.ts), and is never taller than 85%
    of the screen with the browser's bars showing (svh, so it holds still as the bars come and go). Every other show is
-   untouched, and so is the editor's canvas. Held upright only: on its side the stop would make the box shorter than
+   untouched. The editor's canvas draws it too. Held upright only: on its side the stop would make the box shorter than
    the desktop's (measured at 667 x 375). */
 @media (width < 700px) and (orientation: portrait) {
   .slide-view[data-phone-shape] {

@@ -13,6 +13,10 @@ const COLUMNS = 12;
 const MIN_SPAN = 2;
 // Under this viewport width the block is full width and the frame draws no handle, and points for the height alone.
 const STACKED_BELOW_PX = 768;
+// The parts the stylesheet draws at another size on a phone held upright (a slide show of tall images, an embedded page),
+// and the stylesheet's own words for that phone.
+const PHONE_SIZED = "[data-phone-shape], [data-phone-tall]";
+const PHONE_UPRIGHT = "(width < 700px) and (orientation: portrait)";
 // The corners, left side then right, top then bottom. All four are Tab stops, in this order, and a bottom point moves the
 // same edge as the top point on its side.
 const CORNERS = ["tl", "bl", "tr", "br"] as const;
@@ -108,7 +112,11 @@ const capture = (event: PointerEvent<HTMLElement>) => {
 
 // Wraps one block. Selected, it draws a frame over the block's own box: a 2px outline outside it, a drag handle on its left
 // edge and four corner points. The frame sets only width and position (the columns), and asks the parent for a height.
-export function BlockFrame({ children, after, selected = false, fixed = false, movable = true, resizable = true, start, span, edge = false, canEdge = false, label = "Block", progress, onSelect, onDeselect, onResize, height, onResizeHeight, onShift, onMove, onDragStart, onDrag, onDragEnd }: Props) {
+export function BlockFrame({ children, after, selected = false, fixed = false, movable = true, resizable = true, start, span, edge = false, canEdge = false, label = "Block", progress, onSelect, onDeselect, onResize, height: range, onResizeHeight, onShift, onMove, onDragStart, onDrag, onDragEnd }: Props) {
+  // A block drawn at its phone size (PHONE_SIZED) has no height to set there: the points would read the phone's box and
+  // store it as the one shape every screen draws. Its height is set on a wider canvas.
+  const [phoneSized, setPhoneSized] = useState(false);
+  const height = phoneSized ? undefined : range;
   const wrap = useRef<HTMLDivElement>(null);
   const stop = useRef<HTMLButtonElement>(null);
   const origin = useRef({ x: 0, y: 0 });
@@ -175,6 +183,7 @@ export function BlockFrame({ children, after, selected = false, fixed = false, m
       const outer = wrap.current!.getBoundingClientRect();
       setBox({ x: inner.left - outer.left, y: inner.top - outer.top, width: inner.width, height: inner.height, tall: sized().height, from, to, flush: inner.top + (doc.defaultView?.scrollY ?? 0) < POINT_REACH_PX });
       setStacked(doc.documentElement.clientWidth < STACKED_BELOW_PX);
+      setPhoneSized(!!watched.querySelector(PHONE_SIZED) && !!doc.defaultView?.matchMedia(PHONE_UPRIGHT).matches);
     };
     read();
     const watch = new ResizeObserver(read);

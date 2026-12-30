@@ -6,6 +6,7 @@ import { EmptySlot } from "./EmptySlot";
 import { MakeRun } from "./MakeRun";
 import { Picture, sizesFor, zoomOf } from "./Picture";
 import { OpenGlyph } from "../icons";
+import { isPageLink, pageTall } from "../../lib/content/pages";
 import type { Widget } from "../../lib/content/widgets";
 import { WidgetFrame } from "./WidgetFrame";
 
@@ -48,6 +49,7 @@ export function Embed({ src, title, aspect, caption, editing, placement, card, p
     );
   }
   const waits = Boolean(src && card);
+  const tall = !waits && isPageLink(src) ? pageTall(aspect, isEdge(placement) ? 12 : (placement?.span ?? 10)) : 0;
   if (!src) {
     return (
       <figure className="embed" data-start={placement?.start} data-span={placement?.span} data-edge={isEdge(placement) ? "" : undefined}>
@@ -58,7 +60,14 @@ export function Embed({ src, title, aspect, caption, editing, placement, card, p
   }
   return (
     <figure className="embed" data-start={placement?.start} data-span={placement?.span} data-edge={isEdge(placement) ? "" : undefined}>
-      <div className={waits ? "embed-box video-box" : "embed-box"} data-resize-height="" style={{ "--embed-aspect": aspect } as CSSProperties}>
+      <div
+        className={waits ? "embed-box video-box" : "embed-box"}
+        data-resize-height=""
+        // A plain page keeps its desktop height on a phone (lib/content/pages.ts), on the canvas too. The block's frame
+        // has no height to set while it is drawn so, so the phone's box is never stored as the one shape.
+        data-phone-tall={tall ? "" : undefined}
+        style={tall ? ({ "--embed-aspect": aspect, "--embed-tall": `${tall}px` } as CSSProperties) : ({ "--embed-aspect": aspect } as CSSProperties)}
+      >
         {waits ? (
           <>
             {poster ? (

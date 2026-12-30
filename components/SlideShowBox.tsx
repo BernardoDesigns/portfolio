@@ -143,8 +143,9 @@ export function SlideShowBox({ shape, phoneShape, captions, editing = false, chi
   const touched = (event: PointerEvent<HTMLDivElement>) => setInput(event.pointerType === "mouse" ? "mouse" : "touch");
 
   const cells = looped ? [slides[count - 1], ...slides, slides[0]] : slides;
-  // Not on the canvas: there the corner drag reads the box as drawn and stores it as the one shape, so it draws that shape.
-  const taller = !editing && !!phoneShape && phoneShape < shape - 0.001;
+  // On the canvas too, so the editor on a phone draws what visitors see (Bernardo, Dec 30, 2026). The block's frame takes
+  // its height points away while the phone's shape is drawn, so a drag never stores it as the one shape.
+  const taller = !!phoneShape && phoneShape < shape - 0.001;
   const captioned = editing || captions.some((caption) => (typeof caption === "string" ? caption.trim() !== "" : caption != null && caption !== false));
   return (
     <div className="slide-box" data-input={input} onPointerDownCapture={touched}>

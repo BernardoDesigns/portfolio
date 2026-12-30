@@ -24,6 +24,15 @@ export const pageSrc = (link: string) => page(link)?.href;
 
 export const isPageLink = (link: string) => page(link) !== undefined;
 
+/**
+ * How tall, in px, a page's box stands on a wide desktop: its columns of the 1280px content frame over its shape. On a
+ * phone the same shape is a short strip, and the page inside, which lays itself out for the width it is given, is cut
+ * off (Bernardo, Dec 30, 2026, a demo of his cut after its first rows: "we need the height to match the desktop
+ * height"). So there the box keeps this height (app/globals.css stops it at 85% of the screen). Figma needs none of
+ * it: it fits the whole prototype inside any box.
+ */
+export const pageTall = (aspect: number, span = 12) => Math.round((1280 * Math.min(Math.max(span, 1), 12)) / 12 / aspect);
+
 /** What the frame is called when the block has no title: the site's name. */
 export const pageName = (link: string) => page(link)?.hostname ?? "";
 
