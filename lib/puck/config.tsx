@@ -16,6 +16,7 @@ import type { BlockProps, BlockType, CaseStudy } from "../content/schema";
 import type { ReactNode } from "react";
 import type { Config } from "./adapter";
 import { renderRichText } from "./rich-text";
+import { EndingLink } from "./rich-extensions";
 
 type RootProps = CaseStudy["root"]["props"];
 
@@ -81,7 +82,10 @@ const richtext = {
     strike: false,
     textAlign: false,
     heading: { levels: [2, 3, 4] as (2 | 3 | 4)[] },
+    // Ours in its place: a link that ends where its words end (rich-extensions.ts).
+    link: false,
   } as const,
+  tiptap: { extensions: [EndingLink] },
 };
 
 /** Every launch block. */

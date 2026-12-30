@@ -12,6 +12,18 @@ import Text from "@tiptap/extension-text";
 import Underline from "@tiptap/extension-underline";
 
 /**
+ * A link ends where its words end: a letter typed right after one is plain text. Tiptap's link is "inclusive" while
+ * autolink is on, so the caret at a link's end sat inside it, and the next place to type was one letter further on
+ * (Bernardo, Dec 30, 2026: "Using the left and right arrows on my keyboard skips past the first character"). Typed
+ * addresses still turn into links.
+ */
+export const EndingLink = Link.extend({
+  inclusive() {
+    return false;
+  },
+});
+
+/**
  * The nodes and marks the content schema allows, and nothing else: every rich text editor on the site is built from
  * this one list (Puck's field through its HTML, the home page's bio directly), so none can make what a save would refuse.
  */
@@ -31,7 +43,7 @@ export const RICH_EXTENSIONS = [
   Underline,
   Code,
   // No target or rel in the HTML Puck shows: the stored link has only an href.
-  Link.configure({ openOnClick: false, HTMLAttributes: { target: null, rel: null } }),
+  EndingLink.configure({ openOnClick: false, HTMLAttributes: { target: null, rel: null } }),
 ];
 
 /** Tiptap fills every attr it knows, with null or a default. Drop those so a round trip gives back the stored JSON. */
