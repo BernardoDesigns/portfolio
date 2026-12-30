@@ -120,4 +120,30 @@ describe("the slide show's rules", () => {
   it("names no color of its own", () => {
     expect(findLiteralColors(own, true)).toEqual([]);
   });
+
+  it("on a phone a box of tall images is as tall as they ask, up to 85% of the screen (Bernardo, Dec 30, 2026)", () => {
+    // A wide box set on a desktop, every image in it tall: the phone's shape is theirs.
+    const talls = render({ slides: [{ image: tall }, { image: tall }], shape: 1.72 });
+    expect(talls).toContain('style="--shape:1.72;--shape-phone:0.5625"');
+    expect(talls).toContain('data-phone-shape=""');
+    // The canvas draws the one shape its corner drag stores, at every width.
+    const canvas = render({ slides: [{ image: tall }, { image: tall }], shape: 1.72, editing: true });
+    expect(canvas).not.toContain("phone-shape");
+    expect(canvas).toContain("--shape:1.72");
+    // A wide image among them: a taller box would band it, so the box keeps its shape.
+    expect(render({ slides: three, shape: 1.72 })).not.toContain("phone-shape");
+    // No image taller than the box: nothing for a phone to change, and no second number on the page.
+    const wides = render({ slides: [{ image: wide }, { image: wide }], shape: 1.5 });
+    expect(wides).toContain('style="--shape:1.5"');
+    expect(wides).not.toContain("--shape-phone");
+    // A box dragged taller than every image keeps its own shape.
+    expect(render({ slides: [{ image: tall }, { image: tall }], shape: 0.5 })).not.toContain("--shape-phone");
+    // Only a show that carries the phone's shape is touched there: every other box, and its height, stays as set.
+    const phone = squash(plain.match(/@media \(width < 700px\) and \(orientation: portrait\) \{\s*\.slide-view\[data-phone-shape\] \{[^}]*\}\s*\}/)?.[0] ?? "");
+    expect(phone).toBe("@media (width < 700px) and (orientation: portrait) { .slide-view[data-phone-shape] { aspect-ratio: var(--shape-phone); min-width: 100%; max-height: 85vh; max-height: 85svh; } }");
+    expect(plain).not.toMatch(/\.slide-view \{[^}]*max-height/);
+    // The desktop's rule is untouched and comes first.
+    expect(plain.indexOf("aspect-ratio: var(--shape);")).toBeLessThan(plain.indexOf("aspect-ratio: var(--shape-phone);"));
+    expect(plain.indexOf("aspect-ratio: var(--shape);")).toBeGreaterThan(-1);
+  });
 });
