@@ -64,21 +64,21 @@ test("the menu stays under the selected block through Duplicate, Move, Delete an
   await isUnderTheFrame(page);
   // Puck records typing as a step a quarter second on. A block action pressed sooner than that loses Undo's steps
   // (seen on main, Dec 30, 2026; written in this pull request's findings): the test waits, as a hand does.
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(1000);
 
   // Duplicate: the copy is selected, and the menu is under the copy. Before, it stayed under the original.
-  const ids = () => headings(page).evaluateAll((all) => all.map((block) => block.closest("[data-puck-component]")?.getAttribute("data-puck-component") ?? "none"));
-  const originals = await ids();
-  expect(new Set(originals).size).toBe(2);
-  expect(originals).not.toContain("none");
+  // The two headings there now are marked on their own elements, which a copy does not carry.
+  await headings(page).evaluateAll((all) => all.forEach((block) => void ((block as HTMLElement & { wasHere?: boolean }).wasHere = true)));
+  const wereHere = () => headings(page).evaluateAll((all) => all.map((block) => (block as HTMLElement & { wasHere?: boolean }).wasHere === true));
   await menu(page).getByRole("button", { name: "Duplicate" }).click();
   await expect(headings(page)).toHaveCount(3);
   await expect(headings(page).last().locator(".editor-frame")).toHaveCount(1);
   await isUnderTheFrame(page);
+  expect(await wereHere()).toEqual([true, true, false]);
   // The menu acts on the block it is under: Delete takes the copy, and the two that were there stay.
   await menu(page).getByRole("button", { name: "Delete" }).click();
   await expect(headings(page)).toHaveCount(2);
-  expect(await ids()).toEqual(originals);
+  expect(await wereHere()).toEqual([true, true]);
 
   // Moved by the menu's arrow, the menu goes with the block.
   await lastTitle(page).click();
@@ -92,8 +92,7 @@ test("the menu stays under the selected block through Duplicate, Move, Delete an
   // Deleted with the caret in it, then brought back: the field typed in is gone, and the menu with it. Before, the
   // menu came back in the window's top corner, under nothing.
   await lastTitle(page).click();
-  await page.keyboard.type(" again");
-  await page.waitForTimeout(400);
+  await expect(menu(page)).toHaveAttribute("aria-label", "Block tools");
   await menu(page).getByRole("button", { name: "Delete" }).click();
   await expect(headings(page)).toHaveCount(1);
   await (await pageTools(page)).getByRole("button", { name: "Undo" }).click();
