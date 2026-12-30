@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-30T16:29:08.109Z",
+  "updatedAt": "2026-12-30T17:19:50.482Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -64,42 +64,6 @@
   },
   "content": [
     {
-      "type": "SectionHeading",
-      "props": {
-        "id": "SectionHeading-f1edd82a-9ce7-4cc0-a5f0-e64b927b1253",
-        "eyebrow": "the problem",
-        "title": "The way designers work is changing fast",
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
-      "type": "RichText",
-      "props": {
-        "id": "RichText-152b9c6c-5f41-43fc-b16b-dc061ca23ea3",
-        "doc": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "From Figma to Code: Atelier knows how to sketch frames for me to share and edit, build a prototype fast with high craft, and once that concept has been validated, it gets rebuilt the way an engineering team would."
-                }
-              ]
-            }
-          ]
-        },
-        "placement": {
-          "start": 3,
-          "span": 8
-        }
-      }
-    },
-    {
       "type": "SlideShow",
       "props": {
         "id": "SlideShow-d4249762-0212-4475-bea8-bf34ea9b2075",
@@ -136,12 +100,59 @@
     {
       "type": "SectionHeading",
       "props": {
-        "id": "SectionHeading-10f87403-4744-4d66-a367-30d2f9fc01ba",
-        "eyebrow": "What I decided",
-        "title": "Rand does brands, Eames does products",
+        "id": "SectionHeading-f1edd82a-9ce7-4cc0-a5f0-e64b927b1253",
+        "eyebrow": "the problem",
+        "title": "The way designers work is changing fast",
         "placement": {
           "start": 2,
           "span": 10
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-152b9c6c-5f41-43fc-b16b-dc061ca23ea3",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "From Figma to Code"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Atelier knows how to sketch frames for me to share and edit, build a prototype fast with high craft, and once that concept has been validated, it gets rebuilt the way an engineering team would."
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "Divider",
+      "props": {
+        "id": "Divider-c1fec80d-eb6b-4b13-a5d8-f291fd0f3c72",
+        "space": 32,
+        "placement": {
+          "start": 3,
+          "span": 8
         }
       }
     },
@@ -153,11 +164,41 @@
           "type": "doc",
           "content": [
             {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "What I decided"
+                }
+              ]
+            },
+            {
+              "type": "paragraph"
+            },
+            {
               "type": "paragraph",
               "content": [
                 {
                   "type": "text",
-                  "text": "Named after Paul Rand and Charles Eames, because each one is a legend in design, I trained them both to think and use judgement, not just follow a task list."
+                  "text": "Rand specializes in branding, Eames specializes in product design. Named after Paul Rand and Charles Eames, because each one is a legend in design world. I trained them both to think and use judgement, not just follow a task list."
+                }
+              ]
+            },
+            {
+              "type": "paragraph"
+            },
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Rand"
                 }
               ]
             },
@@ -231,11 +272,14 @@
           "type": "doc",
           "content": [
             {
-              "type": "paragraph",
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
               "content": [
                 {
                   "type": "text",
-                  "text": "Eames is the product designer, and thinks in screens and states. Eames drew the publish button component as a visitor sees it along with every other product facing decision. It covered desktops to phones and multiple states before any of it was built because Eames knows to pull me in before making a decision."
+                  "text": "Eames"
                 }
               ]
             },
@@ -244,17 +288,24 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "In summary: They sketch. I choose. "
-                },
-                {
-                  "type": "hardBreak"
-                },
-                {
-                  "type": "hardBreak"
-                },
+                  "text": "Eames thinks in screens and states. For example, it drew the publish button component as a visitor sees it along with every other product facing decision. It covered desktops to phones and multiple states before any of it was built because Eames knows to pull me in before making a decision."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
                 {
                   "type": "text",
-                  "text": "Then the Builder writes the code and the Critic reviews it."
+                  "marks": [
+                    {
+                      "type": "bold"
+                    },
+                    {
+                      "type": "underline"
+                    }
+                  ],
+                  "text": "They sketch. I decide."
                 }
               ]
             }
@@ -278,7 +329,6 @@
           "height": 1819,
           "original": "originals/atelier/04e8c5cd-dfec-427c-b2a8-f0a7d629ebbb.png"
         },
-        "caption": "Eames sketches all the edge cases. I picked the direction.",
         "size": "inline",
         "placement": {
           "start": 2,
@@ -287,11 +337,10 @@
       }
     },
     {
-      "type": "SectionHeading",
+      "type": "Divider",
       "props": {
-        "id": "SectionHeading-90e17a68-ac84-42d9-9a12-3c82200e5834",
-        "eyebrow": "The One I Rejected",
-        "title": "The studio's own pick on how to edit",
+        "id": "Divider-abce39c8-f87a-4065-9c15-75bd60911bea",
+        "space": 32,
         "placement": {
           "start": 2,
           "span": 10
@@ -306,29 +355,26 @@
           "type": "doc",
           "content": [
             {
-              "type": "paragraph",
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
               "content": [
                 {
                   "type": "text",
-                  "text": "I chose the editor cursor to be a small dot. Click a title and its tools open. Then I used it for a few days, and the dot sat right on top of the text cursor while I typed and it got annoying."
+                  "text": "The idea I Rejected"
                 }
               ]
+            },
+            {
+              "type": "paragraph"
             },
             {
               "type": "paragraph",
               "content": [
                 {
                   "type": "text",
-                  "text": "I brought the problem to Eames and it came back with four ways to fix it on one sheet, and recommended the first: park the dot inside the menu. I chose a quieter one, where the dot gets out of the way whenever the real cursor has work to do. A few days of real use later I realized I was wrong and changed my mind and pinned it to the block which was Eames' recommendation."
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "I thought I was right and needed to be proven wrong . This is how agent <> human collaboration should be."
+                  "text": "The studio's own pick on how the edit button should behave. I chose the editor cursor to be a small dot. Click a title and its tools open. Then I used it for a few days, and the dot sat right on top of the text cursor while I typed and it got annoying."
                 }
               ]
             }
@@ -352,13 +398,60 @@
           "height": 1600,
           "original": "originals/atelier/f025d985-ea53-4c2c-a85d-3d9900cab11f.png"
         },
-        "caption": "A sketch sheet with four options for me to choose from.",
         "size": "inline",
         "placement": {
           "start": 2,
           "span": 10
         },
         "shape": 1.6667
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-6133fd4c-c8ba-4dc4-a5c6-5f2c8ae16650",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Collaborating with eames"
+                }
+              ]
+            },
+            {
+              "type": "paragraph"
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "I brought the problem to Eames and it came back with four ways to fix it on one sheet, and recommended the first: park the dot inside the menu. I chose a quieter one, where the dot gets out of the way whenever the real cursor has work to do. A few days of real use later I realized I was wrong and changed my mind and pinned it to the block which was Eames' recommendation."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "I thought I was right and needed to be proven wrong. This is how agent <> human collaboration should be."
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
       }
     },
     {
@@ -479,15 +572,15 @@
                 },
                 {
                   "type": "text",
-                  "text": " if you are interested. You might learn something."
+                  "text": " for those who are interested."
                 }
               ]
             }
           ]
         },
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         }
       }
     },
