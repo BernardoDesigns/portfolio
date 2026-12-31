@@ -11,4 +11,4 @@ Decisions since then that override the plan (chunk plan v3.3):
 - Next 16 uses `proxy.ts`, not `middleware.ts`.
 - Deferred past launch: Columns and Embed blocks, masonry and carousel galleries, IndexedDB restore, split-on-paste, index management UI, SEO beyond basic titles.
 - No ruleset on main (private repos need a paid GitHub plan for one). Main is guarded by process: no window pushes to it, and only green PRs merge. Publish can commit to main with no bypass.
-- Live address: www.bellwetherdesigns.io.
+- Live address: bernardodesigns.com.
