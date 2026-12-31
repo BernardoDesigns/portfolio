@@ -48,8 +48,8 @@
       "order": 7,
       "hidden": false,
       "seo": {
-        "title": "Digital Dividend: an interactive narrative for medtech CFOs",
-        "description": "An interactive model, built with Claude Code and Figma, that shows medtech leaders what AI adoption could be worth to their bottom line.",
+        "title": "Digital Dividend: an interactive narrative for MedTech CFOs",
+        "description": "An interactive model, built with Claude Code and Figma, that shows MedTech leaders what AI adoption could be worth to their bottom line.",
         "ogImage": null
       }
     }
@@ -79,7 +79,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Apollo's capital markets team and IBM's operational data sat behind a white paper on what AI adoption could be worth to medtech companies."
+                  "text": "Apollo's capital markets team and IBM's operational data sat behind a white paper on what AI adoption could be worth to MedTech companies."
                 }
               ]
             },
@@ -211,7 +211,7 @@
               "height": 2512,
               "original": "originals/digital-dividend/6341b742-0d5f-4ab5-8616-bc0b8b0e299b.png"
             },
-            "caption": "A private link shows which model was compared, only to the person it was sent to. All of this was done without a design system, I used Claude to turn a brand guideline into design rules."
+            "caption": "A private link shows which model was compared, only to the person it was sent to. All of this was done without a design system. I used Claude to turn a brand guideline into design rules."
           }
         ],
         "placement": {
@@ -226,7 +226,7 @@
       "props": {
         "id": "SectionHeading-dca87149-0d06-4e3c-9a25-35bf0e050365",
         "eyebrow": "The results",
-        "title": "shared with leaders of Fortune 500 medtech companies",
+        "title": "shared with leaders of Fortune 500 MedTech companies",
         "placement": {
           "start": 2,
           "span": 10
