@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "design-priority-map",
-  "updatedAt": "2026-12-31T04:27:22.081Z",
+  "updatedAt": "2026-12-31T04:29:39.789Z",
   "root": {
     "props": {
       "title": "Confidence in Your Product Roadmap",
@@ -479,7 +479,7 @@
                       "type": "bold"
                     }
                   ],
-                  "text": "What I built and threw away:"
+                  "text": "What I built and threw away"
                 }
               ]
             },
@@ -505,7 +505,7 @@
                       "type": "bold"
                     }
                   ],
-                  "text": "Why nobody can override the recommendation:"
+                  "text": "Why nobody can override the recommendation"
                 }
               ]
             },
@@ -531,7 +531,7 @@
                       "type": "bold"
                     }
                   ],
-                  "text": "What I'd never let the AI decide:"
+                  "text": "What I'd never let the AI decide"
                 }
               ]
             },
@@ -557,7 +557,7 @@
                       "type": "bold"
                     }
                   ],
-                  "text": "Where I don't trust the AI:"
+                  "text": "Where I don't trust the AI"
                 }
               ]
             },
@@ -583,7 +583,7 @@
                       "type": "bold"
                     }
                   ],
-                  "text": "How it was built:"
+                  "text": "How it was built"
                 }
               ]
             },
