@@ -71,5 +71,4 @@ New findings and reversals go in a file per pull request, in `docs/atelier-findi
 ## Known failures
 
 - e2e/gate/lightbox.e2e.ts a zoomed image follows a mouse drag, stops at its edge, and the drag's release doesn't zoom | 2026-12-30 nightly run 52792528281
-- e2e/gate/pick-several.e2e.ts pick several: shift click picks blocks, Duplicate copies them together as one step, a plain click ends it | 2026-12-29 run 52634394064 on main | 2026-12-30 run 52735010075 on main
 - e2e/gate/hero-metrics.e2e.ts hero numbers: added on the page, typed in place, saved, removed | 2026-12-30 run 52735010075 on main

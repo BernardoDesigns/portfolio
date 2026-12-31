@@ -21,6 +21,12 @@ const tools = (page: Page) => menu(page).getByRole("button");
 /** The page's blocks by kind, top to bottom. */
 const kinds = (page: Page) => blocks(page).evaluateAll((all) => all.map((block) => block.querySelector("figure, .divider, .spacer")?.className.split(" ")[0] ?? "text"));
 
+/**
+ * Puck records a step 250ms after the last change, and changes closer together than that are one step. A test is faster
+ * than a hand, so before a change that has to be a step of its own, the one before it is waited out.
+ */
+const recorded = (page: Page) => page.waitForTimeout(400);
+
 async function add(page: Page, type: string) {
   await canvas(page).getByRole("button", { name: "Add block" }).last().click({ timeout: 20_000 });
   await canvas(page).getByRole("dialog", { name: "Add block" }).getByRole("option", { name: type, exact: true }).click();
@@ -40,6 +46,7 @@ test("pick several: shift click picks blocks, Duplicate copies them together as 
   await add(page, "Image");
   await add(page, "Embed");
   await add(page, "Video");
+  await recorded(page);
   expect(await kinds(page)).toEqual(["text", "block-image", "embed", "video"]);
 
   // The video is selected. A shift click on the image picks the two: both wear the line, and the one tool is theirs.
@@ -74,14 +81,17 @@ test("pick several: shift click picks blocks, Duplicate copies them together as 
   await expect(blocks(page).nth(0).locator(".editor-frame")).toHaveCount(1);
   // At the top the group stops: up is off, and down brings them back, twice over the same ground.
   await expect(up).toHaveAttribute("aria-disabled", "true");
-  await up.click({ force: true });
+  // Pressed with no aim: the menu follows its block a few frames after the button goes off, and a press aimed at where
+  // the button was lands on the image and ends the picking.
+  await up.dispatchEvent("click");
   await expect.poll(() => kinds(page)).toEqual(["block-image", "text", "video", "embed"]);
   await down.click();
   await expect.poll(() => kinds(page)).toEqual(["text", "block-image", "embed", "video"]);
   await expect(down).toHaveAttribute("aria-disabled", "true");
   // One move is one step: Undo puts both back where they were, Redo moves both again.
+  await recorded(page);
   await up.click();
-  await page.waitForTimeout(400);
+  await recorded(page);
   await page.keyboard.press("ControlOrMeta+z");
   await expect.poll(() => kinds(page)).toEqual(["text", "block-image", "embed", "video"]);
   await page.keyboard.press("ControlOrMeta+Shift+z");
@@ -105,8 +115,7 @@ test("pick several: shift click picks blocks, Duplicate copies them together as 
 
   // The copies were one step: Undo takes both back, Redo brings both again.
   await page.keyboard.press("Escape");
-  // Puck records a step 250ms after the change: wait it out, as bar.e2e.ts does.
-  await page.waitForTimeout(400);
+  await recorded(page);
   await (await pageTools(page)).getByRole("button", { name: "Undo" }).click();
   await expect(blocks(page)).toHaveCount(4);
   await (await pageTools(page)).getByRole("button", { name: "Redo" }).click();
