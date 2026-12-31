@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "ai-fluent-design-system",
-  "updatedAt": "2026-12-31T18:02:53.702Z",
+  "updatedAt": "2026-12-31T18:09:48.519Z",
   "root": {
     "props": {
       "title": "The Agent Carries It. I Hold The Key",
@@ -29,7 +29,7 @@
         "Design Systems"
       ],
       "order": 0,
-      "hidden": true,
+      "hidden": false,
       "seo": {
         "title": "",
         "description": "",
