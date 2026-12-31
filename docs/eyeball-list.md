@@ -53,6 +53,7 @@ Sorted Dec 28 2026: 81 open lines became 28. 28 were run by Claude or already us
 
 ## Needs an account of yours, or a real link
 
+- [ ] **The share card on LinkedIn.** Open LinkedIn's Post Inspector (linkedin.com/post-inspector), paste `https://bernardodesigns.com` and press Inspect: the card shows your name and bar in the logo's charcoal, the B logo under them and the fingerprint at the right, on grey, with "Bernardo Garcia" under it. Then start a post and paste the address: the same card. Paste it in a message to yourself on your iPhone too. If a card still shows the old bare one, that app kept its first read; say which. (PR for the share card)
 - [ ] **Password manager on sign-in.** Signed out, press Cmd+Shift+E on bernardodesigns.com. Your password manager should offer the saved password. If it offers nothing, save it once for bernardodesigns.com under the name "editor", and in Chrome turn on the iCloud Passwords extension when it asks. (PR 304)
 - [ ] **A big image and a real GIF.** On the live site, put a large image in a throwaway study: the number climbs, the line sweeps, the picture lands. Then a real GIF: it plays in the editor and, after Publish, on the page. Say if it looks soft or stutters. (PRs 255, 256, 301)
 - [ ] **Stop a real publish.** With BUILD_STOP_TOKEN set on Vercel: publish a throwaway study, press Stop, and the site keeps the version before. Publish then stays off until something is edited: say if you want a "publish it anyway". Only a fake Vercel has been stopped so far. (PR 276)

@@ -1,6 +1,6 @@
 {
-  "spec": "docs/specs/embed-phone-height.md",
-  "files": "f9a2b5f67ae3fb5bc7dd237366c2837d4c4a5cd5",
-  "at": "claude/editor-phone-heights at 5f641f2",
+  "spec": "docs/specs/share-card.md",
+  "files": "d135e962d054ecb93f8d29650d87d39de099c254",
+  "at": "claude/share-card at c68f42c",
   "result": "clean"
 }
