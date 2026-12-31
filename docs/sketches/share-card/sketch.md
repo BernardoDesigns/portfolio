@@ -32,7 +32,7 @@ Hardest: Crowded, because a card is often shown a thumb wide and everything smal
 - opt-2 | structure: the B logo in the middle, then the name and the role under it, all inside the middle square | assumes: type centred, though the site sets type flush left on a seam
 - opt-3 | structure: his own case study header, the role as the label, the name as one headline, then the header anchor from edge to edge | assumes: the lines shown are the Atelier study's; home would get a set of its own
 - opt-4 | structure: two parts side by side, the name under a slab at the left and the fingerprint as the picture at the right | assumes: the print, seen only on the 404 and Under construction pages, may be the site's face
-Shared: one PNG of 1200 by 630 for every platform, drawn as a piece of the site at twice its size, on Poured grey or Ink
+Shared: one picture of 1200 by 630 (a JPEG as built) for every platform, drawn as a piece of the site at twice its size, on Poured grey or Ink
 
 ## Existing UI
 
