@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "ai-fluent-design-system",
-  "updatedAt": "2026-12-31T19:02:58.511Z",
+  "updatedAt": "2026-12-31T19:04:39.924Z",
   "root": {
     "props": {
       "title": "The Agent Carries It but I Hold The Key",
@@ -154,7 +154,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "live walk through the scenarios"
+                  "text": "Walk through the scenarios"
                 }
               ]
             }
