@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-31T06:36:46.352Z",
+  "updatedAt": "2026-12-31T06:38:11.655Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -29,7 +29,7 @@
               },
               {
                 "type": "text",
-                "text": " is my studio of AI design agents. Rand and Eames sketch ideas fast. I pick a direction, and that one gets built by the Builder gets passed to the Critic. This portfolio is the proof. All of this was designed and built with Atelier."
+                "text": " is my studio of AI design agents. Rand and Eames sketch ideas fast. I pick a direction, and that one gets built by the Builder to hand off to the Critic. This portfolio is the proof. All of this was designed and built with Atelier."
               }
             ]
           }
