@@ -496,7 +496,7 @@ describe("page menu", () => {
     expect(opened).toMatch(/M8\.5 10\.5V6\.5a3\.5 3\.5 0 0 1 6\.8-1\.2"><\/path><\/svg>Unlock site/);
     // A hidden study's menu shows it in the index, under the index row's open eye; a study that is shown has no such line.
     expect(out).not.toContain("Show in the index");
-    expect(menu({ onShow: noop })).toMatch(/Settings \(slug, hidden, order\)<\/button><hr\/><button[^>]*><svg[^>]*>.*?<\/svg>Show in the index<\/button>/);
+    expect(menu({ onShow: noop })).toMatch(/Settings \(slug, hidden, order\)<\/button><hr\/><button[^>]*><svg[^>]*><path d="M2\.5 12S6 5\.5 12 5\.5[^"]*"><\/path><circle cx="12" cy="12" r="3"><\/circle><\/svg>Show in the index<\/button>/);
     // The key after Exit is the parent's to name, or to leave out.
     expect(menu({ exitHint: "⌘⇧E" })).toContain(">Exit edit mode · ⌘⇧E</button>");
     expect(menu({ exitHint: "" })).toContain(">Exit edit mode</button>");

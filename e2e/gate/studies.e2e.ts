@@ -116,6 +116,7 @@ test("a study's whole life: new → the page menu → duplicate → move between
   await (await page_(page)).click();
   await menu(page).getByRole("menuitem", { name: "Show in the index" }).click();
   await expect(menu(page)).toHaveCount(0);
+  await drafted(page);
   await (await page_(page)).click();
   await expect(menu(page).getByRole("menuitem", { name: "Show in the index" })).toHaveCount(0);
   await menu(page).getByRole("menuitem", { name: "Settings (slug, hidden, order)" }).click();
@@ -125,6 +126,7 @@ test("a study's whole life: new → the page menu → duplicate → move between
   await (await page_(page)).click();
   await expect(menu(page).getByRole("menuitem", { name: "Show in the index" })).toBeVisible();
   await page.keyboard.press("Escape");
+  await expect(menu(page)).toHaveCount(0);
 
   // All case studies: the list, and from it, back into the original.
   await (await page_(page)).click();

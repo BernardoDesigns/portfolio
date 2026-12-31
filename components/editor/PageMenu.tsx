@@ -17,7 +17,8 @@ type Ask = "delete" | "discard" | "unpublish";
 
 // The items with a prop of their own: the three questions, the password, and the whole site's lock. Unpublish, the
 // password and the site's lock are each there only when their prop is. "home" is the signpost a page without the lock
-// shows while the site is locked: it goes where All case studies goes.
+// shows while the site is locked: it goes where All case studies goes. "photos" hides Photography and "show" puts a
+// hidden study back on the index, each there only when its prop is.
 type Own = Ask | "password" | "site" | "home" | "photos" | "show";
 
 /**

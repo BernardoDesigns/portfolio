@@ -38,6 +38,16 @@ Bernardo, Dec 31, 2026, 13:24 ET, over a screenshot of a hidden study's Page men
 4. A study that was unpublished (hidden and off the site) loses that mark with the same press, as the checkbox does, so Publish puts its page and its row back.
 5. Home's and Photography's menus never have the line.
 
+Gaps answered (gap test, Dec 31, 2026):
+
+1. A "Hide from the index" for this study still waiting in home's draft wins at Publish, because home's waiting changes go out with the study's and are written last. The press does not clear home's entry. Known limit, the same as Settings' checkbox.
+2. "Hidden" here is the study's own flag. A row dimmed only by a press waiting in home's draft has no line in its Page menu until home is published.
+3. A study behind the password has the line too, as its index row does. Showing it lists its row; the page still asks for the password.
+4. A draft that was never published has the line: every new study and copy starts hidden. Publish then puts it on the site with its row.
+5. The press has no busy guard of its own: the menu can't open during a publish, and Publish closes it.
+6. Copy link follows the draft, so it leaves the menu with the press unless the study is behind the password.
+7. With the whole site locked the line still shows, above "Site locked. Unlock from home". The note after Unpublish keeps its words.
+
 Acceptance: in a hidden study's editor the Page menu lists "Show in the index"; after a press the menu is closed, the line is gone from the menu and Settings' checkbox is clear; hidden again in Settings, the line is back.
 
 ## Not in this build
