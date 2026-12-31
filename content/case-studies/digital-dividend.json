@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "digital-dividend",
-  "updatedAt": "2026-12-31T19:38:10.824Z",
+  "updatedAt": "2026-12-31T20:36:31.575Z",
   "root": {
     "props": {
       "title": "AI Digital Dividend",
@@ -17,7 +17,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "I designed and built an interactive companion to an industry white paper, so MedTech CFOs can see what AI adoption could be worth to their bottom line. You can experience the "
+                "text": "I designed and built an interactive companion to an industry white paper, so MedTech CFOs can see what AI adoption could be worth to their bottom line. Contact me if you would like to see the "
               },
               {
                 "type": "text",
@@ -30,10 +30,6 @@
                   }
                 ],
                 "text": "live build"
-              },
-              {
-                "type": "text",
-                "text": ". Contact me for access if you want to see the live build."
               }
             ]
           }
