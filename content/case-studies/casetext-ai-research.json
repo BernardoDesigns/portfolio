@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "casetext-ai-research",
-  "updatedAt": "2026-12-31T15:12:44.167Z",
+  "updatedAt": "2026-12-31T15:18:45.857Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
@@ -17,7 +17,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "How pairing AI with great design made legal research 3x faster, and helped a startup outpace Westlaw and LexisNexis on the way to a "
+                "text": "How pairing machine learning, data science and great design made legal research faster, more efficient and enjoyable. it led a small startup to outpace large incumbents; Westlaw and LexisNexis on the way to a "
               },
               {
                 "type": "text",
@@ -41,7 +41,7 @@
         "First design hire"
       ],
       "labels": [
-        "AI Before LLMs"
+        "AI before LLM"
       ],
       "order": 1,
       "hidden": false,
@@ -99,7 +99,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "During my time in legal tech, the meaning of \"AI\" kept changing. Casetext was legal AI research back when \"AI\" was really machine learning and data science."
+                  "text": "During my time in legal tech starting in 2013, the meaning of \"AI\" kept changing. Casetext was legal AI research back when \"AI\" was really machine learning and data science."
                 }
               ]
             },
@@ -117,7 +117,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "The models were only half of it. The other half was making the experience good enough that attorneys would trust it with their reputations."
+                  "text": "The technology was only half of it. The other half was improving the user experience to one that attorneys would trust it with their reputations."
                 }
               ]
             }
