@@ -415,7 +415,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Deliberately simple: each scene is a stack of illustrated layers, background, detail, content and foreground, moved with simple CSS so it runs smooth on any browser or device."
+                  "text": "Deliberately simple: each scene is a stack of illustrated layers, background, detail, content and foreground, moved with simple CSS so it runs smoothly on any browser or device."
                 }
               ]
             },
