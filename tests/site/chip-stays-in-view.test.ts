@@ -5,7 +5,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { StatusChip } from "../../components/editor/PointerMenu";
-import { isTypedIn, sizeChanged, LIFT, LIFT_MAX, liftFor, spanFor, TOUCH, touchAnchor, TYPING } from "../../components/editor/viewport";
+import { isTypedIn, sizeChanged, LIFT, LIFT_MAX, liftFor, pagePlace, spanFor, TOUCH, touchAnchor, TYPING } from "../../components/editor/viewport";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -141,6 +141,14 @@ describe("the status chip", () => {
     expect(sizeChanged(460.3, 459.6), "a pixel of drift while the view pans").toBe(false);
     const chrome = readFileSync("lib/puck/chrome.tsx", "utf8");
     expect(chrome, "the docked tools give way for a caret move or a keyboard, nothing else").toMatch(/const resized = sizeChanged\(seen, height\);\s*seen = height;\s*if \(at\.docked && \(moved \|\| resized\)\) \{/);
+  });
+
+  it("lays the tools on the page while a phone's keyboard is up, and counts their place from the page's corner", () => {
+    // Pinned to the window, a place in the window is the place. On the page, the page's own scroll is added.
+    expect(pagePlace("fixed", { scrollX: 4, scrollY: 90 })).toEqual([0, 0]);
+    expect(pagePlace("absolute", { scrollX: 4, scrollY: 90 })).toEqual([4, 90]);
+    expect(css).toMatch(/:root\[data-touch-typing\] \.editor-pointer \{\s*position: absolute;/);
+    expect(css).toMatch(/\n\.editor-pointer \{[^}]*position: fixed;/);
   });
 
   it("never puts the tools of text typed in by touch over that text", () => {

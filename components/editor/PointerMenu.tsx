@@ -8,7 +8,7 @@ import { ANNOUNCE, ElementTools, PageTools, Pill, PublishTool, STATUS } from "./
 import { PencilGlyph } from "../icons";
 import { onEscape, useReturnFocus, useKeyboardLook } from "./keys";
 import type { BarAction, Device, ElementToolsProps, Failed, SaveStatus } from "./types";
-import { spanNow, useStayInView, useTouchTyping } from "./viewport";
+import { pagePlace, spanNow, TYPING, useStayInView, useTouchTyping } from "./viewport";
 
 // A box in top-window coordinates (CSS pixels from the top left of the browser window, as getBoundingClientRect gives
 // them in the top document). lib/puck adds the canvas iframe's own offset to the element's rect inside the iframe.
@@ -83,10 +83,13 @@ export function PointerMenu({ mode, anchor, onOutside, onAction, settingsOpen = 
         !!chip && left < chip.right && left + width > chip.left && top < chip.bottom && top + height > chip.top;
       const fits = (top: number) => top >= roof + EDGE && top + height <= bottom - EDGE && !onChip(top);
       const below = fits(under) || (!fits(over) && bottom - under >= last.top - GAP - roof);
-      box.style.left = `${left}px`;
+      // Pinned to the window, or laid on the page while a phone's keyboard is up (the stylesheet says which): on the
+      // page its place is counted from the page's own corner.
+      const [x, y] = pagePlace(getComputedStyle(box).position, window);
+      box.style.left = `${left + x}px`;
       box.style.setProperty("--room", `${right - left - EDGE}px`);
       const top = below ? under : over;
-      box.style.top = `${top}px`;
+      box.style.top = `${top + y}px`;
       box.dataset.side = below ? "under" : "over";
       // A layer hung from the menu gets the room it has and scrolls inside it, never past the window: on the menu's far
       // side from the element when it has LAYER_ROOM there, else on whichever side of the menu has more.
@@ -104,8 +107,14 @@ export function PointerMenu({ mode, anchor, onOutside, onAction, settingsOpen = 
     const view = window.visualViewport;
     view?.addEventListener("resize", place);
     view?.addEventListener("scroll", place);
+    // Laid on the page, it is placed again when the page itself moves, and when the keyboard's mark comes or goes.
+    window.addEventListener("scroll", place, { passive: true });
+    const marked = new MutationObserver(place);
+    marked.observe(document.documentElement, { attributes: true, attributeFilter: [TYPING] });
     return () => {
       watch.disconnect();
+      marked.disconnect();
+      window.removeEventListener("scroll", place);
       window.removeEventListener("resize", place);
       view?.removeEventListener("resize", place);
       view?.removeEventListener("scroll", place);
