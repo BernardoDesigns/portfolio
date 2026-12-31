@@ -38,6 +38,11 @@ export function useUpload(owner: string): Progress | undefined {
   return useSyncExternalStore(subscribe, () => uploadOf(owner), () => undefined);
 }
 
+/** Whether any upload is under way. Its file lands on the page when it is done, so the page can't be swapped for a look meanwhile. */
+export function useUploading(): boolean {
+  return useSyncExternalStore(subscribe, () => jobs.size > 0, () => false);
+}
+
 /** How a sent fraction reads, for the status line and the block: whole percents, never past 100. */
 export const sendingWords = (sent: number) => `Uploading ${Math.min(100, Math.max(0, Math.floor(sent * 100)))}%`;
 /** After the file has arrived the server makes its web sizes, which can't be counted. */
