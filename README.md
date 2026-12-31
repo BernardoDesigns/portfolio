@@ -115,17 +115,26 @@ The two rows at the end of a case study open the same previews (`components/case
 
 Below the header the page is a stack of blocks. Reading text and section headings sit on columns 2 to 9, or 2 to 11 on a tablet held upright, where the page is centered. The header's eyebrow, headline and summary are centered at every width. Any block can be given a start column and a width, so two blocks can sit side by side from 768px up. On phones everything stacks.
 
-The seven blocks:
+The nine blocks (`lib/content/schema.ts` holds their shapes, `components/blocks/` draws them):
 
-| Block | What it is |
-| --- | --- |
-| Section heading | A title under a slab rule |
-| Text | Rich text: paragraphs, headings, lists, quotes, links |
-| Image | One image, with an optional caption and an optional link |
-| Video | A Vimeo video, as a player or as a silent loop |
-| Before / after | Two images under a draggable divider |
-| Divider | A rule |
-| Spacer | Room |
+| Block | What it is | What it can do |
+| --- | --- | --- |
+| Section heading | A title under a slab rule, with an optional eyebrow | Sits on its own columns. Its height can be set |
+| Text | Rich text: paragraphs, two sizes of heading, lists and quotes | Bold, italic, underline and links. Its width and height can be set |
+| Image | One image: a photo, a screenshot, or an animated GIF or WebP | Optional caption and link. Crop, turn and light in the editor. Opens larger with zoom, unless it is a link |
+| Video | A Vimeo video | Plays as a player or as a silent loop. Optional caption |
+| Before / after | Two images under a draggable divider | A label on each side, and where the divider starts |
+| Slide show | 2 to 12 images shown one at a time | Each slide has its own caption. Opens larger with zoom |
+| Embed | A live frame: a Figma prototype, file, board, deck or Make file, a published Figma site, a trusted widget, or any https page | Optional caption and a name for screen readers. A Make link can show a still until its button is pressed |
+| Divider | A rule | The room above and below it can be set |
+| Spacer | Room | Its height can be set |
+
+What the blocks share:
+
+- **Columns.** Every block has a start column and a width on the 12 columns. A block that carries pictures (Image, Video, Before / after, Slide show, Embed) can also run edge to edge, past the content frame to both window edges.
+- **Shape.** Image, Video, Before / after and Slide show can be given a frame shape. The picture fills the frame, cropped from its center and never stretched.
+- **Captions.** Image, Video, Embed and every slide take a caption, centered under the block. It is plain words, or words with bold, italic, underline and links. A link in a caption opens in another tab. An empty caption is not on the page.
+- **The enlarged view.** On the public page an Image or a Slide show opens over the page and zooms in steps up to the file's own pixels. Edit mode has none: a click there selects the block.
 
 ## The on-page CMS
 
@@ -145,11 +154,13 @@ Two words in "on-page headless CMS" deserve a line each:
 **Editing a case study** (`/edit/work/[slug]`):
 
 - The mouse wears a small Ink dot with a pencil in it, and whatever a click would grab wears a dashed outline.
-- Click text and type. The headline, eyebrow and metrics are typed in place. Rich text gets a small menu of marks (headings, bold, italic, link, list, quote).
+- Click text and type. The headline, eyebrow and metrics are typed in place. Rich text gets a small menu of marks (headings, bold, italic, underline, link, list, quote).
 - Click a block and its tools unfold just under it (or above, if there is no room). There is no Done button: a click on empty page folds them away and keeps every edit.
 - A selected block wears a frame with corner points and a handle. Drag a corner to change its width on the 12 columns. Drag the handle to move it, including beside another block. A drop strip shows where it will land.
 - A "+" line between blocks opens a picker to add one.
-- Images are replaced by choosing a file. Videos are added by pasting a Vimeo link.
+- Images are replaced by choosing a file. Videos are added by pasting a Vimeo link, and an Embed by pasting its link.
+- A caption is typed in place under its block, once the block has its file or link. It gets its own small menu: bold, italic, underline and link.
+- Shift click picks several blocks. Their menu moves them up or down together, or duplicates them.
 
 **Editing home** (`/edit`): the same home page, at rest. The sentence is typed in place. Each index row sits between a grip and an eye: drag the grip to reorder, press the eye to hide or show a study. The last row is a dashed "+ New case study".
 
@@ -198,6 +209,7 @@ The editing surface is [Puck](https://puckeditor.com), with [Tiptap](https://tip
 
 #### Media
 
+- An animated GIF or WebP is kept moving: it is stored as one animated WebP, with every frame, its timing and its loop.
 - An uploaded image is identified by its bytes (JPEG, PNG, WebP or AVIF), turned upright, capped at 3840px on its long edge (pages draw nothing wider than a 2560px copy; the rest is for the enlarged view), stripped of metadata such as GPS, and re-encoded as WebP. A flat PNG, such as a UI screenshot, stays PNG. Uploads are capped at 8 MB.
 - The file's name is a hash of its content, so the same image uploaded twice is stored once.
 - **One address for life.** An image is `/media/<slug>/<name>` from the moment it is uploaded. While it is a draft, that path is answered by a signed-in-only route reading the private store. Once published, the file is in `public/media/` and the CDN serves it. The content never has to be rewritten.
