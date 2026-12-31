@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "ai-fluent-design-system",
-  "updatedAt": "2026-12-31T18:15:24.794Z",
+  "updatedAt": "2026-12-31T18:18:19.341Z",
   "root": {
     "props": {
       "title": "The Agent Carries It but I Hold The Key",
@@ -196,7 +196,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Work made outside the system goes through a customs desk. The first question is \"do we already have this?\" An AI-drawn format bar got turned away there, because the toolbar I had already did the job."
+                  "text": "Work made outside the system goes through a customs desk agent. The first question is \"do we already have this?\". Because an AI-drawn format bar got turned away there... the toolbar I had already did the job."
                 }
               ]
             }
@@ -212,10 +212,10 @@
       "type": "Divider",
       "props": {
         "id": "Divider-cad06077-08fb-4e27-a7d6-d6a34c765800",
-        "space": 48,
+        "space": 56,
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         }
       }
     },
