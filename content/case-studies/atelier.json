@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-31T15:31:10.665Z",
+  "updatedAt": "2026-12-31T15:32:33.419Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -426,7 +426,23 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "The first working version of my editor came with Puck's default layout: a list of blocks on the left, form fields on the right, and my page squeezed in between. It worked, but I was filling out forms about my page instead of working on it."
+                  "text": "The first working version of my editor came with "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "link",
+                      "attrs": {
+                        "href": "https://puckeditor.com/"
+                      }
+                    }
+                  ],
+                  "text": "Puck's"
+                },
+                {
+                  "type": "text",
+                  "text": " default layout: a list of blocks on the left, form fields on the right, and my page squeezed in between. It worked, but I was filling out forms about my page instead of working on it."
                 }
               ]
             },
