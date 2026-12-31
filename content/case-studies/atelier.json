@@ -512,7 +512,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "I chose a quieter one, where the dot gets out of the way whenever the real cursor has work to do. A few days of real use later, I realized I was wrong, and changed it to the pinned block option, which was Eames' recommendation."
+                  "text": "I chose a quieter one, where the dot gets out of the way whenever the real cursor has work to do. A few days of real use later, I realized I was wrong and changed it to the pinned block option, which was Eames' recommendation."
                 }
               ]
             }
@@ -1041,7 +1041,7 @@
                 },
                 {
                   "type": "text",
-                  "text": " - Gets the working page,one task and to uses the product the way a person would."
+                  "text": " - Gets the working page and one task, and uses the product the way a person would."
                 },
                 {
                   "type": "hardBreak"

@@ -17,7 +17,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "How pairing machine learning, data science and great design made legal research faster, more efficient and enjoyable. it led a small startup to outpace large incumbents; Westlaw and LexisNexis on the way to a "
+                "text": "How pairing machine learning, data science and great design made legal research faster, more efficient and enjoyable. It led a small startup to outpace large incumbents Westlaw and LexisNexis on the way to a "
               },
               {
                 "type": "text",
@@ -41,7 +41,7 @@
         "First design hire"
       ],
       "labels": [
-        "AI before LLM"
+        "AI before LLMs"
       ],
       "order": 1,
       "hidden": false,
@@ -117,7 +117,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "The technology was only half of it. The other half was improving the user experience to one that attorneys would trust it with their reputations."
+                  "text": "The technology was only half of it. The other half was improving the user experience to one that attorneys would trust with their reputations."
                 }
               ]
             }
