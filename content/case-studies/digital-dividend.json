@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "digital-dividend",
-  "updatedAt": "2026-12-30T12:10:03.573Z",
+  "updatedAt": "2026-12-31T19:33:18.172Z",
   "root": {
     "props": {
       "title": "AI Digital Dividend",
@@ -17,7 +17,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "I designed and built an interactive companion to an industry white paper, so medtech CFOs can see what AI adoption could be worth to their bottom line. You can experience the "
+                "text": "I designed and built an interactive companion to an industry white paper, so MedTech CFOs can see what AI adoption could be worth to their bottom line. You can experience the "
               },
               {
                 "type": "text",
@@ -33,7 +33,7 @@
               },
               {
                 "type": "text",
-                "text": ". Please contact me for access."
+                "text": ". Contact me for access if you want to see the live build."
               }
             ]
           }
@@ -178,7 +178,7 @@
               "height": 2512,
               "original": "originals/digital-dividend/03c9c465-fd5f-446d-b874-fff64c8be768.png"
             },
-            "caption": "I wanted to editorialize the application to match the white paper. So I pitched the idea to open up with a thesis page. "
+            "caption": "I wanted to editorialize the application to match the white paper. So I pitched the idea to open up with a thesis page."
           },
           {
             "image": {
