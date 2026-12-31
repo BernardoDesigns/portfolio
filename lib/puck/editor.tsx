@@ -187,7 +187,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   const draftedNow = useRef(drafted);
   useEffect(() => void (draftedNow.current = drafted));
   // Ready once the canvas is there: the draft sheet, if one is down, clears.
-  useSheetClear(!iframe || canvas !== undefined);
+  useSheetClear(!iframe || canvas !== undefined, iframe ? canvas?.defaultView : globalThis.window);
   const canvasNow = useRef(canvas);
   useEffect(() => void (canvasNow.current = canvas));
   // With the iframe off (walks) the canvas is this page: its header plays in from here. The iframe's does from Frame.
@@ -403,7 +403,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       if (autosave.unsaved() || busy.current) return;
       // To a public page the draft sheet frosts over first, and says whether a draft waits.
       busy.current = true;
-      await frostOut(to, draftedNow.current);
+      await frostOut(to, draftedNow.current, iframe ? canvasNow.current?.defaultView : window);
       // To another study, from this one's end rows: this one drains first, as the public page does.
       await openStudyFrom(to, (iframe ? canvasNow.current : document)?.querySelector<HTMLElement>("main"));
       location.assign(to);

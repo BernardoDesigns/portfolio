@@ -4,6 +4,7 @@ import { Suspense, useEffect, useRef, useState, type RefObject } from "react";
 import { usePathname } from "next/navigation";
 import { draftSheet, SHEET_WORDS } from "@/components/sheet/draft-sheet";
 import { armEditHold, holdArmed, STUDY } from "./edit-hold";
+import { holdPlace, keepPlaceBetween, takePlace } from "./keep-place";
 import { watchKeyboardLook } from "./keyboard-look";
 
 /**
@@ -59,6 +60,7 @@ function EditHold({ going, returns }: { going: RefObject<boolean>; returns: numb
       const to = editPathFor(location.pathname);
       if (!to || going.current) return;
       going.current = true;
+      keepPlaceBetween(location.pathname, to);
       void draftSheet().lower(SHEET_WORDS.in).then(() => location.assign(to));
     });
   }, [pathname, returns, going]);
@@ -78,6 +80,8 @@ export function EditShortcut() {
       if (!to) return;
       event.preventDefault();
       if (going.current) return;
+      // A page's own editor opens as far down as the page is (keep-place.ts).
+      keepPlaceBetween(location.pathname, to);
       // Assign, so Back returns to this page. Esc and sign-in replace the dialog's entry, so Back never reopens it.
       // Someone who still has to sign in gets no sheet here: it comes down in the editor, after sign-in.
       if (!knownEditor()) return location.assign(to);
@@ -98,6 +102,11 @@ export function EditShortcut() {
     };
     window.addEventListener("pageshow", shown);
     window.addEventListener("keydown", onKey);
+    // Out of the editor to this page: it opens where the editor was.
+    // On a public page only: the root layout mounts this under /edit too, where the editor takes its own place once
+    // its canvas is ready.
+    const kept = editPathFor(location.pathname) === null ? null : takePlace(location.pathname);
+    const letGo = kept === null ? null : holdPlace(window, kept);
     // The root layout mounts this on every page, so every page shows focus only while the keyboard is in use.
     const unwatch = watchKeyboardLook(document);
     // Says the key is live, for e2e: a page can finish loading before it hydrates.
@@ -105,6 +114,7 @@ export function EditShortcut() {
     return () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("pageshow", shown);
+      letGo?.();
       unwatch();
       delete document.documentElement.dataset.editKey;
     };
