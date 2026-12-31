@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "ai-fluent-design-system",
-  "updatedAt": "2026-12-31T19:14:51.572Z",
+  "updatedAt": "2026-12-31T19:16:04.932Z",
   "root": {
     "props": {
       "title": "The Agent Carries It but I Hold The Key",
@@ -384,8 +384,8 @@
         "id": "Divider-ea8f958d-bd80-4316-b4a4-d66eb72b0dcc",
         "space": 56,
         "placement": {
-          "start": 3,
-          "span": 8
+          "start": 2,
+          "span": 10
         }
       }
     },
@@ -429,9 +429,10 @@
         },
         "size": "inline",
         "placement": {
-          "start": 3,
-          "span": 8
-        }
+          "start": 2,
+          "span": 10
+        },
+        "shape": 2.0513
       }
     }
   ],
