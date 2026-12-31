@@ -3787,6 +3787,18 @@ body:has(.case-study) {
   font-weight: 600;
 }
 
+/* A caption takes bold and italic too (Bernardo, Dec 30, 2026), drawn on the page as its field draws them on the canvas,
+   where Puck sets the field inside a .rich-text of its own. The mono face of a caption has no italic of its own, and
+   none is faked: it is Archivo Italic, as in the text. */
+:is(.case-study figcaption, .slide-captions) strong {
+  font-weight: 600;
+}
+
+:is(.case-study figcaption, .slide-captions) em {
+  font-family: var(--font-archivo-italic);
+  font-style: italic;
+}
+
 /* Italic is a real file, Archivo Italic, for titles of works and terms, at the weight of the text
    around it. The case study layout's main sets --font-archivo-italic. */
 :is(.rich-text, .case-header) em {

@@ -71,7 +71,8 @@ export function useCaretField(doc: Document | undefined) {
     // picture presses too, and would lose its caret and its keyboard, so on a touch screen Done or a tap on another
     // field leaves the caption. (The end of the press and the click never reach the page: the frame keeps them.)
     const click = (event: PointerEvent) => {
-      if (event.pointerType === "touch" || onBar(event.target) || elementOf(event.target as Node | null)?.closest(EDITABLE)) return;
+      // The page's own scroll bar is a press on the root element, and no reason to leave the caption.
+      if (event.pointerType === "touch" || event.target === doc.documentElement || onBar(event.target) || elementOf(event.target as Node | null)?.closest(EDITABLE)) return;
       const active = doc.activeElement as HTMLElement | null;
       if (active?.isContentEditable && active.closest(CAPTION_FIELD)) {
         active.blur();

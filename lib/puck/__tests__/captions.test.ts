@@ -87,6 +87,11 @@ describe("captions typed in place", () => {
     expect(html(createElement(Caption, { caption: doc }))).toBe(
       '<figcaption>See <a href="https://example.com/a" target="_blank" rel="noreferrer"><strong>the study</strong></a> here <br/><em><u>Second</u></em> <br/>line</figcaption>',
     );
+    // Bold and italic are drawn on the page as the field draws them on the canvas, where Puck wraps it in .rich-text.
+    expect(css).toMatch(/:is\(\.case-study figcaption, \.slide-captions\) strong \{ font-weight: 600; \}/);
+    expect(css).toMatch(/:is\(\.case-study figcaption, \.slide-captions\) em \{ font-family: var\(--font-archivo-italic\); font-style: italic; \}/);
+    // A non-breaking space typed on purpose stays one; ordinary runs of spaces are one space.
+    expect(captionFromHtml("<p> A\u00a0b   c </p>")).toBe("A\u00a0b c");
     // A link with a bold word in it is one link. A break at a line's end is not drawn. An email link opens no tab.
     const mixed = { type: "doc", content: [{ type: "paragraph", content: [text("the ", link), text("big", { type: "bold" }, link), text(" study", link), { type: "hardBreak" }] }, { type: "paragraph", content: [text("Write", { type: "link", attrs: { href: "mailto:someone@example.com" } })] }] } as never;
     expect(html(createElement(Caption, { caption: mixed }))).toBe(

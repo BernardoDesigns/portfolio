@@ -29,7 +29,7 @@ function run({ type, text, marks = [] }: Run): ReactNode {
     if (mark.type === "italic") return <em>{inside}</em>;
     if (mark.type === "underline") return <u>{inside}</u>;
     return inside;
-  }, text);
+  }, typeof text === "string" ? text : "");
 }
 
 const linkOf = ({ marks = [] }: Run): string => {
@@ -40,12 +40,14 @@ const linkOf = ({ marks = [] }: Run): string => {
 /**
  * A line's runs, with the runs of one link inside one `<a>`: a link with a bold word in it is one link, one stop for the
  * Tab key and one arrow. A link in a caption opens in another tab (Bernardo, Dec 30, 2026), a page's address that is:
- * an email or a phone link opens what it opens, and would leave an empty tab behind.
+ * an email link opens the mail app, and would leave an empty tab behind.
  */
 function line(runs: Run[]): ReactNode {
-  // A break at either end of a line is an empty line, and not drawn.
-  const from = runs.findIndex((part) => part.type !== "hardBreak");
-  const kept = from < 0 ? [] : runs.slice(from, runs.findLastIndex((part) => part.type !== "hardBreak") + 1);
+  // A break at either end of a line is an empty line, and not drawn. (No findLastIndex: a video's caption is drawn in
+  // the browser too, and an older Safari has none.)
+  const kept = [...runs];
+  while (kept[0]?.type === "hardBreak") kept.shift();
+  while (kept[kept.length - 1]?.type === "hardBreak") kept.pop();
   const groups: { href: string; runs: Run[] }[] = [];
   for (const part of kept) {
     const href = linkOf(part);
@@ -56,7 +58,7 @@ function line(runs: Run[]): ReactNode {
   return groups.map((group, at) => {
     const inside = group.runs.map((part, key) => <Fragment key={key}>{run(part)}</Fragment>);
     if (!group.href) return <Fragment key={at}>{inside}</Fragment>;
-    const page = !/^(mailto|tel):/i.test(group.href);
+    const page = !/^mailto:/i.test(group.href);
     return (
       <a key={at} href={group.href} {...(page ? { target: "_blank", rel: "noreferrer" } : {})}>
         {inside}

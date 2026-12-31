@@ -56,7 +56,8 @@ export function captionFromHtml(html: unknown): unknown {
   const lines = (doc.content ?? []).filter((line) => words(line).trim() !== "");
   if (lines.length === 0) return undefined;
   const plain = lines.length === 1 && lines[0].type === "paragraph" && (lines[0].content ?? []).every((run) => run.type === "text" && !run.marks?.length);
-  return plain ? words(lines[0]).replace(/\s+/g, " ").trim() : { ...doc, content: lines };
+  // Ordinary spaces only: a non-breaking space he typed on purpose stays one.
+  return plain ? words(lines[0]).replace(/[ \t\r\n]+/g, " ").replace(/^[ \t\r\n]+|[ \t\r\n]+$/g, "") : { ...doc, content: lines };
 }
 
 const eachSlide = (block: Block, caption: (value: unknown) => unknown, empty: unknown) => {

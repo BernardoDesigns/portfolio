@@ -31,11 +31,13 @@ A fresh reader's dry run of this spec (Dec 30, 2026) added these, each built:
 
 9. A link with a bold word in it is one link on the page: one stop for the Tab key, one arrow.
 10. The enlarged view of a two line caption reads its lines with a space between them.
-11. An email or a phone link in a caption opens what it opens, with no new tab left empty behind it.
+11. An email link in a caption opens the mail app, with no new tab left empty behind it. (A phone link is refused by the schema, as everywhere.)
 12. A line break at the end of a caption is not drawn.
 13. The field is named "Caption (optional)" for a screen reader: its hint is drawn by the stylesheet, which is not read.
 14. A press on the picture gives the caret up for a mouse or a pen only. A finger that starts a scroll on the picture keeps its caret and its keyboard, so on a touch screen Done, or a tap in another field, leaves the caption.
 15. Every caption link has `rel="noreferrer"`. A mark a caption does not know (code, strike) keeps its words and is not drawn. Runs of spaces in a caption are one space when it is next saved. With every mark cleared a caption is a string again.
+
+The Critic's read added: bold and italic in a caption are drawn on the page as on the canvas (weight 600, and Archivo Italic, since the caption's mono face has no italic and none is faked); a non-breaking space typed in a caption stays one.
 
 Left as it is, and said in the pull request: one of this site's own pages opened from a caption opens in another tab with no arrow to say so.
 
