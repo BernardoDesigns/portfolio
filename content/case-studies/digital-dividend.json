@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "digital-dividend",
-  "updatedAt": "2026-12-31T19:37:40.349Z",
+  "updatedAt": "2026-12-31T19:38:10.824Z",
   "root": {
     "props": {
       "title": "AI Digital Dividend",
@@ -211,7 +211,7 @@
               "height": 2512,
               "original": "originals/digital-dividend/6341b742-0d5f-4ab5-8616-bc0b8b0e299b.png"
             },
-            "caption": "A private link shows which model was compared, only to the person it was sent to. All of this was done without a design system, I used Claude to turn a brand guideline into a design rules."
+            "caption": "A private link shows which model was compared, only to the person it was sent to. All of this was done without a design system, I used Claude to turn a brand guideline into design rules."
           }
         ],
         "placement": {
