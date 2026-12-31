@@ -331,7 +331,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Then the UI shows a potential impact score and how it was calculated including the raw data sources."
+                  "text": "Then the UI shows a potential impact score and how it was calculated, including the raw data sources."
                 }
               ]
             }
@@ -528,7 +528,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "I built a PM override first and took it out, because why them and not engineering or sales? If overrides were allowed, the tool just amplifies the loudest voice again."
+                  "text": "I built a PM override first and took it out, because why them and not engineering or sales? If overrides were allowed, the tool would just amplify the loudest voice again."
                 }
               ]
             },
