@@ -6,11 +6,15 @@
 # When one of them ends, .github/atelier/check-times.py compares each job with
 # its own timeout-minutes (U81). Past 80% it puts a neutral check on the commit,
 # with the slowest test files. It never fails a PR.
+#
+# Hand-edited Dec 31 2026, before the repo goes private: it watches only the two long browser checks, on
+# GitHub's small machine at a third of the price. A refresh from the kit undoes it, and
+# lib/checks/__tests__/actions-minutes.test.ts fails then: put it back. docs/actions-minutes.md.
 name: Time limits
 
 on:
   workflow_run:
-    workflows: ["Checks", "Gate e2e", "New browser tests", "PR body"]
+    workflows: ["Gate e2e", "New browser tests"]
     types: [completed]
 
 permissions:
@@ -21,7 +25,7 @@ permissions:
 jobs:
   time-limits:
     name: time limits
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5 # the default branch's copy of the script, never the PR's
