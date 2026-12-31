@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-31T06:38:11.655Z",
+  "updatedAt": "2026-12-31T06:40:29.752Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -343,7 +343,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Eames thinks in screens and states. For example, it drew the publish button component as a visitor sees it along with every other product-facing decision. It covered desktops to phones and multiple states before any of it was built because Eames knows to pull me in before making a decision."
+                  "text": "Eames thinks in screens and states. For example, it drew the publish button component as a visitor sees it along with every other product-facing decision. It covered desktops to phones and multiple states before any of it was built because Eames knows when to pull me in before making a decision."
                 }
               ]
             },
