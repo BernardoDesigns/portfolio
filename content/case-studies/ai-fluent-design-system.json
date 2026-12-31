@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "ai-fluent-design-system",
-  "updatedAt": "2026-12-31T18:18:19.341Z",
+  "updatedAt": "2026-12-31T18:59:47.607Z",
   "root": {
     "props": {
       "title": "The Agent Carries It but I Hold The Key",
@@ -134,8 +134,35 @@
           ]
         },
         "placement": {
-          "start": 3,
-          "span": 8
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-81da43e0-8b27-4724-a9d2-f43a99b6f0ef",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "walk through the scenarios"
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 2,
+          "span": 10
         }
       }
     },
@@ -203,19 +230,20 @@
           ]
         },
         "placement": {
-          "start": 3,
-          "span": 8
-        }
+          "start": 2,
+          "span": 10
+        },
+        "minHeight": 312
       }
     },
     {
       "type": "Divider",
       "props": {
         "id": "Divider-cad06077-08fb-4e27-a7d6-d6a34c765800",
-        "space": 56,
+        "space": 48,
         "placement": {
-          "start": 3,
-          "span": 8
+          "start": 2,
+          "span": 10
         }
       }
     },
@@ -269,7 +297,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "My first idea was to build a sturdier plugin. Six months later I took the bridge out and used Figma's own connection. The best fix for the weakest part was not having it."
+                  "text": "My first idea was to build a sturdier plugin. Six months later I took the bridge out and used Figma's own connection when they maid it available, I was paying attention."
                 }
               ]
             }
