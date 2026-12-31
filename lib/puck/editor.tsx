@@ -204,6 +204,8 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   // The title as it stands, for the record of a publish that the other editor pages read.
   // This page pressed Publish and is following that build itself. Off again as the next Publish is pressed.
   const [ownBuild, setOwnBuild] = useState(false);
+  // A publish went through from this page since it loaded, whatever its layer shows by now.
+  const [publishedHere, setPublishedHere] = useState(false);
   // Whether a draft that exists now would be one begun after this page's Publish (set where it is worked out, below).
   const laterNow = useRef(false);
   const titleNow = useRef(String((data as { root?: { props?: { title?: unknown } } }).root?.props?.title ?? ""));
@@ -236,6 +238,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
         // couldn't be deleted is saved over instead, with the new baseSha.
         rebase(result.sha, !!result.draftLeft);
         setDraftGone(!result.draftLeft);
+        setPublishedHere(true);
         stopBuild.current();
         // A locked study has no commit: its private copy is what visitors with the password see, at once.
         // Home's waiting changes went too: its commit is the later one, and its build carries both. The study's own
@@ -460,7 +463,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   // A draft begun after this page's Publish is not in that publish: the record says so, for the note. Either this page
   // published and its draft went (one the publish couldn't delete is the published text itself, so it is not one), or
   // the page was loaded again mid-build with no draft and now has one. markLater only marks this page's own record.
-  const laterCounts = phase === "published" ? draftGone : !hasDraft;
+  const laterCounts = publishedHere ? draftGone : !hasDraft;
   useEffect(() => {
     laterNow.current = laterCounts;
     if (drafted && laterCounts) markLater(pageOf(location.pathname));
@@ -504,7 +507,15 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
           void runDiscard();
         },
         cancelDiscard: () => setDiscard("idle"),
-        dismiss: () => setPublish(null),
+        // Read mid-build, the layer no longer says how this page's build goes: the record's follower takes over, with
+        // its ring and its note, as after a load.
+        dismiss: () => {
+          setPublish(null);
+          if (ownBuild && build === "building") {
+            stopBuild.current();
+            setOwnBuild(false);
+          }
+        },
         closeStop: () => stop.reset(),
         walk: (next) => setWalk(next),
         closeMenu: () => setMenu(false),

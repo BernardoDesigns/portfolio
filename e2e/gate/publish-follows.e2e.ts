@@ -46,9 +46,8 @@ function building(commit: string) {
  * 100 ms, so the file is there seconds before the study first asks how the build is going (5 s after the commit).
  */
 async function published(page: Page, slug: string) {
-  let text: string | null = null;
-  await expect.poll(async () => (text = await record(page)) ?? "", { timeout: 20_000, intervals: [100] }).toContain(`/edit/work/${slug}`);
-  const watch = JSON.parse(text!) as { to: string; name: string; commit: string; later?: boolean };
+  await expect.poll(async () => (await record(page)) ?? "", { timeout: 20_000, intervals: [100] }).toContain(`/edit/work/${slug}`);
+  const watch = JSON.parse((await record(page))!) as { to: string; name: string; commit: string; later?: boolean };
   return { watch, build: building(watch.commit) };
 }
 // A test that failed mid-build must not leave the next one building for good.
