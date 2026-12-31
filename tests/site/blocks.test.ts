@@ -592,7 +592,15 @@ describe("reading text and headings", () => {
     expect(css).toMatch(/\.index-edit-row \{[^}]*border-top: var\(--rule-slab\) solid var\(--color-rule\);/);
     // Home's thin rules under the name and the story read it too.
     expect(css).toMatch(/^\.home-rule \{[^}]*background: var\(--color-rule\);/m);
-    expect(css.match(/var\(--color-rule\)/g)).toHaveLength(6);
+    // And the thin rule over a case study's footer.
+    expect(css).toMatch(/^\.case-foot::before \{[^}]*background: var\(--color-rule\);/m);
+    expect(css.match(/var\(--color-rule\)/g)).toHaveLength(7);
+    // A rule can be drawn as a filled box, not a border (home's and the footer's are): none of rule height is left
+    // filled with the type color. What stays is not a page rule: pink progress lines, the anchor's own lines, the
+    // underscores that grow under a label, which take their own color.
+    const boxes = css.match(/[^{}]+\{[^{}]*height: var\(--rule-(?:outline|slab)\);[^{}]*\}/g) ?? [];
+    expect(boxes.length).toBeGreaterThan(5);
+    expect(boxes.filter((box) => /background: var\(--fg\)/.test(box))).toEqual([]);
     // No rule of slab weight is left with a color of its own, but the pink ones (the draft sheet, the progress line).
     expect(css.match(/var\(--rule-slab\) solid var\(--(?!color-rule|color-signal)[\w-]+\)/g)).toBeNull();
     // A section title needs no color of its own for its rule, and the title under it stays the type color.

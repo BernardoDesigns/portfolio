@@ -589,8 +589,9 @@ export const EditorIndex = createContext<{ slug: string; studies: readonly Index
  * The end of a case study in the canvas, as the public page's layout draws it: the smart pair, or Previous and Next for
  * a study with no labels. It reads the editor's index less its hidden studies, as the public page reads the index
  * visitors see (Bernardo, Dec 30, 2026: "when in edit mode, hidden case studies still show in the bottom index rows"):
- * no row leads to a hidden study, the numbers are the public ones, and a hidden study ends with no rows, as its link
- * does. It takes this study's title, labels and hidden from what is on screen, so the rows follow a label as it is
+ * no row leads to a hidden study, the numbers count only the others, and a hidden study ends with no rows, as its link
+ * does. The other studies are read as their drafts, so one shown or hidden in a draft not yet published is in or out
+ * here before it is on the site. It takes this study's title, labels and hidden from what is on screen, so the rows follow a label as it is
  * ticked. Not blocks: nothing selects, drags or edits the rows.
  */
 function CaseEnd({ title, labels, hidden }: { title: string; labels: readonly string[]; hidden: boolean }) {

@@ -2108,7 +2108,8 @@ html {
   content: "";
   flex: 0 0 100%;
   height: var(--rule-outline);
-  background: var(--fg);
+  /* A rule, so the rules' one color. */
+  background: var(--color-rule);
 }
 
 /* The end of a case study (Bernardo, Dec 18, 2026): Previous and Next project as the home index's own rows, the way

@@ -57,15 +57,11 @@ test.describe("on a computer", () => {
   // Bernardo, Dec 30, 2026: "when in edit mode, hidden case studies still show in the bottom index rows on the case
   // study pages". The rows are the public page's: picked from the studies visitors see.
   test("no row leads to the hidden study, and the hidden study ends with no rows, as its public page does", async ({ page }) => {
-    await page.goto("/edit");
-    // Not the studies other test files make with New and delete while this one walks (their slugs end in eight
-    // random characters): one would be gone, or still have no rows, by the time it is opened.
-    const made = /-[0-9a-f]{8}$/;
     const hidden = `/edit/work/${THROWAWAY.hidden}`;
-    const slugs = (await page.locator('a[href^="/edit/work/"]').evaluateAll((links) => [...new Set(links.map((a) => a.getAttribute("href")!))])).filter((href) => !made.test(href));
-    expect(slugs).toContain(hidden);
-    expect(slugs.length).toBeGreaterThanOrEqual(3);
-    for (const href of slugs.filter((href) => href !== hidden)) {
+    // Three studies no test hides, deletes or unpublishes while this one walks: the samples, which are never changed,
+    // and a throwaway that is only typed in. Any other could be hidden by its own test and end with no rows.
+    const walked = ["sample-clinic-scheduling", "sample-field-notes", THROWAWAY.tools].map((slug) => `/edit/work/${slug}`);
+    for (const href of walked) {
       await page.goto(href);
       const rows = canvas(page).locator(".case-neighbours").getByRole("link");
       await expect(rows.first(), `${href} ends with rows`).toBeVisible();
