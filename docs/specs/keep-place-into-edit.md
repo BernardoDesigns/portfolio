@@ -6,14 +6,14 @@ Bernardo, Dec 30, 2026: "when I am in scroll down a page and enter edit mode I w
 
 - **In.** From a public page part way down, the edit key (and the hold on a phone) opens that page's editor as far down as the page was. It is put there under the draft sheet, so when the sheet clears he is where he was.
 - **Out.** Exit edit mode, to the public side of the same page, opens it as far down as the editor was.
-- **Where.** A case study and the photography page: the pages whose editor draws them as they are, so the same distance down is the same place. Through the sign-in dialog too: the place waits two minutes for the editor that opens after the password.
+- **Where.** A case study: the page whose editor draws it as it is, so the same distance down is the same place. Not the photography page: its editor has a drop strip over the roll, a field under every photograph, and the whole roll where the public page shows twelve. It opens at the top, as before. Through the sign-in dialog too: the place waits two minutes for the editor that opens after the password.
 - **Not home.** The public home scrolls through its opening story for two screens and more, and its editor holds the story still, so the same distance down would land somewhere else. Home's editor opens at the top, as before. The index page, the 404 and the Under Construction page open home's editor, and keep no place either.
 
 ## How
 
 The way in and the way out are page loads, so the place is a note in the tab's session storage (`lib/shortcut/keep-place.ts`): the page it is for, how many pixels down, and when. It is written as the load starts, read once by the page it was written for, and not used after two minutes. A way in or out that keeps no place forgets an old one. The editor of a study scrolls inside its canvas, so the place is put on the canvas's window there.
 
-As the editor opens, its page is not yet tall enough for the place. It is put again every tenth of a second until it holds, then let go. It is also let go at his first wheel, touch, key or press, and after four seconds.
+As the editor opens, its page is not yet tall enough for the place. It is put again each time the page has grown, until it holds, then let go. A page that has stopped growing short of the place is left at its end, and never put back, so a drag on its scroll bar is not fought. It is also let go at his first wheel, touch, key or press, and after four seconds.
 
 ## Gap test
 
@@ -24,7 +24,7 @@ As the editor opens, its page is not yet tall enough for the place. It is put ag
 5. A different window size between the two? Same pixels; it is the same tab.
 6. He scrolls while it is still being put? It lets go at once.
 7. Session storage refused (private mode)? Nothing is kept, and nothing breaks.
-8. The photography page: the same, since its editor is the edit home's. From a later page of photographs (/photography/2) the editor opens the same number of pixels down its own roll, which is not the same photographs.
+8. The photography page keeps no place (see Where). Struck: from a later page of photographs (/photography/2) the editor opens the same number of pixels down its own roll, which is not the same photographs.
 9. Back, in the browser: the browser's own, untouched.
 
 ## Assumptions

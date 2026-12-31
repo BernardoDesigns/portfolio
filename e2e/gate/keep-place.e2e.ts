@@ -41,9 +41,9 @@ test("the editor opens as far down as the public page was, and Exit puts the pub
   await chip(page).getByRole("button", { name: "Page" }).click();
   await page.getByRole("menuitem", { name: /Exit edit mode/ }).click();
   await expect(page).toHaveURL(`/work/${STUDY}`, { timeout: 15_000 });
-  await expect.poll(() => page.evaluate(() => scrollY)).toBe(300);
+  await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(300);
   await expect(sheet(page)).toHaveCount(0, { timeout: 10_000 });
-  expect(await page.evaluate(() => scrollY)).toBe(300);
+  expect(await page.evaluate(() => Math.round(scrollY))).toBe(300);
 
   // A reload of the editor, or the editor opened cold, starts at the top: the place was used once.
   await page.goto(`/edit/work/${STUDY}`);

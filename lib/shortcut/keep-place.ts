@@ -16,15 +16,14 @@ export type Place = { to: string; y: number; at: number };
 const path = (to: string) => to.replace(/[?#].*$/, "").replace(/(.)\/$/, "$1");
 
 /**
- * The editor that draws this public page as it is, block for block, so the same distance down is the same place: a
- * case study's, and the photography page's first page. None for any other page. Home is left out on purpose: the public
- * home scrolls through its opening story for two screens and more, and its editor holds the story still, so the same
- * distance down is somewhere else.
+ * The editor that draws this public page as it is, so the same distance down is the same place: a case study's. None
+ * for any other page, on purpose. The public home scrolls through its opening story for two screens and more, and its
+ * editor holds the story still. The photography editor has a drop strip over the roll, a field under every photograph
+ * and the whole roll where the public page has twelve. On both, the same distance down is somewhere else.
  */
 export function twinEditor(pathname: string): string | null {
-  const at = path(pathname);
-  const slug = /^\/work\/([a-z0-9-]+)$/.exec(at)?.[1];
-  return slug ? `/edit/work/${slug}` : at === "/photography" ? "/edit/photography" : null;
+  const slug = /^\/work\/([a-z0-9-]+)$/.exec(path(pathname))?.[1];
+  return slug ? `/edit/work/${slug}` : null;
 }
 
 /** No place waits: a way in that keeps none must not find an old one. */
@@ -67,18 +66,22 @@ export function takePlace(pathname: string, now = Date.now()): number | null {
 }
 
 /**
- * Puts `view` at `y`, and keeps trying until it gets there: as the page opens it is not yet tall enough, and the place
- * asked for does not exist. Once there it lets go, and the place is his. It also lets go the moment he scrolls,
- * presses a key or touches the page, and after a few seconds either way. Answers with a way to let go.
+ * Puts `view` at `y`, and tries again each time the page has grown, until it gets there: as the page opens it is not
+ * yet tall enough, and the place asked for does not exist. Once there it lets go, and the place is his. A page that
+ * has stopped growing is left alone, so a drag on its scroll bar is never fought. It also lets go the moment he
+ * scrolls, presses a key or touches the page, and after a few seconds either way. Answers with a way to let go.
  */
 export function holdPlace(view: Window, y: number): () => void {
   const there = () => Math.abs(view.scrollY - y) < 1;
-  const put = () => view.scrollTo({ top: y, behavior: "instant" });
-  put();
-  // Looked at again a few times a second, not on a resize: the page grows inside a root that stays the window's size.
+  const tall = () => view.document.documentElement.scrollHeight;
+  let seen = tall();
+  view.scrollTo({ top: y, behavior: "instant" });
+  // Looked at a few times a second, not on a resize: the page grows inside a root that stays the window's size.
   const again = view.setInterval(() => {
     if (there()) return release();
-    put();
+    if (tall() === seen) return;
+    seen = tall();
+    view.scrollTo({ top: y, behavior: "instant" });
   }, 100);
   const mine = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
   const timer = view.setTimeout(() => release(), HOLD);

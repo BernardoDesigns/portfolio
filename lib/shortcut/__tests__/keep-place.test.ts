@@ -12,6 +12,13 @@ function page() {
     at: 0,
     tall: 0,
     puts: 0,
+    document: {
+      documentElement: {
+        get scrollHeight() {
+          return view.tall;
+        },
+      },
+    },
     get scrollY() {
       return view.at;
     },
@@ -121,10 +128,22 @@ describe("the place kept across the load into and out of edit mode", () => {
     expect(sheetIn).toMatch(/keepPlaceBetween\(location\.pathname, path, view\);/);
   });
 
-  it("is kept only between a page and its own editor: a study and the photography page, not home or the index", () => {
+  it("leaves a page that has stopped growing alone, so a drag on its scroll bar is not fought", () => {
+    vi.useFakeTimers();
+    const view = page();
+    view.tall = 300;
+    holdPlace(view as unknown as Window, 500);
+    expect(view.at).toBe(300);
+    // He drags the scroll bar, which no event here hears: the page has not grown, so nothing puts it back.
+    view.at = 40;
+    vi.advanceTimersByTime(1000);
+    expect(view.at).toBe(40);
+    expect(view.puts).toBe(1);
+  });
+
+  it("is kept only between a case study and its own editor: not home, the index or the photography page", () => {
     expect(twinEditor("/work/a-study/")).toBe("/edit/work/a-study");
-    expect(twinEditor("/photography")).toBe("/edit/photography");
-    for (const other of ["/", "/work", "/photography/2", "/edit/work/a-study", "/nothing-here"]) expect(twinEditor(other)).toBeNull();
+    for (const other of ["/", "/work", "/photography", "/photography/2", "/edit/work/a-study", "/nothing-here"]) expect(twinEditor(other)).toBeNull();
     const at = { scrollY: 640 };
     // In and out of a study.
     keepPlaceBetween("/work/a-study", "/edit/work/a-study", at, 1);
@@ -136,6 +155,9 @@ describe("the place kept across the load into and out of edit mode", () => {
     expect(takePlace("/edit", 2)).toBeNull();
     keepPlaceBetween("/work", "/edit", at, 1);
     expect(takePlace("/edit", 2)).toBeNull();
+    // The photography editor has a strip over the roll and a field under every photograph: none kept.
+    keepPlaceBetween("/photography", "/edit/photography", at, 1);
+    expect(takePlace("/edit/photography", 2)).toBeNull();
     // Out of a study to another page: none, and the one that waited is forgotten.
     keepPlace("/work/a-study", at, 1);
     keepPlaceBetween("/edit/work/a-study", "/", at, 2);
