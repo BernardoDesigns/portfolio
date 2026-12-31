@@ -1306,7 +1306,8 @@ html {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0 var(--frame-edge) max(20px, env(safe-area-inset-bottom));
-  border-top: var(--rule-outline) solid var(--fg);
+  /* The weight of home's own rules, and their color. */
+  border-top: var(--rule-outline) solid var(--color-rule);
   background: var(--ground);
   transform: translateY(100%);
   visibility: hidden;

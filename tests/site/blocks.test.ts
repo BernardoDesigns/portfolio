@@ -594,13 +594,19 @@ describe("reading text and headings", () => {
     expect(css).toMatch(/^\.home-rule \{[^}]*background: var\(--color-rule\);/m);
     // And the thin rule over a case study's footer.
     expect(css).toMatch(/^\.case-foot::before \{[^}]*background: var\(--color-rule\);/m);
-    expect(css.match(/var\(--color-rule\)/g)).toHaveLength(7);
+    // And the rule over the phone's preview window, which is the weight of home's rules.
+    expect(css).toMatch(/^\.index-dock \{[^}]*border-top: var\(--rule-outline\) solid var\(--color-rule\);/m);
+    expect(css.match(/var\(--color-rule\)/g)).toHaveLength(8);
     // A rule can be drawn as a filled box, not a border (home's and the footer's are): none of rule height is left
-    // filled with the type color. What stays is not a page rule: pink progress lines, the anchor's own lines, the
-    // underscores that grow under a label, which take their own color.
+    // filled with the type color. What stays is not a page rule: the progress lines and their tracks, the Under
+    // Construction slab, a widget's waiting line, the anchor's own lines, the underscores that grow under a label.
+    // The count is exact, so a new box of rule height has to be looked at here.
     const boxes = css.match(/[^{}]+\{[^{}]*height: var\(--rule-(?:outline|slab)\);[^{}]*\}/g) ?? [];
-    expect(boxes.length).toBeGreaterThan(5);
-    expect(boxes.filter((box) => /background: var\(--fg\)/.test(box))).toEqual([]);
+    expect(boxes).toHaveLength(11);
+    expect(boxes.filter((box) => /background(?:-color)?: var\(--fg\)/.test(box))).toEqual([]);
+    // Nor is a thin top or bottom border left in the type color, but the editor's add line, which is editor chrome.
+    const thin = css.match(/[^{}]+\{[^{}]*border-(?:top|bottom): var\(--rule-outline\) solid var\(--fg\);[^{}]*\}/g) ?? [];
+    expect(thin.map((box) => box.trim().split(/\s*\{/)[0].split("\n").at(-1))).toEqual([".editor-add::before"]);
     // No rule of slab weight is left with a color of its own, but the pink ones (the draft sheet, the progress line).
     expect(css.match(/var\(--rule-slab\) solid var\(--(?!color-rule|color-signal)[\w-]+\)/g)).toBeNull();
     // A section title needs no color of its own for its rule, and the title under it stays the type color.
