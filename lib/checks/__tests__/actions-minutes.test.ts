@@ -22,8 +22,8 @@ describe("GitHub's minutes in a private repo", () => {
   it("the hunt for shaky tests runs three nights a week, three runs at most", () => {
     const hunt = workflow("shaky-tests.yml");
     expect(hunt).toContain('- cron: "41 8 * * 1,3,5"');
-    expect(hunt).toContain('NIGHT_RUNS: "3"');
-    expect(hunt).toContain('NIGHT_MINUTES: "25"');
+    // The whole step: a slip in it once made the file one GitHub can't read, and no hunt would have started.
+    expect(hunt).toMatch(/^ {8}env:\n {10}NIGHT_RUNS: "3"\n {10}NIGHT_MINUTES: "25"\n {8}run: python3 \S.* night$/m);
   });
 
   it("the time limit warning watches only the two long checks", () => {

@@ -4,7 +4,7 @@ Written Dec 31, 2026, when Bernardo asked for the repo to be ready to go private
 
 ## What the checks used, Dec 23 to 30
 
-Measured from GitHub's own run times: all runs counted, up to 45 runs of each workflow timed, then scaled up. 143 pull requests were opened in those days, about 16 a day.
+Measured from GitHub's own run times: all runs counted, up to 45 runs of each workflow timed, then scaled up. 143 pull requests were opened from Dec 22 to 30, about 16 a day.
 
 | Workflow | Runs | Minutes a run | Minutes in 8 days |
 | --- | --- | --- | --- |
@@ -23,10 +23,10 @@ That pace is about 24,000 minutes a month, $144. Shaky tests, the one that looks
 ## What changed
 
 - A publish from the CMS runs no checks. The CMS checks the content before it commits, and Vercel's build puts it live. About half the runs on main were publishes.
-- Gate e2e runs on pull requests only. There it already runs on the pull request merged into main.
+- Gate e2e runs on pull requests only. There it already runs on the pull request merged into main, as main was at that moment. If two pull requests merge close together and break each other, the next pull request or the next hunt shows it, up to three days later.
 - The small checks (PR body, shared files, PR steps, Published content, Time limits) run on the small machine.
 - Time limits watches the two long browser checks, not four workflows.
-- Shaky tests runs Monday, Wednesday and Friday, three runs of the suite at most, not twenty every night. It finds a rare shaky test more slowly. It still says when main is broken.
+- Shaky tests runs Monday, Wednesday and Friday, three runs of the suite at most, not twenty every night. It finds a rare shaky test more slowly, and it no longer learns from failed Gate e2e runs on main, because there are none. It still says when main is broken.
 
 At the same pace that is an estimated $65 to $70 a month, or about 13 cents a pull request. So $12 covers about 3 pull requests a day. What is left is almost all the real tests on pull requests, and those stay.
 

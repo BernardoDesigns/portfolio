@@ -7,7 +7,7 @@
 # its own timeout-minutes (U81). Past 80% it puts a neutral check on the commit,
 # with the slowest test files. It never fails a PR.
 #
-# Hand-edited Dec 31 2026, before the repo goes private: it watches only the two that come near their limit, on
+# Hand-edited Dec 31 2026, before the repo goes private: it watches only the two long browser checks, on
 # GitHub's small machine at a third of the price. A refresh from the kit undoes it, and
 # lib/checks/__tests__/actions-minutes.test.ts fails then: put it back. docs/actions-minutes.md.
 name: Time limits
