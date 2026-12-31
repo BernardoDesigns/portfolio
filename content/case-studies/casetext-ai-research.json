@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "casetext-ai-research",
-  "updatedAt": "2026-12-31T15:08:35.351Z",
+  "updatedAt": "2026-12-31T15:11:18.391Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
@@ -430,6 +430,25 @@
           "span": 10
         },
         "shape": 1.7094
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "Image-7760e47d-75bf-41da-8a25-32c88cf76e34",
+        "image": {
+          "src": "/media/casetext-ai-research/a40220027ef176a7f83f8879.webp",
+          "alt": "",
+          "name": "UpNext_CTADesktop.jpg",
+          "width": 2880,
+          "height": 1800,
+          "original": "originals/casetext-ai-research/68413ce5-3e14-4fa7-92f4-20c5447270f4.jpg"
+        },
+        "size": "inline",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
       }
     },
     {
