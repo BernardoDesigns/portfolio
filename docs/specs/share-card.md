@@ -31,7 +31,7 @@ Every page's head held a title and the line "Portfolio, in progress.", and nothi
 - A page that sets `openGraph` or `twitter` of its own would replace the root's whole object and lose these words. None does, and `tests/site/share-card.test.ts` fails if one starts to.
 - A study's link shows "Bernardo Garcia" as the card's title, not the study's. A card for each study is a later build (the sheet's "Header" option was drawn with that in mind).
 - A platform keeps the card it read first. After this is live, LinkedIn's Post Inspector reads the address again.
-- The charcoal is not one of the direction's two colors. It is the logo's own, which already keeps its colors on the site, and it is used only on this picture. `docs/direction.md` says so under Motifs.
+- The charcoal is not one of the direction's two colors. It is the logo's own, which already keeps its colors on the site, and it is used only on this picture. `docs/direction.md` gets a line for it under Motifs in a pull request of its own, once the open one that holds that file (367) has merged.
 - The description is the quoted sentence, fixed in `app/layout.tsx`. An edit to home's sentence in the CMS does not move it.
 
 ## Gap test (Dec 30, 2026: 4 gaps, 4 answered)
@@ -39,13 +39,11 @@ Every page's head held a title and the line "Portfolio, in progress.", and nothi
 Run after the build was drawn, because his picks arrived while it was being made. The answers are the builder's picks, not Bernardo's: he was not asked.
 
 1. Which apps, and how heavy may the picture be? LinkedIn, X, Facebook, Slack and iMessage, and a JPEG under 300 KB so a weight limit elsewhere is not the thing that fails. The dry run would have kept the PNG; the lighter file was taken instead.
-2. Does the direction get a line for the card's charcoal and its fingerprint? Yes, one line under Motifs.
+2. Does the direction get a line for the card's charcoal and its fingerprint? Yes, one line under Motifs, in a pull request of its own after 367 (it holds that file).
 3. Does the description follow home's sentence when he edits it? No, it is fixed. Written above.
 4. What do the picture's own words say? Written above.
 
 ## Where
 
-- `app/layout.tsx` (the metadata), `app/opengraph-image.jpg`, `app/opengraph-image.alt.txt`.
-- `docs/direction.md` (one line under Motifs).
-- `tools/share-card/card.html`, `tools/share-card/render.mjs`.
+- `app/layout.tsx` (the metadata), `app/opengraph-image.jpg`, `app/opengraph-image.alt.txt`.- `tools/share-card/card.html`, `tools/share-card/render.mjs`.
 - `tests/site/share-card.test.ts`, `e2e/gate/share-card.e2e.ts`.
