@@ -74,8 +74,10 @@ export function askWords(ask: Ask, title: string, { locked = false, never = fals
 export const HIDDEN_PASSWORD = { item: "Set password for hidden pages…" } as const;
 
 /**
- * Every line opens with its mark (Bernardo, Dec 31, 2026), the index row menu's where the two menus do the same thing.
- * A key is the password and a site barrier the whole site's lock: the padlock stays a page behind the password.
+ * Every line opens with its mark, the index row menu's where the two menus do the same thing. Bernardo asked for marks
+ * on the password and the site's lock (Dec 31, 2026); one on every other line, so the words stand in one column, is the
+ * build's call. A key is the password and a site barrier the whole site's lock, so the padlock stays a page behind the
+ * password: the pair is one of four sketched for him (docs/sketches/page-menu-icons/).
  */
 const ICONS: Record<PageMenuItem | Own, () => JSX.Element> = {
   preview: OpenGlyph,
@@ -97,7 +99,7 @@ const ICONS: Record<PageMenuItem | Own, () => JSX.Element> = {
 // The items in three groups, a 1px divider between each.
 const GROUPS: [PageMenuItem | Own, string][][] = [
   [["preview", "Preview"], ["duplicate", "Duplicate case study"], ["history", "History"], ["settings", "Settings (slug, hidden, order)"]],
-  [["password", HIDDEN_PASSWORD.item],["site", SITE_LOCK.lock], ["photos", PHOTOS_LOCK.lock], ["copy", COPY_LINK.label], ["home", SITE_LOCK.home]],
+  [["password", HIDDEN_PASSWORD.item], ["site", SITE_LOCK.lock], ["photos", PHOTOS_LOCK.lock], ["copy", COPY_LINK.label], ["home", SITE_LOCK.home]],
   [["all", "All case studies"], ["exit", "Exit edit mode"]],
   [["discard", "Discard draft…"], ["unpublish", "Unpublish…"], ["delete", "Delete case study…"]],
 ];

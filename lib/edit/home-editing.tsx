@@ -87,7 +87,7 @@ type Props = {
   back?: string;
   /** The page's name, as the Page menu's discard question says it. */
   title?: string;
-  /** Each study's lock by slug as the page opens, and whether the password for locked studies is set. Home only. */
+  /** Each study's lock by slug as the page opens, home only, and whether the password for hidden pages is set (home and Photography). */
   locked?: Record<string, boolean>;
   passwordSet?: boolean;
   /** This deployment can stop a build: while a publish builds, the bar offers Stop. */
@@ -343,7 +343,7 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
         pageOpen={pageOpen}
         siteLocked={siteLocked}
       >
-        {/* The same Page menu as a case study's, with the two items every page has (docs/specs/same-edit-mode.md), and on home the password for locked studies and the whole site's lock. */}
+        {/* The same Page menu as a case study's, with the two items every page has (docs/specs/same-edit-mode.md), on home and Photography the password for hidden pages, and on home the whole site's lock. */}
         {pageOpen ? (
           <PageMenu
             only={page === "home" ? ["password", "site", "exit", "discard"] : page === "photography" ? ["password", "photos", "copy", "exit", "discard"] : ["exit", "discard"]}

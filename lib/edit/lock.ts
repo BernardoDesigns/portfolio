@@ -24,7 +24,7 @@ export async function setLockPassword(password: unknown): Promise<LockPasswordRe
   }
 }
 
-/** Whether a password for locked case studies is set. Yes or no, and nothing else about it. */
+/** Whether the password for hidden pages (locked case studies, hidden photography) is set. Yes or no, and nothing else about it. */
 export async function lockPasswordSet(): Promise<boolean> {
   await requireEditor();
   return (await getLockedStore().settings()) !== null;
