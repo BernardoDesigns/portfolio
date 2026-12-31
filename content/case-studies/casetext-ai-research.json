@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "casetext-ai-research",
-  "updatedAt": "2026-12-31T15:11:18.391Z",
+  "updatedAt": "2026-12-31T15:12:44.167Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
@@ -83,7 +83,8 @@
         "placement": {
           "start": 1,
           "span": 12
-        }
+        },
+        "shape": 3.4782
       }
     },
     {
