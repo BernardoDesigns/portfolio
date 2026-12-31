@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "digital-dividend",
-  "updatedAt": "2026-12-31T19:33:18.172Z",
+  "updatedAt": "2026-12-31T19:34:53.789Z",
   "root": {
     "props": {
       "title": "AI Digital Dividend",
@@ -215,8 +215,8 @@
           }
         ],
         "placement": {
-          "start": 1,
-          "span": 12
+          "start": 2,
+          "span": 10
         },
         "shape": 1.4414
       }
