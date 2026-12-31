@@ -547,6 +547,24 @@ describe("fs home publish that moves a study (dev and e2e)", () => {
   });
 });
 
+describe("fs build (dev and e2e)", () => {
+  it("says Live, unless a browser test left a .building file for that commit", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "fs-build-"));
+    fs.mkdirSync(path.join(root, "case-studies"));
+    const store = fsPublishedStore(path.join(root, "case-studies"));
+    expect(await store.build("abc123")).toBe("live");
+    fs.writeFileSync(path.join(root, "case-studies", ".building-abc123"), "");
+    expect(await store.build("abc123")).toBe("building");
+    expect(await store.build("def456")).toBe("live");
+    // The marker is not a study.
+    expect(await store.list()).toEqual([]);
+    // A commit that is no name for a file is never read as a path.
+    expect(await store.build("../abc123")).toBe("live");
+    fs.rmSync(path.join(root, "case-studies", ".building-abc123"));
+    expect(await store.build("abc123")).toBe("live");
+  });
+});
+
 describe("fs home publish and draft (dev and e2e)", () => {
   it("writes site.json and the study's flag, says nothing changed the second time, and keeps one draft", async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "fs-home-"));

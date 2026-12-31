@@ -10,6 +10,8 @@ import { COPY_LINK, copyLink } from "../edit/copy-link";
 import { createAutosave, NO_ANSWER, type Status } from "../edit/autosave";
 import { pollBuild, type BuildLine } from "../edit/build-poll";
 import { useStop } from "../edit/use-stop";
+import { endWatch, markLater, pageOf, studyName, watchPublish } from "../edit/publish-watch";
+import { useFollowedPublish } from "../edit/use-followed-publish";
 import { openStudyFrom, playCaseOpen } from "../edit/case-open";
 import { frostOut, useSheetClear } from "../edit/sheet-in";
 import { useEditLinks } from "../edit/edit-links";
@@ -198,7 +200,9 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   const stopBuild = useRef(() => {});
   useEffect(() => () => stopBuild.current(), []);
   // Stop, for the publish on its way: a stopped build is no longer followed.
-  const stop = useStop(() => stopBuild.current());
+  const stop = useStop(() => (stopBuild.current(), endWatch()));
+  // The title as it stands, for the record of a publish that the other editor pages read.
+  const titleNow = useRef(String((data as { root?: { props?: { title?: unknown } } }).root?.props?.title ?? ""));
   const busy = useRef(false);
   useEffect(() => {
     busy.current = publish === "publishing" || discard === "deleting" || note === "duplicating" || note === "deleting";
@@ -248,7 +252,11 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
         }
         const commit = along ?? result.commit;
         setBuild(commit ? "building" : "live");
-        if (commit) stopBuild.current = pollBuild(() => buildStatus(commit), setBuild);
+        if (commit) {
+          // Written down for the other editor pages; this page says how it went itself, and the record ends with that.
+          watchPublish({ to: pageOf(location.pathname), name: studyName(titleNow.current), commit });
+          stopBuild.current = pollBuild(() => buildStatus(commit), (line) => (setBuild(line), endWatch(commit)));
+        }
         stop.landed(commit, spare);
         return setPublish(result);
       }
@@ -299,6 +307,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   /** An edit makes a finished check stale, so it goes. A publish stays: its build is still worth following. */
   function change(next: unknown) {
     if (looking.current) return;
+    titleNow.current = String((next as { root?: { props?: { title?: unknown } } }).root?.props?.title ?? "");
     shownHidden.current = (next as { root?: { props?: { hidden?: boolean } } }).root?.props?.hidden === true;
     if (adopting.current) return void (adopting.current.held = next);
     // A stopped publish is over: the fix being typed is a new draft, and its Publish a new publish.
@@ -429,6 +438,13 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   useEditLinks(iframe ? canvas : globalThis.document, go);
 
   const phase: PublishPhase = publish === "publishing" ? "publishing" : publish?.ok ? "published" : "none";
+  // A publish made on another editor page, or this page's own after a load: the dot wears its ring, then a note.
+  const followed = useFollowedPublish(phase === "published" && build === "building");
+  // A draft begun after this page's Publish is not in that publish: the record says so, for the note on another page.
+  // (A draft the publish couldn't delete is the published text itself, so it is not one.)
+  useEffect(() => {
+    if (phase === "published" && draftGone && drafted) markLater(pageOf(location.pathname));
+  }, [phase, draftGone, drafted]);
   const choosing = status.kind === "conflict" || (status.kind === "error" && status.conflict);
   // The History list has the slot unless a choice that could lose work, the discard flow or the menu does.
   const historyOpen = note === "history" && !choosing && discard === "idle" && !menu;
@@ -451,6 +467,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       title={title}
       facts={facts}
       note={note}
+      followed={followed.note ? { ...followed.note, done: followed.done, open: followed.note.open ? () => (followed.done(), leave.current(followed.note?.open)) : undefined } : null}
       walk={walk}
       goTo={goTo}
       on={{
@@ -520,6 +537,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
             canvas={iframe ? canvas : globalThis.document}
             status={saveStatus(status, drafted, phase, build)}
             publishing={stop.line === "stopping" || (stop.line !== "stopped" && (phase === "publishing" || (phase === "published" && build === "building")))}
+            following={followed.ring ? followed.status : undefined}
             // Stop is offered once per publish, until it is pressed.
             onStop={canStop && stop.line === null ? stop.press : undefined}
             stopping={stop.line === "stopping"}

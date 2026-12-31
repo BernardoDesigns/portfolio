@@ -3,6 +3,7 @@ import { PageMenu, type PageMenuItem } from "../../components/editor/PageMenu";
 import type { PublishResult } from "../edit/actions";
 import { NO_ANSWER, type Status } from "../edit/autosave";
 import type { BuildLine } from "../edit/build-poll";
+import { WATCH_BUTTONS } from "../edit/publish-watch";
 import { STOP_WORDS, type StopLine } from "../edit/use-stop";
 import { onEscape } from "../../components/editor/keys";
 import { COPY_LINK } from "../edit/copy-link";
@@ -39,6 +40,8 @@ export type LayerProps = {
   /** What the unpublish and delete questions may truthfully say (PageMenu's askWords), asked afresh as the menu opens. */
   facts?: { locked: boolean; never: boolean };
   note: PageNote;
+  /** How a publish made on another editor page ended (lib/edit/publish-watch.ts), until it is read. open: to that page. */
+  followed?: { words: string; alert: boolean; open?: () => void; done: () => void } | null;
   /** A refused Publish's steps, walked one at a time. */
   walk: Walk | null;
   goTo: GoTo;
@@ -88,6 +91,24 @@ const Layer = ({ children, alert, onEscape: close = () => {} }: { children: Reac
   </div>
 );
 
+/**
+ * How a publish made on another editor page ended. Read and closed with Done or Esc; Open it goes to the page that
+ * published. Home and Photography draw the same note (lib/edit/home-editing.tsx).
+ */
+export function FollowedNote({ words, alert, open, done }: { words: string; alert: boolean; open?: () => void; done: () => void }) {
+  return (
+    <Layer key="followed" alert={alert} onEscape={done}>
+      {words}{" "}
+      {open ? (
+        <>
+          <Btn onClick={open}>{WATCH_BUTTONS.open}</Btn>{" "}
+        </>
+      ) : null}
+      <Btn onClick={done}>{WATCH_BUTTONS.done}</Btn>
+    </Layer>
+  );
+}
+
 /** The conflict layer's Keep mine: the bar's Try again moves focus here, since a plain retry can't pass a conflict. */
 export const KEEP_MINE = "keep-mine";
 
@@ -96,7 +117,7 @@ export const KEEP_MINE = "keep-mine";
  * (the discard flow, the Page menu), then what a publish said, then passive trouble the bar already flags. The wording
  * is the editor's from before the bar.
  */
-export function EditorLayer({ status, publish, build, stop, discard, unreadable, menu, drafted, live, copyLink, onShow, title, facts, note, walk, goTo, on }: LayerProps): ReactNode {
+export function EditorLayer({ status, publish, build, stop, discard, unreadable, menu, drafted, live, copyLink, onShow, title, facts, note, followed, walk, goTo, on }: LayerProps): ReactNode {
   if (status.kind === "conflict" || (status.kind === "error" && status.conflict)) {
     return (
       <Layer alert>
@@ -161,6 +182,9 @@ export function EditorLayer({ status, publish, build, stop, discard, unreadable,
   const saveError = status.kind === "error" ? <Layer alert>Couldn&apos;t save: {status.message}</Layer> : null;
 
   if (walk) return <WalkLayer walk={walk} goTo={goTo} onWalk={on.walk} />;
+  // Below what this page asks and what its own Publish is doing, above what its last publish said: the followed build
+  // ended now, and the page it is about is not on screen.
+  if (followed && publish !== "publishing") return <FollowedNote {...followed} />;
   if (publish && publish !== "publishing") {
     if (publish.ok) {
       // A publish that went through is news, and a failed build stays until the next publish: a save error made since

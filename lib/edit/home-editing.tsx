@@ -12,6 +12,8 @@ import { exitKeys, isEditKey, isMac } from "../shortcut/edit-shortcut";
 import { buildStatus } from "./actions";
 import { pollBuild, type BuildLine } from "./build-poll";
 import { STOP_WORDS, useStop } from "./use-stop";
+import { endWatch, markLater, pageOf, watchPublish, WATCH_BUTTONS } from "./publish-watch";
+import { useFollowedPublish } from "./use-followed-publish";
 import { frostOut, useSheetClear } from "./sheet-in";
 import { useEditLinks } from "./edit-links";
 import { discardHomeDraft, publishHome, saveHomeDraft, type SitePage } from "./home";
@@ -130,7 +132,9 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
   const stopBuild = useRef(() => {});
   useEffect(() => () => stopBuild.current(), []);
   // Stop, for the publish on its way: a stopped build is no longer followed.
-  const stop = useStop(() => stopBuild.current());
+  const stop = useStop(() => (stopBuild.current(), endWatch()));
+  // A publish made on another editor page, or this page's own once an edit stopped it being followed here.
+  const followed = useFollowedPublish(build !== null);
 
   /**
    * One save at a time, in the order the edits were made. Each sends the whole draft as it stands when its turn comes.
@@ -172,6 +176,8 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
       stop.reset();
       setBuild(null);
       setTrouble("");
+      // The build goes on all the same: it is followed from the record now, which says this edit came after.
+      markLater(pageOf(location.pathname));
       return send();
     },
     [send],
@@ -223,7 +229,9 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
     const { commit } = result;
     if (!commit) return (stop.landed(null), setBuild("live"));
     setBuild("building");
-    stopBuild.current = pollBuild(() => buildStatus(commit), setBuild);
+    // Written down for the other editor pages; this page says how it went itself, and the record ends with that.
+    watchPublish({ to: pageOf(location.pathname), name: title, commit });
+    stopBuild.current = pollBuild(() => buildStatus(commit), (line) => (setBuild(line), endWatch(commit)));
     stop.landed(commit);
   }
 
@@ -325,6 +333,7 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
         status={status}
         statusText={waitingOnBuild && status === "unpublished" ? "Publishing" : undefined}
         publishing={stop.line === "stopping" || publishing || (waitingOnBuild && !drafted && !saving)}
+        following={followed.ring ? followed.status : undefined}
         // Stop is offered once per publish, until it is pressed.
         onStop={canStop && stop.line === null ? stop.press : undefined}
         stopping={stop.line === "stopping"}
@@ -379,6 +388,21 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
         ) : doing ? (
           <div className="editor-layer editor-surface" role="status">
             {doing}
+          </div>
+        ) : followed.note && !publishing ? (
+          // How a publish made on another editor page ended, until it is read. The same note as a case study's.
+          <div className="editor-layer editor-surface" role={followed.note.alert ? "alert" : "status"} onKeyDown={(event) => event.key === "Escape" && (event.stopPropagation(), followed.done())}>
+            {followed.note.words}{" "}
+            {followed.note.open ? (
+              <>
+                <button type="button" className="editor-btn" onClick={() => (followed.done(), void exit(followed.note?.open))}>
+                  {WATCH_BUTTONS.open}
+                </button>{" "}
+              </>
+            ) : null}
+            <button type="button" className="editor-btn" onClick={followed.done}>
+              {WATCH_BUTTONS.done}
+            </button>
           </div>
         ) : news ? (
           <div className="editor-layer editor-surface" role="alert">

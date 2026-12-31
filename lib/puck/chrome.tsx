@@ -28,6 +28,8 @@ type Props = {
   canvas: Document | undefined;
   status: SaveStatus;
   publishing: boolean;
+  /** A publish made on another editor page is still building: the dot's words for it, and its ring. */
+  following?: string;
   /** While the publish can still be stopped: the bar's button says Stop. stopping: the stop is on its way. */
   onStop?: () => void;
   stopping?: boolean;
@@ -173,7 +175,7 @@ function Pointer({ canvas, parked }: { canvas: Document | undefined; parked: boo
 
 const BARE = new Set(["SectionHeading", "RichText", "Divider", "Spacer"]);
 
-export function Chrome({ canvas, status, publishing, onStop, stopping, failed, canPublish, publishLabel, eye, onPublish, onRetry, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, history: wiring, onGround, layer }: Props) {
+export function Chrome({ canvas, status, publishing, following, onStop, stopping, failed, canPublish, publishLabel, eye, onPublish, onRetry, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, history: wiring, onGround, layer }: Props) {
   const { appState, dispatch, history, selectedItem, getSelectorForId } = usePuck();
   const session = useSessionHistory({ slug, canvas, wiring });
   const caret = useCaretField(canvas);
@@ -669,6 +671,7 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
           canvas={canvas}
           status={status}
           publishing={publishing}
+          following={following}
           onStop={onStop}
           stopping={stopping}
           failed={failed}
