@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "casetext-ai-research",
-  "updatedAt": "2026-12-30T23:08:29.912Z",
+  "updatedAt": "2026-12-31T15:08:35.351Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
@@ -254,16 +254,44 @@
       }
     },
     {
-      "type": "Image",
+      "type": "SlideShow",
       "props": {
-        "id": "img-51db73ae",
-        "image": {
-          "src": "/media/casetext-ai-research/ef0fb66d622f9fad16cfbf1c.webp",
-          "alt": "CARA upload screen reading Hi, meet CARA, with a drag a brief here drop zone",
-          "width": 3840,
-          "height": 2223
-        },
-        "size": "wide",
+        "id": "SlideShow-6f18a967-4abd-4953-969c-6af82d883ec4",
+        "slides": [
+          {
+            "image": {
+              "src": "/media/casetext-ai-research/815424976d4073716fb4f242.webp",
+              "alt": "",
+              "name": "ECD_0000_Start.jpg",
+              "width": 2880,
+              "height": 1668,
+              "original": "originals/casetext-ai-research/0350c2eb-af83-4e5f-be47-dbf491ac3104.jpg"
+            },
+            "caption": ""
+          },
+          {
+            "image": {
+              "src": "/media/casetext-ai-research/f658c44fb5d21e9e3a94fb74.webp",
+              "alt": "",
+              "name": "ECD_0001_Processing.jpg",
+              "width": 2880,
+              "height": 1668,
+              "original": "originals/casetext-ai-research/f34d573d-e498-43af-bf7a-a98c77747d47.jpg"
+            },
+            "caption": ""
+          },
+          {
+            "image": {
+              "src": "/media/casetext-ai-research/918acd70effc43f3a260173b.webp",
+              "alt": "",
+              "name": "Sidebar Scrolled.png",
+              "width": 1920,
+              "height": 1080,
+              "original": "originals/casetext-ai-research/19d9ee86-414e-49fe-8741-9e5c3ba84301.png"
+            },
+            "caption": ""
+          }
+        ],
         "placement": {
           "start": 2,
           "span": 10
@@ -325,24 +353,6 @@
           "start": 3,
           "span": 8
         }
-      }
-    },
-    {
-      "type": "Image",
-      "props": {
-        "id": "img-7c2968f8",
-        "image": {
-          "src": "/media/casetext-ai-research/08e4ed0c6d4501b2600cb282.webp",
-          "alt": "A Casetext case page with the CARA results bar showing case 3 of 117 with previous and next controls, summaries from subsequent cases, and insights and citing cases in the side panel",
-          "width": 3840,
-          "height": 2400
-        },
-        "size": "wide",
-        "placement": {
-          "start": 2,
-          "span": 10
-        },
-        "shape": 1.626
       }
     },
     {
@@ -456,7 +466,19 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Thomson Reuters acquired Casetext in 2023 for $650M. The incumbents ended up buying the challenger."
+                  "marks": [
+                    {
+                      "type": "link",
+                      "attrs": {
+                        "href": "https://www.thomsonreuters.com/en/press-releases/2023/august/thomson-reuters-completes-acquisition-of-casetext-inc"
+                      }
+                    }
+                  ],
+                  "text": "Thomson Reuters acquired Casetext"
+                },
+                {
+                  "type": "text",
+                  "text": " in 2023 for $650M. The incumbents ended up buying the challenger."
                 }
               ]
             }
