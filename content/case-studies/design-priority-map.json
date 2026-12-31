@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "design-priority-map",
-  "updatedAt": "2026-12-30T22:17:03.874Z",
+  "updatedAt": "2026-12-31T01:25:45.515Z",
   "root": {
     "props": {
       "title": "Confidence in Your Product Roadmap",
@@ -449,7 +449,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Then one Claude prompt transformed the real feedback into synthetic feedback: same themes, new names, nothing proprietary."
+                  "text": "Then one Claude prompt transformed the real data into synthetic data: same themes, new names, nothing proprietary."
                 }
               ]
             }
