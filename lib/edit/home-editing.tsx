@@ -12,7 +12,8 @@ import { exitKeys, isEditKey, isMac } from "../shortcut/edit-shortcut";
 import { buildStatus } from "./actions";
 import { pollBuild, type BuildLine } from "./build-poll";
 import { STOP_WORDS, useStop } from "./use-stop";
-import { endWatch, markLater, pageOf, watchPublish, WATCH_BUTTONS } from "./publish-watch";
+import { clearLater, endWatch, endWatchAt, markLater, pageOf, watchPublish } from "./publish-watch";
+import { FollowedNote } from "./followed-note";
 import { useFollowedPublish } from "./use-followed-publish";
 import { frostOut, useSheetClear } from "./sheet-in";
 import { useEditLinks } from "./edit-links";
@@ -227,7 +228,8 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
     kept.current = {};
     setDrafted(false);
     const { commit } = result;
-    if (!commit) return (stop.landed(null), setBuild("live"));
+    // Nothing builds: an earlier publish of this page is no longer the one to follow.
+    if (!commit) return (endWatchAt(pageOf(location.pathname)), stop.landed(null), setBuild("live"));
     setBuild("building");
     // Written down for the other editor pages; this page says how it went itself, and the record ends with that.
     watchPublish({ to: pageOf(location.pathname), name: title, commit });
@@ -241,7 +243,8 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
     await queue.current;
     const result = await discardHomeDraft(page).catch((thrown: unknown) => ({ ok: false as const, error: said(thrown) }));
     // A full load: the fields then show the site's own words and order, with no draft over them.
-    if (result.ok) return window.location.reload();
+    // The edit made after a Publish went with the draft: the record of that publish no longer speaks of one.
+    if (result.ok) return (clearLater(pageOf(location.pathname)), window.location.reload());
     setDoing("");
     setTrouble(result.error);
   }
@@ -289,7 +292,7 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
   useEffect(() => void (draftedNow.current = drafted));
   // This page is ready as it mounts: the draft sheet, if one is down, clears.
   useSheetClear(true, globalThis.window);
-  const exit = useCallback(async (to: string = back) => {
+  const exit = useCallback(async (to: string = back, leavingNow?: () => void) => {
     if (publishingNow.current || leaving.current) return;
     leaving.current = true;
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -299,6 +302,7 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
     if ((await queue.current) !== null && waiting.current === 0) {
       // To a public page the draft sheet frosts over first, and says whether a draft waits.
       await frostOut(to, draftedNow.current, window);
+      leavingNow?.();
       return location.assign(to);
     }
     leaving.current = false;
@@ -389,25 +393,14 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
           <div className="editor-layer editor-surface" role="status">
             {doing}
           </div>
-        ) : followed.note && !publishing ? (
-          // How a publish made on another editor page ended, until it is read. The same note as a case study's.
-          <div className="editor-layer editor-surface" role={followed.note.alert ? "alert" : "status"} onKeyDown={(event) => event.key === "Escape" && (event.stopPropagation(), followed.done())}>
-            {followed.note.words}{" "}
-            {followed.note.open ? (
-              <>
-                <button type="button" className="editor-btn" onClick={() => (followed.done(), void exit(followed.note?.open))}>
-                  {WATCH_BUTTONS.open}
-                </button>{" "}
-              </>
-            ) : null}
-            <button type="button" className="editor-btn" onClick={followed.done}>
-              {WATCH_BUTTONS.done}
-            </button>
-          </div>
         ) : news ? (
           <div className="editor-layer editor-surface" role="alert">
             {news}
           </div>
+        ) : followed.note && !publishing ? (
+          // How a publish made on another editor page ended, until it is read: below this page's own trouble. The same
+          // note as a case study's. Open it ends the record only as the page leaves: a save that failed keeps both here.
+          <FollowedNote words={followed.note.words} alert={followed.note.alert} done={followed.done} open={followed.note.open ? () => void exit(followed.note?.open, followed.done) : undefined} />
         ) : siteSaid ? (
           <div className="editor-layer editor-surface" role="status">
             {siteSaid}

@@ -278,12 +278,18 @@ export function StatusChip({ statusText, toolsOpen = false, onAction, children, 
   const own = statusText ?? STATUS[status];
   const words = following ? `${own}. ${following}` : own;
   // A change of status is said once, and so is the opening of the page tools.
-  const [lastWords, setLastWords] = useState(words);
+  const [lastWords, setLastWords] = useState(own);
   const [lastOpen, setLastOpen] = useState(toolsOpen);
   const [said, setSaid] = useState("");
-  if (words !== lastWords) {
-    setLastWords(words);
-    setSaid(words);
+  if (own !== lastWords) {
+    setLastWords(own);
+    setSaid(own);
+  }
+  // A followed publish is said as its ring comes. Its going says nothing here: the note that takes its place speaks.
+  const [lastFollowing, setLastFollowing] = useState(following);
+  if (following !== lastFollowing) {
+    setLastFollowing(following);
+    if (following) setSaid(following);
   }
   if (toolsOpen !== lastOpen) {
     setLastOpen(toolsOpen);

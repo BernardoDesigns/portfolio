@@ -33,12 +33,23 @@ async function retype(page: Page, to: string) {
   await fold(page);
 }
 
-/** The build of this commit runs until ends(): the fs store reads the file (lib/stores/fs.ts, build). */
-function building(commit: string) {
-  const file = path.join(PUBLISH_ROOT, "content", `.building-${commit}`);
+/**
+ * A build runs until ends(): the fs store reads the file (lib/stores/fs.ts, build). With no commit it is the next
+ * publish's, set before Publish is pressed so the study's own first ask can't find it over; only tests that hold the
+ * home turn publish, so no other test's build is held.
+ */
+const markers = new Set<string>();
+function building(commit?: string) {
+  const file = path.join(PUBLISH_ROOT, "content", commit ? `.building-${commit}` : ".building");
   fs.writeFileSync(file, "");
+  markers.add(file);
   return { ends: () => fs.rmSync(file, { force: true }) };
 }
+// A test that failed mid-build must not leave the next one building for good.
+test.afterEach(() => {
+  for (const file of markers) fs.rmSync(file, { force: true });
+  markers.clear();
+});
 
 async function follows(page: Page, slug: string) {
   const name = `"${titleOf(slug)}"`;
@@ -46,6 +57,7 @@ async function follows(page: Page, slug: string) {
   await page.goto(`/edit/work/${slug}`);
   await retype(page, "Published, then left");
   await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
+  const build = building();
   await pageTools(page);
   await publish(page).click();
 
@@ -54,8 +66,6 @@ async function follows(page: Page, slug: string) {
   const watch = JSON.parse((await record(page))!) as { to: string; name: string; commit: string; later?: boolean };
   expect(watch).toMatchObject({ to: `/edit/work/${slug}`, name });
   expect(watch.later).toBeUndefined();
-  // Within the 5 s before the study first asks how the build is going.
-  const build = building(watch.commit);
 
   // An edit while it builds is a new draft, and the record says so.
   await retype(page, "An edit made after Publish");
@@ -117,6 +127,54 @@ publishesStudies(test);
 
 test("a publish left mid-build keeps its ring on home and Photography, and home says when it is live", async ({ page }) => {
   await follows(page, THROWAWAY.follow);
+});
+
+test("a publish watched to its end on its own page leaves nothing to follow, and a discarded later edit is not spoken of", async ({ page }) => {
+  const slug = THROWAWAY.follow;
+  await signIn(page);
+  await page.goto(`/edit/work/${slug}`);
+  await retype(page, "Watched to the end");
+  await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
+  await pageTools(page);
+  await publish(page).click();
+  await expect.poll(() => record(page), { timeout: 20_000 }).toContain(`/edit/work/${slug}`);
+  // The study says Live itself, and the record ends with that.
+  await expect(status(page)).toHaveText("Live", { timeout: 25_000 });
+  expect(await record(page)).toBeNull();
+  await page.goto("/edit");
+  await expect(chip(page)).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(dot(page)).not.toHaveAttribute("data-shape", "dashed");
+  await expect(note(page)).toHaveCount(0);
+
+  // Publish again, edit mid-build, then discard that edit: the page loads again and follows from the record, which no
+  // longer speaks of a later edit.
+  await page.goto(`/edit/work/${slug}`);
+  await retype(page, "Published once more");
+  await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
+  const build = building();
+  await pageTools(page);
+  await publish(page).click();
+  await expect.poll(() => record(page), { timeout: 20_000 }).toContain(`/edit/work/${slug}`);
+  await retype(page, "A second thought");
+  await expect.poll(async () => JSON.parse((await record(page)) ?? "{}").later, { timeout: 20_000 }).toBe(true);
+  // (While the page that published is still showing its own build, Discard is not offered: so after a load.)
+  await page.reload();
+  await expect(dot(page)).toHaveAttribute("data-shape", "dashed", { timeout: 15_000 });
+  await pageTools(page);
+  await chip(page).getByRole("button", { name: "Page" }).click();
+  await page.getByRole("menuitem", { name: "Discard draft…" }).click();
+  await page.getByRole("button", { name: "Discard draft", exact: true }).click();
+  await expect.poll(async () => JSON.parse((await record(page).catch(() => null)) ?? "{}").later, { timeout: 20_000 }).toBeUndefined();
+  await expect(dot(page)).toHaveAttribute("data-shape", "dashed", { timeout: 15_000 });
+  build.ends();
+  await expect(note(page)).toHaveText(`"${titleOf(slug)}" is live. Done`, { timeout: 15_000 });
+  // Esc in the note is Done.
+  await note(page).getByRole("button", { name: "Done" }).focus();
+  await page.keyboard.press("Escape");
+  await expect(note(page)).toHaveCount(0);
+  expect(await record(page)).toBeNull();
+  await expect(page).toHaveURL(`/edit/work/${slug}`);
 });
 
 test("back on the study mid-build, after a load: the ring, then the note with no way back to offer", async ({ page }) => {

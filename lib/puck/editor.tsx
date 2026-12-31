@@ -10,7 +10,7 @@ import { COPY_LINK, copyLink } from "../edit/copy-link";
 import { createAutosave, NO_ANSWER, type Status } from "../edit/autosave";
 import { pollBuild, type BuildLine } from "../edit/build-poll";
 import { useStop } from "../edit/use-stop";
-import { endWatch, markLater, pageOf, studyName, watchPublish } from "../edit/publish-watch";
+import { clearLater, endWatch, endWatchAt, markLater, pageOf, studyName, watchPublish } from "../edit/publish-watch";
 import { useFollowedPublish } from "../edit/use-followed-publish";
 import { openStudyFrom, playCaseOpen } from "../edit/case-open";
 import { frostOut, useSheetClear } from "../edit/sheet-in";
@@ -256,7 +256,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
           // Written down for the other editor pages; this page says how it went itself, and the record ends with that.
           watchPublish({ to: pageOf(location.pathname), name: studyName(titleNow.current), commit });
           stopBuild.current = pollBuild(() => buildStatus(commit), (line) => (setBuild(line), endWatch(commit)));
-        }
+        } else endWatchAt(pageOf(location.pathname)); // Nothing builds: an earlier publish of this page is not the one to follow.
         stop.landed(commit, spare);
         return setPublish(result);
       }
@@ -328,6 +328,8 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       const result = await discardDraft(slug, autosave.etag());
       // The page that loads next is another draft by his own hand: the session's steps end here, with no word about it.
       if (result.ok) clearSteps(tabStore(), slug);
+      // The edit made after a Publish went with the draft: the record of that publish no longer speaks of one.
+      if (result.ok) clearLater(pageOf(location.pathname));
       if (result.ok) return location.assign(result.to);
       setDiscard("conflict");
     } catch {
@@ -365,6 +367,8 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
     await autosave.stop();
     const result = await deleteStudy(slug, sha(), anyway).catch(() => ({ ok: false, error: `Couldn't delete it: ${NO_ANSWER}` }) as const);
     if (result.ok) clearSteps(tabStore(), slug);
+    // A publish of this study still being followed is no news of a study that is gone.
+    if (result.ok) endWatchAt(pageOf(location.pathname));
     if (result.ok) return location.assign(result.to);
     setNote("changed" in result ? "changed" : { error: result.error });
     autosave.start();
@@ -392,16 +396,19 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       return autosave.start();
     }
     clearSteps(tabStore(), slug);
+    // Off the site now: a publish of it still being followed would say it is live.
+    endWatchAt(pageOf(location.pathname));
     location.assign(`${location.pathname}?unpublished`);
   }
 
   /** Cmd/Ctrl+Shift+E and the menu's Exit and All case studies land here. */
-  const leave = useRef((to?: string) => void to);
+  const leave = useRef((to?: string, leavingNow?: () => void) => void [to, leavingNow]);
 
   useEffect(() => {
     const mac = isMac();
     /** Leaves edit mode once what's on screen is saved. A save that fails stays here and the bar says so. */
-    const exit = async (to = exitTo) => {
+    // leavingNow: run once nothing can keep the page here any more, just before the load.
+    const exit = async (to = exitTo, leavingNow?: () => void) => {
       // Mid-publish or mid-discard autosave is stopped, so leaving would skip that answer: the key is ignored then.
       if (busy.current) return;
       await new Promise((resolve) => setTimeout(resolve, 250));
@@ -415,9 +422,10 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       await frostOut(to, draftedNow.current, iframe ? canvasNow.current?.defaultView : window);
       // To another study, from this one's end rows: this one drains first, as the public page does.
       await openStudyFrom(to, (iframe ? canvasNow.current : document)?.querySelector<HTMLElement>("main"));
+      leavingNow?.();
       location.assign(to);
     };
-    leave.current = (to) => void exit(to);
+    leave.current = (to, leavingNow) => void exit(to, leavingNow);
     onKey = (e) => {
       if (isEditKey(e, mac)) {
         e.preventDefault();
@@ -440,11 +448,12 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   const phase: PublishPhase = publish === "publishing" ? "publishing" : publish?.ok ? "published" : "none";
   // A publish made on another editor page, or this page's own after a load: the dot wears its ring, then a note.
   const followed = useFollowedPublish(phase === "published" && build === "building");
-  // A draft begun after this page's Publish is not in that publish: the record says so, for the note on another page.
-  // (A draft the publish couldn't delete is the published text itself, so it is not one.)
+  // A draft begun after this page's Publish is not in that publish: the record says so, for the note. Either this page
+  // published and its draft went (one the publish couldn't delete is the published text itself, so it is not one), or
+  // the page was loaded again mid-build with no draft and now has one. markLater only marks this page's own record.
   useEffect(() => {
-    if (phase === "published" && draftGone && drafted) markLater(pageOf(location.pathname));
-  }, [phase, draftGone, drafted]);
+    if (drafted && (phase === "published" ? draftGone : !hasDraft)) markLater(pageOf(location.pathname));
+  }, [phase, draftGone, drafted, hasDraft]);
   const choosing = status.kind === "conflict" || (status.kind === "error" && status.conflict);
   // The History list has the slot unless a choice that could lose work, the discard flow or the menu does.
   const historyOpen = note === "history" && !choosing && discard === "idle" && !menu;
@@ -467,7 +476,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       title={title}
       facts={facts}
       note={note}
-      followed={followed.note ? { ...followed.note, done: followed.done, open: followed.note.open ? () => (followed.done(), leave.current(followed.note?.open)) : undefined } : null}
+      followed={followed.note ? { ...followed.note, done: followed.done, open: followed.note.open ? () => leave.current(followed.note?.open, followed.done) : undefined } : null}
       walk={walk}
       goTo={goTo}
       on={{

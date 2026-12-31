@@ -93,6 +93,24 @@ export function endWatch(commit?: string, into: Store | null = store()): void {
   tell();
 }
 
+/** The draft made after that page's Publish is gone (Discard): nothing of it is left to speak of. */
+export function clearLater(here: string, into: Store | null = store()): void {
+  const watch = readWatch(watchText(into));
+  if (!watch || watch.to !== here || !watch.later) return;
+  try {
+    into?.setItem(KEY, JSON.stringify({ to: watch.to, name: watch.name, commit: watch.commit, at: watch.at } satisfies Watch));
+  } catch {}
+  tell();
+}
+
+/**
+ * The page at `to` is no longer what its record says: it was taken off the site or deleted, or it published again with
+ * nothing to build. Its record goes; another page's stays.
+ */
+export function endWatchAt(to: string, into: Store | null = store()): void {
+  if (readWatch(watchText(into))?.to === to) endWatch(undefined, into);
+}
+
 export function onWatchChange(heard: () => void): () => void {
   window.addEventListener(CHANGED, heard);
   return () => window.removeEventListener(CHANGED, heard);

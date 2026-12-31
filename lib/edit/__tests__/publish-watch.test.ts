@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { endWatch, markLater, pageOf, readWatch, studyName, watchPublish, watchStatus, watchText, watchWords, WATCH_LIFE } from "../publish-watch";
+import { clearLater, endWatch, endWatchAt, markLater, pageOf, readWatch, studyName, watchPublish, watchStatus, watchText, watchWords, WATCH_LIFE } from "../publish-watch";
 
 // Bernardo, Dec 31, 2026: "I just made am edit to a case study page that is mid publish, then navigated back to the home
 // page and it didnt alert me that a publish action was in progress." His pick on the sketch: "The publish follows you".
@@ -67,6 +67,27 @@ describe("the record of a publish", () => {
     watchPublish({ to: "/edit", name: "Home", commit: COMMIT }, Date.now(), tab);
     // Stop, and a note that was read: whatever is followed goes.
     endWatch(undefined, tab);
+    expect(watchText(tab)).toBeNull();
+  });
+
+  it("forgets the later edit when its draft is discarded, on the page that published only", () => {
+    const tab = store();
+    watchPublish({ to: "/edit/work/atelier", name: '"Atelier"', commit: COMMIT }, Date.now(), tab);
+    markLater("/edit/work/atelier", tab);
+    clearLater("/edit", tab);
+    expect(readWatch(watchText(tab))?.later).toBe(true);
+    clearLater("/edit/work/atelier", tab);
+    const watch = readWatch(watchText(tab));
+    expect(watch).toMatchObject({ to: "/edit/work/atelier", commit: COMMIT });
+    expect(watch?.later).toBeUndefined();
+  });
+
+  it("ends for a page that was taken down or deleted, and for no other", () => {
+    const tab = store();
+    watchPublish({ to: "/edit/work/atelier", name: '"Atelier"', commit: COMMIT }, Date.now(), tab);
+    endWatchAt("/edit/work/trust-ramp", tab);
+    expect(watchText(tab)).not.toBeNull();
+    endWatchAt("/edit/work/atelier", tab);
     expect(watchText(tab)).toBeNull();
   });
 

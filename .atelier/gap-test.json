@@ -1,6 +1,6 @@
 {
-  "spec": "docs/specs/page-menu-marks.md",
-  "files": "d87a0227991270d0c9b32c893742ffbd3b8b7fee",
-  "at": "claude/show-from-page-menu at f45a14b",
-  "result": "clean"
+  "spec": "docs/specs/publish-follows.md",
+  "files": "555296df64dfd55319bbbe809b412e35c6bf8712",
+  "at": "claude/publish-follows at 7c9e89f",
+  "result": "not compared"
 }

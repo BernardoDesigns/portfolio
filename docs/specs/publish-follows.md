@@ -17,11 +17,26 @@ A publish's build was known only to the page that pressed Publish (`build` state
    - failed or canceled (alert look): `<name> didn't go live: the build failed or was canceled, so the site still shows the previous version. The commit is in GitHub; Vercel says why.`
    - still building after 5 minutes (alert look): `<name> is still building. Check back later.`
    - three asks with no answer (alert look): `The build of <name> can't be checked from here. Vercel shows how it went.`
-   Buttons: `Open it`, only on a page other than the one that published, which saves this page as any exit does and opens that page; `Done`. Esc in the note is Done. Either ends the record.
+   Buttons: `Open it`, only on a page other than the one that published, which saves this page as any exit does and opens that page; `Done`. Esc with focus in the note is Done. Done ends the record; Open it ends it as the page leaves.
 5. **Unread, it waits.** A note that was not closed shows again on the next editor page. A record ends when the note is read, when the publishing page itself says how the build went (it is still open and following: its own bar says Published or its own note says why not), or when Stop stops the build. A record older than one hour is not followed.
 6. **The later edit.** On a case study, a draft that begins after its Publish (the publish removed the draft; a new one exists) marks the record. On home and Photography, any edit after their Publish marks it. On those two pages an edit already stopped the page following its own build; now the record takes over there too: the ring stays and the note is shown on that same page, without Open it.
 7. **Back on the publishing page after a load** (he left and came back, or refreshed): it follows from the record like any other page, ring then note, without Open it.
 8. **Phones.** The same dot and the same note; the note wraps inside the window.
+
+## Gaps answered (gap test, Dec 31, 2026)
+
+1. The 5 minutes count from this page's arrival, as `pollBuild` counts them, so each load starts them again. After "still building" the page stops asking; the note waits, and the next editor page asks afresh.
+2. "Three asks with no answer" are three in a row on this page. An ask that throws (signed out, no network) is no answer. Asking stops with the note.
+3. A second publish replaces the record without a word about the first: one publish is followed, the latest. A publish of the same page that has nothing to build ends that page's record.
+4. On a case study that is still open and showing its own build, a later edit changes nothing there: its own bar says how the build went and that there are changes to publish. The "still a draft" sentence is for a page that isn't showing that.
+5. The later edit is marked when it is made. Discard on that page unmarks it. The failed, still building and can't be checked notes never mention it.
+6. The hour runs from the publish and covers an unread note too. An old record is ignored, not deleted; the next publish replaces it.
+7. Order in the layer: what the page asks (a conflict, a discard, a delete), what he opened (the Page menu, History, Settings), its own Publish under way and its own trouble (a save or a publish that didn't go through, a stop he asked for) come first. The followed note comes before the page's own good news. The ring is on the folded dot only: with the bar up the dot is not drawn.
+8. The live note is `role="status"`, the other three `role="alert"`. The note never takes focus: it arrives while he works. Esc is Done only while focus is in the note.
+9. Open it shows on every note on a page other than the publishing one. If this page can't leave (a save failed, a publish under way), it stays, and the note and record stay. A study unpublished or deleted while its publish is followed ends the record, from its own Page menu and from home's row. A study renamed since keeps the name it was published under.
+10. Signing out leaves the record: the next editor page in that tab within the hour follows it.
+11. Editor pages are the three with the status dot: a case study, home, Photography. A duplicated tab copies the record and follows too.
+12. After a load the publishing page has no Stop for that build. Stop on the page that published ends the record at once; a page that already asked sees the build canceled only if it asks before the record ends, which it doesn't: both are the same tab.
 
 ## Not in this build
 
@@ -32,7 +47,7 @@ A publish's build was known only to the page that pressed Publish (`build` state
 
 ## Test seam
 
-The local store's build always said Live. It now says building while a file `.building-<commit>` sits beside the studies (`lib/stores/fs.ts`), so a browser test can hold a build. Nothing writes that file outside the tests. The GitHub store is untouched.
+The local store's build always said Live. It now says building while a file `.building-<commit>` (one publish) or `.building` (whichever comes next) sits beside the studies (`lib/stores/fs.ts`), so a browser test can hold a build. Nothing writes that file outside the tests. The GitHub store is untouched.
 
 ## Acceptance
 

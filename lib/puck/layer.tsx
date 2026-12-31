@@ -3,7 +3,7 @@ import { PageMenu, type PageMenuItem } from "../../components/editor/PageMenu";
 import type { PublishResult } from "../edit/actions";
 import { NO_ANSWER, type Status } from "../edit/autosave";
 import type { BuildLine } from "../edit/build-poll";
-import { WATCH_BUTTONS } from "../edit/publish-watch";
+import { FollowedNote } from "../edit/followed-note";
 import { STOP_WORDS, type StopLine } from "../edit/use-stop";
 import { onEscape } from "../../components/editor/keys";
 import { COPY_LINK } from "../edit/copy-link";
@@ -91,24 +91,6 @@ const Layer = ({ children, alert, onEscape: close = () => {} }: { children: Reac
   </div>
 );
 
-/**
- * How a publish made on another editor page ended. Read and closed with Done or Esc; Open it goes to the page that
- * published. Home and Photography draw the same note (lib/edit/home-editing.tsx).
- */
-export function FollowedNote({ words, alert, open, done }: { words: string; alert: boolean; open?: () => void; done: () => void }) {
-  return (
-    <Layer key="followed" alert={alert} onEscape={done}>
-      {words}{" "}
-      {open ? (
-        <>
-          <Btn onClick={open}>{WATCH_BUTTONS.open}</Btn>{" "}
-        </>
-      ) : null}
-      <Btn onClick={done}>{WATCH_BUTTONS.done}</Btn>
-    </Layer>
-  );
-}
-
 /** The conflict layer's Keep mine: the bar's Try again moves focus here, since a plain retry can't pass a conflict. */
 export const KEEP_MINE = "keep-mine";
 
@@ -182,9 +164,10 @@ export function EditorLayer({ status, publish, build, stop, discard, unreadable,
   const saveError = status.kind === "error" ? <Layer alert>Couldn&apos;t save: {status.message}</Layer> : null;
 
   if (walk) return <WalkLayer walk={walk} goTo={goTo} onWalk={on.walk} />;
-  // Below what this page asks and what its own Publish is doing, above what its last publish said: the followed build
-  // ended now, and the page it is about is not on screen.
-  if (followed && publish !== "publishing") return <FollowedNote {...followed} />;
+  // Below what this page asks, what its own Publish is doing and its own trouble (a save or a publish that didn't go
+  // through, a stop that was asked); above its good news: the followed build ended now, and its page is not on screen.
+  const ownTrouble = saveError !== null || (publish !== null && publish !== "publishing" && (!publish.ok || (stop !== null && stop !== undefined && stop !== "stopping")));
+  if (followed && publish !== "publishing" && !ownTrouble) return <FollowedNote {...followed} />;
   if (publish && publish !== "publishing") {
     if (publish.ok) {
       // A publish that went through is news, and a failed build stays until the next publish: a save error made since

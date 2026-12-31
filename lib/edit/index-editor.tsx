@@ -7,6 +7,7 @@ import { LockPasswordDialog } from "@/components/editor/LockPasswordDialog";
 import type { HomeChange } from "../stores/types";
 import { openStudyFrom } from "./case-open";
 import { deleteFromHome, unpublishFromHome } from "./home";
+import { endWatchAt } from "./publish-watch";
 import { useHomeEdit, useHomeRun, useStudyLocks } from "./home-editing";
 import { createStudy, duplicateStudy, studyFacts } from "./studies";
 
@@ -77,10 +78,11 @@ export function IndexEditor({ studies }: { studies: IndexEditEntry[] }) {
           if (done) window.location.assign(to);
         }}
         onUnpublish={async (id) => {
-          if (await run("Taking it off the site…", () => unpublishFromHome(id))) window.location.reload();
+          // A publish of that study still being followed is no longer its news: it is off the site now.
+          if (await run("Taking it off the site…", () => unpublishFromHome(id))) (endWatchAt(`/edit/work/${id}`), window.location.reload());
         }}
         onDelete={async (id) => {
-          if (await run("Deleting…", () => deleteFromHome(id))) window.location.reload();
+          if (await run("Deleting…", () => deleteFromHome(id))) (endWatchAt(`/edit/work/${id}`), window.location.reload());
         }}
         facts={studyFacts}
         onCreate={async (title) => {
