@@ -4,7 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import { CheckGlyph, CopyGlyph, EyeGlyph, EyeOffGlyph, LinkGlyph, LockGlyph, LockOpenGlyph, MoreGlyph, TakeDownGlyph, TrashGlyph } from "../icons";
 import { swipeDock } from "../home/dock-swipe";
 import { arrowFocus, onEscape, trapTab } from "./keys";
-import { askWords, COPY_LINK } from "./PageMenu";
+import { askWords, COPY_LINK, INDEX_SHOW } from "./PageMenu";
 
 // How long "Link copied" stands before the menu rolls back.
 const COPIED_MS = 1100;
@@ -266,7 +266,7 @@ export function RowMenu({ title, hidden, locked, onHide, onLock, onDuplicate, on
         }}
       >
         <small>On Publish</small>
-        {line("eye", hidden ? <EyeGlyph /> : <EyeOffGlyph />, hidden ? "Show in the index" : "Hide from the index", () => onHide(!hidden))}
+        {line("eye", hidden ? <EyeGlyph /> : <EyeOffGlyph />, hidden ? INDEX_SHOW.item : "Hide from the index", () => onHide(!hidden))}
         {onLock && line("lock", locked ? <LockOpenGlyph /> : <LockGlyph />, locked ? "Remove the password" : "Lock behind the password", () => onLock(!locked))}
         {now.length > 0 && (
           <>

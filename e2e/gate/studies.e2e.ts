@@ -110,6 +110,22 @@ test("a study's whole life: new → the page menu → duplicate → move between
   await expect(heading(page)).toHaveText(`Copy of ${TITLE}`);
   await expect(text(page)).toHaveText("Typed right before copying");
 
+  // A hidden study's Page menu shows it in the index (Bernardo, Dec 31, 2026): the line is there while it is hidden,
+  // one press clears Settings' checkbox and the line is gone. Hidden again in Settings, the line is back.
+  const hiddenBox = page.getByRole("dialog", { name: "Case study · Settings" }).getByLabel("Hidden from the work page");
+  await (await page_(page)).click();
+  await menu(page).getByRole("menuitem", { name: "Show in the index" }).click();
+  await expect(menu(page)).toHaveCount(0);
+  await (await page_(page)).click();
+  await expect(menu(page).getByRole("menuitem", { name: "Show in the index" })).toHaveCount(0);
+  await menu(page).getByRole("menuitem", { name: "Settings (slug, hidden, order)" }).click();
+  await expect(hiddenBox).not.toBeChecked();
+  await hiddenBox.check();
+  await page.keyboard.press("Escape");
+  await (await page_(page)).click();
+  await expect(menu(page).getByRole("menuitem", { name: "Show in the index" })).toBeVisible();
+  await page.keyboard.press("Escape");
+
   // All case studies: the list, and from it, back into the original.
   await (await page_(page)).click();
   await menu(page).getByRole("menuitem", { name: "All case studies" }).click();

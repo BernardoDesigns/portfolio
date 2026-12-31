@@ -435,7 +435,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   const closeHistory = useCallback(() => setNote((shown) => (shown === "history" ? null : shown)), []);
   // A failed "Keep mine" leaves the conflict open, so the choice stays under the bar. The Page menu shows in page mode
   // only, which the chrome knows: in a block or a field it isn't the page's, and its button is gone.
-  const layer = (title: string, goTo: GoTo, hidden = false) => (
+  const layer = (title: string, goTo: GoTo, hidden = false, show?: () => void) => (
     <EditorLayer
       status={status}
       publish={publish}
@@ -447,6 +447,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       drafted={drafted}
       live={live}
       copyLink={live && (hidden || facts?.locked === true)}
+      onShow={hidden ? show : undefined}
       title={title}
       facts={facts}
       note={note}

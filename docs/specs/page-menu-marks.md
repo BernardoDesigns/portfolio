@@ -28,6 +28,18 @@ Bernardo, Dec 31, 2026, 11:13 ET: "I want to add icons for lock whole site and l
 - A disabled line ("Discard draft…" with nothing to discard) fades its mark with its words.
 - Nothing in `content/` or `public/media/` changes.
 
+## Show in the index, from a hidden study's Page menu
+
+Bernardo, Dec 31, 2026, 13:24 ET, over a screenshot of a hidden study's Page menu: "in the page menu for a hidden I want the option to promote to it visble from the page menu".
+
+1. While the study being edited is hidden from the index, its Page menu has the line "Show in the index" (`INDEX_SHOW.item`), under the open eye, first in the group between Settings and All case studies (above Copy link). The index row's menu has the same line in the same words under the same mark.
+2. One press closes the menu and clears the study's hidden flag, the same root change Settings' "Hidden from the work page" checkbox makes (`showInIndex`, `lib/puck/chrome.tsx`): it autosaves as a draft, Command Z takes it back, and it reaches the site with the next Publish. It asks nothing.
+3. A study that is shown has no such line. There is no "Hide from the index" line in the Page menu: hiding stays in Settings and in the index row's menu.
+4. A study that was unpublished (hidden and off the site) loses that mark with the same press, as the checkbox does, so Publish puts its page and its row back.
+5. Home's and Photography's menus never have the line.
+
+Acceptance: in a hidden study's editor the Page menu lists "Show in the index"; after a press the menu is closed, the line is gone from the menu and Settings' checkbox is clear; hidden again in Settings, the line is back.
+
 ## Not in this build
 
 - The error a locked publish gives before a password is set (`lib/edit/lock-publish.ts`) keeps its older words.

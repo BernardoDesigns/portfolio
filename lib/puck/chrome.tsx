@@ -59,7 +59,7 @@ type Props = {
    * The one layer above the status chip, if any (the page menu, a message), given the title as it stands and a way to
    * put an element in front of the person (the publish walk).
    */
-  layer: (title: string, go: GoTo, hidden?: boolean) => ReactNode;
+  layer: (title: string, go: GoTo, hidden?: boolean, show?: () => void) => ReactNode;
 };
 
 const ROOT_ZONE = "root:default-zone";
@@ -189,6 +189,13 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
   // The eye a publish took from home's draft: the page's own copy follows. It is the site's, not an edit, so every
   // step Undo can go back to takes it too, or an Undo would bring the old eye back and the next Publish would send it.
   const hiddenNow = appState.data.root.props?.hidden === true;
+  // Page > Show in the index: the same root change Settings' checkbox makes, so it saves and undoes like any edit and
+  // goes to the site with the next Publish.
+  const showInIndex = () => {
+    const props: Record<string, unknown> = { ...appState.data.root.props, hidden: false };
+    delete props.offSite;
+    dispatch({ type: "replaceRoot", root: { props } });
+  };
   useEffect(() => {
     if (!eye || eye.hidden === hiddenNow) return;
     const withEye = <S extends { data: { root: { props?: object } } }>(state: S): S => {
@@ -678,7 +685,7 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
           onAction={(action) => (action === "tools" ? setToolsOpen((open) => !open) : onAction(action))}
         >
           {/* The study's settings, opened from the page menu with nothing selected, hang here too. */}
-          {shown && !mode ? <StudySettings slug={slug} onClose={closeSettings} /> : session.layer ?? layer(String(appState.data.root.props?.title ?? ""), goTo, appState.data.root.props?.hidden === true)}
+          {shown && !mode ? <StudySettings slug={slug} onClose={closeSettings} /> : session.layer ?? layer(String(appState.data.root.props?.title ?? ""), goTo, appState.data.root.props?.hidden === true, showInIndex)}
         </StatusChip>
         <input
           ref={chooser}
