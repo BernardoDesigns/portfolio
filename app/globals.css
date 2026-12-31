@@ -2871,6 +2871,23 @@ html {
   text-wrap: balance;
 }
 
+/* His logo over the words (Bernardo, Dec 30, 2026): the site bar's B, larger, in its own charcoal and white in both
+   themes. It arrives and leaves with the words. */
+.draft-sheet-logo {
+  justify-self: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 0.65rem;
+  background: url("/logo.webp") center / contain no-repeat;
+}
+
+@media (max-width: 699px) {
+  .draft-sheet-logo {
+    width: 48px;
+    height: 48px;
+  }
+}
+
 .draft-sheet-words strong {
   font-size: clamp(1.5rem, 2.3vw, 2.125rem);
   font-weight: 700;
