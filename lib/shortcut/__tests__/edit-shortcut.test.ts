@@ -59,7 +59,9 @@ describe("the listener file", () => {
     // Static, side-effect and dynamic imports, and require, in either quote.
     const imports = (code: string) => [...code.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["']([^"']+)["']/g)].map(([, from]) => from);
     // next/navigation is the router every page has already: the hold is armed again when the path changes without a load.
-    expect(imports(source)).toEqual(["react", "next/navigation", "@/components/sheet/draft-sheet", "./edit-hold", "./keyboard-look"]);
+    // keep-place (Dec 30, 2026: the editor opens where the page was) imports nothing itself.
+    expect(imports(source)).toEqual(["react", "next/navigation", "@/components/sheet/draft-sheet", "./edit-hold", "./keep-place", "./keyboard-look"]);
+    expect(imports(fs.readFileSync(path.join(__dirname, "../keep-place.ts"), "utf8"))).toEqual([]);
     const bare = (file: string) => fs.readFileSync(path.join(__dirname, file), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
     // The hold (Dec 30, 2026) brings one file with it, the Under Construction page's door.
     expect(imports(bare("../edit-hold.ts"))).toEqual(["@/components/oopsie/door"]);

@@ -280,7 +280,7 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
   const draftedNow = useRef(drafted);
   useEffect(() => void (draftedNow.current = drafted));
   // This page is ready as it mounts: the draft sheet, if one is down, clears.
-  useSheetClear(true);
+  useSheetClear(true, globalThis.window);
   const exit = useCallback(async (to: string = back) => {
     if (publishingNow.current || leaving.current) return;
     leaving.current = true;
@@ -290,7 +290,7 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
     // drawn without any of the editor.
     if ((await queue.current) !== null && waiting.current === 0) {
       // To a public page the draft sheet frosts over first, and says whether a draft waits.
-      await frostOut(to, draftedNow.current);
+      await frostOut(to, draftedNow.current, window);
       return location.assign(to);
     }
     leaving.current = false;

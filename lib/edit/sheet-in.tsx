@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { draftSheet, SHEET_WORDS } from "@/components/sheet/draft-sheet";
+import { holdPlace, keepPlaceBetween, takePlace } from "../shortcut/keep-place";
 
 /**
  * Set in localStorage once an edit page has opened in this browser. The edit shortcut reads it on public pages: only
@@ -80,18 +81,30 @@ export function SheetIn() {
   return null;
 }
 
-/** The editor is ready: the sheet stays the rest of its 3 seconds, then clears. With no sheet up, nothing happens. */
-export function useSheetClear(ready: boolean) {
+/**
+ * The editor is ready: the sheet stays the rest of its 3 seconds, then clears. With no sheet up, nothing happens.
+ * `view` is the window the page scrolls in (the canvas's own for a study): if the public page was left part way down
+ * to get here, the editor opens at the same place (lib/shortcut/keep-place.ts), under the sheet while it is still down.
+ */
+export function useSheetClear(ready: boolean, view?: Window | null) {
   useEffect(() => {
     if (ready) void draftSheet().clear();
   }, [ready]);
+  useEffect(() => {
+    if (!ready || !view) return;
+    const y = takePlace(location.pathname);
+    if (y !== null) return holdPlace(view, y);
+  }, [ready, view]);
 }
 
 /**
  * Exit edit mode, on the way to a public page: the sheet frosts over the editor and says where the work stands, and
  * answers after its 3 seconds. The full page load that follows lifts it there. Between edit pages there is no sheet.
  */
-export async function frostOut(to: string, drafted: boolean): Promise<void> {
-  if (isEditPath(pathOf(to, location.origin) ?? "/edit")) return;
+export async function frostOut(to: string, drafted: boolean, view?: Window | null): Promise<void> {
+  const path = pathOf(to, location.origin);
+  if (isEditPath(path ?? "/edit")) return;
+  // Out to the public side of this very page: it opens where the editor was.
+  if (view && path !== null) keepPlaceBetween(location.pathname, path, view);
   await draftSheet().frost(drafted ? SHEET_WORDS.outDraft : SHEET_WORDS.outClean);
 }
