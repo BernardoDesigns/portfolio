@@ -28,7 +28,7 @@ That pace is about 24,000 minutes a month, $144. Shaky tests, the one that looks
 - Time limits watches the two long browser checks, not four workflows.
 - Shaky tests runs Monday, Wednesday and Friday, three runs of the suite at most, not twenty every night. It finds a rare shaky test more slowly, and it no longer learns from failed Gate e2e runs on main, because there are none. It still says when main is broken.
 
-At the same pace that is an estimated $65 to $70 a month, or about 13 cents a pull request. So $12 covers about 3 pull requests a day. What is left is almost all the real tests on pull requests, and those stay.
+At the same pace that is an estimated $65 to $70 a month, or about 14 cents a pull request. So $12 covers about 3 pull requests a day. What is left is almost all the real tests on pull requests, and those stay.
 
 Four of these files come from Atelier's kit. A refresh undoes the changes, and `lib/checks/__tests__/actions-minutes.test.ts` fails when it does.
 
