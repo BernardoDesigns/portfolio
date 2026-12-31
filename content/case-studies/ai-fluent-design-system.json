@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "ai-fluent-design-system",
-  "updatedAt": "2026-12-31T18:59:47.607Z",
+  "updatedAt": "2026-12-31T19:02:58.511Z",
   "root": {
     "props": {
       "title": "The Agent Carries It but I Hold The Key",
@@ -134,8 +134,8 @@
           ]
         },
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         }
       }
     },
@@ -154,12 +154,23 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "walk through the scenarios"
+                  "text": "live walk through the scenarios"
                 }
               ]
             }
           ]
         },
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
+      "type": "Divider",
+      "props": {
+        "id": "Divider-3e21c030-dd7a-4548-af72-6f771cc1709b",
+        "space": 32,
         "placement": {
           "start": 2,
           "span": 10
@@ -230,10 +241,9 @@
           ]
         },
         "placement": {
-          "start": 2,
-          "span": 10
-        },
-        "minHeight": 312
+          "start": 3,
+          "span": 8
+        }
       }
     },
     {
@@ -242,8 +252,8 @@
         "id": "Divider-cad06077-08fb-4e27-a7d6-d6a34c765800",
         "space": 48,
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         }
       }
     },
@@ -375,10 +385,10 @@
       "type": "Divider",
       "props": {
         "id": "Divider-ea8f958d-bd80-4316-b4a4-d66eb72b0dcc",
-        "space": 48,
+        "space": 56,
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         }
       }
     },
@@ -422,8 +432,8 @@
         },
         "size": "inline",
         "placement": {
-          "start": 2,
-          "span": 10
+          "start": 3,
+          "span": 8
         }
       }
     }
