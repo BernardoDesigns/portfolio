@@ -65,7 +65,7 @@ jobs:
         env:
           NIGHT_RUNS: "3"
           NIGHT_MINUTES: "25"
-        run: python3-I -B .github/atelier/new-tests.py night
+        run: python3 -I -B .github/atelier/new-tests.py night
 
   # Its own job, so nothing the repo installs or tests runs where code can be written.
   list:
