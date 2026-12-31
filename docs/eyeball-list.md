@@ -8,7 +8,7 @@ Everything below is on the live site. **Before launch** is what a visitor sees. 
 
 Sorted Dec 28 2026: 81 open lines became 28. 28 were run by Claude or already used by Bernardo, and are under Done with what was seen. The rest were folded together where one visit answers several.
 
-# Before launch (13 checks)
+# Before launch (14 checks)
 
 ## On your iPhone
 
@@ -25,6 +25,10 @@ Sorted Dec 28 2026: 81 open lines became 28. 28 were run by Claude or already us
 - [ ] **The end of Photography.** iPhone, with the site locked, in a private tab with the password (signed in you see the open end): scroll to the end of a page of photos. The Top dot rests on the same line as the page arrows, at the right, and the footer sits just under them. Unlock the site and look again: one row, "See selected work", under the arrows; tap it and home opens at the list. (PR 336)
 - [ ] **The pour behind a study that opens.** iPhone and Safari on your Mac, light and dark: on home, open a study from its row (on the phone, tap the row, then "Tap to open"). As the list drains, boards pour down the columns behind the page from under your press, a touch darker than the ground in light and a touch lighter in dark, each bringing its line back. The title slides in over them and stays the loud thing. A second later the ground is plain again and no line has moved. Then the same from a row at the end of a study. Then signed in, in edit mode: open a study from a row on the edit list, on your Mac and your iPhone, and the boards pour behind the study there too, starting under your press. (PRs 354, 363)
 - [ ] **Edit dot after the iPhone keyboard.** Home in edit mode: tap the sentence. The page should not zoom in. Type, tap the check: the dot stays in the bottom right corner, also after scrolling down and back up. Pinch still zooms. (PRs 221, 222)
+
+## Right after the repo goes private
+
+- [ ] **One publish.** In edit mode, change a word in any case study and press Publish. The button reaches Live in about a minute, and the live page shows the word signed out. If it stays on Publishing or says it failed, set the repo back to public (GitHub, Settings, General, Danger Zone) and say so in the thread.
 
 # When you pass by (22 checks, not owed)
 

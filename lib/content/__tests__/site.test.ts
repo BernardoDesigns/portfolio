@@ -40,7 +40,7 @@ describe("content/site.json", () => {
   });
 
   it("never embeds media", () => {
-    expect(fs.readFileSync(path.join(ROOT, "content/site.json"), "utf8")).not.toMatch(/data:|base64/i);
+    expect(fs.readFileSync(path.join(ROOT, "content/site.json"), "utf8")).not.toMatch(/data:[a-z]+\/[a-z0-9.+-]+[;,]|;base64,/i);
   });
 });
 

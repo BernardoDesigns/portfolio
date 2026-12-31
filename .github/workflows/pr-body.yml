@@ -19,7 +19,8 @@ permissions:
 jobs:
   pr-body:
     name: pr body
-    runs-on: ubuntu-latest
+    if: github.event.pull_request.state == 'open' # an edit after the merge asks nothing
+    runs-on: ubuntu-slim # a third of the price (docs/actions-minutes.md)
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
@@ -42,7 +43,8 @@ jobs:
   # once the earlier pull request has merged.
   shared-files:
     name: shared files
-    runs-on: ubuntu-latest
+    if: github.event.pull_request.state == 'open'
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5

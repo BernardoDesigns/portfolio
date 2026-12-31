@@ -17,7 +17,8 @@ import { caseStudyDraftSchema, parseCaseStudy, withVisibility } from "../schema"
 
 const ROOT = path.resolve(__dirname, "../../..");
 const SAMPLES_DIR = path.join(ROOT, "content/case-studies");
-const DRAFT_FIXTURE = path.join(ROOT, "e2e/fixtures/drafts/sample-draft.json");
+const EMBEDDED_MEDIA = /data:[a-z]+\/[a-z0-9.+-]+[;,]|;base64,/i;
+const DRAFT_FIXTURE =path.join(ROOT, "e2e/fixtures/drafts/sample-draft.json");
 const LAUNCH_BLOCKS = [
   "SectionHeading",
   "RichText",
@@ -55,10 +56,16 @@ describe("samples (valid published)", () => {
     expect([...used]).toEqual(expect.arrayContaining(LAUNCH_BLOCKS));
   });
 
+  // A data: address or a base64 payload, not the words: a published sentence may say "synthetic data: same themes"
+  // (Priority Map, Dec 30, 2026, which the looser pattern read as embedded media).
   it("never embed media (no data: URLs or base64)", () => {
     for (const file of sampleFiles) {
-      expect(fs.readFileSync(path.join(SAMPLES_DIR, file), "utf8")).not.toMatch(/data:|base64/i);
+      expect(fs.readFileSync(path.join(SAMPLES_DIR, file), "utf8")).not.toMatch(EMBEDDED_MEDIA);
     }
+    expect('"src": "data:image/png;base64,iVBOR"').toMatch(EMBEDDED_MEDIA);
+    expect('"src": "data:text/html,<p>"').toMatch(EMBEDDED_MEDIA);
+    expect('"href": "DATA:application/pdf;base64,JVBERi0"').toMatch(EMBEDDED_MEDIA);
+    expect("the real data into synthetic data: same themes").not.toMatch(EMBEDDED_MEDIA);
   });
 });
 
