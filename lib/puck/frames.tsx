@@ -580,19 +580,23 @@ function Framed({ id, type, name, placement, resizable, children }: { id: string
 type EditorConfig = typeof editorConfig;
 
 /** A study in the editor's index, with the labels it carries: the label picker offers them, and the case study end picks by them. */
-export type Indexed = Labelled;
+export type Indexed = Labelled & { hidden?: boolean };
 
-/** The study being edited and the editor's index in order, hidden studies too. */
+/** The study being edited and the editor's index in order, hidden studies too: each says whether it is hidden. */
 export const EditorIndex = createContext<{ slug: string; studies: readonly Indexed[]; shelf?: readonly string[] }>({ slug: "", studies: [] });
 
 /**
  * The end of a case study in the canvas, as the public page's layout draws it: the smart pair, or Previous and Next for
- * a study with no labels. It reads the editor's index, so a hidden study has rows and is reached by rows, and it takes this
- * study's title and labels from what is on screen, so the rows follow a label as it is ticked. Not blocks: nothing selects, drags or edits the rows.
+ * a study with no labels. It reads the editor's index less its hidden studies, as the public page reads the index
+ * visitors see (Bernardo, Dec 30, 2026: "when in edit mode, hidden case studies still show in the bottom index rows"):
+ * no row leads to a hidden study, the numbers count only the others, and a hidden study ends with no rows, as its link
+ * does. The other studies are read as their drafts, so one shown or hidden in a draft not yet published is in or out
+ * here before it is on the site. It takes this study's title, labels and hidden from what is on screen, so the rows follow a label as it is
+ * ticked. Not blocks: nothing selects, drags or edits the rows.
  */
-function CaseEnd({ title, labels }: { title: string; labels: readonly string[] }) {
+function CaseEnd({ title, labels, hidden }: { title: string; labels: readonly string[]; hidden: boolean }) {
   const { slug, studies } = use(EditorIndex);
-  const order = studies.map((study) => (study.slug === slug ? { slug, title, labels } : study));
+  const order = studies.filter((study) => (study.slug === slug ? !hidden : !study.hidden)).map((study) => (study.slug === slug ? { slug, title, labels } : study));
   const kindred = kindredOf(order, slug);
   return <CaseNeighbours editing {...(kindred.different ? kindred : neighboursOf(order, slug))} />;
 }
@@ -633,7 +637,7 @@ export function withFrames(config: EditorConfig): EditorConfig {
         <CaseShell editing>
           <main className={`${EDITOR_MAIN} ${archivoItalic.variable}`}>
             {studyArticle(props, headerSlots((props.metrics ?? []).length, props.labels ?? []))}
-            <CaseEnd title={props.title ?? ""} labels={props.labels ?? []} />
+            <CaseEnd title={props.title ?? ""} labels={props.labels ?? []} hidden={props.hidden === true} />
           </main>
           <BackToTop />
         </CaseShell>
