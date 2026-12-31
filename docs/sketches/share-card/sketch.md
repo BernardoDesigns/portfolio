@@ -45,13 +45,13 @@ Shared: one PNG of 1200 by 630 for every platform, drawn as a piece of the site 
 ## Pick
 
 - Pick: opt-4
-- Shot: pick-large.png | stop: Arrive
-- Shot: pick-large.png | stop: First
-- Shot: pick-large.png | stop: Crowded
-- Shot: pick-large.png | stop: Return
+- Shot: pick-large.jpg | stop: Arrive
+- Shot: pick-large.jpg | stop: First
+- Shot: pick-large.jpg | stop: Crowded
+- Shot: pick-large.jpg | stop: Return
 - Faked: Empty | the platform draws it; the sheet shows today's bare card for it
 - Faked: Broken | the sheet shows a square cut from the middle as a stand-in for an app's own cut
-- Source: pick-large.png
+- Source: pick-large.jpg
 - Setting: Card ground = Poured grey
 - Setting: Slab = as wide as the name
 - Setting: Title on the card = none

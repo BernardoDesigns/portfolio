@@ -70,5 +70,7 @@ describe("the share card", () => {
     // No words on it but his name.
     expect(card.slice(card.indexOf("</style>")).replace(/<[^>]*>/g, " ").trim().split(/\s+/)).toEqual(["Bernardo", "Garcia"]);
     expect(read("tools/share-card/render.mjs")).toContain("drawn.name !== drawn.slab");
+    // And it refuses a print that is not in the middle of its room (Bernardo, Dec 30, 2026).
+    expect(read("tools/share-card/render.mjs")).toContain("Math.abs(ink.fromName - ink.fromEdge) > 1");
   });
 });

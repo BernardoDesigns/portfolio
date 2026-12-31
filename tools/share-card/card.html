@@ -40,7 +40,10 @@
   /* Lines 0.96 apart, so the two never touch; home's mast is tighter. */
   .name { position: absolute; left: var(--gutter); top: 54px; font: 400 76px/0.96 Anton, sans-serif; text-transform: uppercase; color: var(--mark); }
   .logo { position: absolute; left: var(--gutter); bottom: 30px; width: 60px; height: 60px; display: block; }
-  .print { position: absolute; right: 80px; top: 28px; width: 183px; height: 259px; background: var(--fg); mask: url(../../public/fingerprint-mark.webp) center / contain no-repeat; }
+  /* Its ink stands in the middle of the room between the name and the card's right edge, 50px clear on each side
+     (Bernardo, Dec 30, 2026: "the print should be centered horizontally in its space"). The file has 4px of air at each
+     side of the ink, so the box is 46px from the edge. render.mjs measures the two gaps. */
+  .print { position: absolute; right: 46px; top: 28px; width: 183px; height: 259px; background: var(--fg); mask: url(../../public/fingerprint-mark.webp) center / contain no-repeat; }
 </style>
 <div class="seams"></div>
 <div class="grain"></div>

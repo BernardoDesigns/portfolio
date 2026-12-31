@@ -36,6 +36,35 @@ try {
   if (failed.length) throw new Error(`share card: could not load ${failed.join(", ")}`);
   if (!drawn.anton || !drawn.logo) throw new Error(`share card: the font or the logo did not load (${JSON.stringify(drawn)})`);
   if (drawn.name !== drawn.slab) throw new Error(`share card: the slab is ${drawn.slab}px and the name ${drawn.name}px; set .slab's width to the name's`);
+  // The print's ink, read from the pixels right of the name: as far from the name as from the card's right edge.
+  const ink = await page.evaluate(async (nameRight) => {
+    const shot = document.createElement("canvas");
+    const mark = document.querySelector(".print");
+    const box = mark.getBoundingClientRect();
+    const image = new Image();
+    image.src = getComputedStyle(mark).maskImage.slice(5, -2);
+    await image.decode();
+    shot.width = Math.round(box.width);
+    shot.height = Math.round(box.height);
+    const pen = shot.getContext("2d");
+    // As the mask draws it: whole, in the middle of its box.
+    const scale = Math.min(shot.width / image.naturalWidth, shot.height / image.naturalHeight);
+    const [wide, tall] = [image.naturalWidth * scale, image.naturalHeight * scale];
+    pen.drawImage(image, (shot.width - wide) / 2, (shot.height - tall) / 2, wide, tall);
+    const { data } = pen.getImageData(0, 0, shot.width, shot.height);
+    let left = shot.width;
+    let right = 0;
+    for (let y = 0; y < shot.height; y++) {
+      for (let x = 0; x < shot.width; x++) {
+        if (data[(y * shot.width + x) * 4 + 3] > 128) {
+          left = Math.min(left, x);
+          right = Math.max(right, x + 1);
+        }
+      }
+    }
+    return { fromName: box.left + left - nameRight, fromEdge: innerWidth - (box.left + right) };
+  }, 36 + drawn.name);
+  if (Math.abs(ink.fromName - ink.fromEdge) > 1) throw new Error(`share card: the print is ${ink.fromName}px from the name and ${ink.fromEdge}px from the edge; move .print until they match`);
   // A JPEG, because the grain makes a PNG of it close to 1 MB and some apps drop a heavy preview picture.
   await page.screenshot({ path: out, type: "jpeg", quality: 90 });
   console.log(`share card: ${out}`);
