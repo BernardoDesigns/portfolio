@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "design-priority-map",
-  "updatedAt": "2026-12-31T01:25:45.515Z",
+  "updatedAt": "2026-12-31T04:27:22.081Z",
   "root": {
     "props": {
       "title": "Confidence in Your Product Roadmap",
@@ -17,21 +17,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Roadmaps get traded in one room, and most of the evidence never gets there. "
-              },
-              {
-                "type": "hardBreak"
-              },
-              {
-                "type": "text",
-                "text": "An experimental AI tool that helps you make better product choices. It doesn't make "
-              },
-              {
-                "type": "hardBreak"
-              },
-              {
-                "type": "text",
-                "text": "them for you."
+                "text": "Roadmaps get traded in one room, and most of the evidence to make good decisions never gets there."
               }
             ]
           }
