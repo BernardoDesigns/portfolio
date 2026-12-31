@@ -11,6 +11,11 @@ test("sign-in lowers the sheet over the loading editor, and it clears; a reload 
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Start editing" }).click();
   await expect(sheet(page)).toContainText("You’re on the draft.");
+  // His logo stands over the words, drawn from a picture that loaded.
+  const logo = sheet(page).locator(".draft-sheet-logo");
+  await expect(logo).toBeVisible();
+  expect(await logo.evaluate((el) => fetch(getComputedStyle(el).backgroundImage.slice(5, -2)).then((r) => r.ok && (r.headers.get("content-type") ?? "").startsWith("image/")))).toBe(true);
+  expect(await logo.evaluate((el) => el.getBoundingClientRect().bottom <= el.parentElement!.querySelector("strong")!.getBoundingClientRect().top)).toBe(true);
   await expect(sheet(page)).toContainText("Changes save as you type. The public page stays as it is until you press Publish.");
   await expect(page).toHaveURL("/edit");
   // Its 3 seconds, then it clears and the page under it takes a press.
@@ -35,6 +40,7 @@ test("the edit key lowers the sheet over the public page once this browser has e
   await chip(page).getByRole("button", { name: "Page" }).click();
   await page.getByRole("menuitem", { name: /Exit edit mode/ }).click();
   await expect(sheet(page)).toHaveAttribute("data-way", "out");
+  await expect(sheet(page).locator(".draft-sheet-logo")).toBeVisible();
   await expect(sheet(page)).toContainText(/Your draft is saved\.|You’re back on the public page\./);
   expect(new URL(page.url()).pathname).toBe("/edit");
   await expect(page).toHaveURL("/", { timeout: 10_000 });

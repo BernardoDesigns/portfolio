@@ -101,7 +101,9 @@ export function installDraftSheet(P: typeof SHEET_POURS) {
     el.dataset.stage = stage;
     el.setAttribute("role", "status");
     el.innerHTML =
-      '<p class="draft-sheet-words"><strong></strong><span></span></p><i class="draft-sheet-tab" aria-hidden="true">Draft</i>' +
+      // His B sits over the words, the top of the stack (Bernardo, Dec 30, 2026). It is the site bar's own picture, so
+      // it is already in the browser when the sheet moves.
+      '<p class="draft-sheet-words"><i class="draft-sheet-logo" aria-hidden="true"></i><strong></strong><span></span></p><i class="draft-sheet-tab" aria-hidden="true">Draft</i>' +
       '<i class="draft-sheet-pointer" aria-hidden="true" hidden><svg class="draft-sheet-arrow" viewBox="0 0 16 24"><path d="M1 1v18l4.6-4.2 3 7.2 3-1.3-3-7.1H15Z"/></svg>' +
       '<b><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></b></i>';
     el.querySelector("strong")!.textContent = words.title;

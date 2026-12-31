@@ -227,7 +227,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "I replaced one-off banners with a reusable, CMS-managed components. The key move was letting the content pick the template. Add a logo and a button and you get a bigger format. Keep it to one line and you get the alert bar."
+                  "text": "I replaced one-off banners with reusable, CMS-managed components. The key move was letting the content pick the template. Add a logo and a button and you get a bigger format. Keep it to one line and you get the alert bar."
                 }
               ]
             },
@@ -264,7 +264,7 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-3",
-        "eyebrow": "A sum greater than it's parts",
+        "eyebrow": "A sum greater than its parts",
         "title": "see how all 3 solutions worked together",
         "placement": {
           "start": 2,
@@ -415,7 +415,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Deliberately simple: each scene is a stack of illustrated layers, background, detail, content and foreground, moved with simple CSS so it runs smooth on any browser or device."
+                  "text": "Deliberately simple: each scene is a stack of illustrated layers, background, detail, content and foreground, moved with simple CSS so it runs smoothly on any browser or device."
                 }
               ]
             },

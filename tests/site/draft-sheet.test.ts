@@ -23,6 +23,19 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("the draft sheet", () => {
+  it("carries his logo over the words, going in and going out, in the site bar's own picture", () => {
+    void draftSheet().lower(SHEET_WORDS.in);
+    const words = () => [...sheet()!.querySelector(".draft-sheet-words")!.children].map((el) => el.className || el.tagName.toLowerCase());
+    expect(words()).toEqual(["draft-sheet-logo", "strong", "span"]);
+    expect(sheet()!.querySelector(".draft-sheet-logo")!.getAttribute("aria-hidden")).toBe("true");
+    void draftSheet().frost(SHEET_WORDS.outDraft);
+    expect(sheet()!.dataset.way).toBe("out");
+    expect(words()).toEqual(["draft-sheet-logo", "strong", "span"]);
+    const rule = own.slice(own.indexOf(".draft-sheet-logo {"));
+    expect(rule.slice(0, rule.indexOf("}"))).toContain('url("/logo.webp")');
+    expect(css.slice(css.indexOf(".site-nav-logo {")).split("}")[0]).toContain('url("/logo.webp")');
+  });
+
   it("going in: comes down with its words, and answers once the pointer has turned", async () => {
     let down = false;
     void draftSheet().lower(SHEET_WORDS.in).then(() => (down = true));
