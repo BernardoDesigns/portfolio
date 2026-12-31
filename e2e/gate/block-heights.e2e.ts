@@ -77,6 +77,23 @@ test("a video's box, text and a heading take a height from their points; it save
   await expect.poll(() => tall(page, "[data-puck-dropzone] .rich-text")).toBeGreaterThan(words);
   await fold(page);
 
+  // A drag that starts in the page and crosses a point is no press on the point: the block keeps its height (Bernardo,
+  // Dec 31, 2026: selecting words to the end of a text block, it "opens up way more than it should").
+  await canvas(page).getByRole("button", { name: /^Section heading/ }).last().focus();
+  await page.keyboard.press("Enter");
+  await expect(canvas(page).getByText(/^Section heading.* selected$/)).toBeAttached();
+  const before = await tall(page, ".section-heading >> nth=-1");
+  const corner = (await point(page, "br").boundingBox())!;
+  const at = { x: corner.x + corner.width / 2, y: corner.y + corner.height / 2 };
+  await page.mouse.move(at.x - 200, at.y - 30);
+  await page.mouse.down();
+  await page.mouse.move(at.x - 100, at.y - 10, { steps: 4 });
+  await page.mouse.move(at.x, at.y, { steps: 6 });
+  await page.mouse.move(at.x + 2, at.y + 2, { steps: 3 });
+  await page.mouse.up();
+  expect(Math.abs((await tall(page, ".section-heading >> nth=-1")) - before)).toBeLessThan(2);
+  await fold(page);
+
   // Saved: a reload keeps each.
   await page.waitForTimeout(2_500);
   await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });

@@ -246,7 +246,13 @@ export function BlockFrame({ children, after, selected = false, fixed = false, m
   };
 
   // A press on a point: where it began, the height then, and the height last asked for (none until the press has travelled).
-  const press = useRef({ x: 0, y: 0, height: 0, asked: null as number | null });
+  // `on` is the point that was pressed, until it is let go. A drag that began somewhere else (words being selected to the
+  // end of a text block, say) crosses a point with its button down too, and is no press on it: taken for one, the block
+  // grew to wherever the pointer was (Bernardo, Dec 31, 2026).
+  const press = useRef({ x: 0, y: 0, height: 0, asked: null as number | null, on: null as string | null });
+  const letGo = () => {
+    press.current.on = null;
+  };
   const setHeight = (to: number, width = sized().width) => {
     setStepped("height");
     onResizeHeight?.(to, width);
@@ -345,7 +351,7 @@ export function BlockFrame({ children, after, selected = false, fixed = false, m
                   setCarried(true);
                   onDragStart?.();
                 }}
-                onPointerMove={(event) => event.buttons === 1 && onDrag?.(event.clientY - origin.current.y, event.clientX - origin.current.x)}
+                onPointerMove={(event) => event.buttons === 1 && held.current && onDrag?.(event.clientY - origin.current.y, event.clientX - origin.current.x)}
                 onPointerUp={() => {
                   held.current = false;
                   setCarried(false);
@@ -372,10 +378,13 @@ export function BlockFrame({ children, after, selected = false, fixed = false, m
                     onKeyDown={pointKeys(side, corner)}
                     onPointerDown={(event) => {
                       capture(event);
-                      press.current = { x: event.clientX, y: event.clientY, height: sized().height, asked: null };
+                      press.current = { x: event.clientX, y: event.clientY, height: sized().height, asked: null, on: corner };
                     }}
+                    onPointerUp={letGo}
+                    onPointerCancel={letGo}
+                    onLostPointerCapture={letGo}
                     onPointerMove={(event) => {
-                      if (event.buttons !== 1) return;
+                      if (event.buttons !== 1 || press.current.on !== corner) return;
                       const width = resizable && !stacked ? setEdge(side, seamAt(event.clientX, event.clientY)) : undefined;
                       dragHeight(corner, event.clientY, width);
                     }}

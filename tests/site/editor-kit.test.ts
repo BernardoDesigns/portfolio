@@ -1975,7 +1975,16 @@ describe("block frame in a DOM", () => {
     pointer(point, "pointermove", { clientX: 5000, buttons: 1 });
     pointer(point, "pointermove", { clientX: 900, buttons: 0 });
     expect(onResize).toHaveBeenCalledTimes(calls);
+    // A drag that began somewhere else and crosses a point is no press on it (Bernardo, Dec 31, 2026: words selected to
+    // the end of a text block made it far taller).
     const left = named("Resize left edge")[1];
+    pointer(left, "pointermove", { clientX: 340, buttons: 1 });
+    expect(onResize).toHaveBeenCalledTimes(calls);
+    // Nor is one on a point already let go.
+    pointer(point, "pointerup", { clientX: 5000 });
+    pointer(point, "pointermove", { clientX: 640, buttons: 1 });
+    expect(onResize).toHaveBeenCalledTimes(calls);
+    pointer(left, "pointerdown", { clientX: 0, buttons: 1 });
     pointer(left, "pointermove", { clientX: 340, buttons: 1 });
     expect(onResize).toHaveBeenLastCalledWith({ start: 4, span: 9 });
   });
