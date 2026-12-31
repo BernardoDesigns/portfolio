@@ -185,6 +185,16 @@ export const HomeMenu: Story = {
   },
 };
 
+// A hidden study's menu: Show in the index and Copy link sit between Settings and All case studies.
+export const HiddenStudy: Story = {
+  args: { title: "Atlas", onShow: fn(), copyLink: true },
+  play: async ({ canvas, args, userEvent }) => {
+    await expect(canvas.getAllByRole("menuitem").map((item) => item.textContent).slice(3, 7)).toEqual(["Settings (slug, hidden, order)", "Show in the index", "Copy link", "All case studies"]);
+    await userEvent.click(canvas.getByRole("menuitem", { name: "Show in the index" }));
+    await expect(args.onShow).toHaveBeenCalledTimes(1);
+  },
+};
+
 // Photography's menu has the same password line, in the same words, over its own Hide this page.
 export const PhotographyMenu: Story = {
   args: { title: "Photography", only: ["password", "photos", "copy", "exit", "discard"], onPassword: fn(), onPhotosLock: fn() },

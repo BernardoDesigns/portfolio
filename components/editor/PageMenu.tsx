@@ -17,8 +17,9 @@ type Ask = "delete" | "discard" | "unpublish";
 
 // The items with a prop of their own: the three questions, the password, and the whole site's lock. Unpublish, the
 // password and the site's lock are each there only when their prop is. "home" is the signpost a page without the lock
-// shows while the site is locked: it goes where All case studies goes.
-type Own = Ask | "password" | "site" | "home" | "photos";
+// shows while the site is locked: it goes where All case studies goes. "photos" hides Photography and "show" puts a
+// hidden study back on the index, each there only when its prop is.
+type Own = Ask | "password" | "site" | "home" | "photos" | "show";
 
 /**
  * The whole site's lock (Bernardo, Dec 24, 2026). Locking asks first, in these words, and works right away, with no
@@ -74,6 +75,13 @@ export function askWords(ask: Ask, title: string, { locked = false, never = fals
 export const HIDDEN_PASSWORD = { item: "Set password for hidden pages…" } as const;
 
 /**
+ * A hidden study's own way back onto the index, from its page (Bernardo, Dec 31, 2026: "in the page menu for a hidden I
+ * want the option to promote to it visble from the page menu"). The index row's menu has the same line in the same
+ * words under the same eye (RowMenu).
+ */
+export const INDEX_SHOW = { item: "Show in the index" } as const;
+
+/**
  * Every line opens with its mark, the index row menu's where the two menus do the same thing. Bernardo asked for marks
  * on the password and the site's lock (Dec 31, 2026); one on every other line, so the words stand in one column, is the
  * build's call. A key is the password and a padlock the whole site's lock: his pick, the key from four pairs sketched
@@ -87,6 +95,7 @@ const ICONS: Record<PageMenuItem | Own, () => JSX.Element> = {
   password: KeyGlyph,
   site: LockGlyph,
   photos: EyeOffGlyph,
+  show: EyeGlyph,
   copy: LinkGlyph,
   home: LockGlyph,
   all: ListGlyph,
@@ -99,7 +108,7 @@ const ICONS: Record<PageMenuItem | Own, () => JSX.Element> = {
 // The items in three groups, a 1px divider between each.
 const GROUPS: [PageMenuItem | Own, string][][] = [
   [["preview", "Preview"], ["duplicate", "Duplicate case study"], ["history", "History"], ["settings", "Settings (slug, hidden, order)"]],
-  [["password", HIDDEN_PASSWORD.item], ["site", SITE_LOCK.lock], ["photos", PHOTOS_LOCK.lock], ["copy", COPY_LINK.label], ["home", SITE_LOCK.home]],
+  [["show", INDEX_SHOW.item], ["password", HIDDEN_PASSWORD.item], ["site", SITE_LOCK.lock], ["photos", PHOTOS_LOCK.lock], ["copy", COPY_LINK.label], ["home", SITE_LOCK.home]],
   [["all", "All case studies"], ["exit", "Exit edit mode"]],
   [["discard", "Discard draft…"], ["unpublish", "Unpublish…"], ["delete", "Delete case study…"]],
 ];
@@ -131,6 +140,8 @@ type Props = {
   // Locks (true) or unlocks (false) this page behind the password. The item shows only when this is passed (Photography).
   onPhotosLock?: (locked: boolean) => void;
   photosLocked?: boolean;
+  // Puts a hidden study back on the index. The item shows only when this is passed (a study that is hidden).
+  onShow?: () => void;
   // Whether the menu has Copy link, which fires `onAction("copy")`: a page on the site that is hidden (off the index or
   // behind the password). Any page that can be hidden passes it.
   copyLink?: boolean;
@@ -148,7 +159,7 @@ type Props = {
 
 // The page menu, anchored under the bar. Delete, Unpublish and Discard draft swap it in place for a question in words.
 // "back" is the menu again after a question, with focus on the item that asked it.
-export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = onDiscard !== undefined, onUnpublish, locked, never, onPassword, onSiteLock, siteLocked = false, onPhotosLock, photosLocked = false, copyLink = false, disabledItems = [], only, onClose, exitHint = "Esc", startConfirming = false }: Props) {
+export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = onDiscard !== undefined, onUnpublish, locked, never, onPassword, onSiteLock, siteLocked = false, onPhotosLock, photosLocked = false, onShow, copyLink = false, disabledItems = [], only, onClose, exitHint = "Esc", startConfirming = false }: Props) {
   const [ask, setAsk] = useState<Ask | "site" | "photos" | null>(startConfirming === true ? "delete" : startConfirming || null);
   const [back, setBack] = useState<Ask | "site" | "photos" | null>(null);
   const question = useId();
@@ -186,7 +197,7 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
     );
   }
 
-  const groups = GROUPS.map((group) => group.filter(([id]) => (id !== "unpublish" || onUnpublish) && (id !== "password" || onPassword) && (id !== "site" || onSiteLock) && (id !== "photos" || onPhotosLock) && (id !== "copy" || copyLink) && (id !== "home" || (siteLocked && !onSiteLock)) && (!only || only.includes(id)))).filter((group) => group.length);
+  const groups = GROUPS.map((group) => group.filter(([id]) => (id !== "unpublish" || onUnpublish) && (id !== "password" || onPassword) && (id !== "site" || onSiteLock) && (id !== "photos" || onPhotosLock) && (id !== "show" || onShow) && (id !== "copy" || copyLink) && (id !== "home" || (siteLocked && !onSiteLock)) && (!only || only.includes(id)))).filter((group) => group.length);
   const first = groups[0]?.[0][0];
 
   // Focus enters on the first item (or the one that asked, coming back) and the arrows move it. Tab leaves and closes the
@@ -221,7 +232,7 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
           // The site's lock asks before it locks, and unlocks at a press.
           const asks = id === "delete" || id === "discard" || id === "unpublish" || (id === "site" && !siteLocked) || (id === "photos" && !photosLocked);
           const Icon = ICONS[id];
-          const off = id === "discard" ? !canDiscard : !asks && id !== "password" && id !== "site" && id !== "photos" && id !== "home" && disabledItems.includes(id);
+          const off = id === "discard" ? !canDiscard : !asks && id !== "password" && id !== "site" && id !== "photos" && id !== "show" && id !== "home" && disabledItems.includes(id);
           return (
             <button
               key={id}
@@ -231,7 +242,7 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
               className={id === "home" ? "editor-btn editor-site-home" : "editor-btn"}
               aria-disabled={off || undefined}
               autoFocus={back ? back === id : id === first}
-              onClick={off ? undefined : () => (asks ? setAsk(id) : id === "password" ? onPassword?.() : id === "site" ? onSiteLock?.(false) : id === "photos" ? onPhotosLock?.(false) : onAction(id === "home" ? "all" : id))}
+              onClick={off ? undefined : () => (asks ? setAsk(id) : id === "password" ? onPassword?.() : id === "site" ? onSiteLock?.(false) : id === "photos" ? onPhotosLock?.(false) : id === "show" ? onShow?.() : onAction(id === "home" ? "all" : id))}
             >
               {/* A line that undoes draws the open mark: the open eye shows a hidden page, the open padlock unlocks the site. */}
               {id === "photos" && photosLocked ? <EyeGlyph /> : id === "site" && siteLocked ? <LockOpenGlyph /> : <Icon />}
