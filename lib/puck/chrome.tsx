@@ -17,7 +17,7 @@ import { editStart, ImageEditLayer, useEditedImage, type EditTarget } from "./im
 import { LinkLayer, setHref } from "./link-layer";
 import { BlockSettings, StudySettings, type FieldAsked } from "./settings";
 import { useMarkdownPaste } from "./markdown-paste";
-import { activeMarks, applyMark, RICH_MARKS, useCaretField, useFieldEditor } from "./text-mode";
+import { activeMarks, applyMark, marksFor, RICH_MARKS, useCaretField, useFieldEditor } from "./text-mode";
 import { picks, usePicked, withCopies, withMoved } from "./picked";
 import { trueCase } from "./true-case";
 import { useSiteLocked } from "../edit/site-lock";
@@ -628,7 +628,7 @@ export function Chrome({ canvas, status, publishing, onStop, stopping, failed, c
           onOutside={fold}
           onAction={onAction}
           settingsOpen={shown && mode !== null}
-          marks={editor ? RICH_MARKS : []}
+          marks={editor ? marksFor(editor) : []}
           activeMarks={editor ? activeMarks(editor) : []}
           canMoveUp={grouped ? groupAt[0] > 0 : (selector?.index ?? 0) > 0}
           canMoveDown={grouped ? groupAt.at(-1)! < appState.data.content.length - 1 : selector !== undefined && selector.index < last}

@@ -24,6 +24,16 @@ export const EndingLink = Link.extend({
 });
 
 /**
+ * The link of a caption's field. The field's hint is drawn by the stylesheet, which a screen reader does not read, so
+ * the field is named here.
+ */
+export const CaptionLink = EndingLink.extend({
+  onCreate() {
+    this.editor.view.dom.setAttribute("aria-label", "Caption (optional)");
+  },
+});
+
+/**
  * The nodes and marks the content schema allows, and nothing else: every rich text editor on the site is built from
  * this one list (Puck's field through its HTML, the home page's bio directly), so none can make what a save would refuse.
  */

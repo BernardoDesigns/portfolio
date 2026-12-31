@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { TEST_PASSWORD } from "./playwright.config";
 import { fold, menu, pageTools, status, pastSheet } from "./chrome";
 
@@ -11,6 +11,8 @@ test.use({ viewport: { width: 1280, height: 800 } });
 const bar = menu;
 const canvas = (page: Page) => page.frameLocator("iframe");
 const blocks = (page: Page) => canvas(page).locator("[data-puck-dropzone] .editor-block");
+/** What an empty caption's field says: the stylesheet's words on its one line. */
+const placeholder = (caption: Locator) => caption.locator("[contenteditable] p").first().evaluate((line) => getComputedStyle(line, "::before").content);
 const popover = (page: Page, name: string) => page.getByRole("dialog", { name: `${name} block · Settings` });
 
 /** Adds a block of this type under the last one; it comes in selected. */
@@ -76,7 +78,7 @@ test("block settings: Video link fills from Vimeo, its caption is typed under it
   await toPage(page);
   // Its caption is typed under it, now that it has its link (Bernardo, Dec 29, 2026), and Settings holds no second one.
   const videoCaption = canvas(page).locator("figure.video figcaption");
-  await expect(videoCaption.locator("[contenteditable]")).toHaveAttribute("data-placeholder", "Add caption here (optional)");
+  expect(await placeholder(videoCaption)).toBe('"Add caption here (optional)"');
   await videoCaption.locator("[contenteditable]").click();
   await page.keyboard.type("A video caption");
   await expect(videoCaption).toHaveText("A video caption");
@@ -150,7 +152,7 @@ test("block settings: Video link fills from Vimeo, its caption is typed under it
   await page.reload();
   await expect(blocks(page)).toHaveCount(3, { timeout: 20_000 });
   await expect(videoCaption).toHaveText("");
-  await expect(videoCaption.locator("[contenteditable]")).toHaveAttribute("data-placeholder", "Add caption here (optional)");
+  expect(await placeholder(videoCaption)).toBe('"Add caption here (optional)"');
   await expect(canvas(page).locator("figure.block-image figcaption")).toHaveCount(0);
 
   // Gone again: delete the throwaway.

@@ -44,7 +44,7 @@ describe("Marking pink", () => {
     const users = [...rules.matchAll(/([^{}]+){([^}]*var\(--color-signal\)[^}]*)}/g)].map((m) => [m[1].trim(), m[2].trim()]);
     // A link in a study's text and the line under an embed (Bernardo, Dec 29, 2026): the words themselves, in both themes.
     const links = users.filter(([selector]) => / a$/.test(selector));
-    expect(links.map(([selector]) => selector)).toEqual([":is(.rich-text, .case-header, .embed-link) a"]);
+    expect(links.map(([selector]) => selector)).toEqual([":is(.rich-text, .case-header, .embed-link, .case-study figcaption, .slide-captions) a"]);
     expect(links[0][1]).toMatch(/^color: var\(--color-signal\);/);
     users.splice(users.indexOf(links[0]), 1);
     expect(users.map(([selector]) => selector)).toEqual([

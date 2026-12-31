@@ -24,7 +24,9 @@ function measure(leaves: string): Row[] {
   const article = document.querySelector("article") as HTMLElement;
   const left = article.getBoundingClientRect().left;
   const seen = new Map<string, number>();
-  const chrome = ".case-header, .editor-surface, .editor-add, .editor-frame, .editor-handle, .editor-pick, .editor-layer, .sr-only, [aria-hidden='true']:not(.spacer)";
+  // A caption's field keeps its words in a line of its own, which the page does not have: the caption around it is the
+  // leaf that is measured (captions.e2e.ts holds that line to the caption's own type).
+  const chrome = ".case-header, .editor-surface, .editor-add, .editor-frame, .editor-handle, .editor-pick, .editor-layer, .sr-only, [aria-hidden='true']:not(.spacer), :is(figcaption, .slide-captions) .ProseMirror > p";
   const found = [...article.querySelectorAll<HTMLElement>(leaves)]
     .filter((el) => !el.closest(chrome) && el.getClientRects().length > 0)
     .map((el) => {
@@ -104,7 +106,12 @@ for (const slug of SLUGS) {
       const frame = page.frames().find((f) => f !== page.mainFrame() && f.url() !== "about:blank")!;
       // An empty optional field (a section heading's eyebrow) shows as a slot to fill in the editor on purpose. The page
       // leaves it out, so the editor is measured as it will publish: empty slots folded away.
-      await frame.addStyleTag({ content: ":is(p, h1, h2, h3, h4, figcaption, dd):has(> [data-placeholder]:empty) { display: none !important; }" });
+      await frame.addStyleTag({
+        content:
+          ":is(p, h1, h2, h3, h4, figcaption, dd):has(> [data-placeholder]:empty) { display: none !important; }" +
+          // A caption's field with no words in it, the same.
+          ":is(figcaption, .slide-captions > p):has(.ProseMirror > p:only-child > br.ProseMirror-trailingBreak:only-child) { display: none !important; }",
+      });
       await settled(frame);
       // Puck lays the canvas out a beat after the article appears; measure once two reads agree.
       let inEditor: Row[] = [];

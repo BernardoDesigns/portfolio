@@ -1,6 +1,6 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import { isEdge, type Placement } from "../../lib/content/layout";
-import { Caption } from "./Caption";
+import { Caption, type CaptionValue } from "./Caption";
 import { EmbedFrame } from "./EmbedFrame";
 import { EmptySlot } from "./EmptySlot";
 import { MakeRun } from "./MakeRun";
@@ -15,7 +15,7 @@ type Props = {
   title: string;
   aspect: number;
   /** On the editor's canvas (`editing`) the field typed in place, there once the block has its link. */
-  caption?: ReactNode;
+  caption?: CaptionValue;
   editing?: boolean;
   placement?: Placement;
   /**

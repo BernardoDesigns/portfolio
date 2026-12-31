@@ -27,19 +27,67 @@ function eachBlock(data: EditorData, each: (block: Block) => Block): EditorData 
   return { ...data, content: all(data.content), zones: Object.fromEntries(Object.entries(data.zones ?? {}).map(([name, blocks]) => [name, all(blocks)])) };
 }
 
-/** For the editor: a captioned block always holds its caption, empty when it has none, so its field is drawn. */
-const withCaption = (block: Block) => {
-  const b = block as Captioned;
-  return CAPTIONED.has(b.type ?? "") && b.props && b.props.caption == null ? ({ ...block, props: { ...block.props, caption: "" } } as Block) : block;
+type Slides = { type?: string; props?: { slides?: unknown } };
+type Run = { type?: string; text?: string; marks?: unknown[] };
+type Line = { type?: string; content?: Run[] };
+
+const escaped = (words: string) => words.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const isDoc = (value: unknown): value is { type: "doc"; content: Line[] } =>
+  typeof value === "object" && value !== null && (value as { type?: unknown }).type === "doc" && Array.isArray((value as { content?: unknown }).content);
+
+/**
+ * A stored caption as the HTML its field reads (config.tsx, captionField): plain words as one paragraph, rich text as
+ * it is. Anything else (a malformed save) is left for the schema to report.
+ */
+export function captionToHtml(caption: unknown): unknown {
+  if (typeof caption === "string") return caption.trim() ? `<p>${escaped(caption)}</p>` : "";
+  return isDoc(caption) ? toHtml(caption as never) : caption;
+}
+
+/**
+ * The field's HTML back as a caption to store. No words: undefined. Words with no mark and no second line: the words,
+ * a string, as every caption was before captions took marks, so a study only changes where a mark was made. Otherwise
+ * rich text, without its empty lines. Not a string (a caption sent straight to the action): as it is, for the schema.
+ */
+export function captionFromHtml(html: unknown): unknown {
+  if (typeof html !== "string") return html;
+  const doc = fromHtml(html) as unknown as { type: "doc"; content: Line[] };
+  const words = (line: Line) => (line.content ?? []).map((run) => (run.type === "hardBreak" ? " " : (run.text ?? ""))).join("");
+  const lines = (doc.content ?? []).filter((line) => words(line).trim() !== "");
+  if (lines.length === 0) return undefined;
+  const plain = lines.length === 1 && lines[0].type === "paragraph" && (lines[0].content ?? []).every((run) => run.type === "text" && !run.marks?.length);
+  return plain ? words(lines[0]).replace(/\s+/g, " ").trim() : { ...doc, content: lines };
+}
+
+const eachSlide = (block: Block, caption: (value: unknown) => unknown, empty: unknown) => {
+  const slides = (block as Slides).props?.slides;
+  if ((block as Slides).type !== "SlideShow" || !Array.isArray(slides)) return block;
+  // Only a slide that holds a caption: one without the key is left without it, as it was stored.
+  const next = slides.map((slide) => (slide && typeof slide === "object" && "caption" in slide ? { ...slide, caption: caption((slide as { caption?: unknown }).caption) ?? empty } : slide));
+  return { ...block, props: { ...block.props, slides: next } } as Block;
 };
 
-/** Back from the editor: a caption is kept only when it says something. An empty one is no key at all, as before. */
+/**
+ * For the editor: a captioned block always holds its caption, empty when it has none, so its field is drawn, and every
+ * caption is the HTML its field reads. A slide's too.
+ */
+const withCaption = (block: Block) => {
+  const b = block as Captioned;
+  if (!CAPTIONED.has(b.type ?? "") || !b.props) return eachSlide(block, captionToHtml, "");
+  return { ...block, props: { ...block.props, caption: b.props.caption == null ? "" : captionToHtml(b.props.caption) } } as Block;
+};
+
+/**
+ * Back from the editor: a caption is kept only when it says something. An empty one is no key at all, as before; a
+ * slide's empty one stays "", so its field is there the next time the study opens.
+ */
 const withoutEmptyCaption = (block: Block) => {
   const b = block as Captioned;
-  if (!CAPTIONED.has(b.type ?? "") || typeof b.props?.caption !== "string") return block;
-  const caption = b.props.caption.trim();
-  const { caption: _, ...rest } = block.props as { caption?: string };
-  return { ...block, props: caption ? { ...rest, caption } : rest } as Block;
+  if (!CAPTIONED.has(b.type ?? "")) return eachSlide(block, captionFromHtml, "");
+  if (!b.props || !("caption" in b.props)) return block;
+  const caption = captionFromHtml(b.props.caption);
+  const { caption: _, ...rest } = block.props as { caption?: unknown };
+  return { ...block, props: caption === undefined ? rest : { ...rest, caption } } as Block;
 };
 
 function mapDocs({ root, content, zones }: EditorData, doc: Convert): EditorData {

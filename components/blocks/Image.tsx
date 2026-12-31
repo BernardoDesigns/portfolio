@@ -1,7 +1,7 @@
 import { isEdge, PRESETS } from "../../lib/content/layout";
 import type { BlockProps } from "../../lib/content/schema";
 import type { ReactNode } from "react";
-import { Caption, captionWords } from "./Caption";
+import { Caption, captionWords, type CaptionValue } from "./Caption";
 import { EmptySlot, shapeOf } from "./EmptySlot";
 import { Picture, sizesFor, zoomOf } from "./Picture";
 import { ZoomOpen } from "./ZoomOpen";
@@ -21,7 +21,7 @@ export function BlockImg({ image, span = 12, edge, shape, boxed, resizes, waits 
 const isWebAddress = (href: string) => /^https?:/i.test(href);
 
 /** With no alt (a draft) the link is named by the caption, or "Open" and where it goes: the host, the path, or the mailto: address. */
-function nameWithoutAlt(href: string, caption?: ReactNode) {
+function nameWithoutAlt(href: string, caption?: CaptionValue) {
   if (captionWords(caption)) return captionWords(caption);
   if (isWebAddress(href)) return `Open ${new URL(href).host}`;
   return `Open ${href.replace(/^mailto:/i, "").split("?")[0]}`;
@@ -32,7 +32,7 @@ function nameWithoutAlt(href: string, caption?: ReactNode) {
  * Puck hands every block its `puck` prop at runtime. On the editor canvas there is no anchor, so a click selects the block,
  * and the caption is a field typed in place, there once the image is.
  */
-export function Image({ image, caption, size, placement, shape, link, puck }: Omit<BlockProps<"Image">, "caption"> & { caption?: ReactNode; shape?: number; puck?: { isEditing?: boolean } }) {
+export function Image({ image, caption, size, placement, shape, link, puck }: Omit<BlockProps<"Image">, "caption"> & { caption?: CaptionValue; shape?: number; puck?: { isEditing?: boolean } }) {
   // Nothing uploaded yet: the slot, and never an img with no file behind it.
   const picture = image.src ? (
     <BlockImg image={image} span={placement?.span ?? PRESETS[size].span} edge={isEdge(placement)} shape={shape} resizes={puck?.isEditing} />

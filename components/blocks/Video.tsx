@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, 
 import type { BlockProps } from "../../lib/content/schema";
 import { Button } from "../Button";
 import { PauseGlyph, PlayGlyph } from "../icons";
-import { Caption, captionWords } from "./Caption";
+import { Caption, captionWords, type CaptionValue } from "./Caption";
 import { EmptySlot, shapeOf } from "./EmptySlot";
 import { browserSignals, createLoop, type Loop, type LoopState } from "./loop-playback";
 import { Picture, shapeProps, sizesFor, zoomOf } from "./Picture";
@@ -14,7 +14,7 @@ import { isEdge } from "../../lib/content/layout";
  * The poster's own size sets the box, unless `shape` (width over height) does. `aspect` is the video's own and stays with
  * the editor, as vimeoUrl does.
  */
-type Props = Omit<BlockProps<"Video">, "id" | "vimeoUrl" | "aspect" | "caption"> & { shape?: number; caption?: ReactNode; editing?: boolean };
+type Props = Omit<BlockProps<"Video">, "id" | "vimeoUrl" | "aspect" | "caption"> & { shape?: number; caption?: CaptionValue; editing?: boolean };
 
 const REDUCE = "(prefers-reduced-motion: reduce)";
 const subscribe = (onChange: () => void) => {

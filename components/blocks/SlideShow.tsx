@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { isValidElement, type ReactNode } from "react";
+import { captionNode, captionWords, type CaptionValue } from "./Caption";
 import { isEdge, type Placement } from "../../lib/content/layout";
 import type { BlockProps } from "../../lib/content/schema";
 import { slideBoxShape, slidePhoneShape } from "../../lib/content/slides";
@@ -7,7 +8,9 @@ import { EmptySlot } from "./EmptySlot";
 import { BlockImg } from "./Image";
 import { ZoomOpen } from "./ZoomOpen";
 
-type Slide = Omit<BlockProps<"SlideShow">["slides"][number], "caption"> & { caption?: ReactNode };
+type Slide = Omit<BlockProps<"SlideShow">["slides"][number], "caption"> & { caption?: CaptionValue };
+/** A slide's caption for the box, a client component: rich text is drawn here, and one with no words is none. */
+const drawn = (caption: CaptionValue): ReactNode => (typeof caption === "string" || isValidElement(caption) || caption == null || caption === false ? (caption as ReactNode) : captionWords(caption) ? captionNode(caption) : "");
 
 /**
  * Images one at a time, each whole inside one box, with its caption under the controls (Bernardo, Dec 26, 2026). A
@@ -24,7 +27,7 @@ export function SlideShow({ slides, placement, shape, editing }: { slides: Slide
       {shown.length === 0 ? (
         <EmptySlot kind="Slide show" hint={editing ? "Drop images here, or click to choose files" : undefined} shape={box} resizes />
       ) : (
-        <SlideShowBox shape={box} phoneShape={slidePhoneShape(shown, box)} captions={shown.map((slide) => slide.caption)} editing={editing}>
+        <SlideShowBox shape={box} phoneShape={slidePhoneShape(shown, box)} captions={shown.map((slide) => drawn(slide.caption))} editing={editing}>
           {shown.map((slide, index) => (
             // By place: the same file can be in a show twice.
             <BlockImg key={index} image={slide.image} span={placement?.span} edge={isEdge(placement)} boxed waits />

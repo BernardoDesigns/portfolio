@@ -10,8 +10,8 @@ const FORMATTED = /<(h[1-6]|strong|b|em|i|u|ul|ol|li|blockquote|a)[\s>]/i;
 
 /**
  * Markdown pasted on the canvas lands formatted (Bernardo, Dec 28, 2026). In rich text it becomes the headings, lists,
- * quotes, bold, italic and links it spells out; in a field that holds plain text (a title, a section's heading, a
- * caption) it becomes its words, with the marks gone. Text that is not Markdown, and anything copied with its own
+ * quotes, bold, italic and links it spells out (in a caption, only the marks and links: a caption holds lines of text);
+ * in a field that holds plain text (a title, a section's heading) it becomes its words, with the marks gone. Text that is not Markdown, and anything copied with its own
  * formatting, is pasted as it always was. Heard ahead of the field, so the field's own paste never sees the raw text.
  */
 export function useMarkdownPaste(canvas: Document | undefined) {
