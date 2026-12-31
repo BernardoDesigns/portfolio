@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "ai-fluent-design-system",
-  "updatedAt": "2026-12-31T18:12:04.922Z",
+  "updatedAt": "2026-12-31T18:15:24.794Z",
   "root": {
     "props": {
       "title": "The Agent Carries It but I Hold The Key",
@@ -163,7 +163,22 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Changes travel one way, from Figma to code. A small file works as the translation dictionary: it knows which Figma variable is which line of code."
+                  "text": "Changes travel two ways.. for now. Start in figma.. easy, start as a vibe coded cartifact, not so much."
+                }
+              ]
+            },
+            {
+              "type": "paragraph"
+            },
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Here's how it tells the difference"
                 }
               ]
             },
@@ -231,6 +246,11 @@
               "content": [
                 {
                   "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
                   "text": "The bridge I had to hold up myself."
                 }
               ]
@@ -288,6 +308,11 @@
               "content": [
                 {
                   "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
                   "text": "It found my mistakes first."
                 }
               ]
