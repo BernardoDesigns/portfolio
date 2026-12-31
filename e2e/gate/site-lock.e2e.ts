@@ -66,7 +66,7 @@ test("Lock whole site asks first, closes every public page at once with no publi
   await expect(tools.getByRole("button", { name: "Page", exact: true })).toBeVisible();
   await tools.getByRole("button", { name: "Page" }).click();
   // Under the password for locked studies, in the same group.
-  await expect(menu(page).getByRole("menuitem")).toHaveText(["Password for locked studies…", "Lock whole site…", /^Exit edit mode/, "Discard draft…"]);
+  await expect(menu(page).getByRole("menuitem")).toHaveText(["Set password for hidden pages…", "Lock whole site…", /^Exit edit mode/, "Discard draft…"]);
   await menu(page).getByRole("menuitem", { name: "Lock whole site…" }).click();
   const question = chip(page).getByRole("alertdialog");
   await expect(question).toContainText('Lock the whole site? Right away, every page shows "Under construction" to visitors. Pages you locked with the password still open with it. You still see everything while you\'re signed in.');
@@ -166,12 +166,23 @@ test("Lock whole site asks first, closes every public page at once with no publi
 
 test("Hide this page puts photography behind the studies' password at once: the link says it is hidden and leads to the password, a right one lands on the page, and Show this page opens it again", async ({ page, browser }) => {
   const PASSWORD = "e2e-photos-password";
-  await fsLockedStore(LOCKED_DIR).setPassword(await hashPassword(PASSWORD));
+  await fsLockedStore(LOCKED_DIR).setPassword(await hashPassword("e2e-an-older-password"));
   await signIn(page);
   await page.goto("/edit/photography");
   const tools = await pageTools(page);
   await tools.getByRole("button", { name: "Page" }).click();
-  await expect(menu(page).getByRole("menuitem")).toHaveText(["Hide this page…", /^Exit edit mode/, "Discard draft…"]);
+  await expect(menu(page).getByRole("menuitem")).toHaveText(["Set password for hidden pages…", "Hide this page…", /^Exit edit mode/, "Discard draft…"]);
+  // Every line opens with its mark.
+  expect(await menu(page).getByRole("menuitem").evaluateAll((items) => items.every((item) => item.firstElementChild?.tagName === "svg"))).toBe(true);
+  // The one password for hidden pages is set from here in home's words (Bernardo, Dec 31, 2026), and it is the one a
+  // visitor then needs: the older one is replaced.
+  await menu(page).getByRole("menuitem", { name: "Set password for hidden pages…" }).click();
+  const dialog = page.getByRole("dialog", { name: "Set password for hidden pages" });
+  await expect(dialog).toContainText("A new one replaces the old one right away");
+  await dialog.getByLabel("New password").fill(PASSWORD);
+  await dialog.getByRole("button", { name: "Save password" }).click();
+  await expect(dialog).toHaveCount(0, { timeout: 10_000 });
+  await tools.getByRole("button", { name: "Page" }).click();
   // It asks first, and says who else the password lets in.
   await menu(page).getByRole("menuitem", { name: "Hide this page…" }).click();
   const question = chip(page).getByRole("alertdialog");
@@ -185,7 +196,7 @@ test("Hide this page puts photography behind the studies' password at once: the 
   // A hidden page is sent by its link: the menu now has Copy link, and the bar says it copied.
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await tools.getByRole("button", { name: "Page" }).click();
-  await expect(menu(page).getByRole("menuitem")).toHaveText(["Show this page", "Copy link", /^Exit edit mode/, "Discard draft…"]);
+  await expect(menu(page).getByRole("menuitem")).toHaveText(["Set password for hidden pages…", "Show this page", "Copy link", /^Exit edit mode/, "Discard draft…"]);
   await menu(page).getByRole("menuitem", { name: "Copy link" }).click();
   await expect(chip(page).getByRole("status").filter({ hasText: "Link copied" })).toHaveText("Link copied.");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(new URL("/photography", page.url()).href);

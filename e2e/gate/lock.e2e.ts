@@ -197,7 +197,7 @@ const row = (page: Page, slug: string) => page.locator("li.index-edit-row", { ha
 const lockMark = (page: Page, slug: string) => row(page, slug).locator(".index-mark");
 /** The lock line of a row's menu: it locks an open study and unlocks a locked one. */
 const pressLock = (page: Page, slug: string) => rowPick(page, row(page, slug), /^(Lock behind|Remove) the password$/);
-const dialog = (page: Page) => page.getByRole("dialog", { name: "Password for locked studies" });
+const dialog = (page: Page) => page.getByRole("dialog", { name: "Set password for hidden pages" });
 
 /** A published study in the fake repo folder, with a picture of its own, as a publish would have left it. */
 async function seed(slug: string, hidden: boolean) {
@@ -298,7 +298,7 @@ test.describe("the lock in the editor", () => {
     const before = JSON.parse(fs.readFileSync(settingsFile, "utf8")).version;
     const pageButton = (await pageTools(page)).getByRole("button", { name: "Page" });
     await pageButton.click();
-    await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Password for locked studies…" }).click();
+    await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Set password for hidden pages…" }).click();
     await expect(page.getByRole("menu", { name: "Page menu" })).toHaveCount(0);
     await expect(dialog(page)).toContainText("replaces the old one");
     await expect(dialog(page).getByLabel("New password")).toBeFocused();
@@ -308,13 +308,13 @@ test.describe("the lock in the editor", () => {
     expect(JSON.parse(fs.readFileSync(settingsFile, "utf8")).version).toBe(before);
     // Esc closes the dialog alone: the bar stays up, and focus is back on Page.
     await pageButton.click();
-    await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Password for locked studies…" }).click();
+    await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Set password for hidden pages…" }).click();
     await expect(dialog(page).getByLabel("New password")).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(dialog(page)).toHaveCount(0);
     await expect(pageButton).toBeFocused();
     await pageButton.click();
-    await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Password for locked studies…" }).click();
+    await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: "Set password for hidden pages…" }).click();
     await dialog(page).getByLabel("New password").fill(`${UI_PASSWORD}-2`);
     await dialog(page).getByRole("button", { name: "Save password" }).click();
     await expect(dialog(page)).toHaveCount(0);

@@ -5590,6 +5590,17 @@ span.editor-more {
   padding: 0 0.75rem;
 }
 
+/* Every line of the page menu opens with its mark, at 16px, half a rem before the words (Bernardo, Dec 31, 2026). */
+.editor-menu [role="menuitem"] {
+  gap: 0.5rem;
+}
+
+.editor-menu [role="menuitem"] svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
 /* The signpost on a page that cannot unlock the site: a lock, the words, and an arrow at the line's end. Both marks are
    drawn at the menu marks' 16px. */
 .editor-menu .editor-site-home {

@@ -484,8 +484,10 @@ describe("page menu", () => {
       "Preview", "Duplicate case study", "History", "Settings (slug, hidden, order)",
       "All case studies", "Exit edit mode · Esc", "Discard draft…", "Delete case study…",
     ]);
-    expect(out).toMatch(/Settings \(slug, hidden, order\)<\/button><hr\/><button[^>]*>All case studies/);
-    expect(out).toMatch(/Exit edit mode · Esc<\/button><hr\/><button[^>]*>Discard draft…/);
+    // Every line opens with its mark (Bernardo, Dec 31, 2026), hidden from a screen reader, then its words.
+    expect(out).toMatch(/Settings \(slug, hidden, order\)<\/button><hr\/><button[^>]*><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg>All case studies/);
+    expect(out).toMatch(/Exit edit mode · Esc<\/button><hr\/><button[^>]*><svg[^>]*>.*?<\/svg>Discard draft…/);
+    expect(out.match(/<button[^>]*role="menuitem"[^>]*><svg/g)).toHaveLength(8);
     expect(out.match(/<hr/g)).toHaveLength(2);
     // The key after Exit is the parent's to name, or to leave out.
     expect(menu({ exitHint: "⌘⇧E" })).toContain(">Exit edit mode · ⌘⇧E</button>");
@@ -674,7 +676,7 @@ describe("page menu in a DOM", () => {
     const home = { title: "Home", only: ["password", "site", "exit", "discard"] as Parameters<typeof PageMenu>[0]["only"], onPassword: noop };
     expect(mount(home).box.querySelectorAll('[role="menuitem"]')).toHaveLength(3);
     const { box, find } = mount({ ...home, onSiteLock });
-    expect([...box.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent)).toEqual(["Password for locked studies…", "Lock whole site…", "Exit edit mode · Esc", "Discard draft…"]);
+    expect([...box.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent)).toEqual(["Set password for hidden pages…", "Lock whole site…", "Exit edit mode · Esc", "Discard draft…"]);
     act(() => find("Lock whole site…").click());
     expect(onSiteLock).not.toHaveBeenCalled();
     const asked = box.querySelector('[role="alertdialog"]')!;

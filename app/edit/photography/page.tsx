@@ -6,6 +6,7 @@ import { SiteFrame } from "@/components/SiteFrame";
 import { HomeEditing } from "@/lib/edit/home-editing";
 import { HomePointer } from "@/lib/edit/home-pointer";
 import { photographyForEditing } from "@/lib/edit/load";
+import { lockPasswordSet } from "@/lib/edit/lock";
 import { PhotoRollEditor } from "@/lib/edit/photo-roll-editor";
 import { PhotographyHeading, PhotographySentence, PhotosFrame } from "@/lib/edit/photography-fields";
 import { PhotoStream } from "@/components/PhotoStream";
@@ -30,11 +31,13 @@ export default function EditPhotography() {
 
 async function Photography() {
   const { page, change, drafted } = await photographyForEditing();
+  // Whether the password for hidden pages is set, so its dialog says whether a new one replaces it. No answer reads as not set.
+  const passwordSet = await lockPasswordSet().catch(() => false);
   // The Flickr feed is asked for only while the page has no photos of its own.
   const photos = page.photos ? [] : await getFlickrPhotos();
   const placement = page.placement ?? PHOTOGRAPHY.placement;
   return (
-    <HomeEditing canStop={getBuildStopper() !== null} initial={change} drafted={drafted} page="photography" back="/photography" title="Photography">
+    <HomeEditing canStop={getBuildStopper() !== null} initial={change} drafted={drafted} page="photography" back="/photography" title="Photography" passwordSet={passwordSet}>
       <SiteFrame>
       <PhotographyPage
         editing

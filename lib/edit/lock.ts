@@ -67,7 +67,7 @@ export async function setPhotosLocked(locked: unknown): Promise<SiteLockResult> 
   if (typeof locked !== "boolean") return { ok: false, error: "Lock or unlock: nothing else can be asked." };
   try {
     const store = getLockedStore();
-    if (locked && (await store.settings()) === null) return { ok: false, error: "Set the password first: home's Page menu, Password for locked studies." };
+    if (locked && (await store.settings()) === null) return { ok: false, error: "Set the password first: Page menu, Set password for hidden pages." };
     await store.setPhotosClosed(locked);
     if ((await store.photosClosed()) !== locked) return { ok: false, error: `Photography is still ${locked ? "showing" : "hidden"}: the change didn't keep. Try again.` };
     return { ok: true };
