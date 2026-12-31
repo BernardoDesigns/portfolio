@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Share card</title>
+<!--
+  The share card (Bernardo, Dec 30, 2026): the one picture a platform shows when the site's address is pasted, at
+  every size it is shown. His pick, "Print": his name under a slab as wide as the name, his B logo under it, and the
+  fingerprint beside them, on Poured grey. No title and no address on it: the platform prints the address itself, and
+  neither could be read on a small card.
+
+  It is a piece of the site at twice its size: drawn 600 by 315 with the site's own tokens (app/globals.css), fonts and
+  files, and saved at 2x as app/opengraph-image.jpg by render.mjs, beside this file. Change it here, run that, commit both.
+-->
+<style>
+  @font-face { font-family: Anton; src: url(../../app/fonts/Anton-Latin.woff2) format("woff2"); font-weight: 400; }
+  :root {
+    /* --color-poured, --color-ink, --rule-slab, --rule-divider and the grain's values, as app/globals.css has them. */
+    --ground: #d8d7d1;
+    --fg: #111110;
+    /* The charcoal of the B logo's disc (app/icon.png), for the name and the slab, so the three read as one mark
+       (Bernardo, Dec 30, 2026: "match the color of my name and bar to the black of the B logo"). */
+    --mark: #373737;
+    --rule-slab: 6px;
+    --rule-divider: 1px;
+    --color-seam: color-mix(in srgb, var(--fg) 9%, transparent);
+    /* The card's own grid: 12 columns between two 36px margins, as a 600px wide page of the site would have. */
+    --gutter: 36px;
+    --column: 44px;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 600px; height: 315px; overflow: hidden; background: var(--ground); color: var(--fg); }
+  .seams, .grain { position: absolute; inset: 0; }
+  .seams { background-image: repeating-linear-gradient(to right, var(--color-seam) 0 var(--rule-divider), transparent var(--rule-divider) var(--column)); background-position: var(--gutter) 0; }
+  /* The site's grain: the same tile, blend and strength as .grain in the light theme. */
+  .grain { background-color: var(--fg); mix-blend-mode: multiply; opacity: 0.14;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -0.3'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23n)'/%3E%3C/svg%3E");
+    mask-size: 320px 320px; }
+  /* The slab is as wide as the name's longer line (render.mjs measures the name and fails if the two drift apart). */
+  .slab { position: absolute; left: var(--gutter); top: 36px; width: 289px; height: var(--rule-slab); background: var(--mark); }
+  /* Lines 0.96 apart, so the two never touch; home's mast is tighter. */
+  .name { position: absolute; left: var(--gutter); top: 54px; font: 400 76px/0.96 Anton, sans-serif; text-transform: uppercase; color: var(--mark); }
+  .logo { position: absolute; left: var(--gutter); bottom: 30px; width: 60px; height: 60px; display: block; }
+  /* Its ink stands in the middle of the room between the name and the card's right edge, 50px clear on each side
+     (Bernardo, Dec 30, 2026: "the print should be centered horizontally in its space"). The file has 4px of air at each
+     side of the ink, so the box is 46px from the edge. render.mjs measures the two gaps. */
+  .print { position: absolute; right: 46px; top: 28px; width: 183px; height: 259px; background: var(--fg); mask: url(../../public/fingerprint-mark.webp) center / contain no-repeat; }
+</style>
+<div class="seams"></div>
+<div class="grain"></div>
+<i class="slab"></i>
+<p class="name">Bernardo<br>Garcia</p>
+<img class="logo" src="../../app/icon.png" alt="">
+<i class="print"></i>
+</html>
