@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "design-priority-map",
-  "updatedAt": "2026-12-31T04:29:39.789Z",
+  "updatedAt": "2026-12-31T04:33:25.306Z",
   "root": {
     "props": {
       "title": "Confidence in Your Product Roadmap",
@@ -254,6 +254,11 @@
               "content": [
                 {
                   "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
                   "text": "Two agents, the Sorter and the Clerk."
                 }
               ]
@@ -275,6 +280,11 @@
               "content": [
                 {
                   "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
                   "text": "The Clerk asks two questions."
                 }
               ]
