@@ -10,6 +10,9 @@
 #
 # Ask before you push, with the work committed:
 #   python3 .github/atelier/published-content.py - origin/main
+#
+# Hand-edited Dec 31 2026, before the repo goes private: it runs on GitHub's small machine, at a third of the
+# price. A refresh from the kit undoes it, and lib/checks/__tests__/actions-minutes.test.ts fails then: put it back.
 name: Published content
 
 on:
@@ -27,7 +30,7 @@ jobs:
   published-content:
     name: published content
     if: github.event.pull_request.state == 'open' # an edit after the merge asks nothing (U111)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5

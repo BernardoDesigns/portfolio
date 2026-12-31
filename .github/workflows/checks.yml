@@ -12,12 +12,18 @@
 #
 # "checks ok" and "gate e2e" are the required checks (ruleset "main checks"). Vercel previews come from Vercel's
 # GitHub app, not from this workflow.
+#
+# Dec 31 2026, before the repo goes private: a publish from the CMS doesn't run this. It changes only content the
+# CMS has checked already, and Vercel's build is what puts it live. What these minutes cost: docs/actions-minutes.md.
 name: Checks
 
 on:
   pull_request:
   push:
     branches: [main]
+    paths-ignore:
+      - "content/**"
+      - "public/media/**"
 
 concurrency:
   group: checks-${{ github.ref }}

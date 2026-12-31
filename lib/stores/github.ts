@@ -41,6 +41,12 @@ const SITE = "content/site.json";
 const textOf = (file: FileEntry | null) => (file?.encoding === "base64" && typeof file.content === "string" ? Buffer.from(file.content, "base64").toString("utf8") : null);
 /** Tries when main moves between reading it and updating it (someone else pushed). Each try re-checks the sha. */
 const ATTEMPTS = 3;
+/**
+ * Every commit's author. On a private repo Vercel deploys a commit only when its git author is a member of the Vercel
+ * team, and the App's bot isn't one. GitHub's noreply address for BernardoDesigns, never a private one. No committer
+ * and no date: GitHub fills the committer from the author, and the date with now.
+ */
+const AUTHOR = { name: "Bernardo Garcia", email: "BernardoDesigns@users.noreply.github.com" };
 
 type FileEntry = { type?: string; encoding?: string; content?: string; sha?: string; name?: string };
 
@@ -72,7 +78,7 @@ export function githubPublishedStore(config: GitHubConfig, fetcher: typeof fetch
       if (orNothing && !tree.length) return null;
       const baseTree = (await gh<{ tree: { sha: string } }>(`git/commits/${head}`))!.tree.sha;
       const made = await gh<{ sha: string }>("git/trees", { method: "POST", body: { base_tree: baseTree, tree } });
-      const commit = await gh<{ sha: string }>("git/commits", { method: "POST", body: { message, tree: made!.sha, parents: [head] } });
+      const commit = await gh<{ sha: string }>("git/commits", { method: "POST", body: { message, tree: made!.sha, parents: [head], author: AUTHOR } });
       try {
         await gh(`git/refs/heads/${config.branch}`, { method: "PATCH", body: { sha: commit!.sha, force: false } });
         return commit!.sha;

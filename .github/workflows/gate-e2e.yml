@@ -1,12 +1,13 @@
 # The edit gate end to end (npm run e2e:gate). Its own file so Atelier's installer, which owns
 # checks.yml, never overwrites it. EDIT_TEST_PASSWORD comes from the repo secret of the same
 # name; unset, the config falls back to its throwaway value. Either way it's ignored on Vercel.
+#
+# On pull requests only since Dec 31 2026, before the repo goes private: GitHub runs it on the pull request already
+# merged into main, and shaky-tests.yml runs the same suite on main three nights a week. docs/actions-minutes.md.
 name: Gate e2e
 
 on:
   pull_request:
-  push:
-    branches: [main]
 
 concurrency:
   group: gate-e2e-${{ github.ref }}

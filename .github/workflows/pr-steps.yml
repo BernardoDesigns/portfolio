@@ -8,6 +8,9 @@
 #
 # Ask before you open the PR:
 #   bash .github/atelier/pr-steps.sh <file with the description>
+#
+# Hand-edited Dec 31 2026, before the repo goes private: it runs on GitHub's small machine, at a third of the
+# price. A refresh from the kit undoes it, and lib/checks/__tests__/actions-minutes.test.ts fails then: put it back.
 name: PR steps
 
 on:
@@ -25,7 +28,7 @@ jobs:
   steps:
     name: pr steps
     if: github.event.pull_request.state == 'open' # an edit after the merge asks nothing (U111)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
