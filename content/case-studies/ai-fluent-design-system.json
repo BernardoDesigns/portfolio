@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "ai-fluent-design-system",
-  "updatedAt": "2026-12-31T19:04:39.924Z",
+  "updatedAt": "2026-12-31T19:14:51.572Z",
   "root": {
     "props": {
       "title": "The Agent Carries It but I Hold The Key",
@@ -201,12 +201,9 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Changes travel two ways.. for now. Start in figma.. easy, start as a vibe coded cartifact, not so much."
+                  "text": "Changes travel two ways.. for now. Start in figma.. easy, start as a vibe coded artifact."
                 }
               ]
-            },
-            {
-              "type": "paragraph"
             },
             {
               "type": "heading",
@@ -234,7 +231,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Work made outside the system goes through a customs desk agent. The first question is \"do we already have this?\". Because an AI-drawn format bar got turned away there... the toolbar I had already did the job."
+                  "text": "Work made outside the system goes through a customs desk agent. The first question is \"do we already have this?\". Because an AI-drawn format can get turned away."
                 }
               ]
             }
@@ -307,7 +304,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "My first idea was to build a sturdier plugin. Six months later I took the bridge out and used Figma's own connection when they maid it available, I was paying attention."
+                  "text": "My first idea was to build a sturdier plugin. Six months later I took the bridge out and used Figma's own connection when they maid it available, I was paying attention and ir made my system sturdier."
                 }
               ]
             }
