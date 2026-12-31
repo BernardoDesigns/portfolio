@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2026-12-31T06:43:20.351Z",
+  "updatedAt": "2026-12-31T15:31:10.665Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
@@ -414,13 +414,74 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "The idea I Rejected and the lesson I learned"
+                  "text": "The ideas I Rejected and the lessons I learned"
                 }
               ]
             },
             {
               "type": "paragraph"
             },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The first working version of my editor came with Puck's default layout: a list of blocks on the left, form fields on the right, and my page squeezed in between. It worked, but I was filling out forms about my page instead of working on it."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Everything on the page could already be selected, so the sidebars were repeating what was right in front of me. I cut both, along with the tabs and the header, and kept the engine underneath."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Now the page is the editor. I click what I want to change and the controls come to me."
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "Image-fb72aace-bf53-4747-83a4-336ea156a37e",
+        "image": {
+          "src": "/media/atelier/bd606803f35b1873235aa0a7.webp",
+          "alt": "",
+          "name": "puck-double-sidebar-cropped.png",
+          "width": 1510,
+          "height": 831,
+          "original": "originals/atelier/9eb0a122-a5a9-4d78-b957-c40177655b38.png"
+        },
+        "size": "inline",
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-8dedf922-9f29-42b5-93d0-632d318f1ba4",
+        "doc": {
+          "type": "doc",
+          "content": [
             {
               "type": "paragraph",
               "content": [
@@ -438,15 +499,6 @@
                   "text": "I chose a quieter one, where the dot gets out of the way whenever the real cursor has work to do. A few days of real use later, I realized I was wrong, and changed it to the pinned block option, which was Eames' recommendation."
                 }
               ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "This is how agent <> human collaboration should be imho. The lesson learned is sketches are cheap and quick, but sometimes you have to feel a bad UX mistake to correct it."
-                }
-              ]
             }
           ]
         },
@@ -459,7 +511,7 @@
     {
       "type": "Image",
       "props": {
-        "id": "Image-fb72aace-bf53-4747-83a4-336ea156a37e",
+        "id": "Image-37017bd0-14f7-41f5-91a5-e274371dbb12",
         "image": {
           "src": "/media/atelier/5d7d6c46fed040974abace48.webp",
           "alt": "",
@@ -474,6 +526,30 @@
           "span": 8
         },
         "shape": 1.5686
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-a563c5c4-ecd5-495e-8e4e-7a276960a887",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "This is how agent <> human collaboration should be imho. I learned sketches are cheap and quick, but sometimes you have to feel a bad UX mistake to correct it."
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
       }
     },
     {
@@ -668,11 +744,12 @@
       "props": {
         "id": "SectionHeading-8b29c405-d346-4a0b-8ffb-7f5b2a1252a4",
         "eyebrow": "Meet the Atelier team",
-        "title": "an agent's responsibility in plain words",
+        "title": "agent responsibilities in plain words",
         "placement": {
           "start": 2,
           "span": 10
-        }
+        },
+        "minHeight": 120
       }
     },
     {
@@ -801,7 +878,19 @@
                 },
                 {
                   "type": "text",
-                  "text": " - Sets the look: identity, color, type and mood. Named after Paul Rand."
+                  "text": " - Sets the look: identity, color, type and mood. Named after "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "link",
+                      "attrs": {
+                        "href": "https://en.wikipedia.org/wiki/Paul_Rand"
+                      }
+                    }
+                  ],
+                  "text": "Paul Rand."
                 },
                 {
                   "type": "hardBreak"
@@ -842,7 +931,19 @@
                 },
                 {
                   "type": "text",
-                  "text": " - Works out the flows, screens and states. Named after Charles Eames."
+                  "text": " - Works out flows, screens and states. Named after "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "link",
+                      "attrs": {
+                        "href": "https://en.wikipedia.org/wiki/Charles_Eames"
+                      }
+                    }
+                  ],
+                  "text": "Charles Eames."
                 },
                 {
                   "type": "hardBreak"
@@ -924,7 +1025,7 @@
                 },
                 {
                   "type": "text",
-                  "text": " - Gets the working page and one task, and tries to finish it the way a person would."
+                  "text": " - Gets the working page,one task and to uses the product the way a person would."
                 },
                 {
                   "type": "hardBreak"
