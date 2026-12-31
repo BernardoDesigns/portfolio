@@ -1,10 +1,10 @@
 import { pastSheet } from "./chrome";
 import { devices, expect, test, type FrameLocator, type Page } from "@playwright/test";
-import { HIDDEN_TITLE, TEST_PASSWORD } from "./playwright.config";
+import { HIDDEN_TITLE, TEST_PASSWORD, THROWAWAY } from "./playwright.config";
 
 /**
  * The end of a case study in edit mode: the rows that lead to other studies and the back-to-top dot, as the public page
- * ends. The rows stay in edit mode and walk the editor's index, hidden studies too. Read-only: nothing is typed or saved.
+ * ends. The rows stay in edit mode and walk the editor's index less its hidden studies. Read-only: nothing is typed or saved.
  */
 const STUDY = "/edit/work/sample-clinic-scheduling";
 
@@ -24,7 +24,7 @@ test.describe("on a computer", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
   test.beforeEach(({ page }) => signIn(page));
 
-  test("a case study in edit mode ends with rows to other studies: they stay in edit mode, reach a hidden study, and are no blocks", async ({ page }) => {
+  test("a case study in edit mode ends with rows to other studies: they stay in edit mode and are no blocks", async ({ page }) => {
     await page.goto(STUDY);
     const end = canvas(page).locator(".case-neighbours");
     const rows = end.getByRole("link");
@@ -54,21 +54,23 @@ test.describe("on a computer", () => {
     await expect(canvas(page).locator(".case-neighbours")).toBeVisible();
   });
 
-  test("the hidden study has rows of its own, and a row somewhere leads to it", async ({ page }) => {
-    await page.goto("/edit");
-    // Not the studies other test files make with New and delete while this one walks (their slugs end in eight
-    // random characters): one would be gone, or still have no rows, by the time it is opened.
-    const made = /-[0-9a-f]{8}$/;
-    const slugs = (await page.locator('a[href^="/edit/work/"]').evaluateAll((links) => [...new Set(links.map((a) => a.getAttribute("href")!))])).filter((href) => !made.test(href));
-    expect(slugs.length).toBeGreaterThanOrEqual(3);
-    let reached = false;
-    for (const href of slugs) {
+  // Bernardo, Dec 30, 2026: "when in edit mode, hidden case studies still show in the bottom index rows on the case
+  // study pages". The rows are the public page's: picked from the studies visitors see.
+  test("no row leads to the hidden study, and the hidden study ends with no rows, as its public page does", async ({ page }) => {
+    const hidden = `/edit/work/${THROWAWAY.hidden}`;
+    // Three studies no test hides, deletes or unpublishes while this one walks: the samples, which are never changed,
+    // and a throwaway that is only typed in. Any other could be hidden by its own test and end with no rows.
+    const walked = ["sample-clinic-scheduling", "sample-field-notes", THROWAWAY.tools].map((slug) => `/edit/work/${slug}`);
+    for (const href of walked) {
       await page.goto(href);
       const rows = canvas(page).locator(".case-neighbours").getByRole("link");
       await expect(rows.first(), `${href} ends with rows`).toBeVisible();
-      if ((await rows.filter({ hasText: HIDDEN_TITLE }).count()) > 0) reached = true;
+      await expect(rows.filter({ hasText: HIDDEN_TITLE }), `${href} has no row to the hidden study`).toHaveCount(0);
+      expect(await rows.evaluateAll((links) => links.map((a) => a.getAttribute("href"))), `${href} has no link to the hidden study`).not.toContain(hidden);
     }
-    expect(reached, "a row leads to the hidden study").toBe(true);
+    await page.goto(hidden);
+    await expect(canvas(page).locator("header h1")).toHaveText(HIDDEN_TITLE, { timeout: 15_000 });
+    await expect(canvas(page).locator(".case-neighbours")).toHaveCount(0);
   });
 
   test("the back-to-top dot rides the canvas back to its top", async ({ page }) => {

@@ -62,10 +62,14 @@
   --ground: var(--color-poured);
   --fg: var(--color-ink);
   --color-seam: color-mix(in srgb, var(--fg) 9%, transparent);
-  /* Concrete: the type color let through at 74 percent, so the page's grain shows in it. The header anchor's color, and
-     the color of a case study's rules: its dividers, the rule over a section title and the rule under a metric
+  /* Concrete: the type color let through at 74 percent, so the page's grain shows in it. The header anchor's color
      (Bernardo, Dec 30, 2026: "the same color as the header block's anchor animation so we have some subtle variety"). */
   --color-concrete: color-mix(in srgb, var(--fg) 74%, transparent);
+  /* The one color of every horizontal rule: the slab over an index row, a heading or a section title, the rule that
+     ends a list, a Divider block, the rule under a metric. A rule reads this token and never a color of its own, so
+     one line here changes them all, in light and in dark (Bernardo, Dec 30, 2026: "tokenize these so that the color
+     change takes affect on all the horizontal rules", then "do the same token for the other color theme"). */
+  --color-rule: var(--color-concrete);
   /* The one shadow: the editor's floating chrome lifts off the page. Ink in both themes, so it never glows in dark. */
   --editor-shadow: 0 2px 4px color-mix(in srgb, var(--color-ink) 18%, transparent),
     0 12px 32px color-mix(in srgb, var(--color-ink) 28%, transparent);
@@ -271,9 +275,9 @@ html {
   }
 }
 
-/* The slab: a 6px Ink rule above a heading, a section title or the footer. */
+/* The slab: a 6px rule above a heading, a section title or an index row, in the rules' one color. */
 .slab {
-  border-top: var(--rule-slab) solid var(--fg);
+  border-top: var(--rule-slab) solid var(--color-rule);
 }
 
 /* One global focus rule for every interactive element. */
@@ -312,7 +316,7 @@ html {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-bottom: var(--rule-slab) solid var(--fg);
+  border-bottom: var(--rule-slab) solid var(--color-rule);
 }
 
 /* In a list every row is a subgrid of the list, so all the numbers share one
@@ -846,7 +850,8 @@ html {
   height: var(--rule-outline);
   margin: clamp(14px, 1.8vw, 28px) 0 0;
   border: 0;
-  background: var(--fg);
+  /* A rule, so the rules' one color. */
+  background: var(--color-rule);
 }
 
 /* The fingerprint mark shares the story's stage, always a faint backdrop. The story drives --mark from 0 (centered)
@@ -1301,7 +1306,8 @@ html {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0 var(--frame-edge) max(20px, env(safe-area-inset-bottom));
-  border-top: var(--rule-outline) solid var(--fg);
+  /* The weight of home's own rules, and their color. */
+  border-top: var(--rule-outline) solid var(--color-rule);
   background: var(--ground);
   transform: translateY(100%);
   visibility: hidden;
@@ -2103,7 +2109,8 @@ html {
   content: "";
   flex: 0 0 100%;
   height: var(--rule-outline);
-  background: var(--fg);
+  /* A rule, so the rules' one color. */
+  background: var(--color-rule);
 }
 
 /* The end of a case study (Bernardo, Dec 18, 2026): Previous and Next project as the home index's own rows, the way
@@ -3608,7 +3615,7 @@ body:has(.case-study) {
   display: flex;
   flex-direction: column;
   padding-bottom: 1rem;
-  border-bottom: var(--rule-slab) solid var(--color-concrete);
+  border-bottom: var(--rule-slab) solid var(--color-rule);
 }
 
 /* The editor's "Add a highlight" cell is no metric: it keeps the room a rule takes and draws none. */
@@ -3970,8 +3977,6 @@ body:has(.case-study) {
 .slab-heading-section {
   --slab-heading-size: var(--type-section);
   overflow-wrap: anywhere;
-  /* The rule is concrete, the title under it stays the type color. */
-  border-top-color: var(--color-concrete);
 }
 
 /* Image: each size spans whole seam columns, set with the other blocks' columns above. */
@@ -4025,7 +4030,7 @@ body:has(.case-study) {
 .divider::before {
   content: "";
   display: block;
-  border-top: var(--rule-slab) solid var(--color-concrete);
+  border-top: var(--rule-slab) solid var(--color-rule);
 }
 
 .spacer {
@@ -5553,6 +5558,129 @@ span.editor-more {
 /* The question has the menu items' side padding and a clear gap above its two buttons. */
 .editor-menu p {
   padding: 0.75rem 0.75rem 1rem;
+}
+
+/* The session's history (Page > History, docs/specs/session-history.md) fills the menu's slot: a header with the count,
+   the steps newest first, and a foot. Five rows show and the rest scroll inside the list. */
+.editor-history {
+  width: 320px;
+}
+
+.editor-history header,
+.editor-history li {
+  display: flex;
+  align-items: first baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 0.75rem;
+}
+
+.editor-history header {
+  align-items: center;
+  min-height: 44px;
+  border-bottom: var(--rule-divider) solid var(--ground);
+  font-weight: 700;
+}
+
+.editor-history ul {
+  max-height: 220px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* A row is 44px tall, and taller when its words wrap: the time keeps to the first line, at the right. */
+.editor-history li {
+  min-height: 44px;
+  padding-block: 0.875rem;
+  border-radius: var(--editor-radius);
+  cursor: pointer;
+}
+
+.editor-history li > span:nth-child(2) {
+  flex: none;
+}
+
+/* The row the page shows is filled and heavy. Under the pointer or the keyboard a row is filled, as a menu's row is. */
+.editor-history li[aria-selected="true"] {
+  background: var(--ground);
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.editor-history li:hover:not([aria-disabled="true"]),
+:where(:root:not([data-keys-idle])) .editor-history li:focus-visible {
+  background: var(--ground);
+  color: var(--fg);
+}
+
+/* Moments after the one looked at step back a little: they haven't happened on the page he sees. "Now" doesn't, since it
+   is the way back. Rows that wait for a publish or a delete to answer step back further, and aren't pressed. */
+.editor-history li[data-ahead]:not(:first-child) {
+  opacity: 0.65;
+}
+
+.editor-history li[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.editor-history p {
+  padding: 0.75rem;
+}
+
+.editor-history footer {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* The foot: the two buttons of a look, or one line ("No steps yet", "Restored 3:13 PM"). The line's box is always in the
+   list and takes no room while it is empty. */
+.editor-history footer,
+.editor-history [data-foot] {
+  padding: 0.75rem;
+  border-top: var(--rule-divider) solid var(--ground);
+}
+
+/* Back to now and Restore share the foot's width, and stack when they don't fit on one line. */
+.editor-history footer .editor-btn {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+@media (max-width: 699px) {
+  .editor-chip-wrap > .editor-history {
+    width: 100%;
+    max-height: 50dvh;
+    overflow-y: hidden;
+  }
+
+  .editor-history ul {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+  }
+}
+
+/* The line over a looked-at page: which moment it is. Parked at the top, in the bar's own type. */
+.editor-looking {
+  position: fixed;
+  z-index: 60;
+  top: 16px;
+  /* Centered between the two edges, as wide as its words up to the window less its margins. Placed from the left at 50%
+     it could only ever be half the window wide, and wrapped on a phone with room beside it. */
+  inset-inline: 16px;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+@media (min-width: 1024px) {
+  .editor-looking {
+    font-size: 14px;
+  }
 }
 
 /* The pointer menu: the same pill, placed by script (PointerMenu) at the element's box. It unfolds from the element's edge in
@@ -7213,7 +7341,7 @@ span.editor-more {
 
 /* The slab runs the whole row, grip to dots, so it sits on the row's box and not on the link between them. */
 .index-edit-row {
-  border-top: var(--rule-slab) solid var(--fg);
+  border-top: var(--rule-slab) solid var(--color-rule);
   transition: transform var(--duration-pour) var(--ease-pour);
 }
 

@@ -26,8 +26,10 @@ const block = (selector: string) =>
   (css.match(new RegExp(`${selector.replace(/[.[\]()]/g, "\\$&")}\\s*{[^}]*}`, "g")) ?? []).join("\n");
 
 describe("slab", () => {
-  it("is a 6px top rule in the foreground color, full width, traded in dark", () => {
-    expect(block(".slab")).toMatch(/border-top: var\(--rule-slab\) solid var\(--fg\);/);
+  it("is a 6px top rule in the rules' color, which is mixed from the foreground color, full width, traded in dark", () => {
+    expect(block(".slab")).toMatch(/border-top: var\(--rule-slab\) solid var\(--color-rule\);/);
+    expect(css).toMatch(/--color-rule: var\(--color-concrete\);/);
+    expect(css).toMatch(/--color-concrete: color-mix\(in srgb, var\(--fg\) 74%, transparent\);/);
     expect(css).toMatch(/--rule-slab: 6px;/);
     expect(css).toMatch(/\[data-theme="dark"\]\s*{[^}]*--fg: var\(--color-poured\)/);
   });
@@ -102,7 +104,7 @@ describe("index row", () => {
     expect(css).toMatch(/--type-index: clamp\(36px, 6vw, 96px\);/);
     expect(block(".index-row")).toMatch(/font-size: var\(--type-index\);[\s\S]*line-height: var\(--leading-row\);/);
     expect(block(".index-way")).toMatch(/clamp\(var\(--type-mono-min\), 1\.5vw, var\(--type-mono-max\)\)/);
-    expect(block(".index-list")).toMatch(/border-bottom: var\(--rule-slab\) solid var\(--fg\)/);
+    expect(block(".index-list")).toMatch(/border-bottom: var\(--rule-slab\) solid var\(--color-rule\)/);
   });
 
   it("fills from the bottom edge on hover and focus in the token duration and curve, none when reduced", () => {

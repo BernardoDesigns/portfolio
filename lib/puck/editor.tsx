@@ -15,6 +15,8 @@ import { frostOut, useSheetClear } from "../edit/sheet-in";
 import { useEditLinks } from "../edit/edit-links";
 import { isEditKey, isMac } from "../shortcut/edit-shortcut";
 import { Chrome, type GoTo } from "./chrome";
+import { clearSteps, tabStore } from "../edit/steps-store";
+import { useUploading } from "./uploads";
 import { fromEditorData, type EditorData } from "./editor-data";
 import { stillNeeded } from "../content/publish-steps";
 import { isDone, nextOpen, recheck, startWalk, type Walk } from "./walk";
@@ -90,7 +92,7 @@ type Props = {
   /** The stored draft couldn't be read, so this opened the published page: a notice under the bar says so. */
   unreadable: boolean;
   iframe: boolean;
-  /** The editor's index in order, hidden studies too: the case study end picks its two rows from it. */
+  /** The editor's index in order, hidden studies too: the case study end picks its two rows from the ones that aren't. */
   studies: readonly Indexed[];
   /** The label shelf: labels kept for the picker though no study carries them. */
   shelf?: readonly string[];
@@ -265,8 +267,38 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
     }
   }
 
+  // A look at an earlier moment of the session (Page > History): what the page hands over then is not an edit.
+  const looking = useRef(false);
+  // The History rows wait while an unpublish runs (the page loads again after it) and while a file is on its way (it
+  // lands on the page when it is done, and a look would take it).
+  const [unpublishing, setUnpublishing] = useState(false);
+  const uploading = useUploading();
+  const [steps] = useState(() => ({
+    look: {
+      /** A save that was waiting goes out first, from the real page. No look while it is unsaved: that has the floor. */
+      begin: async () => {
+        await autosave.save();
+        await autosave.save();
+        if (autosave.unsaved()) return false;
+        looking.current = true;
+        return true;
+      },
+      end: () => void (looking.current = false),
+    },
+    /** Steps put back after a refresh: the page as it was, so nothing to save and nothing to say. */
+    quiet: {
+      begin: () => void (adopting.current = {}),
+      end: () => {
+        const held = adopting.current?.held;
+        adopting.current = null;
+        if (held !== undefined) autosave.adopt(held);
+      },
+    },
+  }));
+
   /** An edit makes a finished check stale, so it goes. A publish stays: its build is still worth following. */
   function change(next: unknown) {
+    if (looking.current) return;
     shownHidden.current = (next as { root?: { props?: { hidden?: boolean } } }).root?.props?.hidden === true;
     if (adopting.current) return void (adopting.current.held = next);
     // A stopped publish is over: the fix being typed is a new draft, and its Publish a new publish.
@@ -285,6 +317,8 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
     await autosave.stop();
     try {
       const result = await discardDraft(slug, autosave.etag());
+      // The page that loads next is another draft by his own hand: the session's steps end here, with no word about it.
+      if (result.ok) clearSteps(tabStore(), slug);
       if (result.ok) return location.assign(result.to);
       setDiscard("conflict");
     } catch {
@@ -321,6 +355,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
     setNote("deleting");
     await autosave.stop();
     const result = await deleteStudy(slug, sha(), anyway).catch(() => ({ ok: false, error: `Couldn't delete it: ${NO_ANSWER}` }) as const);
+    if (result.ok) clearSteps(tabStore(), slug);
     if (result.ok) return location.assign(result.to);
     setNote("changed" in result ? "changed" : { error: result.error });
     autosave.start();
@@ -333,15 +368,21 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
    */
   async function runUnpublish() {
     setNote("unpublishing");
+    setUnpublishing(true);
     await autosave.save();
     await autosave.save();
-    if (autosave.unsaved()) return setNote({ error: "The latest changes aren't saved yet, so it's still on the site. Save, then unpublish again." });
+    if (autosave.unsaved()) {
+      setUnpublishing(false);
+      return setNote({ error: "The latest changes aren't saved yet, so it's still on the site. Save, then unpublish again." });
+    }
     await autosave.stop();
     const result = await hideStudy(slug, true, true).catch(() => ({ ok: false, error: `Couldn't unpublish it: ${NO_ANSWER}` }) as const);
     if (!result.ok) {
+      setUnpublishing(false);
       setNote({ error: result.error });
       return autosave.start();
     }
+    clearSteps(tabStore(), slug);
     location.assign(`${location.pathname}?unpublished`);
   }
 
@@ -389,6 +430,9 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
 
   const phase: PublishPhase = publish === "publishing" ? "publishing" : publish?.ok ? "published" : "none";
   const choosing = status.kind === "conflict" || (status.kind === "error" && status.conflict);
+  // The History list has the slot unless a choice that could lose work, the discard flow or the menu does.
+  const historyOpen = note === "history" && !choosing && discard === "idle" && !menu;
+  const closeHistory = useCallback(() => setNote((shown) => (shown === "history" ? null : shown)), []);
   // A failed "Keep mine" leaves the conflict open, so the choice stays under the bar. The Page menu shows in page mode
   // only, which the chrome knows: in a block or a field it isn't the page's, and its button is gone.
   const layer = (title: string, goTo: GoTo, hidden = false) => (
@@ -493,9 +537,12 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
             }}
             // A plain retry can't pass a conflict (autosave waits for a choice), so Try again points at the choice.
             onRetry={() => (choosing ? document.getElementById(KEEP_MINE)?.focus() : void autosave.save())}
-            pageOpen={menu}
+            pageOpen={menu || historyOpen}
+            history={{ ...steps, open: historyOpen, busy: publish === "publishing" || discard === "deleting" || unpublishing || uploading, onClose: closeHistory, unreadable }}
             // While a publish, copy or delete runs, the menu stays shut: its answer is on its way.
             onPage={() => {
+              // The History list is the Page button's layer too: a press on Page only closes it.
+              if (historyOpen) return closeHistory();
               // Shut it always may; only opening waits for the answer on its way.
               if (busy.current) return setMenu(false);
               setNote((shown) => (shown === "duplicating" || shown === "deleting" ? shown : null));

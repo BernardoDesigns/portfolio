@@ -1,6 +1,6 @@
 {
-  "spec": "docs/specs/embed-phone-height.md",
-  "files": "f9a2b5f67ae3fb5bc7dd237366c2837d4c4a5cd5",
-  "at": "claude/editor-phone-heights at 5f641f2",
+  "spec": "docs/specs/session-history.md",
+  "files": "051742e4a867551390c3cae36e45205e8ec4cccf",
+  "at": "claude/session-history-sketch at cd0384f",
   "result": "clean"
 }
