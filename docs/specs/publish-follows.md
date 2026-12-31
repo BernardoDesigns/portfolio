@@ -48,6 +48,9 @@ A publish's build was known only to the page that pressed Publish (`build` state
 - On home and Photography the later edit is marked as it is typed, so an edit whose save then fails is still spoken of.
 - A study's "draft couldn't be read" alert and "home's changes didn't go with it" wait behind the followed note until Done.
 - A publish that could not delete its draft never marks a later edit.
+- On a study, Stop pressed and then the "home's changes didn't go with it" note read before the stop answers: the canceled-build note can show for a moment before the stop ends the record.
+- That hand-over (a study's own note read mid-build, then the ring and the note on the same page) has no browser test: the test store can't make home's part of a publish fail.
+- An ask about the build that never answers shows neither ring nor note on that page.
 
 ## Not in this build
 
