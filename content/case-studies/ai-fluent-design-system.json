@@ -1,0 +1,379 @@
+{
+  "schemaVersion": 4,
+  "slug": "ai-fluent-design-system",
+  "updatedAt": "2026-12-31T18:02:53.702Z",
+  "root": {
+    "props": {
+      "title": "The Agent Carries It. I Hold The Key",
+      "client": "BernardoDesigns",
+      "role": "Personal R&D",
+      "year": 2026,
+      "detail": "2027",
+      "summary": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Change a color in Figma and an AI agent carries it into code, checks it, and waits for my yes. It's a design system built so the design and the product stop drifting apart."
+              }
+            ]
+          }
+        ]
+      },
+      "tags": [],
+      "labels": [
+        "Made with Atelier",
+        "Design Systems"
+      ],
+      "order": 0,
+      "hidden": true,
+      "seo": {
+        "title": "",
+        "description": "",
+        "ogImage": null
+      }
+    }
+  },
+  "content": [
+    {
+      "type": "SectionHeading",
+      "props": {
+        "id": "SectionHeading-374b0592-1bc4-439e-a99c-3d768639af3f",
+        "eyebrow": "THE PROBLEM",
+        "title": "HOW TO BUILD A DESIGN SYSTEM WITH AI",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-2b20af86-07ed-43fd-9d14-84c4452cea51",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "A dark map of the pipeline titled I changed a color in Figma, what happens next? Seven lit stations run from Figma through Claude Code and a pull request to a live demo page."
+                }
+              ]
+            },
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Design systems drift quietly"
+                }
+              ]
+            },
+            {
+              "type": "paragraph"
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Every time someone changes a color in Figma, someone else has to update the code by hand. Or they just don't notice, and the design system drifts."
+                }
+              ]
+            },
+            {
+              "type": "paragraph"
+            },
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "What I Decided"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Nothing ships without me, and Figma is a sketching tool. See the scenario walk through below made with "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "link",
+                      "attrs": {
+                        "href": "https://github.com/BernardoDesigns/Atelier"
+                      }
+                    }
+                  ],
+                  "text": "Atelier."
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "Embed",
+      "props": {
+        "id": "Embed-1fc0a0be-c2ed-4b5a-8e2e-c4019e1775eb",
+        "url": "https://ask-the-map-theta.vercel.app/map/embed",
+        "aspect": 1.7777777777777777,
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-0838e6e9-cfd6-4879-8117-99a3669c8df6",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Changes travel one way, from Figma to code. A small file works as the translation dictionary: it knows which Figma variable is which line of code."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The agent reads the change, looks it up, edits the code and opens a request. New variables arrive as drafts. Missing ones get flagged, never deleted. I approve what goes in."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Work made outside the system goes through a customs desk. The first question is \"do we already have this?\" An AI-drawn format bar got turned away there, because the toolbar I had already did the job."
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "Divider",
+      "props": {
+        "id": "Divider-cad06077-08fb-4e27-a7d6-d6a34c765800",
+        "space": 48,
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-96888fa1-4c19-4454-97df-32e98d68aa33",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The crucial design call"
+                }
+              ]
+            },
+            {
+              "type": "paragraph"
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The bridge I had to hold up myself."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The first version reached Figma through an open source plugin called a desktop bridge. I had to start it by hand each session, and it could drop in the middle of a sync."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "My first idea was to build a sturdier plugin. Six months later I took the bridge out and used Figma's own connection. The best fix for the weakest part was not having it."
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "RichText",
+      "props": {
+        "id": "RichText-e0b4026c-0c30-4558-ab7f-ddbf000aa754",
+        "doc": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "heading",
+              "attrs": {
+                "level": 3
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The result?"
+                }
+              ]
+            },
+            {
+              "type": "paragraph"
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "It found my mistakes first."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Once the agent could read the whole Figma file, it listed eight problems in my own design. Two of the shadows were set to fully transparent. They had been drawing nothing."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Then I had it compare the code to Figma pixel by pixel. Ten of the first twelve comparisons were off. The delete button was a soft pink in code and solid red in Figma, an 83% mismatch. I ruled that Figma wins, and it dropped to 1.9%"
+                }
+              ]
+            }
+          ]
+        },
+        "placement": {
+          "start": 3,
+          "span": 8
+        }
+      }
+    },
+    {
+      "type": "Divider",
+      "props": {
+        "id": "Divider-ea8f958d-bd80-4316-b4a4-d66eb72b0dcc",
+        "space": 48,
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    },
+    {
+      "type": "Image",
+      "props": {
+        "id": "Image-00180eba-f184-4259-bb96-f5ff7df7535e",
+        "image": {
+          "src": "/media/ai-fluent-design-system/46b586ef9fe607009c28f8cb.webp",
+          "alt": "",
+          "name": "full-pipeline-map-no-footer.png",
+          "width": 3200,
+          "height": 1632,
+          "original": "originals/ai-fluent-design-system/d4d3698e-42eb-45e1-a0f9-32a27d0e5e5d.png"
+        },
+        "caption": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Contact me to walk you through the pipeline with a "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "link",
+                      "attrs": {
+                        "href": "https://vercel.com/bernardo-designs-projects/design-system-poc#:~:text=ai%2Ddesign%2Dsystem%2Dpoc.vercel.app"
+                      }
+                    }
+                  ],
+                  "text": "live demo."
+                }
+              ]
+            }
+          ]
+        },
+        "size": "inline",
+        "placement": {
+          "start": 2,
+          "span": 10
+        }
+      }
+    }
+  ],
+  "zones": {}
+}
