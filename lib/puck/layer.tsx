@@ -3,6 +3,7 @@ import { PageMenu, type PageMenuItem } from "../../components/editor/PageMenu";
 import type { PublishResult } from "../edit/actions";
 import { NO_ANSWER, type Status } from "../edit/autosave";
 import type { BuildLine } from "../edit/build-poll";
+import { FollowedNote } from "../edit/followed-note";
 import { STOP_WORDS, type StopLine } from "../edit/use-stop";
 import { onEscape } from "../../components/editor/keys";
 import { COPY_LINK } from "../edit/copy-link";
@@ -39,6 +40,8 @@ export type LayerProps = {
   /** What the unpublish and delete questions may truthfully say (PageMenu's askWords), asked afresh as the menu opens. */
   facts?: { locked: boolean; never: boolean };
   note: PageNote;
+  /** How a publish made on another editor page ended (lib/edit/publish-watch.ts), until it is read. open: to that page. */
+  followed?: { words: string; alert: boolean; open?: () => void; done: () => void } | null;
   /** A refused Publish's steps, walked one at a time. */
   walk: Walk | null;
   goTo: GoTo;
@@ -96,7 +99,7 @@ export const KEEP_MINE = "keep-mine";
  * (the discard flow, the Page menu), then what a publish said, then passive trouble the bar already flags. The wording
  * is the editor's from before the bar.
  */
-export function EditorLayer({ status, publish, build, stop, discard, unreadable, menu, drafted, live, copyLink, onShow, title, facts, note, walk, goTo, on }: LayerProps): ReactNode {
+export function EditorLayer({ status, publish, build, stop, discard, unreadable, menu, drafted, live, copyLink, onShow, title, facts, note, followed, walk, goTo, on }: LayerProps): ReactNode {
   if (status.kind === "conflict" || (status.kind === "error" && status.conflict)) {
     return (
       <Layer alert>
@@ -161,6 +164,10 @@ export function EditorLayer({ status, publish, build, stop, discard, unreadable,
   const saveError = status.kind === "error" ? <Layer alert>Couldn&apos;t save: {status.message}</Layer> : null;
 
   if (walk) return <WalkLayer walk={walk} goTo={goTo} onWalk={on.walk} />;
+  // Below what this page asks, what its own Publish is doing and its own trouble (a save or a publish that didn't go
+  // through, a stop that was asked); above its good news: the followed build ended now, and its page is not on screen.
+  const ownTrouble = saveError !== null || (publish !== null && publish !== "publishing" && (!publish.ok || (stop !== null && stop !== undefined && stop !== "stopping")));
+  if (followed && publish !== "publishing" && !ownTrouble) return <FollowedNote {...followed} />;
   if (publish && publish !== "publishing") {
     if (publish.ok) {
       // A publish that went through is news, and a failed build stays until the next publish: a save error made since

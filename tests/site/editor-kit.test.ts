@@ -268,6 +268,23 @@ describe("sign-in dialog", () => {
 });
 
 describe("shared tools", () => {
+  // Bernardo, Dec 31, 2026, on the sketch: "The publish follows you".
+  it("wears the publishing ring for a publish made on another page, and leaves the page's own Publish alone", () => {
+    const folded = (props: Partial<Parameters<typeof StatusChip>[0]> = {}) => renderToStaticMarkup(createElement(StatusChip, { status: "saved", onAction: noop, ...props }));
+    const dot = (out: string) => /<span class="editor-dot" data-shape="([a-z]+)" aria-hidden="true"><\/span><span class="editor-chip-words">([^<]*)<\/span>/.exec(out)!.slice(1);
+    // The page has changes of its own: pink, and its own words.
+    expect(dot(folded())).toEqual(["ready", "Saved · draft"]);
+    // Followed: the ring, whatever the page's own status, and both said.
+    expect(dot(folded({ following: "Publishing &quot;Atelier&quot;" }))[0]).toBe("dashed");
+    expect(dot(folded({ following: "Publishing Home" }))).toEqual(["dashed", "Saved · draft. Publishing Home"]);
+    expect(dot(folded({ status: "live", following: "Publishing Home" }))).toEqual(["dashed", "Live. Publishing Home"]);
+    // The bar is this page's: Publish is still Publish, and nothing offers Stop.
+    const open = pageTools({ following: "Publishing Home" });
+    expect(byName(open, "Publish")).toBeDefined();
+    expect(byName(open, "Stop publishing")).toBeUndefined();
+    expect(open).not.toMatch(/>Publishing</);
+  });
+
   it("shows the page tools in order above the chip, with the current preview pressed", () => {
     const out = pageTools({ device: "tablet" });
     expect(buttons(out).map((b) => b.name)).toEqual(["Saved · draft", "Phone preview", "Tablet preview", "Desktop preview", "Undo", "Redo", "Page", "Publish"]);

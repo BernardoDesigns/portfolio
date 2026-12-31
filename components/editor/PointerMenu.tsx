@@ -159,6 +159,9 @@ export type StatusChipProps = {
   status: SaveStatus;
   statusText?: string;
   publishing?: boolean;
+  // A publish made on another page is still building, and these words say so ('Publishing "Atelier"'): the dot wears the
+  // publishing ring and reads them after its own status. Nothing else changes: Publish, the status and the bar are this page's.
+  following?: string;
   // What failed and waits for a retry. "publish": the button says Retry publish. "save": Not saved · Retry, which the status
   // "error" says on its own. Pressing it calls `onRetry`, or without one sends the action "publish" or "retry".
   failed?: Failed;
@@ -265,21 +268,28 @@ const dotShape = ({ status, publishing, canPublish = true }: Pick<StatusChipProp
 
 // Parked 16px from the bottom right of the window, the only parked thing on the page: a 44px dot, or the page tools in its
 // place. A normal Tab stop, last in the chrome.
-export function StatusChip({ statusText, toolsOpen = false, onAction, children, canvas, pinned = false, ...tools }: StatusChipProps) {
+export function StatusChip({ statusText, toolsOpen = false, onAction, children, canvas, pinned = false, following, ...tools }: StatusChipProps) {
   const chip = useRef<HTMLButtonElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   useStayInView(wrap);
   useTouchTyping(canvas);
   useKeyboardLook(canvas);
   const { status, publishing = false, pageOpen = false, failed = status === "error" ? "save" : undefined } = tools;
-  const words = statusText ?? STATUS[status];
+  const own = statusText ?? STATUS[status];
+  const words = following ? `${own}. ${following}` : own;
   // A change of status is said once, and so is the opening of the page tools.
-  const [lastWords, setLastWords] = useState(words);
+  const [lastWords, setLastWords] = useState(own);
   const [lastOpen, setLastOpen] = useState(toolsOpen);
   const [said, setSaid] = useState("");
-  if (words !== lastWords) {
-    setLastWords(words);
-    setSaid(words);
+  if (own !== lastWords) {
+    setLastWords(own);
+    setSaid(own);
+  }
+  // A followed publish is said as its ring comes. Its going says nothing here: the note that takes its place speaks.
+  const [lastFollowing, setLastFollowing] = useState(following);
+  if (following !== lastFollowing) {
+    setLastFollowing(following);
+    if (following) setSaid(following);
   }
   if (toolsOpen !== lastOpen) {
     setLastOpen(toolsOpen);
@@ -366,7 +376,7 @@ export function StatusChip({ statusText, toolsOpen = false, onAction, children, 
           }}
         >
           <span className="editor-label">
-            <span className="editor-dot" data-shape={dotShape(tools)} aria-hidden="true" />
+            <span className="editor-dot" data-shape={dotShape(following ? { ...tools, publishing: true } : tools)} aria-hidden="true" />
             <span className="editor-chip-words">{words}</span>
           </span>
         </button>

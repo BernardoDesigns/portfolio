@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaving mid-publish: three options</title>
+<meta name="claude:search" content="A sketch sheet comparing three ways a website editor can tell its owner that a case study is still publishing when they leave the page: ask before leaving, carry the publish status to the next page, or show it on the study's row in the index. Each option is shown on the real editor, with what it assumes. A design options sheet.">
+<style>
+  :root { --ground: #D8D7D1; --ink: #111110; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 14px/1.5 ui-monospace, "JetBrains Mono", Menlo, monospace; }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px clamp(20px, 4vw, 56px) 64px; }
+  h1 { font: 700 34px/1.05 Impact, "Anton", "Arial Narrow", sans-serif; text-transform: uppercase; letter-spacing: .01em; margin: 0 0 8px; }
+  h2 { font: 700 22px/1.1 Impact, "Anton", "Arial Narrow", sans-serif; text-transform: uppercase; margin: 0 0 2px; }
+  .lede { max-width: 76ch; margin: 0 0 28px; }
+  .who { border-top: 6px solid var(--ink); padding: 12px 0 20px; display: grid; gap: 4px; max-width: 90ch; }
+  section { border-top: 6px solid var(--ink); padding-top: 12px; margin-top: 36px; }
+  section[data-pick] h2::after { content: "Eames's pick"; margin-left: 10px; font: 12px ui-monospace, Menlo, monospace; padding: 2px 6px; background: var(--ink); color: var(--ground); vertical-align: middle; letter-spacing: 0; text-transform: none; }
+  .line { margin: 0 0 12px; max-width: 80ch; }
+  figure { margin: 0 0 10px; }
+  figcaption { margin: 4px 0 0; font-size: 12px; }
+  img { width: 100%; height: auto; display: block; border: 1px solid var(--ink); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+  ul { margin: 12px 0 0; padding-left: 18px; max-width: 86ch; }
+  li { margin-bottom: 4px; }
+  table { border-collapse: collapse; margin-top: 10px; width: 100%; max-width: 980px; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 10px 6px 0; border-top: 1px solid var(--ink); }
+  th { font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Leaving mid-publish</h1>
+  <p class="lede">Three ways to say "a publish is still going" when you leave a case study before it lands. Every picture is the real editor, captured from the running build, with only each option's words put in.</p>
+
+  <div class="who">
+    <div>User: Bernardo, who pressed Publish on a case study, spotted one more thing, fixed it, and went back to home while the site was still building.</div>
+    <div>Arrives from: a case study's editor, signed in, Publish pressed about ten seconds ago, one edit made since.</div>
+  </div>
+
+  <section>
+    <h2>Today</h2>
+    <p class="line">On the study, the bar says Publishing. On home, nothing does. The publish is watched by the tab that started it, so leaving the page ends the watching: you never hear whether it went live or failed. Your later edit is safe as a draft, but nothing says it missed the publish.</p>
+    <div class="two">
+      <figure><img src="now-study.png" alt="The case study's bar, with its button reading Publishing"><figcaption>The study, mid-publish.</figcaption></figure>
+      <figure><img src="now-home.png" alt="Home in edit mode, with only the folded status dot"><figcaption>Home, a moment later: the plain dot.</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>opt-1 · Ask before you leave</h2>
+    <p class="line">Leaving while it publishes brings up the editor's own question, where Discard and Delete already ask. Stay is the first button.</p>
+    <figure><img src="opt-1.png" alt="A question over the bar: the study is still publishing, leave anyway, with Stay and Leave anyway"></figure>
+    <ul>
+      <li>Stops you at the door, every time, for a publish that almost always ends well.</li>
+      <li>Assumes you would rather wait about 40 seconds than go. If you leave anyway, you still never hear how it ended.</li>
+      <li>Smallest build: one question on one page.</li>
+    </ul>
+  </section>
+
+  <section data-pick>
+    <h2>opt-2 · The publish follows you</h2>
+    <p class="line">Nothing asks. The dot keeps its publishing ring on whichever editor page you go to, and when the build ends that page tells you, with a way back to the study.</p>
+    <div class="two">
+      <figure><img src="opt-2a.png" alt="Home in edit mode, the status dot showing the turning publishing ring"><figcaption>On home while it builds: the dot keeps turning.</figcaption></figure>
+      <figure><img src="opt-2b.png" alt="A note over home's bar: the study is live, the later edit is still a draft, with Open it and Done"><figcaption>When it lands. A failed build says so here instead.</figcaption></figure>
+    </div>
+    <ul>
+      <li>Never in your way, and the only option where you learn how the publish ended after leaving.</li>
+      <li>Assumes the ring on a bare dot is enough while it builds. The note says the rest.</li>
+      <li>The note names the later edit only when there is one.</li>
+      <li>Biggest build: the publish has to be remembered across pages, and home, Photography and every study learn to show it.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>opt-3 · The row wears it</h2>
+    <p class="line">The study's own row in home's index says Publishing while it builds, then goes back to what it says today. Nothing on the chip, nothing asked.</p>
+    <div class="two">
+      <figure><img src="opt-3a.png" alt="Home's index rows, the study's row reading Publishing beside a turning ring"><figcaption>While it builds.</figcaption></figure>
+      <figure><img src="opt-3b.png" alt="The same row reading Unpublished changes beside a pink dot"><figcaption>After, with your later edit waiting: today's own words.</figcaption></figure>
+    </div>
+    <ul>
+      <li>The news sits on the thing it is about, in a place that already holds a study's status.</li>
+      <li>Assumes you go to home and scroll to the index. On Photography, another study or the public site, nothing shows.</li>
+      <li>A failed build would need words on the row too.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>The walk, for each</h2>
+    <table>
+      <tr><th>Stop</th><th>opt-1</th><th>opt-2</th><th>opt-3</th></tr>
+      <tr><td>Leave mid-publish</td><td>A question. Stay or Leave anyway.</td><td>You go. The ring goes with you.</td><td>You go.</td></tr>
+      <tr><td>It lands</td><td>Only if you stayed: Published, as today.</td><td>A note where you are: live, and whether an edit waits.</td><td>The row changes back.</td></tr>
+      <tr><td>It fails</td><td>Only if you stayed.</td><td>A note where you are, in the alert look.</td><td>Not drawn.</td></tr>
+      <tr><td>You leave edit mode</td><td>Same question.</td><td>The news waits for the next editor page.</td><td>Nothing.</td></tr>
+      <tr><td>On a phone</td><td>The same question, full width.</td><td>The same dot and note.</td><td>The same row.</td></tr>
+    </table>
+    <p class="line" style="margin-top:14px">In every option the edit you made after pressing Publish stays a draft and is not in that publish. Stop still works as it does today, from the study.</p>
+  </section>
+</main>
+</body>
+</html>

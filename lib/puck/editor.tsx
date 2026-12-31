@@ -10,6 +10,8 @@ import { COPY_LINK, copyLink } from "../edit/copy-link";
 import { createAutosave, NO_ANSWER, type Status } from "../edit/autosave";
 import { pollBuild, type BuildLine } from "../edit/build-poll";
 import { useStop } from "../edit/use-stop";
+import { clearLater, endWatch, endWatchAt, markLater, pageOf, studyName, watchPublish } from "../edit/publish-watch";
+import { useFollowedPublish } from "../edit/use-followed-publish";
 import { openStudyFrom, playCaseOpen } from "../edit/case-open";
 import { frostOut, useSheetClear } from "../edit/sheet-in";
 import { useEditLinks } from "../edit/edit-links";
@@ -198,7 +200,15 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   const stopBuild = useRef(() => {});
   useEffect(() => () => stopBuild.current(), []);
   // Stop, for the publish on its way: a stopped build is no longer followed.
-  const stop = useStop(() => stopBuild.current());
+  const stop = useStop(() => (stopBuild.current(), endWatch()));
+  // The title as it stands, for the record of a publish that the other editor pages read.
+  // This page pressed Publish and is following that build itself. Off again as the next Publish is pressed.
+  const [ownBuild, setOwnBuild] = useState(false);
+  // A publish went through from this page since it loaded, whatever its layer shows by now.
+  const [publishedHere, setPublishedHere] = useState(false);
+  // Whether a draft that exists now would be one begun after this page's Publish (set where it is worked out, below).
+  const laterNow = useRef(false);
+  const titleNow = useRef(String((data as { root?: { props?: { title?: unknown } } }).root?.props?.title ?? ""));
   const busy = useRef(false);
   useEffect(() => {
     busy.current = publish === "publishing" || discard === "deleting" || note === "duplicating" || note === "deleting";
@@ -212,6 +222,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   async function runPublish(overwrite = false) {
     setWalk(null);
     setPublish("publishing");
+    setOwnBuild(false);
     stopBuild.current();
     stop.reset();
     // Puck's rich text hands over its last keystrokes up to 200ms late, as with Cmd/Ctrl-S.
@@ -227,6 +238,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
         // couldn't be deleted is saved over instead, with the new baseSha.
         rebase(result.sha, !!result.draftLeft);
         setDraftGone(!result.draftLeft);
+        setPublishedHere(true);
         stopBuild.current();
         // A locked study has no commit: its private copy is what visitors with the password see, at once.
         // Home's waiting changes went too: its commit is the later one, and its build carries both. The study's own
@@ -248,7 +260,12 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
         }
         const commit = along ?? result.commit;
         setBuild(commit ? "building" : "live");
-        if (commit) stopBuild.current = pollBuild(() => buildStatus(commit), setBuild);
+        if (commit) {
+          // Written down for the other editor pages; this page says how it went itself, and the record ends with that.
+          setOwnBuild(true);
+          watchPublish({ to: pageOf(location.pathname), name: studyName(titleNow.current), commit });
+          stopBuild.current = pollBuild(() => buildStatus(commit), (line) => (setBuild(line), endWatch(commit)));
+        } else endWatchAt(pageOf(location.pathname)); // Nothing builds: an earlier publish of this page is not the one to follow.
         stop.landed(commit, spare);
         return setPublish(result);
       }
@@ -299,6 +316,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   /** An edit makes a finished check stale, so it goes. A publish stays: its build is still worth following. */
   function change(next: unknown) {
     if (looking.current) return;
+    titleNow.current = String((next as { root?: { props?: { title?: unknown } } }).root?.props?.title ?? "");
     shownHidden.current = (next as { root?: { props?: { hidden?: boolean } } }).root?.props?.hidden === true;
     if (adopting.current) return void (adopting.current.held = next);
     // A stopped publish is over: the fix being typed is a new draft, and its Publish a new publish.
@@ -319,6 +337,8 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       const result = await discardDraft(slug, autosave.etag());
       // The page that loads next is another draft by his own hand: the session's steps end here, with no word about it.
       if (result.ok) clearSteps(tabStore(), slug);
+      // The edit made after a Publish went with the draft: the record of that publish no longer speaks of one.
+      if (result.ok) clearLater(pageOf(location.pathname));
       if (result.ok) return location.assign(result.to);
       setDiscard("conflict");
     } catch {
@@ -356,6 +376,8 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
     await autosave.stop();
     const result = await deleteStudy(slug, sha(), anyway).catch(() => ({ ok: false, error: `Couldn't delete it: ${NO_ANSWER}` }) as const);
     if (result.ok) clearSteps(tabStore(), slug);
+    // A publish of this study still being followed is no news of a study that is gone.
+    if (result.ok) endWatchAt(pageOf(location.pathname));
     if (result.ok) return location.assign(result.to);
     setNote("changed" in result ? "changed" : { error: result.error });
     autosave.start();
@@ -383,16 +405,19 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       return autosave.start();
     }
     clearSteps(tabStore(), slug);
+    // Off the site now: a publish of it still being followed would say it is live.
+    endWatchAt(pageOf(location.pathname));
     location.assign(`${location.pathname}?unpublished`);
   }
 
   /** Cmd/Ctrl+Shift+E and the menu's Exit and All case studies land here. */
-  const leave = useRef((to?: string) => void to);
+  const leave = useRef((to?: string, leavingNow?: () => void) => void [to, leavingNow]);
 
   useEffect(() => {
     const mac = isMac();
     /** Leaves edit mode once what's on screen is saved. A save that fails stays here and the bar says so. */
-    const exit = async (to = exitTo) => {
+    // leavingNow: run once nothing can keep the page here any more, just before the load.
+    const exit = async (to = exitTo, leavingNow?: () => void) => {
       // Mid-publish or mid-discard autosave is stopped, so leaving would skip that answer: the key is ignored then.
       if (busy.current) return;
       await new Promise((resolve) => setTimeout(resolve, 250));
@@ -401,14 +426,17 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       await autosave.save();
       // Again: a publish started while this waited.
       if (autosave.unsaved() || busy.current) return;
+      // The save just made may be the draft begun after Publish, and the load can beat the render that would mark it.
+      if (laterNow.current && autosave.etag() !== null) markLater(pageOf(location.pathname));
       // To a public page the draft sheet frosts over first, and says whether a draft waits.
       busy.current = true;
       await frostOut(to, draftedNow.current, iframe ? canvasNow.current?.defaultView : window);
       // To another study, from this one's end rows: this one drains first, as the public page does.
       await openStudyFrom(to, (iframe ? canvasNow.current : document)?.querySelector<HTMLElement>("main"));
+      leavingNow?.();
       location.assign(to);
     };
-    leave.current = (to) => void exit(to);
+    leave.current = (to, leavingNow) => void exit(to, leavingNow);
     onKey = (e) => {
       if (isEditKey(e, mac)) {
         e.preventDefault();
@@ -429,6 +457,17 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   useEditLinks(iframe ? canvas : globalThis.document, go);
 
   const phase: PublishPhase = publish === "publishing" ? "publishing" : publish?.ok ? "published" : "none";
+  // A publish made on another editor page, or this page's own after a load: the dot wears its ring, then a note.
+  // Its own while this page's poll of that build runs, whatever its layer shows by then (a read note sets publish to null).
+  const followed = useFollowedPublish(ownBuild && build === "building");
+  // A draft begun after this page's Publish is not in that publish: the record says so, for the note. Either this page
+  // published and its draft went (one the publish couldn't delete is the published text itself, so it is not one), or
+  // the page was loaded again mid-build with no draft and now has one. markLater only marks this page's own record.
+  const laterCounts = publishedHere ? draftGone : !hasDraft;
+  useEffect(() => {
+    laterNow.current = laterCounts;
+    if (drafted && laterCounts) markLater(pageOf(location.pathname));
+  }, [laterCounts, drafted]);
   const choosing = status.kind === "conflict" || (status.kind === "error" && status.conflict);
   // The History list has the slot unless a choice that could lose work, the discard flow or the menu does.
   const historyOpen = note === "history" && !choosing && discard === "idle" && !menu;
@@ -451,6 +490,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       title={title}
       facts={facts}
       note={note}
+      followed={followed.note ? { ...followed.note, done: followed.done, open: followed.note.open ? () => leave.current(followed.note?.open, followed.done) : undefined } : null}
       walk={walk}
       goTo={goTo}
       on={{
@@ -467,7 +507,15 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
           void runDiscard();
         },
         cancelDiscard: () => setDiscard("idle"),
-        dismiss: () => setPublish(null),
+        // Read mid-build, the layer no longer says how this page's build goes: the record's follower takes over, with
+        // its ring and its note, as after a load.
+        dismiss: () => {
+          setPublish(null);
+          if (ownBuild && build === "building") {
+            stopBuild.current();
+            setOwnBuild(false);
+          }
+        },
         closeStop: () => stop.reset(),
         walk: (next) => setWalk(next),
         closeMenu: () => setMenu(false),
@@ -520,6 +568,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
             canvas={iframe ? canvas : globalThis.document}
             status={saveStatus(status, drafted, phase, build)}
             publishing={stop.line === "stopping" || (stop.line !== "stopped" && (phase === "publishing" || (phase === "published" && build === "building")))}
+            following={followed.ring ? followed.status : undefined}
             // Stop is offered once per publish, until it is pressed.
             onStop={canStop && stop.line === null ? stop.press : undefined}
             stopping={stop.line === "stopping"}
