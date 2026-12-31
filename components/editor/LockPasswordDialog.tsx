@@ -4,8 +4,10 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { ErrorGlyph } from "../icons";
 import { useKeyboardLook, useReturnFocus } from "./keys";
 
-/** The shortest password for locked studies. */
+/** The shortest password for hidden pages. */
 export const LOCK_PASSWORD_MIN = 8;
+/** The dialog's name, the Page menu line's words without the dots (PageMenu's HIDDEN_PASSWORD holds the same). */
+export const HIDDEN_PASSWORD_HEADING = "Set password for hidden pages";
 
 type Props = {
   // A lock asked for it, and setting it locks that study. Left out, the dialog was opened from the page menu.
@@ -72,12 +74,12 @@ export function LockPasswordDialog({ locking = false, replacing = false, onSubmi
     >
       <form onSubmit={submit}>
         <header>
-          <h2 id={heading}>Password for locked studies</h2>
+          <h2 id={heading}>{HIDDEN_PASSWORD_HEADING}</h2>
         </header>
         <p id={about} className="editor-about">
           {replacing
-            ? "One password opens every study you lock. A new one replaces the old one right away, and anyone let in before has to enter it."
-            : "One password opens every study you lock. You send it along with the link."}
+            ? "One password opens every hidden page: the case studies you lock and the photography page. A new one replaces the old one right away, and anyone let in before has to enter it."
+            : "One password opens every hidden page: the case studies you lock and the photography page. You send it along with the link."}
         </p>
         <input
           ref={field}

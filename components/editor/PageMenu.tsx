@@ -1,7 +1,7 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
-import { ArrowGlyph, LockGlyph } from "../icons";
+import { useId, useRef, useState, type JSX } from "react";
+import { ArrowGlyph, ClockGlyph, CopyGlyph, ExitGlyph, EyeGlyph, EyeOffGlyph, KeyGlyph, LinkGlyph, ListGlyph, LockGlyph, LockOpenGlyph, OpenGlyph, SlidersGlyph, TakeDownGlyph, TrashGlyph, UndoGlyph } from "../icons";
 import { arrowFocus, onEscape, onTabOut, pageButton, trapTab, useReturnFocus } from "./keys";
 
 /**
@@ -66,10 +66,40 @@ export function askWords(ask: Ask, title: string, { locked = false, never = fals
   ];
 }
 
+/**
+ * The one password that opens every hidden page: the locked case studies and the photography page once hidden. The
+ * same line, in the same words, on home's menu and on photography's (Bernardo, Dec 31, 2026: "whether I set it from the
+ * photography page or the home page I want the label to be the same and for the password to update for both pages").
+ */
+export const HIDDEN_PASSWORD = { item: "Set password for hidden pages…" } as const;
+
+/**
+ * Every line opens with its mark, the index row menu's where the two menus do the same thing. Bernardo asked for marks
+ * on the password and the site's lock (Dec 31, 2026); one on every other line, so the words stand in one column, is the
+ * build's call. A key is the password and a padlock the whole site's lock: his pick, the key from four pairs sketched
+ * and the padlock in his own words (docs/sketches/page-menu-icons/).
+ */
+const ICONS: Record<PageMenuItem | Own, () => JSX.Element> = {
+  preview: OpenGlyph,
+  duplicate: CopyGlyph,
+  history: ClockGlyph,
+  settings: SlidersGlyph,
+  password: KeyGlyph,
+  site: LockGlyph,
+  photos: EyeOffGlyph,
+  copy: LinkGlyph,
+  home: LockGlyph,
+  all: ListGlyph,
+  exit: ExitGlyph,
+  discard: UndoGlyph,
+  unpublish: TakeDownGlyph,
+  delete: TrashGlyph,
+};
+
 // The items in three groups, a 1px divider between each.
 const GROUPS: [PageMenuItem | Own, string][][] = [
   [["preview", "Preview"], ["duplicate", "Duplicate case study"], ["history", "History"], ["settings", "Settings (slug, hidden, order)"]],
-  [["password", "Password for locked studies…"], ["site", SITE_LOCK.lock], ["photos", PHOTOS_LOCK.lock], ["copy", COPY_LINK.label], ["home", SITE_LOCK.home]],
+  [["password", HIDDEN_PASSWORD.item], ["site", SITE_LOCK.lock], ["photos", PHOTOS_LOCK.lock], ["copy", COPY_LINK.label], ["home", SITE_LOCK.home]],
   [["all", "All case studies"], ["exit", "Exit edit mode"]],
   [["discard", "Discard draft…"], ["unpublish", "Unpublish…"], ["delete", "Delete case study…"]],
 ];
@@ -90,7 +120,7 @@ type Props = {
   // What the unpublish and delete questions may truthfully say (askWords). Left out, the cautious words.
   locked?: boolean;
   never?: boolean;
-  // Opens the dialog that sets the password for locked studies. The item shows only when this is passed (home's index).
+  // Opens the dialog that sets the password for hidden pages. The item shows only when this is passed (home and Photography).
   onPassword?: () => void;
   // Locks (true) or unlocks (false) the whole site. The item shows only when this is passed, under the password. Locking
   // is fired from its question's second button only; unlocking from the item itself.
@@ -190,6 +220,7 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
         ...group.map(([id, label]) => {
           // The site's lock asks before it locks, and unlocks at a press.
           const asks = id === "delete" || id === "discard" || id === "unpublish" || (id === "site" && !siteLocked) || (id === "photos" && !photosLocked);
+          const Icon = ICONS[id];
           const off = id === "discard" ? !canDiscard : !asks && id !== "password" && id !== "site" && id !== "photos" && id !== "home" && disabledItems.includes(id);
           return (
             <button
@@ -202,7 +233,8 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
               autoFocus={back ? back === id : id === first}
               onClick={off ? undefined : () => (asks ? setAsk(id) : id === "password" ? onPassword?.() : id === "site" ? onSiteLock?.(false) : id === "photos" ? onPhotosLock?.(false) : onAction(id === "home" ? "all" : id))}
             >
-              {id === "home" && <LockGlyph />}
+              {/* A line that undoes draws the open mark: the open eye shows a hidden page, the open padlock unlocks the site. */}
+              {id === "photos" && photosLocked ? <EyeGlyph /> : id === "site" && siteLocked ? <LockOpenGlyph /> : <Icon />}
               {id === "exit" && exitHint ? `${label} · ${exitHint}` : id === "site" && siteLocked ? SITE_LOCK.unlock : id === "photos" && photosLocked ? PHOTOS_LOCK.unlock : label}
               {id === "home" && <ArrowGlyph />}
             </button>

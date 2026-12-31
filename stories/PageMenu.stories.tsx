@@ -174,6 +174,33 @@ export const ShortMenu: Story = {
   },
 };
 
+// Home's menu: the password for hidden pages under its key and the whole site's lock under its padlock, then the two
+// lines every page has. Every line opens with its 16px mark.
+export const HomeMenu: Story = {
+  args: { title: "Home", only: ["password", "site", "exit", "discard"], onPassword: fn(), onSiteLock: fn() },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Set password for hidden pages…", "Lock whole site…", "Exit edit mode · Esc", "Discard draft…"]);
+    for (const mark of canvasElement.querySelectorAll('.editor-menu [role="menuitem"] > svg:first-child')) await expect(getComputedStyle(mark).width).toBe("16px");
+    await expect(canvasElement.querySelectorAll('.editor-menu [role="menuitem"] > svg:first-child')).toHaveLength(4);
+  },
+};
+
+// Photography's menu has the same password line, in the same words, over its own Hide this page.
+export const PhotographyMenu: Story = {
+  args: { title: "Photography", only: ["password", "photos", "copy", "exit", "discard"], onPassword: fn(), onPhotosLock: fn() },
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Set password for hidden pages…", "Hide this page…", "Exit edit mode · Esc", "Discard draft…"]);
+  },
+};
+
+// Hidden, its line shows the page again under the open eye, and Copy link joins it.
+export const PhotographyHidden: Story = {
+  args: { title: "Photography", only: ["password", "photos", "copy", "exit", "discard"], onPassword: fn(), onPhotosLock: fn(), photosLocked: true, copyLink: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Set password for hidden pages…", "Show this page", "Copy link", "Exit edit mode · Esc", "Discard draft…"]);
+  },
+};
+
 // Page pressed, then the harness moves a real pointer onto the item: it trades the two colors.
 export const Hover: Story = {
   render: renderStateful,

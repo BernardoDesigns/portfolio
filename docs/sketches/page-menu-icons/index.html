@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page menu icons: four options</title>
+<meta name="claude:search" content="A sketch sheet comparing four icon pairs for two items in a website editor's Page menu: setting a password for hidden pages and locking the whole site. Each option is shown in the real menu, in dark and light themes, with a note on what it assumes. A design options sheet, icon comparison.">
+<style>
+  :root { --ground: #D8D7D1; --ink: #111110; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 14px/1.5 ui-monospace, "JetBrains Mono", Menlo, monospace; }
+  main { max-width: 1280px; margin: 0 auto; padding: 32px clamp(20px, 4vw, 56px) 64px; }
+  h1 { font: 700 34px/1.05 Impact, "Anton", "Arial Narrow", sans-serif; text-transform: uppercase; letter-spacing: .01em; margin: 0 0 8px; }
+  .lede { max-width: 70ch; margin: 0 0 28px; }
+  .who { border-top: 6px solid var(--ink); padding: 12px 0 20px; display: grid; gap: 4px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px 24px; }
+  section { border-top: 6px solid var(--ink); padding-top: 12px; }
+  section[data-pick] h2::after { content: "Rand's pick"; margin-left: 10px; font: 12px ui-monospace, Menlo, monospace; padding: 2px 6px; background: var(--ink); color: var(--ground); vertical-align: middle; letter-spacing: 0; text-transform: none; }
+  h2 { font: 700 22px/1.1 Impact, "Anton", "Arial Narrow", sans-serif; text-transform: uppercase; margin: 0 0 2px; }
+  .line { margin: 0 0 12px; min-height: 3em; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  img { width: 100%; height: auto; display: block; border: 1px solid var(--ink); }
+  ul { margin: 12px 0 0; padding-left: 18px; }
+  li { margin-bottom: 4px; }
+  .shared { border-top: 6px solid var(--ink); margin-top: 36px; padding-top: 12px; max-width: 80ch; }
+  .now { max-width: 420px; }
+  code { background: var(--ink); color: var(--ground); padding: 1px 5px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Page menu icons</h1>
+  <p class="lede">Four icon pairs for "Set password for hidden pages…" and "Lock whole site…". Every picture is the real Page menu on home, captured from the running editor, with only the new icons and the new label put in. Dark on the left, light on the right.</p>
+
+  <div class="who">
+    <div>User: Bernardo, mid-edit on his Mac, about to send someone a hidden page and wanting the right switch without reading every line.</div>
+    <div>Arrives from: home in edit mode, signed in, Page menu just opened.</div>
+  </div>
+
+  <div class="grid">
+    <section>
+      <h2>opt-1 · Key and padlock</h2>
+      <p class="line">A key sets the password. The padlock you already know locks the site.</p>
+      <div class="pair"><img src="opt-1-dark.png" alt="Option 1 in the dark theme: a key and a padlock"><img src="opt-1-light.png" alt="Option 1 in the light theme"></div>
+      <ul>
+        <li>Assumes one padlock can mean two things: the index row menu already uses it for "Lock behind the password" on a single study.</li>
+        <li>Nothing new to learn.</li>
+      </ul>
+    </section>
+
+    <section data-pick>
+      <h2>opt-2 · Key and barrier</h2>
+      <p class="line">A key sets the password. A site barrier closes the site, the same idea as the Under construction page visitors get.</p>
+      <div class="pair"><img src="opt-2-dark.png" alt="Option 2 in the dark theme: a key and a construction barrier"><img src="opt-2-light.png" alt="Option 2 in the light theme"></div>
+      <ul>
+        <li>Keeps the padlock for one job only: a page behind the password.</li>
+        <li>Assumes the barrier reads at 16px. It is the busiest drawing of the four.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>opt-3 · Password dots and door</h2>
+      <p class="line">A field with three dots sets the password. A closed door closes the site.</p>
+      <div class="pair"><img src="opt-3-dark.png" alt="Option 3 in the dark theme: a field of dots and a door"><img src="opt-3-light.png" alt="Option 3 in the light theme"></div>
+      <ul>
+        <li>The dots say "you will type something" most literally.</li>
+        <li>Assumes a door reads as closed. A door can also mean leave, and Exit sits two lines down.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>opt-4 · Star and no entry</h2>
+      <p class="line">A password star sets the password. A no entry sign closes the site.</p>
+      <div class="pair"><img src="opt-4-dark.png" alt="Option 4 in the dark theme: an asterisk and a no entry sign"><img src="opt-4-light.png" alt="Option 4 in the light theme"></div>
+      <ul>
+        <li>The loudest "closed" of the four.</li>
+        <li>Assumes the star reads as a password and not as "required" or a footnote.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="shared">
+    <p><strong>Shared:</strong> the label reads "Set password for hidden pages…" on home and on photography, and it is the same one password either way. Every item in the menu gets an icon, so the words line up (Exit and Discard draft are shown with one). Icons are the site's own hand: 1.5px line, no fill, 16px in the menu. When the site is locked the line reads "Unlock site" and keeps its icon.</p>
+    <p><strong>Why opt-2:</strong> the key is the fastest read for "password", and the barrier keeps the padlock from meaning two different things in two menus.</p>
+    <p>The menu today, for comparison:</p>
+    <div class="pair now"><img src="now-dark.png" alt="The Page menu today, dark theme, no icons"><img src="now-light.png" alt="The Page menu today, light theme"></div>
+    <p>To pick, reply with one line, for example <code>keep opt-2</code>.</p>
+  </div>
+</main>
+</body>
+</html>

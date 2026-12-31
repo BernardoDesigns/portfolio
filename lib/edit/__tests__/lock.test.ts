@@ -879,7 +879,7 @@ describe("the whole site's lock", () => {
   it("puts photography behind the password only for the editor, only once a password is set, and never touches the site's lock", async () => {
     cookie.value = issueSession();
     if ((await getStores().locked.settings()) === null) {
-      expect(await setPhotosLocked(true)).toEqual({ ok: false, error: "Set the password first: home's Page menu, Password for locked studies." });
+      expect(await setPhotosLocked(true)).toEqual({ ok: false, error: "Set the password first: Page menu, Set password for hidden pages." });
       expect(await setLockPassword("a throwaway password")).toEqual({ ok: true });
     }
     expect(await photosLocked()).toBe(false);

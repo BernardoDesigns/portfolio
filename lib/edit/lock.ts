@@ -7,7 +7,7 @@ import { getLockedStore } from "../stores";
 export type LockPasswordResult = { ok: true } | { ok: false; error: string };
 
 /**
- * Sets, or changes, the one password that opens every locked case study. Only its scrypt hash is stored, in the
+ * Sets, or changes, the one password that opens every hidden page (a locked case study, the photography page). Only its scrypt hash is stored, in the
  * private store; the password itself is never logged, kept or sent back. A change signs out every visitor: their
  * cookies carry the old password's version.
  */
@@ -24,7 +24,7 @@ export async function setLockPassword(password: unknown): Promise<LockPasswordRe
   }
 }
 
-/** Whether a password for locked case studies is set. Yes or no, and nothing else about it. */
+/** Whether the password for hidden pages (locked case studies, hidden photography) is set. Yes or no, and nothing else about it. */
 export async function lockPasswordSet(): Promise<boolean> {
   await requireEditor();
   return (await getLockedStore().settings()) !== null;
@@ -67,7 +67,7 @@ export async function setPhotosLocked(locked: unknown): Promise<SiteLockResult> 
   if (typeof locked !== "boolean") return { ok: false, error: "Lock or unlock: nothing else can be asked." };
   try {
     const store = getLockedStore();
-    if (locked && (await store.settings()) === null) return { ok: false, error: "Set the password first: home's Page menu, Password for locked studies." };
+    if (locked && (await store.settings()) === null) return { ok: false, error: "Set the password first: Page menu, Set password for hidden pages." };
     await store.setPhotosClosed(locked);
     if ((await store.photosClosed()) !== locked) return { ok: false, error: `Photography is still ${locked ? "showing" : "hidden"}: the change didn't keep. Try again.` };
     return { ok: true };
