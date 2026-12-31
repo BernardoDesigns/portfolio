@@ -562,12 +562,6 @@ describe("fs build (dev and e2e)", () => {
     expect(await store.build("../abc123")).toBe("live");
     fs.rmSync(path.join(root, "case-studies", ".building-abc123"));
     expect(await store.build("abc123")).toBe("live");
-    // Before a publish has its commit: every build runs.
-    fs.writeFileSync(path.join(root, "case-studies", ".building"), "");
-    expect(await store.build("def456")).toBe("building");
-    expect(await store.list()).toEqual([]);
-    fs.rmSync(path.join(root, "case-studies", ".building"));
-    expect(await store.build("def456")).toBe("live");
   });
 });
 

@@ -33,17 +33,23 @@ async function retype(page: Page, to: string) {
   await fold(page);
 }
 
-/**
- * A build runs until ends(): the fs store reads the file (lib/stores/fs.ts, build). With no commit it is the next
- * publish's, set before Publish is pressed so the study's own first ask can't find it over; only tests that hold the
- * home turn publish, so no other test's build is held.
- */
+/** The build of this commit runs until ends(): the fs store reads the file (lib/stores/fs.ts, build). */
 const markers = new Set<string>();
-function building(commit?: string) {
-  const file = path.join(PUBLISH_ROOT, "content", commit ? `.building-${commit}` : ".building");
+function building(commit: string) {
+  const file = path.join(PUBLISH_ROOT, "content", `.building-${commit}`);
   fs.writeFileSync(file, "");
   markers.add(file);
   return { ends: () => fs.rmSync(file, { force: true }) };
+}
+/**
+ * The record of the publish just pressed, and its build held from the moment the record is seen: looked for every
+ * 100 ms, so the file is there seconds before the study first asks how the build is going (5 s after the commit).
+ */
+async function published(page: Page, slug: string) {
+  let text: string | null = null;
+  await expect.poll(async () => (text = await record(page)) ?? "", { timeout: 20_000, intervals: [100] }).toContain(`/edit/work/${slug}`);
+  const watch = JSON.parse(text!) as { to: string; name: string; commit: string; later?: boolean };
+  return { watch, build: building(watch.commit) };
 }
 // A test that failed mid-build must not leave the next one building for good.
 test.afterEach(() => {
@@ -57,13 +63,11 @@ async function follows(page: Page, slug: string) {
   await page.goto(`/edit/work/${slug}`);
   await retype(page, "Published, then left");
   await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
-  const build = building();
   await pageTools(page);
   await publish(page).click();
 
   // The publish is written down as its commit lands.
-  await expect.poll(() => record(page), { timeout: 20_000 }).toContain(`/edit/work/${slug}`);
-  const watch = JSON.parse((await record(page))!) as { to: string; name: string; commit: string; later?: boolean };
+  const { watch, build } = await published(page, slug);
   expect(watch).toMatchObject({ to: `/edit/work/${slug}`, name });
   expect(watch.later).toBeUndefined();
 
@@ -152,10 +156,9 @@ test("a publish watched to its end on its own page leaves nothing to follow, and
   await page.goto(`/edit/work/${slug}`);
   await retype(page, "Published once more");
   await expect(status(page)).toHaveText("Saved · draft", { timeout: 15_000 });
-  const build = building();
   await pageTools(page);
   await publish(page).click();
-  await expect.poll(() => record(page), { timeout: 20_000 }).toContain(`/edit/work/${slug}`);
+  const { build } = await published(page, slug);
   await retype(page, "A second thought");
   await expect.poll(async () => JSON.parse((await record(page)) ?? "{}").later, { timeout: 20_000 }).toBe(true);
   // (While the page that published is still showing its own build, Discard is not offered: so after a load.)

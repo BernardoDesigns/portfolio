@@ -32,6 +32,9 @@ export function useFollowedPublish(own: boolean): Followed {
   const commit = watch?.commit;
   const [ended, setEnded] = useState<{ commit: string; end: WatchEnd } | null>(null);
   const end = commit && ended?.commit === commit ? ended.end : null;
+  // The commit whose build answered "building" here: the ring waits for that, so a build that ended on the way to this
+  // page goes straight to its note.
+  const [running, setRunning] = useState<string | null>(null);
 
   useEffect(() => {
     if (!follow || !commit || end) return;
@@ -41,12 +44,13 @@ export function useFollowedPublish(own: boolean): Followed {
       if (!gone && line !== "building") setEnded({ commit, end: line });
     };
     const check = () => buildStatus(commit);
-    // Asked at once: the build may have ended on the way here, and a ring for a finished build would be wrong for 5 s.
+    // Asked at once: the build may have ended on the way here. An ask with no answer counts as still building.
     void check()
       .catch(() => null)
       .then((state) => {
         if (gone) return;
         if (state === "live" || state === "failed") return show(state);
+        setRunning(commit);
         stop = pollBuild(check, show);
       });
     return () => {
@@ -57,7 +61,7 @@ export function useFollowedPublish(own: boolean): Followed {
 
   const done = useCallback(() => endWatch(commit), [commit]);
   if (!follow || !watch) return { ring: false, note: null, done };
-  if (!end) return { ring: true, status: watchStatus(watch.name), note: null, done };
+  if (!end) return running === commit ? { ring: true, status: watchStatus(watch.name), note: null, done } : { ring: false, note: null, done };
   return {
     ring: false,
     note: { words: watchWords(watch.name, end, watch.later), alert: end !== "live", ...(watch.to !== here ? { open: watch.to } : {}) },

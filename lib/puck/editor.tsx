@@ -202,6 +202,10 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   // Stop, for the publish on its way: a stopped build is no longer followed.
   const stop = useStop(() => (stopBuild.current(), endWatch()));
   // The title as it stands, for the record of a publish that the other editor pages read.
+  // This page pressed Publish and is following that build itself. Off again as the next Publish is pressed.
+  const [ownBuild, setOwnBuild] = useState(false);
+  // Whether a draft that exists now would be one begun after this page's Publish (set where it is worked out, below).
+  const laterNow = useRef(false);
   const titleNow = useRef(String((data as { root?: { props?: { title?: unknown } } }).root?.props?.title ?? ""));
   const busy = useRef(false);
   useEffect(() => {
@@ -216,6 +220,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   async function runPublish(overwrite = false) {
     setWalk(null);
     setPublish("publishing");
+    setOwnBuild(false);
     stopBuild.current();
     stop.reset();
     // Puck's rich text hands over its last keystrokes up to 200ms late, as with Cmd/Ctrl-S.
@@ -254,6 +259,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
         setBuild(commit ? "building" : "live");
         if (commit) {
           // Written down for the other editor pages; this page says how it went itself, and the record ends with that.
+          setOwnBuild(true);
           watchPublish({ to: pageOf(location.pathname), name: studyName(titleNow.current), commit });
           stopBuild.current = pollBuild(() => buildStatus(commit), (line) => (setBuild(line), endWatch(commit)));
         } else endWatchAt(pageOf(location.pathname)); // Nothing builds: an earlier publish of this page is not the one to follow.
@@ -417,6 +423,8 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       await autosave.save();
       // Again: a publish started while this waited.
       if (autosave.unsaved() || busy.current) return;
+      // The save just made may be the draft begun after Publish, and the load can beat the render that would mark it.
+      if (laterNow.current && autosave.etag() !== null) markLater(pageOf(location.pathname));
       // To a public page the draft sheet frosts over first, and says whether a draft waits.
       busy.current = true;
       await frostOut(to, draftedNow.current, iframe ? canvasNow.current?.defaultView : window);
@@ -447,13 +455,16 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
 
   const phase: PublishPhase = publish === "publishing" ? "publishing" : publish?.ok ? "published" : "none";
   // A publish made on another editor page, or this page's own after a load: the dot wears its ring, then a note.
-  const followed = useFollowedPublish(phase === "published" && build === "building");
+  // Its own while this page's poll of that build runs, whatever its layer shows by then (a read note sets publish to null).
+  const followed = useFollowedPublish(ownBuild && build === "building");
   // A draft begun after this page's Publish is not in that publish: the record says so, for the note. Either this page
   // published and its draft went (one the publish couldn't delete is the published text itself, so it is not one), or
   // the page was loaded again mid-build with no draft and now has one. markLater only marks this page's own record.
+  const laterCounts = phase === "published" ? draftGone : !hasDraft;
   useEffect(() => {
-    if (drafted && (phase === "published" ? draftGone : !hasDraft)) markLater(pageOf(location.pathname));
-  }, [phase, draftGone, drafted, hasDraft]);
+    laterNow.current = laterCounts;
+    if (drafted && laterCounts) markLater(pageOf(location.pathname));
+  }, [laterCounts, drafted]);
   const choosing = status.kind === "conflict" || (status.kind === "error" && status.conflict);
   // The History list has the slot unless a choice that could lose work, the discard flow or the menu does.
   const historyOpen = note === "history" && !choosing && discard === "idle" && !menu;

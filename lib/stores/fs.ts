@@ -288,10 +288,8 @@ export function fsPublishedStore(dir: string, mediaDir = path.join(dir, "../../p
     },
     readMedia: (slug, name) => readIfThere(path.join(mediaDir, mediaKey(slug, name))),
     // Nothing builds locally: the files are already what the site reads. A browser test that needs a build to take its
-    // time leaves a file beside the studies, and the build runs until the file is gone: .building-<commit> for one
-    // publish, .building for whichever comes next, before its commit is known.
-    build: async (commit) =>
-      (await readIfThere(path.join(dir, ".building"))) || (/^[\w-]+$/.test(commit) && (await readIfThere(path.join(dir, `.building-${commit}`)))) ? "building" : "live",
+    // time leaves a file named .building-<commit> beside the studies, and the build runs until the file is gone.
+    build: async (commit) => (/^[\w-]+$/.test(commit) && (await readIfThere(path.join(dir, `.building-${commit}`))) ? "building" : "live"),
     async read(slug) {
       const bytes = await readIfThere(path.join(dir, `${checkSlug(slug)}.json`));
       if (!bytes) return null;

@@ -38,6 +38,17 @@ A publish's build was known only to the page that pressed Publish (`build` state
 11. Editor pages are the three with the status dot: a case study, home, Photography. A duplicated tab copies the record and follows too.
 12. After a load the publishing page has no Stop for that build. Stop on the page that published ends the record at once; a page that already asked sees the build canceled only if it asks before the record ends, which it doesn't: both are the same tab.
 
+13. How a build ended is not kept in the record: every page asks afresh. The ring is drawn only after an ask answered "building", so a build that ended on the way goes straight to its note. An unread note can therefore read differently on the next page (live here, can't be checked there).
+14. A later edit marks the record for as long as the record lasts: while the build runs, and after it, until the note is read.
+15. The note shows with the bar up as well: it is in the layer above the bar, like every other note.
+
+## Known and left
+
+- Done or Esc from the keyboard leaves focus on the page, not on the dot.
+- On home and Photography the later edit is marked as it is typed, so an edit whose save then fails is still spoken of.
+- A study's "draft couldn't be read" alert and "home's changes didn't go with it" wait behind the followed note until Done.
+- A publish that could not delete its draft never marks a later edit.
+
 ## Not in this build
 
 - No question before leaving (opt-1) and no Publishing word on the index row (opt-3).
