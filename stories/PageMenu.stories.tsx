@@ -174,7 +174,7 @@ export const ShortMenu: Story = {
   },
 };
 
-// Home's menu: the password for hidden pages under its key and the whole site's lock under its barrier, then the two
+// Home's menu: the password for hidden pages under its key and the whole site's lock under its padlock, then the two
 // lines every page has. Every line opens with its 16px mark.
 export const HomeMenu: Story = {
   args: { title: "Home", only: ["password", "site", "exit", "discard"], onPassword: fn(), onSiteLock: fn() },

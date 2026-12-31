@@ -172,11 +172,10 @@ export const EyeOffGlyph = glyph(
 export const LockGlyph = glyph(<path d="M5.5 10.5h13v9h-13zM8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" />);
 export const LockOpenGlyph = glyph(<path d="M5.5 10.5h13v9h-13zM8.5 10.5V6.5a3.5 3.5 0 0 1 6.8-1.2" />);
 
-// The Page menu's own marks (asked for by Bernardo, Dec 31, 2026; the drawings are the build's, one pair of four sketched
-// for him): a key for the password of hidden pages, a site barrier for the whole site's lock (the padlock stays a page
-// behind the password), a door to leave by, a clock, sliders and a list.
+// The Page menu's own marks (asked for by Bernardo, Dec 31, 2026; the drawings are the build's): a key for the password
+// of hidden pages (his pick from four pairs sketched; the whole site's lock wears the padlock above, his word), a door
+// to leave by, a clock, sliders and a list.
 export const KeyGlyph = glyph(<path d="M11.5 15.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0zM10.5 13 19.5 4M16 7.5l2.5 2.5M13.5 10l2 2" />);
-export const BarrierGlyph = glyph(<path d="M3.5 8.5h17v5h-17zM6.5 13.5v6M17.5 13.5v6M7 13.5l4-5M12 13.5l4-5" />);
 export const ExitGlyph = glyph(<path d="M14 4.5h5.5v15H14M4.5 12h10M11 8.5l3.5 3.5-3.5 3.5" />);
 export const ClockGlyph = glyph(<path d="M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0zM12 7.5V12l3 2" />);
 export const SlidersGlyph = glyph(<path d="M4.5 7.5h6M14.5 7.5h5M4.5 16.5h3M11.5 16.5h8M10.5 5.5v4M7.5 14.5v4" />);

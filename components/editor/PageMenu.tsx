@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type JSX } from "react";
-import { ArrowGlyph, BarrierGlyph, ClockGlyph, CopyGlyph, ExitGlyph, EyeGlyph, EyeOffGlyph, KeyGlyph, LinkGlyph, ListGlyph, LockGlyph, OpenGlyph, SlidersGlyph, TakeDownGlyph, TrashGlyph, UndoGlyph } from "../icons";
+import { ArrowGlyph, ClockGlyph, CopyGlyph, ExitGlyph, EyeGlyph, EyeOffGlyph, KeyGlyph, LinkGlyph, ListGlyph, LockGlyph, LockOpenGlyph, OpenGlyph, SlidersGlyph, TakeDownGlyph, TrashGlyph, UndoGlyph } from "../icons";
 import { arrowFocus, onEscape, onTabOut, pageButton, trapTab, useReturnFocus } from "./keys";
 
 /**
@@ -76,8 +76,8 @@ export const HIDDEN_PASSWORD = { item: "Set password for hidden pages…" } as c
 /**
  * Every line opens with its mark, the index row menu's where the two menus do the same thing. Bernardo asked for marks
  * on the password and the site's lock (Dec 31, 2026); one on every other line, so the words stand in one column, is the
- * build's call. A key is the password and a site barrier the whole site's lock, so the padlock stays a page behind the
- * password: the pair is one of four sketched for him (docs/sketches/page-menu-icons/).
+ * build's call. A key is the password and a padlock the whole site's lock: his pick, the key from four pairs sketched
+ * and the padlock in his own words (docs/sketches/page-menu-icons/).
  */
 const ICONS: Record<PageMenuItem | Own, () => JSX.Element> = {
   preview: OpenGlyph,
@@ -85,7 +85,7 @@ const ICONS: Record<PageMenuItem | Own, () => JSX.Element> = {
   history: ClockGlyph,
   settings: SlidersGlyph,
   password: KeyGlyph,
-  site: BarrierGlyph,
+  site: LockGlyph,
   photos: EyeOffGlyph,
   copy: LinkGlyph,
   home: LockGlyph,
@@ -233,8 +233,8 @@ export function PageMenu({ title, onAction, onDelete, onDiscard, canDiscard = on
               autoFocus={back ? back === id : id === first}
               onClick={off ? undefined : () => (asks ? setAsk(id) : id === "password" ? onPassword?.() : id === "site" ? onSiteLock?.(false) : id === "photos" ? onPhotosLock?.(false) : onAction(id === "home" ? "all" : id))}
             >
-              {/* A hidden page's line shows it again: the open eye. Every other line keeps its mark whatever it says. */}
-              {id === "photos" && photosLocked ? <EyeGlyph /> : <Icon />}
+              {/* A line that undoes draws the open mark: the open eye shows a hidden page, the open padlock unlocks the site. */}
+              {id === "photos" && photosLocked ? <EyeGlyph /> : id === "site" && siteLocked ? <LockOpenGlyph /> : <Icon />}
               {id === "exit" && exitHint ? `${label} · ${exitHint}` : id === "site" && siteLocked ? SITE_LOCK.unlock : id === "photos" && photosLocked ? PHOTOS_LOCK.unlock : label}
               {id === "home" && <ArrowGlyph />}
             </button>

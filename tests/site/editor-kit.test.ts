@@ -489,6 +489,11 @@ describe("page menu", () => {
     expect(out).toMatch(/Exit edit mode · Esc<\/button><hr\/><button[^>]*><svg[^>]*>.*?<\/svg>Discard draft…/);
     expect(out.match(/<button[^>]*role="menuitem"[^>]*><svg/g)).toHaveLength(8);
     expect(out.match(/<hr/g)).toHaveLength(2);
+    // The whole site's lock wears the padlock (his pick, Dec 31, 2026), and its open one on the line that unlocks.
+    const closed = menu({ title: "Home", only: ["password", "site"], onSiteLock: noop });
+    const opened = menu({ title: "Home", only: ["password", "site"], onSiteLock: noop, siteLocked: true });
+    expect(closed).toMatch(/M8\.5 10\.5V7\.5a3\.5 3\.5 0 0 1 7 0v3"><\/path><\/svg>Lock whole site…/);
+    expect(opened).toMatch(/M8\.5 10\.5V6\.5a3\.5 3\.5 0 0 1 6\.8-1\.2"><\/path><\/svg>Unlock site/);
     // The key after Exit is the parent's to name, or to leave out.
     expect(menu({ exitHint: "⌘⇧E" })).toContain(">Exit edit mode · ⌘⇧E</button>");
     expect(menu({ exitHint: "" })).toContain(">Exit edit mode</button>");
