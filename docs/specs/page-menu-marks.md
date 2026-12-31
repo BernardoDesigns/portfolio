@@ -10,6 +10,15 @@ Bernardo, Dec 31, 2026, 11:13 ET: "I want to add icons for lock whole site and l
 4. A line that undoes draws the open mark: "Unlock site" the open padlock (`LockOpenGlyph`), "Show this page" the open eye. Every other line keeps its mark whatever it says.
 5. Where the Page menu and the index row's menu do the same thing they wear the same mark.
 
+## Gaps answered (gap test, Dec 31, 2026)
+
+1. The marks the lines above don't name, from `ICONS`: Preview the up-right arrow, Duplicate the copy, History the clock, Settings the sliders, Copy link the link, All case studies the list, Exit the door, Discard the undo arrow, Take down and Delete as the index row's menu draws them.
+2. Photography's "Hide this page…" wears the struck eye, though hiding it puts it behind the password. His word of Dec 27 keeps "lock" for the whole site on home and calls this line "Hide", so the mark follows the word he reads.
+3. The signpost "Site locked. Unlock from home" wears the closed padlock: it tells the state and leads to home, it undoes nothing itself. Its arrow stays at the line's end.
+4. The dialog has one heading whichever way it opens, from the password line or from a study's first lock. Its words are in `LockPasswordDialog.tsx`, two paragraphs chosen by whether a password is already set.
+5. Other words that name the password: the refusal when Photography is hidden with no password set reads "Set the password first: Page menu, Set password for hidden pages." (`lib/edit/lock.ts`). The publish refusal keeps its older words (below).
+6. "Hide this page…" with no password set is refused with those words. It does not open the dialog, as before this build.
+
 ## Acceptance
 
 - On home, Photography and a case study, every `role="menuitem"` of the Page menu starts with an `svg` that has `aria-hidden="true"`, then its words.

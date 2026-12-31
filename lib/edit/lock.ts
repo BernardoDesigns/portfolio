@@ -7,7 +7,7 @@ import { getLockedStore } from "../stores";
 export type LockPasswordResult = { ok: true } | { ok: false; error: string };
 
 /**
- * Sets, or changes, the one password that opens every locked case study. Only its scrypt hash is stored, in the
+ * Sets, or changes, the one password that opens every hidden page (a locked case study, the photography page). Only its scrypt hash is stored, in the
  * private store; the password itself is never logged, kept or sent back. A change signs out every visitor: their
  * cookies carry the old password's version.
  */
