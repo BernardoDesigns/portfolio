@@ -7,7 +7,8 @@ const root = path.resolve(__dirname, "../..");
 const css = readFileSync(path.join(root, "app/globals.css"), "utf8");
 const own = css.slice(css.indexOf("/* ==== Links ===="), css.indexOf("/* ==== Case study blocks"));
 const plain = own.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
-const LINK = ":is(.rich-text, .case-header, .embed-link) a";
+// A caption's links too (Bernardo, Dec 30, 2026): under an image, a video or an embed, and under a slide.
+const LINK = ":is(.rich-text, .case-header, .embed-link, .case-study figcaption, .slide-captions) a";
 const AWAY = `${LINK}[href^="http" i]`;
 const rule = (selector: string) => {
   const at = plain.indexOf(`${selector} {`);

@@ -44,7 +44,7 @@ export const Linked: Story = {
     await expect(link).not.toHaveAttribute("target");
     await expect(link).not.toHaveAttribute("rel");
     await expect(link.querySelector("img")).not.toBeNull();
-    await expect(link).not.toHaveTextContent(sampleImage.caption ?? "");
+    await expect(link).not.toHaveTextContent(typeof sampleImage.caption === "string" ? sampleImage.caption : "");
     await expect(getComputedStyle(link).display).toBe("block");
     expectImagesOnSeams(canvasElement.querySelector("main")!);
   },

@@ -156,6 +156,21 @@ function richTextDoc(mode: ValidationMode) {
   return z.strictObject({ type: z.literal("doc"), content: z.array(node) });
 }
 
+/**
+ * A caption (Bernardo, Dec 30, 2026: "on all caption fields I want the full text edit menu that lets me add a link").
+ * Plain words stay a string, as every caption was before. One with a mark (bold, italic, underline, a link) or a line
+ * break is rich text of paragraphs only: no heading, list or quote fits under a picture.
+ */
+function captionOf(mode: ValidationMode) {
+  type Node = { type?: string; content?: Node[] };
+  const lines = richTextDoc(mode).refine(
+    (doc) => (doc.content as Node[]).every((line) => line.type === "paragraph" && (line.content ?? []).every((run) => run.type === "text" || run.type === "hardBreak")),
+    { error: "must be lines of text only" },
+  );
+  return z.union([z.string(), lines]).optional();
+}
+export type Caption = z.infer<ReturnType<typeof captionOf>>;
+
 /** Rich text outside a case study: the home page's bio (lib/content/site.ts, lib/stores/types.ts). */
 export const richText = richTextDoc;
 export type RichText = z.infer<ReturnType<typeof richTextDoc>>;
@@ -213,7 +228,8 @@ const minHeight = z.number().int().min(16).max(4000).multipleOf(8).optional();
 
 const block = (mode: ValidationMode) => {
   const image = imageRef(mode);
-  const def = <T extends string, P extends z.ZodRawShape>(type: T, props: P) =>
+  const caption = captionOf(mode);
+  const def =<T extends string, P extends z.ZodRawShape>(type: T, props: P) =>
     z.strictObject({ type: z.literal(type), props: z.strictObject({ id: blockId, ...props }) });
 
   return z.discriminatedUnion("type", [
@@ -227,7 +243,7 @@ const block = (mode: ValidationMode) => {
     def("RichText", { doc: richTextDoc(mode), placement, minHeight }),
     def("Image", {
       image,
-      caption: z.string().optional(),
+      caption,
       size: z.enum(["inline", "wide", "full"]),
       placement: widePlacement,
       shape,
@@ -241,7 +257,7 @@ const block = (mode: ValidationMode) => {
       mode: z.enum(["player", "loop"]),
       poster: z.strictObject({ src: orEmpty(mode, mediaSrc), width: pixels, height: pixels }),
       aspect: z.number().positive(),
-      caption: z.string().optional(),
+      caption,
       placement: widePlacement,
       shape,
     }),
@@ -259,7 +275,7 @@ const block = (mode: ValidationMode) => {
      */
     def("SlideShow", {
       slides: z
-        .array(z.strictObject({ image, caption: z.string().optional() }))
+        .array(z.strictObject({ image, caption }))
         .min(mode === "publish" ? MIN_SLIDES : 0, { error: `needs at least ${MIN_SLIDES} images` })
         .max(MAX_SLIDES, { error: `must be ${MAX_SLIDES} images or fewer` }),
       placement: widePlacement,
@@ -273,7 +289,7 @@ const block = (mode: ValidationMode) => {
       aspect: z.number().min(0.1).max(10),
       /** A Make link's still: what the block shows until its button is pressed. Left out, the button stands alone. */
       poster: image.optional(),
-      caption: z.string().optional(),
+      caption,
       placement: widePlacement,
     }),
     /** The room above and below the rule, each. Under 32 the block would be shorter than the page's own gap between blocks. */

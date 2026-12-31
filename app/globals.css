@@ -3297,23 +3297,23 @@ html {
 /* ==== Links ====
    The one hue on the public page that is not the editor's: docs/direction.md, the Marking pink line. */
 
-/* A link in a study's text, or on the line under an embed, is Marking pink, the Publish button's own, in both themes (Bernardo's pick, Dec 29, 2026:
+/* A link in a study's text, in a caption (Bernardo, Dec 30, 2026), or on the line under an embed, is Marking pink, the Publish button's own, in both themes (Bernardo's pick, Dec 29, 2026:
    "Publish pink everywhere"). On the light ground that is 2.4:1, which he chose knowing it; the underline says link too.
    A plain underlined word keeps the type color, so the two never look alike. */
-:is(.rich-text, .case-header, .embed-link) a {
+:is(.rich-text, .case-header, .embed-link, .case-study figcaption, .slide-captions) a {
   color: var(--color-signal);
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 0.2em;
 }
 
-:is(.rich-text, .case-header, .embed-link) a:hover {
+:is(.rich-text, .case-header, .embed-link, .case-study figcaption, .slide-captions) a:hover {
   text-decoration-thickness: 3px;
 }
 
 /* A link that leaves the site ends in an arrow up and to the right, after OpenGlyph (components/icons.tsx) and drawn heavier for text size, in the link's color. The
    site's own pages are written as paths, so a web address is another site, unless it is this one's. */
-:is(.rich-text, .case-header, .embed-link) a[href^="http" i]:not([href^="https://bernardodesigns.com" i], [href^="https://www.bernardodesigns.com" i])::after {
+:is(.rich-text, .case-header, .embed-link, .case-study figcaption, .slide-captions) a[href^="http" i]:not([href^="https://bernardodesigns.com" i], [href^="https://www.bernardodesigns.com" i])::after {
   content: "";
   display: inline-block;
   width: 0.78em;
@@ -3325,11 +3325,11 @@ html {
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(.rich-text, .case-header, .embed-link) a[href^="http" i]::after {
+  :is(.rich-text, .case-header, .embed-link, .case-study figcaption, .slide-captions) a[href^="http" i]::after {
     transition: translate var(--duration-pour) var(--ease-pour);
   }
 
-  :is(.rich-text, .case-header, .embed-link) a[href^="http" i]:hover::after {
+  :is(.rich-text, .case-header, .embed-link, .case-study figcaption, .slide-captions) a[href^="http" i]:hover::after {
     translate: 0.12em -0.12em;
   }
 }
@@ -3802,6 +3802,18 @@ body:has(.case-study) {
 
 :is(.rich-text, .case-header) strong {
   font-weight: 600;
+}
+
+/* A caption takes bold and italic too (Bernardo, Dec 30, 2026), drawn on the page as its field draws them on the canvas,
+   where Puck sets the field inside a .rich-text of its own. The mono face of a caption has no italic of its own, and
+   none is faked: it is Archivo Italic, as in the text. */
+:is(.case-study figcaption, .slide-captions) strong {
+  font-weight: 600;
+}
+
+:is(.case-study figcaption, .slide-captions) em {
+  font-family: var(--font-archivo-italic);
+  font-style: italic;
 }
 
 /* Italic is a real file, Archivo Italic, for titles of works and terms, at the weight of the text
@@ -4576,13 +4588,14 @@ body:has(.case-study) {
   text-wrap: balance;
 }
 
-.slide-captions p {
+/* Its own lines only: on the editor's canvas a caption holds the field typed in, which has a paragraph of its own. */
+.slide-captions > p {
   grid-area: 1 / 1;
   margin: 0;
   visibility: hidden;
 }
 
-.slide-captions p[data-on] {
+.slide-captions > p[data-on] {
   visibility: visible;
 }
 
@@ -4940,6 +4953,37 @@ body:has(.case-study) {
 .editor-dialog :is(h1, h2) {
   font-size: var(--type-mono-max);
   font-weight: 700;
+}
+
+/* ==== Editor captions ====
+   On the editor's canvas a caption is a field with the text menu's marks (Bernardo, Dec 30, 2026). Its lines sit as the
+   page's do: the caption's own type, no room of their own between them, and as wide as the caption. While it is empty
+   it says what it is for, centered like the words that will replace it. None of this is on the public page. */
+:is(figcaption, .slide-captions) .tiptap.ProseMirror[contenteditable] {
+  min-height: 1lh;
+  outline: none;
+}
+
+/* Puck draws its own blue dashed line around a field under the pointer or with the caret. The caption has the block's
+   own edit line around it, and no blue. */
+[data-puck-entry][data-puck-preview-mode="edit"] :is(figcaption, .slide-captions) [data-puck-overlay-portal][data-puck-overlay-portal] {
+  outline: none; /* The attribute twice: Puck's own rule is four strong, under the pointer and with the caret. */
+}
+
+:is(figcaption, .slide-captions) .tiptap.ProseMirror[contenteditable] > p {
+  position: relative;
+  max-width: none;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+:is(figcaption, .slide-captions) .tiptap.ProseMirror[contenteditable] > p:only-child:has(> br.ProseMirror-trailingBreak:only-child)::before {
+  content: "Add caption here (optional)";
+  position: absolute;
+  inset-inline: 0;
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 /* ==== Editor fields and focus ====

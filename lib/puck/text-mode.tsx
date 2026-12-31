@@ -7,7 +7,17 @@ import type { Mark } from "../../components/editor/types";
 /** What the bar offers in rich text: the schema's own marks, as the kit names them. A plain inline field gets none. */
 export const RICH_MARKS: Mark[] = ["h2", "h3", "bold", "italic", "underline", "link", "list", "quote", "clear"];
 
-const EDITABLE = '[contenteditable]:not([contenteditable="false"])';
+/**
+ * What it offers in a caption (Bernardo, Dec 30, 2026): the marks that fit on a line under a picture, and the link. No
+ * heading, list or quote, which a caption cannot hold.
+ */
+export const CAPTION_MARKS: Mark[] = ["bold", "italic", "underline", "link", "clear"];
+/** Where a caption's field sits on the canvas: under an image, a video or an embed, or under a slide show. */
+export const CAPTION_FIELD = "figcaption, .slide-captions";
+/** The marks for the text this editor types: a caption's, or all of them. */
+export const marksFor = (editor: Editor): Mark[] => (editor.view.dom.closest(CAPTION_FIELD) ? CAPTION_MARKS : RICH_MARKS);
+
+const EDITABLE ='[contenteditable]:not([contenteditable="false"])';
 
 /** The element a node sits in. nodeType, not instanceof: the canvas is another window, with its own Element. */
 const elementOf = (node: Node | null | undefined) => (node?.nodeType === Node.ELEMENT_NODE ? (node as Element) : node?.parentElement);
@@ -55,6 +65,20 @@ export function useCaretField(doc: Document | undefined) {
       expire = setTimeout(() => (pressed = false), 500);
       if (!elementOf(event.target as Node | null)?.closest(EDITABLE)) setState((last) => ({ ...last, held: null }));
     };
+    // A caption is typed under a block that has tools of its own (Replace image, Settings). The block's frame keeps a
+    // press from moving focus, so the caption would hold the caret, and the text menu would stay up over a press on the
+    // picture. The caption is let go as a mouse or a pen presses. Not a finger: a finger that starts a scroll on the
+    // picture presses too, and would lose its caret and its keyboard, so on a touch screen Done or a tap on another
+    // field leaves the caption. (The end of the press and the click never reach the page: the frame keeps them.)
+    const click = (event: PointerEvent) => {
+      // The page's own scroll bar is a press on the root element, and no reason to leave the caption.
+      if (event.pointerType === "touch" || event.target === doc.documentElement || onBar(event.target) || elementOf(event.target as Node | null)?.closest(EDITABLE)) return;
+      const active = doc.activeElement as HTMLElement | null;
+      if (active?.isContentEditable && active.closest(CAPTION_FIELD)) {
+        active.blur();
+        doc.getSelection()?.removeAllRanges();
+      }
+    };
     // Esc in a field leaves it, as Done does. Keys typed in the canvas never reach the bar, so it's handled here.
     const escape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -76,6 +100,7 @@ export function useCaretField(doc: Document | undefined) {
     doc.addEventListener("focusin", read);
     doc.addEventListener("focusout", leave);
     doc.addEventListener("pointerdown", press, true);
+    doc.addEventListener("pointerdown", click, true);
     doc.addEventListener("keydown", escape);
     return () => {
       doc.removeEventListener("selectionchange", read);
@@ -84,6 +109,7 @@ export function useCaretField(doc: Document | undefined) {
       clearTimeout(later);
       clearTimeout(expire);
       doc.removeEventListener("pointerdown", press, true);
+      doc.removeEventListener("pointerdown", click, true);
       doc.removeEventListener("keydown", escape);
     };
   }, [doc]);

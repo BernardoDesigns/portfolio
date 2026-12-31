@@ -1,6 +1,6 @@
 {
-  "spec": "docs/specs/session-history.md",
-  "files": "051742e4a867551390c3cae36e45205e8ec4cccf",
-  "at": "claude/session-history-sketch at cd0384f",
+  "spec": "docs/specs/caption-marks-and-links.md",
+  "files": "6a0d0823c99e5797c170328241db97b126b1776d",
+  "at": "claude/caption-links at 4f8f9db",
   "result": "clean"
 }

@@ -111,8 +111,8 @@ describe("the slide show's rules", () => {
   });
 
   it("holds the page still as the slides turn: every caption shares one cell", () => {
-    expect(squash(plain)).toMatch(/\.slide-captions p\s*{\s*grid-area: 1 \/ 1; margin: 0; visibility: hidden;/);
-    expect(squash(plain)).toMatch(/\.slide-captions p\[data-on\]\s*{\s*visibility: visible;/);
+    expect(squash(plain)).toMatch(/\.slide-captions > p\s*{\s*grid-area: 1 \/ 1; margin: 0; visibility: hidden;/);
+    expect(squash(plain)).toMatch(/\.slide-captions > p\[data-on\]\s*{\s*visibility: visible;/);
     // Centered under the image, as the arrows are (Bernardo, Dec 29, 2026).
     expect(squash(plain)).toMatch(/\.slide-captions\s*{[^}]*text-align: center;/);
   });

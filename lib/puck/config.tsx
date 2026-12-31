@@ -16,7 +16,7 @@ import type { BlockProps, BlockType, CaseStudy } from "../content/schema";
 import type { ReactNode } from "react";
 import type { Config } from "./adapter";
 import { renderRichText } from "./rich-text";
-import { EndingLink } from "./rich-extensions";
+import { CaptionLink, EndingLink } from "./rich-extensions";
 
 type RootProps = CaseStudy["root"]["props"];
 
@@ -65,10 +65,36 @@ const select = (values: string[]) => ({ type: "select", options: values.map((val
  */
 const inline = { type: "text", contentEditable: true } as const;
 /**
- * A caption, typed under what it captions (Bernardo, Dec 29, 2026: every block takes its caption the way the slide show
- * does). Its placeholder shows on the canvas only, and a caption left empty is not on the page.
+ * A caption on the public page: the stored words or rich text, drawn by the block (components/blocks/Caption.tsx). No
+ * field of Puck's: its Render would run a field's transform on it.
  */
-const caption = { ...inline, placeholder: "Add caption here (optional)" } as const;
+const caption = stub;
+/**
+ * A caption in the editor, typed under what it captions (Bernardo, Dec 29, 2026: every block takes its caption the way
+ * the slide show does), with the text menu's marks and links (Dec 30, 2026: "on all caption fields I want the full text
+ * edit menu that lets me add a link"). Lines of text only: no heading, list or quote fits under a picture. The words
+ * "Add caption here (optional)" are the stylesheet's, on the canvas only, and a caption left empty is not on the page.
+ * editor-data.ts converts the stored caption to the HTML this field reads, and back on save.
+ */
+export const captionField = {
+  type: "richtext" as const,
+  contentEditable: true,
+  options: {
+    blockquote: false,
+    bulletList: false,
+    orderedList: false,
+    listItem: false,
+    listKeymap: false,
+    heading: false,
+    code: false,
+    codeBlock: false,
+    horizontalRule: false,
+    strike: false,
+    textAlign: false,
+    link: false,
+  } as const,
+  tiptap: { extensions: [CaptionLink] },
+};
 /**
  * Rich text on the canvas, limited to what the schema allows. The stored doc is Tiptap JSON; editor-data.ts converts
  * it to the HTML this field reads, and back on save.
@@ -194,7 +220,14 @@ export const puckConfig: Config<{
  */
 export const editorConfig: typeof puckConfig = {
   ...puckConfig,
-  components: { ...puckConfig.components, RichText: { ...puckConfig.components.RichText, fields: { doc: richtext } } },
+  components: {
+    ...puckConfig.components,
+    RichText: { ...puckConfig.components.RichText, fields: { doc: richtext } },
+    Image: { ...puckConfig.components.Image, fields: { ...puckConfig.components.Image.fields!, caption: captionField } },
+    Video: { ...puckConfig.components.Video, fields: { ...puckConfig.components.Video.fields!, caption: captionField } },
+    Embed: { ...puckConfig.components.Embed, fields: { ...puckConfig.components.Embed.fields!, caption: captionField } },
+    SlideShow: { ...puckConfig.components.SlideShow, fields: { slides: { type: "array", max: MAX_SLIDES, arrayFields: { image: stub, caption: captionField } } } },
+  },
   root: {
     ...puckConfig.root,
     fields: { ...puckConfig.root!.fields!, summary: richtext },
