@@ -25,6 +25,8 @@ type FakeRepo = {
   files(sha?: string): Map<string, string>;
   file(p: string): Buffer | undefined;
   message(): string;
+  /** Who the head commit says made it, as the request gave it: undefined when the request named nobody. */
+  people(): { author?: unknown; committer?: unknown };
   push(changes: Record<string, Buffer>, message?: string): void;
 };
 
@@ -35,7 +37,7 @@ type FakeRepo = {
 function fakeRepo(files: Record<string, Buffer>) {
   const blobs = new Map<string, Buffer>();
   const trees = new Map<string, Map<string, string>>();
-  const commits = new Map<string, { tree: string; parents: string[]; message: string }>();
+  const commits = new Map<string, { tree: string; parents: string[]; message: string; author?: unknown; committer?: unknown }>();
   const id = () => randomBytes(20).toString("hex");
   const addBlob = (bytes: Buffer) => (blobs.set(gitBlobSha(bytes), bytes), gitBlobSha(bytes));
   const addCommit = (tree: Map<string, string>, parents: string[], message: string) => {
@@ -57,6 +59,7 @@ function fakeRepo(files: Record<string, Buffer>) {
       return sha ? blobs.get(sha)! : undefined;
     },
     message: () => commits.get(repo.head)!.message,
+    people: () => ({ author: commits.get(repo.head)!.author, committer: commits.get(repo.head)!.committer }),
     /** Another commit on main, changing these files. */
     push(changes: Record<string, Buffer>, message = "someone else") {
       const tree = new Map(repo.files());
@@ -95,7 +98,7 @@ function fakeRepo(files: Record<string, Buffer>) {
     }
     if (method === "POST" && p === "git/commits") {
       const c = id();
-      commits.set(c, { tree: body.tree, parents: body.parents, message: body.message });
+      commits.set(c, { tree: body.tree, parents: body.parents, message: body.message, author: body.author, committer: body.committer });
       return Response.json({ sha: c });
     }
     if (method === "PATCH" && p === "git/refs/heads/main") {
@@ -572,6 +575,45 @@ describe("fs home publish and draft (dev and e2e)", () => {
     // The drafts folder still lists case studies only.
     await home.save({ order: [SLUG] });
     expect(await fsDraftStore(path.join(root, "drafts")).list()).toEqual([]);
+  });
+});
+
+describe("GitHub commit author", () => {
+  const SITE = "content/site.json";
+  /**
+   * Written out here, not imported: on a private repo Vercel deploys a commit only when its author is on the Vercel
+   * team, so a change to the store's author has to fail a test. No date, so GitHub stamps now. No committer, so GitHub
+   * takes the author for it.
+   */
+  const BERNARDO = { author: { name: "Bernardo Garcia", email: "BernardoDesigns@users.noreply.github.com" }, committer: undefined };
+  const site = () => Buffer.from(`${JSON.stringify({ schemaVersion: 1, reel: [] }, null, 2)}\n`);
+  const writes: [string, (store: PublishedStore) => Promise<{ commit: string | null }>][] = [
+    ["a publish", (store) => store.commit(commitOf())],
+    ["a home publish", (store) => store.publishHome({ sentence: "Calm, shipped." })],
+    ["a home publish that takes a study out", (store) => store.publishHome({}, { remove: [{ slug: SLUG, expect: PUBLISHED_SHA }] })],
+    ["a reorder", (store) => store.setOrder(["b", "a"])],
+    ["a home sentence", (store) => store.setSentence("Calm, shipped.")],
+    ["the home story's lines", (store) => store.setLines(["Sketch it", "Ship it"])],
+    ["a delete", (store) => store.remove(SLUG, PUBLISHED_SHA)],
+  ];
+
+  it.each(writes)("%s is authored by Bernardo, not the App's bot", async (_name, write) => {
+    const fake = fakeRepo({ ...published(), [SITE]: site() });
+    const store = githubPublishedStore({ owner: "o", repo: "r", branch: "main", token: async () => "t" }, fake.fetcher);
+    const before = fake.repo.head;
+    const { commit } = await write(store);
+    expect(commit).toBe(fake.repo.head);
+    expect(fake.repo.head).not.toBe(before);
+    expect(fake.repo.people()).toEqual(BERNARDO);
+  });
+
+  it("keeps the author on the commit that lands after a retry", async () => {
+    const fake = fakeRepo(published());
+    const store = githubPublishedStore({ owner: "o", repo: "r", branch: "main", token: async () => "t" }, fake.fetcher);
+    fake.repo.beforeUpdate = () => fake.repo.push({ "README.md": Buffer.from("hi") });
+    await store.commit(commitOf());
+    expect(fake.repo.message()).toBe(`publish: ${SLUG}`);
+    expect(fake.repo.people()).toEqual(BERNARDO);
   });
 });
 

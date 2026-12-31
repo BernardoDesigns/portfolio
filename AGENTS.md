@@ -55,6 +55,12 @@ What Bernardo publishes from the CMS is his: the studies and `site.json` in `con
 - Before every push, with the work committed: `git fetch origin main`, then `python3 .github/atelier/published-content.py - origin/main`. If it names a file you didn't mean to change, put it back: `git checkout origin/main -- <file>`.
 - When a build has to move content, such as a new field in every study, ask Bernardo with the files named, and quote the question and the answer on a `Published files:` line. The check says the form.
 
+## Commits
+
+Once this repo is private, Vercel builds a commit only if its author is on Bernardo's Vercel team, and he is the only member. In a cloud container, before the first commit: `git config user.name "Bernardo Garcia"`, then `git config user.email "BernardoDesigns@users.noreply.github.com"`. Claude is named in the `Co-Authored-By` line. Never put his private email in a commit.
+
+Every push to a pull request costs about 9 minutes of GitHub's checks, and a private repo pays for them (`docs/actions-minutes.md`). Run the floor in the container first, and push when the work is ready, not after every commit.
+
 ## PR descriptions
 
 Every pull request's description carries, whoever opens it and however small the change:
@@ -81,7 +87,7 @@ A cloud container runs the whole floor: unit tests, the gate browser tests and t
 
 ## New and shaky browser tests
 
-Atelier's test checks live in `.github/atelier/`. Don't edit them here. No version is written here on purpose: a number kept by hand went old and made matching files look behind (Dec 30, 2026). The files are the answer. `python3 ~/.claude/atelier/templates/ci/install.py . --stale` names each one that differs from the Atelier you have and prints nothing when they all match, and `tools/atelier-latest.sh` runs it for you. If it names any, `--tests-only` in place of `--stale` refreshes them, in a pull request of its own.
+Atelier's test checks live in `.github/atelier/`. Don't edit them here. No version is written here on purpose: a number kept by hand went old and made matching files look behind (Dec 30, 2026). The files are the answer. `python3 ~/.claude/atelier/templates/ci/install.py . --stale` names each one that differs from the Atelier you have and prints nothing when they all match, and `tools/atelier-latest.sh` runs it for you. If it names any, `--tests-only` in place of `--stale` refreshes them, in a pull request of its own. Four workflow files differ on purpose, to spend fewer minutes: `shaky-tests.yml`, `test-times.yml`, `pr-steps.yml` and `published-content.yml`. After a refresh, put their changes back (`docs/actions-minutes.md`). A unit test fails until you do.
 
 - A browser test a pull request adds or changes has to pass five times in a row before the merge. Try it first, with the work committed: `python3 -I -B .github/atelier/new-tests.py origin/main`.
-- Every night the whole browser suite runs again and again on main. A test that fails now and then gets a line under `## Known failures` in `docs/atelier-findings.md`, in a pull request of its own. The second date on a line means it is fixed before the next feature.
+- Three nights a week the whole browser suite runs up to three times on main. A test that fails now and then gets a line under `## Known failures` in `docs/atelier-findings.md`, in a pull request of its own. The second date on a line means it is fixed before the next feature.
