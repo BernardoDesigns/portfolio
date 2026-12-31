@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "humblebundle",
-  "updatedAt": "2026-12-30T23:22:09.191Z",
+  "updatedAt": "2026-12-31T03:48:30.860Z",
   "root": {
     "props": {
       "title": "Systems Approach, Four Wins",
@@ -197,6 +197,28 @@
         "url": "https://featured-bundle-engine.bernardodesigns.com/",
         "title": "Featured Bundle Component",
         "aspect": 1.7777777777777777,
+        "caption": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "link",
+                      "attrs": {
+                        "href": "https://featured-bundle-engine.bernardodesigns.com/"
+                      }
+                    }
+                  ],
+                  "text": "Open it in another tab."
+                }
+              ]
+            }
+          ]
+        },
         "placement": {
           "start": 2,
           "span": 10
@@ -254,6 +276,7 @@
         "id": "Embed-31ec371d-cee0-48ce-b08c-98eec7aa9378",
         "url": "https://banner-template-engine.bernardodesigns.com/",
         "aspect": 1.7777777777777777,
+        "caption": "Open it in another tab.",
         "placement": {
           "start": 2,
           "span": 10
