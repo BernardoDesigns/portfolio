@@ -4,7 +4,7 @@
   "updatedAt": "2026-12-31T19:16:04.932Z",
   "root": {
     "props": {
-      "title": "The Agent Carries It but I Hold The Key",
+      "title": "The Agent Carries It, but I Hold The Key",
       "client": "BernardoDesigns",
       "role": "Personal R&D",
       "year": 2026,
@@ -62,7 +62,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Someone makes an improvement, and no one know where it came from. That's the moment this system proves itself."
+                  "text": "Someone makes an improvement, and no one knows where it came from. That's the moment this system proves itself."
                 }
               ]
             },
@@ -115,7 +115,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Nothing ships without me, and Figma is a sketching tool. See the scenario walk through below made with "
+                  "text": "Nothing ships without me, and Figma is a sketching tool. See the scenario walk-through below, made with "
                 },
                 {
                   "type": "text",
@@ -201,7 +201,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Changes travel two ways.. for now. Start in figma.. easy, start as a vibe coded artifact."
+                  "text": "Changes travel two ways... for now. Start in Figma... easy. Or start as a vibe-coded artifact."
                 }
               ]
             },
@@ -231,7 +231,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Work made outside the system goes through a customs desk agent. The first question is \"do we already have this?\". Because an AI-drawn format can get turned away."
+                  "text": "Work made outside the system goes through a customs desk agent. The first question is \"Do we already have this?\" because an AI-drawn format can get turned away."
                 }
               ]
             }
@@ -295,7 +295,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "The first version reached Figma through an open source plugin called a desktop bridge. I had to start it by hand each session, and it could drop in the middle of a sync."
+                  "text": "The first version reached Figma through an open-source plugin called a desktop bridge. I had to start it by hand each session, and it could drop in the middle of a sync."
                 }
               ]
             },
@@ -304,7 +304,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "My first idea was to build a sturdier plugin. Six months later I took the bridge out and used Figma's own connection when they maid it available, I was paying attention and ir made my system sturdier."
+                  "text": "My first idea was to build a sturdier plugin. Six months later, I took the bridge out and used Figma's own connection when they made it available. I was paying attention, and it made my system sturdier."
                 }
               ]
             }
@@ -366,7 +366,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Then I had it compare the code to Figma pixel by pixel. Ten of the first twelve comparisons were off. The delete button was a soft pink in code and solid red in Figma, an 83% mismatch. I ruled that Figma wins, and it dropped to 1.9%"
+                  "text": "Then I had it compare the code to Figma pixel by pixel. Ten of the first twelve comparisons were off. The delete button was a soft pink in code and solid red in Figma, an 83% mismatch. I ruled that Figma wins, and it dropped to 1.9%."
                 }
               ]
             }
