@@ -13,7 +13,6 @@ const COPY = `${SLUG}-copy`;
 // The samples: opened, never changed. Real studies are left out so a real publish can never trip this.
 const PUBLIC = ["sample-clinic-scheduling", "sample-field-notes"];
 
-const layer = (page: Page) => page.locator(".editor-layer");
 const menu = (page: Page) => page.getByRole("menu", { name: "Page menu" });
 const heading = (page: Page) => page.frameLocator("iframe").locator("header h1");
 const editorReady = (page: Page) => expect(page.frameLocator("iframe").locator("body")).not.toBeEmpty({ timeout: 10_000 });
@@ -85,9 +84,10 @@ test("a study's whole life: new → the page menu → duplicate → move between
   await expect(page).toHaveURL(`/edit/work/${SLUG}`);
   await (await page_(page)).click();
   await menu(page).getByRole("menuitem", { name: "History" }).click();
-  await expect(layer(page)).toHaveText(/Undo and redo cover this session\. Past versions come after launch\./);
+  // The session's steps (session-history.e2e.ts walks them): here, that it opens and Escape closes it.
+  await expect(page.getByRole("dialog", { name: "History" }).getByRole("option").first()).toContainText("Now");
   await page.keyboard.press("Escape");
-  await expect(layer(page)).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: "History" })).toHaveCount(0);
   await expect(page).toHaveURL(`/edit/work/${SLUG}`);
   // Tab leaves the menu and closes it: nothing stays open behind the person.
   await (await page_(page)).click();

@@ -152,6 +152,8 @@ export function PointerMenu({ mode, anchor, onOutside, onAction, settingsOpen = 
 }
 
 export type StatusChipProps = {
+  // A press outside the bar leaves it and its layer up. Default: it folds them.
+  pinned?: boolean;
   // The status words come from lib/puck. Publish says where the page stands while the bar is up; folded, the dot keeps the
   // words as its accessible name. Either way they stay for a reader, and a polite live region says a change once.
   status: SaveStatus;
@@ -215,7 +217,7 @@ function useShown(now: Shown): Shown {
   return shown;
 }
 
-type ToolsProps = Omit<StatusChipProps, "statusText" | "toolsOpen" | "children" | "onAction" | "canvas"> & {
+type ToolsProps = Omit<StatusChipProps, "statusText" | "toolsOpen" | "children" | "onAction" | "canvas" | "pinned"> & {
   chip: RefObject<HTMLButtonElement | null>;
   shown: Shown;
   // Opened from the dot, which hides as the bar comes up: focus moves into the bar.
@@ -263,7 +265,7 @@ const dotShape = ({ status, publishing, canPublish = true }: Pick<StatusChipProp
 
 // Parked 16px from the bottom right of the window, the only parked thing on the page: a 44px dot, or the page tools in its
 // place. A normal Tab stop, last in the chrome.
-export function StatusChip({ statusText, toolsOpen = false, onAction, children, canvas, ...tools }: StatusChipProps) {
+export function StatusChip({ statusText, toolsOpen = false, onAction, children, canvas, pinned = false, ...tools }: StatusChipProps) {
   const chip = useRef<HTMLButtonElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   useStayInView(wrap);
@@ -320,8 +322,9 @@ export function StatusChip({ statusText, toolsOpen = false, onAction, children, 
     if (toolsOpen) onAction("tools");
     setHeld(failing);
   };
+  // Pinned: a press outside folds nothing (a look at an earlier moment keeps its list while the page is pressed).
   const foldNow = useRef(fold);
-  useEffect(() => void (foldNow.current = fold));
+  useEffect(() => void (foldNow.current = pinned ? () => {} : fold));
   useEffect(() => {
     if (!open) return;
     // Not instanceof Element: the canvas is another window.
