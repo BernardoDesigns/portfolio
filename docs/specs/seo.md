@@ -114,7 +114,7 @@ Out of scope:
 - Changing stored words: search titles for the two studies without one, and alt text on images. Both are Bernardo's published content and go to him as drafts.
 - Fields in the editor for the search title and description (new visible UI, sketch first).
 - A share card or share title for each study.
-- Google Search Console: needs his Google account. No DNS change is part of this.
+- Google Search Console: needs his Google account. No DNS change is part of this. (Added after: the tag that proves the site is his is on home, `GOOGLE_VERIFICATION` in `lib/content/seo.ts`.)
 
 Protected paths:
 
