@@ -21,9 +21,15 @@ export const PUBLISH_ROOT = process.env.E2E_PUBLISH_ROOT;
  * temp published folder only. Not in the build, so they have no public page; the editor reads them from the store.
  * `hidden` is the hidden study the gate and shortcut tests open.
  */
-export const THROWAWAY = { loop: "e2e-throwaway-loop", media: "e2e-throwaway-media", edit: "e2e-throwaway-edit", hidden: "e2e-throwaway-hidden", tools: "e2e-throwaway-tools", unpublish: "e2e-throwaway-unpublish", unpublishPhone: "e2e-throwaway-unpublish-phone", stop: "e2e-throwaway-stop", paste: "e2e-throwaway-paste", withHome: "e2e-throwaway-with-home", phone: "e2e-throwaway-phone", edge: "e2e-throwaway-edge", follow: "e2e-throwaway-follow", followPhone: "e2e-throwaway-follow-phone" } as const;
+export const THROWAWAY = { loop: "e2e-throwaway-loop", media: "e2e-throwaway-media", edit: "e2e-throwaway-edit", hidden: "e2e-throwaway-hidden", tools: "e2e-throwaway-tools", unpublish: "e2e-throwaway-unpublish", unpublishPhone: "e2e-throwaway-unpublish-phone", stop: "e2e-throwaway-stop", paste: "e2e-throwaway-paste", withHome: "e2e-throwaway-with-home", phone: "e2e-throwaway-phone", edge: "e2e-throwaway-edge", follow: "e2e-throwaway-follow", followPhone: "e2e-throwaway-follow-phone", allOne: "e2e-all-one", allTwo: "e2e-all-two" } as const;
+/**
+ * Home's Publish all sends every study with unpublished changes. The tests share one store and run side by side, so a
+ * press on home would publish the draft another test is in the middle of. Here it may send only the studies with this
+ * prefix (lib/edit/slugs.ts, inPublishAll), and the one test that drafts them runs alone, after the rest.
+ */
+export const PUBLISH_ALL_ONLY = "e2e-all-";
 export const HIDDEN_TITLE = "E2E hidden study";
-const THROWAWAY_FROM = { [THROWAWAY.follow]: "sample-clinic-scheduling", [THROWAWAY.followPhone]: "sample-clinic-scheduling", [THROWAWAY.edge]: "sample-clinic-scheduling", [THROWAWAY.phone]: "sample-clinic-scheduling", [THROWAWAY.withHome]: "sample-clinic-scheduling", [THROWAWAY.loop]: "sample-clinic-scheduling", [THROWAWAY.stop]: "sample-clinic-scheduling", [THROWAWAY.media]: "sample-field-notes", [THROWAWAY.edit]: "sample-field-notes", [THROWAWAY.hidden]: "sample-field-notes", [THROWAWAY.tools]: "sample-clinic-scheduling", [THROWAWAY.unpublish]: "sample-field-notes", [THROWAWAY.unpublishPhone]: "sample-field-notes", [THROWAWAY.paste]: "sample-field-notes" };
+const THROWAWAY_FROM = { [THROWAWAY.allOne]: "sample-clinic-scheduling", [THROWAWAY.allTwo]: "sample-clinic-scheduling", [THROWAWAY.follow]: "sample-clinic-scheduling", [THROWAWAY.followPhone]: "sample-clinic-scheduling", [THROWAWAY.edge]: "sample-clinic-scheduling", [THROWAWAY.phone]: "sample-clinic-scheduling", [THROWAWAY.withHome]: "sample-clinic-scheduling", [THROWAWAY.loop]: "sample-clinic-scheduling", [THROWAWAY.stop]: "sample-clinic-scheduling", [THROWAWAY.media]: "sample-field-notes", [THROWAWAY.edit]: "sample-field-notes", [THROWAWAY.hidden]: "sample-field-notes", [THROWAWAY.tools]: "sample-clinic-scheduling", [THROWAWAY.unpublish]: "sample-field-notes", [THROWAWAY.unpublishPhone]: "sample-field-notes", [THROWAWAY.paste]: "sample-field-notes" };
 /**
  * The tests' own content only: the sample-* studies and the throwaways. The real case studies stay out of the store,
  * so a real publish (a new block, a rename, a study hidden or deleted) can never turn the gate red.
@@ -59,8 +65,10 @@ export default defineConfig({
   use: { browserName: "chromium", baseURL: "http://localhost:3200", actionTimeout: 15_000 },
   // The whole site's lock closes every public page for a while, for every test at once: it runs alone, after the rest.
   projects: [
-    { name: "gate", testIgnore: "site-lock.e2e.ts" },
-    { name: "site-lock", testMatch: "site-lock.e2e.ts", dependencies: ["gate"] },
+    { name: "gate", testIgnore: ["site-lock.e2e.ts", "publish-all.e2e.ts"] },
+    // Publish all turns home's own Publish into "Publish all" for every test while its studies wait: alone too.
+    { name: "publish-all", testMatch: "publish-all.e2e.ts", dependencies: ["gate"] },
+    { name: "site-lock", testMatch: "site-lock.e2e.ts", dependencies: ["publish-all"] },
   ],
   webServer: {
     command: "npm run build && npm run start",
@@ -81,6 +89,7 @@ export default defineConfig({
       STORE_FS_LOCKED_DIR: LOCKED_DIR,
       // No network in CI: Vimeo's oEmbed answers from a fixture (videos 201476928 and 76979871, nothing else).
       VIMEO_OEMBED_FAKE: "1",
+      E2E_PUBLISH_ALL_ONLY: PUBLISH_ALL_ONLY,
     },
     reuseExistingServer: false,
     timeout: 240_000,

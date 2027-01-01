@@ -10,7 +10,7 @@ import { LinesField } from "@/lib/edit/lines-field";
 import { HomeEditing } from "@/lib/edit/home-editing";
 import { homeForEditing } from "@/lib/edit/load";
 import { BioField } from "@/lib/edit/bio-field";
-import { isProtected } from "@/lib/edit/slugs";
+import { inPublishAll, isProtected } from "@/lib/edit/slugs";
 
 /**
  * Home in edit mode: the same page as the public home, at rest, under the edit dot, with its bio typed like a text block, its story's
@@ -38,7 +38,11 @@ async function Home() {
   const [{ studies, sentence, bio, lines, change, drafted, passwordSet }, activity] = await Promise.all([homeForEditing(), getGitHubActivity()]);
   return (
     // The lock's state for the rows: useStudyLocks (lib/edit/home-editing) hands it on, with the press and the password.
-    <HomeEditing canStop={getBuildStopper() !== null} initial={change} drafted={drafted} locked={Object.fromEntries(studies.map((study) => [study.slug, study.locked]))} passwordSet={passwordSet}>
+    <HomeEditing
+      canStop={getBuildStopper() !== null}
+      // What Publish all would send: on the site, with a stored draft, not taken off the site, never a sample.
+      waiting={studies.filter((study) => study.status === "Unpublished changes" && !study.offSite && inPublishAll(study.slug)).map((study) => study.slug)}
+      initial={change} drafted={drafted} locked={Object.fromEntries(studies.map((study) => [study.slug, study.locked]))} passwordSet={passwordSet}>
       <HomePage
         editing
         activity={activity}

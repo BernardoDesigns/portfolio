@@ -1,6 +1,6 @@
 {
-  "spec": "docs/specs/publish-follows.md",
-  "files": "d8bd7291438e4cdef7a50606f224ddbda74551f3",
-  "at": "claude/publish-follows at 6b55d31",
+  "spec": "docs/specs/publish-all-from-home.md",
+  "files": "23961f522de092f3a5e829668df108662c43f904",
+  "at": "claude/publish-all-from-home at 3dcfb63",
   "result": "clean"
 }
