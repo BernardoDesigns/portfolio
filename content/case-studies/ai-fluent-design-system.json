@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "ai-fluent-design-system",
-  "updatedAt": "2026-12-31T19:16:04.932Z",
+  "updatedAt": "2027-01-01T16:10:41.758Z",
   "root": {
     "props": {
       "title": "The Agent Carries It, but I Hold The Key",
@@ -17,7 +17,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Change a color in Figma and an AI agent carries it into code, checks it, and waits for my yes. It's a design system built so the design and the product stop drifting apart."
+                "text": "Start anywhere. A sketch, a quick prototype or a simple color change in Figma and an AI agent carries it into code, checks it, and waits for my yes. It's a design system built so the design and the product stop drifting apart and matches how work gets done today."
               }
             ]
           }
