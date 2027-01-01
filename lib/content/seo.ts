@@ -93,7 +93,7 @@ export function studyGraph({ slug, updatedAt, root: { props } }: CaseStudy): Thi
   const description = describeStudy(props);
   const crumbs = [
     ["Home", SITE_URL],
-    ["Work",addressOf("/work")],
+    ["Work", addressOf("/work")],
     [props.title, url],
   ];
   return [
@@ -126,8 +126,9 @@ export function jsonLdText(graph: readonly Thing[]): string {
 export type SitemapEntry = { url: string; lastModified?: string };
 
 /**
- * The sitemap: home, the work list, each public study the build's site.json does not list as locked, and the
- * photography page while it shows. A hidden study is dropped here too, whatever list it came in on: its link is for
+ * The sitemap: home, the work list, each public study that is not `locked`, and the photography page while it shows.
+ * `locked` is every slug site.json lists as locked and every slug the private store holds (app/sitemap.ts). Handed no
+ * studies and no photography, it is home and the work list alone. A hidden study is dropped here too, whatever list it came in on: its link is for
  * whoever has it, and is never told to a search engine.
  */
 export function sitemapOf(studies: readonly CaseStudy[], locked: readonly string[], photography: boolean): SitemapEntry[] {

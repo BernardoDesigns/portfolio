@@ -203,7 +203,8 @@ describe("structured data on a study's page", () => {
 
 describe("the sitemap, as it is served", () => {
   const urls = async () => (await sitemap()).map(({ url }) => url);
-  const failing = (photosClosed: LockedStore["photosClosed"]) => ({ photosClosed }) as LockedStore;
+  /** A store that answers the sitemap's two questions as told, and nothing else. */
+  const failing = (photosClosed: LockedStore["photosClosed"], list: LockedStore["list"]) => ({ photosClosed, list }) as LockedStore;
 
   it("lists the build's public studies and photography, and never a hidden study or one site.json lists as locked", async () => {
     const listed = await urls();
@@ -216,11 +217,25 @@ describe("the sitemap, as it is served", () => {
     for (const entry of await sitemap()) expect(Object.keys(entry).filter((key) => key !== "url" && key !== "lastModified")).toEqual([]);
   });
 
-  it("asks for the request before it asks the store, so it is made on each request and never ahead", async () => {
+  it("never names a study the private store holds as locked, though this build's files and site.json still show it to everyone", async () => {
+    // Locked a minute ago, or a private copy that outlived an unlock: the build knows nothing of either.
     const store = fsLockedStore(lockedDir);
-    stand.store = { ...store, photosClosed: async () => (stand.asked.push("store"), false) };
+    await store.commit({ slug: OPEN, doc: copy(OPEN, { hidden: true }), expect: null, media: [], readMedia: async () => null });
+    const listed = await urls();
+    expect(listed.join(" ")).not.toContain(OPEN);
+    // Nothing else goes with it.
+    expect(listed).toContain(`https://bernardodesigns.com/work/${BARE}`);
+    expect(listed.at(-1)).toBe("https://bernardodesigns.com/photography");
+    await store.remove(OPEN);
+    expect(await urls()).toContain(`https://bernardodesigns.com/work/${OPEN}`);
+  });
+
+  it("asks for the request before it asks the store, and asks the store once: both questions side by side", async () => {
+    const store = fsLockedStore(lockedDir);
+    stand.store = { ...store, photosClosed: async () => (stand.asked.push("photos"), false), list: async () => (stand.asked.push("list"), []) };
     await sitemap();
-    expect(stand.asked).toEqual(["request", "store"]);
+    expect(stand.asked[0]).toBe("request");
+    expect(stand.asked.slice(1).sort()).toEqual(["list", "photos"]);
   });
 
   it("leaves photography out while the store says that page is hidden, and puts it back when it shows again", async () => {
@@ -232,28 +247,36 @@ describe("the sitemap, as it is served", () => {
     expect(await urls()).toContain("https://bernardodesigns.com/photography");
   });
 
-  it("leaves photography out when the store fails, has no credentials, or doesn't answer within 3 seconds", async () => {
+  it("fails closed: home and the work list alone when the store fails on either question, has no credentials, or doesn't answer within 3 seconds", async () => {
+    const BARE_MAP = ["https://bernardodesigns.com", "https://bernardodesigns.com/work"];
     const said = vi.spyOn(console, "error").mockImplementation(() => {});
-    stand.store = failing(async () => {
+    const down = async () => {
       throw new Error("store down");
-    });
-    expect((await urls()).join(" ")).not.toContain("photography");
-    expect(said).toHaveBeenCalledWith(expect.stringContaining("store down"));
+    };
+    // Either question failing is no answer: a study may be locked, or photography hidden, and nothing says which.
+    for (const store of [failing(down, async () => []), failing(async () => false, down), failing(down, down)]) {
+      said.mockClear();
+      stand.store = store;
+      expect(await urls()).toEqual(BARE_MAP);
+      expect(said).toHaveBeenCalledWith(expect.stringContaining("store down"));
+    }
 
     stand.store = undefined;
     vi.stubEnv("STORE", "remote");
     vi.stubEnv("BLOB_STORE_ID", "");
     vi.stubEnv("BLOB_READ_WRITE_TOKEN", "");
-    expect((await urls()).join(" ")).not.toContain("photography");
+    expect(await urls()).toEqual(BARE_MAP);
 
     vi.useFakeTimers();
-    stand.store = failing(() => new Promise(() => {}));
-    const answer: { listed?: string[] } = {};
-    void urls().then((listed) => (answer.listed = listed));
-    await vi.advanceTimersByTimeAsync(2900);
-    expect(answer.listed).toBeUndefined();
-    await vi.advanceTimersByTimeAsync(100);
-    expect(answer.listed?.join(" ")).not.toContain("photography");
-    expect(answer.listed).toContain(`https://bernardodesigns.com/work/${OPEN}`);
+    const never = () => new Promise<never>(() => {});
+    for (const store of [failing(never, async () => []), failing(async () => false, never)]) {
+      stand.store = store;
+      const answer: { listed?: string[] } = {};
+      void urls().then((listed) => (answer.listed = listed));
+      await vi.advanceTimersByTimeAsync(2900);
+      expect(answer.listed).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(100);
+      expect(answer.listed).toEqual(BARE_MAP);
+    }
   });
 });

@@ -8,7 +8,7 @@ The answers are the session's picks, taken from the dry run's suggestions. Berna
 - Gap 2: Must the locked sitemap's 503 show in the local run? | answer: no, `next start` keeps a static page's 200, so it is read as the existing lock test reads it: 200 or 503, `retry-after: 3600`, noindex, and no `<urlset`
 - Gap 3: Where do the ugly cases live? | answer: unit tests on copies of the samples; no file under `content/` changes
 - Gap 4: Which words describe him in the structured data? | answer: the one sentence the meta description uses
-- Gap 5: Does the sitemap ask the store about each study? | answer: no, site.json only; the minutes between a lock and its build are logged as an assumption
+- Gap 5: Does the sitemap ask the store about each study? | answer: changed after the Critic read the build (Jan 1, 2027). It asks the store once, for the list of every slug it holds as locked (`list()`), beside the photography question, and drops those slugs as well as site.json's. With no answer it fails closed: home and `/work` only. Before: "no, site.json only", which named a study for the minutes between a lock and its build, and one whose private copy outlived an unlock
 
 ## Goal
 
@@ -25,7 +25,7 @@ Promises:
 
 - A hidden or locked page is never told to a search engine.
   Check: `npx playwright test --config e2e/gate/playwright.config.ts seo site-lock` | against: fake
-  Kept when: every study the build's files mark hidden is absent from the sitemap, "/photography" leaves it while that page is hidden, and while the whole site is locked the sitemap's address answers with Under construction ("retry-after", noindex) and no "<urlset"
+  Kept when: every study the build's files mark hidden is absent from the sitemap, a study the private store holds as locked leaves it with no build, "/photography" leaves it while that page is hidden, and while the whole site is locked the sitemap's address answers with Under construction ("retry-after", noindex) and no "<urlset"
 - What he publishes is not changed by this build.
   Check: `python3 .github/atelier/published-content.py - origin/main` | against: real
   Kept when: it names no file
@@ -54,8 +54,8 @@ robots.txt (`app/robots.ts`)
 - [ ] Allows everything except `/api/`, and names https://bernardodesigns.com/sitemap.xml. It does not name `/edit`, hidden studies or any locked address. It answers 200 while the whole site is locked.
 
 Sitemap (`app/sitemap.ts`)
-- [ ] Lists home, `/work`, every study in `listPublicCaseStudies()` that site.json does not list as locked, and `/photography`. Whole addresses on the domain. A study's `lastModified` is its `updatedAt`; the others have none. No priority or change frequency (Google ignores both).
-- [ ] Made on each request (`await connection()` before the store is read: a store read that looks at the clock while a page is built ahead fails on Vercel, docs in lib/lock/visitor.ts). `/photography` is left out while the store says that page is hidden, and when the store doesn't answer within 3 seconds or fails.
+- [ ] Lists home, `/work`, every study in `listPublicCaseStudies()` that neither site.json lists as locked nor the private store holds as locked, and `/photography`. Whole addresses on the domain. A study's `lastModified` is its `updatedAt`; the others have none. No priority or change frequency (Google ignores both).
+- [ ] Made on each request (`await connection()` before the store is read: a store read that looks at the clock while a page is built ahead fails on Vercel, docs in lib/lock/visitor.ts). The store is asked once, both questions side by side under one 3 second wait: `photosClosed()` and `list()`. `/photography` is left out while the store says that page is hidden. When the store fails or doesn't answer in time the sitemap fails closed: home and `/work` only, no study and no photography, with a `console.error`.
 - [ ] While the whole site is locked it answers 503 as every public address does: `/sitemap.xml` is added to the proxy's matcher on a line of its own. A signed-in editor still gets it.
 
 Structured data (JSON-LD, one `<script type="application/ld+json">` a page, every `<` written as `\u003c`)

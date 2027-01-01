@@ -155,6 +155,7 @@ test("the sitemap lists home, the work list, every public study and photography 
   expect(answer.headers()["content-type"]).toContain("xml");
   expect(body).toContain("<urlset");
   // The studies the build's files show to everyone: not hidden, and not listed as locked in its site.json.
+  // One the private store alone holds as locked closes its page for every test, so it is tried in site-lock.e2e.ts.
   const open = STUDIES.filter((study) => !study.root.props.hidden && !CARDED.includes(study.slug));
   expect(open.map((study) => study.slug)).toContain("sample-field-notes");
   expect([...locs].sort()).toEqual([SITE, `${SITE}/work`, `${SITE}/photography`, ...open.map((study) => `${SITE}/work/${study.slug}`)].sort());

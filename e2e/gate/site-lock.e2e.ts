@@ -188,6 +188,29 @@ test("Lock whole site asks first, closes every public page at once with no publi
   expect([back.status, back.closed, back.body.includes("<urlset")]).toEqual([200, false, true]);
 });
 
+test("a public study locked in the private store leaves the sitemap at once, with no build, and is back when the store lets it go", async ({ browser }) => {
+  // A sample the build shows to everyone. Locking it closes its page for every test, so it is tried here, alone.
+  const SLUG = "sample-clinic-scheduling";
+  const LOC = `<loc>https://bernardodesigns.com/work/${SLUG}</loc>`;
+  const listing = async () => (await visitor(browser, ["/sitemap.xml"]))[0].body;
+  expect(await listing()).toContain(LOC);
+  const locked = fsLockedStore(LOCKED_DIR);
+  const doc = JSON.parse(fs.readFileSync(path.join(PUBLISH_ROOT, "content", `${SLUG}.json`), "utf8"));
+  await locked.commit({ slug: SLUG, doc, expect: null, media: [], readMedia: async () => null });
+  try {
+    // The build's files and its site.json still call it public: only the store knows, and the sitemap asks it each time.
+    const body = await listing();
+    expect(body).toContain("<urlset");
+    expect(body).not.toContain(SLUG);
+    // Nothing else leaves with it.
+    expect(body).toContain("<loc>https://bernardodesigns.com/work/sample-field-notes</loc>");
+    expect(body).toContain("<loc>https://bernardodesigns.com/photography</loc>");
+  } finally {
+    await locked.remove(SLUG);
+  }
+  expect(await listing()).toContain(LOC);
+});
+
 test("Hide this page puts photography behind the studies' password at once: the link says it is hidden and leads to the password, a right one lands on the page, and Show this page opens it again", async ({ page, browser }) => {
   const PASSWORD = "e2e-photos-password";
   await fsLockedStore(LOCKED_DIR).setPassword(await hashPassword("e2e-an-older-password"));
