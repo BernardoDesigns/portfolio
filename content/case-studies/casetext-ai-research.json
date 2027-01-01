@@ -74,7 +74,7 @@
         "id": "Image-28e59584-f308-4e18-a7b5-142993e8d4ac",
         "image": {
           "src": "/media/casetext-ai-research/298ce87eda4e772164dbe7ab.webp",
-          "alt": "",
+          "alt": "Three laptops showing Casetext: a legal article, the case page for Basic Inc. v. Levinson, and a key passage highlighted in an opinion.",
           "name": "Family.png",
           "width": 2560,
           "height": 543,
@@ -181,7 +181,7 @@
         "id": "Image-e301556d-db2a-4f54-ad03-5654b52b6a40",
         "image": {
           "src": "/media/casetext-ai-research/0a34afb4d1cd9565cdd2b4ae.webp",
-          "alt": "",
+          "alt": "Overlapping screens from older legal research tools: a text-heavy Westlaw page, a Lexis search with dozens of court checkboxes, and a dense case management table.",
           "name": "Competitors.png",
           "width": 2560,
           "height": 1604,
@@ -263,7 +263,7 @@
           {
             "image": {
               "src": "/media/casetext-ai-research/815424976d4073716fb4f242.webp",
-              "alt": "",
+              "alt": "Casetext's CARA upload page: Hi, meet CARA. Securely upload a brief and discover useful case law, with a box to drag a brief into.",
               "name": "ECD_0000_Start.jpg",
               "width": 2880,
               "height": 1668,
@@ -274,7 +274,7 @@
           {
             "image": {
               "src": "/media/casetext-ai-research/f658c44fb5d21e9e3a94fb74.webp",
-              "alt": "",
+              "alt": "CARA's loading screen: a stack of pages floating above the words Analyzing your brief.",
               "name": "ECD_0001_Processing.jpg",
               "width": 2880,
               "height": 1668,
@@ -285,7 +285,7 @@
           {
             "image": {
               "src": "/media/casetext-ai-research/918acd70effc43f3a260173b.webp",
-              "alt": "",
+              "alt": "A CARA result open in Casetext: Qualcomm v. Broadcom with summaries and key passages on the left, and the next recommended case in a sidebar.",
               "name": "Sidebar Scrolled.png",
               "width": 1920,
               "height": 1080,
@@ -440,7 +440,7 @@
         "id": "Image-7760e47d-75bf-41da-8a25-32c88cf76e34",
         "image": {
           "src": "/media/casetext-ai-research/a40220027ef176a7f83f8879.webp",
-          "alt": "",
+          "alt": "A Casetext article with a Next up suggestion below it, and a sidebar of insights written by attorneys about Qualcomm v. Broadcom.",
           "name": "UpNext_CTADesktop.jpg",
           "width": 2880,
           "height": 1800,

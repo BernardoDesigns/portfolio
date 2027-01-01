@@ -173,7 +173,7 @@
           {
             "image": {
               "src": "/media/design-priority-map/ae00cd84125c8784debc780d.webp",
-              "alt": "",
+              "alt": "Customer Feedback card: every request, tagged by surface and kept in the customer's words. Source: Notion, through MCP. 197 records. The AI creates the clusters.",
               "name": "2a-input-customer-feedback.png",
               "width": 804,
               "height": 496,
@@ -184,7 +184,7 @@
           {
             "image": {
               "src": "/media/design-priority-map/211cc23bc392dde85dce22c6.webp",
-              "alt": "",
+              "alt": "Company Profile and Mission card: what the company is trying to be, and what isn't its focus. Source: one written profile. 3 pillars. The algorithm scores mission fit.",
               "name": "2b-input-company-profile-and-mission.png",
               "width": 804,
               "height": 496,
@@ -195,7 +195,7 @@
           {
             "image": {
               "src": "/media/design-priority-map/83cdeaf58a037507b1eca3a5.webp",
-              "alt": "",
+              "alt": "Engineering Effort card: how much work each cluster is, graded from similar shipped work. Source: Linear, through MCP. Scale 0 to 10. The AI proposes a baseline.",
               "name": "2c-input-engineering-effort.png",
               "width": 805,
               "height": 496,
