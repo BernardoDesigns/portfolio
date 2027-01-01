@@ -119,7 +119,8 @@ test("a study that isn't ready is left a draft and named, and the other still go
   await chip(page).getByRole("button", { name: "Page", exact: true }).click();
   await page.getByRole("menuitem", { name: /Discard/ }).click();
   await page.getByRole("button", { name: "Discard draft", exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`/edit/work/${THROWAWAY.allTwo}`), { timeout: 15_000 });
+  // The editor loads again as published: only then is it left, or the two loads cross.
+  await expect(status(page)).toHaveText("Live", { timeout: 15_000 });
   await page.goto("/edit");
   await expect(words(page, THROWAWAY.allTwo)).toHaveCount(0);
 });
