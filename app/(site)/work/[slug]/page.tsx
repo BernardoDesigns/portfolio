@@ -50,8 +50,9 @@ async function load(params: PageProps<"/work/[slug]">["params"]) {
   const study = draft ?? lookup(slug);
   if (!study) notFound();
   // Told to a search engine (its own address, its structured data) only as the sitemap tells it: the published page
-  // of a study that is not hidden and that site.json does not list as locked. Never a draft preview. A study the
-  // private store holds as locked never gets here: the proxy sends its address to the marked one, above.
+  // of a study that is not hidden and that site.json does not list as locked. Never a draft preview. A study locked
+  // since this build is sent to the marked address by the proxy, which serves the page as built only while it still
+  // believes an older "not locked" (30 seconds) or the store doesn't answer (proxy.ts, work).
   const told = !draft && !study.root.props.hidden && !lockedCardSlugs().includes(slug);
   return { study, slug, draft: Boolean(draft), told };
 }
