@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "humblebundle",
-  "updatedAt": "2026-12-31T03:54:35.595Z",
+  "updatedAt": "2027-01-01T20:54:57.644Z",
   "root": {
     "props": {
       "title": "Systems Approach, Four Wins",
@@ -40,7 +40,8 @@
         "Systems"
       ],
       "labels": [
-        "Systems and Automation"
+        "Systems and Automation",
+        "Acquisition"
       ],
       "order": 3,
       "hidden": false,
