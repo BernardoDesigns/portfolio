@@ -4,13 +4,21 @@ import { drainProps } from "@/components/case-transition";
 import { HomePage } from "@/components/home/HomePage";
 import { previewOfItem } from "@/components/home/index-previews";
 import { IndexList } from "@/components/IndexRow";
+import { JsonLd } from "@/components/JsonLd";
 import { getGitHubActivity } from "@/lib/github/activity";
 import { listIndex } from "@/lib/content/repo";
+import { HOME_TITLE, addressOf, homeGraph } from "@/lib/content/seo";
 import { getSiteSettings } from "@/lib/content/site";
+import { PHOTOSTREAM } from "@/lib/flickr/photos";
 import { renderRichText } from "@/lib/puck/rich-text";
 import type { CSSProperties } from "react";
+import { siteConfig } from "./site-config";
 
-export const metadata: Metadata = { title: "Bernardo Garcia" };
+/** Home's title is whole as it is, with no ending, and the description is the root's. The address is its own: no layout sets one. */
+export const metadata: Metadata = { title: { absolute: HOME_TITLE }, alternates: { canonical: addressOf("/") } };
+
+/** His other profiles, for the structured data: the two the footer links to, and his photostream on Flickr. */
+const PROFILES = [...siteConfig.social.filter(({ network }) => network === "github" || network === "linkedin").map(({ href }) => href), PHOTOSTREAM];
 
 /**
  * Home, top to bottom as in Bernardo's Figma (Dec 13, 2026): the name and sentence pinned while the four lines rise
@@ -39,6 +47,8 @@ export default async function Home() {
           index={<IndexList rows={rows} />}
           previews={previews}
         />
+        {/* Inside the main, so the boundary above still wraps one host element and nothing else. */}
+        <JsonLd graph={homeGraph(PROFILES)} />
       </main>
     </ViewTransition>
   );

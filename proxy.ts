@@ -276,7 +276,11 @@ function gate(pathname: string, request: NextRequest) {
  * other API routes, a case study's uploaded media, and the kinds of
  * file public/ and app/ hold (the icons, the fonts, the fingerprint), which the Under construction page needs too. The
  * kinds are named one by one: "anything with an extension" also let through a page's own data (PAGE_DATA, above).
+ *
+ * /sitemap.xml is named on its own, the one .xml that is a public address: it lists the site's pages, so while the whole
+ * site is locked it answers Under construction as they do, and a signed-in editor still gets it. /robots.txt stays out:
+ * it names no page, and a crawler that can't read it may stop reading the site.
  */
 export const config = {
-  matcher: ["/api/edit(.*)", "/media/photography/(.*)", "/((?!api/|_next/|media/|.*\\.(?:avif|gif|ico|jpe?g|mp4|png|svg|txt|webm|webmanifest|webp|woff2?|xml)$).*)"],
+  matcher: ["/api/edit(.*)", "/media/photography/(.*)", "/sitemap.xml", "/((?!api/|_next/|media/|.*\\.(?:avif|gif|ico|jpe?g|mp4|png|svg|txt|webm|webmanifest|webp|woff2?|xml)$).*)"],
 };

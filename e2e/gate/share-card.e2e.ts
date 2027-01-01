@@ -5,6 +5,7 @@ import { expect, test } from "@playwright/test";
  * on his domain, with its size and its words, and the picture is there. docs/specs/share-card.md.
  */
 const PAGES = ["/", "/work", "/work/sample-field-notes", "/photography"];
+const SENTENCE = "I’m a principal product designer shaping concepts into code using the latest technologies.";
 // A platform's reader, which Next gives the whole head at once.
 const READER = { "user-agent": "LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient +http://www.linkedin.com)" };
 
@@ -27,8 +28,9 @@ test("every public page names the share card, and the picture is there", async (
     expect(tag(head, "twitter:card"), page).toBe("summary_large_image");
     expect(tag(head, "og:title"), page).toBe("Bernardo Garcia");
     expect(tag(head, "og:site_name"), page).toBe("Bernardo Garcia");
-    expect(tag(head, "og:description"), page).toBe(tag(head, "description"));
-    expect(tag(head, "description"), page).toMatch(/principal product designer/);
+    // The card's words are the site's own sentence on every page. A page's description for a search result is its
+    // own now (docs/specs/seo.md, e2e/gate/seo.e2e.ts), and the card does not follow it.
+    expect(tag(head, "og:description"), page).toBe(SENTENCE);
 
     // The same picture from this server, by the path and stamp the page gave.
     const { pathname, search } = new URL(picture!);

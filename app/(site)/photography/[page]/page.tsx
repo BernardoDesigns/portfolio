@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { PasswordPage } from "@/components/case/PasswordPage";
 import { ASK_PASSWORD, HiddenPage } from "@/components/oopsie/HiddenPage";
 import { PhotographyPage } from "@/components/PhotographyPage";
-import { pageOf, pagesOf } from "@/lib/content/photo-roll";
+import { pageHref, pageOf, pagesOf } from "@/lib/content/photo-roll";
+import { addressOf, photographyDescription } from "@/lib/content/seo";
 import { getSiteSettings } from "@/lib/content/site";
 import { getFlickrPhotos, PHOTOSTREAM } from "@/lib/flickr/photos";
 import { openLocked } from "@/lib/lock/actions";
@@ -28,7 +29,10 @@ export async function generateMetadata({ params }: { params: Promise<{ page: str
   const { page } = await params;
   // Behind the password: never indexed, and the gate says no more than the address does.
   if (markedPage(page) !== undefined) return { title: "Photography", robots: { index: false, follow: false } };
-  return { title: `Photography, page ${page}` };
+  const at = numbered(page);
+  // A page past the roll's end is not found: it gets no address and no description of its own.
+  if (at < 2 || at > pagesOf(roll().length)) return { title: `Photography, page ${page}` };
+  return { title: `Photography, page ${page}`, description: photographyDescription(undefined, at), alternates: { canonical: addressOf(pageHref(at)) } };
 }
 
 /** A later page of the photography page's own photos, at an address of its own (/photography/2), so Back works and a page can be linked. */

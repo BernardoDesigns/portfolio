@@ -3,8 +3,10 @@ import { draftMode } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { PasswordPage } from "@/components/case/PasswordPage";
+import { JsonLd } from "@/components/JsonLd";
 import { editorSession } from "@/lib/auth/gate";
-import { getLinkableCaseStudy, listStaticSlugs, offSite } from "@/lib/content/repo";
+import { getLinkableCaseStudy, listStaticSlugs, lockedCardSlugs, offSite } from "@/lib/content/repo";
+import { addressOf, describeStudy, studyGraph } from "@/lib/content/seo";
 import { openLocked } from "@/lib/lock/actions";
 import { ASK_PASSWORD, HiddenPage } from "@/components/oopsie/HiddenPage";
 import { markedSlug } from "@/lib/lock/mark";
@@ -47,7 +49,12 @@ async function load(params: PageProps<"/work/[slug]">["params"]) {
   const draft = await preview(slug);
   const study = draft ?? lookup(slug);
   if (!study) notFound();
-  return { study, slug, draft: Boolean(draft) };
+  // Told to a search engine (its own address, its structured data) only as the sitemap tells it: the published page
+  // of a study that is not hidden and that site.json does not list as locked. Never a draft preview. A study locked
+  // since this build is sent to the marked address by the proxy, which serves the page as built only while it still
+  // believes an older "not locked" (30 seconds) or the store doesn't answer (proxy.ts, work).
+  const told = !draft && !study.root.props.hidden && !lockedCardSlugs().includes(slug);
+  return { study, slug, draft: Boolean(draft), told };
 }
 
 export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {
@@ -57,9 +64,17 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
     const study = isSlug(locked) && (await mayOpenLocked()) ? await lookupLocked(locked) : undefined;
     return { title: study ? study.root.props.seo.title.trim() || study.root.props.title : "Private case study", robots: { index: false, follow: false } };
   }
-  const { title, seo, hidden } = (await load(params)).study.root.props;
-  // A hidden study is for whoever has its link, so search engines are asked to leave it out.
-  return { title: seo.title.trim() || title, ...(hidden ? { robots: { index: false, follow: false } } : {}) };
+  const { study, slug, told } = await load(params);
+  const { title, seo, hidden } = study.root.props;
+  const description = describeStudy(study.root.props);
+  return {
+    title: seo.title.trim() || title,
+    // With no words of its own the page keeps the site's sentence.
+    ...(description ? { description } : {}),
+    // A hidden study is for whoever has its link, so search engines are asked to leave it out.
+    ...(hidden ? { robots: { index: false, follow: false } } : {}),
+    ...(told ? { alternates: { canonical: addressOf(`/work/${slug}`) } } : {}),
+  };
 }
 
 export default async function WorkPage({ params, searchParams }: PageProps<"/work/[slug]">) {
@@ -67,11 +82,13 @@ export default async function WorkPage({ params, searchParams }: PageProps<"/wor
   if (locked !== undefined) {
     return <Locked slug={locked} searchParams={searchParams} />;
   }
-  const { study, slug, draft } = await load(params);
+  const { study, slug, draft, told } = await load(params);
   return (
     <>
       {draft ? <PreviewNote slug={slug} /> : null}
       {renderCaseStudy(study)}
+      {/* After the study, and inside the layout's main with it (work/[slug]/layout.tsx). */}
+      {told ? <JsonLd graph={studyGraph(study)} /> : null}
     </>
   );
 }
