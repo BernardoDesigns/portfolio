@@ -5769,6 +5769,14 @@ span.editor-more {
   transition: visibility var(--duration-pour) var(--ease-pour);
 }
 
+/* While a phone's keyboard is up the menu lies on the page, not pinned to the window (Bernardo, Dec 31, 2026: "should
+   never get in the way of the text I'm trying to change"). iOS 26 draws what is pinned out of place once its keyboard
+   has moved the view, and says so nowhere, so the tools lay across the lines being typed. What lies on the page moves
+   with the page. PointerMenu reads which it is and places it to match. */
+:root[data-touch-typing] .editor-pointer {
+  position: absolute;
+}
+
 .editor-pointer > .editor-bar {
   transition: width var(--duration-pour) var(--ease-pour), clip-path var(--duration-pour) var(--ease-pour);
   clip-path: inset(calc(var(--bleed) * -1));

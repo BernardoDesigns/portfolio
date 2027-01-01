@@ -76,6 +76,45 @@ test("while a field is typed in, the publish dot parks above the phone's own bar
   await expect(chip(page)).toHaveCSS("bottom", "16px");
 });
 
+/**
+ * Bernardo's phone, Dec 31, 2026: with the keyboard up the tools lay across the lines of the block he was typing in,
+ * though the block was short and had room under it. iOS 26 draws what is pinned to the window out of place once its
+ * keyboard has moved the view. No browser here does that, so what is tested is the cure: while a field is typed in by
+ * touch the tools lie on the page, and a page the phone has moved carries them with the text.
+ */
+test("typed in by touch, the text tools lie on the page and move with it", async ({ page }) => {
+  await signIn(page);
+  await page.goto(EDIT);
+  const text = await typeIn(page);
+  const apart = async () => {
+    const [bar, field] = [(await menu(page).boundingBox())!, (await text.boundingBox())!];
+    return bar.y + bar.height <= field.y + 1 || bar.y >= field.y + field.height - 1;
+  };
+  await expect(page.locator(".editor-pointer")).toHaveCSS("position", "absolute");
+  await expect.poll(apart).toBe(true);
+  const gap = async () => (await menu(page).boundingBox())!.y - (await text.boundingBox())!.y;
+  const before = await gap();
+  // The phone moves the page under its keyboard, a page with nowhere to scroll included. Here it is given somewhere.
+  await page.evaluate(() => {
+    const more = document.createElement("div");
+    more.id = "moved-by-the-phone";
+    more.style.height = "300px";
+    document.body.append(more);
+    window.scrollTo({ top: 90, behavior: "instant" });
+  });
+  expect(await page.evaluate(() => window.scrollY)).toBe(90);
+  await expect.poll(apart).toBe(true);
+  await expect.poll(gap).toBeCloseTo(before, 0);
+  // Left, the field gives the tools back to the window.
+  await page.evaluate(() => {
+    document.getElementById("moved-by-the-phone")?.remove();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  });
+  await text.evaluate((el) => (el as HTMLElement).blur());
+  await expect(page.locator(":root")).not.toHaveAttribute("data-touch-typing", "");
+  await expect(page.locator(".editor-pointer")).toHaveCSS("position", "fixed");
+});
+
 test("the text tools are never over the line being typed, however little of the window a keyboard leaves", async ({ page }) => {
   await signIn(page);
   await page.goto(EDIT);

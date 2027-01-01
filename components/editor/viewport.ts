@@ -42,6 +42,15 @@ export const heightNow = () => window.visualViewport?.height ?? window.innerHeig
 /** `spanFor` of this window, now. */
 export const spanNow = (): Span => spanFor(window.innerHeight, window.visualViewport);
 
+/**
+ * How far a place in the window is from the same place on the page: nothing for a thing pinned to the window, the
+ * page's own scroll for a thing laid on the page. A box read from the page is counted from the window's corner, so a
+ * thing on the page adds this to it. A phone moves a page that has nowhere to scroll, so the scroll is always read.
+ */
+export function pagePlace(position: string, page: { scrollX: number; scrollY: number }): [number, number] {
+  return position === "absolute" ? [page.scrollX, page.scrollY] : [0, 0];
+}
+
 /** The mark on the edit page's root while a field is typed in on a touch screen: the stylesheet parks the chip higher. */
 export const TYPING = "data-touch-typing";
 
