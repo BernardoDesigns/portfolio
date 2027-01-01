@@ -2,6 +2,14 @@
 
 Bernardo, Jan 1, 2027: "Yes let's do SEO today", answering "The main thing the plan held for after launch is SEO, and none of it is built yet: no sitemap, no search description for each case study, and no structured data".
 
+Gaps: 5, 5 answered
+The answers are the session's picks, taken from the dry run's suggestions. Bernardo was not asked: none of them changes a page.
+- Gap 1: What proves a hidden study stays out of the sitemap? | answer: the browser test also reads the build's own `content/case-studies`, finds every study marked hidden and expects none in the sitemap, and a unit test does it on a hidden copy of a sample
+- Gap 2: Must the locked sitemap's 503 show in the local run? | answer: no, `next start` keeps a static page's 200, so it is read as the existing lock test reads it: 200 or 503, `retry-after: 3600`, noindex, and no `<urlset`
+- Gap 3: Where do the ugly cases live? | answer: unit tests on copies of the samples; no file under `content/` changes
+- Gap 4: Which words describe him in the structured data? | answer: the one sentence the meta description uses
+- Gap 5: Does the sitemap ask the store about each study? | answer: no, site.json only; the minutes between a lock and its build are logged as an assumption
+
 ## Goal
 
 Someone who searches for Bernardo, or for what he has built, finds the site, and the result says what the page is.
@@ -17,7 +25,7 @@ Promises:
 
 - A hidden or locked page is never told to a search engine.
   Check: `npx playwright test --config e2e/gate/playwright.config.ts seo site-lock` | against: fake
-  Kept when: "e2e-throwaway-hidden" is absent from the sitemap, "/photography" leaves it while that page is hidden, and the sitemap answers 503 while the whole site is locked
+  Kept when: every study the build's files mark hidden is absent from the sitemap, "/photography" leaves it while that page is hidden, and while the whole site is locked the sitemap's address answers with Under construction ("retry-after", noindex) and no "<urlset"
 - What he publishes is not changed by this build.
   Check: `python3 .github/atelier/published-content.py - origin/main` | against: real
   Kept when: it names no file
