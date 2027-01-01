@@ -115,6 +115,15 @@ describe("publishAll: home's Publish sends every study with unpublished changes"
     expect(await getStores().drafts.load(ONE)).not.toBeNull();
   });
 
+  it("sends nothing when home's draft can't be read: a lock may wait in it", async () => {
+    await draft(ONE, "One, edited");
+    await fs.writeFile(path.join(process.env.STORE_FS_DRAFTS_DIR!, "_home.json"), "{ not json");
+    const result = await publishAll();
+    expect(result).toMatchObject({ ok: false, error: expect.stringContaining("Home's draft couldn't be read") });
+    expect(await onSite(ONE)).not.toBe("One, edited");
+    expect(await getStores().drafts.load(ONE)).not.toBeNull();
+  });
+
   it("refuses without a session, and on a preview deployment", async () => {
     await draft(ONE, "One, edited");
     vi.stubEnv("VERCEL_ENV", "preview");

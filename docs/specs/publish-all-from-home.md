@@ -41,14 +41,14 @@ On Dec 28 he passed over "one Publish for everything" for a study's button. This
 3. A study is sent as its draft is stored when its turn comes, read on the server after home has gone. There is no tab to speak for it, so no tab conflict is checked.
 4. `publishDraft` is split: `publishStudy` does one study, and a study's own Publish is that and then home, as before.
 5. The server works out what waits. What is on the site is read before home goes, so a draft home has just put behind the password is not sent as "unpublished changes".
-6. A home draft that can't be read counts as none, as home's page counts it. The studies still go.
+6. A home draft that can't be read: nothing goes, and the bar says so (changed after the Critic's read: a lock pressed on home may wait in that draft, and a study sent past it could land in the open). A study's own Publish still sends that study.
 7. Home's publish can say it failed after its commit landed ("The rest is published. Publish again to finish."). Then no study is sent and the second press finishes, as today.
 8. Spare builds: every commit before the last. The client stops them and Stop's answer is the first that could not be stopped, else the followed build's.
 9. The rows learn what went from `HomeEditing` (`usePublishedAll`).
 10. A study that went but whose draft is still stored (it couldn't be deleted, or another tab saved one meanwhile) keeps its row's words and still waits.
-11. The whys: its checks, the first problem and `Open it to fix.`; the published page changed since the draft began, with `Open it to fix.`, never overwritten; a draft that can't be read, with `Open it to fix.`; the store's own words otherwise. A draft gone by its turn is passed over in silence.
+11. The whys: its checks, the first problem and `Open it to fix.`; the published page changed since the draft began, with `Open it to fix.`, never overwritten; a draft that can't be read, with `Open it to fix.`; the store's own words otherwise. A draft gone by its turn (published, discarded or taken off the site from another tab) is passed over in silence and no longer lights the button; when nothing else went, the page loads again.
 12. A locked study whose private copy went but whose row in the index did not: the bar says `"<Title>": ` and the store's sentence, since "wasn't published" would be false. It still waits.
-13. One alert holds every skipped study's sentence, in the order sent. No link in it: the row is the way in.
+13. One alert holds every skipped study's sentence, in the order sent. No link in it: the row is the way in. How the build or a stop ended is said before it, never hidden by it.
 14. Retry publish shows when the whole press failed and home has a draft or a study waits. A skip leaves `Publish all`.
 15. While the press runs, a row's link does nothing. An edit on home made during it starts a new draft and stays on the page. No answer at all from the server loads the page again, as the stores then have it.
 16. Stop cancels builds, not commits: the studies' files are in the repo and their rows read Published, and the bar's stop words say the site still shows the version before. The next publish's build carries them.

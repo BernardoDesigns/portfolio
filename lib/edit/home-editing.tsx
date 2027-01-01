@@ -116,7 +116,10 @@ type Props = {
 export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/", title = "Home", locked: lockedAtLoad, passwordSet: passwordAtLoad = false, canStop = false, waiting: waitingAtLoad, children }: Props) {
   // The studies Publish all has sent and left no draft of. What still waits is the rest.
   const [went, setWent] = useState<ReadonlySet<string>>(NO_ALL.went);
-  const studiesWaiting = useMemo(() => (page === "home" ? (waitingAtLoad ?? []).filter((slug) => !went.has(slug)) : []), [page, waitingAtLoad, went]);
+  const [passed, setPassed] = useState<ReadonlySet<string>>(NO_ALL.went);
+  // What Publish all left out and why, kept apart from trouble so the build's own news still shows beside it.
+  const [skipped, setSkipped] = useState("");
+  const studiesWaiting = useMemo(() => (page === "home" ? (waitingAtLoad ?? []).filter((slug) => !went.has(slug) && !passed.has(slug)) : []), [page, waitingAtLoad, went, passed]);
   // The draft as the page has it, and as the store last kept it.
   const change = useRef(initial);
   const kept = useRef(initial);
@@ -195,6 +198,7 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
       stop.reset();
       setBuild(null);
       setTrouble("");
+      setSkipped("");
       // The build goes on all the same: it is followed from the record now, which says this edit came after.
       markLater(pageOf(location.pathname));
       return send();
@@ -232,6 +236,7 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
     publishingNow.current = true;
     setPublishFailed(false);
     setTrouble("");
+    setSkipped("");
     stopBuild.current();
     stop.reset();
     await queue.current;
@@ -250,14 +255,21 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
       setPublishing(false);
       publishingNow.current = false;
       if (!result.ok) {
+        stop.reset();
         setPublishFailed(true);
         return setTrouble(result.error);
       }
       homeWent = result.home;
       nothing = !result.home && result.went.length === 0;
+      // Passed over in silence: published, discarded or taken off the site from another tab since this page loaded.
+      // It no longer waits here; when nothing else went either, the page loads again and shows what is true.
+      const answered = new Set([...result.went.map((study) => study.slug), ...result.skipped.map((study) => study.slug)]);
+      const passed = studiesWaiting.filter((slug) => !answered.has(slug));
+      if (nothing && passed.length && !result.skipped.length) return window.location.reload();
+      if (passed.length) setPassed((now) => new Set([...now, ...passed]));
       const gone = result.went.filter((study) => !study.stays).map((study) => study.slug);
       if (gone.length) setWent((now) => new Set([...now, ...gone]));
-      if (result.skipped.length) setTrouble(result.skipped.map((study) => study.words).join(" "));
+      setSkipped(result.skipped.map((study) => study.words).join(" "));
       commit = result.commits.at(-1) ?? null;
       // One build to wait for and to pay for: every commit before the last is spare, where a stop is set up. Stop then
       // means none of them goes live, and the first that couldn't be stopped is the answer.
@@ -382,7 +394,9 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
   // Case studies waiting are unpublished changes as home sees them: the dot and the words say so, and Publish is lit.
   const status: SaveStatus = saving ? "saving" : unsaved ? "error" : drafted ? "saved" : (build && build !== "live") || studiesWaiting.length ? "unpublished" : "live";
   const all = useMemo<All>(() => ({ went, busy: () => publishingNow.current }), [went]);
-  const news = trouble || stopNews || (build && build !== "building" && build !== "live" ? BUILD[build] : "");
+  // A skipped study's sentence never hides how the stop or the build ended: both are said.
+  const ended = stopNews || (build && build !== "building" && build !== "live" ? BUILD[build] : "");
+  const news = trouble || [ended, skipped].filter(Boolean).join(" ");
 
   return (
     <HomeEdit value={edit}>

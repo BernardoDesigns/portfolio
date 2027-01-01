@@ -209,8 +209,14 @@ export async function publishAll(): Promise<PublishAllResult> {
   const [inRepo, behind, stored] = await Promise.all([published.list(), locked.list().catch(() => [] as string[]), drafts.list()]);
   const live = new Set([...inRepo, ...behind]);
   const waiting = stored.map((draft) => draft.slug).filter((slug) => live.has(slug) && inPublishAll(slug));
-  // A home draft that can't be read counts as none, as home's own page counts it.
-  const ownDraft = await home.load().catch(() => null);
+  // A home draft that can't be read may hold a lock or an eye that hasn't gone yet, and a study sent past it could
+  // land in the open. Nothing goes. A study's own Publish still sends that study.
+  let ownDraft;
+  try {
+    ownDraft = await home.load();
+  } catch {
+    return { ok: false, error: "Home's draft couldn't be read, so nothing was published. Publish a case study from its own page." };
+  }
   const commits: string[] = [];
   if (ownDraft) {
     const { publishHome } = await import("./home");
