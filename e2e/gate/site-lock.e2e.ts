@@ -99,6 +99,27 @@ test("Lock whole site asks first, closes every public page at once with no publi
     expect(body, at).not.toContain("home-index");
     expect(body, at).not.toContain("Selected work");
   }
+  // The sitemap lists the site's pages, so its address is closed with them: Under construction, and no list. The
+  // proxy asks for 503 here too, and `next start` keeps the static page's 200 (docs/specs/seo.md, gap 2).
+  const [listed] = await visitor(browser, ["/sitemap.xml"]);
+  expect([listed.closed, listed.cache, listed.robots]).toEqual([true, "private, no-store", "noindex, nofollow"]);
+  expect([200, 503]).toContain(listed.status);
+  expect(listed.body.length).toBe(home.length);
+  expect(listed.body).not.toContain("<urlset");
+  expect(listed.body).not.toContain("<loc>");
+  // Under construction names no address of its own, and carries no structured data.
+  expect(home).toContain("<title>Under construction | Bernardo Garcia</title>");
+  expect(home).not.toContain('rel="canonical"');
+  expect(home).not.toContain("ld+json");
+  // robots.txt names no page, and a crawler has to be able to read it: it answers as ever.
+  const [robots] = await visitor(browser, ["/robots.txt"]);
+  expect([robots.status, robots.closed]).toEqual([200, false]);
+  expect(robots.body).toContain("Sitemap: https://bernardodesigns.com/sitemap.xml");
+  // The editor, signed in, still gets the sitemap.
+  const own = await page.request.get("/sitemap.xml");
+  expect([own.status(), own.headers()["retry-after"]]).toEqual([200, undefined]);
+  expect(await own.text()).toContain("<loc>https://bernardodesigns.com/work/sample-field-notes</loc>");
+
   // The way in from the locked page itself: a finger held still on the print fills the ring, then sign-in opens. A finger
   // that moves is rubbing the print, and opens nothing.
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
@@ -162,6 +183,9 @@ test("Lock whole site asks first, closes every public page at once with no publi
   await expect(again.getByRole("button", { name: "Page", exact: true })).toBeVisible();
   await expect.poll(async () => (await visitor(browser, ["/"]))[0].closed, { timeout: 25_000, intervals: [1000] }).toBe(false);
   for (const { at, status, closed } of await visitor(browser, PUBLIC)) expect([at, status, closed]).toEqual([at, at.endsWith("no-such-case-study") ? 404 : 200, false]);
+  // And the sitemap is a list again.
+  const [back] = await visitor(browser, ["/sitemap.xml"]);
+  expect([back.status, back.closed, back.body.includes("<urlset")]).toEqual([200, false, true]);
 });
 
 test("Hide this page puts photography behind the studies' password at once: the link says it is hidden and leads to the password, a right one lands on the page, and Show this page opens it again", async ({ page, browser }) => {
@@ -208,6 +232,18 @@ test("Hide this page puts photography behind the studies' password at once: the 
   };
   await expect.poll(() => gated("/photography"), { timeout: 25_000, intervals: [1000] }).toBe(true);
   expect(await gated("/photography/2")).toBe(true);
+  // Hidden, the page is told to no search engine: it leaves the sitemap, which asks the store each time, and the page
+  // that asks for the password names no address and says nothing of the photographs.
+  const listing = async () => (await visitor(browser, ["/sitemap.xml"]))[0].body;
+  expect(await listing()).toContain("<loc>https://bernardodesigns.com/work</loc>");
+  expect(await listing()).not.toContain("https://bernardodesigns.com/photography");
+  for (const at of ["/photography", "/photography/2"]) {
+    const [{ body }] = await visitor(browser, [at]);
+    expect(body, at).toContain("<title>Photography | Bernardo Garcia</title>");
+    expect(body, at).not.toContain('rel="canonical"');
+    expect(body, at).not.toContain("Photographs by Bernardo Garcia");
+    expect(body, at).not.toContain("ld+json");
+  }
   // The rest of the site is as it was, and the address the locked page is sent to is no address.
   for (const { at, status, closed } of await visitor(browser, ["/", "/work"])) expect([at, status, closed]).toEqual([at, 200, false]);
   expect((await visitor(browser, ["/photography/~1"]))[0].status).toBe(404);
@@ -282,4 +318,6 @@ test("Hide this page puts photography behind the studies' password at once: the 
   await expect(chip(page).getByRole("status").filter({ hasText: "Photography is showing" })).toHaveText("Photography is showing. Anyone can see it.", { timeout: 10_000 });
   expect(fs.existsSync(PHOTOS_MARK)).toBe(false);
   await expect.poll(() => gated("/photography"), { timeout: 25_000, intervals: [1000] }).toBe(false);
+  // Showing again, it is back in the sitemap.
+  expect((await visitor(browser, ["/sitemap.xml"]))[0].body).toContain("<loc>https://bernardodesigns.com/photography</loc>");
 });
