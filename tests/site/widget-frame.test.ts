@@ -6,7 +6,7 @@ import { WidgetFrame } from "../../components/blocks/WidgetFrame";
 import { widgetOf } from "../../lib/content/widgets";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const ADDRESS = "https://ask-the-map-theta.vercel.app/map/embed";
+const ADDRESS = "https://ask-the-map.bernardodesigns.com/map/embed";
 const map = widgetOf(ADDRESS)!;
 
 // The browser's "is it on screen" watcher, by hand: a test says when the widget's space comes into view.

@@ -346,7 +346,7 @@ describe("embed", () => {
 });
 
 describe("embed, a trusted widget", () => {
-  const map = widgetOf("https://ask-the-map-theta.vercel.app/map/embed")!;
+  const map = widgetOf("https://ask-the-map.bernardodesigns.com/map/embed")!;
   const widget = { ...embed, src: "", widget: map };
   const placement = { start: 3, span: 6 };
   const at = 'data-start="3" data-span="6"';
@@ -354,7 +354,7 @@ describe("embed, a trusted widget", () => {
   it("holds the widget's space on the server, with a plain link for a visitor without scripts and no frame yet", () => {
     const out = render(createElement(Embed, { ...widget, placement }));
     expect(out).toContain(`<figure class="embed" ${at}><div class="widget-box" data-widget="">`);
-    expect(out).toContain('<noscript><p class="embed-link"><a href="https://ask-the-map-theta.vercel.app/map/embed" target="_blank" rel="noreferrer">Open Ask the map in a new tab</a></p></noscript>');
+    expect(out).toContain('<noscript><p class="embed-link"><a href="https://ask-the-map.bernardodesigns.com/map/embed" target="_blank" rel="noreferrer">Open Ask the map in a new tab</a></p></noscript>');
     expect(out).toContain("<figcaption>C</figcaption>");
     // The frame is added in the browser, where the theme is known. No shape, no corner points, no card.
     expect(out).not.toMatch(/<iframe|style=|data-resize-height|class="btn"|<img|Paste a link/);

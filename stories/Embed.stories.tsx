@@ -97,7 +97,7 @@ export const MakeOpenNoPoster: Story = { args: { ...file, poster: undefined }, p
 // A trusted widget: no box, as tall as it says it is, locked to scripts alone. The widget itself is another site's, so
 // this checks the frame the page gives it and nothing the widget draws.
 export const Widget: Story = {
-  args: { src: "", title: "", caption: "Ask the map, live.", widget: widgetOf("https://ask-the-map-theta.vercel.app/map/embed") },
+  args: { src: "", title: "", caption: "Ask the map, live.", widget: widgetOf("https://ask-the-map.bernardodesigns.com/map/embed") },
   play: async ({ canvasElement }) => {
     const frame = canvasElement.querySelector("iframe")!;
     await expect(frame.getAttribute("sandbox")).toBe("allow-scripts");

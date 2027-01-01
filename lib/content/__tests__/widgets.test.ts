@@ -4,38 +4,38 @@ import path from "node:path";
 import { parseCaseStudy } from "../schema";
 import { WIDGET_HEIGHT, WIDGET_NAMES, isWidgetLink, widgetLinkFrom, themeMessage, widgetHeight, widgetHref, widgetMessage, widgetOf, widgetSrc } from "../widgets";
 
-const ADDRESS = "https://ask-the-map-theta.vercel.app/map/embed";
+const ADDRESS = "https://ask-the-map.bernardodesigns.com/map/embed";
 const map = widgetOf(ADDRESS)!;
 
 describe("the widget list", () => {
   it("takes the widget's own address, whole, over https", () => {
     expect(map.name).toBe("Ask the map");
-    for (const link of [ADDRESS, "https://ASK-THE-MAP-THETA.vercel.app/map/embed", "https://ask-the-map-theta.vercel.app:443/map/embed"]) expect(isWidgetLink(link), link).toBe(true);
+    for (const link of [ADDRESS, "https://ASK-THE-MAP.bernardodesigns.com/map/embed", "https://ask-the-map.bernardodesigns.com:443/map/embed"]) expect(isWidgetLink(link), link).toBe(true);
   });
 
   it("turns away a look-alike host, another path, http and anything added to the address", () => {
     for (const link of [
       "",
-      "http://ask-the-map-theta.vercel.app/map/embed",
-      "https://ask-the-map-theta.vercel.app.evil.example/map/embed",
-      "https://evil.example/ask-the-map-theta.vercel.app/map/embed",
-      "https://ask-the-map-thetа.vercel.app/map/embed",
+      "http://ask-the-map.bernardodesigns.com/map/embed",
+      "https://ask-the-map.bernardodesigns.com.evil.example/map/embed",
+      "https://evil.example/ask-the-map.bernardodesigns.com/map/embed",
+      "https://аsk-the-map.bernardodesigns.com/map/embed",
       "https://ask-the-map.vercel.app/map/embed",
-      "https://x.ask-the-map-theta.vercel.app/map/embed",
-      "https://ask-the-map-theta.vercel.app/",
-      "https://ask-the-map-theta.vercel.app/map",
-      "https://ask-the-map-theta.vercel.app/map/embed/",
-      "https://ask-the-map-theta.vercel.app/map/embed/more",
-      "https://ask-the-map-theta.vercel.app/map/embedded",
-      "https://ask-the-map-theta.vercel.app/MAP/embed",
-      "https://ask-the-map-theta.vercel.app:8443/map/embed",
-      "https://user@ask-the-map-theta.vercel.app/map/embed",
-      "https://user:pass@ask-the-map-theta.vercel.app/map/embed",
-      "https://ask-the-map-theta.vercel.app/map/embed?theme=dark",
-      "https://ask-the-map-theta.vercel.app/map/embed?",
-      "https://ask-the-map-theta.vercel.app/map/embed#x",
-      "//ask-the-map-theta.vercel.app/map/embed",
-      "ask-the-map-theta.vercel.app/map/embed",
+      "https://x.ask-the-map.bernardodesigns.com/map/embed",
+      "https://ask-the-map.bernardodesigns.com/",
+      "https://ask-the-map.bernardodesigns.com/map",
+      "https://ask-the-map.bernardodesigns.com/map/embed/",
+      "https://ask-the-map.bernardodesigns.com/map/embed/more",
+      "https://ask-the-map.bernardodesigns.com/map/embedded",
+      "https://ask-the-map.bernardodesigns.com/MAP/embed",
+      "https://ask-the-map.bernardodesigns.com:8443/map/embed",
+      "https://user@ask-the-map.bernardodesigns.com/map/embed",
+      "https://user:pass@ask-the-map.bernardodesigns.com/map/embed",
+      "https://ask-the-map.bernardodesigns.com/map/embed?theme=dark",
+      "https://ask-the-map.bernardodesigns.com/map/embed?",
+      "https://ask-the-map.bernardodesigns.com/map/embed#x",
+      "//ask-the-map.bernardodesigns.com/map/embed",
+      "ask-the-map.bernardodesigns.com/map/embed",
       "javascript:alert(1)",
       `<iframe src="${ADDRESS}"></iframe>`,
     ])
@@ -44,8 +44,27 @@ describe("the widget list", () => {
 
   it("builds the frame's address from the list, with the page's theme in it", () => {
     expect(widgetSrc(map, "dark")).toBe(`${ADDRESS}?theme=dark`);
-    expect(widgetSrc(widgetOf("https://ASK-THE-MAP-THETA.vercel.app:443/map/embed")!, "light")).toBe(`${ADDRESS}?theme=light`);
+    expect(widgetSrc(widgetOf("https://ASK-THE-MAP.bernardodesigns.com:443/map/embed")!, "light")).toBe(`${ADDRESS}?theme=light`);
     expect(widgetHref(map)).toBe(ADDRESS);
+  });
+});
+
+// Ask the map moved on Jan 1, 2027. Studies and drafts saved before then hold the old address.
+describe("a widget's old address", () => {
+  const OLD = "https://ask-the-map-theta.vercel.app/map/embed";
+
+  it("still runs the widget, framed and linked from the new address", () => {
+    expect(widgetOf(OLD)).toBe(map);
+    expect(widgetSrc(widgetOf(OLD)!, "dark")).toBe(`${ADDRESS}?theme=dark`);
+    expect(widgetHref(widgetOf(OLD)!)).toBe(ADDRESS);
+  });
+
+  it("is saved as the new one when it is typed in the editor", () => {
+    for (const typed of [OLD, "ask-the-map-theta.vercel.app", "https://ask-the-map-theta.vercel.app/map?theme=dark"]) expect(widgetLinkFrom(typed), typed).toBe(ADDRESS);
+  });
+
+  it("is matched as strictly as the new one", () => {
+    for (const link of ["http://ask-the-map-theta.vercel.app/map/embed", `${OLD}/`, `${OLD}?theme=dark`, "https://ask-the-map-theta.vercel.app:8443/map/embed", "https://ask-the-map-theta.vercel.app.evil.example/map/embed"]) expect(isWidgetLink(link), link).toBe(false);
   });
 });
 
@@ -109,14 +128,14 @@ describe("a widget link as typed in the editor", () => {
   it("reads any page on the widget's own site as the widget, and gives back the listed address", () => {
     for (const typed of [
       ADDRESS,
-      "https://ask-the-map-theta.vercel.app",
-      "https://ask-the-map-theta.vercel.app/",
-      "https://ask-the-map-theta.vercel.app/map",
-      "https://ask-the-map-theta.vercel.app/map/embed/",
-      "https://ask-the-map-theta.vercel.app/map/embed?theme=dark#top",
-      "http://ask-the-map-theta.vercel.app/map",
-      "ask-the-map-theta.vercel.app/map",
-      "  ASK-THE-MAP-THETA.vercel.app  ",
+      "https://ask-the-map.bernardodesigns.com",
+      "https://ask-the-map.bernardodesigns.com/",
+      "https://ask-the-map.bernardodesigns.com/map",
+      "https://ask-the-map.bernardodesigns.com/map/embed/",
+      "https://ask-the-map.bernardodesigns.com/map/embed?theme=dark#top",
+      "http://ask-the-map.bernardodesigns.com/map",
+      "ask-the-map.bernardodesigns.com/map",
+      "  ASK-THE-MAP.bernardodesigns.com  ",
     ])
       expect(widgetLinkFrom(typed), typed).toBe(ADDRESS);
   });
@@ -125,14 +144,14 @@ describe("a widget link as typed in the editor", () => {
     for (const typed of [
       "",
       "ask the map",
-      "https://ask-the-map-theta.vercel.app.evil.example/map/embed",
-      "https://evil.example/ask-the-map-theta.vercel.app/map/embed",
-      "https://ask-the-map-theta.vercel.app:8443/map/embed",
-      "https://user:pass@ask-the-map-theta.vercel.app/map/embed",
-      "https://evil.example@ask-the-map-theta.vercel.app/map/embed",
-      "https://ask-the-map-theta.vercel.app@evil.example/map/embed",
-      "https://ask-the-map-theta-vercel.app/map/embed",
-      "javascript:alert(1)//ask-the-map-theta.vercel.app",
+      "https://ask-the-map.bernardodesigns.com.evil.example/map/embed",
+      "https://evil.example/ask-the-map.bernardodesigns.com/map/embed",
+      "https://ask-the-map.bernardodesigns.com:8443/map/embed",
+      "https://user:pass@ask-the-map.bernardodesigns.com/map/embed",
+      "https://evil.example@ask-the-map.bernardodesigns.com/map/embed",
+      "https://ask-the-map.bernardodesigns.com@evil.example/map/embed",
+      "https://ask-the-map-bernardodesigns.com/map/embed",
+      "javascript:alert(1)//ask-the-map.bernardodesigns.com",
       "https://example.com/widget",
     ])
       expect(widgetLinkFrom(typed), typed).toBeUndefined();
@@ -165,12 +184,12 @@ describe("an Embed block's link, in the schema", () => {
 
   it("takes any other https page as a page, never as the widget, and turns away http", () => {
     for (const mode of ["draft", "publish"] as const) {
-      for (const url of ["https://ask-the-map-theta.vercel.app.evil.example/map/embed", "https://ask-the-map-theta.vercel.app/map", "https://ask-the-map-theta.vercel.app/map/embed?theme=dark", "https://example.com/widget"]) {
+      for (const url of ["https://ask-the-map.bernardodesigns.com.evil.example/map/embed", "https://ask-the-map.bernardodesigns.com/map", "https://ask-the-map.bernardodesigns.com/map/embed?theme=dark", "https://example.com/widget"]) {
         expect(takes(url, mode), `${mode} ${url}`).toBe(true);
         // Only the listed address, whole, gets the widget's bare frame and its messages.
         expect(widgetOf(url), url).toBeUndefined();
       }
-      expect(takes("http://ask-the-map-theta.vercel.app/map/embed", mode), mode).toBe(false);
+      expect(takes("http://ask-the-map.bernardodesigns.com/map/embed", mode), mode).toBe(false);
     }
   });
 });
