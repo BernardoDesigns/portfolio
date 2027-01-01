@@ -21,7 +21,7 @@ import {
 } from "../stores";
 import { stopWithRetries, type StopAnswer } from "./build-stop";
 import { onPreview, PREVIEW_PUBLISH } from "./preview";
-import { isProtected } from "./slugs";
+import { inPublishAll, isProtected } from "./slugs";
 
 export type SaveResult = { ok: true; etag: string; savedAt: string } | { ok: false; conflict: true } | { ok: false; error: string };
 
@@ -99,25 +99,47 @@ async function homeAlong(): Promise<HomeAlong | undefined> {
  */
 export async function publishDraft(slug: string, etag: string | null, overwrite = false): Promise<PublishResult> {
   await requireEditor();
-  if (!isSlug(slug)) return { ok: false, problems: ["That isn't a case study."] };
-  if (onPreview()) return { ok: false, problems: [PREVIEW_PUBLISH] };
-  if (isProtected(slug)) return { ok: false, problems: ["Sample case studies aren't published from the editor: the tests read them. Duplicate it instead."] };
+  const went = await publishStudy(slug, { etag }, overwrite);
+  if (!went.ok) return went.why;
+  // Home goes too. It can write this study's file again (an eye pressed on its row), and can have done so even when
+  // it then says it failed, so the sha and the eye the tab keeps for its next publish are read after it, either way.
+  const along = await homeAlong();
+  const back = along ? await getStores().published.read(slug).catch(() => null) : null;
+  const eye = back ? { hidden: back.doc.root.props.hidden === true } : {};
+  return { ok: true, sha: back?.sha ?? went.sha, commit: went.commit, ...(went.left ? { draftLeft: true as const } : {}), ...(along ? { home: along, ...eye } : {}) };
+}
+
+type Refused = Exclude<PublishResult, { ok: true }>;
+/** unreadable: the stored draft can't be read. left: the draft couldn't be deleted. stays: a draft is still stored (left, or another tab saved one meanwhile). */
+type StudyWent = { ok: true; sha: string; commit: string | null; left: boolean; stays: boolean; title: string } | { ok: false; why: Refused; unreadable?: true; title?: string };
+
+/**
+ * One study's stored draft, checked, committed with its media and deleted: what a study's Publish does before home goes
+ * along. `which.etag`: the draft the tab last saved, and any other is a conflict. "stored": the draft as it is stored
+ * now, for home's Publish all, which has no tab of that study to speak for. The caller has asked who is signed in.
+ */
+async function publishStudy(slug: string, which: { etag: string | null } | "stored", overwrite = false): Promise<StudyWent> {
+  if (!isSlug(slug)) return { ok: false, why: { ok: false, problems: ["That isn't a case study."] } };
+  if (onPreview()) return { ok: false, why: { ok: false, problems: [PREVIEW_PUBLISH] } };
+  if (isProtected(slug)) return { ok: false, why: { ok: false, problems: ["Sample case studies aren't published from the editor: the tests read them. Duplicate it instead."] } };
   const { drafts, media, published, locked, home } = getStores();
   const draft = await drafts.load(slug).catch((error: unknown) => {
     if (error instanceof ContentError || error instanceof SyntaxError) return "unreadable" as const;
     throw error;
   });
-  if (draft === "unreadable") return { ok: false, problems: [UNREADABLE] };
-  if (!draft || draft.etag !== etag) return { ok: false, conflict: true };
+  if (draft === "unreadable") return { ok: false, unreadable: true, why: { ok: false, problems: [UNREADABLE] } };
+  if (!draft || (which !== "stored" && draft.etag !== which.etag)) return { ok: false, why: { ok: false, conflict: true } };
+  const title = draft.doc.root.props.title || slug;
+  const refused = (why: Refused): StudyWent => ({ ok: false, why, title });
   const check = await checkForPublish(draft.doc);
-  if (!check.ok) return check;
+  if (!check.ok) return refused(check);
   if (!(await locked.has(slug))) {
     // The index shows it locked already, but until home is published this publish would go to the public repo.
     const pending = await home.load().catch((error: unknown) => {
       if (error instanceof ContentError || error instanceof SyntaxError) return null;
       throw error;
     });
-    if (pending?.locked?.[slug]) return { ok: false, problems: [LOCK_WAITING] };
+    if (pending?.locked?.[slug]) return refused({ ok: false, problems: [LOCK_WAITING] });
   }
   try {
     const { sha, commit } = await published.commit({
@@ -130,27 +152,93 @@ export async function publishDraft(slug: string, etag: string | null, overwrite 
     // Published either way, so a failed delete doesn't turn this into an error, but the tab says so. A draft another
     // tab saved meanwhile stays (ifMatch) and is that tab's to publish.
     const left = await drafts.delete(slug, { ifMatch: draft.etag }).then(
-      () => false,
+      () => "gone" as const,
       (error: unknown) => {
-        if (error instanceof DraftConflictError) return false;
+        if (error instanceof DraftConflictError) return "another" as const;
         // The message only (Blob's own words, no token).
         console.error(`publish ${slug}: the draft wasn't deleted: ${(error as Error).message}`);
-        return true;
+        return "left" as const;
       },
     );
-    // Home goes too. It can write this study's file again (an eye pressed on its row), and can have done so even when
-    // it then says it failed, so the sha and the eye the tab keeps for its next publish are read after it, either way.
-    const along = await homeAlong();
-    const back = along ? await published.read(slug).catch(() => null) : null;
-    const eye = back ? { hidden: back.doc.root.props.hidden === true } : {};
-    return { ok: true, sha: back?.sha ?? sha, commit, ...(left ? { draftLeft: true as const } : {}), ...(along ? { home: along, ...eye } : {}) };
+    return { ok: true, sha, commit, left: left === "left", stays: left !== "gone", title };
   } catch (error) {
-    if (error instanceof PublishConflictError) return { ok: false, changed: true };
-    if (error instanceof MissingMediaError) return { ok: false, problems: [error.message] };
+    if (error instanceof PublishConflictError) return refused({ ok: false, changed: true });
+    if (error instanceof MissingMediaError) return refused({ ok: false, problems: [error.message] });
     // The private copy is written and the draft is kept: the same Publish again finds the copy and only does the card.
-    if (error instanceof IndexSyncError) return { ok: false, problems: [`It's published behind the password, but its row in the index couldn't be brought up to date (${error.why}). Publish again to finish.`] };
+    if (error instanceof IndexSyncError) return refused({ ok: false, problems: [`It's published behind the password, but its row in the index couldn't be brought up to date (${error.why}). Publish again to finish.`] });
     throw error;
   }
+}
+
+/** A study Publish all left as a draft, and why, in the bar's words. */
+export type Skipped = { slug: string; words: string };
+/**
+ * home: home's own draft went. went: the studies published, in the order sent; `stays`: a draft of it is still stored
+ * (it couldn't be deleted, or another tab saved one meanwhile), so its row keeps its words. commits: every commit that
+ * starts a build, in order; the last is the one to follow and the others are spare.
+ */
+export type PublishAllResult = { ok: true; home: boolean; went: { slug: string; stays: boolean }[]; skipped: Skipped[]; commits: string[] } | { ok: false; error: string };
+
+const FIX = "Open it to fix.";
+/** Why a study was left out, for the bar. null: nothing to say (its draft was gone by the time it was read). */
+function skipWords(title: string, went: Extract<StudyWent, { ok: false }>): string | null {
+  const { why } = went;
+  const not = `"${title}" wasn't published:`;
+  if (went.unreadable) return `${not} its draft can't be read. ${FIX}`;
+  if ("conflict" in why) return null;
+  if ("changed" in why) return `${not} the published page changed since this draft began. ${FIX}`;
+  const first = why.problems[0] ?? "it isn't ready.";
+  // Behind the password already, with only its row behind: "wasn't published" would be false.
+  if (first.startsWith("It's published behind the password")) return `"${title}": ${first}`;
+  return why.steps ? `${not} ${first} ${FIX}` : `${not} ${first}`;
+}
+
+/**
+ * Home's Publish all (Bernardo, Jan 1, 2027: "I should be able to publish all the changes from there as well instead
+ * of from individual pages"): home's own draft, then every study that is on the site and has a stored draft, each as
+ * its own Publish would send it. Home goes first, so a lock or an eye pressed there is on the site before its study.
+ * Home failing sends nothing more. A study that fails is skipped and the rest go. A draft never published stays a
+ * draft, a study taken off the site stays off, and a sample is never sent. docs/specs/publish-all-from-home.md.
+ */
+export async function publishAll(): Promise<PublishAllResult> {
+  await requireEditor();
+  if (onPreview()) return { ok: false, error: PREVIEW_PUBLISH };
+  const { drafts, published, locked, home } = getStores();
+  // What is on the site, read before home goes: home can put a draft behind the password, and that one was no
+  // study with unpublished changes when the button was pressed.
+  const [inRepo, behind, stored] = await Promise.all([published.list(), locked.list().catch(() => [] as string[]), drafts.list()]);
+  const live = new Set([...inRepo, ...behind]);
+  const waiting = stored.map((draft) => draft.slug).filter((slug) => live.has(slug) && inPublishAll(slug));
+  // A home draft that can't be read counts as none, as home's own page counts it.
+  const ownDraft = await home.load().catch(() => null);
+  const commits: string[] = [];
+  if (ownDraft) {
+    const { publishHome } = await import("./home");
+    const sent = await publishHome("home").catch((error: unknown) => ({ ok: false as const, error: `Couldn't publish: ${(error as Error).message}` }));
+    if (!sent.ok) return sent;
+    if (sent.commit) commits.push(sent.commit);
+  }
+  // The index's order, as home's publish has just left it.
+  const order = await published.order().catch(() => [] as string[]);
+  const place = new Map(order.map((slug, at) => [slug, at]));
+  waiting.sort((a, b) => (place.get(a) ?? order.length) - (place.get(b) ?? order.length) || a.localeCompare(b));
+  const went: { slug: string; stays: boolean }[] = [];
+  const skipped: Skipped[] = [];
+  for (const slug of waiting) {
+    // Off the site on purpose (Unpublish): a blanket press doesn't put it back. Read now: home may have just saved it.
+    const now = await drafts.load(slug).catch(() => "unreadable" as const);
+    if (!now) continue;
+    if (now !== "unreadable" && now.doc.root.props.hidden && now.doc.root.props.offSite) continue;
+    const one = await publishStudy(slug, "stored").catch((error: unknown): StudyWent => ({ ok: false, why: { ok: false, problems: [`Couldn't publish: ${(error as Error).message}`] }, ...(now === "unreadable" ? {} : { title: now.doc.root.props.title || slug }) }));
+    if (one.ok) {
+      went.push({ slug, stays: one.stays });
+      if (one.commit) commits.push(one.commit);
+      continue;
+    }
+    const words = skipWords(one.title ?? slug, one);
+    if (words) skipped.push({ slug, words });
+  }
+  return { ok: true, home: ownDraft !== null, went, skipped, commits };
 }
 
 /** How the production build of a publish commit is going. The editor asks every 5 s after a publish. */

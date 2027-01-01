@@ -9,7 +9,8 @@ import { COPY_LINK, copyLink } from "./copy-link";
 import type { SaveStatus } from "@/components/editor/types";
 import type { HomeChange } from "../stores/types";
 import { exitKeys, isEditKey, isMac } from "../shortcut/edit-shortcut";
-import { buildStatus } from "./actions";
+import { buildStatus, publishAll, stopBuild as stopSpare } from "./actions";
+import type { StopAnswer } from "./build-stop";
 import { pollBuild, type BuildLine } from "./build-poll";
 import { STOP_WORDS, useStop } from "./use-stop";
 import { clearLater, endWatch, endWatchAt, markLater, pageOf, watchPublish } from "./publish-watch";
@@ -69,6 +70,18 @@ export function useHomeRun(): Run {
   return use(HomeRun) ?? (async (_doing, action) => (await action()).ok);
 }
 
+/**
+ * Home's Publish all, as the index's rows see it. went: the studies it published and left no draft of, which now read
+ * Published. busy: it is under way, and a row's link waits, since leaving would drop the news of it.
+ */
+type All = { went: ReadonlySet<string>; busy: () => boolean };
+const NO_ALL: All = { went: new Set(), busy: () => false };
+const PublishedAll = createContext<All>(NO_ALL);
+export const usePublishedAll = (): All => use(PublishedAll);
+
+/** Home's Publish while case studies wait with unpublished changes: one press sends them too. */
+export const PUBLISH_ALL = "Publish all";
+
 const said = (error: unknown) => (error instanceof Error ? error.message : String(error));
 const BUILD: Record<Exclude<BuildLine, "building" | "live">, string> = {
   failed: "Published, but the site's build failed, so the site still shows the previous version. Vercel says why.",
@@ -95,10 +108,15 @@ type Props = {
   passwordSet?: boolean;
   /** This deployment can stop a build: while a publish builds, the bar offers Stop. */
   canStop?: boolean;
+  /** Home only: the case studies that are on the site and have unpublished changes, by slug. Publish sends them too. */
+  waiting?: string[];
   children: ReactNode;
 };
 
-export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/", title = "Home", locked: lockedAtLoad, passwordSet: passwordAtLoad = false, canStop = false, children }: Props) {
+export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/", title = "Home", locked: lockedAtLoad, passwordSet: passwordAtLoad = false, canStop = false, waiting: waitingAtLoad, children }: Props) {
+  // The studies Publish all has sent and left no draft of. What still waits is the rest.
+  const [went, setWent] = useState<ReadonlySet<string>>(NO_ALL.went);
+  const studiesWaiting = useMemo(() => (page === "home" ? (waitingAtLoad ?? []).filter((slug) => !went.has(slug)) : []), [page, waitingAtLoad, went]);
   // The draft as the page has it, and as the store last kept it.
   const change = useRef(initial);
   const kept = useRef(initial);
@@ -209,6 +227,7 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
   const [passwordRefused, setPasswordRefused] = useState<string>();
 
   async function publish() {
+    if (publishingNow.current) return;
     setPublishing(true);
     publishingNow.current = true;
     setPublishFailed(false);
@@ -216,25 +235,60 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
     stopBuild.current();
     stop.reset();
     await queue.current;
-    const result = await publishHome(page).catch((thrown: unknown) => ({ ok: false as const, error: said(thrown) }));
-    setPublishing(false);
-    publishingNow.current = false;
-    if (!result.ok) {
-      stop.reset();
-      setPublishFailed(true);
-      return setTrouble(result.error);
+    // With case studies waiting, home's Publish sends them too (docs/specs/publish-all-from-home.md).
+    const all = studiesWaiting.length > 0;
+    // The draft as it stood when it was sent: an edit made while the publish runs starts a new one, and stays.
+    const sent = change.current;
+    let commit: string | null;
+    let spare: Promise<StopAnswer> | undefined;
+    let homeWent = true;
+    let nothing = false;
+    if (all) {
+      const result = await publishAll().catch(() => null);
+      // No answer: some of it may be on the site and some not. The page as the stores now have it says which.
+      if (!result) return window.location.reload();
+      setPublishing(false);
+      publishingNow.current = false;
+      if (!result.ok) {
+        setPublishFailed(true);
+        return setTrouble(result.error);
+      }
+      homeWent = result.home;
+      nothing = !result.home && result.went.length === 0;
+      const gone = result.went.filter((study) => !study.stays).map((study) => study.slug);
+      if (gone.length) setWent((now) => new Set([...now, ...gone]));
+      if (result.skipped.length) setTrouble(result.skipped.map((study) => study.words).join(" "));
+      commit = result.commits.at(-1) ?? null;
+      // One build to wait for and to pay for: every commit before the last is spare, where a stop is set up. Stop then
+      // means none of them goes live, and the first that couldn't be stopped is the answer.
+      const spares = canStop ? result.commits.slice(0, -1).map((sha) => stopSpare(sha).catch(() => "error" as const)) : [];
+      if (spares.length) spare = Promise.all(spares).then((answers) => answers.find((answer) => answer !== "stopped") ?? "stopped");
+    } else {
+      const result = await publishHome(page).catch((thrown: unknown) => ({ ok: false as const, error: said(thrown) }));
+      setPublishing(false);
+      publishingNow.current = false;
+      if (!result.ok) {
+        stop.reset();
+        setPublishFailed(true);
+        return setTrouble(result.error);
+      }
+      commit = result.commit;
     }
-    change.current = {};
-    kept.current = {};
-    setDrafted(false);
-    const { commit } = result;
+    if (homeWent && change.current === sent) {
+      change.current = {};
+      kept.current = {};
+      setDrafted(false);
+    }
+    // Every study was skipped and home had nothing: nothing was published, and the bar has said why.
+    if (nothing) return stop.reset();
     // Nothing builds: an earlier publish of this page is no longer the one to follow.
     if (!commit) return (endWatchAt(pageOf(location.pathname)), stop.landed(null), setBuild("live"));
+    const followed = commit;
     setBuild("building");
     // Written down for the other editor pages; this page says how it went itself, and the record ends with that.
-    watchPublish({ to: pageOf(location.pathname), name: title, commit });
-    stopBuild.current = pollBuild(() => buildStatus(commit), (line) => (setBuild(line), endWatch(commit)));
-    stop.landed(commit);
+    watchPublish({ to: pageOf(location.pathname), name: title, commit: followed });
+    stopBuild.current = pollBuild(() => buildStatus(followed), (line) => (setBuild(line), endWatch(followed)));
+    stop.landed(followed, spare);
   }
 
   async function discard() {
@@ -325,13 +379,17 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
   // A stopped build is over: the page then holds changes the site doesn't show, until the next publish.
   const waitingOnBuild = build === "building" && stop.line !== "stopped";
   const stopNews = stop.line && stop.line !== "stopping" ? STOP_WORDS[stop.line] : "";
-  const status: SaveStatus = saving ? "saving" : unsaved ? "error" : drafted ? "saved" : build && build !== "live" ? "unpublished" : "live";
+  // Case studies waiting are unpublished changes as home sees them: the dot and the words say so, and Publish is lit.
+  const status: SaveStatus = saving ? "saving" : unsaved ? "error" : drafted ? "saved" : (build && build !== "live") || studiesWaiting.length ? "unpublished" : "live";
+  const all = useMemo<All>(() => ({ went, busy: () => publishingNow.current }), [went]);
   const news = trouble || stopNews || (build && build !== "building" && build !== "live" ? BUILD[build] : "");
 
   return (
     <HomeEdit value={edit}>
       <Locks value={locks}>
-        <HomeRun value={run}>{children}</HomeRun>
+        <HomeRun value={run}>
+          <PublishedAll value={all}>{children}</PublishedAll>
+        </HomeRun>
       </Locks>
       <StatusChip
         status={status}
@@ -341,8 +399,9 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
         // Stop is offered once per publish, until it is pressed.
         onStop={canStop && stop.line === null ? stop.press : undefined}
         stopping={stop.line === "stopping"}
-        failed={saving ? undefined : unsaved ? "save" : publishFailed && drafted ? "publish" : undefined}
-        canPublish={drafted && !saving}
+        failed={saving ? undefined : unsaved ? "save" : publishFailed && (drafted || studiesWaiting.length > 0) ? "publish" : undefined}
+        canPublish={(drafted || studiesWaiting.length > 0) && !saving}
+        publishLabel={studiesWaiting.length ? PUBLISH_ALL : undefined}
         toolsOpen={toolsOpen}
         onAction={(action) => {
           if (action === "tools") return setToolsOpen((open) => !open);

@@ -8,7 +8,7 @@ import type { HomeChange } from "../stores/types";
 import { openStudyFrom } from "./case-open";
 import { deleteFromHome, unpublishFromHome } from "./home";
 import { endWatchAt } from "./publish-watch";
-import { useHomeEdit, useHomeRun, useStudyLocks } from "./home-editing";
+import { useHomeEdit, useHomeRun, usePublishedAll, useStudyLocks } from "./home-editing";
 import { createStudy, duplicateStudy, studyFacts } from "./studies";
 
 /**
@@ -26,6 +26,7 @@ export function IndexEditor({ studies }: { studies: IndexEditEntry[] }) {
   const edit = useHomeEdit();
   const locks = useStudyLocks();
   const run = useHomeRun();
+  const all = usePublishedAll();
   // The study whose lock was pressed with no password set, while the dialog asks for one.
   const [asking, setAsking] = useState<string | null>(null);
   const [waiting, setWaiting] = useState(false);
@@ -43,6 +44,8 @@ export function IndexEditor({ studies }: { studies: IndexEditEntry[] }) {
     const link = (event.target as Element).closest<HTMLAnchorElement>("a[href^='/edit/work/']");
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
+    // Publish all is under way: leaving now would drop the news of it. The link works again when it is over.
+    if (all.busy()) return;
     // As the public index does it: the list drains, and the study's header plays in once its editor is up.
     const list = link.closest<HTMLElement>("ul, ol");
     void openStudyFrom(link.href, list).then(() => window.location.assign(link.href));
@@ -52,7 +55,8 @@ export function IndexEditor({ studies }: { studies: IndexEditEntry[] }) {
     <section aria-label="Case studies" onClickCapture={open}>
       <IndexEditList
         // Every study has the lock, listed or hidden, but a sample (noLock, set by the page): a save would refuse it.
-        rows={rows.map((row) => ({ ...row, locked: locks.locked[row.id] ?? false }))}
+        // A study Publish all just sent reads Published at once, with no load.
+        rows={rows.map((row) => ({ ...row, locked: locks.locked[row.id] ?? false, ...(all.went.has(row.id) ? { status: "Published" as const } : {}) }))}
         pending={pending}
         error={error}
         onMove={(from, to) => {

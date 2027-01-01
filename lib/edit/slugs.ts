@@ -17,6 +17,17 @@ export const isProtected = (slug: string) => SAMPLES.has(slug);
  */
 export const offEditor = (slug: string, env: Record<string, string | undefined> = process.env) => env.VERCEL_ENV === "production" && SAMPLES.has(slug);
 
+/**
+ * Whether home's Publish all may send this study. Never a sample. The browser tests share one store and run side by
+ * side, so there a press on home must not publish the draft another test is in the middle of: E2E_PUBLISH_ALL_ONLY
+ * names the one slug prefix it may send. Ignored on Vercel, preview and production, like the tests' password.
+ */
+export function inPublishAll(slug: string, env: Record<string, string | undefined> = process.env): boolean {
+  if (SAMPLES.has(slug)) return false;
+  const only = env.VERCEL_ENV === "production" || env.VERCEL_ENV === "preview" ? undefined : env.E2E_PUBLISH_ALL_ONLY;
+  return !only || slug.startsWith(only);
+}
+
 /** A title as a slug: lowercase ASCII words joined by hyphens, accents dropped, at most 60 characters. */
 export function slugify(title: string): string {
   const words = title
