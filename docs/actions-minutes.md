@@ -26,7 +26,7 @@ That pace is about 24,000 minutes a month, $144. Shaky tests, the one that looks
 - Gate e2e runs on pull requests only. There it already runs on the pull request merged into main, as main was at that moment. If two pull requests merge close together and break each other, the next pull request or the next hunt shows it, up to three days later.
 - The small checks (PR body, shared files, PR steps, Published content, Time limits) run on the small machine.
 - Time limits watches the two long browser checks, not four workflows.
-- Shaky tests runs Monday, Wednesday and Friday, three runs of the suite at most, not twenty every night. It finds a rare shaky test more slowly, and it no longer learns from failed Gate e2e runs on main, because there are none. It still says when main is broken.
+- Shaky tests runs Monday, Wednesday and Friday, three runs of the suite at most, not twenty every night. It finds a rare shaky test more slowly, and there are no failed Gate e2e runs on main for it to learn from. Since Atelier 2.22.0 it reads the failed ones on pull requests instead, which takes two or three minutes a hunt, ten at most. It still says when main is broken.
 
 At the same pace that is an estimated $65 to $70 a month, or about 14 cents a pull request. So $12 covers about 3 pull requests a day. What is left is almost all the real tests on pull requests, and those stay.
 
