@@ -71,7 +71,7 @@
           {
             "image": {
               "src": "/media/atelier/163a5897e735d23e015e8e32.webp",
-              "alt": "",
+              "alt": "Three desktop frames of the portfolio home page: the default view, the scrolled view with the case study list, and edit mode with drag handles and two hidden drafts.",
               "name": "Screenshot 2026-12-13 at 8.18.07 PM.png",
               "width": 2560,
               "height": 1424,
@@ -82,7 +82,7 @@
           {
             "image": {
               "src": "/media/atelier/57c306531d5083f4977d48f0.webp",
-              "alt": "",
+              "alt": "The same home page on a phone in three states: default, scrolled, and edit mode with Move up, Move down, Hide and Open buttons under a selected case study.",
               "name": "Screenshot 2026-12-13 at 8.18.17 PM.png",
               "width": 878,
               "height": 1088,
@@ -93,7 +93,7 @@
           {
             "image": {
               "src": "/media/atelier/9db66ba95b7d9da218c68bc4.webp",
-              "alt": "",
+              "alt": "Sketch comparing three places for the New case study button: the last row of the index, the Page menu, and a sheet of all case studies. The index row is marked as our pick.",
               "name": "04-how-much-of-home-the-cms-can-touch--where-new-case-study-lives--both.png",
               "width": 2000,
               "height": 1250,
@@ -104,7 +104,7 @@
           {
             "image": {
               "src": "/media/atelier/f48d36a9baa791b88c054e24.webp",
-              "alt": "",
+              "alt": "Sketch of the text toolbar showing today's filled buttons and four quieter ways to mark a selected style. Option B, bold with the rest dimmed, is marked as the pick.",
               "name": "06-selected-without-a-fill--four-ways-on-one-board--rand.png",
               "width": 2560,
               "height": 1600,
@@ -115,7 +115,7 @@
           {
             "image": {
               "src": "/media/atelier/38378299932685effecdee09.webp",
-              "alt": "",
+              "alt": "Transition screen on leaving edit mode. It reads: Your draft is saved. Visitors still see the published page.",
               "name": "49-entering-edit-mode--round-two-on-the-way-out--both.png",
               "width": 2296,
               "height": 1435,
@@ -126,7 +126,7 @@
           {
             "image": {
               "src": "/media/atelier/871a03a84fa0e8cb0f77b37d.webp",
-              "alt": "",
+              "alt": "Measured drawing of a plus icon and an x icon. Both use 18 pixel lines, but the x looks smaller, so three ways to size it are compared.",
               "name": "34-plus-and-x--redlines-three-ways-to-size-the-x--not-stated.png",
               "width": 2880,
               "height": 2374,
@@ -137,7 +137,7 @@
           {
             "image": {
               "src": "/media/atelier/6788042817b8281c1aac3543.webp",
-              "alt": "",
+              "alt": "Under construction page: Site under construction, be back soon, 98% built, beside a large black fingerprint on a concrete texture.",
               "name": "41-404-and-under-construction--under-construction-print-built--not-stated.png",
               "width": 2534,
               "height": 1520,
@@ -282,7 +282,7 @@
           {
             "image": {
               "src": "/media/atelier/8fc46f34640a3e1d6789869f.webp",
-              "alt": "",
+              "alt": "First design direction, Board-formed: Bernardo Garcia in heavy block capitals on poured concrete, with an activity graph and a list of case studies.",
               "name": "01-first-directions--board-formed--not-stated.png",
               "width": 2880,
               "height": 2146,
@@ -293,7 +293,7 @@
           {
             "image": {
               "src": "/media/atelier/ca64fafccf2401963de3c337.webp",
-              "alt": "",
+              "alt": "Another direction, Drawing set: the home page laid out like an architect's sheet, with ruled borders, hatched squares and numbered drawings.",
               "name": "01-first-directions--drawing-set--not-stated.png",
               "width": 2880,
               "height": 2139,
@@ -304,7 +304,7 @@
           {
             "image": {
               "src": "/media/atelier/ab68fd2e28aa1f476f3342c3.webp",
-              "alt": "",
+              "alt": "Another direction, Proof sheet: the home page as a printer's proof, with crop marks, page numbers and an activity graph made of halftone dots.",
               "name": "01-first-directions--proof-sheet--not-stated.png",
               "width": 2880,
               "height": 2222,
@@ -373,7 +373,7 @@
         "id": "Image-9ad49d02-103b-4925-9b3e-48c5142d583f",
         "image": {
           "src": "/media/atelier/67564c1dd0caca7993baa2dd.webp",
-          "alt": "",
+          "alt": "Every state of the publish bar side by side for the case study, home and photography pages, from Publish and Saving to Published and Retry publish, with the Page menu below.",
           "name": "sketch-round2-real-bar.png",
           "width": 2560,
           "height": 1819,
@@ -478,7 +478,7 @@
         "id": "Image-fb72aace-bf53-4747-83a4-336ea156a37e",
         "image": {
           "src": "/media/atelier/bd606803f35b1873235aa0a7.webp",
-          "alt": "",
+          "alt": "The first version of the editor: a list of blocks on the left, form fields on the right, and the page squeezed in between.",
           "name": "puck-double-sidebar-cropped.png",
           "width": 1510,
           "height": 831,
@@ -542,7 +542,7 @@
         "id": "Image-37017bd0-14f7-41f5-91a5-e274371dbb12",
         "image": {
           "src": "/media/atelier/5d7d6c46fed040974abace48.webp",
-          "alt": "",
+          "alt": "Four options for where the edit dot goes once text is selected: park in the menu, pin on the corner, yield, or sidecar. Park in the menu is marked as the pick.",
           "name": "15-park-the-dot.png",
           "width": 2560,
           "height": 1600,
@@ -643,7 +643,7 @@
         "id": "Image-698736c4-2af8-43de-8a0a-ef42d193410e",
         "image": {
           "src": "/media/atelier/f49d311adef5043a064fcb9c.webp",
-          "alt": "",
+          "alt": "The theme switch enlarged 16 times in light and dark. Red lines show the gap around the moon measures 2.00 pixels at every point.",
           "name": "moon-exact-circles-redlines.png",
           "width": 2560,
           "height": 1250,
@@ -718,7 +718,7 @@
           {
             "image": {
               "src": "/media/atelier/023e5d41842d3aefa09e6d5c-anim.webp",
-              "alt": "",
+              "alt": "Animation: signing in to the editor from a case study. A password box opens, a note says You're on the draft, and the page becomes editable.",
               "name": "cms-1-getting-in-20261228T203701-0e7b.gif",
               "width": 1440,
               "height": 946,
@@ -729,7 +729,7 @@
           {
             "image": {
               "src": "/media/atelier/0ac92ad33e7a8ac7a5c4f031-anim.webp",
-              "alt": "",
+              "alt": "Animation: the headline From Hours to Minutes is selected on the page and retyped as Edited in Seconds.",
               "name": "cms-2-headline-20261228T203701-c5e5.gif",
               "width": 1440,
               "height": 946,
@@ -740,7 +740,7 @@
           {
             "image": {
               "src": "/media/atelier/6fac4f5c5267d1365a2765ab-anim.webp",
-              "alt": "",
+              "alt": "Animation: pressing the pink Publish button, which changes to Publishing and then folds back to a small dot.",
               "name": "cms-4-publish-20261228T203705-341e.gif",
               "width": 1440,
               "height": 946,
@@ -751,7 +751,7 @@
           {
             "image": {
               "src": "/media/atelier/d0f63c4fc737372d3b96b446-anim.webp",
-              "alt": "",
+              "alt": "Animation: hiding a case study from its row menu on the home page, publishing, and seeing it gone from the public list.",
               "name": "cms-5-hide-20261228T203702-82c5.gif",
               "width": 1440,
               "height": 946,

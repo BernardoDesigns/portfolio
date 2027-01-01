@@ -73,7 +73,7 @@
         "id": "BeforeAfter-dba25ad6-f01e-4596-a728-8acfb9069e48",
         "before": {
           "src": "/media/humblebundle/f2a10992ae7254d5f2187033.webp",
-          "alt": "",
+          "alt": "Before: the old Humble Bundle page, marked up to show tab navigation, a cross promotion banner and room for only one product.",
           "name": "2-old-bundle-page.webp",
           "width": 2500,
           "height": 1745,
@@ -81,7 +81,7 @@
         },
         "after": {
           "src": "/media/humblebundle/2fe6a912025927094c6cdb5c.webp",
-          "alt": "",
+          "alt": "After: the redesigned Humble Bundle home page, with a featured Rockstar Games bundle on top and five more bundles in a grid below.",
           "name": "4-humble-home-slider-perspective.webp",
           "width": 2500,
           "height": 1745,

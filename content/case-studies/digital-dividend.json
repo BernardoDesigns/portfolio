@@ -134,7 +134,7 @@
         "id": "Image-4248175d-1920-4757-8b6d-4e4ecc02ae90",
         "image": {
           "src": "/media/digital-dividend/91fa71b9b68adc1dc86cefea.webp",
-          "alt": "",
+          "alt": "The original explorer, before the redesign: five rows of settings above one chart with eight company lines, most of them bunched together.",
           "name": "3a-slider-before-all-companies.png",
           "width": 2752,
           "height": 3840,
@@ -168,7 +168,7 @@
           {
             "image": {
               "src": "/media/digital-dividend/b9436d24624f4fdd54819e6e.webp",
-              "alt": "",
+              "alt": "Opening page of Digital Dividend 2026 on a tablet. A line chart compares an AI case with the consensus case, above a chart of projected value for eight MedTech companies.",
               "name": "thesis-page.png",
               "width": 1728,
               "height": 2512,
@@ -179,7 +179,7 @@
           {
             "image": {
               "src": "/media/digital-dividend/06a559cd05ae5acf7734eee7.webp",
-              "alt": "",
+              "alt": "The redesigned model on a tablet: one company selected, a chart of fast mover and slow mover savings, and dials below for changing the assumptions.",
               "name": "3b-slider-after-one-company-framed.png",
               "width": 1728,
               "height": 2512,
@@ -190,7 +190,7 @@
           {
             "image": {
               "src": "/media/digital-dividend/f8e3352793eceee698bced3f.webp",
-              "alt": "",
+              "alt": "Two saved models side by side on a tablet, each with a small chart and its assumptions, above buttons to read the white paper or share a link.",
               "name": "3-save-and-compare.png",
               "width": 1728,
               "height": 2512,
@@ -201,7 +201,7 @@
           {
             "image": {
               "src": "/media/digital-dividend/6cc152f6d91244412e8ac928.webp",
-              "alt": "",
+              "alt": "The shared page, Your Model Comparison, on a tablet: Apollo and IBM logos above two saved models for the same company.",
               "name": "4-shared-comparison.png",
               "width": 1728,
               "height": 2512,
@@ -271,7 +271,7 @@
         "id": "Image-719eb880-60e1-45d4-a740-3c7e6c1ee532",
         "image": {
           "src": "/media/digital-dividend/344e34dc2c1ce92951b5f48c.webp",
-          "alt": "",
+          "alt": "Link preview in a text message: Apollo and IBM logos, Digital Dividend 2026, Your Model Comparison, and a rising green chart.",
           "name": "ios-link-preview.png",
           "width": 1864,
           "height": 1440,

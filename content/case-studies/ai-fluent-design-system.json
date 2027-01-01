@@ -395,7 +395,7 @@
         "id": "Image-00180eba-f184-4259-bb96-f5ff7df7535e",
         "image": {
           "src": "/media/ai-fluent-design-system/46b586ef9fe607009c28f8cb.webp",
-          "alt": "",
+          "alt": "Map of the AI-fluent design system pipeline. Figma changes pass through Claude Code into a pull request, then checks Bernardo approves, then a live demo page. Work made outside the system enters through a customs desk.",
           "name": "full-pipeline-map-no-footer.png",
           "width": 3200,
           "height": 1632,

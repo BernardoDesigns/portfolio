@@ -253,7 +253,7 @@
         "id": "Image-c7a1eb26-991a-418e-8559-c54068c26387",
         "image": {
           "src": "/media/smart-contracts/7f9de9970177238b2a0f4bda.webp",
-          "alt": "",
+          "alt": "Cicero's panel open beside a contract in Microsoft Word, with a menu for choosing a legal playbook.",
           "name": "2-playbook-in-word.png",
           "width": 2560,
           "height": 1461,
@@ -340,7 +340,7 @@
         "id": "Image-5d25dcb0-164c-440d-8dfe-58cb17cf2249",
         "image": {
           "src": "/media/smart-contracts/b77ec68b0f4581e6f2b98cf2.webp",
-          "alt": "",
+          "alt": "Cicero in Microsoft Word listing assessed risks beside the contract, with a suggested fix and a box where the lawyer types instructions.",
           "name": "3-lawyer-steers.png",
           "width": 2560,
           "height": 1461,
@@ -404,7 +404,7 @@
         "id": "Image-8a37926b-df96-4a40-ad33-69b696ee4a86",
         "image": {
           "src": "/media/smart-contracts/3850d17335150e30480723db.webp",
-          "alt": "",
+          "alt": "Tracked changes in a Word contract, matched to a list of four generated redlines in Cicero's panel.",
           "name": "4-redlines.png",
           "width": 2560,
           "height": 1461,
