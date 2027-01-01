@@ -72,6 +72,13 @@ describe("proxy", () => {
     ["/fingerprint-mark.webp", false],
     ["/favicon.ico", false],
     ["/media/some-slug/cover.jpg", false],
+    // The sitemap lists the site's pages, so the whole site's lock stands in front of it. No other .xml is a page's,
+    // and robots.txt names no page: it is left alone, like every .txt.
+    ["/sitemap.xml", true],
+    ["/sitemap.xml?x=1", true],
+    ["/work/sitemap.xml", false],
+    ["/feed.xml", false],
+    ["/robots.txt", false],
     // The photography page's photos are served to everyone, so the whole site's lock has to stand in front of them.
     ["/media/photography/0123456789abcdef01234567.webp", true],
     ["/media/photography/0123456789abcdef01234567-640.avif", true],
@@ -368,6 +375,21 @@ describe("proxy: the whole site", () => {
       expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
       expect(response.headers.get("retry-after")).toBe("3600");
     }
+  });
+
+  it("the sitemap: through on an open site, Under construction on a locked one as every public address is, and the editor still gets it", async () => {
+    expect((await run("/sitemap.xml")).headers.get("x-middleware-next")).toBe("1");
+    await close(true);
+    vi.setSystemTime((clock += 60_000));
+    for (const cookie of [undefined, `${VISITOR_COOKIE}=${issueVisitor("v1")}`, "edit_session=9999999999.forged"]) {
+      const response = await run("/sitemap.xml", cookie);
+      expect(getRewrittenUrl(response)).toBe("http://localhost:3000/under-construction");
+      expect(response.status).toBe(503);
+      expect(response.headers.get("retry-after")).toBe("3600");
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+      expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    }
+    expect((await run("/sitemap.xml", `edit_session=${issueSession()}`)).headers.get("x-middleware-next")).toBe("1");
   });
 
   it("locked: a study behind the password still asks for it at its own address, and nothing else opens with it", async () => {

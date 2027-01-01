@@ -1,0 +1,9 @@
+import { jsonLdText } from "@/lib/content/seo";
+
+/**
+ * A page's structured data, for a search engine: one script of data, which a browser never runs. It goes inside the
+ * page's `<main>`, so it is no sibling of a ViewTransition boundary (app/(site)/page.tsx, work/[slug]/layout.tsx).
+ */
+export function JsonLd({ graph }: { graph: Parameters<typeof jsonLdText>[0] }) {
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(graph) }} />;
+}

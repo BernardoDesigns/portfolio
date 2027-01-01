@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { sheetScript } from "@/components/sheet/draft-sheet";
+import { DESCRIPTION } from "@/lib/content/seo";
 import { EditShortcut } from "@/lib/shortcut/edit-shortcut";
 import { fontVariables } from "./fonts";
 import { themeScript } from "./theme-script";
 import "./globals.css";
-
-/** The words a link preview and a search result show under the name: the first sentence of home's own, as he wrote it. */
-const DESCRIPTION = "I’m a principal product designer shaping concepts into code using the latest technologies.";
 
 /**
  * What a platform reads when the site's address is pasted (Bernardo, Dec 30, 2026: "Can we brand this?", then "if we
@@ -15,7 +13,8 @@ const DESCRIPTION = "I’m a principal product designer shaping concepts into co
  * that sets `openGraph` or `twitter` of its own replaces all of this, picture's words included, so none does.
  */
 export const metadata: Metadata = {
-  // The picture's address has to be whole: a platform's reader has no page to read a path against.
+  // The picture's address has to be whole: a platform's reader has no page to read a path against. The same address
+  // as SITE_URL (lib/content/seo), written out here because tests/site/share-card.test.ts reads this line.
   metadataBase: new URL("https://bernardodesigns.com"),
   title: "Portfolio",
   description: DESCRIPTION,
