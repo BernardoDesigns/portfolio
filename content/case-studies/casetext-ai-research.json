@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "casetext-ai-research",
-  "updatedAt": "2027-01-01T04:01:28.398Z",
+  "updatedAt": "2027-01-01T20:54:34.270Z",
   "root": {
     "props": {
       "title": "From Hours To Minutes",
@@ -41,7 +41,8 @@
         "First design hire"
       ],
       "labels": [
-        "AI before LLMs"
+        "AI before LLMs",
+        "Acquisition"
       ],
       "order": 1,
       "hidden": false,
