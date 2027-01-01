@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "digital-dividend",
-  "updatedAt": "2026-12-31T20:36:31.575Z",
+  "updatedAt": "2027-01-01T23:39:48.856Z",
   "root": {
     "props": {
       "title": "AI Digital Dividend",
@@ -29,7 +29,7 @@
                     }
                   }
                 ],
-                "text": "live build"
+                "text": "live application."
               }
             ]
           }
