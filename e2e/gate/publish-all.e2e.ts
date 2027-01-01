@@ -41,9 +41,14 @@ async function edit(page: Page, slug: string, to: string) {
 
 test("with no study waiting home's Publish is plain and grey; with two waiting one press publishes both", async ({ page }) => {
   await signIn(page);
-  // Nothing waits: as it always was.
+  // The tests before this one may have left home a draft of its own: it goes first, so nothing at all waits.
   await pageTools(page);
-  await expect(plain(page)).toBeDisabled();
+  if (await plain(page).isEnabled()) await plain(page).click();
+  // Nothing waits: as it always was. (The bar folds by itself after a publish, so it is opened until it stays.)
+  await expect(async () => {
+    await pageTools(page);
+    await expect(plain(page)).toBeDisabled({ timeout: 1000 });
+  }).toPass({ timeout: 30_000 });
   await expect(all(page)).toHaveCount(0);
 
   await edit(page, THROWAWAY.allOne, "Sent from home, one");
