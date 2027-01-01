@@ -125,7 +125,8 @@ describe("Marking pink", () => {
   it("is placed in docs/direction.md as the Marking pink line, and the Never line has no green saved state", () => {
     const direction = read("docs/direction.md");
     expect(direction).toContain("- #FF2E88 Marking pink | only on: the fill of a primary action in the editor chrome (Publish, the sign-in button), the folded bar's dot while Publish is pink (the same pink in both themes)");
-    expect(direction).toMatch(/Never: a hue anywhere except Marking pink in the editor chrome, in the two things that open it \(the ring of the hold, and the draft sheet's edge and tab while it comes down or goes up\) and on a link in a case study's text, so the rest of the public site stays two-tone, with no GitHub green in the activity facade, no blue link and no red error\./);
+    expect(direction).toMatch(/Never: a hue anywhere except Marking pink in the editor chrome, in the two things that open it \(the ring of the hold, and the draft sheet's edge and tab while it comes down or goes up\), on a link in a case study's text and on the Ask the map widget's "Show the path" button, so the rest of the public site stays two-tone, with no GitHub green in the activity facade, no blue link and no red error\./);
+    expect(direction).toContain("It is that one button's exception: no other button on a public page, in a widget or out of one, is pink");
     expect(direction).not.toMatch(/green saved state|Publish's full fill/);
     expect(direction).toMatch(/Marking pink does not trade/);
   });
