@@ -9,6 +9,8 @@ import type { CaseStudy } from "./schema";
 
 /** The one address the site is known by. It also answers at its vercel.app address, and a canonical says which counts. */
 export const SITE_URL = "https://bernardodesigns.com";
+/** Tells Google Search Console that the site is Bernardo's. Public by nature, and it stays: without it the site stops being verified. */
+export const GOOGLE_VERIFICATION = "DCEzOBo-pxKo8oc15FfhFBMPrvJ-QdstRYxddvCeW1s";
 export const OWNER = "Bernardo Garcia";
 export const JOB_TITLE = "Principal Product Designer";
 

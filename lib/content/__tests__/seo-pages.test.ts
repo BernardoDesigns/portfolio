@@ -110,8 +110,8 @@ beforeEach(() => {
 });
 
 describe("titles, descriptions and addresses", () => {
-  it("home: its own whole title, its own address, and the site's sentence for a description", () => {
-    expect(homeMetadata).toEqual({ title: { absolute: "Bernardo Garcia, Principal Product Designer" }, alternates: { canonical: "https://bernardodesigns.com" } });
+  it("home: its own whole title, its own address, the tag that proves the site is his to Google, and the site's sentence for a description", () => {
+    expect(homeMetadata).toEqual({ title: { absolute: "Bernardo Garcia, Principal Product Designer" }, alternates: { canonical: "https://bernardodesigns.com" }, verification: { google: "DCEzOBo-pxKo8oc15FfhFBMPrvJ-QdstRYxddvCeW1s" } });
   });
 
   it("every other public page's title ends in his name, by the site layout, which sets no address for them to inherit", () => {

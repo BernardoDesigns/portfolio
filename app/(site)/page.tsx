@@ -7,7 +7,7 @@ import { IndexList } from "@/components/IndexRow";
 import { JsonLd } from "@/components/JsonLd";
 import { getGitHubActivity } from "@/lib/github/activity";
 import { listIndex } from "@/lib/content/repo";
-import { HOME_TITLE, addressOf, homeGraph } from "@/lib/content/seo";
+import { GOOGLE_VERIFICATION, HOME_TITLE, addressOf, homeGraph } from "@/lib/content/seo";
 import { getSiteSettings } from "@/lib/content/site";
 import { PHOTOSTREAM } from "@/lib/flickr/photos";
 import { renderRichText } from "@/lib/puck/rich-text";
@@ -15,7 +15,7 @@ import type { CSSProperties } from "react";
 import { siteConfig } from "./site-config";
 
 /** Home's title is whole as it is, with no ending, and the description is the root's. The address is its own: no layout sets one. */
-export const metadata: Metadata = { title: { absolute: HOME_TITLE }, alternates: { canonical: addressOf("/") } };
+export const metadata: Metadata = { title: { absolute: HOME_TITLE }, alternates: { canonical: addressOf("/") }, verification: { google: GOOGLE_VERIFICATION } };
 
 /** His other profiles, for the structured data: the two the footer links to, and his photostream on Flickr. */
 const PROFILES = [...siteConfig.social.filter(({ network }) => network === "github" || network === "linkedin").map(({ href }) => href), PHOTOSTREAM];
