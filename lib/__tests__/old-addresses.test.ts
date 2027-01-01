@@ -9,7 +9,12 @@ describe("addresses from the old site", () => {
     expect(goesTo(`/projects/${slug}`)).toBe(`/work/${slug}`);
   });
 
-  it.each(["/projects", "/projects/casetext-legalpad", "/projects/zillow-hotpads"])("sends %s to the work list", (path) => {
+  it.each(["/projects", "/projects/casetext-legalpad", "/projects/zillow-hotpads", "/projects/gridspace-sift"])("sends %s to the work list", (path) => {
     expect(goesTo(path)).toBe("/work");
+  });
+
+  it("sends gridspace-sift, which has no page here, to the work list for now and not for good to a 404", () => {
+    expect(oldAddresses.filter(({ source }) => source === "/projects/gridspace-sift")).toEqual([]);
+    expect(oldAddresses.find(({ source }) => source === "/projects/:slug")).toMatchObject({ destination: "/work", permanent: false });
   });
 });
