@@ -14,7 +14,7 @@ import { fold, menu, pageTools, settle, status, pastSheet } from "./chrome";
  */
 const TITLE = `E2E widget ${crypto.randomUUID().slice(0, 8)}`;
 const SLUG = `e2e-widget-${TITLE.split(" ").at(-1)}`;
-const ADDRESS = "https://ask-the-map-theta.vercel.app/map/embed";
+const ADDRESS = "https://ask-the-map.bernardodesigns.com/map/embed";
 const HEIGHTS = { light: 340, dark: 300 };
 
 const STAND_IN = `<!doctype html><html><head><meta name="color-scheme" content="light dark"><style>html,body{margin:0;background:transparent}</style></head><body><p>stand-in</p><script>
@@ -62,7 +62,7 @@ test("a widget in an Embed block: only its own address lands, locked to scripts,
   const link = popover(page).getByLabel("Link to embed");
 
   // What it can't frame stays in the field with the reason, which names what the block takes.
-  for (const not of ["https://ask-the-map-theta.vercel.app:8443/map/embed", "http://example.com/widget", "not a link"]) {
+  for (const not of ["https://ask-the-map.bernardodesigns.com:8443/map/embed", "http://example.com/widget", "not a link"]) {
     await link.fill(not);
     await expect(popover(page).getByRole("alert")).toContainText("Paste an https link");
     await expect(popover(page).getByRole("alert")).toContainText("one of your widgets (Ask the map)");
@@ -72,14 +72,14 @@ test("a widget in an Embed block: only its own address lands, locked to scripts,
 
   // Any other https page is framed as it is (Bernardo, Dec 24, 2026), in the block's box and the same locked frame as
   // Figma, named by its site: never the widget's bare frame, even on a look-alike of the widget's host.
-  await page.route("https://ask-the-map-theta.vercel.app.evil.example/**", (route) => route.fulfill({ contentType: "text/html", body: "<p>Another page</p>" }));
-  await link.fill("https://ask-the-map-theta.vercel.app.evil.example/map/embed");
+  await page.route("https://ask-the-map.bernardodesigns.com.evil.example/**", (route) => route.fulfill({ contentType: "text/html", body: "<p>Another page</p>" }));
+  await link.fill("https://ask-the-map.bernardodesigns.com.evil.example/map/embed");
   await expect(popover(page).getByRole("alert")).toHaveCount(0);
   await expect(popover(page).getByText("Frames this page in the block's box.")).toBeVisible();
   const plain = canvas(page).locator(".embed .embed-box iframe");
-  await expect(plain).toHaveAttribute("src", "https://ask-the-map-theta.vercel.app.evil.example/map/embed");
+  await expect(plain).toHaveAttribute("src", "https://ask-the-map.bernardodesigns.com.evil.example/map/embed");
   await expect(plain).toHaveAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox");
-  await expect(plain).toHaveAttribute("title", "ask-the-map-theta.vercel.app.evil.example");
+  await expect(plain).toHaveAttribute("title", "ask-the-map.bernardodesigns.com.evil.example");
   await expect(canvas(page).locator(".embed .widget-box")).toHaveCount(0);
   expect(asked).toEqual([]);
   await link.fill("");
@@ -87,9 +87,9 @@ test("a widget in an Embed block: only its own address lands, locked to scripts,
 
   // The link as the browser gives it (Bernardo, Dec 24, 2026: it "didn't take"): any page on the widget's site means
   // the widget. The frame still loads the listed address, and the field shows that address once it is left.
-  await link.fill("ask-the-map-theta.vercel.app/map?from=home#top");
+  await link.fill("ask-the-map.bernardodesigns.com/map?from=home#top");
   await expect(popover(page).getByRole("alert")).toHaveCount(0);
-  await expect(canvas(page).locator(".embed iframe")).toHaveAttribute("src", /^https:\/\/ask-the-map-theta\.vercel\.app\/map\/embed\?theme=(light|dark)$/);
+  await expect(canvas(page).locator(".embed iframe")).toHaveAttribute("src", /^https:\/\/ask-the-map\.bernardodesigns\.com\/map\/embed\?theme=(light|dark)$/);
   await link.blur();
   await expect(link).toHaveValue(ADDRESS);
   await link.fill("");
@@ -101,7 +101,7 @@ test("a widget in an Embed block: only its own address lands, locked to scripts,
   await expect(popover(page).getByRole("list", { name: "Poster image" })).toHaveCount(0);
 
   // Framed from the list's address with the page's theme in it, locked to scripts alone, named, with no box around it.
-  await expect(frame(page)).toHaveAttribute("src", /^https:\/\/ask-the-map-theta\.vercel\.app\/map\/embed\?theme=(light|dark)$/);
+  await expect(frame(page)).toHaveAttribute("src", /^https:\/\/ask-the-map\.bernardodesigns\.com\/map\/embed\?theme=(light|dark)$/);
   await expect(frame(page)).toHaveAttribute("sandbox", "allow-scripts");
   await expect(frame(page)).toHaveAttribute("title", "Ask the map");
   expect(await frame(page).getAttribute("allow")).toBeNull();

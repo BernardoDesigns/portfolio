@@ -14,24 +14,28 @@ export type Widget = {
   name: string;
   /** Where it is served. The one place its address is written: a move to another domain changes this line. */
   origin: string;
+  /** Where it was served before. A block saved with one of these still runs the widget, framed from `origin`. */
+  was?: readonly string[];
   path: string;
   /** What every message to and from it starts with. */
   channel: string;
 };
 
 const WIDGETS: readonly Widget[] = [
-  { name: "Ask the map", origin: "https://ask-the-map-theta.vercel.app", path: "/map/embed", channel: "ask-the-map" },
+  { name: "Ask the map", origin: "https://ask-the-map.bernardodesigns.com", was: ["https://ask-the-map-theta.vercel.app"], path: "/map/embed", channel: "ask-the-map" },
 ];
 
+const originsOf = (widget: Widget) => [widget.origin, ...(widget.was ?? [])];
+
 /**
- * The widget a link names, or undefined. The link is that widget's address and nothing more: https, the listed host on
+ * The widget a link names, or undefined. The link is that widget's address and nothing more: https, a listed host on
  * its default port, the listed path, no sign-in, no query, no fragment. A look-alike host, a longer path and http all fail.
  */
 export function widgetOf(link: string): Widget | undefined {
   if (!URL.canParse(link)) return undefined;
   const url = new URL(link);
   if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash || link.includes("?") || link.includes("#")) return undefined;
-  return WIDGETS.find((widget) => url.origin === widget.origin && url.pathname === widget.path);
+  return WIDGETS.find((widget) => originsOf(widget).includes(url.origin) && url.pathname === widget.path);
 }
 
 export const isWidgetLink = (link: string) => widgetOf(link) !== undefined;
@@ -53,7 +57,7 @@ export function widgetLinkFrom(typed: string): string | undefined {
   if (!URL.canParse(link)) return undefined;
   const url = new URL(link);
   if (url.username || url.password || url.port) return undefined;
-  const widget = WIDGETS.find((listed) => url.hostname === new URL(listed.origin).hostname);
+  const widget = WIDGETS.find((listed) => originsOf(listed).some((origin) => url.hostname === new URL(origin).hostname));
   return widget ? widgetHref(widget) : undefined;
 }
 
