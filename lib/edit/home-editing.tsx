@@ -239,6 +239,8 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
     setSkipped("");
     stopBuild.current();
     stop.reset();
+    // The last build's line goes with it: a press that then publishes nothing must not read as still publishing.
+    setBuild(null);
     await queue.current;
     // With case studies waiting, home's Publish sends them too (docs/specs/publish-all-from-home.md).
     const all = studiesWaiting.length > 0;
@@ -251,7 +253,8 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
     if (all) {
       const result = await publishAll().catch(() => null);
       // No answer: some of it may be on the site and some not. The page as the stores now have it says which.
-      if (!result) return window.location.reload();
+      // An edit made during the press is saved first, so the load keeps it.
+      if (!result) return (await queue.current, window.location.reload());
       setPublishing(false);
       publishingNow.current = false;
       if (!result.ok) {
@@ -265,7 +268,7 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
       // It no longer waits here; when nothing else went either, the page loads again and shows what is true.
       const answered = new Set([...result.went.map((study) => study.slug), ...result.skipped.map((study) => study.slug)]);
       const passed = studiesWaiting.filter((slug) => !answered.has(slug));
-      if (nothing && passed.length && !result.skipped.length) return window.location.reload();
+      if (nothing && passed.length && !result.skipped.length) return (await queue.current, window.location.reload());
       if (passed.length) setPassed((now) => new Set([...now, ...passed]));
       const gone = result.went.filter((study) => !study.stays).map((study) => study.slug);
       if (gone.length) setWent((now) => new Set([...now, ...gone]));
@@ -321,6 +324,7 @@ export function HomeEditing({ initial, drafted: loaded, page = "home", back = "/
     running.current = true;
     setPageOpen(false);
     setTrouble("");
+    setSkipped("");
     setDoing(words);
     await queue.current;
     const result = await action().catch((thrown: unknown) => ({ ok: false as const, error: said(thrown) }));

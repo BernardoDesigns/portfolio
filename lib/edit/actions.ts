@@ -206,7 +206,10 @@ export async function publishAll(): Promise<PublishAllResult> {
   const { drafts, published, locked, home } = getStores();
   // What is on the site, read before home goes: home can put a draft behind the password, and that one was no
   // study with unpublished changes when the button was pressed.
-  const [inRepo, behind, stored] = await Promise.all([published.list(), locked.list().catch(() => [] as string[]), drafts.list()]);
+  // A list that can't be read stops the press: a study left out of it would stop waiting in silence.
+  const lists = await Promise.all([published.list(), locked.list(), drafts.list()]).catch(() => null);
+  if (!lists) return { ok: false, error: "Couldn't read what is waiting, so nothing was published. Try again." };
+  const [inRepo, behind, stored] = lists;
   const live = new Set([...inRepo, ...behind]);
   const waiting = stored.map((draft) => draft.slug).filter((slug) => live.has(slug) && inPublishAll(slug));
   // A home draft that can't be read may hold a lock or an eye that hasn't gone yet, and a study sent past it could
@@ -215,7 +218,7 @@ export async function publishAll(): Promise<PublishAllResult> {
   try {
     ownDraft = await home.load();
   } catch {
-    return { ok: false, error: "Home's draft couldn't be read, so nothing was published. Publish a case study from its own page." };
+    return { ok: false, error: "Home's draft couldn't be read, so nothing was published. Change something on home to start its draft again, then publish." };
   }
   const commits: string[] = [];
   if (ownDraft) {
