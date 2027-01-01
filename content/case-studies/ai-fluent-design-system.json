@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "ai-fluent-design-system",
-  "updatedAt": "2027-01-01T23:37:34.328Z",
+  "updatedAt": "2027-01-01T23:50:57.691Z",
   "root": {
     "props": {
       "title": "The Agent Carries It, but I Hold The Key",
@@ -181,7 +181,7 @@
       "type": "Embed",
       "props": {
         "id": "Embed-1fc0a0be-c2ed-4b5a-8e2e-c4019e1775eb",
-        "url": "https://ask-the-map-theta.vercel.app/map/embed",
+        "url": "https://ask-the-map.bernardodesigns.com/map/embed",
         "aspect": 1.7777777777777777,
         "placement": {
           "start": 2,
