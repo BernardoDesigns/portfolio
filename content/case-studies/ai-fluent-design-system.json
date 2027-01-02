@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "ai-fluent-design-system",
-  "updatedAt": "2027-01-02T20:34:32.232Z",
+  "updatedAt": "2027-01-02T20:38:42.730Z",
   "root": {
     "props": {
       "title": "Reimagining Design Systems",
@@ -30,6 +30,20 @@
       ],
       "order": 0,
       "hidden": false,
+      "metrics": [
+        {
+          "value": "170 tokens",
+          "label": "Synced from Figma to code"
+        },
+        {
+          "value": "6 min",
+          "label": "time for A Typical token change"
+        },
+        {
+          "value": "1.9%",
+          "label": "A button's gap between Figma and code"
+        }
+      ],
       "seo": {
         "title": "",
         "description": "",
