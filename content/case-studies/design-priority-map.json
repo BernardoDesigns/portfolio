@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "design-priority-map",
-  "updatedAt": "2027-01-02T01:25:37.127Z",
+  "updatedAt": "2027-01-02T01:26:24.376Z",
   "root": {
     "props": {
       "title": "Confidence in Your Product Roadmap",
@@ -363,7 +363,7 @@
       "props": {
         "id": "sh-11",
         "eyebrow": "Omitted by the Agents",
-        "title": "When the AI isn't sure, it leaves it off and says why",
+        "title": "When the agentc can't agree, they leave it off the map and say why",
         "placement": {
           "start": 2,
           "span": 10
