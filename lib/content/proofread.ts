@@ -142,14 +142,16 @@ function oneLook(line: Node, before: string, after: string, at: Place): boolean 
   const [first, second] = [core(before, after, at), core(before, after, at, true)];
   const [a, b] = [first.at, second.at];
   let [start, end] = [Math.min(a.start, b.start), Math.max(a.end, b.end)];
-  // Written words with a space among them add or move a whole word, and a whole word could belong with the word on
-  // either side of it: both are taken along. (Words only struck put nothing new beside a seam.)
-  if ([first, second].some((part) => /\s/.test(part.after))) [start, end] = [start - 1, end + 1];
+  // A word is its letters, digits, apostrophes and hyphens: the comma after a bold word is not part of it.
+  const WORD = /^[\p{L}\p{N}\p{M}'’-]*$/u;
+  // Anything else written, a space, a comma, a bracket, a dash, could belong with what is on either side of it: both
+  // are taken along, so a whole word or a full stop added at the edge of a link is refused. (Words only struck put
+  // nothing new beside a seam.)
+  if ([first, second].some((part) => !WORD.test(part.after))) [start, end] = [start - 1, end + 1];
   // A row shows words, so the whole of every word the change touches has to look the same: a letter added to the end
   // of a bold word joins it, and one at the edge of "ase study", half a link, is refused, since the row couldn't say
   // which side it lands on. A change that starts or ends on a space takes the word beyond it along.
-  // A word is its letters, digits, apostrophes and hyphens: the comma after a bold word is not part of it.
-  const inWord = (n: number) => n >= 0 && n < text.length && /[\p{L}\p{N}\p{M}'’-]/u.test(text[n]);
+  const inWord = (n: number) => n >= 0 && n < text.length && WORD.test(text[n]);
   while (inWord(start - 1)) start -= 1;
   while (inWord(end)) end += 1;
   return lookAt(line, { line: at.line, start, end }) !== null;

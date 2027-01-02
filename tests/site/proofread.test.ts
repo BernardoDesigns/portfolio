@@ -154,6 +154,10 @@ describe("a fix he ticked", () => {
       // Words moved or joined elsewhere in the row, so as many words before as after: the new one is still at the seam.
       [[text("I the went to "), text("shop", bold)], "I the went to shop", "I went to the shop"],
       [[text("In to the "), text("woods", bold)], "In to the woods", "into the deep woods"],
+      // A comma, a bracket, a dash and a word written at the edge of a bold word: in the bold, or beside it?
+      [[text("word", bold), text(" and more")], "word and", "word, and"],
+      [[text("went "), text("home", bold)], "home", "(home"],
+      [[text("fast", bold), text(" more")], "fast more", "fast—and more"],
       // A word that is half bold.
       [[text("We "), text("ship", bold), text("ed it")], "shiped", "shipped"],
     ] as const) {
