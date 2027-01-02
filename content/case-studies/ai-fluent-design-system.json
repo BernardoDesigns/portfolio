@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "ai-fluent-design-system",
-  "updatedAt": "2027-01-01T23:50:57.691Z",
+  "updatedAt": "2027-01-02T01:06:52.085Z",
   "root": {
     "props": {
       "title": "The Agent Carries It, but I Hold The Key",
@@ -25,8 +25,8 @@
       },
       "tags": [],
       "labels": [
-        "Made with Atelier",
-        "Design Systems"
+        "Design Systems",
+        "Made with Atelier"
       ],
       "order": 0,
       "hidden": false,
