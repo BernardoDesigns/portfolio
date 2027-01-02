@@ -67,6 +67,17 @@ test("once a field is typed in, the publish dot parks above the phone's own bar,
   await expect(page.locator("html")).not.toHaveAttribute("data-touch-typing", "");
   await expect(page.locator("html")).toHaveAttribute("data-touch-typed", "");
   await expect(chip(page)).toHaveCSS("bottom", "88px");
+  // The Top dot keeps its place over the lifted dot, clear of it (Bernardo, Jan 2, 2027: the lifted dot lay on it).
+  await canvas(page).locator("body").evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight / 2, behavior: "instant" }));
+  const top = canvas(page).locator(".back-to-top[data-shown] .back-to-top-dot");
+  await expect(top).toBeVisible();
+  await expect
+    .poll(async () => {
+      const [over, under] = [(await top.boundingBox())!, (await chip(page).boundingBox())!];
+      return Math.round(under.y - (over.y + over.height));
+    })
+    // The air it has with the dot down too: both went up by the same 72px.
+    .toBe(10);
   // A field of this window's own counts as one in the canvas does: the address asked by the text tools.
   await typeIn(page);
   await menu(page).getByRole("button", { name: "Link" }).click();

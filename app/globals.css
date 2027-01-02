@@ -2186,6 +2186,13 @@ html {
   --corner: calc(16px + 44px + 12px);
 }
 
+/* On a phone the editor's dot parks 72px higher once a field has been typed in, clear of the phone's own bar, and the
+   Top dot keeps its place over it (Bernardo, Jan 2, 2027: the lifted dot lay on the Top dot). The mark is the chip's
+   (components/editor/viewport.ts), worn by the canvas's page too. */
+:root[data-touch-typed] .site-nav:has(a[target="_top"]) ~ .back-to-top {
+  --corner: calc(16px + 44px + 12px + 72px);
+}
+
 /* Phones drop the Top label, which would sit over the words; the button keeps it as its name (Bernardo, Dec 19, 2026). */
 @media (max-width: 699px) {
   .back-to-top {
