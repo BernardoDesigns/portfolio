@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "ai-fluent-design-system",
-  "updatedAt": "2027-01-02T01:06:52.085Z",
+  "updatedAt": "2027-01-02T01:27:57.735Z",
   "root": {
     "props": {
       "title": "The Agent Carries It, but I Hold The Key",
@@ -42,7 +42,7 @@
       "type": "SectionHeading",
       "props": {
         "id": "SectionHeading-374b0592-1bc4-439e-a99c-3d768639af3f",
-        "eyebrow": "THE cHALLENGE",
+        "eyebrow": "The Challenge",
         "title": "HOW TO BUILD An AI Fluent DESIGN SYSTEM",
         "placement": {
           "start": 2,
