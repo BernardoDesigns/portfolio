@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "digital-dividend",
-  "updatedAt": "2027-01-02T20:49:51.173Z",
+  "updatedAt": "2027-01-02T21:13:05.578Z",
   "root": {
     "props": {
       "title": "Convincing Executives to adopt AI",
@@ -17,19 +17,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "I designed and built an interactive companion to an industry white paper, so MedTech CFOs can see what AI adoption could be worth to their bottom line. Contact me if you would like to see the "
-              },
-              {
-                "type": "text",
-                "marks": [
-                  {
-                    "type": "link",
-                    "attrs": {
-                      "href": "https://www.digitaldividend2026.com/"
-                    }
-                  }
-                ],
-                "text": "live application."
+                "text": "I designed and built an interactive companion to an industry white paper, so MedTech CFOs can see what AI adoption could be worth to their bottom line 10 years out."
               }
             ]
           }
