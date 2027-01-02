@@ -15,6 +15,7 @@ import { deviceOf, VIEWPORTS } from "../edit/bar-state";
 import { editedAt, FIELD, PARKED, wearsDot } from "../edit/pointer-yields";
 import { OpenLayer } from "./frames";
 import { editStart, ImageEditLayer, useEditedImage, type EditTarget } from "./image-edit";
+import { EmojiLayer } from "./emoji-layer";
 import { LinkLayer, setHref } from "./link-layer";
 import { BlockSettings, StudySettings, type FieldAsked } from "./settings";
 import { useMarkdownPaste } from "./markdown-paste";
@@ -206,6 +207,10 @@ export function Chrome({ canvas, status, publishing, following, onStop, stopping
   // landing in another field, or the field going away, closes it: marks follow the caret.
   const [link, setLink] = useState<{ editor: Editor; href: string } | null>(null);
   if (link && (link.editor.isDestroyed || (field && field !== link.editor.view.dom))) setLink(null);
+  // The emoji layer holds its text's editor the same way, and closes by the same rule (docs/specs/emoji-picker.md). A
+  // look at an earlier moment closes it too: nothing is typed into a look.
+  const [emoji, setEmoji] = useState<Editor | null>(null);
+  if (emoji && (emoji.isDestroyed || (field && field !== emoji.view.dom) || session.looking)) setEmoji(null);
   // The eye a publish took from home's draft: the page's own copy follows. It is the site's, not an edit, so every
   // step Undo can go back to takes it too, or an Undo would bring the old eye back and the next Publish would send it.
   const hiddenNow = appState.data.root.props?.hidden === true;
@@ -324,7 +329,7 @@ export function Chrome({ canvas, status, publishing, following, onStop, stopping
 
   // Marks only in rich text. A plain inline field in a block has none, so its block's tools stay up while it is typed
   // in. One in the header (the headline, the eyebrow, a number) is typed in place with no tools at all.
-  const editor = fieldEditor ?? link?.editor ?? null;
+  const editor = fieldEditor ?? link?.editor ?? emoji ?? null;
   const typing = editor !== null;
   // The group's tools are shown, and act, only while no text is being typed: then the menu is that text's.
   const grouped = picking && !typing;
@@ -348,7 +353,7 @@ export function Chrome({ canvas, status, publishing, following, onStop, stopping
   // The selected element's box in the window, read once a frame while it is selected: the field typed in, or else the
   // block's frame, which holds the whole block (caption and attribution too). A new box only when it moved.
   const [anchor, setAnchor] = useState<Box | null>(null);
-  const textField = field ?? (typing ? (link?.editor.view.dom ?? null) : null);
+  const textField = field ?? (typing ? ((link?.editor ?? emoji)?.view.dom ?? null) : null);
   useEffect(() => {
     if (!mode || !canvas) return;
     let frame = 0;
@@ -448,6 +453,7 @@ export function Chrome({ canvas, status, publishing, following, onStop, stopping
 
   const leaveText = () => {
     setLink(null);
+    setEmoji(null);
     caret.release();
     editor?.commands.blur();
     // A plain inline field has no editor: blur whatever holds focus, or the browser puts the caret back on the next
@@ -466,7 +472,7 @@ export function Chrome({ canvas, status, publishing, following, onStop, stopping
     if (settings !== "study" || was === "study" || shown) return;
     // Let go a frame on, as a press on the ground would: nothing is set in the effect itself.
     const later = requestAnimationFrame(() => {
-      if (field || link) leaveText();
+      if (field || link || emoji) leaveText();
       deselect();
     });
     return () => cancelAnimationFrame(later);
@@ -486,7 +492,7 @@ export function Chrome({ canvas, status, publishing, following, onStop, stopping
     // With the iframe off (walks) the canvas is this page, and a press on it is the canvas's own to answer.
     if (!onMenu && canvas === document && pressed.current?.closest("main")) return;
     const stop = canvas?.querySelector(".editor-frame")?.parentElement?.querySelector<HTMLElement>(":scope > .editor-pick");
-    if (field || link) leaveText();
+    if (field || link || emoji) leaveText();
     deselect();
     // Unless a key or a press came before this frame (another element chosen): focus is left where it went.
     const before = inputs.current;
@@ -498,7 +504,7 @@ export function Chrome({ canvas, status, publishing, following, onStop, stopping
    * stays in the walk, so its Next is still one key away. settings: a link to paste, so the popover opens too.
    */
   const goTo: GoTo = (block, settings = false) => {
-    if (field || link) leaveText();
+    if (field || link || emoji) leaveText();
     const scroll = (el: Element | null | undefined) => el?.scrollIntoView({ block: "center", behavior: "smooth" });
     if (block === "title") {
       deselect();
@@ -556,6 +562,19 @@ export function Chrome({ canvas, status, publishing, following, onStop, stopping
   };
 
   const onAction = (action: BarAction) => {
+    // The emoji tool, or Esc on the bar while its layer is open: the layer opens on the text the bar belongs to, and
+    // closes with the caret back in that text. Any other tool closes it first, so one layer hangs from the bar at a time.
+    if (action === "emoji") {
+      if (emoji) {
+        emoji.commands.focus();
+        return setEmoji(null);
+      }
+      if (!editor) return;
+      setLink(null);
+      if (shown) closeSettings();
+      return setEmoji(editor);
+    }
+    if (emoji) setEmoji(null);
     if (action === "phone" || action === "tablet" || action === "desktop") {
       const current = { width: VIEWPORTS[action], height: "auto" as const };
       return dispatch({ type: "setUi", ui: { viewports: { ...appState.ui.viewports, current } } });
@@ -616,7 +635,7 @@ export function Chrome({ canvas, status, publishing, following, onStop, stopping
     if (action === "duplicate") {
       // The copy is the selected block now. A caret left in the original kept the menu under the original, with the
       // frame on the copy (Bernardo, Dec 30, 2026): the text is let go, and the menu is the copy's.
-      if (field || link) leaveText();
+      if (field || link || emoji) leaveText();
       dispatch({ type: "duplicate", sourceIndex: index, sourceZone: zone });
       follow();
     }
@@ -662,6 +681,7 @@ export function Chrome({ canvas, status, publishing, following, onStop, stopping
           settingsOpen={shown && mode !== null}
           marks={editor ? marksFor(editor) : []}
           activeMarks={editor ? activeMarks(editor) : []}
+          emojiOpen={emoji !== null}
           canMoveUp={grouped ? groupAt[0] > 0 : (selector?.index ?? 0) > 0}
           canMoveDown={grouped ? groupAt.at(-1)! < appState.data.content.length - 1 : selector !== undefined && selector.index < last}
           disabled={slab ? ["bold"] : canEdit ? [] : ["edit"]}
@@ -671,7 +691,15 @@ export function Chrome({ canvas, status, publishing, following, onStop, stopping
           noImage={noImage}
           several={grouped ? several.length : 0}
         >
-          {link ? (
+          {emoji ? (
+            <EmojiLayer
+              editor={emoji}
+              onClose={() => {
+                emoji.commands.focus();
+                setEmoji(null);
+              }}
+            />
+          ) : link ? (
             <LinkLayer
               initial={link.href}
               onRemove={link.href ? () => {

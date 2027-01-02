@@ -48,6 +48,12 @@ describe("renderRichText", () => {
     expect(html({ type: "doc", content: [para(text("kept", [{ type: "strike" }]))] })).toBe("<p>kept</p>");
   });
 
+  // The emoji picker (docs/specs/emoji-picker.md) writes plain characters: the page draws them as they are, joined ones
+  // and marked ones too.
+  it("draws an emoji as the plain character it is", () => {
+    expect(html({ type: "doc", content: [para(text("Launch day🚀✅ "), text("👩‍💻", [{ type: "bold" }]))] })).toBe("<p>Launch day🚀✅ <strong>👩‍💻</strong></p>");
+  });
+
   it("escapes text, since rich text is JSON and never HTML", () => {
     expect(html({ type: "doc", content: [para(text("<b>not bold</b>"))] })).toBe("<p>&lt;b&gt;not bold&lt;/b&gt;</p>");
   });

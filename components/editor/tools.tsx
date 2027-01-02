@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from "react";
 import {
-  CaretGlyph, CheckGlyph, LockGlyph, DesktopFilledGlyph, DesktopGlyph, DownGlyph, ItalicGlyph, UnderlineGlyph, PhoneFilledGlyph,
+  CaretGlyph, CheckGlyph, FaceGlyph, LockGlyph, DesktopFilledGlyph, DesktopGlyph, DownGlyph, ItalicGlyph, UnderlineGlyph, PhoneFilledGlyph,
   PhoneGlyph, RedoGlyph, StopGlyph, TabletFilledGlyph, TabletGlyph, UndoGlyph, UpGlyph, WarningGlyph,
 } from "../icons";
 
@@ -46,13 +46,15 @@ type ToolProps = {
   disabled?: boolean;
   // Set on a button that opens a menu: whether it is open.
   open?: boolean;
+  // What it opens, when that is no menu: the emoji layer is a dialog.
+  popup?: "menu" | "dialog";
   // An action rather than a plain tool is an inner pill: "editor-fill" is the primary (pink), "editor-line" the secondary.
   className?: string;
   button?: RefObject<HTMLButtonElement | null>;
 };
 
 // Disabled keeps focus and reads as 40 percent opacity, so it is aria-disabled and not the attribute.
-export function Tool({ label, onPress, name, pressed, disabled, open, className = "", button }: ToolProps) {
+export function Tool({ label, onPress, name, pressed, disabled, open, popup = "menu", className = "", button }: ToolProps) {
   return (
     <button
       ref={button}
@@ -61,7 +63,7 @@ export function Tool({ label, onPress, name, pressed, disabled, open, className 
       aria-label={name}
       aria-pressed={pressed}
       aria-disabled={disabled || undefined}
-      aria-haspopup={open === undefined ? undefined : "menu"}
+      aria-haspopup={open === undefined ? undefined : popup}
       aria-expanded={open}
       onClick={disabled ? undefined : onPress}
     >
@@ -218,6 +220,7 @@ export function ElementTools({
   onAction,
   marks = [],
   activeMarks = [],
+  emojiOpen = false,
   canMoveUp = true,
   canMoveDown = true,
   disabled = [],
@@ -256,6 +259,11 @@ export function ElementTools({
               {shown.map((mark) => (
                 <Tool key={mark} label={MARKS[mark][0]} name={MARKS[mark][1]} pressed={activeMarks.includes(mark)} disabled={off(mark)} onPress={act(mark)} />
               ))}
+              {/* Emoji rides with Link, after it. The stylesheet leaves it out on a touch screen, whose keyboard has
+                  its own emoji key (docs/specs/emoji-picker.md). */}
+              {shown.includes("link") && (
+                <Tool label={<FaceGlyph />} name="Emoji" className="editor-emoji-tool" pressed={emojiOpen} open={emojiOpen} popup="dialog" onPress={act("emoji")} />
+              )}
             </Group>
           ))}
       {/* A click in a text block always lands in its text, so the block's own tools ride along after the marks: the two
