@@ -139,6 +139,23 @@ describe("a fix he ticked", () => {
     const seam = applyFixes(shipped([text("We went "), text("the", bold), text(" shop")]), [fix("a", "summary", "went the", "went to the")]);
     expect(seam.refused).toEqual(["a"]);
     expect(seam.values).toEqual({});
+    // No letter repeats, but the added one still sits at the seam: inside the link, or just before it?
+    const link = [{ type: "link", attrs: { href: "https://example.com" } }];
+    for (const [runs, before, after] of [
+      [[text("See the "), text("ase study", link), text(" here")], "the ase", "the case"],
+      [[text("We "), text("hipped", bold), text(" it")], "We hipped", "We shipped"],
+      [[text("a "), text("cat", bold)], "a cat", "a big cat"],
+      [[text("a "), text("cat", bold)], "cat", "big cat"],
+      [[text("See "), text("cas", bold), text(" study")], "cas study", "case study"],
+      // Bold on both sides of a plain space: either reading is bold, but the space between is not.
+      [[text("went", bold), text(" "), text("the", bold)], "went the", "went to the"],
+    ] as const) {
+      const at = applyFixes(shipped([...runs]), [fix("a", "summary", before, after)]);
+      expect([before, at.refused, at.values]).toEqual([before, ["a"], {}]);
+    }
+    // One letter inside a bold word is still written, and stays bold.
+    const inside = applyFixes(shipped([text("We "), text("shiped", bold), text(" it")]), [fix("a", "summary", "shiped", "shipped")]);
+    expect(runsOf(inside.values.summary)).toEqual([text("We "), text("shipped", bold), text(" it")]);
     const doubled = applyFixes(shipped([text("It was the the "), text("plan", bold)]), [fix("a", "summary", "the the", "the")]);
     expect(runsOf(doubled.values.summary)).toEqual([text("It was the "), text("plan", bold)]);
     // "alot" to "a lot", an apostrophe: ordinary slips inside one run.
@@ -256,6 +273,10 @@ describe("the reader's answer, checked before he sees a row", () => {
     // A space added or dropped at either end.
     expect(one("teh", "the ")).toBe(0);
     expect(one(" teh", "the")).toBe(0);
+    // One moved along the line: the same spaces, counted, but not where they were.
+    for (const [before, after] of [["a\u00a0b c teh", "a b\u00a0c the"], ["a\tb c teh", "a b\tc the"], ["x  y z teh", "x y  z the"], ["a\u00a0bc teh", "ab\u00a0c the"]]) {
+      expect(vet([{ id: "title", where: "Title", text: before }], [{ field: "title", before, after, word: "teh", doubt: false }], []), before).toEqual([]);
+    }
     // The same fixes with every such space left as it was.
     expect(one("to\u00a0recieve", "to\u00a0receive")).toBe(1);
     expect(one("recieve  teh", "receive  the")).toBe(1);

@@ -136,8 +136,19 @@ function lookAt(line: Node, { start, end }: Place): string | null {
 
 /** Whether a fix leaves every seam of bold and links where it is, whichever way its added words are read. */
 function oneLook(line: Node, before: string, after: string, at: Place): boolean {
-  const look = lookAt(line, core(before, after, at).at);
-  return look !== null && look === lookAt(line, core(before, after, at, true).at);
+  let head = 0;
+  while (head < before.length && before[head] === after[head]) head += 1;
+  let tail = 0;
+  while (tail < before.length && before[before.length - 1 - tail] === after[after.length - 1 - tail]) tail += 1;
+  // Only added words: they could go in anywhere from the earliest place that reads right to the latest, and take the
+  // look of a neighbour. Every character on either side of every such place has to look the same, the one before
+  // the struck words and the one after them included, or the row couldn't say if "c" joins the link in "ase study".
+  if (after.length > before.length && head + tail >= before.length) {
+    return lookAt(line, { line: at.line, start: at.start + before.length - tail - 1, end: at.start + head + 1 }) !== null;
+  }
+  // Else everything between the two ways of reading the change, the runs in the middle included.
+  const [a, b] = [core(before, after, at).at, core(before, after, at, true).at];
+  return lookAt(line, { line: at.line, start: Math.min(a.start, b.start), end: Math.max(a.end, b.end) }) !== null;
 }
 
 /** A line's runs with [start, end) replaced: the new words take the marks of the first run they touch. */
@@ -223,7 +234,17 @@ const edges = (words: string) => [words.length - words.trimStart().length, words
  * Whether a fix changes only what its row shows. The row draws both wordings as text, where a no-break space, a doubled
  * space or a space at either end looks like nothing: a fix that adds, drops or swaps one would change what he can't see.
  */
-const shown = (before: string, after: string) => unseen(before) === unseen(after) && edges(before) === edges(after);
+function shown(before: string, after: string): boolean {
+  if (unseen(before) !== unseen(after) || edges(before) !== edges(after)) return false;
+  // The same ones in the same places, or a fix could move one along the line: between each two, as many words as
+  // before, and the same letter on either side of each.
+  const [was, now] = [before.split(UNSEEN), after.split(UNSEEN)];
+  const words = (part: string) => part.split(" ").filter(Boolean).length;
+  if (was.length === 1) return true;
+  return was.every(
+    (part, at) => words(part) === words(now[at]) && (at === 0 || part.at(0) === now[at].at(0)) && (at === was.length - 1 || part.at(-1) === now[at].at(-1)),
+  );
+}
 
 /**
  * The reader's answer, checked before he sees a row: it names a field that was read, its words are in that field exactly

@@ -343,12 +343,12 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
           if (read.ok) lastRead.current = { etag, result: read };
         }
         if (autosave.unsaved()) return setPublish({ ok: false, unsaved: true });
+        if (!read.ok) notRead = read.why;
+        wentUnread.current = notRead ? { etag, why: notRead } : null;
         if (read.ok && read.slips.length) {
           setPublish(null);
           return openSlips(read.slips.map((slip) => ({ ...slip, ticked: !slip.doubt })));
         }
-        if (!read.ok) notRead = read.why;
-        wentUnread.current = notRead ? { etag, why: notRead } : null;
       }
       // Overwrite reads nothing again: if the read before it had no answer, this publish is still an unread one.
       if (overwrite && wentUnread.current?.etag === etag) notRead = wentUnread.current.why;
