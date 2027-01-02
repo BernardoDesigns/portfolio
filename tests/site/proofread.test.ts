@@ -151,6 +151,9 @@ describe("a fix he ticked", () => {
       // Another letter changes in the same row: the added one is still at the seam.
       [[text("See teh "), text("ase study", link), text(" here")], "teh ase", "the case"],
       [[text("an "), text("ase study", link)], "an ase", "a case"],
+      // Words moved or joined elsewhere in the row, so as many words before as after: the new one is still at the seam.
+      [[text("I the went to "), text("shop", bold)], "I the went to shop", "I went to the shop"],
+      [[text("In to the "), text("woods", bold)], "In to the woods", "into the deep woods"],
       // A word that is half bold.
       [[text("We "), text("ship", bold), text("ed it")], "shiped", "shipped"],
     ] as const) {
@@ -168,9 +171,25 @@ describe("a fix he ticked", () => {
       const inside = applyFixes(shipped([text("We "), text(was, bold), text(" it")]), [fix("a", "summary", before, after)]);
       expect([was, inside.refused, runsOf(inside.values.summary)]).toEqual([was, [], [text("We "), text(now, bold), text(" it")]]);
     }
-    // A break in a line is an edge like a space: words added beside it are written.
-    const broken = applyFixes(shipped([text("foo"), { type: "hardBreak" }, text("bar baz")]), [fix("a", "summary", "foo", "foos")]);
-    expect(runsOf(broken.values.summary)).toEqual([text("foos"), { type: "hardBreak" }, text("bar baz")]);
+    // The comma, full stop or bracket beside a bold word is not part of it.
+    for (const [runs, before, after, now] of [
+      [[text("a "), text("wrd", bold), text(", then")], "wrd,", "word,", [text("a "), text("word", bold), text(", then")]],
+      [[text("a "), text("wrd", bold), text(", then")], "wrd", "word", [text("a "), text("word", bold), text(", then")]],
+      [[text("it ("), text("realy", bold), text(") is")], "realy", "really", [text("it ("), text("really", bold), text(") is")]],
+      [[text("see the "), text("case stdy", bold), text(".")], "stdy", "study", [text("see the "), text("case study", bold), text(".")]],
+    ] as const) {
+      const at = applyFixes(shipped([...runs]), [fix("a", "summary", before, after)]);
+      expect([before, at.refused, runsOf(at.values.summary)]).toEqual([before, [], now]);
+    }
+    // A break in a line is an edge like the line's end: letters and words added beside it are written.
+    for (const [before, after, now] of [
+      ["foo", "foos", [text("foos"), { type: "hardBreak" }, text("bar baz")]],
+      ["foo", "foo too", [text("foo too"), { type: "hardBreak" }, text("bar baz")]],
+      ["bar", "big bar", [text("foo"), { type: "hardBreak" }, text("big bar baz")]],
+    ] as const) {
+      const broken = applyFixes(shipped([text("foo"), { type: "hardBreak" }, text("bar baz")]), [fix("a", "summary", before, after)]);
+      expect([after, broken.refused, runsOf(broken.values.summary)]).toEqual([after, [], now]);
+    }
     const doubled = applyFixes(shipped([text("It was the the "), text("plan", bold)]), [fix("a", "summary", "the the", "the")]);
     expect(runsOf(doubled.values.summary)).toEqual([text("It was the "), text("plan", bold)]);
     // "alot" to "a lot", an apostrophe: ordinary slips inside one run.

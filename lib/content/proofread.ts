@@ -128,8 +128,9 @@ function lookAt(line: Node, { start, end }: Place): string | null {
     const size = run.type === "text" ? (run.text ?? "").length : 1;
     const [from, to] = [at, at + size];
     at = to;
-    if (to <= start || from >= end) continue;
-    looks.add(run.type === "text" ? JSON.stringify(run.marks ?? []) : "break");
+    // A break in the line has no look of its own: no fix reaches over one, so it is an edge like the line's end.
+    if (to <= start || from >= end || run.type !== "text") continue;
+    looks.add(JSON.stringify(run.marks ?? []));
   }
   return looks.size === 1 ? [...looks][0] : null;
 }
@@ -141,13 +142,14 @@ function oneLook(line: Node, before: string, after: string, at: Place): boolean 
   const [first, second] = [core(before, after, at), core(before, after, at, true)];
   const [a, b] = [first.at, second.at];
   let [start, end] = [Math.min(a.start, b.start), Math.max(a.end, b.end)];
-  // A whole word added could belong with the word on either side of it: both are taken along.
-  const count = (words: string) => words.split(/\s+/).filter(Boolean).length;
-  if ([first, second].some((part) => count(part.after) > count(text.slice(part.at.start, part.at.end)))) [start, end] = [start - 1, end + 1];
+  // Written words with a space among them add or move a whole word, and a whole word could belong with the word on
+  // either side of it: both are taken along. (Words only struck put nothing new beside a seam.)
+  if ([first, second].some((part) => /\s/.test(part.after))) [start, end] = [start - 1, end + 1];
   // A row shows words, so the whole of every word the change touches has to look the same: a letter added to the end
   // of a bold word joins it, and one at the edge of "ase study", half a link, is refused, since the row couldn't say
   // which side it lands on. A change that starts or ends on a space takes the word beyond it along.
-  const inWord =(n: number) => n >= 0 && n < text.length && !/\s/.test(text[n]);
+  // A word is its letters, digits, apostrophes and hyphens: the comma after a bold word is not part of it.
+  const inWord = (n: number) => n >= 0 && n < text.length && /[\p{L}\p{N}\p{M}'’-]/u.test(text[n]);
   while (inWord(start - 1)) start -= 1;
   while (inWord(end)) end += 1;
   return lookAt(line, { line: at.line, start, end }) !== null;
