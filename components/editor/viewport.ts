@@ -54,6 +54,9 @@ export function pagePlace(position: string, page: { scrollX: number; scrollY: nu
 /** The mark on the edit page's root while a field is typed in on a touch screen: the stylesheet parks the chip higher. */
 export const TYPING = "data-touch-typing";
 
+/** The mark on the root once a field has been typed in on a touch screen, kept after the typing ends. */
+export const TYPED = "data-touch-typed";
+
 /** Whether `element` is one a phone brings its keyboard, or its own bar, up for. */
 export function isTypedIn(element: Element | null | undefined): boolean {
   if (!element) return false;
@@ -76,7 +79,12 @@ export function useTouchTyping(canvas?: Document | null) {
     let frame = 0;
     const read = () => {
       frame = 0;
-      root.toggleAttribute(TYPING, pages.some((page) => page.hasFocus() && isTypedIn(page.activeElement)));
+      const typing = pages.some((page) => page.hasFocus() && isTypedIn(page.activeElement));
+      root.toggleAttribute(TYPING, typing);
+      // The phone's bar can outlive the typing (Bernardo, Jan 2, 2027: keyboard gone, the bar still over the publish
+      // dot, its tick dead), and a page cannot see it. So once a field has been typed in, the chip keeps clear of
+      // where that bar hangs for as long as this page is up.
+      if (typing) root.setAttribute(TYPED, "");
     };
     const soon = () => void (frame ||= requestAnimationFrame(read));
     for (const page of pages) {
@@ -91,6 +99,7 @@ export function useTouchTyping(canvas?: Document | null) {
         page.removeEventListener("focusin", soon, true);
         page.removeEventListener("focusout", soon, true);
       }
+      // TYPED stays: the phone's bar does not know the chip was drawn again.
       root.removeAttribute(TYPING);
     };
   }, [canvas]);
@@ -108,6 +117,49 @@ export const TOUCH = "(pointer: coarse)";
 export function touchAnchor(from: number, to: number, room: number, span: Span): { top: number; height: number; docked: boolean } {
   if (from - room >= span.roof || to + room <= span.floor) return { top: from, height: to - from, docked: false };
   return { top: span.roof, height: 0, docked: true };
+}
+
+/** The room a phone's own Cut, Copy, Paste bar takes beside selected words, with its air. A measure by eye of iOS 26's. */
+export const CALLOUT = 56;
+
+/**
+ * Where the text tools go while words are selected on a touch screen (Bernardo, Jan 2, 2027: his phone's own Cut,
+ * Copy, Paste bar lay over the tools). The phone hangs that bar right beside the selected words, under them or over
+ * them, and a page can neither move it nor learn where it is. So the tools leave the words' side altogether: docked at
+ * the top of the part in view, or, when the words are so near the top that the tools would lie on them, at its foot,
+ * just over the keyboard. `from` is the top of the selected words, `room` what the tools need. The phone's bar may
+ * hang over the words, so the top is taken only with room for that bar under the tools too.
+ */
+export function selectionAnchor(from: number, room: number, span: Span): { top: number; height: number; docked: true; at: "roof" | "floor" } {
+  if (from - room - CALLOUT >= span.roof) return { top: span.roof, height: 0, docked: true, at: "roof" };
+  return { top: span.floor, height: 0, docked: true, at: "floor" };
+}
+
+/**
+ * Tells a phone that typing is over (Bernardo, Jan 2, 2027: after a tap outside the field the keyboard went but his
+ * iPhone's arrows-and-tick bar stayed over the window's foot, and its tick did nothing). The field in the canvas has
+ * lost focus already. Here the frame that holds the canvas loses it too, and a field nobody can type in takes focus
+ * in this window and gives it up in the same breath: the phone ends a typing session when focus moves to a new field
+ * and leaves it. Does nothing with a mouse. Not proven on a phone: no browser here has a phone's keyboard.
+ */
+export function endTouchTyping(canvas?: Document | null) {
+  if (!window.matchMedia?.(TOUCH).matches) return;
+  if (canvas && canvas !== document) (canvas.defaultView?.frameElement as HTMLElement | null)?.blur?.();
+  const rest = document.createElement("input");
+  rest.readOnly = true;
+  rest.tabIndex = -1;
+  rest.setAttribute("inputmode", "none");
+  rest.setAttribute("aria-hidden", "true");
+  rest.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none";
+  // A phone zooms into a field whose letters are under 16px.
+  rest.style.fontSize = "16px";
+  document.body.append(rest);
+  // A control of this window that had focus (the walk's Next, with a keyboard on a tablet) gets it back.
+  const held = document.activeElement as HTMLElement | null;
+  rest.focus({ preventScroll: true });
+  rest.blur();
+  rest.remove();
+  if (held && held !== document.body && held.tagName !== "IFRAME" && !isTypedIn(held)) held.focus?.({ preventScroll: true });
 }
 
 /**

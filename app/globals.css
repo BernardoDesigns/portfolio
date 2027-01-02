@@ -5857,7 +5857,9 @@ span.editor-more {
 /* A field typed in on a touch screen: the phone's own bar over the window's foot,
    iOS's arrows and tick, is up to 72px tall with its air, and says nothing of itself to the page. The chip parks over it. */
 /* (components/editor/viewport.ts marks the page, from the chip itself.) */
-:root[data-touch-typing] .editor-chip-wrap {
+/* That bar can stay after the typing ends, keyboard gone and its tick dead (Bernardo, Jan 2, 2027), and nothing tells
+   the page. So the chip stays parked over it from the first field typed in until the page is left. */
+:root:is([data-touch-typing], [data-touch-typed]) .editor-chip-wrap {
   --editor-bar: 72px;
 }
 

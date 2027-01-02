@@ -5,7 +5,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { StatusChip } from "../../components/editor/PointerMenu";
-import { isTypedIn, sizeChanged, LIFT, LIFT_MAX, liftFor, pagePlace, spanFor, TOUCH, touchAnchor, TYPING } from "../../components/editor/viewport";
+import { CALLOUT, isTypedIn, sizeChanged, LIFT, LIFT_MAX, liftFor, pagePlace, selectionAnchor, spanFor, TOUCH, touchAnchor, TYPED, TYPING } from "../../components/editor/viewport";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -112,8 +112,10 @@ describe("the status chip", () => {
 
   // Bernardo, Dec 29, 2026: iOS's own bar (arrows and a tick) floated over the chip while a field had focus.
   it("parks clear of the phone's own bar while a field is typed in by touch", () => {
-    expect(css).toMatch(/:root\[data-touch-typing\] \.editor-chip-wrap \{\s*--editor-bar: 72px;\s*\}/);
-    expect([TOUCH, TYPING]).toEqual(["(pointer: coarse)", "data-touch-typing"]);
+    // Bernardo, Jan 2, 2027: the bar stayed after the typing ended, so the chip stays clear of it once a field was typed in.
+    expect(css).toMatch(/:root:is\(\[data-touch-typing\], \[data-touch-typed\]\) \.editor-chip-wrap \{\s*--editor-bar: 72px;\s*\}/);
+    expect([TOUCH, TYPING, TYPED]).toEqual(["(pointer: coarse)", "data-touch-typing", "data-touch-typed"]);
+    expect(readFileSync("components/editor/viewport.ts", "utf8")).toContain('if (typing) root.setAttribute(TYPED, "");');
     // The chip itself watches, so home and photography are covered as a case study is.
     expect(readFileSync("components/editor/PointerMenu.tsx", "utf8")).toContain("useTouchTyping(canvas);");
     const field = (html: string) => Object.assign(document.createElement("div"), { innerHTML: html }).firstElementChild!;
@@ -149,6 +151,20 @@ describe("the status chip", () => {
     expect(pagePlace("absolute", { scrollX: 4, scrollY: 90 })).toEqual([4, 90]);
     expect(css).toMatch(/:root\[data-touch-typing\] \.editor-pointer \{\s*position: absolute;/);
     expect(css).toMatch(/\n\.editor-pointer \{[^}]*position: fixed;/);
+  });
+
+  // Bernardo, Jan 2, 2027: his phone's Cut, Copy, Paste bar, which hangs beside the selected words, lay over the tools.
+  it("takes the tools from the side of words selected by touch: to the top of the view, or its foot", () => {
+    const span = { roof: 100, floor: 460 };
+    expect(selectionAnchor(300, 64, span)).toEqual({ top: 100, height: 0, docked: true, at: "roof" });
+    // Room at the top for the tools and for the phone's bar over the words, or the foot.
+    expect(CALLOUT).toBe(56);
+    expect(selectionAnchor(220, 64, span), "just room at the top").toMatchObject({ top: 100, at: "roof" });
+    expect(selectionAnchor(219, 64, span), "words near the top: the foot").toEqual({ top: 460, height: 0, docked: true, at: "floor" });
+    expect(readFileSync("components/editor/viewport.ts", "utf8"), "the mark outlives a chip drawn again").not.toContain("root.removeAttribute(TYPED)");
+    const chrome = readFileSync("lib/puck/chrome.tsx", "utf8");
+    expect(chrome).toContain("selectionAnchor(picked + top, MENU_ROOM, { roof, floor })");
+    expect(chrome, "a tap outside ends the phone's typing session").toMatch(/canvas\?\.getSelection\(\)\?\.removeAllRanges\(\);\s*endTouchTyping\(canvas\);/);
   });
 
   it("never puts the tools of text typed in by touch over that text", () => {
