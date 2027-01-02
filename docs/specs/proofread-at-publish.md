@@ -116,6 +116,15 @@ default, empty (nothing found, no list), least room (a phone in portrait with 12
 
 With no key and the local store (dev, tests, CI), the reader answers from a file beside the drafts, `_proofread.<slug>.json`: `{ "slips": [...] }`, or `{ "fail": true }`. No file: nothing found. Nothing writes that file outside the tests. On Vercel with no key there is no reader: every publish says the words weren't checked.
 
+## Known and left
+
+Seven Critic reads. In the last, about 740,000 made-up fixes were run: the words written were always the row's change and nothing else. What is left is about where bold and links end, never about words.
+
+- Two ticked rows that touch, right at a seam between marks, can leave a bracket against a bold colon (`Launch:` bold, then `;we`: one row drops the `;`, the other writes `(we`). Each row is checked against the line as it was read, not as the other row leaves it.
+- A straight `'` counts as part of a word, so one added as an opening quote before a bold word is written bold.
+- A fix is refused, and so never shown, more often than it must be: a bold word split in two ("alot" to "a lot"), punctuation changed just outside a bold word, a word added before a line break when the next line starts bold, a slip beside a no-break space.
+- No way on the screen to take a kept word back. Home's waiting changes go along from the list's buttons with no word about it. The list can open after he clicked into the page during a read. After a fix that did not land, the words left unticked are not kept.
+
 ## Not in this build
 
 - Marks in the page's text, and a check while typing.

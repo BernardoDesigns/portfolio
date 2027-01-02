@@ -7,6 +7,7 @@
 - The container's own npm rewrote `package-lock.json` whole (every `libc` field gone, 289 lines) for one added package. `npx -y npm@latest install <pkg> --save-exact` left only the new lines. Check the lockfile's diff before going on.
 - Two kit tests count things a new surface trips over: no `font-style` anywhere in the kit's CSS, and `--editor-lift` read in one rule only. They show only when the whole unit suite runs, so run it before the browser tests, not after.
 - Playwright's click waits for a button that is on, and a button with `aria-disabled` never is. A test that presses a button to prove it does nothing has to force the click.
+- Seven Critic reads, where Atelier's loop plans three. Reads three to six each found another input where a fix beside bold or a link put a character on the wrong side of it, and each was patched as its own case. The reads stopped finding things only when the rule was restated in the owner's terms (a row shows words, so every word a fix touches must look the same all through) and the Critic was given what is accepted by design and asked to run made-up fixes by the hundred thousand against it. For a pure function with a rule like this, write the rule and a property test first, and give the Critic the accepted list from the first read.
 
 ## Reversals
 
