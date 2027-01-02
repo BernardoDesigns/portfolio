@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "ai-fluent-design-system",
-  "updatedAt": "2027-01-02T06:04:25.210Z",
+  "updatedAt": "2027-01-02T06:12:09.583Z",
   "root": {
     "props": {
       "title": "reimaging design Systems",
@@ -29,7 +29,7 @@
         "Made with Atelier"
       ],
       "order": 0,
-      "hidden": false,
+      "hidden": true,
       "seo": {
         "title": "",
         "description": "",
