@@ -6,11 +6,16 @@ import { ThemeSwitch } from "@/components/ThemeSwitch";
 import type { GitHubActivity } from "@/lib/github/activity";
 import { Facade } from "./Facade";
 import { HomeStory } from "./HomeStory";
+import { RowDot } from "../case/RowPreviews";
 import { IndexDock } from "./IndexDock";
 import type { IndexPreview } from "./index-previews";
 import { ScrollDot } from "./ScrollDot";
 import { WorkLink } from "./WorkLink";
 import { WipeIn } from "./WipeIn";
+
+/** Home's rows in edit mode, and when nothing shows over them: a row carried, a row's menu open, the list draining into a study, a field open. */
+const EDIT_LIST = ".home[data-editing] .index-edit-list";
+const EDIT_QUIET = `${EDIT_LIST} [data-carried], ${EDIT_LIST} [aria-expanded="true"], [data-case-drain], :root[data-edit-parked]`;
 
 export const LINES = ["Understand it", "Sketch it", "Build it", "Ship it"];
 
@@ -35,7 +40,7 @@ export function HomePage({
   /** Edit mode: the lines as fields (list items), in place of the plain ones. */
   words?: ReactNode;
   index: ReactNode;
-  /** What each row shows before it is opened: the window at the pointer, the dock on a phone. Edit mode passes none. */
+  /** What each row shows before it is opened: the window at the pointer, the dock on a phone. Edit mode has the window and no dock. */
   previews?: IndexPreview[];
   activity: GitHubActivity;
   editing?: boolean;
@@ -84,6 +89,8 @@ export function HomePage({
         <SiteFooter data-wipe />
       </WipeIn>
       {previews && !editing ? <IndexDock previews={previews} /> : null}
+      {/* Edit mode: the same window on the editor's rows, over the page and under the editor's bar, menus and dialogs. */}
+      {previews && editing ? <RowDot previews={previews} list={EDIT_LIST} rowsOnly quiet={EDIT_QUIET} /> : null}
     </div>
   );
 }

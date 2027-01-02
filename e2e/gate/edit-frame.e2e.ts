@@ -51,6 +51,13 @@ async function yieldsOverEach(page: Page, root: Page | FrameLocator, ground: Loc
     const name = `${(await link.getAttribute("aria-label")) ?? (await link.textContent())?.trim()} (${await link.getAttribute("href")})`;
     await page.mouse.move(...(await middle(link)));
     await expect(dot, `the dot makes way over ${name}`).toBeHidden();
+    // Home's index rows (Bernardo, Jan 1, 2027): the "Click to open" pill is the pointer there, as on the public home.
+    // Still one pointer: the pill is drawn, and the browser's own is hidden under it.
+    if (await link.evaluate((el) => el.matches(".index-edit-list .index-row"))) {
+      await expect(page.locator(".row-dot .home-dot"), `the pill is the pointer over ${name}`).toHaveAttribute("data-over", "row");
+      await expect.poll(() => link.evaluate((el) => getComputedStyle(el).cursor), { message: `no second pointer over ${name}` }).toBe("none");
+      continue;
+    }
     await expect.poll(() => link.evaluate((el) => getComputedStyle(el).cursor), { message: `a hand over ${name}` }).toBe("pointer");
   }
   await root.locator("html").evaluate(() => window.scrollTo(0, 0));

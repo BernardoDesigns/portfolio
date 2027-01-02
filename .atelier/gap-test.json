@@ -1,6 +1,6 @@
 {
-  "spec": "docs/specs/publish-all-from-home.md",
-  "files": "23961f522de092f3a5e829668df108662c43f904",
-  "at": "claude/publish-all-from-home at 3dcfb63",
+  "spec": "docs/specs/preview-in-edit-mode.md",
+  "files": "e04c06f67ea9e836622d749897c8057ba3dc4c7f",
+  "at": "claude/preview-in-edit-mode at 0bdf8b3",
   "result": "clean"
 }
