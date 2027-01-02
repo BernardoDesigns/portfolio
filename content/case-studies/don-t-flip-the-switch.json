@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "don-t-flip-the-switch",
-  "updatedAt": "2027-01-02T20:42:54.061Z",
+  "updatedAt": "2027-01-02T20:43:31.938Z",
   "root": {
     "props": {
       "title": "Don't bury trust in a toggle",
@@ -33,7 +33,7 @@
               },
               {
                 "type": "text",
-                "text": " that turns training an AI into onboarding for a client. You teach it your brand's voice, and it earns the right to reply for you."
+                "text": " that turns training an agent into onboarding for a client. You teach it your brand's voice, and it earns the right to reply for you."
               }
             ]
           }
