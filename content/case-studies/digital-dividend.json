@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "digital-dividend",
-  "updatedAt": "2027-01-02T20:49:51.173Z",
+  "updatedAt": "2027-01-02T21:17:01.213Z",
   "root": {
     "props": {
       "title": "Convincing Executives to adopt AI",
@@ -17,19 +17,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "I designed and built an interactive companion to an industry white paper, so MedTech CFOs can see what AI adoption could be worth to their bottom line. Contact me if you would like to see the "
-              },
-              {
-                "type": "text",
-                "marks": [
-                  {
-                    "type": "link",
-                    "attrs": {
-                      "href": "https://www.digitaldividend2026.com/"
-                    }
-                  }
-                ],
-                "text": "live application."
+                "text": "I designed and built an interactive companion to an industry white paper, so MedTech CFOs can see what AI adoption could be worth to their bottom line 10 years out."
               }
             ]
           }
@@ -44,6 +32,20 @@
       ],
       "order": 7,
       "hidden": false,
+      "metrics": [
+        {
+          "value": "1,296",
+          "label": "Scenarios anyone can explore with four dials"
+        },
+        {
+          "value": "4 weeks",
+          "label": "From first commit to a working explorer"
+        },
+        {
+          "value": "5",
+          "label": "Financial model changes through building"
+        }
+      ],
       "seo": {
         "title": "Digital Dividend: an interactive narrative for MedTech CFOs",
         "description": "An interactive model, built with Claude Code and Figma, that shows MedTech leaders what AI adoption could be worth to their bottom line.",
