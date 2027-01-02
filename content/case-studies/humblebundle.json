@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "humblebundle",
-  "updatedAt": "2027-01-02T01:10:07.180Z",
+  "updatedAt": "2027-01-02T01:19:59.775Z",
   "root": {
     "props": {
       "title": "Systems Approach, Four Wins",
@@ -41,7 +41,6 @@
       ],
       "labels": [
         "Acquisition",
-        "Systems and Automation",
         "E-Commerce + Charities"
       ],
       "order": 3,
