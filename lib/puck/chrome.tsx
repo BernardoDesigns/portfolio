@@ -84,10 +84,6 @@ const MENU_ROOM = 64;
 /** The air between the docked tools and the line the caret is on. */
 const CARET_CLEAR = 8;
 
-/**
- * The top of the caret's line in the canvas's own window. Null with no caret in `field`, with words selected (a
- * selection has two ends, and the person is steering it), or where the browser gives the caret no box.
- */
 /** The top of the words selected in `field`, in the canvas's window, or null with only a caret there. */
 function pickedTop(canvas: Document, field: Element): number | null {
   const selection = canvas.getSelection();
@@ -96,6 +92,10 @@ function pickedTop(canvas: Document, field: Element): number | null {
   return box.width || box.height ? box.top : null;
 }
 
+/**
+ * The top of the caret's line in the canvas's own window. Null with no caret in `field`, with words selected (a
+ * selection has two ends, and the person is steering it), or where the browser gives the caret no box.
+ */
 function caretTop(canvas: Document, field: Element): number | null {
   const selection = canvas.getSelection();
   if (!selection?.rangeCount || !selection.isCollapsed || !field.contains(selection.anchorNode)) return null;

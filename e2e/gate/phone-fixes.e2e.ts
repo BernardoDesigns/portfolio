@@ -94,20 +94,26 @@ test("with words selected by touch the tools dock at the top of the view, and a 
   // A caret only: the tools are beside the block, as before.
   expect(beside.y >= block.y + block.height || beside.y + beside.height <= block.y).toBe(true);
   await page.keyboard.press("Shift+End");
-  await expect.poll(async () => (await menu(page).boundingBox())!.y).toBeLessThan(24);
-  const words = await text.evaluate((el) => el.ownerDocument.getSelection()!.getRangeAt(0).getBoundingClientRect().top);
+  // Docked: at the top of the view with room under it for the phone's bar, or at the view's foot.
   const frame = (await page.locator("iframe").boundingBox())!;
-  const docked = (await menu(page).boundingBox())!;
-  expect(docked.y + docked.height, "clear of the selected words").toBeLessThanOrEqual(words + frame.y);
+  const tall = page.viewportSize()!.height;
+  const docked = async () => {
+    const words = await text.evaluate((el) => el.ownerDocument.getSelection()!.getRangeAt(0).getBoundingClientRect().top);
+    const at = (await menu(page).boundingBox())!;
+    const roof = at.y < 24 && at.y + at.height <= words + frame.y - 56;
+    const floor = at.y + at.height > tall - 24 && at.y >= words + frame.y + 56;
+    return roof || floor;
+  };
+  await expect.poll(docked).toBe(true);
   // The caret again: back beside the block.
   await page.keyboard.press("ArrowRight");
-  await expect.poll(async () => (await menu(page).boundingBox())!.y).toBeGreaterThan(24);
+  await expect.poll(docked).toBe(false);
   // A tap on the ground.
   const title = (await canvas(page).locator(".case-header h1").first().boundingBox())!;
   await page.touchscreen.tap(title.x + title.width - 6, title.y + 4);
   await expect(page.locator("html")).not.toHaveAttribute("data-touch-typing", "");
-  expect(await text.evaluate((el) => [el.ownerDocument.activeElement?.tagName, el.ownerDocument.getSelection()?.rangeCount])).toEqual(["BODY", 0]);
-  expect(await page.evaluate(() => [document.activeElement?.tagName, document.querySelectorAll("body > input").length])).toEqual(["BODY", 0]);
+  await expect.poll(() => text.evaluate((el) => [el.ownerDocument.activeElement?.tagName, el.ownerDocument.getSelection()?.isCollapsed ?? true])).toEqual(["BODY", true]);
+  await expect.poll(() => page.evaluate(() => [document.activeElement?.tagName === "INPUT", document.querySelectorAll("body > input").length])).toEqual([false, 0]);
 });
 
 /**

@@ -5,7 +5,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { StatusChip } from "../../components/editor/PointerMenu";
-import { isTypedIn, sizeChanged, LIFT, LIFT_MAX, liftFor, pagePlace, selectionAnchor, spanFor, TOUCH, touchAnchor, TYPED, TYPING } from "../../components/editor/viewport";
+import { CALLOUT, isTypedIn, sizeChanged, LIFT, LIFT_MAX, liftFor, pagePlace, selectionAnchor, spanFor, TOUCH, touchAnchor, TYPED, TYPING } from "../../components/editor/viewport";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -157,8 +157,11 @@ describe("the status chip", () => {
   it("takes the tools from the side of words selected by touch: to the top of the view, or its foot", () => {
     const span = { roof: 100, floor: 460 };
     expect(selectionAnchor(300, 64, span)).toEqual({ top: 100, height: 0, docked: true, at: "roof" });
-    expect(selectionAnchor(164, 64, span), "just room at the top").toMatchObject({ top: 100, at: "roof" });
-    expect(selectionAnchor(163, 64, span), "words at the top: the foot").toEqual({ top: 460, height: 0, docked: true, at: "floor" });
+    // Room at the top for the tools and for the phone's bar over the words, or the foot.
+    expect(CALLOUT).toBe(56);
+    expect(selectionAnchor(220, 64, span), "just room at the top").toMatchObject({ top: 100, at: "roof" });
+    expect(selectionAnchor(219, 64, span), "words near the top: the foot").toEqual({ top: 460, height: 0, docked: true, at: "floor" });
+    expect(readFileSync("components/editor/viewport.ts", "utf8"), "the mark outlives a chip drawn again").not.toContain("root.removeAttribute(TYPED)");
     const chrome = readFileSync("lib/puck/chrome.tsx", "utf8");
     expect(chrome).toContain("selectionAnchor(picked + top, MENU_ROOM, { roof, floor })");
     expect(chrome, "a tap outside ends the phone's typing session").toMatch(/canvas\?\.getSelection\(\)\?\.removeAllRanges\(\);\s*endTouchTyping\(canvas\);/);
