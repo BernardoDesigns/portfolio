@@ -1,11 +1,11 @@
 {
   "schemaVersion": 4,
   "slug": "atelier",
-  "updatedAt": "2027-01-02T01:06:19.483Z",
+  "updatedAt": "2027-01-02T06:26:12.337Z",
   "root": {
     "props": {
       "title": "Sketch Fast Build It Right",
-      "client": "Open source project",
+      "client": "Personal R&D",
       "role": "ATELIER design studio",
       "year": 2027,
       "detail": "2027",
@@ -37,8 +37,7 @@
       },
       "tags": [],
       "labels": [
-        "Agentic Product Design",
-        "Made with Atelier"
+        "Agentic Product Design"
       ],
       "order": 2,
       "hidden": false,
@@ -52,7 +51,7 @@
           "label": "with one job each"
         },
         {
-          "value": "10 of 12",
+          "value": "11 of 12",
           "label": "planted bugs caught in review"
         }
       ],
