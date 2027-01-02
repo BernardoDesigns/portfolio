@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import type { BarAction, Mark, SaveStatus } from "../../components/editor/types";
 import { onEscape } from "../../components/editor/keys";
-import { heightNow, sizeChanged, spanNow, TOUCH, touchAnchor } from "../../components/editor/viewport";
+import { endTouchTyping, heightNow, selectionAnchor, sizeChanged, spanNow, TOUCH, touchAnchor } from "../../components/editor/viewport";
 import { wheelScroll } from "./wheel-scroll";
 import { PointerDot, pointFromEvent, type Point } from "../../components/editor/PointerDot";
 import { PointerMenu, StatusChip, type Box, type ElementMode } from "../../components/editor/PointerMenu";
@@ -88,6 +88,14 @@ const CARET_CLEAR = 8;
  * The top of the caret's line in the canvas's own window. Null with no caret in `field`, with words selected (a
  * selection has two ends, and the person is steering it), or where the browser gives the caret no box.
  */
+/** The top of the words selected in `field`, in the canvas's window, or null with only a caret there. */
+function pickedTop(canvas: Document, field: Element): number | null {
+  const selection = canvas.getSelection();
+  if (!selection?.rangeCount || selection.isCollapsed || !field.contains(selection.anchorNode)) return null;
+  const box = selection.getRangeAt(0).getBoundingClientRect();
+  return box.width || box.height ? box.top : null;
+}
+
 function caretTop(canvas: Document, field: Element): number | null {
   const selection = canvas.getSelection();
   if (!selection?.rangeCount || !selection.isCollapsed || !field.contains(selection.anchorNode)) return null;
@@ -365,8 +373,12 @@ export function Chrome({ canvas, status, publishing, following, onStop, stopping
         if (textField && touch) {
           // Text typed in by touch: its tools are never over it. With no room beside it in view they dock at the
           // top of the part in view, and the page gives way so the caret's line is clear of them.
-          const at = touchAnchor(from, to, MENU_ROOM, { roof, floor });
+          // Words selected: the phone hangs its own Cut, Copy, Paste bar beside them, so the tools leave their side
+          // (Bernardo, Jan 2, 2027). The page is not moved for them: a finger may be dragging the selection's ends.
+          const picked = pickedTop(canvas, textField);
+          const at = picked === null ? touchAnchor(from, to, MENU_ROOM, { roof, floor }) : selectionAnchor(picked + top, MENU_ROOM, { roof, floor });
           [from, to] = [at.top, at.top + at.height];
+          if (picked !== null) moved = false;
           // Once for each move of the caret, and when the part in view changes size (the keyboard comes up). Never on
           // a scroll, one that docks the tools again or pans the view included: the page is the person's to scroll,
           // past the caret too.
@@ -433,6 +445,7 @@ export function Chrome({ canvas, status, publishing, following, onStop, stopping
     const focused = canvas?.activeElement as HTMLElement | null | undefined;
     if (focused && focused !== canvas?.body) focused.blur?.();
     canvas?.getSelection()?.removeAllRanges();
+    endTouchTyping(canvas);
   };
 
   // The study's settings asked for from the page menu while a block or a field is open: the element is let go, so the

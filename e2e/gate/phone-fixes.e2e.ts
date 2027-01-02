@@ -53,7 +53,7 @@ test("Set link takes an address typed the way people say it, with no https://", 
   await expect(page.locator(".editor-layer").getByRole("alert")).toHaveText("Use an http or https address, a mailto: address, or a path on this site.");
 });
 
-test("while a field is typed in, the publish dot parks above the phone's own bar, and comes back down after", async ({ page }) => {
+test("once a field is typed in, the publish dot parks above the phone's own bar, and stays there after", async ({ page }) => {
   await signIn(page);
   await page.goto(EDIT);
   await expect(firstText(page)).toBeVisible();
@@ -61,19 +61,53 @@ test("while a field is typed in, the publish dot parks above the phone's own bar
   await typeIn(page);
   await expect(page.locator("html")).toHaveAttribute("data-touch-typing", "");
   await expect(chip(page)).toHaveCSS("bottom", "88px");
-  // The phone's own tick lets go of the field: the bar goes, and the dot comes back down.
+  // Bernardo, Jan 2, 2027: the field let go, the keyboard gone, and his phone's bar still over the dot. The page
+  // cannot see that bar, so the dot stays clear of it.
   await firstText(page).evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await expect(page.locator("html")).not.toHaveAttribute("data-touch-typing", "");
-  await expect(chip(page)).toHaveCSS("bottom", "16px");
-  // A field of this window's own counts as one in the canvas does: the address asked by the text tools. Its Cancel
-  // hands focus back to the text, and leaving that brings the dot down again.
+  await expect(page.locator("html")).toHaveAttribute("data-touch-typed", "");
+  await expect(chip(page)).toHaveCSS("bottom", "88px");
+  // A field of this window's own counts as one in the canvas does: the address asked by the text tools.
   await typeIn(page);
   await menu(page).getByRole("button", { name: "Link" }).click();
   await expect(page.getByLabel("Link address")).toBeFocused();
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   await expect(page.locator("html")).toHaveAttribute("data-touch-typing", "");
-  await page.getByLabel("Link address").evaluate((el: HTMLElement) => el.blur());
+  // A page opened afresh starts with the dot down.
+  await page.reload();
+  await expect(firstText(page)).toBeVisible();
   await expect(chip(page)).toHaveCSS("bottom", "16px");
+});
+
+/**
+ * Bernardo's phone, Jan 2, 2027: with a word selected, iOS's Cut, Copy, Paste bar lay over the text tools under the
+ * block, and after a tap outside, iOS's arrows-and-tick bar stayed up with a dead tick. Chromium draws neither bar, so
+ * what is tested is what the page does: with words selected the tools leave the block's side for the top of the view,
+ * and a tap outside takes focus from the field, from the canvas's frame, and leaves nothing of its own behind.
+ */
+test("with words selected by touch the tools dock at the top of the view, and a tap outside lets every field go", async ({ page }) => {
+  await signIn(page);
+  await page.goto(EDIT);
+  const text = await typeIn(page);
+  const beside = (await menu(page).boundingBox())!;
+  const block = (await text.boundingBox())!;
+  // A caret only: the tools are beside the block, as before.
+  expect(beside.y >= block.y + block.height || beside.y + beside.height <= block.y).toBe(true);
+  await page.keyboard.press("Shift+End");
+  await expect.poll(async () => (await menu(page).boundingBox())!.y).toBeLessThan(24);
+  const words = await text.evaluate((el) => el.ownerDocument.getSelection()!.getRangeAt(0).getBoundingClientRect().top);
+  const frame = (await page.locator("iframe").boundingBox())!;
+  const docked = (await menu(page).boundingBox())!;
+  expect(docked.y + docked.height, "clear of the selected words").toBeLessThanOrEqual(words + frame.y);
+  // The caret again: back beside the block.
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(async () => (await menu(page).boundingBox())!.y).toBeGreaterThan(24);
+  // A tap on the ground.
+  const title = (await canvas(page).locator(".case-header h1").first().boundingBox())!;
+  await page.touchscreen.tap(title.x + title.width - 6, title.y + 4);
+  await expect(page.locator("html")).not.toHaveAttribute("data-touch-typing", "");
+  expect(await text.evaluate((el) => [el.ownerDocument.activeElement?.tagName, el.ownerDocument.getSelection()?.rangeCount])).toEqual(["BODY", 0]);
+  expect(await page.evaluate(() => [document.activeElement?.tagName, document.querySelectorAll("body > input").length])).toEqual(["BODY", 0]);
 });
 
 /**
