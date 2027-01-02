@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "ai-fluent-design-system",
-  "updatedAt": "2027-01-02T20:32:09.558Z",
+  "updatedAt": "2027-01-02T20:33:09.502Z",
   "root": {
     "props": {
       "title": "Reimagining Design Systems",
@@ -375,62 +375,6 @@
         "placement": {
           "start": 3,
           "span": 8
-        }
-      }
-    },
-    {
-      "type": "Divider",
-      "props": {
-        "id": "Divider-ea8f958d-bd80-4316-b4a4-d66eb72b0dcc",
-        "space": 56,
-        "placement": {
-          "start": 2,
-          "span": 10
-        }
-      }
-    },
-    {
-      "type": "Image",
-      "props": {
-        "id": "Image-00180eba-f184-4259-bb96-f5ff7df7535e",
-        "image": {
-          "src": "/media/ai-fluent-design-system/151e21f235bdbc1257001708.webp",
-          "alt": "Map of the AI-fluent design system pipeline. Figma changes pass through Claude Code into a pull request, then checks Bernardo approves, then a live demo page. Work made outside the system enters through a customs desk.",
-          "name": "pipeline-live-2027-01-02.png",
-          "width": 3200,
-          "height": 1762,
-          "original": "originals/ai-fluent-design-system/3780b94e-f734-4f0a-945f-de8223242b8a.png"
-        },
-        "caption": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Contact me to walk you through the pipeline with a "
-                },
-                {
-                  "type": "text",
-                  "marks": [
-                    {
-                      "type": "link",
-                      "attrs": {
-                        "href": "https://ai-fluent-design-system.bernardodesigns.com"
-                      }
-                    }
-                  ],
-                  "text": "live demo."
-                }
-              ]
-            }
-          ]
-        },
-        "size": "inline",
-        "placement": {
-          "start": 2,
-          "span": 10
         }
       }
     }
