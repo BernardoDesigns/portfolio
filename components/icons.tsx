@@ -200,6 +200,14 @@ export const ItalicGlyph = glyph(<path d="M9.5 6h6.5M8 18h6.5M13.5 6l-3 12" />);
 // A U on its line, drawn as a glyph like the italic mark and as tall: the U stands on 6 to 15, the line under it at 18.
 export const UnderlineGlyph = glyph(<path d="M8.5 6v5.5a3.5 3.5 0 0 0 7 0V6M7.5 18h9" />);
 
+// A face for the emoji tool, as tall as the italic and underline marks: a circle on 12 12, two eyes and a smile.
+export const FaceGlyph = glyph(
+  <>
+    <circle cx="12" cy="12" r="7.25" />
+    <path d="M9.5 10v.5M14.5 10v.5M8.75 13.75a4 4 0 0 0 6.5 0" />
+  </>,
+);
+
 // A pencil with its line under the tip: the edit dot's mark.
 export const PencilGlyph = glyph(<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />);
 

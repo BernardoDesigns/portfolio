@@ -10,6 +10,8 @@ export type BarAction =
   | Mark
   | Device
   | "undo" | "redo" | "retry" | "publish" | "page"
+  // The emoji tool beside Link: opens and closes its layer. No mark: it sets nothing on the text.
+  | "emoji"
   | "replace" | "edit" | "alt" | "settings" | "up" | "down" | "duplicate" | "delete"
   // Sent by Esc while `pickerOpen` is set: close the block picker.
   | "picker";
@@ -20,6 +22,8 @@ export type ElementToolsProps = {
   onAction: (action: BarAction) => void;
   marks?: Mark[];
   activeMarks?: Mark[];
+  // Whether the emoji layer is open. The emoji tool rides with Link, with a mouse only (docs/specs/emoji-picker.md).
+  emojiOpen?: boolean;
   canMoveUp?: boolean;
   canMoveDown?: boolean;
   // Image and block controls that are disabled: replace, edit, alt, settings.

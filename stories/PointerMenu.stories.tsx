@@ -5,6 +5,8 @@ import { CaseStudyHeader } from "@/components/blocks/CaseStudyHeader";
 import { Image as ImageBlock } from "@/components/blocks/Image";
 import { SectionHeading } from "@/components/blocks/SectionHeading";
 import type { BarAction, Mark, SaveStatus } from "@/components/editor/types";
+import { EmojiPicker } from "@/components/editor/EmojiPicker";
+import type { EmojiGroup } from "@/components/editor/emoji";
 import { PageMenu } from "@/components/editor/PageMenu";
 import { PointerMenu, StatusChip, type Box, type ElementMode } from "@/components/editor/PointerMenu";
 import { SettingsPopover } from "@/components/editor/SettingsPopover";
@@ -24,7 +26,13 @@ const PART: Partial<Record<ElementMode, string>> = { text: "h1, p" };
 const measured = (picked: HTMLElement, mode: ElementMode) =>
   (PART[mode] && picked.querySelector<HTMLElement>(PART[mode])) || picked;
 
-type Layer = "settings" | "link";
+type Layer = "settings" | "link" | "emoji";
+// The emoji layer's list, cut to what the stories show: the real one has nine groups and some 1,900 (lib/emoji/set.json).
+const EMOJI: EmojiGroup[] = [
+  { name: "Smileys and feelings", emoji: [["😀", "grinning face", "cheerful happy"], ["😉", "winking face", "flirt wink"], ["🤔", "thinking face", "hmm think"], ["😎", "smiling face with sunglasses", "cool"], ["🥲", "smiling face with tear", "proud relieved"], ["😅", "grinning face with sweat", "nervous"], ["🙂", "slightly smiling face", "happy"], ["😄", "grinning face with smiling eyes", "laugh"], ["🫠", "melting face", "disappear dissolve"]] },
+  { name: "Travel and places", emoji: [["🚀", "rocket", "launch space travel"], ["🪨", "rock", "boulder stone"], ["🧭", "compass", "direction navigation"]] },
+  { name: "Symbols", emoji: [["✅", "check mark button", "done"], ["✔️", "check mark", "done"], ["⚠️", "warning", "caution"]] },
+];
 type DemoProps = {
   // "page": the case study as a stand-in page. "high" and "low": one element near the top or the bottom of the window.
   layout?: "page" | "high" | "low" | "corner";
@@ -46,6 +54,9 @@ type DemoProps = {
   fixed?: boolean;
   // Trouble's line, as lib/puck's messages layer hands it in: an alert with the reason and the fix.
   trouble?: boolean;
+  // The emoji layer's list (null: still loading, "failed": it didn't load) and the ones used lately.
+  emojiList?: EmojiGroup[] | null | "failed";
+  lately?: string[];
 };
 
 const boxOf = (element: Element): Box => {
@@ -53,12 +64,14 @@ const boxOf = (element: Element): Box => {
   return { top, left, width, height };
 };
 
-function Demo({ layout = "page", start = null, layer: firstLayer = null, status: firstStatus = "unpublished", publishing: firstPublishing = false, canPublish = true, tools: firstTools = false, page: firstPage = false, pageSettings = false, disabled, without, on = [], fixed, trouble = false }: DemoProps) {
+function Demo({ layout = "page", start = null, layer: firstLayer = null, status: firstStatus = "unpublished", publishing: firstPublishing = false, canPublish = true, tools: firstTools = false, page: firstPage = false, pageSettings = false, disabled, without, on = [], fixed, trouble = false, emojiList = EMOJI, lately = [] }: DemoProps) {
   const stage = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState(start);
   const [anchor, setAnchor] = useState<Box | null>(null);
   const [layer, setLayer] = useState(firstLayer);
   const [bold, setBold] = useState(false);
+  // What the emoji layer placed: the stand-in writes it after the paragraph's words.
+  const [placed, setPlaced] = useState("");
   const [status, setStatus] = useState(firstStatus);
   const [publishing, setPublishing] = useState(firstPublishing);
   const [tools, setTools] = useState(firstTools);
@@ -92,7 +105,7 @@ function Demo({ layout = "page", start = null, layer: firstLayer = null, status:
       // An edit: there is something to publish again.
       setStatus("unpublished");
     }
-    if (action === "settings" || action === "link") setLayer((open) => (open === action ? null : action));
+    if (action === "settings" || action === "link" || action === "emoji") setLayer((open) => (open === action ? null : action));
   };
   const chipAct = (action: BarAction | "tools") => {
     if (action === "tools") {
@@ -144,7 +157,7 @@ function Demo({ layout = "page", start = null, layer: firstLayer = null, status:
         </>
       ) : (
         <div {...pick(start ?? "text")} style={alone}>
-          {(start ?? "text") === "text" && <p>The scheduler replaced three calendars and a paper list.</p>}
+          {(start ?? "text") === "text" && <p>The scheduler replaced three calendars and a paper list.{placed}</p>}
           {start === "image" && <ImageBlock {...sampleImage} />}
           {start === "block" && <SectionHeading {...sampleSectionHeading} />}
         </div>
@@ -161,7 +174,11 @@ function Demo({ layout = "page", start = null, layer: firstLayer = null, status:
         without={without}
         fixed={fixed}
         settingsOpen={layer === "settings"}
+        emojiOpen={layer === "emoji"}
       >
+        {layer === "emoji" && (
+          <EmojiPicker groups={emojiList} lately={lately} onPick={(char) => setPlaced((was) => was + char)} onClose={() => setLayer(null)} />
+        )}
         {layer === "settings" && (
           <SettingsPopover title="Block settings" onClose={() => setLayer(null)}>
             <label>
@@ -413,6 +430,52 @@ export const LinkLayerUnderMenu: Story = {
     await expect(parseFloat(getComputedStyle(input).minHeight)).toBeGreaterThanOrEqual(44);
   },
 };
+
+// The emoji layer (docs/specs/emoji-picker.md): the face after Link opens it in the link layer's place, search has focus,
+// a press places one and the layer stays, and Esc closes it.
+export const EmojiLayerUnderMenu: Story = {
+  args: { layout: "high", start: "text", layer: "emoji", lately: ["✅", "🚀"] },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    if (!WIDE()) return;
+    const face = canvas.getByRole("button", { name: "Emoji" });
+    await expect(face).toHaveAttribute("aria-expanded", "true");
+    await expect(face).toHaveAttribute("aria-haspopup", "dialog");
+    const layer = canvas.getByRole("dialog", { name: "Emoji" });
+    const search = within(layer).getByRole("textbox", { name: "Search emoji" });
+    await waitFor(() => expect(search).toHaveFocus());
+    await waitFor(() => {
+      const [menu, box] = [rect(menuOf(canvasElement)), rect(layer)];
+      expect(Math.abs(box.left - menu.left)).toBeLessThanOrEqual(1);
+      expect(Math.abs(box.top - (menu.bottom + 8))).toBeLessThanOrEqual(1);
+    });
+    // Lately first, then the groups by name.
+    await expect(within(layer).getAllByRole("heading").map((one) => one.textContent)).toEqual(["Lately", "Smileys and feelings", "Travel and places", "Symbols"]);
+    // Search: names before tags, no group names. "rock" finds the rocket and the rock.
+    await userEvent.type(search, "rock");
+    await expect(within(layer).queryAllByRole("heading")).toHaveLength(0);
+    await expect(within(layer).getAllByRole("button").map((one) => one.getAttribute("aria-label"))).toEqual(["rocket", "rock"]);
+    // Down, then Return: it is placed, the layer stays, and focus is still on the cell for the next one.
+    await userEvent.keyboard("{ArrowDown}{Enter}{ArrowRight}{Enter}");
+    await expect(canvasElement.querySelector("[data-pick=text] p")).toHaveTextContent("paper list.🚀🪨");
+    await expect(layer).toBeVisible();
+    // A press on a cell leaves focus where it was.
+    await userEvent.click(within(layer).getByRole("button", { name: "rocket" }));
+    await expect(within(layer).getByRole("button", { name: "rock" })).toHaveFocus();
+    // Up from the top row is the field again. Nothing found says so.
+    await userEvent.keyboard("{ArrowUp}");
+    await expect(search).toHaveFocus();
+    await userEvent.type(search, "zz");
+    await expect(within(layer).getByRole("status")).toHaveTextContent("No emoji by that name.");
+    // Esc closes the layer and nothing else: the menu stays.
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.queryByRole("dialog", { name: "Emoji" })).toBeNull();
+    await expect(canvas.getByRole("group", { name: "Text tools" })).toBeVisible();
+    await expect(face).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+export const EmojiLayerLoading: Story = { args: { layout: "high", start: "text", layer: "emoji", emojiList: null } };
+export const EmojiLayerFailed: Story = { args: { layout: "high", start: "text", layer: "emoji", emojiList: "failed" } };
 
 export const SettingsUnderMenu: Story = {
   args: { layout: "high", start: "block", layer: "settings" },

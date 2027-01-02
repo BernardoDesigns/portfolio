@@ -1,0 +1,156 @@
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import type { Mark } from "@/components/editor/types";
+import { PointerMenu, StatusChip, type Box } from "@/components/editor/PointerMenu";
+
+// SKETCH ONLY, not part of the build: three ways emoji could fit the text editor. The text bar (PointerMenu) and the
+// status chip are the real components. Drawn by hand here, and nowhere in the repo: the emoji tool in the bar, the
+// picker, the short set, and the list that opens on a colon.
+const ALL_MARKS: Mark[] = ["h2", "h3", "bold", "italic", "underline", "link", "list", "quote", "clear"];
+
+type Option = "today" | "picker" | "colon" | "set";
+type Props = { option: Option; open?: boolean };
+
+// New part, drawn: a one-weight face in the bar's own line weight, so it sits with the I and the U.
+const Face = () => (
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+    <circle cx="10" cy="10" r="7.25" />
+    <path d="M7 11.75c.8 1.1 1.8 1.6 3 1.6s2.200-.5 3-1.6" />
+    <path d="M7.6 8v.4M12.4 8v.4" />
+  </svg>
+);
+
+const RECENT = ["✅", "🚀", "👋", "✨", "📐", "🧪", "💡", "🎯"];
+const GRID = ["😀", "😄", "😉", "🙂", "🤔", "😅", "🥲", "😎", "🤝", "👏", "🙌", "👍", "✌️", "💪", "👀", "🧠", "❤️", "🔥", "⭐", "⚡", "🎉", "📌", "📎", "🗂️", "🧭", "🛠️", "⏱️", "📈", "🔍", "🧩", "🪄", "🌱"];
+const MINE = ["✅", "🚀", "✨", "👉", "💡", "⚠️", "📐", "🧪"];
+
+const cell = { width: 36, height: 36, display: "grid", placeItems: "center", fontSize: 20, lineHeight: 1 } as const;
+
+function Cells({ list, first }: { list: string[]; first?: boolean }) {
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(8, 36px)" }}>
+      {list.map((one, at) => (
+        <span key={one} style={{ ...cell, outline: first && at === 0 ? "1px solid currentColor" : undefined }}>
+          {one}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+const small = { fontSize: 12, opacity: 0.7, margin: "8px 0 4px" } as const;
+
+function Layer({ children, width }: { children: ReactNode; width: number }) {
+  return (
+    <div className="editor-layer editor-surface" style={{ padding: 12, width }} onMouseDown={(event) => event.stopPropagation()}>
+      {children}
+    </div>
+  );
+}
+
+function Demo({ option, open = false }: Props) {
+  const stage = useRef<HTMLDivElement>(null);
+  const [anchor, setAnchor] = useState<Box | null>(null);
+
+  useLayoutEffect(() => {
+    const part = stage.current?.querySelector<HTMLElement>("[data-text]");
+    if (!part) return;
+    const read = () => {
+      const { top, left, width, height } = part.getBoundingClientRect();
+      setAnchor({ top, left, width, height });
+    };
+    read();
+    window.addEventListener("resize", read);
+    return () => window.removeEventListener("resize", read);
+  }, []);
+
+  // The new tool goes into the real bar as a copy of its Link button, so it wears the bar's own look, after Link.
+  useLayoutEffect(() => {
+    if (option !== "picker" && option !== "set") return;
+    const timer = setInterval(() => {
+      const bar = document.querySelector(".editor-pointer");
+      const link = [...(bar?.querySelectorAll<HTMLButtonElement>(".editor-btn") ?? [])].find((one) => one.textContent === "Link");
+      if (!link || bar!.querySelector("[data-sketch]")) return;
+      const tool = link.cloneNode(true) as HTMLButtonElement;
+      tool.dataset.sketch = "";
+      tool.setAttribute("aria-label", "Emoji");
+      if (open) tool.setAttribute("aria-pressed", "true");
+      const label = tool.querySelector(".editor-label")!;
+      label.innerHTML = document.querySelector("#sketch-face")!.innerHTML;
+      link.after(tool);
+      window.dispatchEvent(new Event("resize"));
+    }, 50);
+    return () => clearInterval(timer);
+  }, [option, open]);
+
+  const words =
+    option === "colon" && open ? (
+      <>
+        The scheduler replaced three calendars and a paper list <span style={{ background: "color-mix(in srgb, currentColor 14%, transparent)" }}>:rock</span>
+        <span style={{ borderLeft: "1.5px solid currentColor", marginLeft: 1 }} />
+      </>
+    ) : (
+      "The scheduler replaced three calendars and a paper list."
+    );
+
+  return (
+    <div ref={stage} style={{ minHeight: "100svh" }}>
+      <span id="sketch-face" hidden>
+        <Face />
+      </span>
+      <div style={{ position: "absolute", top: 150, left: 16, width: "min(460px, calc(100% - 32px))" }}>
+        <p data-text style={{ position: "relative" }}>
+          {words}
+          {option === "colon" && open && (
+            // New part, drawn: the list opens over the line being typed, since the text bar sits under it.
+            <span
+              style={{ position: "absolute", left: "min(150px, calc(100% - 228px))", bottom: "calc(100% + 8px)", padding: 6, width: 220, display: "grid", background: "#111110", color: "#e9e7df", border: "1px solid #e9e7df", fontFamily: "var(--font-mono, ui-monospace, monospace)", zIndex: 5 }}
+            >
+              {[
+                ["🚀", "rocket"],
+                ["🪨", "rock"],
+                ["🤘", "rock on"],
+                ["🎸", "rock guitar"],
+              ].map(([glyph, name], at) => (
+                <span key={name} style={{ display: "flex", gap: 10, alignItems: "center", padding: "6px 8px", outline: at === 0 ? "1px solid currentColor" : undefined }}>
+                  <span style={{ fontSize: 18, lineHeight: 1 }}>{glyph}</span>
+                  <span style={{ fontSize: 13 }}>:{name}</span>
+                </span>
+              ))}
+            </span>
+          )}
+        </p>
+      </div>
+      <PointerMenu mode="text" anchor={anchor} onOutside={() => {}} onAction={() => {}} marks={ALL_MARKS} activeMarks={[]} canMoveUp>
+        {option === "picker" && open && (
+          <Layer width={312}>
+            <input className="editor-input" placeholder="Search emoji" readOnly style={{ width: "100%" }} />
+            <p style={small}>Lately</p>
+            <Cells list={RECENT} first />
+            <p style={small}>Faces and people</p>
+            <Cells list={GRID} />
+          </Layer>
+        )}
+        {option === "set" && open && (
+          <Layer width={312}>
+            <Cells list={MINE} first />
+            <p style={{ ...small, margin: "8px 0 0" }}>Your set. Change it in Page, Settings.</p>
+          </Layer>
+        )}
+      </PointerMenu>
+      <StatusChip status="unpublished" publishing={false} canPublish canUndo toolsOpen={false} pageOpen={false} onAction={() => {}} />
+    </div>
+  );
+}
+
+const meta = { title: "Sketch/Emoji", component: Demo, parameters: { layout: "fullscreen" } } satisfies Meta<typeof Demo>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Today: Story = { args: { option: "today" } };
+export const PickerArrive: Story = { args: { option: "picker" } };
+export const PickerOpen: Story = { args: { option: "picker", open: true } };
+export const ColonArrive: Story = { args: { option: "colon" } };
+export const ColonOpen: Story = { args: { option: "colon", open: true } };
+export const SetArrive: Story = { args: { option: "set" } };
+export const SetOpen: Story = { args: { option: "set", open: true } };

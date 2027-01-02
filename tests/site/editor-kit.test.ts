@@ -387,7 +387,13 @@ describe("shared tools", () => {
     // A click in a text block always lands in its text, so the block's own tools have to be in this bar too: the move
     // arrows as well (Bernardo, Dec 28, 2026: every block's menu has them).
     const block = ["Move up", "Move down", "Duplicate", "Delete"];
-    expect(names(MARKS)).toEqual(["H2", "H3", "Bold", "Italic", "Link", "List", "Quote", "Clear", ...block]);
+    // Emoji rides with Link, right after it (docs/specs/emoji-picker.md), and is gone where Link is.
+    expect(names(MARKS)).toEqual(["H2", "H3", "Bold", "Italic", "Link", "Emoji", "List", "Quote", "Clear", ...block]);
+    expect(names(["bold", "clear"])).not.toContain("Emoji");
+    const face = (emojiOpen: boolean) => byName(elementTools({ mode: "text", marks: [...MARKS], emojiOpen }), "Emoji")!.attrs;
+    expect(face(false)).toContain('aria-haspopup="dialog" aria-expanded="false"');
+    expect(face(true)).toContain('aria-pressed="true"');
+    expect(face(true)).toContain('aria-expanded="true"');
     expect(names(["h2", "h3", "bold", "italic", "link", "quote", "clear"])).not.toContain("List");
     expect(names([])).toEqual(block);
     const out = elementTools({ mode: "text", marks: [...MARKS], activeMarks: ["bold"] });
@@ -399,8 +405,9 @@ describe("shared tools", () => {
     const groups = (marks: (typeof MARKS)[number][]) =>
       (elementTools({ mode: "text", marks }).match(/<div class="editor-group">.*?<\/div>/g) ?? []).map((group) => group.match(/<button/g)!.length);
     // The last group of four is the block's own: the two arrows, Duplicate and Delete, behind its own rule.
-    expect(groups([...MARKS])).toEqual([2, 3, 2, 1, 4]);
-    expect(groups(["h2", "h3", "bold", "italic", "link", "quote", "clear"])).toEqual([2, 3, 1, 1, 4]);
+    // The inline group is bold, italic, Link and the emoji tool that rides with Link.
+    expect(groups([...MARKS])).toEqual([2, 4, 2, 1, 4]);
+    expect(groups(["h2", "h3", "bold", "italic", "link", "quote", "clear"])).toEqual([2, 4, 1, 1, 4]);
     expect(groups(["bold", "clear"])).toEqual([1, 1, 4]);
     expect(groups([])).toEqual([4]);
   });

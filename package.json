@@ -54,6 +54,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "color-name": "1.1.4",
+    "emojibase-data": "^18.0.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "storybook": "11.0.3",

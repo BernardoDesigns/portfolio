@@ -134,7 +134,8 @@ export function PointerMenu({ mode, anchor, onOutside, onAction, settingsOpen = 
 
   // Esc closes the top layer only: a layer hung from the menu, otherwise the menu folds. The link layer counts only when it
   // renders an element, so an empty fragment or null from the cms window still lets Esc fold the menu.
-  const layer = settingsOpen ? "settings" : Children.toArray(children).some(isValidElement) ? "link" : null;
+  // The emoji layer says so itself (`emojiOpen`): Esc on the bar then closes it, and does not ask for a link.
+  const layer = settingsOpen ? "settings" : tools.emojiOpen ? "emoji" : Children.toArray(children).some(isValidElement) ? "link" : null;
   return (
     <>
       {last && (

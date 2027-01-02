@@ -48,7 +48,7 @@ test("home in edit mode: edits save as a draft, Publish puts them on the site, D
   const tools = page.locator(".editor-pointer:not([data-folded]) .editor-bar");
   await field.click();
   await expect(tools).toHaveAttribute("aria-label", "Text tools");
-  expect(await tools.getByRole("button").evaluateAll((all) => all.map((b) => b.getAttribute("aria-label") ?? b.textContent))).toEqual(["H2", "H3", "Bold", "Italic", "Underline", "Link", "List", "Quote", "Clear"]);
+  expect(await tools.getByRole("button").evaluateAll((all) => all.map((b) => b.getAttribute("aria-label") ?? b.textContent))).toEqual(["H2", "H3", "Bold", "Italic", "Underline", "Link", "Emoji", "List", "Quote", "Clear"]);
   await expect(page.locator(".editor-pointer .editor-parked")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-edit-parked", "");
   await expect(page.locator(".home-sentence .editor-point")).toHaveCount(4);

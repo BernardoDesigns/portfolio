@@ -5598,6 +5598,88 @@ span.editor-more {
   margin-bottom: 0.5rem;
 }
 
+/* The emoji layer (EmojiPicker, docs/specs/emoji-picker.md): the search field stays put and the list under it scrolls,
+   inside the room the menu gives the layer. Eight 36px cells to a row, and room for the list's scrollbar. */
+.editor-pointer > .editor-layer.editor-emoji-layer {
+  display: flex;
+  flex-direction: column;
+  width: calc(8 * 36px + 1.5rem + 16px);
+  overflow: hidden;
+}
+
+.editor-emoji-layer > .editor-input {
+  flex: none;
+}
+
+.editor-emoji-list {
+  flex: 1;
+  min-height: 0;
+  margin-top: 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, currentColor 50%, transparent) transparent;
+}
+
+.editor-emoji-list h3 {
+  margin: 0.5rem 0 0.25rem;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  color: color-mix(in srgb, currentColor 70%, transparent);
+}
+
+.editor-emoji-list p {
+  margin: 0.5rem 0;
+}
+
+/* A group is drawn only as it nears the list's window: some 1,900 cells are in it. */
+.editor-emoji-list section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 288px auto 400px;
+}
+
+.editor-emoji-row {
+  display: grid;
+  grid-template-columns: repeat(8, 36px);
+}
+
+/* A cell draws the device's own emoji, so it names the emoji faces and never the editor's type. */
+.editor-emoji {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 20px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  cursor: pointer;
+}
+
+/* A cell takes focus from the arrow keys alone (a press with the mouse leaves focus where it was), and the first Down
+   comes from the search field, where an arrow is typing and not yet keyboard use: so the look is on plain focus. */
+.editor-emoji:hover,
+.editor-emoji:focus {
+  outline: var(--rule-divider) solid var(--ground);
+  outline-offset: calc(var(--rule-divider) * -1);
+}
+
+/* The face is no caret: open, it stays upright. */
+.editor-surface .editor-btn.editor-emoji-tool[aria-expanded="true"] svg {
+  transform: none;
+}
+
+/* A touch screen's keyboard has its own emoji key, and its bar is full: the tool is left out whole there, so it is no
+   Tab stop and the strip does not count it. */
+@media (hover: none), (pointer: coarse) {
+  .editor-emoji-tool {
+    display: none;
+  }
+}
+
 /* The page menu fills that slot: items in a column, a 1px divider before Delete. */
 .editor-menu {
   display: flex;
