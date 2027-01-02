@@ -1,4 +1,5 @@
 import path from "node:path";
+import { parseKept } from "../content/proofread";
 import { blobDraftStore, blobHomeDraftStore, blobLabelShelf, blobLockedStore, blobMediaStore, PREVIEW_SPACE } from "./blob";
 import { fsDraftStore, fsHomeDraftStore, fsLabelShelf, fsLockedStore, fsMediaStore, fsPublishedStore } from "./fs";
 import { githubPublishedStore } from "./github";
@@ -46,7 +47,8 @@ function assertEnv(missing: string[]) {
   throw new Error(`STORE=remote needs ${missing.join(", ")} (see .env.example).`);
 }
 
-type DraftStores = { drafts: DraftStore; media: MediaStore; home: HomeDraftStore; photography: HomeDraftStore; labels: LabelShelf };
+/** kept: the words he left as written at a proofread, which no later read raises again (docs/specs/proofread-at-publish.md). */
+type DraftStores = { drafts: DraftStore; media: MediaStore; home: HomeDraftStore; photography: HomeDraftStore; labels: LabelShelf; kept: LabelShelf };
 /** published: what is published, a locked study's private copy included. repo: the public repo alone. */
 type Stores = DraftStores & { published: PublishedStore; repo: PublishedStore; locked: LockedStore };
 
@@ -60,6 +62,7 @@ export function getDraftStores(env: Env = process.env, root: string = process.cw
       home: fsHomeDraftStore(path.join(env.STORE_FS_DRAFTS_DIR || path.join(root, ".data/drafts"), "_home.json")),
       photography: fsHomeDraftStore(path.join(env.STORE_FS_DRAFTS_DIR || path.join(root, ".data/drafts"), "_photography.json")),
       labels: fsLabelShelf(path.join(env.STORE_FS_DRAFTS_DIR || path.join(root, ".data/drafts"), "_labels.json")),
+      kept: fsLabelShelf(path.join(env.STORE_FS_DRAFTS_DIR || path.join(root, ".data/drafts"), "_kept-words.json"), parseKept),
     };
   }
   assertEnv(missingDraftEnv(env));
@@ -70,6 +73,7 @@ export function getDraftStores(env: Env = process.env, root: string = process.cw
     home: blobHomeDraftStore(`${space}home/draft.json`),
     photography: blobHomeDraftStore(`${space}photography/draft.json`),
     labels: blobLabelShelf(`${space}labels/shelf.json`),
+    kept: blobLabelShelf(`${space}proofread/kept-words.json`, parseKept),
   };
 }
 

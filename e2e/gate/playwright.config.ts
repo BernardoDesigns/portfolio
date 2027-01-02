@@ -21,7 +21,7 @@ export const PUBLISH_ROOT = process.env.E2E_PUBLISH_ROOT;
  * temp published folder only. Not in the build, so they have no public page; the editor reads them from the store.
  * `hidden` is the hidden study the gate and shortcut tests open.
  */
-export const THROWAWAY = { loop: "e2e-throwaway-loop", media: "e2e-throwaway-media", edit: "e2e-throwaway-edit", hidden: "e2e-throwaway-hidden", tools: "e2e-throwaway-tools", unpublish: "e2e-throwaway-unpublish", unpublishPhone: "e2e-throwaway-unpublish-phone", stop: "e2e-throwaway-stop", paste: "e2e-throwaway-paste", withHome: "e2e-throwaway-with-home", phone: "e2e-throwaway-phone", edge: "e2e-throwaway-edge", follow: "e2e-throwaway-follow", followPhone: "e2e-throwaway-follow-phone", allOne: "e2e-all-one", allTwo: "e2e-all-two" } as const;
+export const THROWAWAY = { loop: "e2e-throwaway-loop", media: "e2e-throwaway-media", edit: "e2e-throwaway-edit", hidden: "e2e-throwaway-hidden", tools: "e2e-throwaway-tools", unpublish: "e2e-throwaway-unpublish", unpublishPhone: "e2e-throwaway-unpublish-phone", stop: "e2e-throwaway-stop", paste: "e2e-throwaway-paste", withHome: "e2e-throwaway-with-home", phone: "e2e-throwaway-phone", edge: "e2e-throwaway-edge", follow: "e2e-throwaway-follow", followPhone: "e2e-throwaway-follow-phone", proof: "e2e-throwaway-proof", proofPhone: "e2e-throwaway-proof-phone", allOne: "e2e-all-one", allTwo: "e2e-all-two" } as const;
 /**
  * Home's Publish all sends every study with unpublished changes. The tests share one store and run side by side, so a
  * press on home would publish the draft another test is in the middle of. Here it may send only the studies with this
@@ -29,7 +29,7 @@ export const THROWAWAY = { loop: "e2e-throwaway-loop", media: "e2e-throwaway-med
  */
 export const PUBLISH_ALL_ONLY = "e2e-all-";
 export const HIDDEN_TITLE = "E2E hidden study";
-const THROWAWAY_FROM = { [THROWAWAY.allOne]: "sample-clinic-scheduling", [THROWAWAY.allTwo]: "sample-clinic-scheduling", [THROWAWAY.follow]: "sample-clinic-scheduling", [THROWAWAY.followPhone]: "sample-clinic-scheduling", [THROWAWAY.edge]: "sample-clinic-scheduling", [THROWAWAY.phone]: "sample-clinic-scheduling", [THROWAWAY.withHome]: "sample-clinic-scheduling", [THROWAWAY.loop]: "sample-clinic-scheduling", [THROWAWAY.stop]: "sample-clinic-scheduling", [THROWAWAY.media]: "sample-field-notes", [THROWAWAY.edit]: "sample-field-notes", [THROWAWAY.hidden]: "sample-field-notes", [THROWAWAY.tools]: "sample-clinic-scheduling", [THROWAWAY.unpublish]: "sample-field-notes", [THROWAWAY.unpublishPhone]: "sample-field-notes", [THROWAWAY.paste]: "sample-field-notes" };
+const THROWAWAY_FROM = { [THROWAWAY.proof]: "sample-clinic-scheduling", [THROWAWAY.proofPhone]: "sample-clinic-scheduling", [THROWAWAY.allOne]: "sample-clinic-scheduling", [THROWAWAY.allTwo]: "sample-clinic-scheduling", [THROWAWAY.follow]: "sample-clinic-scheduling", [THROWAWAY.followPhone]: "sample-clinic-scheduling", [THROWAWAY.edge]: "sample-clinic-scheduling", [THROWAWAY.phone]: "sample-clinic-scheduling", [THROWAWAY.withHome]: "sample-clinic-scheduling", [THROWAWAY.loop]: "sample-clinic-scheduling", [THROWAWAY.stop]: "sample-clinic-scheduling", [THROWAWAY.media]: "sample-field-notes", [THROWAWAY.edit]: "sample-field-notes", [THROWAWAY.hidden]: "sample-field-notes", [THROWAWAY.tools]: "sample-clinic-scheduling", [THROWAWAY.unpublish]: "sample-field-notes", [THROWAWAY.unpublishPhone]: "sample-field-notes", [THROWAWAY.paste]: "sample-field-notes" };
 /**
  * The tests' own content only: the sample-* studies and the throwaways. The real case studies stay out of the store,
  * so a real publish (a new block, a rename, a study hidden or deleted) can never turn the gate red.
@@ -53,6 +53,14 @@ if (!fs.existsSync(path.join(PUBLISH_ROOT, "content"))) {
  */
 process.env.E2E_LOCKED_DIR ??= fs.mkdtempSync(path.join(os.tmpdir(), "gate-e2e-locked-"));
 export const LOCKED_DIR = process.env.E2E_LOCKED_DIR;
+
+/**
+ * The drafts folder: fresh per run and outside the repo, so runs start from published and never leave files behind.
+ * Set once like the publish root, so proofread.e2e.ts can leave the reader's answer beside the drafts
+ * (`_proofread.<slug>.json`, lib/proofread/reader.ts) and read the kept words there.
+ */
+process.env.E2E_DRAFTS_DIR ??= path.join(os.tmpdir(), `gate-e2e-drafts-${process.pid}`);
+export const DRAFTS_DIR = process.env.E2E_DRAFTS_DIR;
 
 export default defineConfig({
   testDir: ".",
@@ -80,9 +88,10 @@ export default defineConfig({
       EDIT_SESSION_SECRET: "e2e-only-secret-not-used-anywhere-else",
       EDIT_PASSWORD_HASH: "",
       VERCEL_ENV: "",
-      // A fresh drafts folder per run, outside the repo, so runs start from published and never leave files behind.
       STORE: "fs",
-      STORE_FS_DRAFTS_DIR: path.join(os.tmpdir(), `gate-e2e-drafts-${process.pid}`),
+      STORE_FS_DRAFTS_DIR: DRAFTS_DIR,
+      // The reader is the local store's file, whatever this machine's shell holds: no test sends words out.
+      ANTHROPIC_API_KEY: "",
       STORE_FS_MEDIA_DIR: path.join(os.tmpdir(), `gate-e2e-media-${process.pid}`),
       STORE_FS_PUBLISHED_DIR: path.join(PUBLISH_ROOT, "content"),
       STORE_FS_PUBLIC_MEDIA_DIR: path.join(PUBLISH_ROOT, "media"),

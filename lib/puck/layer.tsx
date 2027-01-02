@@ -10,6 +10,7 @@ import { COPY_LINK } from "../edit/copy-link";
 import { exitKeys } from "../shortcut/edit-shortcut";
 import { useSiteLocked } from "../edit/site-lock";
 import { PublishWalk } from "../../components/editor/PublishWalk";
+import { SlipList, type SlipRow } from "../../components/editor/SlipList";
 import type { GoTo } from "./chrome";
 import { isDone, nextOpen, type Walk } from "./walk";
 
@@ -44,6 +45,10 @@ export type LayerProps = {
   followed?: { words: string; alert: boolean; open?: () => void; done: () => void } | null;
   /** A refused Publish's steps, walked one at a time. */
   walk: Walk | null;
+  /** What the read before a Publish found, waiting for his ticks (docs/specs/proofread-at-publish.md). */
+  slips?: SlipRow[] | null;
+  /** The publish that went through was not read: the reader had no answer, or the study is too long for one read. */
+  unread?: "failed" | "long" | null;
   goTo: GoTo;
   on: {
     reload: () => void;
@@ -62,6 +67,8 @@ export type LayerProps = {
     closeNote: () => void;
     /** The walk moved, or ended (null). */
     walk: (next: Walk | null) => void;
+    /** The slip list: a tick, its two publishes, its way out, and the not-read note read. */
+    slips?: { tick: (id: string, ticked: boolean) => void; fix: (sawAll: boolean) => void; asIs: (sawAll: boolean) => void; cancel: () => void; read: () => void };
   };
 };
 
@@ -99,7 +106,10 @@ export const KEEP_MINE = "keep-mine";
  * (the discard flow, the Page menu), then what a publish said, then passive trouble the bar already flags. The wording
  * is the editor's from before the bar.
  */
-export function EditorLayer({ status, publish, build, stop, discard, unreadable, menu, drafted, live, copyLink, onShow, title, facts, note, followed, walk, goTo, on }: LayerProps): ReactNode {
+/** What a publish that was not read says, once it has gone through. */
+export const UNREAD_WORDS = { failed: "The words weren't checked this time.", long: "Too long to check in one go." } as const;
+
+export function EditorLayer({ status, publish, build, stop, discard, unreadable, menu, drafted, live, copyLink, onShow, title, facts, note, followed, walk, slips, unread, goTo, on }: LayerProps): ReactNode {
   if (status.kind === "conflict" || (status.kind === "error" && status.conflict)) {
     return (
       <Layer alert>
@@ -133,6 +143,9 @@ export function EditorLayer({ status, publish, build, stop, discard, unreadable,
       </Layer>
     );
   }
+
+  // The slips wait for his answer above everything but a choice that could lose work: nothing is sent until he presses.
+  if (slips && on.slips) return <SlipList rows={slips} onTick={on.slips.tick} onFix={on.slips.fix} onAsIs={on.slips.asIs} onCancel={on.slips.cancel} />;
 
   if (menu) return <Menu title={title} drafted={drafted} live={live} copyLink={copyLink} onShow={onShow} facts={facts} on={on} />;
   if (note === "duplicating") return <Layer>Copying the case study…</Layer>;
@@ -192,6 +205,15 @@ export function EditorLayer({ status, publish, build, stop, discard, unreadable,
         );
       }
       const left = publish.draftLeft ? "Published, but the draft couldn't be deleted, so it still counts as unpublished changes. " : "Published. ";
+      // It went out unread: said once, while it builds and after, until it is read. A failed build has its own words first.
+      if (unread && build !== "failed") {
+        return (
+          <Layer onEscape={on.slips?.read}>
+            {left}
+            {UNREAD_WORDS[unread]} <Btn onClick={() => on.slips?.read()}>Done</Btn>
+          </Layer>
+        );
+      }
       // Building: the bar says Publishing until the poll answers.
       if (build === "building") return publish.draftLeft ? <Layer>{left}Building…</Layer> : null;
       // Live needs no note: the button says Published, then the bar folds. Only a draft left behind is worth a word.

@@ -1,0 +1,178 @@
+// SCRATCH for the proofread sketch round. Not committed: the real bar and the real walk, with the sketch's words in them.
+import { useEffect, useRef, type ReactNode } from "react";
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { StatusChip } from "@/components/editor/PointerMenu";
+import { PublishWalk, type WalkProblem } from "@/components/editor/PublishWalk";
+
+const no = () => {};
+const slips: WalkProblem[] = [
+  { id: "s1", where: "Summary", fix: "“designer changes a component Figma” is missing a word: “a component in Figma”.", done: false },
+  { id: "s2", where: "Summary", fix: "“compliments” means praise. Here it should be “complements”.", done: false },
+  { id: "s3", where: "Text, block 6", fix: "“vibe-coded” isn’t in the dictionary.", done: false },
+];
+const twelve: WalkProblem[] = Array.from({ length: 12 }, (_, index) => ({ ...slips[index % 3], id: `t${index}`, where: index < 2 ? "Summary" : `Text, block ${index + 2}` }));
+
+/** New parts, drawn for the sketch: buttons cloned from the walk's own, put before them. */
+function Extra({ children, labels }: { children: ReactNode; labels: string[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = ref.current?.querySelector(".editor-walk > p:last-child");
+    const first = row?.querySelector("button");
+    if (!row || !first || row.querySelector("[data-new]")) return;
+    for (const label of labels) {
+      const button = first.cloneNode(true) as HTMLButtonElement;
+      button.textContent = label;
+      button.setAttribute("data-new", "");
+      row.insertBefore(button, first);
+      row.insertBefore(document.createTextNode(" "), first);
+    }
+  });
+  return <div ref={ref}>{children}</div>;
+}
+
+const Bar = ({ children, ...rest }: { children?: ReactNode; statusText?: string; publishing?: boolean }) => (
+  <StatusChip status="unpublished" toolsOpen onAction={no} {...rest}>
+    {children}
+  </StatusChip>
+);
+const walk = { onGo: no, onNext: no, onBack: no, onMode: no, onEnd: no };
+const Btn = ({ children }: { children: ReactNode }) => (
+  <button type="button" className="editor-btn">
+    {children}
+  </button>
+);
+
+const meta = { title: "Sketch/Proofread", parameters: { layout: "fullscreen" } } satisfies Meta;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Now: Story = { render: () => <Bar /> };
+
+export const Reading: Story = {
+  render: () => (
+    <Bar statusText="Reading the words" publishing>
+      <div className="editor-layer editor-surface" role="status">
+        Reading the words before they go out…
+      </div>
+    </Bar>
+  ),
+};
+
+export const Opt1One: Story = {
+  render: () => (
+    <Extra labels={["Fix it", "Keep mine"]}>
+      <Bar>
+        <PublishWalk problems={slips} at={1} mode="one" {...walk} />
+      </Bar>
+    </Extra>
+  ),
+};
+
+export const Opt1Kept: Story = {
+  render: () => (
+    <Extra labels={["Fix it", "Keep mine"]}>
+      <Bar>
+        <PublishWalk problems={[{ ...slips[0], done: true }, { ...slips[1], done: true }, slips[2]]} at={2} mode="one" {...walk} />
+      </Bar>
+    </Extra>
+  ),
+};
+
+export const Opt1Many: Story = {
+  render: () => (
+    <Bar>
+      <PublishWalk problems={twelve} at={0} mode="all" {...walk} />
+    </Bar>
+  ),
+};
+
+const Row = ({ where, was, now, kept }: { where: string; was: string; now?: string; kept?: boolean }) => (
+  <li style={{ display: "flex", gap: 12, alignItems: "baseline", padding: "6px 0" }}>
+    <input type="checkbox" defaultChecked={!kept} aria-label={`Fix ${was}`} style={{ accentColor: "currentColor", width: 16, height: 16, flex: "none" }} />
+    <span>
+      <strong>{where}</strong> · {now ? <s>{was}</s> : was}
+      {now ? <> → {now}</> : <> · not in the dictionary, left as you wrote it</>}
+    </span>
+  </li>
+);
+
+export const Opt2List: Story = {
+  render: () => (
+    <Bar>
+      <div className="editor-layer editor-surface" role="alert">
+        <p>
+          <strong>3 slips found</strong>
+        </p>
+        <ul style={{ listStyle: "none", padding: 0, margin: "4px 0 8px" }}>
+          <Row where="Summary" was="a component Figma" now="a component in Figma" />
+          <Row where="Summary" was="compliments" now="complements" />
+          <Row where="Text, block 6" was="vibe-coded" kept />
+        </ul>
+        <p>
+          <Btn>Fix 2 and publish</Btn> <Btn>Publish as is</Btn> <Btn>Cancel</Btn>
+        </p>
+      </div>
+    </Bar>
+  ),
+};
+
+export const Opt2Many: Story = {
+  render: () => (
+    <Bar>
+      <div className="editor-layer editor-surface" role="alert">
+        <p>
+          <strong>12 slips found</strong>
+        </p>
+        <ul className="editor-walk-list" style={{ listStyle: "none", padding: 0, margin: "4px 0 8px" }}>
+          {twelve.map((slip, index) => (
+            <Row key={slip.id} where={slip.where} was={["a component Figma", "compliments", "vibe-coded"][index % 3]} now={["a component in Figma", "complements", undefined][index % 3]} kept={index % 3 === 2} />
+          ))}
+        </ul>
+        <p>
+          <Btn>Fix 8 and publish</Btn> <Btn>Publish as is</Btn> <Btn>Cancel</Btn>
+        </p>
+      </div>
+    </Bar>
+  ),
+};
+
+/** His change, Jan 2: the list takes the window's height, less the bar, the count line, the buttons and 16px above. */
+const Tall = ({ count }: { count: number }) => {
+  const rows = Array.from({ length: count }, (_, index) => ({ id: `r${index}`, where: index < 2 ? "Summary" : `Text, block ${index + 2}` }));
+  const fixes = rows.filter((_, index) => index % 3 !== 2).length;
+  return (
+    <Bar>
+      <div className="editor-layer editor-surface" role="alert">
+        <p>
+          <strong>{count} slips found</strong>
+        </p>
+        <ul style={{ listStyle: "none", padding: 0, margin: "4px 0 8px", maxHeight: "calc(100svh - 13.5rem)", overflowY: "auto", overscrollBehavior: "contain" }}>
+          {rows.map((row, index) => (
+            <Row key={row.id} where={row.where} was={["a component Figma", "compliments", "vibe-coded"][index % 3]} now={["a component in Figma", "complements", undefined][index % 3]} kept={index % 3 === 2} />
+          ))}
+        </ul>
+        <p>
+          <Btn>Fix {fixes} and publish</Btn> <Btn>Publish as is</Btn> <Btn>Cancel</Btn>
+        </p>
+      </div>
+    </Bar>
+  );
+};
+export const Opt2Tall: Story = { render: () => <Tall count={12} /> };
+export const Opt2Tallest: Story = { render: () => <Tall count={40} /> };
+
+export const Opt3Bar: Story = {
+  render: () => (
+    <Bar>
+      <div className="editor-layer editor-surface" role="alert">
+        <p>
+          <strong>3 slips marked on the page</strong>
+        </p>
+        <p>Press a marked word to fix it or keep it.</p>
+        <p>
+          <Btn>Fix all</Btn> <Btn>Publish as is</Btn>
+        </p>
+      </div>
+    </Bar>
+  ),
+};

@@ -122,14 +122,14 @@ export function fsHomeDraftStore(file: string): HomeDraftStore {
   };
 }
 
-/** The label shelf as one file. */
-export function fsLabelShelf(file: string): LabelShelf {
+/** The label shelf as one file. `parse` cleans what is read and written: the shelf's own rule, or another short list's. */
+export function fsLabelShelf(file: string, parse: (raw: unknown) => string[] = parseShelf): LabelShelf {
   return {
     async load() {
       const bytes = await readIfThere(file);
-      return bytes ? parseShelf(JSON.parse(bytes.toString("utf8"))) : [];
+      return bytes ? parse(JSON.parse(bytes.toString("utf8"))) : [];
     },
-    save: (labels) => writeAtomic(file, `${JSON.stringify(parseShelf(labels), null, 2)}\n`),
+    save: (labels) => writeAtomic(file, `${JSON.stringify(parse(labels), null, 2)}\n`),
   };
 }
 

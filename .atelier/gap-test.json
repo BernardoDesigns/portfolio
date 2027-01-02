@@ -1,6 +1,6 @@
 {
-  "spec": "docs/specs/preview-in-edit-mode.md",
-  "files": "e04c06f67ea9e836622d749897c8057ba3dc4c7f",
-  "at": "claude/preview-in-edit-mode at 0bdf8b3",
+  "spec": "docs/specs/proofread-at-publish.md",
+  "files": "22783d7f6591e25e7ed5db93d44d27113caa1e47",
+  "at": "claude/proofread-at-publish at 43e697e",
   "result": "clean"
 }

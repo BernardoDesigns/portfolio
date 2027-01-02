@@ -107,7 +107,9 @@ describe("the status chip", () => {
 
   it("reads the lift in the one rule that parks it", () => {
     expect(css).toContain("bottom: calc(16px + env(safe-area-inset-bottom) + var(--editor-lift, 0px) + var(--editor-bar, 0px));");
-    expect(css.match(/--editor-lift/g)).toHaveLength(2);
+    // Set once, read where the chip is parked, and read once more for how tall the slip list above it may grow.
+    expect(css).toContain("max-height: calc(100dvh - 32px - env(safe-area-inset-bottom) - var(--editor-lift, 0px) - var(--editor-bar, 0px));");
+    expect(css.match(/--editor-lift/g)).toHaveLength(3);
   });
 
   // Bernardo, Dec 29, 2026: iOS's own bar (arrows and a tick) floated over the chip while a field had focus.
