@@ -128,9 +128,21 @@ describe("what is on the page before anyone points at a row", () => {
     expect(dock).not.toContain("Atlas");
   });
 
-  it("stays out of edit mode, where a press on a row belongs to the editor", () => {
+  it("stays out of edit mode, where a tap on a row belongs to the editor", () => {
     expect(read("components/home/HomePage.tsx")).toContain("{previews && !editing ? <IndexDock previews={previews} /> : null}");
-    expect(read("app/edit/page.tsx")).not.toContain("previews");
+  });
+
+  // Bernardo, Jan 1, 2027: "I want the preview window to also show when you hover an index row when in edit mode".
+  it("edit mode has the window on its rows, stepping aside off a row's link and while a row is carried, a menu is open, a study opens or a field is open", () => {
+    const home = read("components/home/HomePage.tsx");
+    expect(home).toContain("{previews && editing ? <RowDot previews={previews} list={EDIT_LIST} rowsOnly quiet={EDIT_QUIET} /> : null}");
+    expect(home).toContain('const EDIT_LIST = ".home[data-editing] .index-edit-list";');
+    expect(home).toContain('`${EDIT_LIST} [data-carried], ${EDIT_LIST} [aria-expanded="true"], [data-case-drain], :root[data-edit-parked]`');
+    // Each row's words are keyed by the editor's own address for it.
+    expect(read("app/edit/page.tsx")).toContain("href: `/edit/work/${slug}`, title, summary");
+    // Only the row's link gives its pointer up, and the link covers its slab so two rows share no gap.
+    expect(css).toMatch(/\.dot-cursor \.index-edit-list \.index-row,\s*\.dot-cursor \.index-edit-list \.index-row \* \{\s*cursor: none;/);
+    expect(css).toMatch(/\.index-edit-list \.index-row::after \{[^}]*inset: calc\(var\(--rule-slab\) \* -1\) 0 100%;/);
   });
 
   it("travels nowhere with reduced motion", () => {

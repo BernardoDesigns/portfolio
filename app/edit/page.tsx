@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { SheetIn } from "@/lib/edit/sheet-in";
 import { getBuildStopper } from "@/lib/stores";
 import { HomePage, LINES } from "@/components/home/HomePage";
+import { labelLine } from "@/lib/content/labels";
 import { SiteFrame } from "@/components/SiteFrame";
 import { getGitHubActivity } from "@/lib/github/activity";
 import { IndexEditor } from "@/lib/edit/index-editor";
@@ -48,6 +49,8 @@ async function Home() {
         activity={activity}
         sentence={<BioField initial={bio.bio} sentence={sentence} placement={bio.bioPlacement} />}
         words={<LinesField initial={lines.length ? lines : LINES} />}
+        // Each row's window, as the public home has it: the study as the editor would open it. Never marked locked: here a row opens its editor.
+        previews={studies.map(({ slug, title, summary, labels }) => ({ href: `/edit/work/${slug}`, title, summary, ...(labels.length ? { labels: labelLine(labels) } : {}) }))}
         index={<IndexEditor studies={studies.map(({ slug, title, year, hidden, offSite, status }) => ({ id: slug, title, year, hidden, status, live: status !== "Draft" && !offSite, noLock: isProtected(slug), href: `/edit/work/${slug}` }))} />}
       />
       <HomePointer />

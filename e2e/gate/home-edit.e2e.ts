@@ -213,3 +213,72 @@ test("home in edit mode: edits save as a draft, Publish puts them on the site, D
   await row.click();
   await expect(page).toHaveURL("/edit/work/sample-field-notes", { timeout: 10_000 });
 });
+
+// Bernardo, Jan 1, 2027: "I want the preview window to also show when you hover an index row when in edit mode".
+test("a mouse resting on a row in edit mode opens the public home's preview window, which steps aside off the row's link", async ({ page }) => {
+  await page.goto("/edit/sign-in");
+  await page.getByLabel("Password").fill(TEST_PASSWORD);
+  await page.getByRole("button", { name: "Start editing" }).click();
+  await expect(page).toHaveURL("/edit", { timeout: 10_000 });
+  await pastSheet(page);
+
+  const rows = page.locator(".index-edit-list .index-row");
+  const preview = page.locator(".home-preview");
+  const pill = page.locator(".row-dot .home-dot");
+  const onto = async (at: number) => {
+    const box = (await rows.nth(at).boundingBox())!;
+    await page.mouse.move(box.x + 300, box.y + box.height / 2, { steps: 4 });
+  };
+  const titleOf = async (at: number) => ((await rows.nth(at).locator(".index-title").textContent()) ?? "").trim();
+  await rows.first().scrollIntoViewIfNeeded();
+
+  // On a row's link: the pill, then after the pause the window, with that study's own title.
+  await onto(1);
+  await expect(pill).toHaveAttribute("data-over", "row");
+  await expect(pill.locator(".home-dot-open:not([data-way])")).toHaveText("Click to open");
+  await expect(preview).toHaveAttribute("data-open", "on");
+  await expect(preview.locator(".home-preview-title")).toHaveText(await titleOf(1));
+  await expect(preview.locator(".home-preview-summary")).not.toBeEmpty();
+  await expect(rows.nth(1)).toHaveCSS("cursor", "none");
+
+  // To the next row, over the slab between them: the words swap and the window never shuts.
+  const shut = await preview.evaluateHandle((el) => {
+    const seen = { shut: false };
+    new MutationObserver(() => (seen.shut ||= (el as HTMLElement).dataset.open !== "on")).observe(el, { attributes: true, attributeFilter: ["data-open"] });
+    return seen;
+  });
+  await onto(2);
+  await expect(preview.locator(".home-preview-title")).toHaveText(await titleOf(2));
+  expect(await shut.evaluate((seen) => seen.shut)).toBe(false);
+
+  // Over the move handle and the three dots the pill and the window are gone, and the pointer is the editor's own.
+  for (const control of [page.locator(".index-edit-grip").nth(2), page.locator(".index-edit-more").nth(2)]) {
+    await onto(2);
+    await expect(preview).toHaveAttribute("data-open", "on");
+    const box = (await control.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
+    await expect(preview).not.toHaveAttribute("data-row", "on");
+    await expect(pill).not.toHaveAttribute("data-shown", "");
+    await expect(page.locator("html")).not.toHaveClass(/dot-cursor/);
+  }
+
+  // A row carried by its handle passes over the other rows' links with nothing shown.
+  const grip = (await page.locator(".index-edit-grip").nth(2).boundingBox())!;
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2 + 6, { steps: 3 });
+  await expect(page.locator(".index-edit-row[data-carried]")).toHaveCount(1);
+  await expect(preview).not.toHaveAttribute("data-row", "on");
+  // Let go where it began: nothing moved, nothing to save.
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2, { steps: 3 });
+  await page.mouse.up();
+
+  // A click on the row still opens its study's editor, and the window goes with the press.
+  await onto(1);
+  await expect(preview).toHaveAttribute("data-open", "on");
+  const href = await rows.nth(1).getAttribute("href");
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(preview).not.toHaveAttribute("data-row", "on");
+  await expect(page).toHaveURL(href!, { timeout: 15_000 });
+});

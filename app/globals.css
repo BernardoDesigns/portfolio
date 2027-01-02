@@ -1442,6 +1442,18 @@ html {
   cursor: pointer;
 }
 
+/* Home in edit mode has the same button and window on its rows (Bernardo, Jan 1, 2027). Only a row's link gives its
+   pointer up: the handle, the menu and the new-study row keep the editor's own (RowDot leaves there). */
+.dot-cursor .index-edit-list .index-row,
+.dot-cursor .index-edit-list .index-row * {
+  cursor: none;
+}
+
+.dot-cursor.dot-apart .index-edit-list .index-row,
+.dot-cursor.dot-apart .index-edit-list .index-row * {
+  cursor: pointer;
+}
+
 .row-dot {
   z-index: 7;
 }
@@ -7435,6 +7447,15 @@ span.editor-more {
   grid-column: 2 / -2;
   column-gap: 0.75rem;
   border-top: 0;
+}
+
+/* The link reaches up over its row's slab, so a pointer going from one row to the next is never off both: the preview
+   window swaps its words and stays open. */
+.index-edit-list .index-row::after {
+  content: "";
+  position: absolute;
+  /* From the slab's top edge to the link's own: no height of its own, so it is no rule. */
+  inset: calc(var(--rule-slab) * -1) 0 100%;
 }
 
 .index-edit-list .index-title {
