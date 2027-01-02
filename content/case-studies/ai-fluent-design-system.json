@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "ai-fluent-design-system",
-  "updatedAt": "2027-01-02T06:12:09.583Z",
+  "updatedAt": "2027-01-02T06:43:54.950Z",
   "root": {
     "props": {
       "title": "reimaging design Systems",
@@ -394,12 +394,12 @@
       "props": {
         "id": "Image-00180eba-f184-4259-bb96-f5ff7df7535e",
         "image": {
-          "src": "/media/ai-fluent-design-system/46b586ef9fe607009c28f8cb.webp",
+          "src": "/media/ai-fluent-design-system/151e21f235bdbc1257001708.webp",
           "alt": "Map of the AI-fluent design system pipeline. Figma changes pass through Claude Code into a pull request, then checks Bernardo approves, then a live demo page. Work made outside the system enters through a customs desk.",
-          "name": "full-pipeline-map-no-footer.png",
+          "name": "pipeline-live-2027-01-02.png",
           "width": 3200,
-          "height": 1632,
-          "original": "originals/ai-fluent-design-system/d4d3698e-42eb-45e1-a0f9-32a27d0e5e5d.png"
+          "height": 1762,
+          "original": "originals/ai-fluent-design-system/3780b94e-f734-4f0a-945f-de8223242b8a.png"
         },
         "caption": {
           "type": "doc",
@@ -431,8 +431,7 @@
         "placement": {
           "start": 2,
           "span": 10
-        },
-        "shape": 2.0513
+        }
       }
     }
   ],
