@@ -136,19 +136,21 @@ function lookAt(line: Node, { start, end }: Place): string | null {
 
 /** Whether a fix leaves every seam of bold and links where it is, whichever way its added words are read. */
 function oneLook(line: Node, before: string, after: string, at: Place): boolean {
-  let head = 0;
-  while (head < before.length && before[head] === after[head]) head += 1;
-  let tail = 0;
-  while (tail < before.length && before[before.length - 1 - tail] === after[after.length - 1 - tail]) tail += 1;
-  // Only added words: they could go in anywhere from the earliest place that reads right to the latest, and take the
-  // look of a neighbour. Every character on either side of every such place has to look the same, the one before
-  // the struck words and the one after them included, or the row couldn't say if "c" joins the link in "ase study".
-  if (after.length > before.length && head + tail >= before.length) {
-    return lookAt(line, { line: at.line, start: at.start + before.length - tail - 1, end: at.start + head + 1 }) !== null;
-  }
-  // Else everything between the two ways of reading the change, the runs in the middle included.
-  const [a, b] = [core(before, after, at).at, core(before, after, at, true).at];
-  return lookAt(line, { line: at.line, start: Math.min(a.start, b.start), end: Math.max(a.end, b.end) }) !== null;
+  // Everything between the two ways of reading the change, the runs in the middle included.
+  const text = flat(line);
+  const [first, second] = [core(before, after, at), core(before, after, at, true)];
+  const [a, b] = [first.at, second.at];
+  let [start, end] = [Math.min(a.start, b.start), Math.max(a.end, b.end)];
+  // A whole word added could belong with the word on either side of it: both are taken along.
+  const count = (words: string) => words.split(/\s+/).filter(Boolean).length;
+  if ([first, second].some((part) => count(part.after) > count(text.slice(part.at.start, part.at.end)))) [start, end] = [start - 1, end + 1];
+  // A row shows words, so the whole of every word the change touches has to look the same: a letter added to the end
+  // of a bold word joins it, and one at the edge of "ase study", half a link, is refused, since the row couldn't say
+  // which side it lands on. A change that starts or ends on a space takes the word beyond it along.
+  const inWord =(n: number) => n >= 0 && n < text.length && !/\s/.test(text[n]);
+  while (inWord(start - 1)) start -= 1;
+  while (inWord(end)) end += 1;
+  return lookAt(line, { line: at.line, start, end }) !== null;
 }
 
 /** A line's runs with [start, end) replaced: the new words take the marks of the first run they touch. */
