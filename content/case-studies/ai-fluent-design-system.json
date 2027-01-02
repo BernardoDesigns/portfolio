@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "ai-fluent-design-system",
-  "updatedAt": "2027-01-02T20:07:20.599Z",
+  "updatedAt": "2027-01-02T20:32:09.558Z",
   "root": {
     "props": {
       "title": "Reimagining Design Systems",
@@ -154,7 +154,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Walk through the scenarios"
+                  "text": "View the map and walk through the scenarios"
                 }
               ]
             }
@@ -201,7 +201,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Changes travel two ways... for now. Start in Figma... easy. Or start as a vibe-coded artifact."
+                  "text": "Changes travel two ways: Start in Figma... easy. Or start as a code artifact... very cool."
                 }
               ]
             },
