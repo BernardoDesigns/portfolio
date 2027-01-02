@@ -239,6 +239,14 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   const [reading, setReading] = useState(false);
   // The last read and the draft it read: Publish pressed again on that same draft pays for no second read.
   const lastRead = useRef<{ etag: string | null; result: ReadResult } | null>(null);
+  // The draft a read had no answer for, so an Overwrite of that same draft still says it went out unread.
+  const wentUnread = useRef<{ etag: string | null; why: "failed" | "long" } | null>(null);
+  /** The list opens alone in the bar's slot: Study settings and History are drawn in its place, so they close first. */
+  const openSlips = (rows: Row[]) => {
+    setSettings(null);
+    setNote((shown) => (shown === "history" ? null : shown));
+    setSlips(rows);
+  };
   // The page as Puck last handed it over, and Chrome's way to set it as one recorded step.
   const dataNow = useRef<unknown>(data);
   const setPage = useRef<((next: EditorData) => void) | null>(null);
@@ -317,7 +325,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
         if (lost.length) {
           setPublish(null);
           // Only the rows that did not land come back: the others are on the page already, and are not written twice.
-          return setSlips(answered.rows.filter((row) => row.ticked && lost.includes(row.field)).map((row) => ({ ...row, refused: true })));
+          return openSlips(answered.rows.filter((row) => row.ticked && lost.includes(row.field)).map((row) => ({ ...row, refused: true })));
         }
       }
       if (answered?.keep?.length) void keepWords(answered.keep).catch(() => {});
@@ -337,10 +345,13 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
         if (autosave.unsaved()) return setPublish({ ok: false, unsaved: true });
         if (read.ok && read.slips.length) {
           setPublish(null);
-          return setSlips(read.slips.map((slip) => ({ ...slip, ticked: !slip.doubt })));
+          return openSlips(read.slips.map((slip) => ({ ...slip, ticked: !slip.doubt })));
         }
         if (!read.ok) notRead = read.why;
+        wentUnread.current = notRead ? { etag, why: notRead } : null;
       }
+      // Overwrite reads nothing again: if the read before it had no answer, this publish is still an unread one.
+      if (overwrite && wentUnread.current?.etag === etag) notRead = wentUnread.current.why;
       const result = await publishDraft(slug, etag, overwrite).catch(() => ({ ok: false, error: true }) as const);
       if (result.ok) {
         setUnread(notRead);

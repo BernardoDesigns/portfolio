@@ -109,11 +109,49 @@ describe("a fix he ticked", () => {
     expect(doc).toEqual(study());
   });
 
-  it("can span runs: the first keeps its marks and takes the words, the next loses only what was replaced", () => {
-    const { values } = applyFixes(study(), [fix("a", "summary", "three calenders", "three calendars")]);
-    expect((values.summary as { content: { content: unknown[] }[] }).content[0].content).toEqual([text("One desk, "), text("three calendars", bold), text(".")]);
+  const runsOf = (value: unknown) => (value as { content: { content: unknown[] }[] }).content[0].content;
+
+  it("writes only the characters that differ, so the words struck with the slip keep what is bold or a link", () => {
+    // The row strikes "three calenders" to be found once; only the "e" of "calenders" changes, in its own plain run.
+    const { values, refused } = applyFixes(study(), [fix("a", "summary", "three calenders", "three calendars")]);
+    expect(refused).toEqual([]);
+    expect(runsOf(values.summary)).toEqual([text("One desk, "), text("three", bold), text(" calendars.")]);
+
+    const link = [{ type: "link", attrs: { href: "https://example.com" } }];
+    const shipped = (runs: unknown[]) => ({ root: { props: { title: "T", summary: rich(para(...runs)) } }, content: [] });
+    // The slip is plain and the word after it bold: the bold word stays bold, and nothing else turns bold.
+    const plain = applyFixes(shipped([text("We shiped "), text("it", bold), text(" fast")]), [fix("a", "summary", "shiped it", "shipped it")]);
+    expect(runsOf(plain.values.summary)).toEqual([text("We shipped "), text("it", bold), text(" fast")]);
+    // The slip is bold and the word after it plain: the fix stays inside the bold.
+    const inBold = applyFixes(shipped([text("We "), text("shiped", bold), text(" it fast")]), [fix("a", "summary", "shiped it", "shipped it")]);
+    expect(runsOf(inBold.values.summary)).toEqual([text("We "), text("shipped", bold), text(" it fast")]);
+    // A link keeps exactly its words.
+    const linked = applyFixes(shipped([text("See teh "), text("case study", link), text(" here")]), [fix("a", "summary", "teh case", "the case")]);
+    expect(runsOf(linked.values.summary)).toEqual([text("See the "), text("case study", link), text(" here")]);
+  });
+
+  it("puts added words in the run of the character before them, and a doubled word loses one and nothing else", () => {
+    const shipped = (runs: unknown[]) => ({ root: { props: { title: "T", summary: rich(para(...runs)) } }, content: [] });
+    const added = applyFixes(shipped([text("We went the "), text("shop", bold)]), [fix("a", "summary", "went the", "went to the")]);
+    expect(added.refused).toEqual([]);
+    expect(runsOf(added.values.summary)).toEqual([text("We went to the "), text("shop", bold)]);
+    // Added right at a seam, where it could be read as bold or as plain: refused, since no row could say which.
+    const seam = applyFixes(shipped([text("We went "), text("the", bold), text(" shop")]), [fix("a", "summary", "went the", "went to the")]);
+    expect(seam.refused).toEqual(["a"]);
+    expect(seam.values).toEqual({});
+    const doubled = applyFixes(shipped([text("It was the the "), text("plan", bold)]), [fix("a", "summary", "the the", "the")]);
+    expect(runsOf(doubled.values.summary)).toEqual([text("It was the "), text("plan", bold)]);
+    // "alot" to "a lot", an apostrophe: ordinary slips inside one run.
+    const spaced = applyFixes(shipped([text("We did alot and its fine")]), [fix("a", "summary", "alot", "a lot"), fix("b", "summary", "its fine", "it's fine")]);
+    expect(textOf(spaced.values.summary)).toBe("We did a lot and it's fine");
+  });
+
+  it("refuses a fix whose changed part runs over a seam of bold or a link: it would move the seam, which no row shows", () => {
     const whole = applyFixes(study(), [fix("a", "summary", ", three calenders.", ": 3.")]);
-    expect((whole.values.summary as { content: { content: unknown[] }[] }).content[0].content).toEqual([text("One desk: 3.")]);
+    expect(whole.refused).toEqual(["a"]);
+    expect(whole.values).toEqual({});
+    const seam = applyFixes(study(), [fix("a", "rt:doc", "juggled tree", "juggle three")]);
+    expect(seam.refused).toEqual(["a"]);
   });
 
   it("reaches a list item, a caption and a slide's caption", () => {
@@ -209,6 +247,12 @@ describe("the reader's answer, checked before he sees a row", () => {
     expect(one("to\u00a0recieve", "to receive")).toBe(0);
     expect(one("recieve  teh", "receive the")).toBe(0);
     expect(one("a\u200bword", "a word")).toBe(0);
+    // A soft hyphen, a direction mark, a variation selector, a carriage return: none has a width a row could show.
+    for (const hidden of ["\u00ad", "\u2066", "\u200e", "\ufe0f", "\r", "\u034f"]) {
+      const held = [{ id: "title", where: "Title", text: `design${hidden}system recieve` }];
+      expect(vet(held, [{ field: "title", before: `design${hidden}system recieve`, after: "designsystem receive", word: "recieve", doubt: false }], []), JSON.stringify(hidden)).toEqual([]);
+      expect(vet(held, [{ field: "title", before: `design${hidden}system recieve`, after: `design${hidden}system receive`, word: "recieve", doubt: false }], [])).toHaveLength(1);
+    }
     // A space added or dropped at either end.
     expect(one("teh", "the ")).toBe(0);
     expect(one(" teh", "the")).toBe(0);
@@ -229,6 +273,13 @@ describe("the reader's answer, checked before he sees a row", () => {
     expect(named(4)).toBe("Rethinking teh");
     // So a kept "the" can't come from a row that struck "teh", and can't hide it later.
     expect(vet(fields, [slip({ word: "the" })], ["the"])).toHaveLength(1);
+    // A doubled word's name is still in the fix, so the struck words are kept, never the bare "the".
+    const doubled = [{ id: "title", where: "Title", text: "affect the the outcome" }];
+    expect(vet(doubled, [{ field: "title", before: "the the", after: "the", word: "the", doubt: false }], [])[0].word).toBe("the the");
+    expect(vet(doubled, [{ field: "title", before: "the the", after: "the", word: "the", doubt: false }], ["the"])).toHaveLength(1);
+    // "its" is gone from "it's": that is the slip's own word.
+    const its = [{ id: "title", where: "Title", text: "its fine" }];
+    expect(vet(its, [{ field: "title", before: "its fine", after: "it's fine", word: "its", doubt: false }], [])[0].word).toBe("its");
   });
 
   it("takes the first of two that reach for the same words, and doubt only when it is said", () => {

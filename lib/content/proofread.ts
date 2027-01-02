@@ -97,6 +97,49 @@ function locate(value: Value, before: string): Place | null {
 
 const overlap = (a: Place, b: Place) => a.line === b.line && a.start < b.end && b.start < a.end;
 
+/**
+ * The part of a fix that differs. The reader strikes a slip with a few words around it so it is found once; only the
+ * characters that change are written, so the words around it keep their runs, and with them what is bold or a link.
+ * Never empty: words added between two others take the character before them along (or the one after), so they land
+ * in that character's run.
+ */
+function core(before: string, after: string, at: Place, fromEnd = false): { at: Place; after: string } {
+  const most = Math.min(before.length, after.length);
+  const same = (n: number, end: boolean) => (end ? before[before.length - 1 - n] === after[after.length - 1 - n] : before[n] === after[n]);
+  // Words added where the ones around them repeat a letter ("went the" to "went to the") can be read as going in at
+  // two places: counted from the start by default, from the end when asked.
+  let first = 0;
+  while (first < most && same(first, fromEnd)) first += 1;
+  let second = 0;
+  while (second < most - first && same(second, !fromEnd)) second += 1;
+  let [head, tail] = fromEnd ? [second, first] : [first, second];
+  if (head + tail === before.length) {
+    if (head > 0) head -= 1;
+    else if (tail > 0) tail -= 1;
+  }
+  return { at: { line: at.line, start: at.start + head, end: at.end - tail }, after: after.slice(head, after.length - tail) };
+}
+
+/** The marks every run [start, end) touches share, or null when they differ: a fix over a seam of bold or a link would move the seam. */
+function lookAt(line: Node, { start, end }: Place): string | null {
+  let at = 0;
+  const looks = new Set<string>();
+  for (const run of line.content ?? []) {
+    const size = run.type === "text" ? (run.text ?? "").length : 1;
+    const [from, to] = [at, at + size];
+    at = to;
+    if (to <= start || from >= end) continue;
+    looks.add(run.type === "text" ? JSON.stringify(run.marks ?? []) : "break");
+  }
+  return looks.size === 1 ? [...looks][0] : null;
+}
+
+/** Whether a fix leaves every seam of bold and links where it is, whichever way its added words are read. */
+function oneLook(line: Node, before: string, after: string, at: Place): boolean {
+  const look = lookAt(line, core(before, after, at).at);
+  return look !== null && look === lookAt(line, core(before, after, at, true).at);
+}
+
 /** A line's runs with [start, end) replaced: the new words take the marks of the first run they touch. */
 function spliced(line: Node, { start, end }: Place, after: string): Node {
   let at = 0;
@@ -134,7 +177,9 @@ export function applyFixes(doc: unknown, fixes: Fix[]): { values: Record<string,
   for (const fix of fixes) {
     const slot = slots.get(fix.field);
     const at = slot && fix.after && !fix.after.includes("\n") ? locate(slot.value, fix.before) : null;
-    if (!at) {
+    // In rich text the part that changes must sit in runs that look the same, or the fix would change what is bold
+    // or linked, which no row shows.
+    if (!at || (typeof slot!.value !== "string" && !oneLook(linesOf(slot!.value)[at.line], fix.before, fix.after, at))) {
       refused.add(fix.id);
       continue;
     }
@@ -154,7 +199,10 @@ export function applyFixes(doc: unknown, fixes: Fix[]): { values: Record<string,
       // The lines as they were read: a fix is placed by its line's number, and each swap keeps the rest as it is.
       const lines = linesOf(value);
       const next = new Map<number, Node>();
-      for (const { fix, at } of good) next.set(at.line, spliced(next.get(at.line) ?? lines[at.line], at, fix.after));
+      for (const { fix, at } of good) {
+        const part = core(fix.before, fix.after, at);
+        next.set(at.line, spliced(next.get(at.line) ?? lines[at.line], part.at, part.after));
+      }
       for (const [line, now] of next) value = withLine(value as Node, lines[line], now);
     }
     values[field] = value;
@@ -168,7 +216,7 @@ export const valueOf = (doc: unknown, field: string): Value | undefined => slots
 const lower = (word: string) => word.trim().toLowerCase();
 
 /** Spaces a row can't show: the ones that aren't the plain space, the characters with no width, and runs of two or more. */
-const UNSEEN = /[\t\u00a0\u1680\u2000-\u200f\u2028-\u202f\u205f-\u2064\u3000\ufeff]| {2,}/g;
+const UNSEEN = /(?! )[\s\p{Cf}\p{Cc}\u034f\u180e\ufe00-\ufe0f]| {2,}/gu;
 const unseen = (words: string) => (words.match(UNSEEN) ?? []).join("|");
 const edges = (words: string) => [words.length - words.trimStart().length, words.length - words.trimEnd().length].join();
 /**
@@ -195,10 +243,11 @@ export function vet(fields: Field[], raw: unknown, kept: readonly string[]): Sli
     if (!from || typeof before !== "string" || typeof after !== "string") continue;
     if (!before.trim() || !after.trim() || before === after || before.length > MAX_BEFORE || after.length > before.length + MAX_GROWTH) continue;
     if (after.includes("\n") || !shown(before, after)) continue;
-    // The word that is kept if he leaves the row alone is one he can see in it: the reader's own, when it is in the
-    // words it struck through, else those words.
+    // The word that is kept if he leaves the row alone is the slip he can see in it: the reader's own name for it,
+    // when that is in the words struck through and gone from the fix ("vibe-coded", never the "the" of a doubled
+    // "the the", which would hide every later slip of that word). Else the struck words themselves.
     const named = typeof word === "string" ? word.trim() : "";
-    const own = named && named.length <= MAX_WORD && before.includes(named) ? named : before.trim();
+    const own = named && named.length <= MAX_WORD && before.includes(named) && !after.includes(named) ? named : before.trim();
     if (left.has(lower(own))) continue;
     const at = locate(from.text, before);
     // A field's text is its lines joined, so a place in it is a place in one line: locate refuses a span over two.

@@ -67,6 +67,8 @@ test("the slips come as one list: nothing is sent until a button is pressed, a t
       { field: HEADING, before: "bookng", after: "booking", word: "bookng", doubt: false },
       // The reader isn't sure of this one: it opens unticked.
       { field: "title", before: "Rethinking", after: "Re-thinking", word: "Rethinking", doubt: true },
+      // In a text block, which is a live editor of its own on the page.
+      { field: "rt-problem:doc", before: "paper list", after: "paper lists", word: "paper list", doubt: false },
       // Not in the text: dropped before he sees a row.
       { field: HEADING, before: "nowhere", after: "somewhere", word: "nowhere", doubt: false },
     ],
@@ -79,14 +81,16 @@ test("the slips come as one list: nothing is sent until a button is pressed, a t
   // The list, and the heading read out first.
   await expect(list(page)).toBeVisible({ timeout: 20_000 });
   await expect(list(page)).toHaveAttribute("role", "group");
-  await expect(list(page).locator(".editor-slips-count")).toHaveText("2 slips found");
+  await expect(list(page).locator(".editor-slips-count")).toHaveText("3 slips found");
   await expect(list(page).locator(".editor-slips-count")).toBeFocused();
-  await expect(rows(page)).toHaveCount(2);
+  await expect(rows(page)).toHaveCount(3);
   await expect(list(page).locator("li").nth(0)).toHaveText("Heading, block 1 · bookng → booking");
   await expect(list(page).locator("li").nth(1)).toHaveText("Title · Rethinking → Re-thinking");
+  await expect(list(page).locator("li").nth(2)).toHaveText("Text, block 2 · paper list → paper lists");
   await expect(rows(page).nth(0)).toBeChecked();
   await expect(rows(page).nth(1)).not.toBeChecked();
-  await expect(fix(page)).toHaveText("Fix 1 and publish");
+  await expect(rows(page).nth(2)).toBeChecked();
+  await expect(fix(page)).toHaveText("Fix 2 and publish");
   // One row is unticked: the list says what becomes of that word.
   await expect(list(page).locator(".editor-slips-hint")).toHaveText("Unticked words stay as written and aren't raised again.");
   // Nothing was published, and the page holds his words.
@@ -130,14 +134,20 @@ test("the slips come as one list: nothing is sent until a button is pressed, a t
   expect(publishedText(slug)).toBe(was);
   await expect(heading(page)).toHaveText("Front desks were bookng by memory");
 
-  // Fix 1 and publish: the ticked row is written, the unticked one is not, and that is what goes out.
+  // Fix 2 and publish: the ticked rows are written, the unticked one is not, and that is what goes out. The text
+  // block on the page reads the fix too, its bold words still bold.
+  const text = page.frameLocator("iframe").locator("body");
+  await expect(text).toContainText("and a paper list, so double bookings were");
   await pressPublish(page);
   await fix(page).click();
   await expect(list(page)).toHaveCount(0);
   await expect(heading(page)).toHaveText("Front desks were booking by memory");
+  await expect(text).toContainText("and a paper lists, so double bookings were");
+  await expect(page.frameLocator("iframe").locator("strong", { hasText: "double bookings" })).toHaveText("double bookings");
   await expect(status(page)).toHaveText("Live", { timeout: 30_000 });
   const now = JSON.parse(publishedText(slug));
   expect(JSON.stringify(now)).toContain("Front desks were booking by memory");
+  expect(JSON.stringify(now)).toContain("calendars and a paper lists, so ");
   expect(JSON.stringify(now)).not.toContain("bookng");
   expect(now.root.props.title).toBe(JSON.parse(was).root.props.title);
   // The word he left as written is kept.
@@ -146,6 +156,7 @@ test("the slips come as one list: nothing is sent until a button is pressed, a t
   // Undo, once: his words are back on the page.
   await (await pageTools(page)).getByRole("button", { name: "Undo" }).click();
   await expect(heading(page)).toHaveText("Front desks were bookng by memory");
+  await expect(text).toContainText("and a paper list, so double bookings were");
 });
 
 test("Publish as is sends his words as written, and a word left alone is not raised again", async ({ page }) => {
@@ -155,9 +166,17 @@ test("Publish as is sends his words as written, and a word left alone is not rai
   await signIn(page);
   await page.goto(`/edit/work/${slug}`);
   await retype(page, "Front desks kept the schedle in their heads");
-  await pressPublish(page);
+  // Study settings are open when he presses Publish: they are drawn where the list goes, so they close for it.
+  await pageTools(page);
+  await chip(page).getByRole("button", { name: "Page" }).click();
+  await page.getByRole("menu", { name: "Page menu" }).getByRole("menuitem", { name: /^Settings/ }).click();
+  const settings = page.getByRole("dialog", { name: "Case study · Settings" });
+  await expect(settings).toBeVisible();
+  await publish(page).click();
 
   await expect(list(page).locator(".editor-slips-count")).toHaveText("1 slip found", { timeout: 20_000 });
+  await expect(list(page)).toBeVisible();
+  await expect(settings).toHaveCount(0);
   await expect(rows(page)).toBeChecked();
   await rows(page).uncheck();
   // Nothing ticked: there is nothing to fix.

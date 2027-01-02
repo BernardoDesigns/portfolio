@@ -1,7 +1,7 @@
 "use server";
 
 import { requireEditor } from "../auth/gate";
-import { fieldsOf, MAX_WORDS, parseKept, vet, wordsIn, type ReadResult } from "../content/proofread";
+import { applyFixes, fieldsOf, MAX_WORDS, parseKept, vet, wordsIn, type ReadResult } from "../content/proofread";
 import { checkForPublish } from "../content/publish-checks";
 import { getReader } from "../proofread/reader";
 import { getStores, isSlug } from "../stores";
@@ -27,10 +27,14 @@ export async function proofreadDraft(slug: string, etag: string | null): Promise
   const read = getReader();
   if (!read) return FAILED;
   const { drafts, locked, home, kept } = getStores();
-  const draft = await drafts.load(slug).catch(() => null);
+  // A store or a lookup that throws is no read: the publish then says the words weren't checked, and it isn't remembered
+  // as a read that found nothing.
+  const draft = await drafts.load(slug).catch(() => "failed" as const);
+  if (draft === "failed") return FAILED;
   if (!draft || draft.etag !== etag) return NONE;
-  const check = await checkForPublish(draft.doc).catch(() => null);
-  if (!check?.ok) return NONE;
+  const check = await checkForPublish(draft.doc).catch(() => "failed" as const);
+  if (check === "failed") return FAILED;
+  if (!check.ok) return NONE;
   // Behind the password already, or its lock pressed on home and not yet published. A home draft that can't be read
   // might hold that press, so then nothing is sent either.
   const pending = await home.load().catch(() => "unreadable" as const);
@@ -41,7 +45,10 @@ export async function proofreadDraft(slug: string, etag: string | null): Promise
   // A shelf that can't be read keeps nothing back: a kept word is raised once more, which he can untick again.
   const left = await kept.load().catch(() => [] as string[]);
   try {
-    return { ok: true, slips: vet(fields, await read(slug, fields, left), left) };
+    // Each row is tried against the study itself before he sees it: one that can't be placed, or whose fix would move
+    // where bold or a link starts or ends, is not shown.
+    const slips = vet(fields, await read(slug, fields, left), left).filter((slip) => applyFixes(check.doc, [slip]).refused.length === 0);
+    return { ok: true, slips: slips.map((slip, at) => ({ ...slip, id: `slip-${at + 1}` })) };
   } catch (error) {
     // Its kind only: never a word of the study, never the key.
     console.error(`proofread ${slug}: no answer (${error instanceof Error ? error.name : "unknown"})`);

@@ -130,6 +130,31 @@ describe("proofreadDraft", () => {
     expect(await proofreadDraft("one", etag)).toEqual({ ok: false, why: "failed" });
   });
 
+  it("shows no row whose fix would move where bold starts or ends, and numbers the rest in order", async () => {
+    const etag = await draft("one");
+    // "double bookings" is bold in the sample. The first fix changes words on both sides of that seam; the second only
+    // a plain word before it; the third is struck with a bold word beside it, but only its own plain letters change.
+    await says("one", {
+      slips: [
+        slip({ field: "rt-problem:doc", before: "list, so double", after: "list so single", word: "double" }),
+        slip({ field: "rt-problem:doc", before: "three calendars", after: "three calenders", word: "calendars" }),
+        slip({ field: "rt-problem:doc", before: "bookings were", after: "bookings was", word: "were" }),
+      ],
+    });
+    const read = await proofreadDraft("one", etag);
+    expect(read).toMatchObject({ ok: true, slips: [{ id: "slip-1", before: "three calendars" }, { id: "slip-2", before: "bookings were" }] });
+    expect(read.ok && read.slips).toHaveLength(2);
+  });
+
+  it("is no read when the draft can't be loaded: the publish says the words weren't checked, and nothing is remembered as read", async () => {
+    const etag = await draft("one");
+    await says("one", { slips: [slip()] });
+    await fs.writeFile(path.join(drafts, "one.json"), "{ not json");
+    const loaded = await getStores().drafts.load("one").then(() => "read", () => "threw");
+    expect(loaded).toBe("threw");
+    expect(await proofreadDraft("one", etag)).toEqual({ ok: false, why: "failed" });
+  });
+
   it("says the words weren't checked where there is no reader, before any other work", async () => {
     const etag = await draft("one");
     vi.stubEnv("STORE", "remote");
