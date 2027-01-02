@@ -150,7 +150,9 @@ export function endTouchTyping(canvas?: Document | null) {
   rest.tabIndex = -1;
   rest.setAttribute("inputmode", "none");
   rest.setAttribute("aria-hidden", "true");
-  rest.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;font-size:16px";
+  rest.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none";
+  // A phone zooms into a field whose letters are under 16px.
+  rest.style.fontSize = "16px";
   document.body.append(rest);
   // A control of this window that had focus (the walk's Next, with a keyboard on a tablet) gets it back.
   const held = document.activeElement as HTMLElement | null;
