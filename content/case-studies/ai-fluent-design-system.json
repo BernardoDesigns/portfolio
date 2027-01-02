@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "ai-fluent-design-system",
-  "updatedAt": "2027-01-02T16:11:00.860Z",
+  "updatedAt": "2027-01-02T16:13:31.228Z",
   "root": {
     "props": {
       "title": "reimaging design Systems",
@@ -17,7 +17,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Today, ideas start anywhere from anyone. A PM makes a quick sketch on paper, an engineer whips up a prototype or designer changes a component Figma. This system honors this new reality, prevents drifts and compliments how products get built today."
+                "text": "Today, ideas start anywhere and from anyone. A CPO makes a quick sketch on paper, an engineer whips up a prototype or designer changes a component Figma. This system honors all paths, prevents drifts and, compliments how products are getting built today."
               }
             ]
           }
