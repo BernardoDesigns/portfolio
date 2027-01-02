@@ -209,8 +209,17 @@ export function Chrome({ canvas, status, publishing, following, onStop, stopping
   if (link && (link.editor.isDestroyed || (field && field !== link.editor.view.dom))) setLink(null);
   // The emoji layer holds its text's editor the same way, and closes by the same rule (docs/specs/emoji-picker.md). A
   // look at an earlier moment closes it too: nothing is typed into a look.
-  const [emoji, setEmoji] = useState<Editor | null>(null);
-  if (emoji && (emoji.isDestroyed || (field && field !== emoji.view.dom) || session.looking)) setEmoji(null);
+  const [held, setEmoji] = useState<Editor | null>(null);
+  if (held && (held.isDestroyed || (field && field !== held.view.dom) || session.looking)) setEmoji(null);
+  // A destroyed editor throws when its view is asked for, and the render that clears it still runs to its end: from
+  // here on it is no editor at all.
+  const emoji = held && !held.isDestroyed ? held : null;
+  // The caret back in the layer's text. Tiptap's focus does nothing when it believes the view still has focus, which a
+  // browser that keeps the frame's active element would tell it: the view is focused outright too.
+  const backToText = (editor: Editor) => {
+    editor.commands.focus();
+    editor.view.focus();
+  };
   // The eye a publish took from home's draft: the page's own copy follows. It is the site's, not an edit, so every
   // step Undo can go back to takes it too, or an Undo would bring the old eye back and the next Publish would send it.
   const hiddenNow = appState.data.root.props?.hidden === true;
@@ -464,6 +473,19 @@ export function Chrome({ canvas, status, publishing, following, onStop, stopping
     endTouchTyping(canvas);
   };
 
+  // A press in the canvas anywhere but in the emoji layer's text closes the layer: on another text the caret's own rule
+  // would, but a picture, a divider or a block's frame takes no caret, and the bar stayed the old text's with the layer
+  // open. The text is let go whole, caret and all: the frame's own selection is still in it, and would hand the bar back
+  // to it the moment the frame took focus again.
+  const letGo = useRef(leaveText);
+  useEffect(() => void (letGo.current = leaveText));
+  useEffect(() => {
+    if (!emoji || !canvas) return;
+    const press = (event: PointerEvent) => void (!emoji.view.dom.contains(event.target as Node) && letGo.current());
+    canvas.addEventListener("pointerdown", press, true);
+    return () => canvas.removeEventListener("pointerdown", press, true);
+  }, [emoji, canvas]);
+
   // The study's settings asked for from the page menu while a block or a field is open: the element is let go, so the
   // popover has the page to itself. Before, it closed again at once and the press did nothing (Bernardo, Dec 28, 2026).
   useEffect(() => {
@@ -566,7 +588,7 @@ export function Chrome({ canvas, status, publishing, following, onStop, stopping
     // closes with the caret back in that text. Any other tool closes it first, so one layer hangs from the bar at a time.
     if (action === "emoji") {
       if (emoji) {
-        emoji.commands.focus();
+        backToText(emoji);
         return setEmoji(null);
       }
       if (!editor) return;
@@ -695,7 +717,7 @@ export function Chrome({ canvas, status, publishing, following, onStop, stopping
             <EmojiLayer
               editor={emoji}
               onClose={() => {
-                emoji.commands.focus();
+                backToText(emoji);
                 setEmoji(null);
               }}
             />

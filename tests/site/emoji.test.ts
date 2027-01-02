@@ -1,5 +1,6 @@
-import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it, vi } from "vitest";
 import { findEmoji, known, LATELY, withLatest, type EmojiGroup } from "@/components/editor/emoji";
 import set from "@/lib/emoji/set.json";
 
@@ -40,10 +41,30 @@ describe("the emoji list", () => {
     expect(chars(all)).toContain("\u{1FAE8}");
   });
 
-  it("is what tools/make-emoji.mjs writes, and is not loaded by any public page", () => {
-    expect(readFileSync("tools/make-emoji.mjs", "utf8")).toContain("lib/emoji/set.json");
+  it("is loaded by the editor's layer alone, on demand: no other file names the list, the layer or the picker", () => {
     // One dynamic import, in the editor's own layer.
     expect(readFileSync("lib/puck/emoji-layer.tsx", "utf8")).toContain('import("../emoji/set.json")');
+    const files = ["app", "components", "lib", "proxy.ts"].flatMap((root) =>
+      root.endsWith(".ts") ? [root] : (readdirSync(root, { recursive: true }) as string[]).map((file) => join(root, file)).filter((file) => /\.(ts|tsx)$/.test(file) && !file.includes("__tests__")),
+    );
+    const naming = (pattern: RegExp) => files.filter((file) => pattern.test(readFileSync(file, "utf8"))).sort();
+    expect(naming(/(import|from)[^\n]*emoji\/set\.json/)).toEqual(["lib/puck/emoji-layer.tsx"]);
+    expect(naming(/from "[^"]*\/emoji-layer"/)).toEqual(["lib/puck/chrome.tsx"]);
+    expect(naming(/editor\/EmojiPicker["']|from "\.\/EmojiPicker"/)).toEqual(["lib/puck/emoji-layer.tsx"]);
+  });
+
+  it("reads Lately from storage as strings only, none twice, eight at most", async () => {
+    const { LATELY_KEY, readLately } = await import("@/lib/puck/emoji-layer");
+    const stored = (value: string | null) => vi.stubGlobal("window", { localStorage: { getItem: (key: string) => (key === LATELY_KEY ? value : null) } });
+    stored(JSON.stringify(["🚀", "🚀", 4, null, "✅", "1", "2", "3", "4", "5", "6", "7", "8"]));
+    expect(readLately()).toEqual(["🚀", "✅", "1", "2", "3", "4", "5", "6"]);
+    for (const bad of [null, "not json", "{}", '"🚀"']) {
+      stored(bad);
+      expect(readLately()).toEqual([]);
+    }
+    vi.stubGlobal("window", { get localStorage(): Storage { throw new Error("refused"); } });
+    expect(readLately()).toEqual([]);
+    vi.unstubAllGlobals();
   });
 });
 

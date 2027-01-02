@@ -3,7 +3,7 @@
 import type { Editor } from "@tiptap/core";
 import { useEffect, useState } from "react";
 import { EmojiPicker } from "@/components/editor/EmojiPicker";
-import { withLatest, type EmojiGroup } from "@/components/editor/emoji";
+import { LATELY, withLatest, type EmojiGroup } from "@/components/editor/emoji";
 
 // Where this browser keeps the emoji used lately. Not part of the site or of a draft.
 export const LATELY_KEY = "editor-emoji-lately";
@@ -12,7 +12,8 @@ export const LATELY_KEY = "editor-emoji-lately";
 export function readLately(): string[] {
   try {
     const kept: unknown = JSON.parse(window.localStorage.getItem(LATELY_KEY) ?? "[]");
-    return Array.isArray(kept) ? kept.filter((one): one is string => typeof one === "string") : [];
+    // Whatever is there: strings only, none twice, eight at most.
+    return Array.isArray(kept) ? [...new Set(kept.filter((one): one is string => typeof one === "string"))].slice(0, LATELY) : [];
   } catch {
     return [];
   }

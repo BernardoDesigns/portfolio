@@ -3,7 +3,7 @@
 // The emoji layer that hangs from the text bar (docs/specs/emoji-picker.md): a search field, the ones used lately, then
 // every emoji by group. A press places one and the layer stays open. The list is handed in, since the kit loads nothing.
 
-import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { findEmoji, known, ROW, type Emoji, type EmojiGroup } from "./emoji";
 import { onEscape } from "./keys";
 
@@ -37,6 +37,20 @@ export function EmojiPicker({ groups, lately, onPick, onClose }: Props) {
   const list = Array.isArray(groups) ? groups : null;
   const found = useMemo(() => (list && typed.trim() ? findEmoji(list, typed) : null), [list, typed]);
   const recent = useMemo(() => (list ? known(list, lately) : []), [list, lately]);
+
+  // Undo and redo in the search field are the field's own. The editor listens for them on the document, where React
+  // listens too, so the key is stopped on the field itself, before either hears it: otherwise the last edit came off
+  // the page under the open layer.
+  useEffect(() => {
+    const input = field.current;
+    if (!input) return;
+    const own = (event: globalThis.KeyboardEvent) => {
+      const undo = (event.metaKey || event.ctrlKey) && (["z", "y"].includes(event.key.toLowerCase()) || ["KeyZ", "KeyY"].includes(event.code));
+      if (undo) event.stopPropagation();
+    };
+    input.addEventListener("keydown", own);
+    return () => input.removeEventListener("keydown", own);
+  }, []);
 
   // One press handler for every cell: the layer draws some 1,900 of them.
   const press = (target: EventTarget) => {
@@ -102,7 +116,8 @@ export function EmojiPicker({ groups, lately, onPick, onClose }: Props) {
         value={typed}
         onChange={(event) => setTyped(event.target.value)}
         onKeyDown={(event) => {
-          if (event.key !== "ArrowDown") return;
+          // While a word is being composed, Down is the keyboard's own list.
+          if (event.key !== "ArrowDown" || event.nativeEvent.isComposing) return;
           event.preventDefault();
           event.currentTarget.parentElement?.querySelector<HTMLElement>(CELL)?.focus();
         }}

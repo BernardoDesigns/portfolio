@@ -27,10 +27,10 @@ An emoji can already be typed into any text with the device's own picker (Contro
 
 1. "emoji" is a bar action of its own, not a mark: a mark's press would have run Clear's branch. The tool rides with Link in `ElementTools` and is told it is open by `emojiOpen`.
 2. Escape. The layer stops its own Escape and closes. Escape on the bar with the layer open sends "emoji", which closes it: `PointerMenu` named every hung layer "link" before, and would have opened the Link layer.
-3. Outside. A press in the top window outside the bar folds the menu and the layer with it, as today. In the canvas, a press on ground or another element does the same; a press in the same text leaves the layer open.
+3. Outside. A press in the top window outside the bar folds the menu and the layer with it, as today. In the canvas, a press anywhere but in the layer's own text lets that text go and closes the layer (ground, another text, a picture, a block's frame); a press in the same text leaves the layer open.
 4. The layer holds its text's editor (`emoji` in `lib/puck/chrome.tsx`), beside `link`, with the same close rule, and `leaveText` clears both.
 5. An emoji goes in without focusing the editor (`placeEmoji`): ProseMirror keeps its own selection while focus is in the layer and moves it past what went in. Proven in the browser test: two in a row land in press order, the draft saves, and a reload shows them.
-6. Undo is Puck's: the page tools' Undo takes the last emoji out (acceptance 10). Command Z in the search field undoes the field's own typing.
+6. Undo is Puck's: the page tools' Undo takes the last emoji out (acceptance 10). Each emoji is a step of its own when placed a second or more apart; quicker ones go together, as quick typing does. Command Z in the search field undoes the field's own typing: the key is stopped on the field, since Puck listens for it on the whole document and would take the last edit off the page.
 7. Any other tool of the bar closes the layer first.
 8. The bar holds every press, so a press on a cell never moves focus. The search field alone takes its press.
 9. The layer is a column: the field keeps its place and the list scrolls, inside the room `PointerMenu` gives a layer (`--room-y`). In very little room the list is short, never the field hidden.

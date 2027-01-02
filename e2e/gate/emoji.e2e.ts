@@ -106,6 +106,19 @@ test.describe("with a mouse", () => {
     await expect(page.getByLabel("Link address")).toBeVisible();
     await page.keyboard.press("Escape");
 
+    // Undo in the search field is the field's own: the page's last edit stays.
+    await text(page).click();
+    await face(page).click();
+    await search(page).fill("zz");
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(text(page)).toHaveText("Launch day🚀");
+    await expect(layer(page)).toBeVisible();
+
+    // A press on a picture, which takes no caret, closes the layer: the bar is the picture's, not the old text's.
+    await canvas(page).locator("[data-puck-dropzone] .editor-block figure img").first().click();
+    await expect(layer(page)).toHaveCount(0);
+    await expect(menu(page)).toHaveAttribute("aria-label", "Image tools");
+
     // A press on the page outside closes it, with the bar.
     await text(page).click();
     await face(page).click();
@@ -123,12 +136,14 @@ test.describe("with a mouse", () => {
     await expect.poll(() => lately(page)).toEqual(["rocket", "check mark button"]);
     await page.keyboard.press("Escape");
 
-    // Undo, from the page tools, takes the last one out again.
+    // Undo, from the page tools, takes the last one out again. An emoji is a step of its own once the editor has
+    // noted it, as typing is: a second and a half, which is waited here.
     await text(page).click();
     await page.keyboard.press(TEXT_END);
     await face(page).click();
     await cell(page, "rocket").first().click();
     await expect(text(page)).toHaveText("Launch day🚀🚀");
+    await page.waitForTimeout(1_500);
     await page.keyboard.press("Escape");
     await fold(page);
     await (await pageTools(page)).getByRole("button", { name: "Undo" }).click();
