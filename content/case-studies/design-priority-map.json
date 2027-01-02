@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "design-priority-map",
-  "updatedAt": "2027-01-02T05:43:17.250Z",
+  "updatedAt": "2027-01-02T05:46:34.815Z",
   "root": {
     "props": {
       "title": "Confidence in Your Product Roadmap",
@@ -618,7 +618,7 @@
                 },
                 {
                   "type": "text",
-                  "text": " handled the build and tests, and came in again for a spec and for crits. Claude did the data prep and the drafting. I confirmed the visual design and UX calls: I threw out the queue, took out the override, and cut the match score from the card."
+                  "text": " handled the build and tests, and came in again for a spec and for crits. Claude did the data prep and the drafting. I confirmed the visual design and UX calls."
                 }
               ]
             }
