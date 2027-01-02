@@ -6032,6 +6032,11 @@ span.editor-more {
   translate: 0 0.125rem;
 }
 
+/* The words as they are, every space of them: what a row shows is what a fix writes. */
+.editor-slip > span {
+  white-space: pre-wrap;
+}
+
 .editor-slip-refused {
   display: block;
   font-weight: 700;

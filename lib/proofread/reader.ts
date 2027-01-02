@@ -85,11 +85,12 @@ export function fileReader(dir: string): Reader {
 
 /**
  * The reader for this deployment, or null when there is none. The local store always answers from its file, key or no
- * key, so no test and no dev machine sends a study's words out. The live site reads with Claude once ANTHROPIC_API_KEY
- * is set there. A preview never reads: it can't publish.
+ * key, so no test and no dev machine sends a study's words out. Claude reads on the live site only (Vercel's
+ * production), once ANTHROPIC_API_KEY is set there: never on a preview, which can't publish, and never on a machine
+ * that points at the remote store with a key in its shell.
  */
 export function getReader(env: Env = process.env, root: string = process.cwd()): Reader | null {
   if (storeMode(env) === "fs") return fileReader(env.STORE_FS_DRAFTS_DIR || path.join(root, ".data/drafts"));
-  if (onPreview(env) || !env.ANTHROPIC_API_KEY) return null;
+  if (onPreview(env) || env.VERCEL_ENV !== "production" || !env.ANTHROPIC_API_KEY) return null;
   return claudeReader();
 }

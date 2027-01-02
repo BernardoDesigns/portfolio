@@ -31,6 +31,11 @@ describe("which reader a deployment gets", () => {
     expect(getReader({ ...vercel, VERCEL_ENV: "preview", ANTHROPIC_API_KEY: "a-key" })).toBeNull();
     expect(getReader({ ...vercel, ANTHROPIC_API_KEY: "a-key" })).toBeTypeOf("function");
   });
+
+  it("is nothing on a machine that points at the remote store with a key in its shell: only the live site reads", () => {
+    expect(getReader({ STORE: "remote", ANTHROPIC_API_KEY: "a-key" })).toBeNull();
+    expect(getReader({ STORE: "remote", VERCEL_ENV: "development", ANTHROPIC_API_KEY: "a-key" })).toBeNull();
+  });
 });
 
 describe("the local store's reader", () => {

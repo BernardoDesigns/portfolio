@@ -3,7 +3,6 @@
 import { requireEditor } from "../auth/gate";
 import { fieldsOf, MAX_WORDS, parseKept, vet, wordsIn, type ReadResult } from "../content/proofread";
 import { checkForPublish } from "../content/publish-checks";
-import { ContentError } from "../content/schema";
 import { getReader } from "../proofread/reader";
 import { getStores, isSlug } from "../stores";
 import { onPreview } from "./preview";
@@ -24,19 +23,18 @@ const FAILED: ReadResult = { ok: false, why: "failed" };
 export async function proofreadDraft(slug: string, etag: string | null): Promise<ReadResult> {
   await requireEditor();
   if (!isSlug(slug) || onPreview() || isProtected(slug)) return NONE;
+  // No reader here: say so before any work is done for a read that can't happen.
+  const read = getReader();
+  if (!read) return FAILED;
   const { drafts, locked, home, kept } = getStores();
   const draft = await drafts.load(slug).catch(() => null);
   if (!draft || draft.etag !== etag) return NONE;
   const check = await checkForPublish(draft.doc).catch(() => null);
   if (!check?.ok) return NONE;
-  // Behind the password already, or its lock pressed on home and not yet published.
-  const pending = await home.load().catch((error: unknown) => {
-    if (error instanceof ContentError || error instanceof SyntaxError) return null;
-    throw error;
-  });
-  if ((await locked.has(slug)) || pending?.locked?.[slug]) return FAILED;
-  const read = getReader();
-  if (!read) return FAILED;
+  // Behind the password already, or its lock pressed on home and not yet published. A home draft that can't be read
+  // might hold that press, so then nothing is sent either.
+  const pending = await home.load().catch(() => "unreadable" as const);
+  if (pending === "unreadable" || (await locked.has(slug)) || pending?.locked?.[slug]) return FAILED;
   const fields = fieldsOf(check.doc);
   if (!fields.length) return NONE;
   if (wordsIn(fields) > MAX_WORDS) return { ok: false, why: "long" };

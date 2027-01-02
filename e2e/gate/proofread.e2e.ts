@@ -15,7 +15,7 @@ const rows = (page: Page) => list(page).getByRole("checkbox");
 const fix = (page: Page) => list(page).getByRole("button", { name: /^Fix \d+ and publish$/ });
 const heading = (page: Page) => page.frameLocator("iframe").locator("h2 [contenteditable]").first();
 const publishedText = (slug: string) => fs.readFileSync(path.join(PUBLISH_ROOT, "content", `${slug}.json`), "utf8");
-const keptWords = () => fs.readFileSync(path.join(DRAFTS_DIR, "_kept-words.json"), "utf8");
+const keptWords = () => (fs.existsSync(path.join(DRAFTS_DIR, "_kept-words.json")) ? fs.readFileSync(path.join(DRAFTS_DIR, "_kept-words.json"), "utf8") : "");
 
 type Said = { field: string; before: string; after: string; word: string; doubt: boolean };
 const answers = new Set<string>();
@@ -30,6 +30,9 @@ test.afterEach(() => {
   for (const file of answers) fs.rmSync(file, { force: true });
   answers.clear();
 });
+// Each test starts with no word kept, so a second pass in the same drafts folder reads as the first did. No other
+// file's test has a reader that answers, so none reads this shelf.
+test.beforeEach(() => fs.rmSync(path.join(DRAFTS_DIR, "_kept-words.json"), { force: true }));
 
 async function signIn(page: Page) {
   await page.goto("/edit/sign-in");
@@ -75,7 +78,7 @@ test("the slips come as one list: nothing is sent until a button is pressed, a t
 
   // The list, and the heading read out first.
   await expect(list(page)).toBeVisible({ timeout: 20_000 });
-  await expect(list(page)).toHaveAttribute("role", "alert");
+  await expect(list(page)).toHaveAttribute("role", "group");
   await expect(list(page).locator(".editor-slips-count")).toHaveText("2 slips found");
   await expect(list(page).locator(".editor-slips-count")).toBeFocused();
   await expect(rows(page)).toHaveCount(2);
@@ -84,9 +87,28 @@ test("the slips come as one list: nothing is sent until a button is pressed, a t
   await expect(rows(page).nth(0)).toBeChecked();
   await expect(rows(page).nth(1)).not.toBeChecked();
   await expect(fix(page)).toHaveText("Fix 1 and publish");
+  // One row is unticked: the list says what becomes of that word.
+  await expect(list(page).locator(".editor-slips-hint")).toHaveText("Unticked words stay as written and aren't raised again.");
   // Nothing was published, and the page holds his words.
   expect(publishedText(slug)).toBe(was);
   await expect(heading(page)).toHaveText("Front desks were bookng by memory");
+  // The bar's Publish is the one pink button, and a press on it with the list open sends nothing: the list takes focus.
+  await expect(chip(page).locator(".editor-fill")).toHaveCount(1);
+  await expect(publish(page)).toHaveClass(/editor-fill/);
+  await rows(page).nth(0).focus();
+  await publish(page).click();
+  await expect(list(page).locator(".editor-slips-count")).toBeFocused();
+  await expect(list(page)).toBeVisible();
+  expect(publishedText(slug)).toBe(was);
+  // Esc from the bar closes the list, not the bar.
+  await publish(page).focus();
+  await page.keyboard.press("Escape");
+  await expect(list(page)).toHaveCount(0);
+  await expect(publish(page)).toBeVisible();
+  await expect(status(page)).toHaveText("Saved · draft");
+  expect(publishedText(slug)).toBe(was);
+  await pressPublish(page);
+  await expect(list(page)).toBeVisible();
 
   // Cancel: gone, nothing sent, and Publish has the focus back.
   await list(page).getByRole("button", { name: "Cancel" }).click();
@@ -232,8 +254,15 @@ test.describe("on a phone", () => {
     await list(page).locator(".editor-slips-list").evaluate((box) => box.scrollTo(0, box.scrollHeight));
     await expect(fix(page)).not.toHaveAttribute("aria-disabled", "true");
     await expect(list(page).locator(".editor-slips-hint")).toHaveCount(0);
-    await list(page).getByRole("button", { name: "Cancel" }).click();
+    // "Publish as is" from a list whose end was seen, with the last row unticked: only that word is kept.
+    await rows(page).nth(39).uncheck();
+    await expect(list(page).locator(".editor-slips-hint")).toHaveText("Unticked words stay as written and aren't raised again.");
+    await list(page).getByRole("button", { name: "Publish as is" }).click();
     await expect(list(page)).toHaveCount(0);
-    expect(publishedText(slug)).toBe(was);
+    await expect(status(page)).toHaveText("Live", { timeout: 30_000 });
+    expect(publishedText(slug)).toContain("wrd01 wrd02");
+    expect(publishedText(slug)).not.toContain("word01");
+    await expect.poll(keptWords, { timeout: 10_000 }).toContain("wrd40");
+    expect(keptWords()).not.toContain("wrd39");
   });
 });

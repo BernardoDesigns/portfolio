@@ -27,6 +27,8 @@ export const MAX_BEFORE = 200;
 export const MAX_GROWTH = 60;
 export const MAX_SLIPS = 60;
 export const MAX_KEPT = 500;
+/** The longest a kept word is: a word or a short run of them, on one line. */
+export const MAX_WORD = 80;
 
 const isDoc = (value: unknown): value is Node => typeof value === "object" && value !== null && (value as Node).type === "doc";
 const isValue = (value: unknown): value is Value => (typeof value === "string" && value.trim() !== "") || isDoc(value);
@@ -165,6 +167,16 @@ export const valueOf = (doc: unknown, field: string): Value | undefined => slots
 
 const lower = (word: string) => word.trim().toLowerCase();
 
+/** Spaces a row can't show: the ones that aren't the plain space, the characters with no width, and runs of two or more. */
+const UNSEEN = /[\t\u00a0\u1680\u2000-\u200f\u2028-\u202f\u205f-\u2064\u3000\ufeff]| {2,}/g;
+const unseen = (words: string) => (words.match(UNSEEN) ?? []).join("|");
+const edges = (words: string) => [words.length - words.trimStart().length, words.length - words.trimEnd().length].join();
+/**
+ * Whether a fix changes only what its row shows. The row draws both wordings as text, where a no-break space, a doubled
+ * space or a space at either end looks like nothing: a fix that adds, drops or swaps one would change what he can't see.
+ */
+const shown = (before: string, after: string) => unseen(before) === unseen(after) && edges(before) === edges(after);
+
 /**
  * The reader's answer, checked before he sees a row: it names a field that was read, its words are in that field exactly
  * once, it is a word or a few and not a rewrite, it is not a word he kept, and it doesn't reach for words an earlier row
@@ -182,8 +194,11 @@ export function vet(fields: Field[], raw: unknown, kept: readonly string[]): Sli
     const from = typeof field === "string" ? byId.get(field) : undefined;
     if (!from || typeof before !== "string" || typeof after !== "string") continue;
     if (!before.trim() || !after.trim() || before === after || before.length > MAX_BEFORE || after.length > before.length + MAX_GROWTH) continue;
-    if (after.includes("\n")) continue;
-    const own = typeof word === "string" && word.trim() ? word.trim().slice(0, 80) : before;
+    if (after.includes("\n") || !shown(before, after)) continue;
+    // The word that is kept if he leaves the row alone is one he can see in it: the reader's own, when it is in the
+    // words it struck through, else those words.
+    const named = typeof word === "string" ? word.trim() : "";
+    const own = named && named.length <= MAX_WORD && before.includes(named) ? named : before.trim();
     if (left.has(lower(own))) continue;
     const at = locate(from.text, before);
     // A field's text is its lines joined, so a place in it is a place in one line: locate refuses a span over two.
@@ -196,8 +211,11 @@ export function vet(fields: Field[], raw: unknown, kept: readonly string[]): Sli
   return slips;
 }
 
-/** The kept words as they are stored: text only, each once whatever its capitals, the newest 500. */
+/** The kept words as they are stored: text only, one line and 80 characters at most, each once whatever its capitals, the newest 500. */
 export function parseKept(raw: unknown): string[] {
-  const all = Array.isArray(raw) ? raw.filter((word): word is string => typeof word === "string" && word.trim() !== "").map((word) => word.trim()) : [];
+  const all = (Array.isArray(raw) ? raw : [])
+    .filter((word): word is string => typeof word === "string")
+    .map((word) => word.trim())
+    .filter((word) => word !== "" && word.length <= MAX_WORD && !/[\r\n]/.test(word));
   return all.filter((word, at) => all.findIndex((other, later) => later > at && lower(other) === lower(word)) === -1).slice(-MAX_KEPT);
 }

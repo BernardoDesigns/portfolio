@@ -250,8 +250,21 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
     const close = (event: Event) => {
       if (!(event.target as Element | null)?.closest?.(".editor-pointer, .editor-chip-wrap")) setSlips(null);
     };
+    // Esc from the bar under the list closes the list, not the bar: the list's own Esc is its own (SlipList).
+    const esc = (event: KeyboardEvent) => {
+      const on = event.target as Element | null;
+      if (event.key !== "Escape" || !on?.closest?.(".editor-chip-wrap") || on.closest(".editor-slips")) return;
+      event.stopPropagation();
+      event.preventDefault();
+      setSlips(null);
+      focusPublish();
+    };
     page.addEventListener("pointerdown", close, true);
-    return () => page.removeEventListener("pointerdown", close, true);
+    globalThis.document.addEventListener("keydown", esc, true);
+    return () => {
+      page.removeEventListener("pointerdown", close, true);
+      globalThis.document.removeEventListener("keydown", esc, true);
+    };
   }, [slips, canvas, iframe]);
 
   /** "Fix N and publish": the ticked fixes go onto the page as one step, the unticked words are kept, then it publishes. */
@@ -262,17 +275,15 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
     const written = writeFixes(slug, dataNow.current as EditorData, ticked);
     if (written.refused.length) return setSlips(slips.map((row) => ({ ...row, refused: written.refused.includes(row.id) })));
     setPage.current(written.data);
-    void keepWords(slips.filter((row) => !row.ticked).map((row) => row.word)).catch(() => {});
     focusPublish();
-    void runPublish(false, { rows: slips, texts: written.texts });
+    void runPublish(false, { rows: slips, texts: written.texts, keep: slips.filter((row) => !row.ticked).map((row) => row.word) });
   }
 
-  /** "Publish as is": his words go as written. With no row ticked and every row seen, the list was answered: they are kept. */
+  /** "Publish as is": his words go as written. The rows he left unticked are kept, as the list says, if he saw them all. */
   function publishAsIs(sawAll: boolean) {
     if (!slips) return;
-    if (sawAll && slips.every((row) => !row.ticked)) void keepWords(slips.map((row) => row.word)).catch(() => {});
     focusPublish();
-    void runPublish(false, { rows: slips });
+    void runPublish(false, { rows: slips, keep: sawAll ? slips.filter((row) => !row.ticked).map((row) => row.word) : [] });
   }
 
   /**
@@ -282,9 +293,10 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
    */
   /**
    * answered: the slip list was answered on this press, so nothing is read again. With `texts`, fixes were just written
-   * to the page: each fixed field must read that before anything is sent, or nothing is.
+   * to the page: each fixed field must read that before anything is sent, or nothing is. keep: the words he left as
+   * written, kept once the page is saved and the fixes are known to be on it.
    */
-  async function runPublish(overwrite = false, answered?: { rows: Row[]; texts?: Record<string, string> }) {
+  async function runPublish(overwrite = false, answered?: { rows: Row[]; texts?: Record<string, string>; keep?: string[] }) {
     setWalk(null);
     setSlips(null);
     setUnread(null);
@@ -304,9 +316,11 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
         const lost = fixesHeld(slug, dataNow.current, answered.texts);
         if (lost.length) {
           setPublish(null);
-          return setSlips(answered.rows.map((row) => ({ ...row, refused: row.ticked && lost.includes(row.field) })));
+          // Only the rows that did not land come back: the others are on the page already, and are not written twice.
+          return setSlips(answered.rows.filter((row) => row.ticked && lost.includes(row.field)).map((row) => ({ ...row, refused: true })));
         }
       }
+      if (answered?.keep?.length) void keepWords(answered.keep).catch(() => {});
       // His answer stands for this draft: a retry of this publish reads nothing again.
       if (answered) lastRead.current = { etag, result: { ok: true, slips: [] } };
       // The words are read before anything is sent (docs/specs/proofread-at-publish.md). Autosave is stopped, so an

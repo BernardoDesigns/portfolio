@@ -34,7 +34,10 @@ const names = (root: HTMLElement) => [...root.querySelectorAll(".editor-slips bu
 // Two found, one of them doubted: it opens unticked, and the button counts the ticks.
 export const Two: Story = {
   play: async ({ canvas, canvasElement, args }) => {
-    await expect(list(canvasElement)).toHaveAttribute("role", "alert");
+    await expect(list(canvasElement)).toHaveAttribute("role", "group");
+    // The bar's Publish under the list is the one pink button.
+    await expect(canvasElement.querySelectorAll(".editor-slips .editor-fill")).toHaveLength(0);
+    await expect(list(canvasElement)).toHaveTextContent("Unticked words stay as written and aren't raised again.");
     await expect(list(canvasElement).querySelector(".editor-slips-count")).toHaveTextContent("2 slips found");
     await waitFor(() => expect(list(canvasElement).querySelector(".editor-slips-count")).toHaveFocus());
     await expect([...canvasElement.querySelectorAll(".editor-slips li")].map((row) => row.textContent)).toEqual(["Summary · recieve → receive", "Text, block 6 · vibe-coded → vibe coded"]);

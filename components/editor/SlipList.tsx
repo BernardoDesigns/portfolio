@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { onEscape } from "./keys";
 
 /** One slip the read found. `where` names the place ("Summary", "Text, block 6"). refused: its fix could not be written. */
@@ -22,6 +22,7 @@ export const SLIP_WORDS = {
   asIs: "Publish as is",
   cancel: "Cancel",
   scroll: "Scroll to the end of the list first.",
+  left: "Unticked words stay as written and aren't raised again.",
   refused: "This line changed since it was read. Nothing was published.",
 } as const;
 
@@ -56,16 +57,26 @@ export function SlipList({ rows, onTick, onFix, onAsIs, onCancel }: SlipListProp
   };
 
   const off = ticked === 0 || !sawAll;
+  // One line under the rows says what a press will do that the buttons' own words don't: why Fix is off, or that the
+  // unticked words are kept. Kept only from a list whose end was seen, so the first line comes before the second.
+  const hint = !sawAll ? SLIP_WORDS.scroll : ticked < rows.length ? SLIP_WORDS.left : null;
+  const id = useId();
   return (
-    <div className="editor-layer editor-surface editor-slips" role="alert" onKeyDown={onEscape(onCancel)}>
-      <p ref={heading} tabIndex={-1} className="editor-slips-count">
+    // A group, not an alert: the count takes focus as it opens and is read then, and a tick doesn't read the list again.
+    <div className="editor-layer editor-surface editor-slips" role="group" aria-labelledby={`${id}-count`} onKeyDown={onEscape(onCancel)}>
+      <p ref={heading} id={`${id}-count`} tabIndex={-1} className="editor-slips-count">
         <strong>{SLIP_WORDS.heading(rows.length)}</strong>
       </p>
       <ul ref={list} className="editor-slips-list" onScroll={atEnd}>
         {rows.map((row) => (
           <li key={row.id} data-refused={row.refused || undefined}>
             <label className="editor-slip">
-              <input type="checkbox" checked={row.ticked} onChange={(event) => onTick(row.id, event.target.checked)} aria-label={`Fix ${row.before} to ${row.after}, ${row.where}`} />
+              <input
+                type="checkbox"
+                checked={row.ticked}
+                onChange={(event) => onTick(row.id, event.target.checked)}
+                aria-label={`Fix ${row.before} to ${row.after}, ${row.where}${row.refused ? `. ${SLIP_WORDS.refused}` : ""}`}
+              />
               <span>
                 <strong>{row.where}</strong> · <s>{row.before}</s> → {row.after}
                 {row.refused && <span className="editor-slip-refused">{SLIP_WORDS.refused}</span>}
@@ -74,9 +85,14 @@ export function SlipList({ rows, onTick, onFix, onAsIs, onCancel }: SlipListProp
           </li>
         ))}
       </ul>
-      {!sawAll && ticked > 0 && <p className="editor-slips-hint">{SLIP_WORDS.scroll}</p>}
+      {hint && (
+        <p id={`${id}-hint`} className="editor-slips-hint">
+          {hint}
+        </p>
+      )}
       <p className="editor-slips-actions">
-        <button type="button" className="editor-btn editor-fill" aria-disabled={off || undefined} onClick={() => !off && onFix(sawAll)}>
+        {/* An outline pill, as the picked sketch draws it: the bar's Publish under the list stays the one pink button. */}
+        <button type="button" className="editor-btn" aria-disabled={off || undefined} aria-describedby={hint ? `${id}-hint` : undefined} onClick={() => !off && onFix(sawAll)}>
           {SLIP_WORDS.fix(ticked)}
         </button>{" "}
         <button type="button" className="editor-btn" onClick={() => onAsIs(sawAll)}>

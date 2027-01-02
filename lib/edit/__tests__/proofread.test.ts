@@ -19,6 +19,7 @@ const { getStores } = await import("../../stores");
 const HEADING = "sh-problem:title";
 const slip = (over: Record<string, unknown> = {}) => ({ field: HEADING, before: "booking", after: "scheduling", word: "booking", doubt: false, ...over });
 let drafts: string;
+let locked: string;
 const says = (slug: string, said: unknown) => fs.writeFile(path.join(drafts, `_proofread.${slug}.json`), JSON.stringify(said));
 
 /** A draft of the study as this tab saved it. */
@@ -40,7 +41,8 @@ beforeEach(async () => {
   vi.stubEnv("STORE_FS_MEDIA_DIR", path.join(tmp, "media"));
   vi.stubEnv("STORE_FS_PUBLISHED_DIR", path.join(tmp, "published"));
   vi.stubEnv("STORE_FS_PUBLIC_MEDIA_DIR", path.join(tmp, "public-media"));
-  vi.stubEnv("STORE_FS_LOCKED_DIR", path.join(tmp, "locked"));
+  locked = path.join(tmp, "locked");
+  vi.stubEnv("STORE_FS_LOCKED_DIR", locked);
   await fs.cp(path.join(import.meta.dirname, "../../../content/case-studies"), path.join(tmp, "published"), { recursive: true });
   cookie.value = issueSession();
 });
@@ -108,6 +110,32 @@ describe("proofreadDraft", () => {
     // Another study's lock is not this one's.
     await getStores().home.save({ locked: { two: true, one: false } });
     expect(await proofreadDraft("one", etag)).toMatchObject({ ok: true, slips: [{ id: "slip-1" }] });
+  });
+
+  it("never sends out a study that is behind the password already", async () => {
+    const etag = await draft("one");
+    await says("one", { slips: [slip()] });
+    await fs.mkdir(locked, { recursive: true });
+    await fs.writeFile(path.join(locked, "one.json"), "{}");
+    expect(await proofreadDraft("one", etag)).toEqual({ ok: false, why: "failed" });
+  });
+
+  it("sends nothing out when home's draft can't be read: a lock may be pressed in it", async () => {
+    const etag = await draft("one");
+    await says("one", { slips: [slip()] });
+    await fs.writeFile(path.join(drafts, "_home.json"), "{ not json");
+    const home = await getStores().home.load().then(() => "read", () => "unreadable");
+    // (Only if the store's own file is the one written: otherwise this test proves nothing.)
+    expect(home).toBe("unreadable");
+    expect(await proofreadDraft("one", etag)).toEqual({ ok: false, why: "failed" });
+  });
+
+  it("says the words weren't checked where there is no reader, before any other work", async () => {
+    const etag = await draft("one");
+    vi.stubEnv("STORE", "remote");
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("ANTHROPIC_API_KEY", "");
+    expect(await proofreadDraft("one", etag)).toEqual({ ok: false, why: "failed" });
   });
 
   it("says the words weren't checked when the reader has no answer, and logs its kind only", async () => {

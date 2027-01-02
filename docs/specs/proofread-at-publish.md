@@ -49,6 +49,7 @@ In edit mode: this is edit mode only. The public page is not changed.
 - Fix refused: "This line changed since it was read. Nothing was published."
 - Too long: "Published. Too long to check in one go."
 - Mine, added for his rule (told to him at 13:05 ET): beside the buttons while a long list has not been scrolled to its end, "Scroll to the end of the list first."
+- Mine, added after the first Critic read (not shown to him before the build): under the rows once the list's end was seen and a row is unticked, "Unticked words stay as written and aren't raised again."
 - A row: the place in bold ("Summary", "Title", "Text, block 6", "Heading, block 3", "Caption, block 4"), then the words before struck through, an arrow, the words after. A refused row carries the Fix refused sentence under it.
 
 ## The model
@@ -67,8 +68,13 @@ Public and paid: no, only the signed-in editor can start a read (`requireEditor`
 - **A long list and his rule.** While the list scrolls and its end has not been reached, "Fix N and publish" is off and the line "Scroll to the end of the list first." shows. A row he can't have seen is never written.
 - **A locked study is not read.** Its words are behind a password, and a read would send them to Anthropic's API. It publishes as today and says "Published. The words weren't checked this time." One line turns this on if he wants it.
 - **A doubted row has a suggestion too.** The reader only raises what it can fix. A doubt is a fix it is not sure of, shown like any row, unticked.
-- **Kept with no ticks.** With no row ticked, "Fix N and publish" is off (there is nothing to fix), so "Publish as is" then keeps the unticked rows, if the list's end was reached. With a row ticked, "Publish as is" keeps nothing: the list was passed over, not answered.
-- **What is kept** is the slip's own words ("vibe-coded"), compared without regard to capitals. At most 500.
+- **Kept by either button.** "Fix N and publish" and "Publish as is" both keep the rows that are unticked when pressed, if the list's end was reached: one rule, so the list can say it in one line ("Unticked words stay as written and aren't raised again."). A doubted row opens unticked, so leaving it alone keeps it: the line is there so that is never a surprise. (First Critic read: the earlier rule, "Publish as is keeps only with no row ticked", could not be said in a line, and nothing on screen said a word was being kept.)
+- **What is kept** is the slip's own words ("vibe-coded"), compared without regard to capitals. At most 500, each one line and 80 characters at most. The reader's own name for the slip is used only when it is in the words the row strikes through; otherwise those words are.
+- **A fix changes only what its row shows.** A slip that would add, drop or swap a no-break space, a doubled space, a character with no width, or a space at either end is dropped on the server: the row could not show it.
+- **The buttons in the list are outline pills**, as the picked sketch draws them: the bar's Publish under the list stays the one pink button, and a press on it with the list open moves focus to the list.
+- **The list is a group, not an alert**: its count takes focus as it opens and is read then. As an alert every tick would read the whole list again.
+- **A home draft that can't be read** counts as a lock pressed: the study is not sent out, and the publish says the words weren't checked.
+- **After a fix that did not land** only the rows that did not land come back, so one that is on the page is not written twice.
 - **Publish problems first.** A study the editor already knows can't publish (a missing picture, no title) is not read: the publish walk says what to fix, as today. The read happens on the press that can go through.
 - **An edit while it reads** ends that press with today's words: "The latest changes aren't saved yet, so nothing was published. Save, then publish again."
 - **An edit while the list is open** closes the list: its rows were read from the text before the edit.
@@ -92,7 +98,7 @@ Public and paid: no, only the signed-in editor can start a read (`requireEditor`
 11. Nothing is kept from a list whose end was not reached.
 12. Words are kept after the fixes are on the page and before the publish is sent. A failure to keep them doesn't stop the publish. Past 500 the oldest go.
 13. Acceptance 7 (a refused fix) can't be reached in a browser test without a door that skips the server's check, so it is tested on `applyFixes`, on the list's refused row, and drawn in Storybook.
-14. The real reader runs only on the live site (the remote store, not a preview). The local store always answers from the file, key or no key, so no test or dev machine sends words out.
+14. The real reader runs only on the live site (Vercel's production with the remote store: not a preview, and not a machine that points at the remote store with a key in its shell). The local store always answers from the file, key or no key, so no test or dev machine sends words out.
 15. The server checks that the draft can publish (the same check Publish runs, and a lock waiting on home) before it reads. One that can't is not read: the publish then says why, as today.
 16. Locked means behind the password already, or its lock pressed on home and not yet published.
 17. The two notes ("weren't checked", "Too long") show once that publish has gone through, as a status line with Done, while it builds and after. Home's changes not going, a stop, a failed build and a save error come first. Done or the next Publish press clears it.
