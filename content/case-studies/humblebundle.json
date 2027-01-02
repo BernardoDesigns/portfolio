@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "humblebundle",
-  "updatedAt": "2027-01-02T01:19:59.775Z",
+  "updatedAt": "2027-01-02T01:23:20.907Z",
   "root": {
     "props": {
       "title": "Systems Approach, Four Wins",
@@ -412,11 +412,7 @@
                       }
                     }
                   ],
-                  "text": "Sara Gross"
-                },
-                {
-                  "type": "text",
-                  "text": "."
+                  "text": "Sara Gross."
                 }
               ]
             }
@@ -502,7 +498,7 @@
       "type": "SectionHeading",
       "props": {
         "id": "sh-4",
-        "eyebrow": "The net effect",
+        "eyebrow": "The Four Wins",
         "title": "Each improvement fed into the next",
         "placement": {
           "start": 2,
