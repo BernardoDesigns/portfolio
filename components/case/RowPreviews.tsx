@@ -119,10 +119,13 @@ export function RowDot({ previews, list = LIST, rowsOnly = false, quiet }: { pre
       if (!last) frame = requestAnimationFrame(step);
     };
 
-    let pointed = false;
+    let pointed = false,
+      // The keyboard put the button where it is (edit mode asks the pointer again when rows settle, and must not then).
+      keyed = false;
     const onMove = (event: PointerEvent) => {
       pointed = event.pointerType === "mouse" && fine.matches;
       if (!pointed) return;
+      keyed = false;
       mouse.x = event.clientX;
       mouse.y = event.clientY;
       sense(event.target as Element);
@@ -138,18 +141,29 @@ export function RowDot({ previews, list = LIST, rowsOnly = false, quiet }: { pre
     };
     const onFocus = (event: FocusEvent) => {
       const next = (event.target as Element).closest?.(`${list} .index-row:focus-visible`);
-      if (next && fine.matches && !root.hasAttribute(KEYS_IDLE) && !hushed()) pin(next);
+      if (!next || !fine.matches || root.hasAttribute(KEYS_IDLE) || hushed()) return;
+      keyed = true;
+      pin(next);
     };
-    const onBlur = () => pinned && leave();
+    const onBlur = () => {
+      keyed = false;
+      if (pinned) leave();
+    };
     // Edit mode: a press on a row opens its editor with a full load, so button and window go at once, and the page
     // that comes back from the history comes back without them.
     const onClick = (event: MouseEvent) => {
-      if (rowsOnly && (event.target as Element).closest?.(`${list} .index-row`)) leave();
+      if ((event.target as Element).closest?.(`${list} .index-row`)) leave();
     };
     // Edit mode: rows change places under a still pointer (the handle's arrow keys, a row let go), and a menu closes
     // over one. What is under the pointer is asked again once the list has settled.
-    const onSettle = () => {
-      if (rowsOnly && pointed) requestAnimationFrame(() => pointed && sense(document.elementFromPoint(mouse.x, mouse.y)));
+    // Not while the keyboard holds the button on a row: the mouse, at rest somewhere else, has no say until it moves.
+    // Only the list's own transitions and a key count; the button's and the window's own would ask for ever.
+    let settle = 0;
+    const onSettle = (event: Event) => {
+      if (!pointed || keyed) return;
+      if (event.type === "transitionend" && !(event.target as Element).closest?.(`${list} > li`)) return;
+      cancelAnimationFrame(settle);
+      settle = requestAnimationFrame(() => pointed && !keyed && sense(document.elementFromPoint(mouse.x, mouse.y)));
     };
 
     addEventListener("pointermove", onMove, { passive: true });
@@ -157,11 +171,15 @@ export function RowDot({ previews, list = LIST, rowsOnly = false, quiet }: { pre
     addEventListener("focusin", onFocus);
     addEventListener("focusout", onBlur);
     root.addEventListener("pointerleave", onLeave);
-    addEventListener("click", onClick, true);
-    addEventListener("pagehide", leave);
-    addEventListener("transitionend", onSettle);
-    addEventListener("keyup", onSettle);
+    // Edit mode's alone: the public rows listen to nothing more than they did.
+    if (rowsOnly) {
+      addEventListener("click", onClick, true);
+      addEventListener("pagehide", leave);
+      addEventListener("transitionend", onSettle);
+      addEventListener("keyup", onSettle);
+    }
     return () => {
+      cancelAnimationFrame(settle);
       removeEventListener("click", onClick, true);
       removeEventListener("pagehide", leave);
       removeEventListener("transitionend", onSettle);

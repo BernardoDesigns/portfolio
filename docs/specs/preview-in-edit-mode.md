@@ -31,7 +31,7 @@ On the public home, a mouse resting on an index row opens the preview window at 
 5. Nothing shows while the list holds a carried row or an open row menu, while it drains into a study, or while a field is open (`EDIT_QUIET`, `HomePage.tsx`). The keyboard's seat obeys it too.
 6. A press on a row shuts pill and window at once, and they stay shut while the list drains. Leaving the page shuts them too.
 7. During Publish all a row's click does nothing (as built in PR 389). The pill and the window still show.
-8. Rows change places under a still pointer (the handle's arrow keys, a row let go, a menu closing): what is under the pointer is asked again after the list's transition ends and after a key comes up.
+8. Rows change places under a still pointer (the handle's arrow keys, a row let go, a menu closing): what is under the pointer is asked again after a row's transition ends and after a key comes up. Not while the keyboard holds the pill on a focused row: the mouse has no say until it moves (found by the Critic).
 9. See 5: nothing shows while a field is open.
 10. The dot's anchor is the last child of `.home`, outside the wiped-in parts, at the row dot's own height (z 7): over the page, under the editor's bar, row menus, dialogs and the draft sheet.
 11. With the keyboard the pill sits on the focused row and the window opens beside it, over that row's status words. Accepted, as on a case study's end rows.

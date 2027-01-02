@@ -273,6 +273,20 @@ test("a mouse resting on a row in edit mode opens the public home's preview wind
   await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2, { steps: 3 });
   await page.mouse.up();
 
+  // The keyboard: with the mouse at rest off the list, Tab onto a row's link seats the pill and the window on that
+  // row, and they are still there once the row's own fill has finished moving and the key is up.
+  await page.mouse.move(640, 40, { steps: 3 });
+  await expect(preview).not.toHaveAttribute("data-row", "on");
+  await page.locator(".index-edit-grip").first().focus();
+  await page.keyboard.press("Tab");
+  await expect(rows.first()).toBeFocused();
+  await expect(preview).toHaveAttribute("data-open", "on");
+  await expect(preview.locator(".home-preview-title")).toHaveText(await titleOf(0));
+  await rows.first().evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((moving) => moving.finished.catch(() => null))));
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await expect(preview).toHaveAttribute("data-open", "on");
+  await expect(pill).toHaveAttribute("data-shown", "");
+
   // A click on the row still opens its study's editor, and the window goes with the press.
   await onto(1);
   await expect(preview).toHaveAttribute("data-open", "on");
