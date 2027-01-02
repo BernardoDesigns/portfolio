@@ -157,8 +157,8 @@ export function blobHomeDraftStore(key: string = HOME): HomeDraftStore {
   };
 }
 
-/** The label shelf in the same private store, as one small file. */
-export function blobLabelShelf(key: string): LabelShelf {
+/** The label shelf in the same private store, as one small file. `parse`: as for the local one. */
+export function blobLabelShelf(key: string, parse: (raw: unknown) => string[] = parseShelf): LabelShelf {
   return {
     async load() {
       const found = await get(key, { access: "private", useCache: false }).catch((error: unknown) => {
@@ -166,10 +166,10 @@ export function blobLabelShelf(key: string): LabelShelf {
         throw error;
       });
       if (!found || found.statusCode !== 200) return [];
-      return parseShelf(await new Response(found.stream).json());
+      return parse(await new Response(found.stream).json());
     },
     async save(labels) {
-      await put(key, `${JSON.stringify(parseShelf(labels), null, 2)}\n`, { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true });
+      await put(key, `${JSON.stringify(parse(labels), null, 2)}\n`, { access: "private", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true });
     },
   };
 }

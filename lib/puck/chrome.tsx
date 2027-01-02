@@ -1,6 +1,7 @@
 "use client";
 
-import { Puck, usePuck } from "@puckeditor/core";
+import { Puck, usePuck, type Data } from "@puckeditor/core";
+import type { EditorData } from "./editor-data";
 import type { Editor } from "@tiptap/core";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
@@ -41,6 +42,11 @@ type Props = {
   publishLabel?: string;
   /** The eye a publish took along from home's draft, for the page to take: a new object each time. */
   eye?: { hidden: boolean; begin: () => void; end: () => void };
+  /**
+   * Handed a way to set the page's data as one recorded step (one Undo), and null as the chrome goes: the proofread's
+   * ticked fixes land through it (docs/specs/proofread-at-publish.md).
+   */
+  onSetPage?: (set: ((next: EditorData) => void) | null) => void;
   onPublish: () => void;
   onRetry: () => void;
   /** The Page button's layer. */
@@ -183,8 +189,12 @@ function Pointer({ canvas, parked }: { canvas: Document | undefined; parked: boo
 
 const BARE = new Set(["SectionHeading", "RichText", "Divider", "Spacer"]);
 
-export function Chrome({ canvas, status, publishing, following, onStop, stopping, failed, canPublish, publishLabel, eye, onPublish, onRetry, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, history: wiring, onGround, layer }: Props) {
+export function Chrome({ canvas, status, publishing, following, onStop, stopping, failed, canPublish, publishLabel, eye, onSetPage, onPublish, onRetry, pageOpen, onPage, picker, onPicker, settings, onSettings, slug, history: wiring, onGround, layer }: Props) {
   const { appState, dispatch, history, selectedItem, getSelectorForId } = usePuck();
+  useEffect(() => {
+    onSetPage?.((next) => dispatch({ type: "setData", data: next as Data, recordHistory: true }));
+    return () => onSetPage?.(null);
+  }, [onSetPage, dispatch]);
   const session = useSessionHistory({ slug, canvas, wiring });
   const caret = useCaretField(canvas);
   useMarkdownPaste(canvas);

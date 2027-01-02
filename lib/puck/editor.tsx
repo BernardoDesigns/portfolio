@@ -27,9 +27,27 @@ import type { Labelled } from "../../components/case/neighbours";
 import { EditorIndex, withFrames, type Indexed } from "./frames";
 import { EditorLayer, KEEP_MINE, type Discard, type PageNote, type Publish } from "./layer";
 import { MediaSlug, withMediaFields } from "./media-fields";
+import { keepWords, proofreadDraft } from "../edit/proofread";
+import type { ReadResult, Slip } from "../content/proofread";
+import { fixesHeld, writeFixes } from "./fixes";
 
 /** The button's words while home's draft waits: the press sends both. */
 export const PUBLISH_WITH_HOME = "Publish with home";
+
+/** A slip as a row of the list: ticked to be fixed. refused: its fix could not be written. */
+type Row = Slip & { ticked: boolean; refused?: boolean };
+/** How long Publish waits for the read before it goes on unread. The server's own request gives up sooner. */
+const READ_WAIT_MS = 20_000;
+const NOT_READ: ReadResult = { ok: false, why: "failed" };
+/** The read's answer, or "failed" when it throws (signed out, no network) or takes too long. */
+const answerWithin = (read: Promise<ReadResult>, ms: number): Promise<ReadResult> =>
+  new Promise((resolve) => {
+    const late = setTimeout(() => resolve(NOT_READ), ms);
+    read.then(resolve, () => resolve(NOT_READ)).finally(() => clearTimeout(late));
+  });
+/** Focus goes back to the bar when the list does: its Publish button, or the folded dot. After the bar has drawn again. */
+const focusPublish = () =>
+  requestAnimationFrame(() => (document.querySelector<HTMLElement>(".editor-chip-wrap .editor-bar :is(.editor-fill, .editor-state)") ?? document.querySelector<HTMLElement>(".editor-chip-wrap .editor-chip .editor-btn"))?.focus());
 
 const config = withFrames(withMediaFields(editorConfig));
 
@@ -151,6 +169,7 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
     if (about) {
       setMenu(false);
       setPicker(null);
+      setSlips(null);
     }
     setSettings(about);
   }, []);
@@ -213,14 +232,82 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   useEffect(() => {
     busy.current = publish === "publishing" || discard === "deleting" || note === "duplicating" || note === "deleting";
   }, [publish, discard, note]);
+  // The proofread at Publish (docs/specs/proofread-at-publish.md). slips: what the read found, waiting for his ticks;
+  // nothing is publishing meanwhile. unread: the publish that went through was not read. reading: the read is out.
+  const [slips, setSlips] = useState<Row[] | null>(null);
+  const [unread, setUnread] = useState<"failed" | "long" | null>(null);
+  const [reading, setReading] = useState(false);
+  // The last read and the draft it read: Publish pressed again on that same draft pays for no second read.
+  const lastRead = useRef<{ etag: string | null; result: ReadResult } | null>(null);
+  // The draft a read had no answer for, so an Overwrite of that same draft still says it went out unread.
+  const wentUnread = useRef<{ etag: string | null; why: "failed" | "long" } | null>(null);
+  /** The list opens alone in the bar's slot: Study settings and History are drawn in its place, so they close first. */
+  const openSlips = (rows: Row[]) => {
+    setSettings(null);
+    setNote((shown) => (shown === "history" ? null : shown));
+    setSlips(rows);
+  };
+  // The page as Puck last handed it over, and Chrome's way to set it as one recorded step.
+  const dataNow = useRef<unknown>(data);
+  const setPage = useRef<((next: EditorData) => void) | null>(null);
+  const onSetPage = useCallback((set: ((next: EditorData) => void) | null) => void (setPage.current = set), []);
+  // Any press on the page closes the list: a press on words starts an edit anyway. One on the bar or the list does not.
+  useEffect(() => {
+    const page = iframe ? canvas : globalThis.document;
+    if (!slips || !page) return;
+    const close = (event: Event) => {
+      if (!(event.target as Element | null)?.closest?.(".editor-pointer, .editor-chip-wrap")) setSlips(null);
+    };
+    // Esc from the bar under the list closes the list, not the bar: the list's own Esc is its own (SlipList).
+    const esc = (event: KeyboardEvent) => {
+      const on = event.target as Element | null;
+      if (event.key !== "Escape" || !on?.closest?.(".editor-chip-wrap") || on.closest(".editor-slips")) return;
+      event.stopPropagation();
+      event.preventDefault();
+      setSlips(null);
+      focusPublish();
+    };
+    page.addEventListener("pointerdown", close, true);
+    globalThis.document.addEventListener("keydown", esc, true);
+    return () => {
+      page.removeEventListener("pointerdown", close, true);
+      globalThis.document.removeEventListener("keydown", esc, true);
+    };
+  }, [slips, canvas, iframe]);
+
+  /** "Fix N and publish": the ticked fixes go onto the page as one step, the unticked words are kept, then it publishes. */
+  function fixAndPublish(sawAll: boolean) {
+    const ticked = slips?.filter((row) => row.ticked) ?? [];
+    // A row he could not have seen is never written (Bernardo, Jan 2, 2027: "never change a word I haven't seen and approved first").
+    if (!slips || !ticked.length || !sawAll || !setPage.current) return;
+    const written = writeFixes(slug, dataNow.current as EditorData, ticked);
+    if (written.refused.length) return setSlips(slips.map((row) => ({ ...row, refused: written.refused.includes(row.id) })));
+    setPage.current(written.data);
+    focusPublish();
+    void runPublish(false, { rows: slips, texts: written.texts, keep: slips.filter((row) => !row.ticked).map((row) => row.word) });
+  }
+
+  /** "Publish as is": his words go as written. The rows he left unticked are kept, as the list says, if he saw them all. */
+  function publishAsIs(sawAll: boolean) {
+    if (!slips) return;
+    focusPublish();
+    void runPublish(false, { rows: slips, keep: sawAll ? slips.filter((row) => !row.ticked).map((row) => row.word) : [] });
+  }
 
   /**
    * Publishes what's stored, so whatever is on screen is saved first: a save already running is waited out, then the
    * rest saved. Autosave pauses meanwhile, so its timer can't move the etag and make this tab conflict with itself.
    * overwrite: after "The published version changed since you started".
    */
-  async function runPublish(overwrite = false) {
+  /**
+   * answered: the slip list was answered on this press, so nothing is read again. With `texts`, fixes were just written
+   * to the page: each fixed field must read that before anything is sent, or nothing is. keep: the words he left as
+   * written, kept once the page is saved and the fixes are known to be on it.
+   */
+  async function runPublish(overwrite = false, answered?: { rows: Row[]; texts?: Record<string, string>; keep?: string[] }) {
     setWalk(null);
+    setSlips(null);
+    setUnread(null);
     setPublish("publishing");
     setOwnBuild(false);
     stopBuild.current();
@@ -232,8 +319,42 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
     if (autosave.unsaved()) return setPublish({ ok: false, unsaved: true });
     await autosave.stop();
     try {
-      const result = await publishDraft(slug, autosave.etag(), overwrite).catch(() => ({ ok: false, error: true }) as const);
+      const etag = autosave.etag();
+      if (answered?.texts) {
+        const lost = fixesHeld(slug, dataNow.current, answered.texts);
+        if (lost.length) {
+          setPublish(null);
+          // Only the rows that did not land come back: the others are on the page already, and are not written twice.
+          return openSlips(answered.rows.filter((row) => row.ticked && lost.includes(row.field)).map((row) => ({ ...row, refused: true })));
+        }
+      }
+      if (answered?.keep?.length) void keepWords(answered.keep).catch(() => {});
+      // His answer stands for this draft: a retry of this publish reads nothing again.
+      if (answered) lastRead.current = { etag, result: { ok: true, slips: [] } };
+      // The words are read before anything is sent (docs/specs/proofread-at-publish.md). Autosave is stopped, so an
+      // edit made meanwhile stays unsaved and ends this press; the publish sends the draft that was read. A study the
+      // page already knows can't publish is not read: the walk says what to fix. Overwrite follows a read.
+      let notRead: "failed" | "long" | null = null;
+      if (!answered && !overwrite && stillNeeded(fromEditorData(slug, dataNow.current)).length === 0) {
+        let read = lastRead.current?.etag === etag ? lastRead.current.result : null;
+        if (!read) {
+          setReading(true);
+          read = await answerWithin(proofreadDraft(slug, etag), READ_WAIT_MS).finally(() => setReading(false));
+          if (read.ok) lastRead.current = { etag, result: read };
+        }
+        if (autosave.unsaved()) return setPublish({ ok: false, unsaved: true });
+        if (!read.ok) notRead = read.why;
+        wentUnread.current = notRead ? { etag, why: notRead } : null;
+        if (read.ok && read.slips.length) {
+          setPublish(null);
+          return openSlips(read.slips.map((slip) => ({ ...slip, ticked: !slip.doubt })));
+        }
+      }
+      // Overwrite reads nothing again: if the read before it had no answer, this publish is still an unread one.
+      if (overwrite && wentUnread.current?.etag === etag) notRead = wentUnread.current.why;
+      const result = await publishDraft(slug, etag, overwrite).catch(() => ({ ok: false, error: true }) as const);
       if (result.ok) {
+        setUnread(notRead);
         // The draft is gone: an edit made meanwhile saves as a new draft from the new published version. One that
         // couldn't be deleted is saved over instead, with the new baseSha.
         rebase(result.sha, !!result.draftLeft);
@@ -316,7 +437,10 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
   /** An edit makes a finished check stale, so it goes. A publish stays: its build is still worth following. */
   function change(next: unknown) {
     if (looking.current) return;
-    titleNow.current = String((next as { root?: { props?: { title?: unknown } } }).root?.props?.title ?? "");
+    dataNow.current = next;
+    // The rows were read from the words before this edit. (The fixes' own step lands after the list has closed.)
+    setSlips(null);
+    titleNow.current =String((next as { root?: { props?: { title?: unknown } } }).root?.props?.title ?? "");
     shownHidden.current = (next as { root?: { props?: { hidden?: boolean } } }).root?.props?.hidden === true;
     if (adopting.current) return void (adopting.current.held = next);
     // A stopped publish is over: the fix being typed is a new draft, and its Publish a new publish.
@@ -492,6 +616,8 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
       note={note}
       followed={followed.note ? { ...followed.note, done: followed.done, open: followed.note.open ? () => leave.current(followed.note?.open, followed.done) : undefined } : null}
       walk={walk}
+      slips={slips}
+      unread={unread}
       goTo={goTo}
       on={{
         reload: () => location.reload(),
@@ -518,6 +644,16 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
         },
         closeStop: () => stop.reset(),
         walk: (next) => setWalk(next),
+        slips: {
+          tick: (id, ticked) => setSlips((rows) => rows && rows.map((row) => (row.id === id ? { ...row, ticked } : row))),
+          fix: fixAndPublish,
+          asIs: publishAsIs,
+          cancel: () => {
+            setSlips(null);
+            focusPublish();
+          },
+          read: () => setUnread(null),
+        },
         closeMenu: () => setMenu(false),
         closeNote: () => setNote(null),
         // Never two at once: a delete under a running publish could see no published file, then the publish lands.
@@ -570,7 +706,8 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
             publishing={stop.line === "stopping" || (stop.line !== "stopped" && (phase === "publishing" || (phase === "published" && build === "building")))}
             following={followed.ring ? followed.status : undefined}
             // Stop is offered once per publish, until it is pressed.
-            onStop={canStop && stop.line === null ? stop.press : undefined}
+            // Not while the words are read: nothing is sent yet, and a stop would wait for a commit that may not come.
+            onStop={canStop && stop.line === null && !reading ? stop.press : undefined}
             stopping={stop.line === "stopping"}
             // Only a publish that broke on the way (the server or the network) is worth a plain retry: problems need a fix
             // and a conflict a choice, which the layer asks for.
@@ -582,9 +719,12 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
             // A publish answers in the layer, so the menu makes way for it.
             onPublish={() => {
               if (!drafted) return;
+              // The list is the question on the table: its own buttons publish, and this one points at it.
+              if (slips) return document.querySelector<HTMLElement>(".editor-slips-count")?.focus();
               setMenu(false);
               void runPublish();
             }}
+            onSetPage={onSetPage}
             // A plain retry can't pass a conflict (autosave waits for a choice), so Try again points at the choice.
             onRetry={() => (choosing ? document.getElementById(KEEP_MINE)?.focus() : void autosave.save())}
             pageOpen={menu || historyOpen}
@@ -595,6 +735,8 @@ export function Editor({ slug, data, etag, baseSha, hasDraft, unreadable, iframe
               if (historyOpen) return closeHistory();
               // Shut it always may; only opening waits for the answer on its way.
               if (busy.current) return setMenu(false);
+              // One layer at a time: the slip list makes way, and nothing is published.
+              setSlips(null);
               setNote((shown) => (shown === "duplicating" || shown === "deleting" ? shown : null));
               setSettings(null);
               // One layer at a time, one frame apart: the kit's picker gives focus back as it goes, which would blur the menu

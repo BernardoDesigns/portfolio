@@ -5976,6 +5976,77 @@ span.editor-more {
   color: var(--fg);
 }
 
+/* The slips a read found before a Publish (docs/specs/proofread-at-publish.md): that alert line again, as a column of
+   a count, the rows and the buttons. Only the rows scroll, so the buttons never leave the window. The stack stops 16px
+   under the window's top while the list is open (Bernardo, Jan 2, 2027: "take up as much of the screen vertical height
+   so I don't have to scroll so much"), less what the chip is lifted by on a phone. */
+.editor-chip-wrap:has(> .editor-slips) {
+  max-height: calc(100dvh - 32px - env(safe-area-inset-bottom) - var(--editor-lift, 0px) - var(--editor-bar, 0px));
+}
+
+.editor-chip-wrap > .editor-layer.editor-slips {
+  display: flex;
+  flex-direction: column;
+  width: auto;
+  max-width: min(calc(100vw - 32px), 44rem);
+  overflow: hidden;
+}
+
+.editor-slips p {
+  flex: none;
+  margin: 0;
+}
+
+.editor-slips-count:focus {
+  outline: none;
+}
+
+.editor-slips-list {
+  flex: 0 1 auto;
+  min-height: 44px;
+  margin: 0.25rem -0.5rem 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+/* A row is a 44px control: the tick and its words are one label. The tick takes the pill's type color, never pink. */
+.editor-slip {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  min-height: 44px;
+  padding: 0.625rem 0.5rem;
+  border-radius: var(--editor-radius);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.editor-slip input {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: currentColor;
+  translate: 0 0.125rem;
+}
+
+/* The words as they are, every space of them: what a row shows is what a fix writes. */
+.editor-slip > span {
+  white-space: pre-wrap;
+}
+
+.editor-slip-refused {
+  display: block;
+  font-weight: 700;
+}
+
+.editor-slips-hint,
+.editor-slips p.editor-slips-actions {
+  margin-top: 0.5rem;
+}
+
 /* One shape per state, in the pill's type color: solid (nothing to publish), a 2px ring (saving), a dashed 2px ring
    (publishing), and Marking pink with a 1px ring only when Publish is pink (changes to publish). In front of Publishing the dashed ring turns, and holds still
    under Reduce Motion. */

@@ -16,6 +16,7 @@
     "e2e:gate": "playwright test --config e2e/gate/playwright.config.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
     "@puckeditor/core": "0.24.2",
     "@tiptap/extension-blockquote": "3.35.2",
     "@tiptap/extension-bold": "3.35.2",
