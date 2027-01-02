@@ -85,6 +85,9 @@ export function useTouchTyping(canvas?: Document | null) {
       // dot, its tick dead), and a page cannot see it. So once a field has been typed in, the chip keeps clear of
       // where that bar hangs for as long as this page is up.
       if (typing) root.setAttribute(TYPED, "");
+      // The canvas's page wears the mark too: its Back to top dot sits over the chip and goes up with it
+      // (Bernardo, Jan 2, 2027: the lifted chip lay on that dot).
+      if (root.hasAttribute(TYPED)) for (const page of pages) page.documentElement.setAttribute(TYPED, "");
     };
     const soon = () => void (frame ||= requestAnimationFrame(read));
     for (const page of pages) {
