@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "ai-fluent-design-system",
-  "updatedAt": "2027-01-02T06:43:54.950Z",
+  "updatedAt": "2027-01-02T16:11:00.860Z",
   "root": {
     "props": {
       "title": "reimaging design Systems",
@@ -17,7 +17,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "Start anywhere. A sketch, a quick prototype or a simple color change in Figma and an AI agent carries it into code, checks it, and waits for my yes. It's a design system built so the design and the product stop drifting apart and matches how work gets done today."
+                "text": "Today, ideas start anywhere from anyone. A PM makes a quick sketch on paper, an engineer whips up a prototype or designer changes a component Figma. This system honors this new reality, prevents drifts and compliments how products get built today."
               }
             ]
           }
