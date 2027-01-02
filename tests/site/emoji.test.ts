@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { findEmoji, known, LATELY, withLatest, type EmojiGroup } from "@/components/editor/emoji";
 import set from "@/lib/emoji/set.json";
 
@@ -8,6 +8,8 @@ import set from "@/lib/emoji/set.json";
 const groups = set.groups as EmojiGroup[];
 const all = groups.flatMap((group) => group.emoji);
 const chars = (list: { 0: string }[]) => list.map((one) => one[0]);
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe("the emoji list", () => {
   it("has nine named groups, each with emoji, and no emoji twice", () => {
@@ -64,7 +66,6 @@ describe("the emoji list", () => {
     }
     vi.stubGlobal("window", { get localStorage(): Storage { throw new Error("refused"); } });
     expect(readLately()).toEqual([]);
-    vi.unstubAllGlobals();
   });
 });
 

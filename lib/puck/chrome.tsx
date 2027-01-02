@@ -217,6 +217,8 @@ export function Chrome({ canvas, status, publishing, following, onStop, stopping
   // The caret back in the layer's text. Tiptap's focus does nothing when it believes the view still has focus, which a
   // browser that keeps the frame's active element would tell it: the view is focused outright too.
   const backToText = (editor: Editor) => {
+    // Gone since the last render: nothing to go back to, and its view would throw.
+    if (editor.isDestroyed) return;
     editor.commands.focus();
     editor.view.focus();
   };
@@ -481,7 +483,12 @@ export function Chrome({ canvas, status, publishing, following, onStop, stopping
   useEffect(() => void (letGo.current = leaveText));
   useEffect(() => {
     if (!emoji || !canvas) return;
-    const press = (event: PointerEvent) => void (!emoji.view.dom.contains(event.target as Node) && letGo.current());
+    // With the iframe off (walks) the canvas is this page, and the bar and the layer are in it: a press on them is theirs.
+    const press = (event: PointerEvent) => {
+      const target = event.target as Element;
+      if (emoji.isDestroyed || target.closest?.(".editor-pointer, .editor-chip-wrap")) return;
+      if (!emoji.view.dom.contains(target)) letGo.current();
+    };
     canvas.addEventListener("pointerdown", press, true);
     return () => canvas.removeEventListener("pointerdown", press, true);
   }, [emoji, canvas]);

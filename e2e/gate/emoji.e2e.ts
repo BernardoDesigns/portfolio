@@ -109,8 +109,13 @@ test.describe("with a mouse", () => {
     // Undo in the search field is the field's own: the page's last edit stays.
     await text(page).click();
     await face(page).click();
-    await search(page).fill("zz");
+    await expect(search(page)).toBeFocused();
+    await page.keyboard.type("zz");
+    await expect(search(page)).toHaveValue("zz");
     await page.keyboard.press("ControlOrMeta+z");
+    // The field's own typing is what went, and after a wait for anything late the page's words are as they were.
+    await expect(search(page)).not.toHaveValue("zz");
+    await page.waitForTimeout(500);
     await expect(text(page)).toHaveText("Launch day🚀");
     await expect(layer(page)).toBeVisible();
 
