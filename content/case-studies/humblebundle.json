@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "slug": "humblebundle",
-  "updatedAt": "2027-01-02T01:23:20.907Z",
+  "updatedAt": "2027-01-02T05:57:10.217Z",
   "root": {
     "props": {
       "title": "Systems Approach, Four Wins",
@@ -329,7 +329,46 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "After the new homepage, navigation and promotion engine went live, average order value rose 9.3%, engagement with featured bundles rose 17.3% and charitable contributions rose 22.9% year over year."
+                  "text": "After the new homepage, navigation and promotion engine went live, average order value rose "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "9.3%"
+                },
+                {
+                  "type": "text",
+                  "text": ", engagement with featured bundles rose "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "17.3%"
+                },
+                {
+                  "type": "text",
+                  "text": " and charitable contributions rose "
+                },
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "22.9%"
+                },
+                {
+                  "type": "text",
+                  "text": " year over year."
                 }
               ]
             }
